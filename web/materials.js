@@ -392,7 +392,7 @@ const sampleLabial=`
   }
   float wetLip=labN.a*cover;
 `
-export function finish(obj,wrinkleMap,blinkMap,labial=[],oralData=null,ocular=null,optics=null,orbitalMap=null,strainMap=null) {
+export function finish(obj,wrinkleMap,blinkMap,labial=[],oralData=null,ocular=null,optics=null,orbitalMap=null,strainMap=null,samples=0) {
   const tissueMix={value:1}
   // Eye centres from the skin bind matrices. The head and the orbits
   // have the same object space at rest, regardless of skeleton height.
@@ -455,12 +455,17 @@ export function finish(obj,wrinkleMap,blinkMap,labial=[],oralData=null,ocular=nu
       mesh.geometry.setAttribute('_wetline',new T.BufferAttribute(ring,1))
     }
     if(mat.name==='Fibres'){
-      mat.alphaToCoverage=true
+      // Antialiasing is a request. Use a hard cutout on single-sample buffers.
+      mat.alphaToCoverage=samples>1
       mat.alphaTest=.29
       mat.map.anisotropy=8
       mat.customProgramCacheKey=()=>'hair'
       mat.onBeforeCompile=shader=>{
+        // Flat alpha makes fwidth zero. Keep smoothstep's two edges distinct.
+        const alphaTest=T.ShaderChunk.alphatest_fragment.replace(
+          'alphaTest + fwidth( diffuseColor.a )','alphaTest + max( fwidth( diffuseColor.a ), 0.00001 )')
         shader.fragmentShader=shader.fragmentShader
+          .replace('#include <alphatest_fragment>',alphaTest)
           .replace('#include <normal_fragment_begin>',T.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;', ''))
           .replace('vec3 outgoingLight = totalDiffuse + totalSpecular','vec3 outgoingLight = totalDiffuse + totalSpecular*.42')
       }

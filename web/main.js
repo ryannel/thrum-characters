@@ -95,7 +95,8 @@ if(!who){
   }
   window.setShape=w=>{studio.apply(w,null);studio.render()}
   studio.turn()
-  studio.render()
+  // Initialize the eye rig and facial shader uniforms before the first capture.
+  window.setShape({})
   window.ready=true
 }else{
   setup()

@@ -37,7 +37,7 @@ function material(mesh,length){
   mat.alphaTest=.13
   mat.transparent=true
   mat.forceSinglePass=true
-  mat.depthWrite=true
+  mat.depthWrite=false
   mesh.renderOrder=1
   mat.customProgramCacheKey=()=>'thrum-cortex'
   const cut=shader=>{

@@ -16,7 +16,7 @@ export const lights={
 const rad=Math.PI/180
 const zero=new T.Vector3()
 
-async function loadSubject(id,level=0){
+async function loadSubject(id,level=0,framebufferSamples=0){
   const path='/characters/'+id+'/'
   const tex=new T.TextureLoader()
   const info=await fetch(path+'asset.json',{cache:'no-cache'}).then(r=>r.json())
@@ -68,7 +68,7 @@ async function loadSubject(id,level=0){
     strain.userData.turn=info.strainAtlas.turn
     strain.anisotropy=4
   }
-  const surface=finish(obj,wrinkle,lidMap,lipAtlas,info.oralLight,info.orbital,info.ocular,orbital,strain)
+  const surface=finish(obj,wrinkle,lidMap,lipAtlas,info.oralLight,info.orbital,info.ocular,orbital,strain,framebufferSamples)
   const beard=level===0&&info.beard?beardLayer(face,obj.getObjectByName('Head'),info,
     await readAsset(path,info.beard.file,info.resources)):null
   let version=0
@@ -223,7 +223,7 @@ export class Studio {
   }
   async acquire(id,level){
     const key=id+':'+level
-    if(!this.resources.has(key))this.resources.set(key,loadSubject(id,level))
+    if(!this.resources.has(key))this.resources.set(key,loadSubject(id,level,this.gl.capabilities.samples))
     const entry=this.resources.get(key)
     try{
       const subject=await entry
