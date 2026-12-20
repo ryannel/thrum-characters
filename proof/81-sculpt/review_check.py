@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 BASE = "http://127.0.0.1:5204/"
 
 
-def inspect(browser, output, rows):
+def inspect(browser, output, rows, guide=False):
     errors = []
 
     def open_page(url):
@@ -77,6 +77,23 @@ def inspect(browser, output, rows):
         page.context.close()
 
     report = {}
+    if guide:
+        page = open_page(BASE + "sculpt/?guide=1")
+        page.wait_for_selector("#guide[open] #cases a")
+        assert parse_qs(urlsplit(page.url).query)["guide"] == ["1"]
+        refs = page.locator("#cases a").evaluate_all(
+            "(links)=>links.map(a=>a.search.slice(1))"
+        )
+        assert len(refs) == 10
+        assert page.locator("#cases img").evaluate_all(
+            "(images)=>images.every(i=>i.complete&&i.naturalWidth)"
+        )
+        report["guide"] = dict(url=page.url, sha256=snap(page, "guide"))
+        page.get_by_role("button", name="Close findings").click()
+        page.wait_for_function("()=>!new URLSearchParams(location.search).has('guide')")
+        close(page)
+        for i, href in enumerate(refs):
+            rows[f"finding-{i}"] = href
     for label, record in rows.items():
         url = BASE + "sculpt/?" + record
         page = load(url)
@@ -205,6 +222,6 @@ if __name__ == "__main__":
         browser = pw.chromium.launch(
             executable_path=args.browser, args=["--enable-unsafe-swiftshader"]
         )
-        result = inspect(browser, args.out, links)
+        result = inspect(browser, args.out, links, args.links)
         browser.close()
         print(json.dumps(result, indent=2))

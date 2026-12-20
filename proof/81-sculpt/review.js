@@ -2,6 +2,7 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {modes,matched,clamp,restore,serialize,viewport,defaultPair,historyLabel,choices} from './state.js'
 import {outline} from './overlay.js'
+import {fillGuide} from './guide.js'
 const $=id=>document.getElementById(id)
 const figures=[...document.querySelectorAll('figure')]
 const main=document.querySelector('main')
@@ -233,7 +234,10 @@ function gestures(fig,i){
 async function start(){
   catalog=await json('catalog.json')
   const primary=catalog.find(row=>row.stage==='nominal'&&row.task==='1.1')
-  s=restore(location.search|| (primary?'?subject='+primary.subject:''),catalog)
+  const query=new URLSearchParams(location.search)
+  const showGuide=query.has('guide')
+  query.delete('guide')
+  s=restore(query.toString()|| (primary?'?subject='+primary.subject:''),catalog)
   records=await Promise.all([s.a,s.b].map(k=>json(link(k+'.json'))))
   current=records[1]
   if(!matched(...records))throw Error('Different cameras or scale')
@@ -242,10 +246,23 @@ async function start(){
     for(const option of $('source').options)option.disabled=['depth','normal'].includes(option.value)
   }
   const task=name=>catalog.find(r=>r.subject===name).task
+  function openGuide(){
+    $('guide').showModal()
+    s.guide=1
+    url()
+    if(!$('cases').childElementCount){
+      $('cases').textContent='Loading measured builds…'
+      fillGuide($('cases'),catalog,json).catch(e=>{$('cases').textContent=e.message})
+    }
+  }
+  $('guide').onclose=()=>{delete s.guide;url()}
+  const findings=button('subjects','1.4 Findings',openGuide)
   for(const subject of [...new Set(catalog.map(r=>r.subject))].sort((a,b)=>
     task(a).localeCompare(task(b),undefined,{numeric:true})||a.localeCompare(b))){
     const row=catalog.find(r=>r.subject===subject)
-    selected(button('subjects',row.task+' '+row.title,()=>{location.search='?subject='+subject}),subject===current.subject)
+    const tab=button('subjects',row.task+' '+row.title,()=>{location.search='?subject='+encodeURIComponent(subject)})
+    if(row.task.localeCompare('1.4',undefined,{numeric:true})<0)findings.before(tab)
+    selected(tab,subject===current.subject)
   }
   const groups=new Map()
   for(const row of catalog.filter(r=>r.subject===current.subject)){
@@ -316,5 +333,6 @@ async function start(){
   figures.forEach(gestures)
   window.addEventListener('resize',draw)
   display()
+  if(showGuide)openGuide()
 }
 start().catch(fail)

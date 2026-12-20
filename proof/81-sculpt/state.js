@@ -56,7 +56,8 @@ export function restore(query, catalog) {
   const rows=catalog.filter(r=>!params.has('subject')||r.subject===params.get('subject'))
   const find=k=>rows.find(r=>r.key===params.get(k))
   if(params.has('a')||params.has('b')){
-    if(!find('a')||!find('b'))throw Error('Missing requested build. Restore the exact local record. No substitution made.')
+    const missing=['a','b'].filter(k=>!find(k))
+    if(missing.length)throw Error('Missing requested build '+missing.map(k=>k.toUpperCase()+' '+(params.get(k)||'(no key)')).join(', ')+'. Restore the exact local record.')
     const a=find('a'),b=find('b')
     if(a.subject!==b.subject||a.calibration!==b.calibration&&(!a.registration||a.registration!==b.registration)) throw Error('Incompatible calibrations')
     state.a=find('a').key

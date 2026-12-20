@@ -35,8 +35,21 @@ for module in "studio materials oral cornea ocular lash beard assets performance
 # Subject-independent review records are addressed by content, never by a
 # user-supplied path. Nothing in inputs, work or the rest of the cache is served.
 SCULPT = ROOT / ".cache/sculpt81/review"
-for item in ("index.html", "review.css", "review.js", "state.js", "overlay.js"):
+for item in ("index.html", "review.css", "review.js", "state.js", "overlay.js", "guide.js"):
     FILES["/sculpt/" + ("" if item == "index.html" else item)] = HERE.parent / "81-sculpt" / item
+
+
+def study_keys():
+    """Keep guide links pinned to the measured study, even after newer runs."""
+    result = {}
+    for report in ("trials", "withheld", "control"):
+        path = HERE.parent / "81-sculpt" / (report + ".json")
+        if path.is_file():
+            result[report] = {
+                name: {stage: info["key"] for stage, info in row["stages"].items()}
+                for name, row in json.loads(path.read_bytes()).items()
+            }
+    return result
 
 
 def sculpt_catalog():
@@ -331,6 +344,8 @@ class Request(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path == "/sculpt/catalog.json":
             return self.metadata(sculpt_catalog())
+        if path == "/sculpt/study.json":
+            return self.metadata(study_keys())
         if path.startswith("/sculpt/data/"):
             match = re.fullmatch(r"/sculpt/data/([0-9a-f]{64})\.(json|png|glb)", path)
             if not match:

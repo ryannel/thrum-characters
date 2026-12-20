@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {restore, serialize, viewport, matched, defaultPair, choices, historyLabel} from '../proof/81-sculpt/state.js'
 import {projectMask, difference} from '../proof/81-sculpt/overlay.js'
+import {comparisons} from '../proof/81-sculpt/guide.js'
 const catalog=['new','old'].map(key=>({key,subject:'sample',calibration:'fixed'}))
 test('review location pins both builds, camera, mark, light and separate conjecture',()=>{
   const s=restore('?a=old&b=new&v=2&light=0&pitch=-6.2&x=.3&z=4&mode=normal&source=depth&mx=0&my=.2&note=hole&cause=A%26B',catalog)
@@ -62,6 +63,15 @@ test('an old pin survives a new check on identical bytes',()=>{
   const rows=catalog.map(r=>({...r,glb:'same.glb',stage:'one'}))
   assert.equal(choices(rows,'new').length,1)
   assert.deepEqual(choices(rows,'old'),rows)
+})
+test('findings link only to available measured builds when local revisions exist',()=>{
+  const report={trials:{orla:{fit:'old',guided:'new'}}}
+  const entries=[{...catalog[1],key:'later'}, ...catalog]
+  const links=comparisons(report,entries)
+  assert.equal(links.length,1)
+  const s=restore(links[0].href,entries)
+  assert.deepEqual([s.a,s.b,s.v],['old','new',2])
+  assert.deepEqual(comparisons(report,entries.slice(0,2)),[])
 })
 test('outline differences include each edge once, even with repeated or reversed triangles',()=>{
   const frame={shape:[4,5],camera:{scale:2,offset:[1,1,0],R:[[1,0,0],[0,1,0],[0,0,1]]}}
