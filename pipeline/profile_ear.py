@@ -12,6 +12,9 @@ from cameras import camera_matrix,project
 from field_basis import calibrated
 from raster import read,raster,interp,sample
 
+# Physical smoothing scale used to register folds in the side photograph.
+RIDGE_SIGMA_MM=.9
+
 
 def directed(a,b):
     return float((a*b).sum()/max(1.e-9,np.sqrt((a*a).sum()*(b*b).sum())))
@@ -25,7 +28,7 @@ def register(model,observed,mask,pitch,span):
     """Match the helix and the folds within it. Work at physical scale."""
     def ridges(field):
         a=field[:,:,:2].astype('f')
-        return cv2.GaussianBlur(a,(0,0),pitch*.9)-cv2.GaussianBlur(a,(0,0),pitch*7.)
+        return cv2.GaussianBlur(a,(0,0),pitch*RIDGE_SIGMA_MM)-cv2.GaussianBlur(a,(0,0),pitch*7.)
     base=ridges(model)
     photo=ridges(observed)
     if not np.all(np.isfinite(photo)) or np.max(abs(photo))<1.e-4:return
@@ -220,6 +223,29 @@ def observation(data,xyz,tri,points,N,d):
     return seen,agreement,query,confidence,keep
 
 
+def limit_support(points,N,d,confidence,extent):
+    """Bound a profile transfer near its last visible ray, on the skin.
+
+    A sharp turn of the helix can end an otherwise well registered
+    observation in a fraction of a millimetre. The exposure difference
+    then leaves a diagonal mark. Fade the contribution over one diameter
+    of the feature used in registration. Keep colour and detail sharp.
+
+    Two coincident samples with opposite normals are already one diameter
+    apart in this metric. Neither side of a folded rim erases the other.
+    """
+    from scipy.spatial import cKDTree
+    width=2.*RIDGE_SIGMA_MM
+    inside=(d<extent)&(confidence>0.)
+    outside=(d<extent+width)&(confidence==0.)
+    if not inside.any() or not outside.any():return confidence
+    pos=np.c_[points,N*RIDGE_SIGMA_MM]
+    distance=cKDTree(pos[outside]).query(pos[inside],distance_upper_bound=width)[0]
+    result=confidence.copy()
+    result[inside]=np.minimum(result[inside],ramp(0.,width,distance))
+    return result
+
+
 def apply(fit,mesh,side,skin,normal,orm):
     from pinna_material import chart,join,occlusion
     data=observe(fit,mesh,side)
@@ -238,7 +264,10 @@ def apply(fit,mesh,side,skin,normal,orm):
     old=skin[uv].astype('f')
     gain=np.quantile(old[keep],.60,axis=0)/np.maximum(12.,np.quantile(sampled[keep],.60,axis=0))
     colour=sampled*np.clip(gain,.69,1.45)
-    weight=confidence*ramp(8.,2.,d)*(1.-block)
+    extent=8.
+    support=limit_support(points,N,d,confidence,extent)
+    weight=support*ramp(extent,2.,d)*(1.-block)
+    info['profileTaper']=int(((support<confidence)&(block<1.)).sum())
     ao=occlusion(points,N,xyz,tri,centre,1.4*h)
     colour*=np.clip(1.-.19*(.83-ao),.84,1.014)[:,None]
     skin[uv]=old+weight[:,None]*(colour-old)

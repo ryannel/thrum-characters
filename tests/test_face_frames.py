@@ -10,7 +10,7 @@ sys.path[:0]=[str(ROOT/'pipeline'),str(ROOT/'scripts')]
 from articulation import supported_depth
 from conform import posterior_alignment
 from check_vault import outline
-from check_ear_outline import comparison,HEIGHTS
+from check_ear_outline import comparison,HEIGHTS,attachment,window
 from check_chin import score
 from track_chin import bind as bind_chin,lookup as locate_chin,project as project_chin
 from jaw_visibility import JAW,Jaw
@@ -77,6 +77,31 @@ class LocalFrames(unittest.TestCase):
         self.assertEqual(clean['errorMm'],[0.,0.])
         self.assertEqual(clean['observationToExport']['peakMm'],0.)
         self.assertIsNone(comparison(target,np.full_like(target,65.))['exportedMm'])
+
+    def test_temple_fusion_counts_even_if_visible_columns_are_exact(self):
+        y,x=np.indices((40,16))
+        target=(y>=19+(x<5))|((x<3)&(y<11))
+        fused=target|(x<3)
+        report=attachment(target,fused,4.)
+        self.assertEqual(report['root']['missing'],3)
+        self.assertEqual(report['root']['columns'],8)
+        self.assertEqual(report['root']['meanAbsoluteMm'],0.)
+        self.assertAlmostEqual(report['root']['extraAreaMm2'],3.*9./16.)
+        self.assertEqual(report['rim']['extraAreaMm2'],0.)
+        self.assertEqual(report['rim']['missing'],0)
+        self.assertIsNone(attachment(np.ones_like(target),fused,4.))
+        self.assertIsNone(attachment(target,np.ones_like(fused),4.)['root']['meanAbsoluteMm'])
+
+    def test_ear_observation_window_is_mirrored_and_rejects_crops(self):
+        y=HEIGHTS
+        edge=63.+6.*(1+np.tanh((y-1.)/1.5))*(1-np.tanh((y-54.)/1.5))*.5
+        rows,x=np.indices((340,801))
+        ref=np.abs(x-400)<np.interp((rows-132.)/4.,y,edge)*4.
+        l=window(edge,ref,np.array([400.,132.]),4.,-1)[0]
+        r=window(edge,ref,np.array([400.,132.]),4.,1)[0]
+        np.testing.assert_array_equal(l,r)
+        self.assertIsNone(window(edge,ref[:,:610],np.array([400.,132.]),4.,1))
+        self.assertIsNone(window(edge,ref,np.array([400.,8.]),4.,1))
 
     def test_depth_bound_follows_the_mouth_and_keeps_real_asymmetry(self):
         x=np.array([-28.,-16.,0.,16.,28.])

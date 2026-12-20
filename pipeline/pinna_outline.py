@@ -91,6 +91,7 @@ def lateral(fit,key,side,rest,s,tri,dist,active):
 
 
 def fit_outline(fit):
+    import pinna_join
     field,grad,support=boundary(fit)
     h,w=field.shape
     px=fit.scale*.01
@@ -105,6 +106,7 @@ def fit_outline(fit):
     target=outline((field>.0).astype('B'))
     if target is None:return result
     tx,tn=target
+    guide=pinna_join.reference(fit)
     def coords(xy,n):return np.c_[xy*[1.,-1.]/px,3.8*n]
     tree=cKDTree(coords(tx,tn))
     for side,key in ((-1,'east'),(1,'west')):
@@ -164,6 +166,7 @@ def fit_outline(fit):
         E=E.multiply((1./length)[:,None])
         L=(sparse.eye(len(d))-W)[:,active]
         prior=.48*(E.T@E)+.95*(L.T@L)+sparse.diags(.008+.15*ramp(6.,17.,d[active]))
+        scalar=prior
         prior=sparse.block_diag([prior,prior,prior],format='csc')
         profile=lateral(fit,key,side,rest,s,tri,geodesic,active)
         z=sparse.csc_matrix(prior.shape)
@@ -196,4 +199,14 @@ def fit_outline(fit):
         if accept:fit.v[ids]+=.01*move
         result[key]=dict(accepted=bool(accept),beforeMm=first[-1],afterMm=data[-1] if accept else first[-1],
                          peakMm=peak if accept else 0.,supportedMm=float(first[2].sum()/px))
+        current=rest+move if accept else rest
+        candidate=pinna_join.refine(fit,side,field,support,guide,current,s,tri,d,RIM_MM,W,
+                                    active,scalar,coarse)
+        if candidate is not None:
+            trial,detail=candidate
+            proposed=observe(current+trial)
+            if proposed is not None and proposed[-1]<=result[key]['afterMm']:
+                fit.v[ids]+=trial*.01
+                result[key].update(accepted=True,afterMm=proposed[-1],attachment=detail,
+                                   peakMm=float(np.linalg.norm(current+trial-rest,axis=1).max()))
     return result

@@ -54,17 +54,40 @@ def silhouette(rgb,semantic=None):
     delta=np.max(np.abs(corners-bg),axis=1)
     threshold=np.clip(7.+2.7*np.percentile(delta,75),11.,46.)
     raw=np.max(np.abs(rgb.astype('f')-bg),axis=2)>threshold
-    fallback=region(cv2.morphologyEx(raw.astype('B'),cv2.MORPH_CLOSE,np.ones((5,5),'B')))
+    kernel=np.ones((5,5),'B')
+    def filled(mask):return region(cv2.morphologyEx(mask.astype('B'),cv2.MORPH_CLOSE,kernel))
+    def usable(mask):return .025<mask.mean()<.975
+    def overlap(a,b):return (a&b).sum()/max(1,int((a|b).sum()))
+    fallback=filled(raw)
+    fg=None
     if semantic is not None:
-        fg=region((semantic.max(2) if semantic.ndim==3 else semantic)>100)
-        fraction=fg.mean()
-        common=(fg&fallback).sum()/max(1,int((fg|fallback).sum()))
-        if .025<fraction<.975 and (common>.69 or not .025<fallback.mean()<.975):
-            # Reject the thin strip of studio background that a mask may
-            # include at the border. Holes inside the skin are infilled.
-            if common>.69:fg=region(fg&cv2.dilate(fallback,np.ones((5,5),'B')))
-            return fg
-    if .025<fallback.mean()<.975:return fallback
+        labels=region((semantic.max(2) if semantic.ndim==3 else semantic)>100)
+        if usable(labels):fg=labels
+    # A slow change of background exposure can raise the RGB threshold
+    # above the contrast of an entire side of the face. Estimate colour
+    # noise *within* corners. Channel differences cancel brightness and
+    # a spatial background estimate allows for a change of colour cast.
+    border=cv2.dilate(fallback,kernel)
+    tolerance=int(border.sum())-int(fallback.sum())
+    if threshold>11. and (fg is None or np.count_nonzero(fg>border)>tolerance):
+        patches=corners.reshape(4,-1,3)
+        anchors=np.median(patches,axis=1).astype('f')
+        chroma=np.ptp(patches-anchors[:,None,:],axis=2)
+        limit=np.clip(7.+2.7*np.percentile(chroma,75),11.,46.)
+        if limit<threshold:
+            local=cv2.resize(anchors.reshape(2,2,3),(w,h),interpolation=cv2.INTER_LINEAR)
+            extra=filled(raw|(np.ptp(rgb.astype('f')-local,axis=2)>limit))
+            # Ignore changes smaller than one outline band. Without labels
+            # reject a new spill into the studio surround (neck exits below).
+            improved=(overlap(fg,extra)>overlap(fg,fallback) if fg is not None else
+                      not (np.any(extra[0]>border[0]) or np.any(extra[:,[0,-1]]>border[:,[0,-1]])))
+            if improved and usable(extra) and np.count_nonzero(extra>border)>tolerance:
+                fallback=extra
+                border=cv2.dilate(fallback,kernel)
+    if fg is not None:
+        if overlap(fg,fallback)>.69:return region(fg&border)
+        if not usable(fallback):return fg
+    if usable(fallback):return fallback
     raise ValueError('No reliable subject silhouette in this capture')
 
 

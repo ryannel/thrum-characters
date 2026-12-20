@@ -122,6 +122,19 @@ def loss(before,goal,w):
     return float(np.average(abs(before[ok]-goal[ok]),weights=w[ok]))
 
 
+def paired_offsets(errors,valid):
+    """Borrow from the opposite contour only while that edge is credible."""
+    measured=valid&np.isfinite(errors)
+    safe=np.where(measured,errors,0.)
+    quality=measured*ramp(10.,4.7,abs(safe))
+    # Reproduce the original bilateral vote for two well-supported sides.
+    # A missing or grossly misregistered edge gets no vote on its neighbour.
+    mixed=.69*safe+.31*np.mean(safe,axis=1,keepdims=True)
+    partner=quality[:,::-1]
+    delta=partner*mixed+(1.-partner)*safe
+    return np.clip(delta,-4.,4.),quality
+
+
 def refine(fit):
     rows=np.arange(-120.,97.,.5)
     traces={}
@@ -144,10 +157,8 @@ def refine(fit):
     diffusion=np.full_like(goal,np.inf)
     diffusion[valid]=np.nanmedian(deviations[:,valid],axis=0)
     confidence=.52+.48*ramp(4.3,.96,diffusion)
-    errors=goal-initial
-    delta=.69*errors+.31*np.mean(errors,axis=1,keepdims=True)
-    delta=np.clip(delta,-4.,4.)
-    confidence=np.where(valid&np.isfinite(delta),confidence*ramp(10.,4.7,abs(errors)),0.)
+    delta,quality=paired_offsets(goal-initial,valid)
+    confidence*=quality
     temple=np.zeros_like(goal);mandible=np.zeros_like(goal)
     span0=abs(np.median(np.asarray(fit.studies['neutral']['landmarks'])[152,1]))
     for side in range(2):
