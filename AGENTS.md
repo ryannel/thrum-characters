@@ -10,6 +10,12 @@ tasks (01–05) and stop before Phase 2. For “Complete task 01”, stop after
 that checkbox. Apply the same distinction to every phase and task. Record
 evidence and blockers in the tracker as you go.
 
+Use the [shared review viewer](docs/roadmap.md#one-place-to-review-the-work)
+for every phase. Open the user's saved view when investigating a report.
+Verify the selected build and reproduce the issue there. Return a link to
+the exact comparison you inspected. If the view is unavailable, state what
+you could verify and leave the visual check open.
+
 ## Choosing tests
 
 Start with the smallest check that exercises the change. For routine regression

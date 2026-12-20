@@ -8,7 +8,7 @@
 
 | Phase | Tasks |
 | --- | --- |
-| [Phase 1. Sculpting](#phase-1-sculpting) | 01–05 |
+| [Phase 1. Sculpting](#phase-1-sculpting) | 01–05, including 01a |
 | [Phase 2. Face](#phase-2-face) | 06–10 |
 | [Phase 3. Body](#phase-3-body) | 11–15, including lettered tasks |
 | [Phase 4. First performance](#phase-4-first-performance) | 16–20 |
@@ -27,18 +27,39 @@
 | 31 · Customisation | The same take in swimwear and winter gear, with different hair and a changing body. |
 | 38 · Handoff | Another team edits and animates the kit without our pipeline. |
 
+## One place to review the work
+
+**[Open the local viewer](http://127.0.0.1:5204/compare/?view=front&joined=)** · [Launch instructions and private inputs](../proof/80-surface/README.md#look-at-the-same-surface)
+
+Today this opens the seven heads. Extend that review experience across all seven phases, starting in 01a. Keep one local starting page where the user and agent can choose a task, character and build, see what changed, and open the same result. The roadmap tracks progress. The viewer is where both people and agents assess the work.
+
+**Report a bug.** Select the problem in the viewer, mark the spot or frame and copy the review link. The agent opens it, verifies the asset revision and checks the same area. After a fix, return a comparison with the original on one side and the candidate on the other. The original link must still reproduce the fault.
+
+| Phase | What to inspect together in the viewer |
+| --- | --- |
+| 1 · Sculpting | Switch between the source panel, depth, normals and reloaded mesh. Keep camera and zoom fixed while comparing builds and inspecting errors. |
+| 2 · Face | Scrub the same expression or syllable on the reference and rig. Inspect eyelids, lip seals and teeth at the marked frame. |
+| 3 · Body | Select a sheet and panel, then compare the source, masks, skin maps and rotating body. Toggle inferred regions and inspect seams at the same scale. |
+| 4 · First performance | Play and scrub the reference take beside matched captures from Three.js, Thrum and Godot. Mark a missed contact or timing difference. |
+| 5 · Customisation | Hold the pose and camera while changing one body control, garment, groom or simulation setting. Replay the exact transition that clips. |
+| 6 · Production | Compare quality, time, memory and failures across a batch. Open the affected character and build directly from a failed check. |
+| 7 · Deferred editors | Compare recorded Unity and Unreal imports with the reference at matching frames. Label untested features and missing evidence explicitly. |
+
+Add each capability when its task first needs it. Follow the [shared review requirements](sculpt-pipeline.md#shared-review-requirements) for reproducible links and offline evidence.
+
 ## How to close a task
 
 - Follow the list in order. If a prerequisite is missing, record **Blocked**, the exact missing input and the next useful action beside the item. Finish any independent checks within that item. Body studies can start independently of face work. Leave deferred editor tasks until explicitly requested.
 - Build each capability into the scripted pipeline. Use approved evidence and record rights before spending on captures. Keep private captures local. Plan any new AI work with its cost and use only authorised calls. A replay of approved inputs must need zero new AI calls or agent reviews. Follow the [build budget](../AGENTS.md). Keep preview output separate from publication.
 - Save the command, output or private asset key, matched comparison, worst failure, timings, peak memory and AI cost under `proof/` as applicable. Inspect the exported asset in the relevant view or motion. Include a short replay example for the next person. Add or test a [specialist skill](sculpt-pipeline.md#skills-and-handoff-for-fresh-agents) when a recurring judgement needs one.
-- Mark `[x]` only when the stated result is demonstrated. Append the date, evidence link and one-line finding on that item. An experiment can conclude that a method lost. Keep a failed delivery open. If the work needs another prompt, add a focused follow-up such as `03a` with its own finish line.
+- Open the result in the [shared viewer](#one-place-to-review-the-work) and verify the link reopens what you saw. For nonvisual work, show the measured result or failure in the same place. Mark `[x]` only when the stated result is demonstrated. Append the date, review link and one-line finding on that item. An experiment can conclude that a method lost. Keep a failed delivery open. If the work needs another prompt, add a focused follow-up such as `03a` with its own finish line.
 
 ## Phase 1. Sculpting
 
 **Starting point.** [Seven static heads](../proof/80-surface/HANDOFF.md) already exist. The shared recipe passed topology and export checks, but [none of 70 views](../proof/80-surface/checks/runs/holdout/land/common.csv) passed the strict whole-view depth test. The [capture tools](../proof/80-surface/README.md#new-portrait) and [offline solver](../proof/80-surface/heads.py) cover parts of the path. The earlier animated actors use different meshes. Keep the [shared solver](sculpt-pipeline.md#where-the-sculpt-ends-and-the-character-begins) independent of human anatomy from 01 onward.
 
 - [ ] **01 · Turn ten reference views into an inspectable sculpt.** Give the user one scripted entry point from Orla’s reviewed ten-view sheet through depth and normal generation or reuse, registration and fitting to a clay GLB. Open the reloaded mesh beside all ten views. Show the map requests a fresh run needs, then replay saved inputs offline with matching results, per-view errors and elapsed time. Show that a mismatched map is rejected.
+- [ ] **01a · Reproduce a reported bug in the same viewer.** Extend the [head viewer](../proof/80-surface/README.md#look-at-the-same-surface) into the common review entry point. Register 01 and one earlier build. Mark a visible defect, copy the link and reopen it in a fresh session after changing the default build. Verify the same export, camera, crop, overlay and measurements. Compare the candidate at that spot and test a missing asset. Keep the existing head links working.
 - [ ] **02 · Prove the same reconstruction works beyond heads.** Render the [asymmetric test object](sculpt-pipeline.md#first-engineering-brief) locally with a recess, thin edge and opening. Test how much the shared path recovers without human landmarks. Show a held-out angle, a conflicting input and what geometry was inferred. Recheck Orla after separating human assumptions.
 - [ ] **03 · Improve one measured sculpt defect.** Trace Arun’s shallow ear fold or another visible failure from the reference through registration, fitting and export. Compare the candidate and baseline in matched clay views and on a second head. Report coverage, fine relief and normal losses alongside gains. Keep the better shared recipe.
 - [ ] **04 · Make sculpt iteration faster.** [Benchmark](sculpt-pipeline.md#fast-iteration-and-batch-production) a cold solve, unchanged replay and single edited view. Remove the largest measured source of wasted time. Compare elapsed time, memory, invalidation and geometry against a clean solve. Test Rust if the measured bottleneck warrants it. Retain the baseline if the improvement falls within measurement noise or harms quality.
@@ -60,7 +81,7 @@ Use the [face investigations](playable-character.md#the-first-three-investigatio
 
 **Standard input.** Start with Nano Banana and the [fixed panel layout](full-character.md#standard-panel-layout). Every character uses the same six sheets, including the ten-view head from Phase 1. Reuse matching approved sheets. Scripts validate known slots and never choose additional views. Treat the layout as a proposed first version to test.
 
-![Full body, shared shoulder view and head close-up](images/capture-scales.jpg)
+**What to review first.** Open sheet B in the shared viewer. Check the same adult in opaque athletic swimwear across all eight angles. A selected panel should stay in view when switching between colour, depth, normals and the fitted surface. Flag pressure lines and garment edges so they stay out of the skin fit.
 
 ### Reference sheets
 

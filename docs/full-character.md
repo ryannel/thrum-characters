@@ -23,9 +23,7 @@ Render the proposed proportions as a simple posed figure. Review the portrait be
 
 ## 2. Design overlapping turnarounds
 
-![Three camera scales on the same saved character](images/capture-scales.jpg)
-
-*Framing calculation using Mara's existing dressed mesh. Green boxes mark the next camera. At 2,048 pixels vertically, a 216.4 mm crown-to-chin extent occupies about 231, 672 or 1,641 pixels for vertical spans of 1.92, 0.66 and 0.27 m. The panels display simplified geometry. The suit and collar obscure anatomy that the actual fitting views should show.*
+In the [shared viewer](roadmap.md#one-place-to-review-the-work), compare the approved character at three scales. At 2,048 pixels vertically, a 216.4 mm crown-to-chin extent occupies about 231, 672 or 1,641 pixels for vertical spans of 1.92, 0.66 and 0.27 m. Inspect the same landmarks in the full body, shoulders and head panels before fitting.
 
 A close camera supplies about seven times the linear sampling on this head. Capture close views in dedicated sheets. Enlarging a crop from a full-length panel cannot recover the missing detail.
 
