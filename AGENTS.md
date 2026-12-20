@@ -4,10 +4,11 @@ Apply the `prompting-agents` skill before you hand a prompt to another agent.
 
 ## Working through the character plan
 
-[The roadmap](docs/roadmap.md) is the single task tracker. For a roadmap request,
-work on the requested number or the first ready unchecked item. Follow its
-completion and evidence rules, update that item in place, then stop after one
-task. The linked design notes provide context.
+[The roadmap](docs/roadmap.md) is the single task tracker. A phase contains
+several tasks. For “Complete Phase 1”, work through all remaining Sculpting
+tasks (01–05) and stop before Phase 2. For “Complete task 01”, stop after
+that checkbox. Apply the same distinction to every phase and task. Record
+evidence and blockers in the tracker as you go.
 
 ## Choosing tests
 

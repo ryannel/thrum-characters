@@ -1,10 +1,24 @@
 # From ten views to a portable character
 
-**One checkbox per prompt.** Choose the first ready item. Each ends with something you can open, play, compare or rerun. Track progress here and use the linked studies for technical detail.
+**A phase is a group of tasks. Each task is one checkbox.** Ask for either by number. Track progress here and use the linked studies for technical detail.
 
-> Work through the next ready item in docs/roadmap.md. Complete just that item, show me the result and the evidence, update the tracker, then stop.
+> Complete Phase 1 of docs/roadmap.md.
 
-To choose a task, replace “the next ready item” with its number, for example “item 01”. The numbers stay fixed when the plan changes.
+> Complete task 01 of docs/roadmap.md.
+
+| Phase | Tasks |
+| --- | --- |
+| [Phase 1. Sculpting](#phase-1-sculpting) | 01–05 |
+| [Phase 2. Face](#phase-2-face) | 06–10 |
+| [Phase 3. Body](#phase-3-body) | 11–15 |
+| [Phase 4. First performance](#phase-4-first-performance) | 16–20 |
+| [Phase 5. Customisation](#phase-5-customisation) | 21–31 |
+| [Phase 6. Production](#phase-6-production) | 32–38 |
+| [Phase 7. Deferred editors](#phase-7-deferred-editors) | 39–40 |
+
+**For a phase**, resume at its first unfinished task. Work in order, updating each checkbox with evidence as you go. If blocked, continue with independent tasks in that phase. Stop at the phase boundary and report results and remaining blockers. A phase is complete when all its tasks are checked.
+
+**For a task**, complete only that checkbox and stop. “Do the next task” means the first ready unchecked task. Keep phase and task numbers stable when the plan changes.
 
 | Milestone | What you can see |
 | --- | --- |
@@ -13,16 +27,14 @@ To choose a task, replace “the next ready item” with its number, for example
 | 31 · Customisation | The same take in swimwear and winter gear, with different hair and a changing body. |
 | 38 · Handoff | Another team edits and animates the kit without our pipeline. |
 
-[01 Sculpting](#sculpting) · [06 Face](#face) · [11 Body](#body) · [16 First performance](#first-performance) · [21 Customisation](#customisation) · [32 Production](#production) · [39 Deferred editors](#deferred-editors)
-
 ## How to close a task
 
-- Follow the list in order. If a prerequisite is missing, record **Blocked**, the exact missing input and the next useful action beside the item. Finish any independent checks within that item. On the next prompt choose the first ready task. Body studies can start independently of face work. Leave deferred editor tasks until explicitly requested.
+- Follow the list in order. If a prerequisite is missing, record **Blocked**, the exact missing input and the next useful action beside the item. Finish any independent checks within that item. Body studies can start independently of face work. Leave deferred editor tasks until explicitly requested.
 - Build each capability into the scripted pipeline. Use approved evidence and record rights before spending on captures. Keep private captures local. Plan any new AI work with its cost and use only authorised calls. A replay of approved inputs must need zero new AI calls or agent reviews. Follow the [build budget](../AGENTS.md). Keep preview output separate from publication.
 - Save the command, output or private asset key, matched comparison, worst failure, timings, peak memory and AI cost under `proof/` as applicable. Inspect the exported asset in the relevant view or motion. Include a short replay example for the next person. Add or test a [specialist skill](sculpt-pipeline.md#skills-and-handoff-for-fresh-agents) when a recurring judgement needs one.
-- Mark `[x]` only when the stated result is demonstrated. Append the date, evidence link and one-line finding on that item. An experiment can conclude that a method lost. Keep a failed delivery open. If the work needs another prompt, add a focused follow-up such as `03a` with its own finish line. Report one next item and stop.
+- Mark `[x]` only when the stated result is demonstrated. Append the date, evidence link and one-line finding on that item. An experiment can conclude that a method lost. Keep a failed delivery open. If the work needs another prompt, add a focused follow-up such as `03a` with its own finish line.
 
-## Sculpting
+## Phase 1. Sculpting
 
 **Starting point.** [Seven static heads](../proof/80-surface/HANDOFF.md) already exist. The shared recipe passed topology and export checks, but [none of 70 views](../proof/80-surface/checks/runs/holdout/land/common.csv) passed the strict whole-view depth test. The [capture tools](../proof/80-surface/README.md#new-portrait) and [offline solver](../proof/80-surface/heads.py) cover parts of the path. The earlier animated actors use different meshes. Keep the [shared solver](sculpt-pipeline.md#where-the-sculpt-ends-and-the-character-begins) independent of human anatomy from 01 onward.
 
@@ -32,7 +44,7 @@ To choose a task, replace “the next ready item” with its number, for example
 - [ ] **04 · Make sculpt iteration faster.** [Benchmark](sculpt-pipeline.md#fast-iteration-and-batch-production) a cold solve, unchanged replay and single edited view. Remove the largest measured source of wasted time. Compare elapsed time, memory, invalidation and geometry against a clean solve. Test Rust if the measured bottleneck warrants it. Retain the baseline if the improvement falls within measurement noise or harms quality.
 - [ ] **05 · Take a new portrait to a reviewed turnaround.** Use a permitted portrait and the [capture workflow](../proof/80-surface/README.md#new-portrait). Check identity, pose, illumination and missing angles, isolate a rejected observation and resume from an approved replacement. Deliver a ten-view input accepted by 01, its rights record, cost and a tested capture-review skill for ambiguous cases.
 
-## Face
+## Phase 2. Face
 
 Use the [face investigations](playable-character.md#the-first-three-investigations) and [previous lighting comparisons](../proof/63-lighting/README.md). Keep the dense neutral as the reference for every expression.
 
@@ -42,7 +54,7 @@ Use the [face investigations](playable-character.md#the-first-three-investigatio
 - [ ] **09 · Make a changeable line of dialogue.** Anchor upper teeth to the skull and lower teeth to the jaw. Fit gums, tongue and mouth lining for speech. Animate “Maybe we can meet at five” from permitted audio, then change the line. Inspect lip seals, lower lip to teeth, tongue contacts and audio timing from front and profile.
 - [ ] **10 · Restore expression range and moving skin.** Map the existing facial controls onto the new rig. Play a laugh, frown, asymmetric smile and speech with brow and gaze changes. Show stretch, compression and wrinkles under moving light, with and without extra shaders. Check neutral recovery and the worst combined poses.
 
-## Body
+## Phase 3. Body
 
 ![Full body, shared shoulder view and head close-up](images/capture-scales.jpg)
 
@@ -52,7 +64,7 @@ Use the [face investigations](playable-character.md#the-first-three-investigatio
 - [ ] **14 · Give the body continuous skin.** Build [reference-derived skin](full-character.md#complete-skin-across-outfit-changes), including hands, nails and inferred regions. Check seams, freckles, baked light and pigment under flat and moving lights. Change visible coverage and verify the underlying skin stays fixed.
 - [ ] **15 · Rig the full body.** Fit joints, weights, twist and pose corrections using the [current foundation](../pipeline/base.py) as a control. Save an editable rig and deformation skeleton with units, axes and rest pose. Compare fitted joints and garment bindings with the [existing wardrobe](../pipeline/wardrobe.py). Check squat, reach, grip and neck rotation, including shoulder volume, fingers and the head join.
 
-## First performance
+## Phase 4. First performance
 
 Use one [reference take](playable-character.md#the-shot-that-decides-whether-this-works) and [common import sample](character-portability.md#one-source-and-a-small-common-test). Ship assets and examples. The receiving engine owns gameplay and runtime simulation.
 
@@ -62,7 +74,7 @@ Use one [reference take](playable-character.md#the-shot-that-decides-whether-thi
 - [ ] **19 · Test a clean Godot import.** Play 17 in a fresh project, retarget another walk and reopen the saved setup. Compare feet, hip height, fingers, face tracks, sleeve and hair transparency. Keep import settings and separate source errors from retargeting losses.
 - [ ] **20 · Watch the first complete take in Three.js.** Combine rise, walk, gaze, dialogue and smile in a single camera move into close-up. Deliver a one-command local demo with play, scrub, reset and plain versus enhanced playback. Replay the same take in Thrum and Godot. Show matching frames and label missing features per target.
 
-## Customisation
+## Phase 5. Customisation
 
 Keep skin, wardrobe and groom choices independent. Start with fitted presets. Use [live changes](playable-character.md#how-much-can-change-live) within tested ranges. Show what happens at the limit and what requires a refit.
 
@@ -78,7 +90,7 @@ Keep skin, wardrobe and groom choices independent. Start with fitted presets. Us
 - [ ] **30 · Age the same adult.** Compare younger, current and older adult variants under identical light and acting. Separate facial volume, skin, hands, hairline, greying and posture. Confirm likeness in motion and identify which controls can change live.
 - [ ] **31 · Replay the customisation demo.** Add independent outfit, hair and fitted body choices to 20. Replay swimwear and winter gear on the same timeline, then stress a live change separately. Test breathing and soft-tissue settling with secondary motion on and off. Record contact failures and per-engine differences.
 
-## Production
+## Phase 6. Production
 
 - [ ] **32 · Build a second character without code changes.** Reuse the rig controls, outfit, groom and clip on a contrasting identity. Keep a third person outside tuning and test the frozen recipe on them. Compare close-ups, transfers and failures before expanding the cast.
 - [ ] **33 · Test interactions beyond the demo.** Move between walking, running, stopping and stairs. Reach for a prop, grip it with both hands and speak while carrying it. Check sockets, contact, uneven ground and independent upper-body motion on both characters.
@@ -88,7 +100,7 @@ Keep skin, wardrobe and groom choices independent. Start with fitted presets. Us
 - [ ] **37 · Hand the pipeline to a fresh agent.** Test the [skills and handoff](sculpt-pipeline.md#skills-and-handoff-for-fresh-agents) in a clean checkout. Reproduce the public fixture offline, diagnose a planted error and identify missing private inputs. With approved inputs, resume one edit. Fix gaps and record commands, skill evaluations and quota used.
 - [ ] **38 · Hand the kit to an animator.** In a clean project, change the line, retarget another walk and swap the jacket without our solver. Verify the edits survive reopening. Compare the final reference take in Three.js, native Thrum and Godot. Record remaining feature requests, rights and release checks. Keep unsupported claims out of the release.
 
-## Deferred editors
+## Phase 7. Deferred editors
 
 Both targets are required. Prepare their files in 35. Defer editor installation and practical validation until requested. Use the [editor test specifications](character-portability.md#required-editor-checks-deferred).
 
