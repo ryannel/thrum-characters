@@ -2,6 +2,13 @@
 
 Apply the `prompting-agents` skill before you hand a prompt to another agent.
 
+## Working through the character plan
+
+[The roadmap](docs/roadmap.md) is the single task tracker. For a roadmap request,
+work on the requested number or the first ready unchecked item. Follow its
+completion and evidence rules, update that item in place, then stop after one
+task. The linked design notes provide context.
+
 ## Choosing tests
 
 Start with the smallest check that exercises the change. For routine regression

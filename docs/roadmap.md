@@ -1,97 +1,96 @@
-# From portraits to portable characters
+# From ten views to a portable character
 
-**[General sculpting, humanoids first](sculpt-pipeline.md).** Keep camera solving, depth and normal fusion, surface reconstruction and evaluation reusable from the outset. The first product is a humanoid character kit. Prove the separation with one small synthetic shape alongside the head work. Other asset categories can wait.
+**One checkbox per prompt.** Choose the first ready item. Each ends with something you can open, play, compare or rerun. Track progress here and use the linked studies for technical detail.
 
-**[Scripted builds and agent handoff](sculpt-pipeline.md#what-should-run-without-an-agent).** An approved recipe should replay without new AI calls. Include stage timings, cache behaviour, costs and a reproducible example with each capability. Use [specialist skills](sculpt-pipeline.md#skills-and-handoff-for-fresh-agents) to resolve gaps that scripts cannot settle. A new agent should be able to resume the work from the checkout.
+> Work through the next ready item in docs/roadmap.md. Complete just that item, show me the result and the evidence, update the tracker, then stop.
 
-**[Fast iteration and batch production](sculpt-pipeline.md#fast-iteration-and-batch-production).** Start measuring with the first sculpt. Track time to the first usable result, time to revise one feature and distinct characters accepted per machine-hour. Test selective Rust implementations where profiling shows a bottleneck. Carry the same quality checks through every comparison.
+To choose a task, replace “the next ready item” with its number, for example “item 01”. The numbers stay fixed when the plan changes.
 
-**Release goal.** A developer should be able to download a finished character and its editable source, change the body, swap clothes, animate it, sell a game with it or redistribute the character itself, including modified versions. Plan for [open character releases](provenance.md#open-character-releases) when choosing references, tools and assets. A subscription or per-generation fee to create the character is acceptable. The existing showcase has separate terms.
+| Milestone | What you can see |
+| --- | --- |
+| 01 · First sculpt | A clay model beside its ten reference views, with a repeatable build. |
+| 20 · First performance | One person rises from a chair, walks and speaks as the camera moves into a close-up. |
+| 31 · Customisation | The same take in swimwear and winter gear, with different hair and a changing body. |
+| 38 · Handoff | Another team edits and animates the kit without our pipeline. |
 
-**[First humanoid investigations](playable-character.md#the-first-three-investigations).** Measure how much of a refined sculpt survives transfer to an animated face. Test a smile on saved evidence and run the [whole-character capture experiment](full-character.md) on known bodies alongside it. The plan below gives the wider release goals and candidate foundations.
+[01 Sculpting](#sculpting) · [06 Face](#face) · [11 Body](#body) · [16 First performance](#first-performance) · [21 Customisation](#customisation) · [32 Production](#production) · [39 Deferred editors](#deferred-editors)
 
-**[Target engines and demo plan](character-portability.md).** Deliver native Thrum assets from the first moving sample. Use Three.js for easy demos and Godot for an independent GLB import. Design for Unity and Unreal now. Their [required editor checks](character-portability.md#required-editor-checks-deferred) are deferred. Record Thrum gaps as [feature requests](character-portability.md#draft-requests-for-the-thrum-repository).
+## How to close a task
+
+- Follow the list in order. If a prerequisite is missing, record **Blocked**, the exact missing input and the next useful action beside the item. Finish any independent checks within that item. On the next prompt choose the first ready task. Body studies can start independently of face work. Leave deferred editor tasks until explicitly requested.
+- Build each capability into the scripted pipeline. Use approved evidence and record rights before spending on captures. Keep private captures local. Plan any new AI work with its cost and use only authorised calls. A replay of approved inputs must need zero new AI calls or agent reviews. Follow the [build budget](../AGENTS.md). Keep preview output separate from publication.
+- Save the command, output or private asset key, matched comparison, worst failure, timings, peak memory and AI cost under `proof/` as applicable. Inspect the exported asset in the relevant view or motion. Include a short replay example for the next person. Add or test a [specialist skill](sculpt-pipeline.md#skills-and-handoff-for-fresh-agents) when a recurring judgement needs one.
+- Mark `[x]` only when the stated result is demonstrated. Append the date, evidence link and one-line finding on that item. An experiment can conclude that a method lost. Keep a failed delivery open. If the work needs another prompt, add a focused follow-up such as `03a` with its own finish line. Report one next item and stop.
+
+## Sculpting
+
+**Starting point.** [Seven static heads](../proof/80-surface/HANDOFF.md) already exist. The shared recipe passed topology and export checks, but [none of 70 views](../proof/80-surface/checks/runs/holdout/land/common.csv) passed the strict whole-view depth test. The [capture tools](../proof/80-surface/README.md#new-portrait) and [offline solver](../proof/80-surface/heads.py) cover parts of the path. The earlier animated actors use different meshes. Keep the [shared solver](sculpt-pipeline.md#where-the-sculpt-ends-and-the-character-begins) independent of human anatomy from 01 onward.
+
+- [ ] **01 · Turn ten reference views into an inspectable sculpt.** Give the user one scripted entry point from Orla’s reviewed ten-view sheet through depth and normal generation or reuse, registration and fitting to a clay GLB. Open the reloaded mesh beside all ten views. Show the map requests a fresh run needs, then replay saved inputs offline with matching results, per-view errors and elapsed time. Show that a mismatched map is rejected.
+- [ ] **02 · Prove the same reconstruction works beyond heads.** Render the [asymmetric test object](sculpt-pipeline.md#first-engineering-brief) locally with a recess, thin edge and opening. Test how much the shared path recovers without human landmarks. Show a held-out angle, a conflicting input and what geometry was inferred. Recheck Orla after separating human assumptions.
+- [ ] **03 · Improve one measured sculpt defect.** Trace Arun’s shallow ear fold or another visible failure from the reference through registration, fitting and export. Compare the candidate and baseline in matched clay views and on a second head. Report coverage, fine relief and normal losses alongside gains. Keep the better shared recipe.
+- [ ] **04 · Make sculpt iteration faster.** [Benchmark](sculpt-pipeline.md#fast-iteration-and-batch-production) a cold solve, unchanged replay and single edited view. Remove the largest measured source of wasted time. Compare elapsed time, memory, invalidation and geometry against a clean solve. Test Rust if the measured bottleneck warrants it. Retain the baseline if the improvement falls within measurement noise or harms quality.
+- [ ] **05 · Take a new portrait to a reviewed turnaround.** Use a permitted portrait and the [capture workflow](../proof/80-surface/README.md#new-portrait). Check identity, pose, illumination and missing angles, isolate a rejected observation and resume from an approved replacement. Deliver a ten-view input accepted by 01, its rights record, cost and a tested capture-review skill for ambiguous cases.
+
+## Face
+
+Use the [face investigations](playable-character.md#the-first-three-investigations) and [previous lighting comparisons](../proof/63-lighting/README.md). Keep the dense neutral as the reference for every expression.
+
+- [ ] **06 · Put the sculpt on an animation mesh.** Transfer Orla’s likeness and fine detail to stable topology. Compare the sculpt, neutral rig and reimported asset at equal face size through blink, jaw opening, neck turn and return to rest. Repeat on Arun without person-specific fixes.
+- [ ] **07 · Make eyes track and blink convincingly.** Fit eye surfaces, lid contact, wet line and lashes. Show close-ups looking near, far, up and sideways with a blink and moving light. Check convergence, intersections, catchlights and return to rest.
+- [ ] **08 · Test a smile sculpt against the existing rig.** Use Mara’s saved smile and open-jaw views to fit posed surfaces after removing head motion. Compare the existing and candidate smile ramps through speech and back to neutral. Show cheek lift, asymmetry, lips and tooth exposure. Record which method to keep and why.
+- [ ] **09 · Make a changeable line of dialogue.** Anchor upper teeth to the skull and lower teeth to the jaw. Fit gums, tongue and mouth lining for speech. Animate “Maybe we can meet at five” from permitted audio, then change the line. Inspect lip seals, lower lip to teeth, tongue contacts and audio timing from front and profile.
+- [ ] **10 · Restore expression range and moving skin.** Map the existing facial controls onto the new rig. Play a laugh, frown, asymmetric smile and speech with brow and gaze changes. Show stretch, compression and wrinkles under moving light, with and without extra shaders. Check neutral recovery and the worst combined poses.
+
+## Body
 
 ![Full body, shared shoulder view and head close-up](images/capture-scales.jpg)
 
-**First integrated milestone** — recover known proportions from matched images at several scales. Compare full-length images alone, dedicated head views and additional shoulder views. Judge the integrated face against a dedicated close-up and the body against its intended shape. Repeat on a contrasting design.
+- [ ] **11 · Recover a known body under clothing.** Render two [known figures](playable-character.md#3-can-we-recover-the-body-without-copying-a-garment) as matte forms, in compressive garments and in loose layers. Compare silhouette-only fitting with local and approved provider depth and normal maps against hidden measurements and an unused oblique. Show where pressure or fabric biases the fit and which inputs earn their cost.
+- [ ] **12 · Find the cheapest capture that preserves the face.** Compare full-body, dedicated head and [overlapping shoulder views](full-character.md#5-first-experiment--does-the-middle-view-earn-its-cost) at fixed scale. Measure the join, stature and facial detail on both figures. Deliver a reusable camera recipe and a decision on the middle scale.
+- [ ] **13 · Build a complete neutral person.** Select an identity with [traceable rights](provenance.md#open-character-releases) and explicit proportions. Use the selected cameras and a smooth mannequin reference for volume. Mask garment pressure and label hidden anatomy. Deliver a continuous head, neck, hands, fingers, feet and body in clay. Inspect all sides and compare the face against 06.
+- [ ] **14 · Give the body continuous skin.** Build [reference-derived skin](full-character.md#complete-skin-across-outfit-changes), including hands, nails and inferred regions. Check seams, freckles, baked light and pigment under flat and moving lights. Change visible coverage and verify the underlying skin stays fixed.
+- [ ] **15 · Rig the full body.** Fit joints, weights, twist and pose corrections using the [current foundation](../pipeline/base.py) as a control. Save an editable rig and deformation skeleton with units, axes and rest pose. Compare fitted joints and garment bindings with the [existing wardrobe](../pipeline/wardrobe.py). Check squat, reach, grip and neck rotation, including shoulder volume, fingers and the head join.
 
-**First portable milestone** — one character stands up, walks and speaks as the camera moves in to a facial close-up. Compare the same performance in Three.js, Godot and Thrum, and identify any missing features per target. Change an outfit and haircut, then replay. Repeat on a contrasting build before expanding the library. Reserve a third person for an untuned test.
+## First performance
 
-## What the earlier studies can teach us
+Use one [reference take](playable-character.md#the-shot-that-decides-whether-this-works) and [common import sample](character-portability.md#one-source-and-a-small-common-test). Ship assets and examples. The receiving engine owns gameplay and runtime simulation.
 
-I inspected the local viewer's highest-detail GLBs. These observations describe the saved files. They say little about how the joints deform under load.
+- [ ] **16 · Animate the rise and walk.** Retarget a permitted clip onto 15. Release the hands from the chair, plant both feet, walk, turn and settle. Export in-place and root-motion versions. Show contact drift and verify travel happens once.
+- [ ] **17 · Make a small moving export.** Combine that body with a blink, lip closure, removable sleeve and hair card. Preserve names and bindings for the planned Unity and Unreal exports. Export a GLB from editable source. Reopen, scrub and reload it, swap the sleeve and bend the arm through a matched shape change. Save reference frames and control values for imports.
+- [ ] **18 · Test native Thrum delivery.** Recheck [Thrum’s current capabilities](character-portability.md#thrum-as-a-first-class-target). Export and cook the supported skeleton, animation and locomotion data. Compare posed vertices and foot contacts to 17. Give each missing feature a reproducible [request draft](character-portability.md#draft-requests-for-the-thrum-repository) and record the actual fallback.
+- [ ] **19 · Test a clean Godot import.** Play 17 in a fresh project, retarget another walk and reopen the saved setup. Compare feet, hip height, fingers, face tracks, sleeve and hair transparency. Keep import settings and separate source errors from retargeting losses.
+- [ ] **20 · Watch the first complete take in Three.js.** Combine rise, walk, gaze, dialogue and smile in a single camera move into close-up. Deliver a one-command local demo with play, scrub, reset and plain versus enhanced playback. Replay the same take in Thrum and Godot. Show matching frames and label missing features per target.
 
-| Available today | What we still need to establish |
-| --- | --- |
-| Ivar and Mara include a suit, boots, hands and collar. Orla, Arun and Ren end at a neck base. All five carry limb joints. | Can the portrait workflow build a complete body with continuous skin under interchangeable clothes? |
-| The [base mesh and rig](../pipeline/base.py) use template targets, joint landmarks and weights. The embedded performances include upper-body tracks. None of the five files contains leg animation. | Can we retarget one walk, preserve foot contact and combine it with speech and gaze? |
-| The current athletic control blends average to maximum muscle at average weight. The bundled universal targets cover those two endpoints. | We need licensed or authored lower-muscle and independent body-fat shapes, plus evidence that combinations deform well. |
-| The [wardrobe code](../pipeline/wardrobe.py) fits one suit pattern and shoes. Hair style currently influences garment shape, knit colour and hand tint. | Separate clothing and skin choices from the groom. Support different cuts, layers and exposed skin. |
-| The [lighting study](../proof/63-lighting/README.md) tested working-preview maps and playback on frozen heads. | Validate the actual bake, fit, exported files and engine rendering. Keep the last validated cast available. |
+## Customisation
 
-## Body capture checklist
+Keep skin, wardrobe and groom choices independent. Start with fitted presets. Use [live changes](playable-character.md#how-much-can-change-live) within tested ranges. Show what happens at the limit and what requires a refit.
 
-- [ ] Select one character with an auditable path to an open GLB and editable Blender source. Identify the rights behind every included texture, mesh, motion, groom and outfit before spending on captures.
-- [ ] Compare eligible paid and self-hosted depth and normal estimators against silhouettes alone. Record cost per accepted fit. Use known geometry first and keep a side view outside fitting. Measure depth residuals, angular errors and final silhouette error separately.
-- [ ] Lock a whole-person brief and plan the three camera scales. Define the inputs, hidden checks and scale anchor before fitting.
-- [ ] Render two known figures offline. Change the initial proportions and camera estimates, then measure how much the fit recovers.
-- [ ] Compare the [capture variants](full-character.md#5-first-experiment--does-the-middle-view-earn-its-cost) on identical inputs. Review the head at the same pixel size before and after assembly.
-- [ ] Test [reference-derived skin](full-character.md#complete-skin-across-outfit-changes) on the chosen freckled character. Change hairstyle and outfit without changing pigment. Check inferred areas separately.
-- [ ] Plan the smallest missing set of generated observations. Record per-view cost, allowed retries and rejected images before expanding to a batch.
-- [ ] Test the leading design in motion. Keep the results and failed cases in a new proof directory.
+- [ ] **21 · Change weight and muscle independently.** Register lighter, heavier, less muscular and more muscular targets to one identity. Test the nine low, neutral and high combinations, checking circumferences, joint placement, stride and facial identity. Save the recipes and compare with the current athletic control.
+- [ ] **22 · Fit a different skeletal frame.** Change stature, limb ratios, hips and shoulders. Refit joints and replay the chair rise, walk and a two-handed prop grip. Document measurement inputs, compatible poses and where a new bind pose is required.
+- [ ] **23 · Swap swimwear and a fitted outfit.** Fit a swimsuit, top, trousers and footwear independently of the groom. Change outfits on two builds, including seated and raised-arm poses. Check seams, skin exposure, gaps and pressure. Show that removing a garment restores the original body.
+- [ ] **24 · Fit winter layers.** Add a loose jacket and boots with explicit layer order, covered regions and sizing. Swap the jacket during playback. Inspect collar, cuffs and hem through crouching, turning and reaching with simulation off.
+- [ ] **25 · Change shape while moving.** Animate muscle and weight through the supported range and back during the rise. Drive matching body and garment shapes. Check intermediate collisions, bent elbows, size limits and save/reload. Compare memory and frame cost with fitted presets.
+- [ ] **26 · Test cloth motion and clipping.** Compare the skinned jacket with a simulated or corrected hem through a turn, abrupt stop and seek. Assess the [NVIDIA candidate](playable-character.md#clothing-and-the-nvidia-experiment) against the same clip where supported. Report crossings, cost, host requirements and the portable result with simulation disabled.
+- [ ] **27 · Swap scalp hairstyles.** Fit editable guides from styled and isolated hair views. Deliver short, loose and tied styles with portable cards. Compare temples, crown, nape and silhouette under rotating light and during a head turn with a hat and collar.
+- [ ] **28 · Groom facial hair, brows and lashes.** Attach roots to moving skin and lid edges. Show clean-shaven, stubble and beard states through blink, smile and speech. Inspect root drift, residual pigment and clipping with the [existing grooming evidence](facial-hair.md).
+- [ ] **29 · Grow, cut and restyle hair.** Change regional lengths, comb, trim, shave and regrow. Save halfway and reload. Check continuity, collisions and which changes require switching guide sets. Repeat in wind and after a sudden stop.
+- [ ] **30 · Age the same adult.** Compare younger, current and older adult variants under identical light and acting. Separate facial volume, skin, hands, hairline, greying and posture. Confirm likeness in motion and identify which controls can change live.
+- [ ] **31 · Replay the customisation demo.** Add independent outfit, hair and fitted body choices to 20. Replay swimwear and winter gear on the same timeline, then stress a live change separately. Test breathing and soft-tissue settling with secondary motion on and off. Record contact failures and per-engine differences.
 
-## Foundation candidates
+## Production
 
-The [existing MPFB data](provenance.md), the 52-bone Mixamo-compatible layout and [MHCLO bindings](https://static.makehumancommunity.org/mpfb/docs/assets/concept_clothes_hair_bodyparts.html) provide a useful control. Evaluate their [shape range](https://static.makehumancommunity.org/mpfb/docs/assets/concept_targets.html), [joint fitting](https://static.makehumancommunity.org/mpfb/developer/rigging_and_posing.html), face resolution and garment behaviour against the new requirements. A locally refined face on a continuous body and a separately parameterised face with a shared neck boundary are both candidates.
+- [ ] **32 · Build a second character without code changes.** Reuse the rig controls, outfit, groom and clip on a contrasting identity. Keep a third person outside tuning and test the frozen recipe on them. Compare close-ups, transfers and failures before expanding the cast.
+- [ ] **33 · Test interactions beyond the demo.** Move between walking, running, stopping and stairs. Reach for a prop, grip it with both hands and speak while carrying it. Check sockets, contact, uneven ground and independent upper-body motion on both characters.
+- [ ] **34 · Budget close-up, gameplay and crowd assets.** Set [reference hardware and scene targets](playable-character.md#what-game-ready-means-here). Export detail levels and measure deformation, materials, cloth, hair, draw calls and memory. Show the camera crossing each transition and document supported crowd sizes.
+- [ ] **35 · Package an editable character kit.** Export Blender source, GLB, FBX variants, textures, rigs, clips, modular parts, mappings and presets from one revision. Verify file contents and round trips. Include provenance, redistribution terms and a [compatibility table](character-portability.md#evidence-for-each-release). Mark untested imports explicitly.
+- [ ] **36 · Run a production batch.** Agree a cast size, deadline, machine and cost budget. Compare serial and bounded parallel builds, interrupt a worker and include one missing input. Verify recovery, equivalent accepted results within declared tolerances, time to first asset, memory, cost and distinct accepted characters per machine-hour. Repeat the optimisation decision from 04 on the measured bottleneck.
+- [ ] **37 · Hand the pipeline to a fresh agent.** Test the [skills and handoff](sculpt-pipeline.md#skills-and-handoff-for-fresh-agents) in a clean checkout. Reproduce the public fixture offline, diagnose a planted error and identify missing private inputs. With approved inputs, resume one edit. Fix gaps and record commands, skill evaluations and quota used.
+- [ ] **38 · Hand the kit to an animator.** In a clean project, change the line, retarget another walk and swap the jacket without our solver. Verify the edits survive reopening. Compare the final reference take in Three.js, native Thrum and Godot. Record remaining feature requests, rights and release checks. Keep unsupported claims out of the release.
 
-Use Ivar and Mara as inexpensive motion controls for joint coverage, squat, reach, twist, stride and collar clearance. Choose the foundation on fit, deformation, detail retention, licensing and runtime cost. The previous wardrobe and joint hierarchy have no special status in the new design.
+## Deferred editors
 
-## Build order
+Both targets are required. Prepare their files in 35. Defer editor installation and practical validation until requested. Use the [editor test specifications](character-portability.md#required-editor-checks-deferred).
 
-These milestones describe the humanoid work. Start with the [shared reconstruction proof](sculpt-pipeline.md#first-engineering-brief) during the first face transfer. Keep the face work below running alongside body development. Scripted replay, cost reporting and handoff evidence start with the first study.
-
-| Order | Work | Evidence to move on |
-| --- | --- | --- |
-| 1 · Complete body | Establish units, axes, rest pose, joint names, skin topology and the head-to-neck join. Finish hands, fingers, feet, nails, skin colour and detail across exposed areas. Define a body recipe independent of hairstyle and outfit. | One existing dressed character and one portrait-only character can share the body process. Inspect seams under Flat and moving light during neck and shoulder motion. Verify the close-up against the dedicated head reference. |
-| 2 · Rig and movement | Fit joint centres per body, transfer weights, add twist support and pose corrections where needed. Define root motion, in-place playback, foot and hand targets, gaze and facial layering. Test imports early. | Stand, walk, stop, turn, reach and talk on two bodies. Compare the same frames in Three.js, Godot and the native Thrum sample. Test a third person outside tuning. |
-| 3 · Body variation | Add independent muscle and fat controls below and above neutral. Support height, limb ratios, shoulder and hip breadth, torso length and regional distribution. Refit joints, collision shapes and weights from the resolved body. | Test low, neutral and high on both axes including all four corners. Record circumference, reach, floor height and deformation. A change to muscle must not silently change height, face identity or outfit selection. |
-| 4 · Wardrobe | Define an outfit recipe and test two different garment patterns. Add a fitted top and trousers, then a loose jacket and footwear. Define garment slots, layer order, ease, attachment, material variants, coverage masks, fit corrections and supported shape ranges. | Swap outfits on the same actor and fit the same garment on different builds. Raise arms, sit, crouch and walk. Check exposed skin, seams, hair, cloth intersections and silhouette before enabling simulation. |
-| 5 · Secondary motion | Add breathing, soft-tissue jiggle, and cloth motion for loose panels, hems and sleeves. Share body collision shapes with hair and accessories. Define stiffness, damping, limits, garment support and per-region controls. | Compare simulation off and on during a jog, stop, jump landing and turn. Check settling, collisions, frame-rate changes, pauses, teleports and transitions between detail levels. A stable fallback works with physics disabled. |
-| 6 · Production and scale | Validate sustained batch throughput, versioned exports, clip and outfit libraries, import presets, performance budgets and publication checks. | A new portrait uses an existing body recipe, clip and outfit without new code. The batch meets its agreed time, cost and memory budgets and survives interruption. An approved build replays without AI. A fresh agent can resume it from the documented evidence. Each advertised detail level meets its published resource budget in the reference scenes. |
-
-See the [performance and contact tests](playable-character.md#performance-and-contact-tests) for the evidence required at each milestone.
-
-**Why this order?** Test the moving rig before multiplying body shapes. Stabilise body shape and garment fit before adding dynamics. Try a rough garment and an engine import early so their constraints feed back into the body design.
-
-## Ongoing face and hair work
-
-Use the [previous comparison](../proof/63-lighting/README.md) as the baseline. Pick one visible failure per pass and keep a contrasting case outside tuning.
-
-| Priority | Investigation | Check |
-| --- | --- | --- |
-| 1 · Eyes and skin | Residual baked light around the eyes, displaced eyelid evidence, wet line, lid contact, gaze convergence and catchlights. Check the forehead-to-cheek regressions on Mara and Arun. | Compare portrait, generated front, UVs, Flat, Clay and moving light. Blink while looking up, down and sideways. Review false accepts and false rejects on the next authorised captures. |
-| 2 · Likeness and expression | Orla's lower-face proportions, smile, lip corners, gum and tooth visibility. Recheck the nose, ear, chin and neck in the production bake. | Match lens and expression before comparing landmarks. Inspect neutral, Soft, full smile, laugh and speech from both sides. Preserve distinct smiles and the original control range. |
-| 3 · Scalp and facial hair | Orla's temple transition and sparse bob, Arun's crown, rear silhouette, chin coverage and residual openings. Keep Ivar's stubble and clean faces as controls. | Separate cards, fibres and lighting. Rotate the key, check side and rear gaps at matched pixels, then repeat in motion with a collar and wind. |
-
-## Character delivery checks
-
-- **Hands and interaction.** Grip poses, two-handed props, sockets for tools and accessories, reaching, seated contact, stairs and uneven ground.
-- **Animation tests.** Walk and run transitions, starts, stops, turns, gestures, expression timing, speech sync, eye contact and independent upper and lower body layers. Supply clips and rig mappings. Host projects own gameplay controllers.
-- **Character authoring.** Reusable presets, measurement inputs, outfit previews, seeded variation, clear unsupported combinations and a record of what came from references versus defaults. A face alone cannot determine build, height or clothing size.
-- **Rendering and scale.** Match skin and fabric under different environments. Budget bones, morphs, textures, draw calls, simulation and memory separately for close dialogue, gameplay and crowds. Check popping when switching levels.
-- **Asset ownership and portability.** Track source licences and redistribution rights. Record which features survive interchange, which remain editable in Blender and which need optional engine setup. Test each advertised export in a clean project.
-
-## Decisions to make before committing to the body format
-
-| Question | Proposed starting point | Revisit when |
-| --- | --- | --- |
-| Are body sliders live in game? | Export a ready-fitted character and test matching live morphs on the body and garments over a declared range. | A shape needs a different bind pose, garment size, collision setup or hair layout. |
-| What drives the body? | Use explicit measurements or presets. Keep a shared skeleton hierarchy with fitted joint positions. | The baseline exposes a topology or motion constraint. |
-| How are clothes made? | Reuse licensed patterns and deterministic fitting. Treat colour and fabric separately from cut. | A garment cannot fit its declared range or needs a distinct construction. |
-| What owns movement? | Supply a root-motion clip and an in-place version. Document the root track and foot contacts. | A receiving project imports the motion twice or loses it. |
-| What gets simulated? | Start with stable skinned shapes, then add bounded motion where it visibly improves a shot. | The on/off comparison establishes a benefit within budget. |
-
-## Review cadence
-
-Follow [the test and runtime notes](../AGENTS.md). Use saved assets, targeted checks and short matched clips during development. For each pass record the baseline, changed inputs, elapsed time, held case, regressions and what remains uncertain. Keep new work in a preview until the existing publication checks and the relevant body, outfit and motion checks pass. Reserve full-cast rebuilds for decisions that actually require them.
+- [ ] **39 · Validate Unity.** Compare Generic and Humanoid imports, blend shapes, root motion and modular binding in a clean project. Replay the changed line, jacket and retargeted walk. Save version, preset, matched frames and losses.
+- [ ] **40 · Validate Unreal Engine.** Import skeletal meshes, animation and morph targets. Test retargeting and modular assembly with the same changed performance. Save version, preset, matched frames and losses. Update the compatibility table for each verified feature.
