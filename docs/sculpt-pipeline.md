@@ -45,7 +45,7 @@ The routine path should accept one recipe, plan dependencies, resume valid work,
 
 ## Shared review requirements
 
-The [roadmap](roadmap.md#one-place-to-review-the-work) defines what to show at each phase. Start with the [existing head viewer](../proof/80-surface/README.md#look-at-the-same-surface) and its [inspection procedure](../proof/80-surface/thrum-merge-review/SKILL.md). Use its current camera links and record the export key for task 01. Task 01a makes the selected revision and comparison reproducible from the link itself.
+The [roadmap](roadmap.md#one-place-to-review-the-work) calls for one place to inspect results across phases. Start with the [existing head viewer](../proof/80-surface/README.md#look-at-the-same-surface) and its [inspection procedure](../proof/80-surface/thrum-merge-review/SKILL.md). Use its current camera links and record the export key for task 01. Task 01a makes the selected revision and comparison reproducible from the link itself.
 
 **One result for both reviewers.** Have the producing script register the saved inputs, output, checks, measurements and failures together under the task and build. The viewer and the agent read the same record. Show the selected asset key, units and source of each measurement. Label what was observed, inferred, withheld or unavailable. Keep earlier records accessible after the default changes. Opening a result must work offline without rebuilding the asset or spending AI quota.
 
