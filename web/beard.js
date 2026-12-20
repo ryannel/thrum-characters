@@ -1,30 +1,75 @@
 import * as T from 'three'
-import {AssetMismatch} from './assets.js'
+import {AssetMismatch,inspectPigment} from './assets.js'
 
 // Most beard tips are thinner than a display pixel, even at portrait
 // distance. Integrate a smooth pixel filter across the physical ribbon. The
 // integral of its opacity is the projected width. Binary depth writes and
 // stochastic discard would make single samples flash between frames.
-function filament(extended){
+function filament(layer='single'){
+  const extended=layer!=='single', front=layer==='facing'
   const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.88,side:T.DoubleSide,
     transparent:true,depthWrite:false,forceSinglePass:true})
   const viewport={value:new T.Vector4()}
   material.onBeforeRender=renderer=>renderer.getCurrentViewport(viewport.value)
-  material.customProgramCacheKey=()=>extended?'filament-curved':'filament'
+  material.customProgramCacheKey=()=>'filament-'+layer
   material.onBeforeCompile=shader=>{
     shader.uniforms.viewRect=viewport
-    shader.vertexShader='attribute vec4 spread; varying vec2 band; uniform vec4 viewRect;\n'+shader.vertexShader
+    // At the free ends a line can travel several screen pixels in a
+    // short turn. Widen the analytic pixel filter gradually towards a
+    // moving free end. Its integral, hence the strand width, is unchanged.
+    const filter=extended?'(1.25+.36*smoothstep(.14,.80,shaft.w))':'1.'
+    // At a jaw silhouette the tips on the far cheek can project in
+    // front of the near cheek. Draw the far roots first. Share a strand
+    // smoothly between passes as its moving triangle turns edge-on.
+    const side=extended?'varying float facingSide;\n':''
+    const facing=extended?`
+        vec3 toEye=isOrthographic?vec3(0.,0.,1.):normalize(-(modelViewMatrix*vec4(position-spread.xyz,1.)).xyz);
+        facingSide=smoothstep(-.19,.19,dot(normalize(normalMatrix*normal),toEye));`:''
+    // Over compositing gives a = near + (1 - near) * far. Reusing the
+    // filtered opacity on both passes would darken the turning region.
+    const opacity=extended?`
+        float frontAlpha=diffuseColor.a*facingSide;
+        diffuseColor.a=${front?'frontAlpha':'(diffuseColor.a-frontAlpha)/max(.000001,1.-frontAlpha)'};`:''
+    // A flat ribbon turns edge-on on a round chin even when the shaft
+    // itself is broadside to the camera. Project the cylinder around the
+    // same carried centreline. Retain the checked radius and fade back
+    // to the original footprint on short stubble and end-on strands.
+    const tube=extended?`
+        vec3 local=(modelViewMatrix*vec4(position-spread.xyz,1.)).xyz;
+        vec2 axis2=shaft.xy+local.xy*shaft.z/max(.0001,-local.z);
+        vec2 tangent=axis2/max(.0001,length(axis2));
+        float radial=length(mat3(modelViewMatrix)*spread.xyz);
+        float px=radial*projectionMatrix[1][1]*viewRect.w*.5/centre.w;
+        float reach=smoothstep(.02,.4,shaft.w)*smoothstep(.06,.3,length(axis2));
+        // On a long free end the middle of the shaft still contributes
+        // close to its root diameter. Concentrate the optical taper in
+        // the final third. Leave the actual pins, tip and maximum diameter
+        // untouched, including the crossing tests on the animated ribbon.
+        float t=mod(float(gl_VertexID/2),4.)/3.;
+        float falloff=(1.-.9*t*t*t)/max(.1,1.-.9*t);
+        px*=mix(1.,falloff,reach);
+        radius=mix(radius,vec2(-tangent.y,tangent.x)*px*spread.w,reach);
+        if(reach>0.)gl_Position.xy=centre.xy+2.*radius*centre.w/viewRect.zw;`:''
+    shader.vertexShader=side+'attribute vec4 spread; varying vec2 band; uniform vec4 viewRect;\n'+shader.vertexShader
       .replace('#include <project_vertex>',`#include <project_vertex>
+        ${facing}
         vec4 centre=projectionMatrix*modelViewMatrix*vec4(position-spread.xyz,1.);
         vec2 radius=(gl_Position.xy/gl_Position.w-centre.xy/centre.w)*viewRect.zw*.5;
+        ${tube}
         float width=length(radius);
-        band=vec2(spread.w*(width+1.),width);
-        gl_Position.xy+=2.*radius/max(width,.0001)*gl_Position.w/viewRect.zw;`)
-    shader.fragmentShader='varying vec2 band;\n'+shader.fragmentShader
+        band=vec2(spread.w*(width+${filter}),width);
+        gl_Position.xy+=2.*${filter}*radius/max(width,.0001)*gl_Position.w/viewRect.zw;`)
+    shader.fragmentShader=side+'varying vec2 band;\n'+shader.fragmentShader
       .replace('#include <normal_fragment_begin>',T.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;', ''))
-      .replace('vec3 outgoingLight = totalDiffuse + totalSpecular','vec3 outgoingLight = totalDiffuse + totalSpecular*.18')
+      .replace('vec3 outgoingLight = totalDiffuse + totalSpecular',
+        extended?`// Free shafts occlude one another. Keep the observed
+          // pigment variation and subdue the unoccluded display glint.
+          float shelter=smoothstep(.1,.74,shaft.w);
+          vec3 outgoingLight = totalDiffuse*mix(1.,.72,shelter)+totalSpecular*mix(.18,.062,shelter)`:
+          'vec3 outgoingLight = totalDiffuse + totalSpecular*.18')
       .replace('#include <opaque_fragment>',`
-        diffuseColor.a*=smoothstep(-1.,1.,band.x+band.y)-smoothstep(-1.,1.,band.x-band.y);
+        diffuseColor.a*=smoothstep(-${filter},${filter},band.x+band.y)-smoothstep(-${filter},${filter},band.x-band.y);
+        ${opacity}
         #include <opaque_fragment>`)
     if(extended){
       // Reconstruct the derivative in the carried local basis. Free ends
@@ -35,6 +80,8 @@ function filament(extended){
           vec3 axis=fibre.x*cross(across,normal)+fibre.y*across+fibre.z*normal;
           shaft=vec4(normalMatrix*axis,fibre.w);`)
       shader.fragmentShader='varying vec4 shaft;\n'+shader.fragmentShader
+        .replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+          if(facingSide${front?'<=0.':'>=1.'})discard;`)
         .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
           vec3 along=shaft.xyz*inversesqrt(max(1.e-8,dot(shaft.xyz,shaft.xyz)));
           vec3 eye=isOrthographic?vec3(0.,0.,1.):normalize(vViewPosition);
@@ -48,7 +95,7 @@ function filament(extended){
 
 // The face has a single Head weight. Rebuild each shaft's local frame on
 // its moving triangle, then let Head move all the local coordinates once.
-export function beardLayer(face,head,info,bytes) {
+export function beardLayer(face,head,info,bytes,displayMode) {
   const {beard,resources}=info, index=face.geometry.index.array
   const n=beard.count, extended=beard.format===3, stride=extended?16:12
   const matrix=face.skeleton.boneInverses[face.skeleton.bones.indexOf(head)]
@@ -115,10 +162,24 @@ export function beardLayer(face,head,info,bytes) {
   geometry.setAttribute('spread',spread)
   geometry.setAttribute('color',color)
   if(fibre)geometry.setAttribute('fibre',fibre)
-  const material=filament(extended)
+  const material=filament(extended?'away':'single')
   const mesh=new T.Mesh(geometry,material)
   mesh.name='Beard'
   mesh.frustumCulled=false
+  const facing=extended?filament('facing'):null
+  mesh.receiveShadow=extended
+  inspectPigment(material,displayMode)
+  inspectPigment(facing,displayMode)
+  if(facing){
+    // Share every animated buffer and inherit visibility, exactly as for
+    // the short single-pass stubble. Both passes precede the scalp hair.
+    const near=new T.Mesh(geometry,facing)
+    near.name='Beard facing'
+    near.receiveShadow=true
+    near.frustumCulled=false
+    near.renderOrder=.1
+    mesh.add(near)
+  }
   head.add(mesh)
   const last=new Float64Array(face.morphTargetInfluences.length).fill(NaN)
   let dirty=true
@@ -166,5 +227,10 @@ export function beardLayer(face,head,info,bytes) {
     position.needsUpdate=normal.needsUpdate=spread.needsUpdate=true
   }
   update()
-  return {mesh,update,dispose(){mesh.removeFromParent();geometry.dispose();material.dispose()}}
+  return {mesh,update,dispose(){
+    mesh.removeFromParent()
+    geometry.dispose()
+    material.dispose()
+    facing?.dispose()
+  }}
 }

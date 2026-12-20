@@ -3,7 +3,7 @@ from pathlib import Path
 import sys
 import unittest
 import numpy as np
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'pipeline'))
+sys.path[:0]=[str(Path(__file__).resolve().parents[1]/p) for p in ('pipeline','tests','scripts')]
 from beard import bind,evidence
 
 
@@ -35,6 +35,64 @@ class BeardTest(unittest.TestCase):
 
 
 class GrowthTest(unittest.TestCase):
+    def test_short_profile_keeps_its_edges_even_when_dense(self):
+        from facial_growth import fixture
+        from beard_signal import texture
+        from unittest.mock import patch
+        rgb,q,_=fixture('full')
+        data=evidence(rgb,q)
+        safe=data['safe']
+        args=(data['rgb'],safe,~safe,data['exposure'])
+        dense=texture(*args)
+        with patch('beard_signal.root_support',side_effect=lambda f,*args:f):
+            without_fringe=texture(*args)
+        short=texture(*args,length_cap=0.)
+        self.assertGreater(dense['length'].max(),.5)
+        self.assertGreater(np.max(without_fringe['weight']-dense['weight']),.1)
+        self.assertFalse(short['length'].any())
+        np.testing.assert_array_equal(short['weight'],without_fringe['weight'])
+
+    def test_root_field_never_promotes_a_highlight_or_short_stubble(self):
+        from beard_signal import root_support
+        y,x=np.indices((120,120),dtype='f')
+        # A dense mat at the left. Neighbouring bright fibres can extend
+        # past the support of the roots onto the bare cheek at the right.
+        mass=np.clip((70-x)/12.,0.,1.)
+        length=np.clip((65-x)/19.,0.,1.)
+        density=.2+np.clip((68-x)/18.,0.,1.)*3.
+        bare=x>98
+        for polarity in (1.,-1.):
+            signal=np.log(150.+polarity*62.*np.clip((66.-x)/12.,0.,1.))*100.
+            clean=root_support(mass,length,density,signal,bare)
+            self.assertTrue((clean>=0).all() and (clean<=mass).all())
+            self.assertLess(float(clean[:,64:69].mean()),.06)
+            np.testing.assert_array_equal(clean[:,:40],mass[:,:40])
+            # No identifiable edge in structured texture, no confirmed
+            # interior, no cheek or a stubble-only patch all abstain.
+            for f,l,r,b in [(mass,length,density*0+.2,bare),(mass,length*0,density,bare),
+                            (mass*.3,length,density,bare),(mass,length,density,bare&False)]:
+                np.testing.assert_array_equal(root_support(f,l,r,signal,b),f)
+
+    def test_realised_roots_respect_light_and_dark_growth_boundaries(self):
+        from facial_growth import fixture
+        for k in ('full','patch','silver','two-tone'):
+            rgb,q,truth=fixture(k,seed=713,lighting=-.37,scale=1.14)
+            d=evidence(rgb,q)
+            mask=d['weight']>.14
+            with self.subTest(case=k):
+                self.assertGreater((truth&mask).sum()/truth.sum(),.85)
+                self.assertGreater((truth&mask).sum()/max(1,mask.sum()),.9)
+                # Actually attach to a flat two-triangle patch, then test
+                # barycentric positions independently of the threshold.
+                p=np.array([[0.,0.,0.],[720.,0.,0.],[0.,580.,0.],[720.,580.,0.]])
+                faces=np.array([[0,1,2],[2,1,3]])
+                roots=bind(d,p,faces,p[:,:2]@d['axes']+d['origin'])
+                a,b,c=p[faces[roots[:,0].astype(int)]].transpose(1,0,2)
+                loc=a+(b-a)*roots[:,1:2]+(c-a)*roots[:,2:3]
+                x,y=np.rint(loc[:,:2]).astype(int).T
+                self.assertTrue(np.all(d['margin'][y,x]>2.8))
+                self.assertGreater(truth[y,x].mean(),.95)
+
     def test_registered_shine_cannot_supply_stubble_missing_in_the_source(self):
         from facial_growth import fixture
         # A non-integral change of pitch makes the variance of a
@@ -52,6 +110,53 @@ class GrowthTest(unittest.TestCase):
                         self.assertTrue(d['report']['active'])
                         self.assertGreater((truth&mask).sum()/truth.sum(),.5)
                         self.assertFalse(d['length'].any())
+
+    def test_persistent_glare_at_different_scales_does_not_seed_roots(self):
+        from facial_growth import fixture
+        from oblique_light import cheek,draws
+        from inspect_growth import samples
+        # A dense region cleared the old long-hair test even though
+        # the camera had correctly rejected the short-hair response.
+        original=fixture('glare',278615886,.713,1.241)
+        grid=list(draws(samples(101010,54),101010))
+        for rgb,p,_ in [original,*[cheek(**grid[i]) for i in (0,10,15,41,53)]]:
+            result=evidence(rgb,p)
+            self.assertFalse(result['report']['active'])
+            self.assertFalse(result['weight'].any())
+            self.assertFalse(result['length'].any())
+
+    def test_pooling_only_reconsiders_neighbouring_eligible_cores(self):
+        from beard_signal import CORE,filament_contrast,filter_grain
+        # Symmetric ridges with unit excess kurtosis. Each piece
+        # carries too few independent samples to establish growth.
+        values=np.tile([1.,-1.,0.,0.,0.,0.,0.,0.],64)
+        self.assertFalse(filament_contrast(values))
+        self.assertTrue(filament_contrast(np.tile(values,2)))
+        self.assertFalse(filament_contrast(np.tile(values,2),.5))
+        self.assertFalse(filament_contrast(np.zeros(1200)))
+        self.assertFalse(filament_contrast(np.empty(0)))
+        def accepted(bridge,*,excluded=False,strong=False):
+            ids=np.array([[1]*512+[0]*16+[2]*512])
+            sample=np.array([np.r_[values,np.zeros(16),values]])
+            if strong:sample[0,:512]=np.tile([1.,-1.],256)
+            supported=np.array([False,True,not excluded])
+            field=np.where(ids>0,1.,bridge)
+            filter_grain(ids,field,supported,sample,1.)
+            return supported.tolist()
+        self.assertEqual(accepted(CORE*.75),[False,True,True])
+        self.assertEqual(accepted(CORE*.25),[False,False,False])
+        self.assertEqual(accepted(CORE*.75,excluded=True),[False,False,False])
+        self.assertEqual(accepted(CORE*.75,strong=True),[False,True,False])
+
+    def test_both_pieces_of_a_light_moustache_survive_the_contrast_test(self):
+        from facial_growth import fixture
+        rgb,p,truth=fixture('pale',101816275,-.716,1.069)
+        data=evidence(rgb,p)
+        y,x=np.indices(truth.shape)
+        active=(data['weight']>.14)&truth
+        self.assertTrue((active&(y<300)&(x<310)).any())
+        self.assertTrue((active&(y<300)&(x>330)).any())
+        self.assertTrue((active&(y>380)).any())
 
     def test_auxiliary_density_cannot_promote_a_small_patch_to_a_long_beard(self):
         from beard_surface import length_support

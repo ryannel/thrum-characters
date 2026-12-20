@@ -41,7 +41,7 @@ def projection(data,q,*,surface=False):
     return weight,length,np.clip(pigment,6.,245.),sample(data['flow'],q)
 
 
-def profile(fit,side,ear_front):
+def profile(fit,side,ear_front,*,length_cap=1.):
     """Work at the same physical pitch in both side cameras, +u anterior.
 
     The first sculpt has no registered scan. Use its own lateral material
@@ -89,7 +89,7 @@ def profile(fit,side,ear_front):
     ref=float(np.median(cv2.cvtColor(photo,cv2.COLOR_RGB2GRAY)[bare]))
     upper=nose*ramp(ear_front+7.,-17.,z)
     safe=valid&(z>ear_front-9.)&(h>np.maximum(5.,upper))&(h<jaw+5.)&(z<6.)
-    data=texture(photo,safe,bare,ref)
+    data=texture(photo,safe,bare,ref,length_cap=length_cap)
     data.update(rgb=photo,origin=o,support=support,inputs={k:digest(fit.d/k) for k in sources})
     return data
 
@@ -200,9 +200,11 @@ class Growth:
         if not hasattr(fit,'growth_views'):
             views={}
             for side in (-1,1):
-                area=data['report']['supportMm2']['right' if side>0 else 'left']
+                zone='right' if side>0 else 'left'
+                area=data['report']['supportMm2'][zone]
                 if area<=0:continue
-                plate=profile(fit,side,ears.front[int(side>0)])
+                plate=profile(fit,side,ears.front[int(side>0)],
+                              length_cap=length_support(data,data['zones'][zone]))
                 if plate is not None:views[side]=plate
             plate=underside(fit,data,p,tri)
             if plate is not None:views[2]=plate

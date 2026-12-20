@@ -96,7 +96,7 @@ def audit(folder,mode):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('folder',type=Path)
-    parser.add_argument('--mode',choices=('mix','smile','turn'),default='mix')
+    parser.add_argument('--mode',choices=('mix','smile','speech','turn'),default='mix')
     parser.add_argument('--out',type=Path,required=True)
     opt=parser.parse_args()
     result=audit(opt.folder.resolve(),opt.mode)

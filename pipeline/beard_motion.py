@@ -39,10 +39,11 @@ def viewer_sequence(mode,expressive=True,*,resolved=False):
           const j=Math.min(keys.length-2,Math.floor(i/11)),t=(i-11*j)/11
           result.push({controls:mixPose(p[keys[j]],p[keys[j+1]],t*t*(3-2*t)),motion:null})
         }
-    }else if(mode==='smile'){
-        const n=Math.ceil(duration.Smile*30)
+    }else if(mode==='smile'||mode==='speech'){
+        const action=mode==='smile'?'Smile':'Speech'
+        const n=Math.ceil(duration[action]*30)
         for(let i=0;i<=n;i++){
-          const q=frame('Smile',duration.Smile*i/n,1,active==='1')
+          const q=frame(action,duration[action]*i/n,1,active==='1')
           result.push({controls:q.weights,motion:q.motion})
         }
     }else if(mode==='turn'){

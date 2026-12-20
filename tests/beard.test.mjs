@@ -22,6 +22,7 @@ test('beard tracks the barycentric root and tilts with the moving triangle',()=>
   const {face,head,info,data}=sample()
   const layer=beardLayer(face,head,info,data.buffer)
   const {position,normal,spread}=layer.mesh.geometry.attributes
+  assert.equal(layer.mesh.children.length,0)
   assert.equal(layer.mesh.material.transparent,true)
   assert.equal(layer.mesh.material.depthWrite,false)
   for(const w of [0,.5,1,.25,0]){
@@ -47,6 +48,7 @@ test('a symmetric stretch does not spin a hair around its anchor',()=>{
   info.beard.format=2
   face.geometry.morphAttributes.position[0].setXYZ(1,.002,.003,0).setXYZ(2,.003,-.002,0)
   const layer=beardLayer(face,head,info,data.buffer)
+  assert.equal(layer.mesh.children.length,0)
   const {position}=layer.mesh.geometry.attributes
   const relative=()=>new T.Vector3().fromBufferAttribute(position,6)
     .sub(new T.Vector3().fromBufferAttribute(position,0))
@@ -57,6 +59,46 @@ test('a symmetric stretch does not spin a hair around its anchor',()=>{
     assert.ok(relative().distanceTo(initial)<1e-8)
   }
   layer.dispose()
+})
+test('long shafts share one moving buffer and split opacity continuously at a silhouette',()=>{
+  const {face,head,info,data}=sample()
+  info.beard.format=3
+  const layer=beardLayer(face,head,info,new Float32Array([...data,2,1,6,.83]).buffer)
+  const away=layer.mesh, near=away.children[0]
+  assert.equal(away.children.length,1)
+  assert.equal(near.geometry,away.geometry)
+  assert.ok(near.renderOrder>away.renderOrder&&near.renderOrder<1)
+  assert.notEqual(near.material.customProgramCacheKey(),away.material.customProgramCacheKey())
+  const disposed=[]
+  for(const part of [away.geometry,away.material,near.material]){
+    part.addEventListener('dispose',()=>disposed.push(part))
+  }
+  const alpha=[away,near].map(({material})=>{
+    const shader={...T.ShaderLib.standard,uniforms:{}}
+    material.onBeforeCompile(shader)
+    assert.match(shader.vertexShader,/facingSide=smoothstep/)
+    assert.match(shader.vertexShader,/vec2\(-tangent.y,tangent.x\)\*px\*spread.w/)
+    assert.match(shader.vertexShader,/smoothstep\(\.02,\.4,shaft.w\)/)
+    assert.match(shader.fragmentShader,/float shelter=smoothstep/)
+    assert.match(shader.fragmentShader,/smoothstep\(\.14,\.80,shaft.w\)/)
+    assert.match(shader.fragmentShader,/if\(facingSide.*\)discard;/)
+    // Evaluate the shader's scalar blend on test values, including the
+    // fully opaque and transparent limits.
+    const expr=shader.fragmentShader.match(/float frontAlpha=([^;]+);\s*diffuseColor.a=([^;]+);/)
+    assert.ok(expr)
+    return new Function('a','facingSide','max',
+      `const diffuseColor={a},frontAlpha=${expr[1]}; return ${expr[2]}`)
+  })
+  for(const a of [0.,.07,.5,.98,1.]){
+    for(let i=0;i<=200;i++){
+      const [far,front]=alpha.map(f=>f(a,i/200,Math.max))
+      assert.ok(Math.abs(a-(front+(1-front)*far))<1e-7)
+      assert.ok(Math.abs(front-i/200*a)<1e-7)
+    }
+  }
+  layer.dispose()
+  assert.equal(head.children.length,0)
+  assert.deepEqual(disposed,[away.geometry,away.material,near.material])
 })
 test('beard rejects stale meshes, truncated records and invalid roots',()=>{
   const {face,head,info,data}=sample()

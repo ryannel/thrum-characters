@@ -5,6 +5,8 @@ from base import ramp
 from hair_orientation import gradients,line,blur
 
 PITCH=4.5  # pixels per nominal millimetre in the pupil frame
+CORE=.35
+RIDGE=1.7  # half-width of the transverse test in registered pixels
 SCALES=(.68,1.26)  # Gaussian widths used to estimate local direction
 
 
@@ -22,7 +24,7 @@ def ridges(signal,flow):
         return cv2.remap(im,x+k*axis[:,:,0],y+k*axis[:,:,1],cv2.INTER_LINEAR,
                          borderMode=cv2.BORDER_REPLICATE)
     s=blur(signal,.48)
-    l,r=at(s,-1.7,normal),at(s,1.7,normal)
+    l,r=at(s,-RIDGE,normal),at(s,RIDGE,normal)
     def density(a,b):
         center=np.maximum(0.,np.minimum(a,b))
         run=.5*(at(center,1.75,direction)+at(center,-1.75,direction))
@@ -45,11 +47,11 @@ def continuation(z,flow):
             return cv2.remap(z,x+h*axis[:,:,0],y+h*axis[:,:,1],
                              cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
         return tap(-.5*lag)*tap(.5*lag)
-    near,far=pair(1.7),pair(PITCH)
+    near,far=pair(RIDGE),pair(PITCH)
     def test(loc):
         variance=max(.01,np.mean(z[loc]**2))
         r=np.clip(np.mean(near[loc])/variance,0.,1.)
-        return np.mean(far[loc])>variance*r**(PITCH/1.7)
+        return np.mean(far[loc])>variance*r**(PITCH/RIDGE)
     return test
 
 
@@ -94,10 +96,58 @@ def native_support(source,labels):
     return lambda i,n:sparse_strokes(z[region==i],n)
 
 
-def patches(field,safe,*,residual=None,flow=None,source=None):
+def filament_contrast(sample,sampling=1.):
+    """Reject oriented grain without evidence of discrete strands.
+
+    Compare signed local contrast in the photograph *before* log gain.
+    Log gain alone puts a long dark tail on an ordinary bright highlight.
+    Thin, separated strokes can give either sign of skew. Densely packed
+    dark and bright ridges can also have a flatter distribution than noise.
+
+    Use a Jarque-Bera score with the same conservative 2x2 footprint as
+    sparse_strokes. The two-moment 1% reference is a guard against false
+    attachments. Spatial samples remain correlated.
+    """
+    count=len(sample)*min(1.,sampling)/4.
+    if not count:return False
+    delta=sample.astype(float)-np.mean(sample,dtype=float)
+    power=np.mean(delta*delta)
+    if not np.isfinite(power) or power<=0.:return False
+    standardized=delta/np.sqrt(power)
+    skew=np.mean(standardized**3)
+    excess=np.mean(standardized**4)-3.
+    return count*(skew**2/6.+excess**2/24.)>-2.*np.log(.01)
+
+
+def filter_grain(labels,field,supported,contrast,sampling):
+    """Veto noise without growing the existing footprint.
+
+    Two small pieces of one patch may separate at the core threshold.
+    Pool only inconclusive cores that touch at half height. Each must
+    already have passed the original direction and shape checks. Never
+    use a confirmed beard to rescue unrelated texture beside it.
+    """
+    weak=np.zeros_like(supported)
+    for i in np.flatnonzero(supported):
+        weak[i]=not filament_contrast(contrast[labels==i],sampling)
+    supported[weak]=False
+    if weak.sum()<2:return
+    uncertain=weak[labels]
+    bridge=(field>CORE*.5)&((labels==0)|uncertain)
+    groups=cv2.connectedComponents(bridge.astype('B'))[1][uncertain]
+    ids=labels[uncertain]
+    values=contrast[uncertain]
+    for group in np.unique(groups):
+        keep=groups==group
+        parts=np.unique(ids[keep])
+        if len(parts)>1 and filament_contrast(values[keep],sampling):
+            supported[parts]=True
+
+
+def patches(field,safe,*,residual=None,flow=None,source=None,contrast=None):
     """Retain local groups with a two-dimensional core and a soft fringe."""
     field=blur(field*safe,3.)*safe
-    core=(field>.35).astype('B')
+    core=(field>CORE).astype('B')
     n,labels,stats,_=cv2.connectedComponentsWithStats(core)
     # A loose crease or two hairs cannot define a growth region. Resolve
     # a patch several hair lengths across, including a 3 mm wide interior.
@@ -127,13 +177,14 @@ def patches(field,safe,*,residual=None,flow=None,source=None):
             if supported[i] and source is not None:
                 if native is None:native=native_support(source,labels)
                 supported[i]=native(i,area)
+        if contrast is not None:filter_grain(labels,field,supported,*contrast)
     group=supported[labels]
     if not group.any():return np.zeros_like(field),0
     outside=cv2.distanceTransform((~group).astype('B'),cv2.DIST_L2,5)/PITCH
     return field*ramp(3.,.5,outside),int(supported.sum())
 
 
-def short_growth(signal,flow,density,safe,bare,gray,source):
+def short_growth(signal,flow,density,safe,bare,gray,source,contrast_test):
     """Look for repeated short strokes at a finer lag than the long hairs.
 
     Compare residuals along and across the *same* local axis. Stipple
@@ -164,14 +215,56 @@ def short_growth(signal,flow,density,safe,bare,gray,source):
     # Check the camera samples too. On a derived plate where the source
     # grid is unavailable use only the bandwidth of the direction field.
     details=fine if source is not None else blur(gray,SCALES[0])-blur(gray,SCALES[1])
-    group,count=patches(signal,safe,residual=details,source=source)
+    group,count=patches(signal,safe,residual=details,source=source,contrast=contrast_test)
     if not count:return group
     # The patch test sees several neighbours. Avoid borrowing them just
     # outside the edge of a narrow moustache or isolated sideburn.
     return group*blur((ratio>np.sqrt(2.)).astype('f'),2.)
 
 
-def texture(rgb,safe,bare,ref,*,floor=None,source=None):
+def root_support(field,length,density,signal,bare):
+    """Localise roots on the dense side of a transition.
+
+    The centreline detector integrates over several adjacent hairs.
+    At a sharp border a lock extends past its own roots, so planting
+    the smoothed field everywhere adds a second fringe. Look across
+    the local edge, never along a fixed image axis. A photograph can
+    supply a light or a dark edge. Either needs a corresponding fall
+    in repeated ridges. Isolated short stubble is left alone.
+    """
+    if not length.any() or not bare.any():return field
+    field=field.astype('f',copy=False)
+    y,x=np.indices(field.shape,dtype='f')
+    dy,dx=np.gradient(blur(field,6.))
+    radius=2.*PITCH
+    scale=radius/np.maximum(1.e-6,np.hypot(dx,dy))
+    def at(im,side):
+        return cv2.remap(im,x+side*dx*scale,y+side*dy*scale,cv2.INTER_LINEAR,
+                         borderMode=cv2.BORDER_REPLICATE)
+    mass=blur(field,PITCH)
+    dense=ramp(.4,.6,at(mass,1.))*ramp(.4,.1,at(mass,-1.))
+    w=2*round(radius)+1
+    nearby=cv2.dilate(length.astype('f'),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(w,w)))
+    dense*=ramp(0.,.2,nearby)
+    inner,outer=at(density,1.),at(density,-1.)
+    floor=max(.21,float(np.median(density[bare])))
+    paired=ramp(1./3.,2./3.,(inner-outer)/np.maximum(floor,inner))*ramp(floor,2.*floor,inner)
+    if not np.any(paired*dense):return field
+    # Estimate the fraction of growth in a one mm neighbourhood.
+    # Above a clear exposure step use the local geometric mean. If the
+    # hair matches the skin in value use the paired ridge counts alone.
+    local=blur(signal,PITCH)
+    high,low=at(local,1.),at(local,-1.)
+    contrast=ramp(6.,21.,abs(high-low))
+    a,b,c=(np.exp(v*.01) for v in (high,low,local))
+    colour=(c-b)*np.sign(a-b)/np.maximum(1.,abs(a-b))
+    texture=(density-outer)/np.maximum(.04,inner-outer)
+    occupied=ramp(.5,.75,contrast*colour+(1.-contrast)*texture)
+    taper=blur(dense*paired*(1.-occupied),1.)
+    return field*(1.-np.clip(taper,0.,1.))
+
+
+def texture(rgb,safe,bare,ref,*,floor=None,source=None,length_cap=1.):
     gray=cv2.cvtColor(rgb,cv2.COLOR_RGB2GRAY).astype('f')
     signal=np.log(12.+gray)*100.
     # Measure structured noise on bare skin at the same effective contrast.
@@ -191,19 +284,25 @@ def texture(rgb,safe,bare,ref,*,floor=None,source=None):
     # A dense mat obscures some of its own edges. Its lower anisotropy
     # is credible only where repeated fine ridges persist in both signs.
     mat=shade*ramp(1.3,3.8,dark+light)*ramp(.085,.245,coherence)*repeat
+    # Use the same width as the transverse test in ridges().
+    sampling=abs(np.linalg.det(source[1])) if source is not None else 1.
+    contrast=(normalized(gray-blur(gray,RIDGE)),sampling) if calibrated else None
     field,count=patches(np.maximum(oriented,mat),safe,
-                        residual=signal-blur(signal,.8) if calibrated else None,flow=flow)
+                        residual=signal-blur(signal,.8) if calibrated else None,flow=flow,contrast=contrast)
     # Estimate loose length independently of the colour of the person.
     # Long, coherent ridges over a broad patch can carry more loose ends.
     fullness=blur(field,14.)
-    long=ramp(.34,.83,fullness)
+    # A dense side view of stubble can look like a patch of long hairs.
+    # Respect the corroborated length *before* estimating a fringe.
+    long=np.minimum(ramp(.34,.83,fullness),length_cap)
     # Extra evidence can add short, sparse roots but cannot lengthen
     # them. Only calibrated plates with a cheek can make this comparison.
     if calibrated:
-        short=short_growth(signal,flow,density,safe,bare,gray,source)
+        short=short_growth(signal,flow,density,safe,bare,gray,source,contrast)
         if short.any():
-            count=cv2.connectedComponents(((field>.35)|(short>.35)).astype('B'))[0]-1
+            count=cv2.connectedComponents(((field>CORE)|(short>CORE)).astype('B'))[0]-1
             field=np.maximum(field,.4*short)
+        field=root_support(field,long,density,signal,bare)
     bright=ramp(.91,1.12,exposure)
     # Use the local residual to catch the occasional silver filament in
     # a dark region. The same exposure reference is used on both sides.

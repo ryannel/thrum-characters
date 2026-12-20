@@ -12,6 +12,27 @@ from glb import Document
 from mesh import Mesh
 from check_beard_runtime import buffers
 from capture_set import digest
+from beard_pixels import transition,jumps
+
+
+class MovingAttachment(unittest.TestCase):
+    def test_refine_the_reported_step_without_reusing_private_correctives(self):
+        samples=[dict(controls={'neutral':1}),dict(controls={'mouthSmileRight':.9,'__full':.8}),
+                 dict(controls={'jawOpen':.5,'mouthSmileRight':.1,'__lining_A':.6})]
+        result=transition(samples,1,13)
+        self.assertEqual(len(result),13)
+        self.assertEqual(result[0],{'jawOpen':0.,'mouthSmileRight':.9})
+        self.assertEqual(result[6],{'jawOpen':.25,'mouthSmileRight':.5})
+        self.assertEqual(result[-1],{'jawOpen':.5,'mouthSmileRight':.1})
+        for i,k in ((-1,3),(2,9),(0,2),(True,9)):
+            with self.assertRaises(ValueError):transition(samples,i,k)
+
+    def test_second_difference_discounts_constant_motion_and_records_short_flashes(self):
+        steady=np.array([[[250]],[[200]],[[150]],[[100]],[[50]]],dtype='B')
+        self.assertEqual(jumps(steady)['rms'],0.)
+        steady[3]=0
+        self.assertEqual(jumps(steady)['peak'],200.)
+        with self.assertRaises(ValueError):jumps(steady[:2])
 
 
 class FrameStream(unittest.TestCase):
