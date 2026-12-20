@@ -33,7 +33,9 @@ The [seven heads](../proof/80-surface/HANDOFF.md) export, yet none of the 70 fit
 
 **Give the sculpting process a dependable set of views of one person.** The [first body study](../proof/65-body-study/README.md) produced consistent outlines but also garment folds and too little facial detail. Those mistakes can become part of the body if we accept the images uncritically.
 
-Start with Nano Banana and [fixed panels](full-character.md#standard-panel-layout) so scripts know what to expect. Test the body sheet before spending on the set. We need one approved example that supports both geometry and later skin work, with no automatic requests for extra angles.
+Use our existing seven characters. Develop the new body references with **Orla, Arun, Mara, Ivar and Ren**. Reserve **Sanaa and Lev** for the [full-body transfer test](#phase-3-full-body-sculpting), including their new turnarounds.
+
+Start with one of the five, Nano Banana and [fixed panels](full-character.md#standard-panel-layout) so scripts know what to expect. Test the body sheet before spending on the set. We need one approved example that supports both geometry and later skin work, with no automatic requests for extra angles.
 
 - [ ] **2.1** Can a full-body turnaround in opaque swimwear preserve identity and natural proportions?
 - [ ] **2.2** Which camera scales earn their cost in the standard set?
@@ -44,13 +46,15 @@ Start with Nano Banana and [fixed panels](full-character.md#standard-panel-layou
 
 **Produce a complete, recognisable person from the standard references without custom fixes.** The sculpt has to hold up from a wide shot to a facial close-up and under changing outfits. A garment’s pressure should disappear when it comes off.
 
-Prove the whole result on one person before expanding to three contrasting development characters. [Both previous holdouts](../proof/80-surface/holdout/README.md) exposed problems on their first attempt. Freeze the process, acceptance criteria and budget before seeing two new identities. Their original results tell us what really transfers.
+Prove the whole result on the pilot before expanding to all five development characters. Give them contrasting builds so we can see where the scripts assume a particular body shape.
+
+We [already know Sanaa and Lev’s faces](../proof/80-surface/holdout/README.md). The open question is whether the new process works on their bodies without tuning. Freeze the turnaround and sculpting process, acceptance criteria and budget before either full-body attempt. Preserve both first results, including failures.
 
 - [ ] **3.1** The neutral body preserves the intended build. Unseen anatomy is identified as inferred.
 - [ ] **3.2** The head looks as convincing on the body as it does alone, with a natural transition into the shoulders.
 - [ ] **3.3** The first sculpt holds up in close-up, including hands and feet.
-- [ ] **3.4** One process produces all three development characters.
-- [ ] **3.5** How well does it work on the two unseen people?
+- [ ] **3.4** One process produces all five development characters.
+- [ ] **3.5** How well does the frozen process work on Sanaa and Lev, from turnaround to finished sculpt?
 
 ## Phase 4. Animation topology and rigging
 
@@ -124,10 +128,10 @@ Design for both deferred targets now. Leave [editor validation](character-portab
 
 ## Phase 11. Production and scale
 
-**Make a whole cast affordable to produce at the quality we demonstrated for one person.** Our [earlier cast run](../proof/62-generalisation/README.md) stopped before release and repeatability checks finished. We need to know how many usable kits we can deliver on fresh identities, including the cost of failures, rework and human attention. That evidence should guide [optimisation decisions](sculpt-pipeline.md#fast-iteration-and-batch-production), including whether Rust is worthwhile.
+**Make a whole cast affordable to produce at the quality we demonstrated for one person.** Our [earlier cast run](../proof/62-generalisation/README.md) stopped before release and repeatability checks finished. We need to know how many usable kits we can deliver across the seven, including the cost of failures, rework and human attention. That evidence should guide [optimisation decisions](sculpt-pipeline.md#fast-iteration-and-batch-production), including whether Rust is worthwhile.
 
-- [ ] **11.1** A new character can reuse the library without bespoke integration.
+- [ ] **11.1** Characters across the cast can reuse the library without bespoke integration.
 - [ ] **11.2** Which quality decisions can scripts make reliably, and which need judgement?
 - [ ] **11.3** What throughput and cost per accepted character can we sustain, including interruptions?
 - [ ] **11.4** A [fresh agent](sculpt-pipeline.md#skills-and-handoff-for-fresh-agents) can reproduce, diagnose and extend a build without this conversation.
-- [ ] **11.5** How well does the entire process transfer to people beyond the sculpt holdouts?
+- [ ] **11.5** How many of the seven reach a usable, rigged and dressed character kit without individual fixes?
