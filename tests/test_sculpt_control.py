@@ -8,12 +8,15 @@ import sys
 import unittest
 from unittest.mock import patch
 import numpy as np
+import cv2
 
 ROOT = Path(__file__).resolve().parents[1]
 STUDY = ROOT / "proof/81-sculpt"
 sys.path[:0] = [str(ROOT / "pipeline"), str(STUDY)]
 from sculpt.job import run  # noqa: E402
 from sculpt.calibrate import align  # noqa: E402
+from sculpt.evidence import decode  # noqa: E402
+from sculpt.store import digest  # noqa: E402
 import reel  # noqa: E402
 
 
@@ -42,6 +45,52 @@ class ControlTest(unittest.TestCase):
     def test_no_withheld_anchor(self):
         with self.assertRaisesRegex(ValueError, "Withheld"):
             align([], [], ["Axial"], self.recipe["fit"], [], 1)
+
+    def test_public_reel_via_the_same_three_png_inputs_as_the_trials(self):
+        recipe = self.recipe
+        recipe["layout"] = [5, 2]
+        recipe["cameras"] = recipe["cameras"][:10]
+        recipe["stages"] = recipe["stages"][:3]
+        recipe["inputs"] = {}
+        recipe["absolute"] = False
+        # An oblique can show more depth than the object's upright height.
+        recipe["range"] = 1.4
+        spacing = recipe["range"] / 224
+        images = {"sheet": [], "depth": [], "normal": []}
+        targets = []
+        for spec, (o, rgb, _) in zip(
+            recipe["cameras"], reel.observe(recipe), strict=True
+        ):
+            targets.append(o)
+            spec["span"] = np.ptp(np.nonzero(o.valid)[0]) / o.camera.scale
+            images["sheet"].append(rgb[:, :, ::-1])
+            depth = np.round(128 + o.z / spacing)
+            self.assertTrue(((depth[o.valid] > 8) & (depth[o.valid] <= 255)).all())
+            images["depth"].append(np.where(o.valid, depth, 0).astype("uint8"))
+            normal = np.round(127.5 + o.normal * [-127.5, 127.5, 127.5])
+            normal[~o.valid] = 0
+            images["normal"].append(normal[:, :, ::-1].astype("uint8"))
+        files = []
+        for name, cells in images.items():
+            path = self.bank / (name + ".png")
+            atlas = np.vstack([np.hstack(cells[:5]), np.hstack(cells[5:])])
+            self.assertTrue(cv2.imwrite(str(path), atlas))
+            recipe["inputs"][name] = digest(path.read_bytes())
+            files.append(path)
+        for target, (o, _, _) in zip(targets, decode(files, recipe), strict=True):
+            np.testing.assert_array_equal(target.valid, o.valid)
+            np.testing.assert_allclose(
+                target.z[o.valid], o.z[o.valid], atol=0.5 * spacing + 1e-6
+            )
+            np.testing.assert_allclose(
+                target.normal[o.valid], o.normal[o.valid], atol=0.009
+            )
+        report = run(recipe, self.bank, source=self.bank)
+        self.assertIn("both", report["builds"])
+        files[1].write_bytes(b"changed")
+        gap = run(recipe, self.bank, plan=True, source=self.bank)
+        self.assertEqual(gap["issues"], ["Changed " + str(files[1])])
+        self.assertFalse(gap["stages"] or gap["providerRequests"])
 
     def test_holdout_and_reuse(self):
         self.recipe["stages"] = self.recipe["stages"][:1]

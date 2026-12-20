@@ -22,6 +22,11 @@ article select{padding:4px 5px;max-width:75%}
 figure{height:clamp(300px,calc(100svh - 415px),52vw);margin:0;position:relative;overflow:hidden;touch-action:none;cursor:grab;background:radial-gradient(ellipse at 50% 40%,#415158,#202c32 85%)}
 figure img,canvas{position:absolute;display:block;user-select:none;pointer-events:none}
 canvas{width:100%;height:100%}figure:first-of-type img{background:#fff}article:first-child figure{background:white}
+canvas.difference,body[data-mode=errors] canvas{display:none}
+body[data-mode=errors] canvas.difference[data-ready]{display:block;image-rendering:pixelated}
+body[data-mode=errors] article:not(:first-child) figure{background:#0c1317}
+body[data-source=mask] figure img{image-rendering:pixelated}
+input:disabled{opacity:.42;cursor:default}
 body[data-source=mask] article:first-child figure,body[data-source=depth] article:first-child figure,body[data-source=normal] article:first-child figure,body[data-mode=depth] canvas,body[data-mode=normal] canvas,body[data-mode=mask] canvas{background:black}
 figure i{display:none;position:absolute;border-radius:50%;border:2px solid #ffb64f;box-shadow:0 0 0 1px #201c18,inset 0 0 0 1px #201c18;width:32px;height:32px;transform:translate(-50%,-50%);pointer-events:none}
 .marking figure{cursor:crosshair}

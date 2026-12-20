@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {restore, serialize, viewport, matched, defaultPair, choices, historyLabel} from '../proof/81-sculpt/state.js'
+import {projectMask, difference} from '../proof/81-sculpt/overlay.js'
 const catalog=['new','old'].map(key=>({key,subject:'sample',calibration:'fixed'}))
 test('review location pins both builds, camera, mark, light and separate conjecture',()=>{
   const s=restore('?a=old&b=new&v=2&light=0&pitch=-6.2&x=.3&z=4&mode=normal&source=depth&mx=0&my=.2&note=hole&cause=A%26B',catalog)
@@ -61,4 +62,18 @@ test('an old pin survives a new check on identical bytes',()=>{
   const rows=catalog.map(r=>({...r,glb:'same.glb',stage:'one'}))
   assert.equal(choices(rows,'new').length,1)
   assert.deepEqual(choices(rows,'old'),rows)
+})
+test('outline differences include each edge once, even with repeated or reversed triangles',()=>{
+  const frame={shape:[4,5],camera:{scale:2,offset:[1,1,0],R:[[1,0,0],[0,1,0],[0,0,1]]}}
+  const vertices=[0,0,0,1,0,0,0,-1,0]
+  const projected=projectMask(frame,vertices,[0,1,2,2,1,0,0,0,1])
+  assert.deepEqual([...projected],[0,0,0,0,0, 0,1,1,1,0, 0,1,1,0,0, 0,1,0,0,0])
+  const source=projected.slice()
+  source[4]=1
+  source[6]=0
+  const d=difference(source,projected)
+  assert.equal(d.missed,1)
+  assert.equal(d.outside,1)
+  assert.notDeepEqual(d.rgba.slice(16,20),d.rgba.slice(24,28))
+  assert.throws(()=>restore('?mode=errors&yaw=1',catalog))
 })

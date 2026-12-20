@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {modes,matched,clamp,restore,serialize,viewport,defaultPair,historyLabel,choices} from './state.js'
+import {outline} from './overlay.js'
 const $=id=>document.getElementById(id)
 const figures=[...document.querySelectorAll('figure')]
 const main=document.querySelector('main')
@@ -54,7 +55,8 @@ function snap(v){
 const legends={
   clay:'Smooth shading · local GLB',facets:'Face normals · local GLB',mask:'White = silhouette',
   normal:'Camera normals · left is red, up is green',depth:'Calibrated depth · brighter is nearer',
-  support:'Teal ≥ 2 cameras · blue 1 · amber 0 · pink supplied'
+  support:'Teal ≥ 2 cameras · blue 1 · amber 0 · pink supplied',
+  errors:'Blue missing · orange outside · grey matched'
 }
 const vertexShader=`
 attribute float _support;
@@ -95,13 +97,15 @@ async function panel(canvas,entry){
   const asset=await new GLTFLoader().loadAsync(link(entry.glb))
   const mesh=asset.scene.children[0]
   if(!mesh.geometry?.attributes._support||!mesh.geometry.attributes._prior)throw Error('Missing evidence fields')
+  const overlay=outline(canvas,mesh.geometry,entry,fail)
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true})
   const camera=new T.OrthographicCamera()
   const distance=entry.span*5
   const uniforms={mode:{value:0},light:{value:0},span:{value:entry.span},distanceToOrigin:{value:distance}}
   mesh.material=new T.ShaderMaterial({vertexShader,fragmentShader,uniforms,side:T.DoubleSide})
   renderer.setPixelRatio(Math.min(2,window.devicePixelRatio))
-  return (frame,w,h,rect)=>{
+  return (frame,w,h,rect,style)=>{
+    if(s.mode==='errors')return overlay(link(frame.images.mask),frame,style)
     renderer.setSize(w,h,false)
     const rotation=new T.Matrix4().makeBasis(...frame.camera.R.map(row=>new T.Vector3(...row)))
     camera.quaternion.setFromRotationMatrix(rotation)
@@ -125,17 +129,23 @@ function draw(){
   for(const [i,fig] of figures.entries()){
     const w=fig.clientWidth,h=fig.clientHeight
     const rect=viewport(s,frame,w,h)
-    if(i===0){
-      const {top,left,width,height}=rect
-      Object.assign($('image').style,{top:top+'px',left:left+'px',width:width+'px',height:height+'px'})
-    }else renders[i-1](frame,w,h,rect)
+    const {top,left,width,height}=rect
+    const style={top:top+'px',left:left+'px',width:width+'px',height:height+'px'}
+    if(i===0)Object.assign($('image').style,style)
+    else renders[i-1](frame,w,h,rect,style)
     const pin=fig.querySelector('i')
     Object.assign(pin.style,{display:s.mx==null?'none':'block',left:(rect.left+rect.width*s.mx)+'px',
       top:(rect.top+rect.height*s.my)+'px'})
   }
   $('annotation').hidden=s.mx==null
+  if(s.mx!=null){
+    const [h,w]=frame.shape
+    $('pixel').textContent=s.mx>=0&&s.my>=0&&s.mx<1&&s.my<1?
+      'Pixel ('+Math.floor(s.mx*w)+', '+Math.floor(s.my*h)+')':'Outside image'
+  }
   $('status').textContent=s.z.toFixed(2)+'× · '+(s.yaw||s.pitch?
     'Orbit '+s.yaw.toFixed(1)+'° / '+s.pitch.toFixed(1)+'° · reference and scores stay fixed':
+    s.mode==='errors'?'Registered image · drag to pan · scroll to zoom':
     'Matched camera · drag clay to orbit · scroll to zoom · Shift-drag to pan')
 }
 function display(){
@@ -151,11 +161,12 @@ function display(){
     (f.used?'A withheld · B fit':'A fit · B withheld')
   $('camera').textContent=membership+' · '+f.shape[1]+' × '+f.shape[0]+' px · '+current.scale
   $('legend').textContent=legends[s.mode]
+  $('light').disabled=!['clay','facets','support'].includes(s.mode)
   ;[...$('angles').children].forEach((el,i)=>selected(el,i===s.v))
   ;[...$('modes').children].forEach((el,i)=>selected(el,Object.keys(modes)[i]===s.mode))
   for(const [i,id] of ['A','B'].entries()){
     const r=records[i],v=r.stats.views[f.name],t=r.stats.topology
-    $('stats'+id).textContent='Overlap '+pct(v.iou)+(r.outlineOnly?
+    $('stats'+id).textContent='Overlap '+pct(v.iou)+(r.outlineOnly||s.mode==='errors'?
       ' · '+v.missed+' missed · '+v.outside+' outside':' · depth '+pct(v.depth.within)+' · normals '+pct(v.angle.within))
     const detail=r.absolute?(mm(r.step)+' · '+r.frames.filter(f=>f.used).length+' fit views'):
       t.components+' component'+(t.components===1?'':'s')
@@ -193,7 +204,7 @@ function gestures(fig,i){
       return
     }
     fig.setPointerCapture(e.pointerId)
-    drag={x:e.clientX,y:e.clientY,pan:e.shiftKey||!i,r,start:{...s}}
+    drag={x:e.clientX,y:e.clientY,pan:e.shiftKey||!i||s.mode==='errors',r,start:{...s}}
   }
   fig.onpointermove=e=>{
     if(!drag)return
@@ -269,6 +280,7 @@ async function start(){
     const b=button('modes',label,()=>{
       s.mode=mode
       s.source=['mask','normal','depth'].includes(mode)?mode:'source'
+      if(mode==='errors')Object.assign(s,{source:'mask',yaw:0,pitch:0})
       display()
     })
     b.hidden=current.outlineOnly&&['depth','normal'].includes(mode)

@@ -35,7 +35,7 @@ for module in "studio materials oral cornea ocular lash beard assets performance
 # Subject-independent review records are addressed by content, never by a
 # user-supplied path. Nothing in inputs, work or the rest of the cache is served.
 SCULPT = ROOT / ".cache/sculpt81/review"
-for item in ("index.html", "review.css", "review.js", "state.js"):
+for item in ("index.html", "review.css", "review.js", "state.js", "overlay.js"):
     FILES["/sculpt/" + ("" if item == "index.html" else item)] = HERE.parent / "81-sculpt" / item
 
 

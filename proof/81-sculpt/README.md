@@ -25,6 +25,8 @@ Compare the registered colour image to the strict ten-way intersection and to a 
 
 Choose **Depth only** and **Depth + normals** for the paired four-step comparison from exactly the strict seed. **Allow one miss** isolates changing the silhouette rule. The viewer reads the GLB and the same reports as the script. Click either key for its manifest. The thumbnails restore registered cameras. During free orbit the scores refer to the selected source camera.
 
+Use [**Outline errors**](http://127.0.0.1:5204/sculpt/?a=f8eace34b3b6de7f4627a462a9e75dec85d705feed7ecf799e7fddb399e07ca7&b=28aca7bd1c1511f0064ccde6f6db12ea5c7fb256dec6d4aedb91397f72ff616b&mode=errors&v=5) for the clearest view of the lost tail. Blue is missing, orange is extra and grey agrees with the source mask. The overlay uses the recorded camera and the source pixel grid. Drag to pan and scroll to zoom. **Mark a spot** records a zero-based image position. Add an observation, optionally a suspected cause, then **Copy link**. A mark is a screen location at that view. It does not follow a vertex when the model rotates.
+
 ### Reproduce this checkpoint
 
 For the initial 15 builds use commit `257aa19`. The current checkout runs the revised trials below. From the repository root with the private observations in `.cache/sculpt81/inputs/{orla,gatehouse,dragon}/{sheet,depth,normal}.png`, exact SHA-256s in the three recipes, Python requirements and local npm dependencies installed, run

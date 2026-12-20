@@ -61,6 +61,11 @@ def inspect(browser, output, rows):
         assert (
             page.locator("#source").input_value() == args.get("source", ["source"])[0]
         )
+        if args.get("mode") == ["errors"]:
+            page.wait_for_function(
+                "()=>document.querySelectorAll('canvas.difference[data-ready]').length===2"
+            )
+            assert page.locator("canvas.difference[data-ready]:visible").count() == 2
         return page
 
     def snap(page, name):
@@ -80,9 +85,9 @@ def inspect(browser, output, rows):
     first = next(iter(rows.values()))
     page = load(BASE + "sculpt/?" + first)
     page.locator("#angles button").nth(1).click()
+    page.locator("#light").press("ArrowRight")
     page.get_by_role("button", name="Normals", exact=True).click()
     page.locator("#source").select_option("depth")
-    page.locator("#light").press("ArrowRight")
     canvas = page.locator("figure").last
     canvas.hover()
     page.mouse.wheel(0, -195)
@@ -164,6 +169,8 @@ if __name__ == "__main__":
     if args.public:
         run = json.loads((args.out.parent / "reel.jsonl").read_text())
         pair("control", run["builds"], "depth", "both", 10)
+        pair("bore", run["builds"], "both", "open", 11)
+        links["bore"] += "&mode=errors&source=mask&z=2"
     else:
         for run in json.loads((HERE / "initial.json").read_text())["first"]:
             pair("old-" + run["subject"], run["builds"], "strict", "fit", 0)

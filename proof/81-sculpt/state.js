@@ -1,4 +1,4 @@
-export const modes = {clay:'Clay',facets:'Triangles',mask:'Mask',depth:'Depth',normal:'Normals',support:'Support'}
+export const modes = {clay:'Clay',facets:'Triangles',mask:'Mask',depth:'Depth',normal:'Normals',support:'Support',errors:'Outline errors'}
 export const clamp = (v,lo,hi) => Math.min(hi,Math.max(lo,v))
 export const initial = {v:0,z:1,x:0,y:0,yaw:0,pitch:0,light:35,mode:'clay',source:'source'}
 
@@ -52,6 +52,7 @@ export function restore(query, catalog) {
   for(const key of ['mode','source','cause','note']) if(params.has(key)) state[key]=params.get(key).slice(0,220)
   if(!Object.hasOwn(modes,state.mode)||!['source','mask','normal','depth'].includes(state.source)||
      !Number.isInteger(state.v)||(state.mx==null)!=(state.my==null)) throw Error('Invalid saved view')
+  if(state.mode==='errors'&&(state.yaw||state.pitch))throw Error('Outline errors require the registered camera')
   const rows=catalog.filter(r=>!params.has('subject')||r.subject===params.get('subject'))
   const find=k=>rows.find(r=>r.key===params.get(k))
   if(params.has('a')||params.has('b')){

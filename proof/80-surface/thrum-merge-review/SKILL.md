@@ -14,6 +14,7 @@ Use the saved link and the two linked records. Verify the GLB keys, source, fit 
 Check colour, mask, calibrated depth and normals on the same rays. For a mask-only comparison leave depth and normal agreement unknown. Turn the clay slightly and check the neighbouring registered camera. Free rotation leaves the evidence and measurements fixed. Mark the spot at the view you want to share. Put the visible symptom and possible cause in separate fields. Copy the link, then reopen it in a fresh session.
 
 - If two silhouettes nearly coincide, look for additional surfaces behind the first hit. A side view can expose a duplicated limb. Foreground-only depth agreement can miss an entirely filled opening.
+- Use **Outline errors** to separate a missing patch in blue from excess shape in orange. It restores the registered camera. Check the neighbouring angle and the actual clay before calling a blue patch a hole. A view-dependent mismatch can also reflect camera error.
 - Toggle **Support**. Pink identifies supplied shape. Teal only means multiple cameras gave nearby depths. A thin part may be plausible from the front at several thicknesses. Inspect its attachment from behind.
 - To isolate a camera change, compare **Before alignment** to **Strict outlines** on the same aligned cameras. To isolate the normal term, compare **Depth only** to **Depth + normals** from the same seed. A failed common-ray test depends on masks and camera assumptions. It cannot identify which one is wrong.
 
