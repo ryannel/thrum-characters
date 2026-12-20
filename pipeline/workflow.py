@@ -181,6 +181,11 @@ def prepare(api,name,args):
     result['conceptSHA256']=cs.digest(args.image if new else d/'concept.png')
     if new:result['recipeSHA256']=cs.digest(args.recipe or api.ROOT/'templates/recipe.json')
     result['offline']=args.offline or os.getenv('THRUM_OFFLINE')=='1'
+    from capture_light import checkable,role
+    filtered=[item for step in result['stages'] for item in step.get('outputs',()) if checkable(role(item))]
+    retries=getattr(args,'shadow_retries',1)
+    result['lighting']=dict(screenedOutputs=filtered,retriesPerOutput=retries,
+                            maxExtraImages=len(filtered)*retries)
     result['requiresFittedFlag']=bool(prior and not fitted and next(
         s['status'] for s in result['stages'] if s['stage']=='fit-capture')!='cached')
     if getattr(args,'capture_only',False):
@@ -541,7 +546,8 @@ def create(api,args):
     plans=[prepare(api,name,options) for name,options in requests]
     counts=dict(imageOutputs=sum(p['imageOutputs'] for p in plans),studioJobs=sum(len(p['studioStages']) for p in plans))
     if args.plan:
-        print(json.dumps({'format':1,'subjects':plans,**counts},indent=2))
+        extra=sum(p['lighting']['maxExtraImages'] for p in plans)
+        print(json.dumps({'format':1,'subjects':plans,**counts,'maxExtraShadowImages':extra},indent=2))
         return
     for option,k in [('max_images','imageOutputs'),('max_studio_jobs','studioJobs')]:
         limit=getattr(args,option,None)

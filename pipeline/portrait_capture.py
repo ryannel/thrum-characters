@@ -28,7 +28,7 @@ def photographic(folder):
     return recipe.exists() and is_photo(json.loads(recipe.read_text()))
 
 
-FRONT = """A single straight-on photographic head study of this exact adult person.
+FRONT = """A single straight-on de-lit skin albedo photograph of this exact adult person.
 Preserve the proportions, distance between the eyes, brow line, eyelid shape, cheek
 volume, nose length and tip, mouth width, lip contours, jaw and chin. Keep asymmetries,
 age, skin tone and the existing distribution of freckles, lines and marks. Match the
@@ -45,7 +45,7 @@ An extremely long lens at eye level, exactly frontal, centered. Fill a square wi
 whole head, a small margin above the crown, ending halfway down the neck. No shoulders.
 Plain light gray background. No text."""
 
-REGISTERED = """One unretouched photographic study of the bald adult in image two.
+REGISTERED = """One unlit diffuse colour plate of the bald adult in image two.
 Image one sets the exact camera, position, angle and outline. Align all features to
 that guide, including the neck, ears and skull, pixel for pixel. Preserve the likeness,
 skin tone, brows, facial hair, age, distinctive marks and delicate variation of image

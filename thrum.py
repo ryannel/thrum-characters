@@ -366,6 +366,7 @@ def main():
     p.add_argument('names',type=identifier,nargs='+')
     p.add_argument('--url',help='Optional local viewer URL for matched WebGL renders')
     p.add_argument('--checks',type=Path,help='Directory written by verify')
+    p.add_argument('--out',type=Path,help='Write a separate review under OUT/ID and keep the original report')
     p.add_argument('--decision',type=Path,help='Attach a review decision tied to the input hashes')
     for cmd,help in [('status','Inspect local captures and builds'),
                      ('capture','Generate missing Nano Banana 3 foundation images (paid)'),
@@ -385,6 +386,8 @@ def main():
         if cmd=='create':
             p.add_argument('--manifest',type=Path,help='Batch JSON with subjects containing id and optional image and recipe paths, relative to the manifest')
             p.add_argument('--max-images',type=int,help='Stop before submitting if the plan requires more image outputs (excludes retries)')
+            p.add_argument('--shadow-retries',type=int,choices=(0,1,2),default=1,
+                           help='Additional paid attempts per rejected head colour plate. Zero still rejects shadows.')
             p.add_argument('--max-studio-jobs',type=int,help='Stop before submitting if the plan requires more Studio jobs (excludes retries)')
             p.add_argument('--photographic',action='store_true',help='Use the photographic profile on new subjects. Includes a concept mask and a local UV bake')
             p.add_argument('--image',type=Path,help='Start from one concept, or confirm the portrait on a resumed run')
@@ -466,7 +469,13 @@ def main():
     if o.cmd=='init':return init(o)
     if o.cmd=='create':
         from workflow import create
-        return create(sys.modules[__name__],o)
+        previous=os.environ.get('THRUM_SHADOW_RETRIES')
+        try:
+            os.environ['THRUM_SHADOW_RETRIES']=str(o.shadow_retries)
+            return create(sys.modules[__name__],o)
+        finally:
+            if previous is None:os.environ.pop('THRUM_SHADOW_RETRIES',None)
+            else:os.environ['THRUM_SHADOW_RETRIES']=previous
     if o.cmd=='retry':
         from retry import plan,stage
         d=SOURCES/o.name
@@ -478,7 +487,7 @@ def main():
     if o.cmd=='review':
         from review import review
         if o.decision and len(o.names)!=1:raise ValueError('A decision must name exactly one subject.')
-        reports=[review(SOURCES/who,o.url,o.checks,o.decision) for who in o.names]
+        reports=[review(SOURCES/who,o.url,o.checks,o.decision,output_root=o.out) for who in o.names]
         if any(r['state']=='blocked' for r in reports):raise SystemExit(2)
         return
     if o.cmd=='rebuild':return rebuild(o.names,o.render,not o.no_blend,o.hair)

@@ -13,7 +13,7 @@ CAST = {
     'ivar': 'Ivar, 67, a rugged North Atlantic cable ship engineer. Long rectangular gaunt face with a strong broken Roman nose, broad craggy cheekbones, thin upper lip, pale grey blue deep set eyes, windburnt fair weathered skin, broken capillaries and fine sun spots. Deep forehead wrinkles and pronounced crows feet and folds, an old short diagonal healed scar high on his left cheek. Thick greying salt and pepper eyebrows, coarse silver grey 2mm stubble over jaw, receding and cropped windswept silver hair brushed back with dark roots and tight short sides. Worn ochre yellow waterproof deck jacket unzipped at the raised collar over a charcoal rib knit high neck sweater.',
     'mara': 'Mara, a 29 year old Afro-Brazilian salvage diver with warm rich brown skin scattered with small freckles across nose and cheeks, strong arched natural dark brows, intense amber brown eyes, wide defined cheekbones, heart shaped face, broad rounded nose with a slight upturn and full sculpted lips. Complex layered deep mahogany dark curly bob with a left side part, dense tousled glossy loose corkscrew curls sweeping up then out and down to her jaw, shorter at the temples, a few fine copper sunlit curls springing away at her hairline. Forehead mostly visible. Worn petrol teal technical flight suit with a vermilion red inner collar over a black wetsuit.'
 }
-DIRECTION = '''A single original fictional lead for a grounded near-future maritime thriller set in the far north. A front-facing head and tops of shoulders character concept photograph, an arresting, specific human face. Looks directly at camera, level and centered, neutral mouth gently closed, emotion restrained. Premium live action casting still, 105mm portrait lens, nearly orthographic. Entire hair silhouette in frame. Cool slate seamless background. Soft broad side light with a fine cold rim. Tack sharp, extremely high frequency true skin pores, imperfections, asymmetric features, lifelike wet eyes, individual hair fibers and realistic fabric weave. Unretouched, no glam retouching or smoothing. One person, no headgear, jewelry, glasses, logos, graphics, writing or frame. '''
+DIRECTION = '''A single original fictional lead for a grounded near-future maritime thriller set in the far north. A front-facing head and tops of shoulders character concept photograph, an arresting, specific human face. Looks directly at camera, level and centered, neutral mouth gently closed, emotion restrained. Premium live action casting still, 105mm portrait lens, nearly orthographic. Entire hair silhouette in frame. Cool slate seamless background. Even neutral diffuse illumination from every direction. No rim light, cast shadows, dark band beside the nose, specular streaks or directional falloff across the face. Tack sharp, extremely high frequency true skin pores, imperfections, asymmetric features, lifelike wet eyes, individual hair fibers and realistic fabric weave. Unretouched, no glam retouching or smoothing. One person, no headgear, jewelry, glasses, logos, graphics, writing or frame. '''
 
 def secret(name):
     if os.getenv(name): return os.environ[name]
@@ -73,6 +73,10 @@ def post_image(dest, url, **kwargs):
         _spending_pause.wait(max(8*2**i,int(delay or 0)))
 
 
+class CaptureLightError(RuntimeError):
+    """Unusable colour output. No receipt or image was committed."""
+
+
 def generate(dest, prompt, refs=(), ratio='1:1', size='2K', options=None):
     dest=Path(dest)
     if dest.exists():
@@ -89,6 +93,42 @@ def generate(dest, prompt, refs=(), ratio='1:1', size='2K', options=None):
         imgs.append({'inlineData':{'mimeType':mime,'data':base64.b64encode(Path(p).read_bytes()).decode()}})
     config={'responseModalities':['IMAGE'],'imageConfig':{'aspectRatio':ratio,'imageSize':size}}
     if options: config['imageConfig'].update(options)
+    from capture_light import checkable,inspect,landmarks,prompt_for,role
+    # Match the inventory used by the planner. A standalone concept can
+    # have any filename and is never a calibrated surface observation.
+    kind=None
+    if refs and dest.absolute().is_relative_to(ROOT/'sources'):
+        rel=dest.absolute().relative_to(ROOT/'sources')
+        if len(rel.parts)>1:kind=role(Path(*rel.parts[1:]))
+    retries=int(os.environ.get('THRUM_SHADOW_RETRIES','1')) if checkable(kind) else 0
+    if retries not in (0,1,2):raise ValueError('Expected 0, 1 or 2 shadow retries')
+    if kind in ('face','speech','turnaround'):
+        # Fail before requesting the image if local QC is unavailable.
+        import mediapipe
+        from landmarks import detector_model
+        detector_model()
+    rejected=[]
+    inputs={Path(p).name:sha(p) for p in refs}
+    for attempt in range(retries+1):
+        issues=rejected[-1]['light']['flags'] if rejected else ()
+        current=prompt_for(prompt,kind,issues)
+        raw,meta=request_image(dest,current,imgs,config,key)
+        with Image.open(io.BytesIO(raw)) as im:
+            if checkable(kind):
+                result=inspect(im,kind,landmarks)
+                if result['flags']:
+                    rejected.append(dict(sha256=hashlib.sha256(raw).hexdigest(),
+                                         model=meta['model'],usage=meta['usage'],light=result))
+                    print('Rejected',dest.name,'attempt',attempt+1,', '.join(result['flags']),flush=True)
+                    if attempt==retries:
+                        raise CaptureLightError(f"Unusable lighting in {dest.name} after {attempt+1} attempt(s). "
+                                                +', '.join(result['flags']))
+                    continue
+                meta['lighting']=dict(result=result,rejected=rejected)
+            return publish(dest,im,dict(meta,prompt=current,config=config,inputs=inputs))
+
+
+def request_image(dest,prompt,imgs,config,key):
     body={'contents':[{'parts':imgs+[{'text':prompt}]}],'generationConfig':config}
     print('Requesting',dest,flush=True)
     r=post_image(dest,f'https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent',
@@ -98,9 +138,7 @@ def generate(dest, prompt, refs=(), ratio='1:1', size='2K', options=None):
     parts=next(iter(data.get('candidates',[])),{}).get('content',{}).get('parts',[])
     raw=[x['inlineData'] for x in parts if 'inlineData' in x and not x.get('thought')]
     if not raw: raise RuntimeError('No image: '+str([x.get('finishReason') for x in data.get('candidates',[])]))
-    im=Image.open(io.BytesIO(base64.b64decode(raw[-1]['data'])))
-    return publish(dest,im,{'model':data.get('modelVersion',MODEL),'prompt':prompt,'config':config,
-                            'inputs':{Path(p).name:sha(p) for p in refs},'usage':data.get('usageMetadata')})
+    return base64.b64decode(raw[-1]['data']),dict(model=data.get('modelVersion',MODEL),usage=data.get('usageMetadata'))
 
 if __name__=='__main__':
     a=argparse.ArgumentParser()

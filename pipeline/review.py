@@ -149,13 +149,15 @@ def checks(d,root,folder,issues):
                 continue
             failed=record.get(err) or record.get('proximal',{}).get('intersections') or record.get('tongueOverEnamelMm2')
             if test=='contacts':
-                from corner_check import lining_problem
+                from corner_check import corridor_matches,lining_problem
                 other=root/('occlusion'+suffix+'.json')
                 occluded=json.loads(other.read_text()).get(d.name,{}) if other.is_file() else {}
                 if occluded.get('glb')!=sha:
                     failed='Missing or stale profile support report'
                 else:
                     failed=failed or lining_problem(record.get('sweptLining'),occluded.get('corners'))
+                    if not failed and not corridor_matches(model,record.get('sweptLining')):
+                        failed='Posterior cheek sweep does not cover the exported motions'
                 speech=record.get('labiodental',{})
                 if speech.get('flagged'):failed='Lip intersects the arch during F'
                 if speech.get('inspect'):
@@ -289,6 +291,14 @@ def render(root,d,url,out,compact=False):
         subprocess.run([sys.executable,*cmd],cwd=root,check=True,env={**os.environ,'THRUM_OFFLINE':'1'})
 
 
+def ear_observation(images,key):
+    """Point to an available observation, never to an absent macro study."""
+    lateral='east' if key.startswith('right') else 'west'
+    for path in ('scan/ears.png',f'scan/{lateral}.png','front.png'):
+        if path in images:return path
+    return 'pinna'
+
+
 def ear_notes(shots,d,record,out,issue):
     path=shots/'pinna'/'ears.json'
     if not path.is_file():return
@@ -315,13 +325,14 @@ def ear_notes(shots,d,record,out,issue):
     record['plates'].append((folder/'comparison.jpg').relative_to(out).as_posix())
     for key,areas in data.get('views',{}).items():
         if key not in keys:continue
+        picture=ear_observation(record['images'],key)
         for zone,m in areas.items():
             value=m['normal']['peak']
             # Inspection triggers, not a classifier of naturally sharp ears.
             if zone=='upperJoin' and key.endswith(('10','20')) and value>24.:
-                issue('inspect','scan/ears.png','Check the upper attachment for a second ridge in '+key+'.',m)
+                issue('inspect',picture,'Check the upper attachment for a second ridge in '+key+'.',m)
             if zone in ('back','below') and key.endswith('145') and value>10.:
-                issue('inspect','scan/ears.png','Check for a repeated projection on the skin behind the ear in '+key+'.',m)
+                issue('inspect',picture,'Check for a repeated projection on the skin behind the ear in '+key+'.',m)
 
 
 def decision(out,record,data):
@@ -343,11 +354,11 @@ def decision(out,record,data):
     return key
 
 
-def review(d,url=None,check_root=None,attach=None):
+def review(d,url=None,check_root=None,attach=None,*,output_root=None):
     """Distinguish a missing verification run, a failing test and a judgement call."""
     if not (d/'recipe.json').is_file():raise ValueError('Unknown subject '+d.name)
     root=d.parents[1]
-    out=root/'exports'/d.name/'review'
+    out=(root/'exports'/d.name/'review' if output_root is None else output_root.resolve()/d.name)
     out.mkdir(exist_ok=True,parents=True)
     public=root/'web/public/characters'/d.name
     model=public/'lod0.glb'
