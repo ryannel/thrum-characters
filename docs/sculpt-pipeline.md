@@ -72,6 +72,8 @@ Set the production target from a concrete cast size, delivery window and availab
 
 ## Where AI earns its cost
 
+For [Phase 3 body capture](full-character.md#standard-panel-layout), use the fixed sheets. Reviewers can accept or flag a required slot. Additional views are a question for future recipe design. The exploratory choices below apply outside that fixed production run.
+
 | Unresolved question | What scripts should supply first | When AI is useful |
 | --- | --- | --- |
 | Is the back of the head, inner arm or garment edge visible enough? | Coverage, projected size and the smallest missing angle | Generate one justified view or map if current evidence and local estimates cannot answer the question. |

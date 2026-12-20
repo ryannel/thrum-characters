@@ -10,7 +10,7 @@
 | --- | --- |
 | [Phase 1. Sculpting](#phase-1-sculpting) | 01–05 |
 | [Phase 2. Face](#phase-2-face) | 06–10 |
-| [Phase 3. Body](#phase-3-body) | 11–15 |
+| [Phase 3. Body](#phase-3-body) | 11–15, including lettered tasks |
 | [Phase 4. First performance](#phase-4-first-performance) | 16–20 |
 | [Phase 5. Customisation](#phase-5-customisation) | 21–31 |
 | [Phase 6. Production](#phase-6-production) | 32–38 |
@@ -56,13 +56,30 @@ Use the [face investigations](playable-character.md#the-first-three-investigatio
 
 ## Phase 3. Body
 
+**Goal.** A complete, textured, rigged adult character whose proportions and skin survive outfit changes. Keep the realistic colour references through the entire process. Use clay for inspecting geometry. Loose clothing and outfit simulation belong in Phase 5.
+
+**Standard input.** Start with Nano Banana and the [fixed panel layout](full-character.md#standard-panel-layout). Every character uses the same six sheets, including the ten-view head from Phase 1. Reuse matching approved sheets. Scripts validate known slots and never choose additional views. Treat the layout as a proposed first version to test.
+
 ![Full body, shared shoulder view and head close-up](images/capture-scales.jpg)
 
-- [ ] **11 · Recover a known body under clothing.** Render two [known figures](playable-character.md#3-can-we-recover-the-body-without-copying-a-garment) as matte forms, in compressive garments and in loose layers. Compare silhouette-only fitting with local and approved provider depth and normal maps against hidden measurements and an unused oblique. Show where pressure or fabric biases the fit and which inputs earn their cost.
-- [ ] **12 · Find the cheapest capture that preserves the face.** Compare full-body, dedicated head and [overlapping shoulder views](full-character.md#5-first-experiment--does-the-middle-view-earn-its-cost) at fixed scale. Measure the join, stature and facial detail on both figures. Deliver a reusable camera recipe and a decision on the middle scale.
-- [ ] **13 · Build a complete neutral person.** Select an identity with [traceable rights](provenance.md#open-character-releases) and explicit proportions. Use the selected cameras and a smooth mannequin reference for volume. Mask garment pressure and label hidden anatomy. Deliver a continuous head, neck, hands, fingers, feet and body in clay. Inspect all sides and compare the face against 06.
-- [ ] **14 · Give the body continuous skin.** Build [reference-derived skin](full-character.md#complete-skin-across-outfit-changes), including hands, nails and inferred regions. Check seams, freckles, baked light and pigment under flat and moving lights. Change visible coverage and verify the underlying skin stays fixed.
-- [ ] **15 · Rig the full body.** Fit joints, weights, twist and pose corrections using the [current foundation](../pipeline/base.py) as a control. Save an editable rig and deformation skeleton with units, axes and rest pose. Compare fitted joints and garment bindings with the [existing wardrobe](../pipeline/wardrobe.py). Check squat, reach, grip and neck rotation, including shoulder volume, fingers and the head join.
+### Reference sheets
+
+- [ ] **11 · Establish the full-body sheet.** Choose a fictional adult with [traceable rights](provenance.md#open-character-releases), an approved portrait and explicit proportions. Test one eight-panel colour turnaround in opaque athletic swimwear with Nano Banana. Compare all angles for identity, posture, seams and pressure. Record the prompt, cost and quality verdict. A failed pilot leaves dependent captures blocked.
+- [ ] **11a · Capture the remaining standard sheets.** Use the accepted design for shoulders, head, arms and hands, legs and feet, and regional skin detail. Reuse the approved head when compatible. Show all six indexed sheets and check overlapping regions, anatomical sides, marks and scale. Record any rejected sheet without expanding the recipe.
+- [ ] **12 · Turn sheets into registered maps.** Script the fixed crops and corresponding depth and normal passes for the five geometry sheets. Show aligned colour, depth, normals and masks for every geometry slot. Reject a swapped panel and a stale map. Replay from saved inputs offline with no new generation.
+
+### Reconstruction
+
+- [ ] **12a · Measure what the fit can recover.** Render the same grids locally on two [known figures](playable-character.md#3-can-we-recover-the-body-without-copying-a-garment). Hide the target surfaces from the solver. Compare outlines, depth and normals with and without the shoulder sheet. Report held-view error, shape under covered areas and whether the close-up survives assembly.
+- [ ] **13 · Build the neutral body.** Fit torso and limbs at the approved scale. Exclude swimwear, pressure lines and their shadows from skin evidence. Reconstruct hidden regions from measurements and the fitted anatomy. Show the textured preview beside the clay geometry, cross-sections and confidence masks.
+- [ ] **13a · Join the head, neck and shoulders.** Use the method from 06 to fit this character’s own head and join it using the overlapping views. Compare the standalone and joined faces at equal scale. Check jaw, throat, nape and shoulder contours, colour and normal continuity during a head turn.
+- [ ] **13b · Finish hands and feet.** Fit both sides from their detail panels, including digits, nails, palms and soles. Inspect separate fingers, grip clearance, toe alignment and floor contact. Show the wrist and ankle joins under moving light.
+
+### Skin and rig
+
+- [ ] **14 · Build the complete skin atlas.** Project the [character’s own skin](full-character.md#complete-skin-across-outfit-changes) into stable UVs. Fill gaps from regional samples, label inferred areas and preserve unique marks. Change coverage masks and check for blank areas, duplicated freckles, seams and garment shadows.
+- [ ] **14a · Build and test the skin materials.** Separate base colour, geometric relief, fine normals, roughness and microdetail. Compare optional displacement and subsurface response under moving light. Verify that pores stay at the right scale and relief is applied once. Check the exported basic material without custom shaders.
+- [ ] **15 · Rig the full body.** Fit joints, weights, twist and pose corrections using the [current foundation](../pipeline/base.py) as a control. Save an editable rig and deformation skeleton with units, axes and rest pose. Reimport and test squat, reach, grip, foot placement and neck rotation. Check shoulder volume, fingers and skin continuity in motion.
 
 ## Phase 4. First performance
 
