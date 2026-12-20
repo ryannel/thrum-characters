@@ -47,6 +47,99 @@ export function rootPositions(anchors,kind,delta,target){
   target.needsUpdate=true
 }
 
+// The writer sorts followers by guide. Contiguous phases identify a lock,
+// even when two distant guides quantize to the same phase. Lighting can
+// then borrow the *direction* of a lock without moving a single control.
+// The mean of unit tangents shortens as the hairs diverge. At crossings,
+// on lone whiskers and on old unsorted streams keep the individual axis.
+export function lockFlow(controls,traits,{points,step},guides){
+  const n=traits.length/4,index=new Float32Array(n)
+  let count=0
+  for(let i=0;i<n;i++){
+    if(i===0||traits[i*4]!==traits[i*4-4])count++
+    index[i]=(count-1)*points
+  }
+  if(count!==guides)return {index:index.fill(0),flow:new Float32Array(4*points)}
+  const flow=new Float32Array(4*points*count)
+  for(let i=0;i<n;i++){
+    if(traits[4*i+3]>1.5)continue
+    for(let j=0;j<points;j++){
+      const lo=4*(i*points+Math.max(0,j-2)),hi=4*(i*points+Math.min(points-1,j+2))
+      const x=(controls[hi]-controls[lo])*step[0]
+      const y=(controls[hi+1]-controls[lo+1])*step[1]
+      const z=(controls[hi+2]-controls[lo+2])*step[2]
+      const d=Math.sqrt(x*x+y*y+z*z)
+      if(!d)continue
+      const k=(index[i]+j)*4
+      flow[k]+=x/d
+      flow[k+1]+=y/d
+      flow[k+2]+=z/d
+      flow[k+3]++
+    }
+  }
+  for(let k=0;k<flow.length;k+=4){
+    const members=flow[k+3]
+    if(!members)continue
+    for(let c=k;c<k+3;c++)flow[c]/=members
+    flow[k+3]=1.-1./members
+  }
+  return {index,flow}
+}
+
+// Estimate the optical depth over a short path in the groom. A card
+// shadow sees sheets. This also sees gaps, individual curls and the
+// volume *between* the sheets. Work in metres and accumulate projected
+// area, so doubling the number of segments cannot double the shadow.
+// The signed mean direction fades at crossings. Keep the fine direction
+// and the actual silhouette on the original moving strands.
+export function fibreVolume(controls,traits,{points,step}){
+  const pitch=Math.max(.0036,Math.max(...step)*65535/88)
+  const [nx,ny,nz]=step.map(s=>Math.ceil(s*65535/pitch)+4)
+  const n=nx*ny*nz
+  const data=new Float32Array(4*n),work=new Float32Array(4*n)
+  const [sx,sy,sz]=step.map(s=>s/pitch)
+  for(let i=0;i<traits.length;i+=4){
+    const diameter=2*traits[i+1]/pitch
+    let k=i*points
+    let x=controls[k]*sx,y=controls[k+1]*sy,z=controls[k+2]*sz
+    for(let j=1;j<points;j++){
+      k+=4
+      const a=controls[k]*sx,b=controls[k+1]*sy,c=controls[k+2]*sz
+      const dx=a-x,dy=b-y,dz=c-z
+      const d=Math.sqrt(dx*dx+dy*dy+dz*dz)
+      const steps=Math.max(1,Math.ceil(d))
+      const t=(j-.5)/(points-1)
+      const taper=Math.max(0,1-(1-t)/(traits[i+3]>1.5?.11:.28))
+      const w=diameter*(1-.14*t-.81*taper*taper*(3-2*taper))/steps
+      for(let q=0;q<steps;q++){
+        const f=(q+.5)/steps
+        const cell=4*((2+x+f*dx|0)+nx*((2+y+f*dy|0)+ny*(2+z+f*dz|0)))
+        data[cell]+=dx*w
+        data[cell+1]+=dy*w
+        data[cell+2]+=dz*w
+        data[cell+3]+=d*w
+      }
+      x=a;y=b;z=c
+    }
+  }
+  // Two empty border cells keep the separable kernel away from the
+  // opposite side of the volume. The GPU interpolates between samples.
+  function blur(a,b,stride){
+    for(let k=stride;k<a.length-stride;k++)
+      b[k]=.25*(a[k-stride]+a[k+stride])+.5*a[k]
+  }
+  blur(data,work,4)
+  blur(work,data,4*nx)
+  blur(data,work,4*nx*ny)
+  const field=new Uint8Array(4*n)
+  for(let k=0;k<field.length;k+=4){
+    const depth=work[k+3],scale=127/Math.max(.02,depth)
+    for(let c=k;c<k+3;c++)field[c]=Math.round(128+scale*work[c])
+    field[k+3]=Math.round(255*(1-Math.exp(-depth)))
+  }
+  return {field,size:[nx,ny,nz],pitch}
+}
+
 function decode(bytes,anchors,meta,tri){
   const {points,format,links}=meta,n=anchors.strands
   const header=n*(format===2?20:16)
@@ -72,13 +165,19 @@ function decode(bytes,anchors,meta,tri){
     packed[i+3]=thin[j++]
   }
   if(j!==thin.length)throw new AssetMismatch('Unexpected fibre links')
-  return {tone,traits:traits.slice(),controls:texture(controls),skin:texture(packed)}
+  const {flow,index}=lockFlow(controls,traits,meta,anchors.guides)
+  const {field,size,pitch}=fibreVolume(controls,traits,meta)
+  const volume=new T.Data3DTexture(field,...size)
+  volume.minFilter=volume.magFilter=T.LinearFilter
+  volume.needsUpdate=true
+  return {tone,traits:traits.slice(),controls:texture(controls),skin:texture(packed),
+    flow:texture(flow,false),index,volume,pitch}
 }
 
-export function strands(face,cards,anchors,bytes,profile,length){
+export function strands(face,cards,anchors,bytes,profile,length,inspectMode={value:0}){
   const meta=profile.strands
   const tri=face.geometry.index.array
-  const {controls,skin,traits,tone}=decode(bytes,anchors,meta,tri)
+  const {controls,skin,traits,tone,flow,index,volume,pitch}=decode(bytes,anchors,meta,tri)
   const pose=texture(new Float32Array(tri.length*4),false)
   const geom=new T.InstancedBufferGeometry()
   const point=meta.points
@@ -91,20 +190,25 @@ export function strands(face,cards,anchors,bytes,profile,length){
   geom.setAttribute('position',new T.BufferAttribute(new Float32Array(point*6),3))
   geom.setAttribute('anchor',new T.InstancedBufferAttribute(anchors.base.slice(anchors.guides*3),3))
   geom.setAttribute('tone',new T.InstancedBufferAttribute(tone,1))
+  geom.setAttribute('lockOffset',new T.InstancedBufferAttribute(index,1))
   geom.setAttribute('traits',new T.InstancedBufferAttribute(traits,4))
   geom.instanceCount=anchors.strands
   const vec=a=>new T.Vector3().fromArray(a)
   const uniforms={...T.UniformsUtils.clone(T.UniformsLib.lights),
-    fibreData:{value:controls},skinData:{value:skin},poseData:{value:pose},
+    fibreData:{value:controls},skinData:{value:skin},poseData:{value:pose},lockData:{value:flow},
     lower:{value:vec(meta.origin)},stepSize:{value:vec(meta.step)},wind:{value:vec(meta.wind)},
+    hairVolume:{value:volume},pitch:{value:pitch},
     drive:{value:new T.Vector3()},pixels:{value:1},cut:length,traced:{value:false},
-    fibreRoughness:{value:profile.roughness??.32},
+    fibreRoughness:{value:profile.roughness??.32},inspectMode,
     hairColor:{value:new T.Color(profile.color)},silver:{value:profile.silver||0}}
   const mat=new T.ShaderMaterial({lights:true,transparent:true,side:T.DoubleSide,
     uniforms,defines:{NODES:point},vertexShader,fragmentShader})
   mat.forceSinglePass=true
   const mesh=new T.Mesh(geom,mat)
   mesh.name='Render Strands'
+  // The animated, alpha-tested cards already cast the shadow of each
+  // bundle. Sample that field at the moving fibre, never at the rest pin.
+  mesh.receiveShadow=true
   let count=0
   for(let i=3;i<traits.length;i+=4)if(traits[i]>1.5)count++
   mesh.userData.traceCount=count
@@ -125,15 +229,25 @@ export function strands(face,cards,anchors,bytes,profile,length){
     }
     pose.needsUpdate=true
   }
-  mat.addEventListener('dispose',()=>{controls.dispose();skin.dispose();pose.dispose()})
+  mat.addEventListener('dispose',()=>{controls.dispose();skin.dispose();pose.dispose();flow.dispose();volume.dispose()})
   cards.add(mesh)
   return mesh
 }
 
 const vertexShader=`
+  #include <shadowmap_pars_vertex>
   uniform highp usampler2D fibreData;
   uniform highp usampler2D skinData;
   uniform highp sampler2D poseData;
+  uniform highp sampler2D lockData;
+  uniform highp sampler3D hairVolume;
+  uniform float pitch,cut;
+  #if NUM_DIR_LIGHTS > 0
+    struct DirectionalLight {vec3 direction;vec3 color;};
+    uniform DirectionalLight directionalLights[NUM_DIR_LIGHTS];
+  #endif
+  varying vec3 bundle;
+  attribute float lockOffset;
   uniform vec3 lower,stepSize,wind,drive;
   uniform float pixels;
   uniform bool traced;
@@ -197,12 +311,45 @@ const vertexShader=`
     gl_Position.xy+=normal*side*halfWidth*gl_Position.w/pixels*
       vec2(projectionMatrix[0][0]/projectionMatrix[1][1],1.);
     vec3 outward=normalize(p-(lower+stepSize*32767.5));
+    #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
+      vec4 world=modelMatrix*vec4(p,1.);
+      world.xyz+=normalize(mat3(modelMatrix)*outward)*directionalLightShadows[0].shadowNormalBias;
+      vDirectionalShadowCoord[0]=directionalShadowMatrix[0]*world;
+    #endif
     vec3 bend=(p-backPoint)/max(1e-6,length(p-backPoint))-(nextPoint-p)/max(1e-6,length(nextPoint-p));
     bend*=smoothstep(.0,.11,t)*(1.-smoothstep(.92,1.,t));
-    radial=normalize(normalMatrix*(outward+bend*(.44/max(.166,length(bend)))));
+    vec4 group=texelFetch(lockData,at(int(lockOffset)+j),0);
+    mat3 orientation=normalMatrix/max(1e-8,length(normalMatrix[0]));
+    vec3 guide=orientation*group.xyz;
+    float aligned=group.w*(1.-loose)*smoothstep(.42,.93,dot(guide,fibreAxis));
+    fibreAxis=normalize(mix(fibreAxis,guide,.79*aligned));
+    // Transport the light sample with its anchor. Sampling the rest
+    // field in world space would slide highlights over the moving locks.
+    vec3 size=vec3(textureSize(hairVolume,0));
+    vec3 uvw=(2.+vec3(texelFetch(fibreData,at(idx+j),0).xyz)*stepSize/pitch)/size;
+    vec4 tuft=texture(hairVolume,uvw);
+    vec3 flow=orientation*((tuft.xyz*255.-128.)/127.);
+    float agreement=smoothstep(.55,.93,dot(flow,fibreAxis))*smoothstep(.02,.23,tuft.a)*(1.-loose);
+    fibreAxis=normalize(mix(fibreAxis,flow,.64*agreement));
+    float lit=1.;
+    #if NUM_DIR_LIGHTS > 0
+      vec3 stepToLight=normalize(transpose(orientation)*directionalLights[0].direction)/size;
+      float first=texture(hairVolume,uvw+.94*stepToLight).a;
+      float second=texture(hairVolume,uvw+2.42*stepToLight).a;
+      float third=texture(hairVolume,uvw+4.57*stepToLight).a;
+      lit=(1.-first)*(1.-second)*(1.-third);
+    #endif
+    // At a shortened preview length the rest volume overestimates the
+    // amount of hair between a root and the light. The live card shadow
+    // still follows the exact position of the moving, cut surface.
+    bundle=vec3(tuft.a*cut,agreement,mix(1.,lit,cut));
+    radial=normalize(normalMatrix*(outward+bend*((.44-.28*aligned)/max(.166,length(bend)))));
     // Followers share a guide and a correlated base pigment.
     float family=.5+.5*sin(traits.x);
-    attributes=vec4(ao,mix(rand,family,.246),t,clamp(nativeRadius/halfWidth,.01,1.));
+    // Keep family differences. A smaller contrast within a lock avoids
+    // alternating dark and bright wires in the same specular reflection.
+    float toneSample=mix(mix(rand,.53,.64*aligned),family,.24+.17*aligned);
+    attributes=vec4(ao,toneSample,t,clamp(nativeRadius/halfWidth,.01,1.));
     stroke=vec2(side,tone==0.?noise1(uint(gl_InstanceID)+200071u):(tone<0.?1.:-1.));
   }
 `
@@ -210,9 +357,13 @@ const vertexShader=`
 
 const fragmentShader=`
   #include <common>
+  #include <packing>
   #include <lights_pars_begin>
+  #include <shadowmap_pars_fragment>
   uniform vec3 hairColor;
+  uniform int inspectMode;
   uniform float silver,cut,fibreRoughness;
+  varying vec3 bundle;
   uniform bool traced;
   varying float loose;
   varying vec3 fibreAxis;
@@ -226,6 +377,7 @@ const fragmentShader=`
     // Include the local opacity of the fibres just underneath it. Preserve
     // analytic subpixel coverage for isolated strands and wispy ends.
     float coverage=smoothstep(.0,.09,1.-attributes.x);
+    coverage=max(coverage,smoothstep(.045,.41,bundle.x)*(1.-loose));
     float taper=loose*smoothstep(.56,.96,attributes.z);
     coverage*=1.-.88*taper;
     float alpha=min(1.,attributes.w*mix(2.94-1.82*taper,12.,coverage))*(1.-smoothstep(.19,1.03,abs(stroke.x)));
@@ -239,9 +391,9 @@ const fragmentShader=`
     vec3 outward=normalize(radial);
     float hue=attributes.y;
     float ao=attributes.x;
-    float root=mix(.39,1.,smoothstep(.0,.22,attributes.z))*(1.+.09*smoothstep(.43,1.,attributes.z));
+    float root=mix(.78,1.,smoothstep(.0,.19,attributes.z))*(1.+.09*smoothstep(.43,1.,attributes.z));
     vec3 pigment=mix(hairColor,vec3(.54,.51,.47),step(1.-silver,stroke.y));
-    vec3 color=pigment*(.234+2.22*hue*hue)*root*mix(.45,.94,smoothstep(.03,.095,hairColor.r));
+    vec3 color=pigment*(.234+2.22*hue*hue)*root*mix(.72,.94,smoothstep(.03,.095,hairColor.r));
     // Width follows the authored roughness. Compensate the peak as
     // the lobe broadens, and scatter more transmitted light at free ends.
     float spread=clamp(fibreRoughness,.18,.60)/.32;
@@ -254,30 +406,58 @@ const fragmentShader=`
     float dark=lowChroma*(1.-smoothstep(.021,.068,highest));
     float soft=(1.-smoothstep(.009,.034,highest))*(1.-lowChroma);
     float warm=smoothstep(.04,.12,highest)*(1.-lowChroma);
-    vec3 result=color*.237;
+    // Both cards and fibres see the same broad room light. Even a very
+    // absorbing pigment has a dielectric surface return. Give that lobe
+    // the colour of the surroundings, not the underlying pigment.
+    vec3 indirect=ambientLightColor;
+    #if NUM_HEMI_LIGHTS > 0
+      for(int i=0;i<NUM_HEMI_LIGHTS;i++){
+        indirect+=getHemisphereLightIrradiance(hemisphereLights[i],outward);
+      }
+    #endif
+    vec3 fresnel=vec3(.045,.044,.042);
+    // Average over the narrow longitudinal band. The coloured secondary
+    // return goes through the fibre, losing more of the absorbed wavelengths.
+    vec3 reflected=fresnel*.32*mix(vec3(1.),.19+.81*sqrt(pigment/highest),warm);
+    vec3 result=indirect*RECIPROCAL_PI*(color*.49+reflected*(1.-.53*bundle.x));
+    float keyVisible=1.;
+    #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
+      DirectionalLightShadow key=directionalLightShadows[0];
+      if(receiveShadow)keyVisible=getShadow(directionalShadowMap[0],key.shadowMapSize,
+          key.shadowIntensity,key.shadowBias,key.shadowRadius,vDirectionalShadowCoord[0]);
+    #endif
     #if NUM_DIR_LIGHTS > 0
     for(int i=0;i<NUM_DIR_LIGHTS;i++){
       vec3 l=directionalLights[i].direction;
       vec3 h=normalize(eye+l);
       float transmission=sqrt(max(.0,1.-dot(l,axis)*dot(l,axis)));
       float dotNL=.137+.735*max(.0,dot(l,outward));
-      float a=dot(axis,h)+.09*(hue-.5);
-      float primary=exp(-pow(abs(a+.066)/spread,2.)*146.);
-      float secondary=exp(-pow(abs(a-.109)/spread,2.)*58.);
+      float a=dot(axis,h)+.052*(hue-.5);
+      float primary=exp(-pow(abs(a+.066)/spread,2.)*97.);
+      float secondary=exp(-pow(abs(a-.109)/spread,2.)*42.);
       // Separate the neutral surface glint from light that has travelled
       // through pigment twice. Preserve highlights on the illuminated
       // side without a veil of grey on the shadowed side of a lock.
-      vec3 spec=(vec3(.037,.036,.0345)*primary+sqrt(pigment)*vec3(.127,.119,.086)*secondary)*(.19+1.48*hue)*(1.-.43*dark+.17*soft);
+      vec3 spec=(fresnel*primary+sqrt(pigment)*vec3(.118,.111,.084)*secondary)*(.62+.59*hue)*(1.-.43*dark+.17*soft);
       float rim=max(0.,-dot(l,eye))*(1.-density);
       vec3 scatter=color*pow(transmission,4.35)*(.44*dotNL+.126*rim+.097*warm*smoothstep(.081,.48,attributes.z)*pow(1.-clamp(dot(l,outward),0.,1.),2.));
-      result+=directionalLights[i].color*(scatter+dotNL*spec*ao*inversesqrt(spread)*mix(1.,.51+.49*root,warm));
+      // Fine fibres both absorb and return light. Attenuate the direct
+      // reflection more than the multiply scattered light. A moving card
+      // and the optical volume can represent the same blocker.
+      float light=i==0?min(keyVisible,.25+.75*bundle.z):1.-.47*bundle.x;
+      vec3 incident=directionalLights[i].color;
+      // Give the secondary lobe the pigment of the lock. A white
+      // boost across both lobes makes bright hair look metallic.
+      float absorb=1.-smoothstep(.008,.07,highest);
+      spec*=(1.+.37*bundle.y)*(1.-.39*absorb);
+      spec*=mix(vec3(1.),.49+.51*sqrt(pigment/highest),warm*bundle.y);
+      result+=incident*(scatter*mix(.34,1.,light)+light*dotNL*spec*ao*inversesqrt(spread)*mix(1.,.51+.49*root,warm));
     }
     #endif
-    float bounce=.41+.59*max(0.,-outward.y+.1);
-    vec3 fill=vec3(1.,.91,.73)*(.212+1.84*hue*hue)*hairColor*bounce*root;
-    gl_FragColor=vec4(((result*1.21+fill*.214)*(1.-.096*dark+.185*soft+.073*warm))*pow(ao,1.72-.11*warm)*1.053,alpha);
+    gl_FragColor=vec4(result*1.21*(1.-.096*dark+.185*soft+.073*warm)*pow(ao,1.57-.14*warm)*1.053*(1.-.13*bundle.x),alpha);
     if(traced&&loose>.5)gl_FragColor.rgb=vec3(.055,.90,.72);
     #include <tonemapping_fragment>
+    if(inspectMode==1)gl_FragColor.rgb=pigment*(.234+2.22*hue*hue);
     #include <colorspace_fragment>
   }
 `

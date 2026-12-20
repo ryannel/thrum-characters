@@ -14,6 +14,7 @@ from hair_similarity import ROOT,roster,digest,reference,matrix,warp,measure,SIZ
 from hair_gallery import board
 from workflow import write
 from served_mesh import observe
+from groom_camera import cameras,check,match
 
 
 def inset(mask,radius):
@@ -91,15 +92,26 @@ SETUP="""({lighting,wind})=>{
   const src=studio.canvas
   const lines=mesh.getObjectByName('Render Strands')
   if(!lines&&!studio.active.level&&hair.profile.strands)throw Error('Missing strand buffer')
-  window.transmission=({angle,mode})=>{
+  window.transmission=({angle,mode,framing})=>{
     mesh.visible=true
     studio.preset(angle===0?'Portrait':'Turn',false)
     studio.orbitAt(angle)
+    const eyes=studio.active.eyes,cam=studio.camera,target=studio.controls.target
+    // Turn fits the bounds of this particular groom. Use the earlier
+    // eye-relative pose during comparisons and verify the actual lens.
+    if(framing){
+      target.fromArray(framing.target).add(eyes)
+      cam.position.fromArray(framing.position).add(eyes)
+      cam.quaternion.fromArray(framing.quaternion)
+    }
     hair.fibres=mode!=='cards'
     mesh.visible=mode!=='bare'
     if(window.trial)window.trial(mode,mesh,lines)
     studio.render()
-    return src.toDataURL('image/png').split(',')[1]
+    return {image:src.toDataURL('image/png').split(',')[1],
+            camera:{position:cam.position.clone().sub(eyes).toArray(),
+                    target:target.clone().sub(eyes).toArray(),
+                    quaternion:cam.quaternion.toArray(),projection:cam.projectionMatrix.toArray()}}
   }
 }"""
 
@@ -118,6 +130,12 @@ def run(browser,opt,name,trial=None):
     lens=getattr(opt,'lens',110)
     modes=['cards'] if lod else opt.modes
     folder=opt.out/name
+    previous=getattr(opt,'camera_from',None)
+    settings=dict(subject=name,size=opt.size,wind=opt.wind,light=opt.light,lod=lod,lensMm=lens)
+    if previous:
+        if folder.resolve()==(previous/name).resolve():raise ValueError('Separate output required')
+        poses=cameras(json.loads((previous/name/'transmission.json').read_text()),settings,opt.angles)
+    else:poses={}
     folder.mkdir(parents=True,exist_ok=True)
     records,errors,rows=[],[],[]
     page=browser.new_page(viewport=dict(width=opt.size,height=opt.size))
@@ -146,13 +164,17 @@ def run(browser,opt,name,trial=None):
         target=scope=None
         method='No reliable reference mask'
     for i,angle in enumerate(opt.angles):
+        framing=poses.get(angle)
         frames={}
         row=[]
         alignment=None
         for mode in ['bare',*modes]:
             path=folder/f'{i}-{mode}.png'
-            encoded=page.evaluate('q=>transmission(q)',dict(angle=angle,mode=mode))
-            path.write_bytes(base64.b64decode(encoded))
+            render=page.evaluate('q=>transmission(q)',dict(angle=angle,mode=mode,framing=framing))
+            actual=check(render['camera'])
+            if framing is None:framing=actual
+            else:match(framing,actual)
+            path.write_bytes(base64.b64decode(render['image']))
             frames[mode]=composite(path)
             light=path.with_name(path.stem+'-light.png')
             if mode=='bare':
@@ -166,14 +188,14 @@ def run(browser,opt,name,trial=None):
                 from hair_edge import compare
                 diagnostics=compare(source,light,folder/f'{i}-bare-light.png')
                 if diagnostics:data['edge']=diagnostics
-            records.append(dict(angle=angle,mode=mode,sha256=digest(path),
+            records.append(dict(angle=angle,mode=mode,sha256=digest(path),camera=actual,
                                 bare=digest(folder/f'{i}-bare.png'),**data))
             print(name,mode,angle,{key:val['transmission'] if val else None
                                   for key,val in data.items() if key!='edge'},flush=True)
         rows.append(row)
         if errors:raise ValueError(errors[0])
     board(rows,modes,folder/'views.jpg',min(opt.size,500))
-    report=dict(subject=name,size=opt.size,wind=opt.wind,light=opt.light,head=mesh,lod=lod,lensMm=lens,
+    report=dict(**settings,head=mesh,
                 cards=expected['resources'][f'lod{lod}.glb'],
                 strands=expected['resources'].get('strands.bin') if not lod else None,mask=method,
                 method='Mean transmitted background from canvas alpha. Portrait mask eroded by 6 mm at canonical 67 mm IPD, excluding bare head. Left and right refer to image. Interior uses a closed rendered silhouette and can miss whole locks. Pocket locates the largest local increase in transmission relative to a dense surrounding ring. Compare at the same framing.',
@@ -232,4 +254,5 @@ if __name__=='__main__':
     p.add_argument('--angles',type=float,nargs='+',default=[0.,.77,1.52,3.14159,-1.52,-.77])
     p.add_argument('--modes',nargs='+',choices=['all','cards'],default=['all','cards'])
     p.add_argument('--characters',type=Path)
+    p.add_argument('--camera-from',type=Path,help='Replay eye-relative poses from a previous output directory')
     command(p.parse_args())

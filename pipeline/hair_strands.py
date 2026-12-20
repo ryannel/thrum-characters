@@ -53,10 +53,11 @@ def snap(s,p,lower,step):
 
 def build(s,g):
     ids,roots,tri,bary=layout(s,g)
+    growth=g.growth()
     neighbours=None
     if s.cfg.get('volume'):
         from hair_infill import select
-        neighbours=select(g,s.ipd,ids,s.cfg['seed'])
+        neighbours=select(growth,s.ipd,ids,s.cfg['seed'])
         if neighbours is not None:print('Interpolated fibres',int((neighbours[:,1]>0).sum()),'of',len(ids),flush=True)
     rng=np.random.default_rng(s.cfg['seed']+1)
     p=np.empty((len(ids),g.points.shape[1],3),'f')
@@ -65,7 +66,7 @@ def build(s,g):
     for sl in blocks:
         anchors=roots[sl],tri[sl],bary[sl]
         p[sl],radius[sl],_,_=children(s,g,ids[sl],rng,anchors,
-                                       None if neighbours is None else neighbours[sl])
+                                       None if neighbours is None else neighbours[sl],growth)
     from hair_fringe import edge_lift
     loose=edge_lift(s,g,p,ids,radius)
     lifted=lift_tangents(s,p,tri)

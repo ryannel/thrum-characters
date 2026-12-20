@@ -92,6 +92,7 @@ def exercise(page, url, dest, names):
             capture(name+'-traces')
             page.uncheck('#hairTraces')
             assert 'traces=' not in page.url and page.locator('#hairCost').text_content()==cost
+        page.click('#cameras summary')
         page.click('#shots [data-key=Portrait]')
         style = page.locator('#hairStyle')
         original = style.input_value()
@@ -110,6 +111,7 @@ def exercise(page, url, dest, names):
         page.locator('#shots button[data-key=Rear]').evaluate('b=>b.click()')
         capture(name+'-back')
         page.keyboard.press('h')
+        page.click('#cameras summary')
         page.locator('#shots button[data-key=Portrait]').click()
         slider('hairWind', -1)
         slider('hairCut', .62)

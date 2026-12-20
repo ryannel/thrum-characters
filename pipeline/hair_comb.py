@@ -195,6 +195,58 @@ def fair(points):
     return p
 
 
+def comb_crown(p,available,field,clear,density,span):
+    """Match tangents on the exposed upper shell without moving its outline.
+
+    A short style can have a very legible part and curls. Require directional
+    evidence in the portrait, far enough inside the mask to rule out edges.
+    Compare against the same support before and after the proposal. Leave
+    observed traces, attachment points, the nape and hidden segments alone.
+    """
+    uv=front(p)*density+len(field)*.5
+    signal=sample(field,uv)
+    strength=np.linalg.norm(signal,axis=2)
+    interior=sample(clear,uv)
+    weight=ramp(24.,5.,surface(p))*ramp(3.,10.,interior)
+    weight*=ramp(-1.6,-.65,p[:,:,2]/span)*ramp(.55,.95,p[:,:,1]/span)
+    weight*=ramp(.052,.33,strength)*available[:,None]
+    # Require a run of evidence longer than the steering filter's radius.
+    ids=np.flatnonzero(weight.sum(1)>8.35)
+    if not len(ids):return
+    active=weight[ids]
+    start=p[ids]
+    work=start.copy()
+    steer(work,field,density,active,turns=3)
+    carry=active*ramp(.043,.23,np.linspace(0,1,p.shape[1]))
+    movement=(fair(work)-start)*carry[...,None]
+    # Keep the adjustment below half the clear distance to an edge or
+    # one broad measurement radius, whichever is smaller.
+    size=np.linalg.norm(movement,axis=2)
+    limit=np.minimum(interior[ids]*.5,4.25)
+    proposed=start+movement*np.minimum(1.,limit/np.maximum(size,.001))[...,None]
+    target=line(signal[ids])
+    def residual(q):
+        tangent=unit(np.gradient(front(q),axis=1))
+        return (active*(1.-abs((target*tangent).sum(-1)))).sum(1)
+    before,after=residual(start),residual(proposed)
+    accepted=after<before
+    if not accepted.any():return
+    p[ids[accepted]]=proposed[accepted]
+    return dict(visible=len(ids),moved=int(np.sum(accepted)),
+                before=float(before.sum()/active.sum()),
+                after=float(np.minimum(before,after).sum()/active.sum()))
+
+
+def crown(s,p,locked,stats):
+    photo_field=photo(s)
+    if photo_field is None:return
+    field,clear,density,_=photo_field
+    result=comb_crown(p,~locked,field,clear,density,s.ipd)
+    if result:
+        stats['crownFlow']=result
+        print('Portrait crown',result,flush=True)
+
+
 def fit(s,p,locked,fine,stats):
     source=photo(s)
     if source is None:return
@@ -224,7 +276,8 @@ def fit(s,p,locked,fine,stats):
 def sample_tone(s,cloud):
     """Estimate a lock's pigment rank after removing the slowly varying light."""
     master=getattr(s,'master',None)
-    if master is None or not getattr(s,"volume",None) or not s.volume.stats.get("surfaceFlow"):return
+    if master is None or not getattr(s,"volume",None):return
+    if not (s.volume.stats.get('surfaceFlow') or s.volume.stats.get('crownFlow')):return
     g=master.points
     source=photo(s)
     if source is None:return

@@ -109,5 +109,7 @@ def dress(s,master):
     if extra:stats['spanCorrections']=extra
     if not len(ids) and not extra:return replace(master,points=p)
     ratio=np.minimum(1.,lengths(p)/np.maximum(.001,lengths(master.points)))
-    return replace(master,points=p,soft=master.soft*ratio**1.56,
-                   release=np.minimum(1.,master.release/np.maximum(.001,ratio)))
+    dressed=replace(master,points=p,soft=master.soft*ratio**1.56,
+                    release=np.minimum(1.,master.release/np.maximum(.001,ratio)))
+    dressed.override((p!=master.points).any((1,2)))
+    return dressed

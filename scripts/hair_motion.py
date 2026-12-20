@@ -1,54 +1,12 @@
 """Audit expression-driven scalp binding and sample contact on the animated head."""
-import argparse,sys,struct,json
+import argparse
 from pathlib import Path
 import numpy as np
 from hair_intersections import ROOT,roster,Surface,Ears,parse,joint_origins,read,write,ribbon,attribute
-from hair_skin import follow,unpack
+from hair_skin import follow,unpack,clips,cases
 from hair_fibres import fibres,copies
 from hair_gpu import ViewerStrands
 from capture_set import digest
-
-
-def clips(path):
-    raw=Path(path).read_bytes()
-    size=struct.unpack_from('<I',raw,12)[0]
-    doc=json.loads(raw[20:20+size])
-    def values(index):
-        a=doc['accessors'][index]
-        view=doc['bufferViews'][a['bufferView']]
-        if a['componentType']!=5126 or a['type']!='SCALAR' or 'byteStride' in view:
-            raise ValueError('Unexpected facial animation format')
-        start=28+size+view.get('byteOffset',0)+a.get('byteOffset',0)
-        return np.frombuffer(raw,'<f4',a['count'],start)
-    for clip in doc['animations']:
-        for channel in clip['channels']:
-            target=channel['target']
-            if target['path']=='weights' and doc['nodes'][target['node']]['name']=='Face':
-                sampler=clip['samplers'][channel['sampler']]
-                if sampler.get('interpolation','LINEAR')!='LINEAR':raise ValueError('Unsupported animation interpolation')
-                t=values(sampler['input'])
-                yield clip['name'],t,values(sampler['output']).reshape(len(t),-1)
-                break
-        else:raise ValueError('No face animation on '+clip['name'])
-
-
-def cases(body,shapes,tri,pins,count,isolated):
-    # Score each stored key by RMS and peak displacement at the actual pins.
-    # Matrix products avoid reconstructing thousands of complete head meshes.
-    modes=np.stack([follow(tri,d,pins) for d in shapes.values()])
-    basis=modes.reshape(len(modes),-1).astype('f')
-    for key,time,weights in clips(body):
-        if weights.shape[1]!=len(basis):raise ValueError('Wrong number of animated shapes')
-        samples=(weights@basis).reshape(len(time),-1,3)
-        motion=np.linalg.norm(samples,axis=-1).max(1)
-        # One peak per time slice includes brief action as well as a hold.
-        for region in np.array_split(np.arange(len(time)),min(count,len(time))):
-            i=int(region[np.argmax(motion[region])])
-            yield key+'@'+str(i),weights[i],float(motion[i]),len(region)
-    if isolated:
-        for i,k in enumerate(shapes):
-            if k.startswith('__') or np.max(abs(modes[i]))<1.e-6:continue
-            yield k,np.eye(len(modes))[i],float(np.linalg.norm(modes[i],axis=-1).max()),0
 
 
 def inspect(name,o,level,playback=None):

@@ -19,6 +19,7 @@ class Contacts:
     size = 1230
 
     def __init__(self, s, body):
+        self.body = body
         head = joint_origins(body,('Head',))['Head']
         self.center = s.center
         self.layers = []

@@ -31,6 +31,34 @@ from hair_skin import bind as bind_skin,follow,skin_vertices,pack
 
 
 class CollisionTests(unittest.TestCase):
+    def test_follow_the_cheek_before_adjusting_only_the_colliding_ribbon(self):
+        from types import SimpleNamespace
+        from hair_cards import posed_width
+        # A patch of cheek rises through one edge at y=1.5. Both ribbons
+        # have a clear spine. The second follows the same skin, so its
+        # original separation will be preserved throughout the motion.
+        neutral = np.array([[.76,1.5,1.],[1.3,1.5,1.],[.76,1.5,2.4]])*.001
+        tri = np.arange(3)[None]
+        move = np.broadcast_to([0.,0.,-.0012],neutral.shape)
+        p = np.zeros((2,4,3))
+        p[:,:,1] = np.arange(4)
+        half = np.zeros_like(p)
+        half[:,1:,0] = 1.
+        original = half.copy()
+        links = np.zeros((2,4,4),'H')
+        links[1,:,1] = 65535
+        scalp = SimpleNamespace(contacts=SimpleNamespace(body='fixture'),tri=tri,
+                                head=np.zeros(3),eye=np.zeros(3))
+        frames = [('rest',np.zeros(1),0.,1),('turn',np.ones(1),1.,1)]
+        with patch('exported.parse',return_value=[('Face',(neutral,tri,{'cheek':move}))]), \
+                patch('exported.joint_origins',return_value={'Head':np.zeros(3)}), \
+                patch('hair_skin.cases',return_value=frames):
+            self.assertEqual(posed_width(scalp,p,half,links),1)
+            self.assertEqual(posed_width(scalp,p,half,links),0)
+        np.testing.assert_array_equal(original[1],half[1])
+        np.testing.assert_array_equal(original[0,[0,3]],half[0,[0,3]])
+        self.assertTrue(np.all((half[0,1:3,0]>0)&(half[0,1:3,0]<.76)))
+
     def test_scalp_locks_reference_mesh_current_mesh_and_camera(self):
         from hair_growth import registered,VIEWS
         from vault_mesh import SCALP_BUDGET

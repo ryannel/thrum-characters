@@ -201,6 +201,12 @@ def fit_width(s,p,offset):
             bad = blocked(here,half*trial[:,None])
             lo,hi = np.where(bad,lo,trial),np.where(bad,trial,hi)
         offset[collision] *= lo[:,None]
+    narrow(p,offset,s.collider,s.contacts.outfit)
+    return offset
+
+
+def narrow(p,offset,head,outfit=None):
+    """Reduce only the two half-widths on each intersecting span."""
     ids=np.arange(len(p))
     for step in range(10):
         half=offset[ids]
@@ -212,8 +218,8 @@ def fit_width(s,p,offset):
                     (surface.trace_diagonal(left,right)>=0)|
                     (surface.test(left[:,1:],right[:,1:])[0]>=0)|
                     interior(surface,np.stack((left,right),axis=2)))
-        bad=contacts(s.collider)
-        if s.contacts.outfit is not None:bad|=contacts(s.contacts.outfit)
+        bad=contacts(head)
+        if outfit is not None:bad|=contacts(outfit)
         if not bad.any():break
         active=bad.any(1)
         ids=ids[active]
@@ -221,7 +227,35 @@ def fit_width(s,p,offset):
         half=offset[ids]
         half[touched]*=.65 if step<8 else 0.
         offset[ids]=half
-    return offset
+
+
+def posed_width(s,p,offset,links):
+    """A wide card can clear the skin at rest and catch a moving cheek.
+
+    Follow the exact paired vertices with their quantized binding before
+    testing. Check the faces of the ribbon, not just its spine. Preserve
+    the path and the root. The independent exported motion check still
+    has to pass with the final rounding and wind targets.
+    """
+    from exported import parse, joint_origins
+    from hair_segments import Surface
+    from hair_skin import cases, follow
+    body=s.contacts.body
+    vertices,tri,deltas=dict(parse(body,['Face']))['Face']
+    if not np.array_equal(tri,s.tri):
+        raise ValueError('Different head topology for card motion')
+    if not deltas:return 0
+    vertices=(vertices-joint_origins(body,('Head',))['Head']+s.head-s.eye)*1000
+    shapes={key:d*1000 for key,d in deltas.items()}
+    start=offset.copy()
+    visited=set()
+    for _,weights,_,_ in cases(body,shapes,tri,links[:,0],1,False):
+        key=weights.tobytes()
+        if key in visited or not weights.any():continue
+        visited.add(key)
+        move=sum(w*d for w,d in zip(weights,shapes.values()) if w)
+        narrow(p+follow(tri,move,links),offset,Surface(vertices+move,tri))
+    return int(np.any(start!=offset,axis=(1,2)).sum())
 
 
 def coverage_order(locks, order, scale, budget, weight=None):
@@ -360,6 +394,12 @@ def build_level(s, locks, texture, path, level):
     if getattr(s,'contacts',None):
         half=fit_width(s,reserve,half)
     half=fit_width(s,p,half)
+    if getattr(s,'contacts',None):
+        links=bind_skin(s,p,indices,bary)
+        changed=posed_width(s,p,half,links)
+        if changed:
+            print('Adjusted animated ribbon width',level,changed,'of',len(p),flush=True)
+            narrow(p,half,s.collider,s.contacts.outfit)
     position = p[:, :, None]+half[:, :, None]*edge
     normals = unit(normal[:, :, None]+across[:, :, None]*edge*.25)
     pos = (position.reshape(-1, 3)*.001+s.eye-s.head).astype('f')
@@ -391,7 +431,6 @@ def build_level(s, locks, texture, path, level):
                  TEXCOORD_0=doc.acc(uv.reshape(-1, 2)),
                  _FLOW=doc.acc(np.repeat(flow.reshape(-1, 3), 2, axis=0)))
     if getattr(s,'contacts',None):
-        links=bind_skin(s,p,indices,bary)
         attrs['_SCALP']=doc.acc(np.repeat(links.reshape(-1,4),2,axis=0))
     # Resolve a travelling gust into three linear bases. The same wave and
     # mobility are evaluated by Blender. The first point on each edge is pinned.

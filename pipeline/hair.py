@@ -94,7 +94,7 @@ def checks(s, g):
 
 def edited(s, g, file):
     """Accept only native, fixed-topology brush edits. Do not execute embedded scripts."""
-    from hair_blender import bpy
+    from hair_blender import bpy,blender_xyz
     bpy.ops.wm.open_mainfile(filepath=str(file.resolve()), load_ui=False, use_scripts=False)
     guide = bpy.data.objects.get('Groom Guides')
     if guide is None or guide.type != 'CURVES' or guide.get('headDigest') != s.face_hash:
@@ -107,7 +107,12 @@ def edited(s, g, file):
     points = (xyz[..., [0, 2, 1]]*[1, 1, -1]-s.eye)*1000
     if np.max(np.linalg.norm(points[:, 0]-g.points[:, 0], axis=1)) > .15:
         raise ValueError('Guide roots changed. Restore the original seed, settings and root positions.')
-    g.points[:, 1:] = points[:, 1:]
+    # Compare in Blender's actual storage precision. Round-tripping
+    # millimetres through float metres alone is not a brush stroke.
+    saved=blender_xyz(g.points[:,1:]*.001+s.eye).astype('f')
+    changed=(saved!=xyz[:,1:]).any((1,2))
+    g.override(changed)
+    g.points[changed,1:]=points[changed,1:]
     # Read the saved artist trim at this frame. Wind and Sway belong to
     # animation and must never leak into the neutral guide positions.
     strands = bpy.data.objects.get('Render Strands')
@@ -121,6 +126,7 @@ def edited(s, g, file):
         raise ValueError('Invalid saved hair trim')
     if trim<.99999:
         from hair_guides import sample
+        g.reset_cut()
         g.points = sample(g.points,trim*np.linspace(0,1,g.points.shape[1]))
         g.release=np.minimum(1.,g.release/trim)
         g.soft *= trim**1.56
@@ -222,7 +228,7 @@ def verify(name,variant=None):
 
 
 def build(name, cfg, blender=True, preview=False, sculpt=None,variant=False,refit=False):
-    from hair_guides import Locks,master_guides,define_locks
+    from hair_guides import Locks,master_guides
     from hair_drape import dress
     from hair_fit import Scalp
     from hair_cards import atlas, build_level, root_map
@@ -269,7 +275,7 @@ def build(name, cfg, blender=True, preview=False, sculpt=None,variant=False,refi
                 s.volume.stats=previous['volume']
             s.lock_fit=previous.get('locks',{})
         else:
-            master=define_locks(s,master_guides(s))
+            master=master_guides(s)
         record = dict(version=1, subject=name, inputs=inputs, recipe=cfg, profile=profile, color=s.rgb, tripo=s.sculpt,
                       reference=s.photo, eyeMeters=s.eye.tolist(), headMeters=s.head.tolist())
         if s.volume:
@@ -283,7 +289,7 @@ def build(name, cfg, blender=True, preview=False, sculpt=None,variant=False,refi
         s.master=master
         record['master']=checks(s,master)
         record['locks']=getattr(s,'lock_fit',{})
-        np.savez_compressed(local/'master.npz',**vars(master))
+        master.save(local/'master.npz')
         g=dress(s,master)
         record['drape']=getattr(s,'drape',{})
         print(name,'outfit fit',record['drape'],flush=True)
@@ -292,7 +298,7 @@ def build(name, cfg, blender=True, preview=False, sculpt=None,variant=False,refi
             from hair_contact import report
             record['clearance'] = report(s,g)
         print(name, cfg['style'], record['checks'], flush=True)
-        np.savez_compressed(local/'guides.npz', **vars(g))
+        g.save(local/'guides.npz')
         texture = local/'fibres.png'
         atlas(s, g, texture)
         root_map(s, g, local/'roots.png')

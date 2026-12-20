@@ -410,14 +410,18 @@ def groom(s,data,stats,tracks=None,views=None):
         shelter(p,s.ipd,protected|(compact>.28),fine,inner,cfg['seed'],stats)
         from hair_comb import fit as comb
         comb(s,p,protected|(compact>.28),fine,stats)
+    elif not stats.get('gatheredRegions'):
+        from hair_comb import crown
+        crown(s,p,protected|(compact>.28)|fine,stats)
     if not stats.get('gatheredRegions'):
         from hair_comb import temples
         temples(s,p,protected|(compact>.28)|fine,stats)
     from hair_projection import complete
     complete(s,p,free,fine,stats,trim)
+    nape=None
     if views:
         from hair_nape import fit as fit_nape
-        fit_nape(s,p,views,stats)
+        nape=fit_nape(s,p,views,stats,protected)
     p=s.clear(p,.4,rooted=True)
     if stats.get('surfaceFlow'):
         from hair_comb import relax_surface
@@ -463,7 +467,14 @@ def groom(s,data,stats,tracks=None,views=None):
     soft[released]=np.minimum(soft[released],.028+length[released]*(1.-release[released])*.0058)
     stats.update(method='multiview',samples=len(data),traces=len(source),surfaceGuides=int((~inner).sum()),
                  assignedTracks=len(np.unique(which)),approachMm=np.percentile(gap,[50,95,100]).round(2).tolist())
-    return Locks(p,tri,weights,fine,fringe,phase,soft,observed,release)
+    # Choose the locks from the uncut paths. Shortening a few low
+    # ends first can change the leader all the way up at the parting.
+    from hair_guides import define_locks
+    g=define_locks(s,Locks(p,tri,weights,fine,fringe,phase,soft,observed,release))
+    if nape is not None:
+        from hair_nape import finish
+        finish(s,g,nape,protected)
+    return g
 
 
 def redistribute(p,data,outer):

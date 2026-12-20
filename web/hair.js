@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {readAsset,AssetMismatch} from './assets.js'
+import {readAsset,AssetMismatch,inspectPigment} from './assets.js'
 import {decodeRoots,rootPositions,strands} from './strands.js'
 
 // Use the transported fibre direction for the two longitudinal highlights.
@@ -341,6 +341,11 @@ export function attachHair(active,profile){
   const length={value:1}
   let pending,mesh,lines,dots,followSkin,inspecting=false,disposed=false,version=0,loadId=0,detail=true
   let anchors=null,kind='strands',traces=false,bounds=null
+  function interpolated(cards){
+    const layer=filaments(cards,length,profile)
+    inspectPigment(layer.material,active.surface.debug)
+    return layer
+  }
   const state={time:0,velocity:0,lag:0}
   const original=active.appearance
   const dispose=active.dispose
@@ -409,11 +414,13 @@ export function attachHair(active,profile){
       bounds=groomBounds(face,bone,profile)
       followSkin=skinFollower(face,result,!!pins)
       if(pins)anchors=decodeRoots(face,bone,profile,pins)
-      if(cloud)lines=strands(face,result,anchors,cloud,profile,length)
+      if(cloud)lines=strands(face,result,anchors,cloud,profile,length,active.surface.debug)
     }
     catch(e){release(result);throw e}
     material(result,length)
-    if(!active.level&&detail&&!lines)lines=filaments(result,length,profile)
+    inspectPigment(result.material,active.surface.debug)
+    inspectPigment(result.getObjectByName('Undercoat')?.material,active.surface.debug)
+    if(!active.level&&detail&&!lines)lines=interpolated(result)
     result.visible=false
     bone.add(result)
     mesh=result
@@ -486,7 +493,7 @@ export function attachHair(active,profile){
     },
     set fibres(enabled){
       detail=enabled
-      if(detail&&mesh&&!active.level&&!lines)lines=filaments(mesh,length,profile)
+      if(detail&&mesh&&!active.level&&!lines)lines=interpolated(mesh)
       display()
     },
     conform(){

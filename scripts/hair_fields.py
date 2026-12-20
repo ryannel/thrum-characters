@@ -21,7 +21,7 @@ from capture_set import digest,roster
 from hair import config,checks
 from hair_coverage import visible
 from hair_fit import Scalp
-from hair_guides import guides,sample,define_locks
+from hair_guides import guides,sample
 from hair_drape import dress
 from hair_orientation import image_field,line,stroke_map
 from hair_volume import VIEWS
@@ -138,7 +138,7 @@ def compare(name,dest,render=False,url=None):
     s=Scalp(d,ROOT/'exports'/name/'face.glb',cfg)
     dest.mkdir(exist_ok=True,parents=True)
     print(name,'building paired solves',flush=True)
-    a=dress(s,define_locks(s,s.volume.reconstruct(s,perception=False)))
+    a=dress(s,s.volume.reconstruct(s,perception=False))
     b=guides(s)
     for x,y in ((a.triangle,b.triangle),(a.bary,b.bary),(a.points[:,0],b.points[:,0])):
         if not np.array_equal(x,y):raise ValueError('Guide roots changed between conditions')

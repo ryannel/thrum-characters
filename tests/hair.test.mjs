@@ -2,6 +2,49 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {motion,fibreGeometry,attachHair,attachments,skinFollower,groomBounds} from '../web/hair.js'
+import {lockFlow,fibreVolume} from '../web/strands.js'
+
+test('only ordered neighbours on the same lock share a light direction',()=>{
+  const meta={points:3,step:[1,2,1]}
+  const rows=new Uint16Array([
+    0,0,0,0, 1,0,0,0, 2,0,0,0,
+    3,4,0,0, 2,4,0,0, 1,4,0,0,
+    0,0,0,0, 1,0,0,0, 2,0,0,0,
+    0,0,0,0, 0,1,0,0, 0,2,0,0,
+    3,0,0,0, 3,1,0,0, 3,2,0,0,
+    0,0,0,0, 2,1,0,0, 4,2,0,0,
+  ])
+  const saved=rows.slice()
+  const traits=new Float32Array([11,1,1,0, 11,1,1,1, 11,1,1,2, 8,1,1,0, 8,1,1,0, 11,1,1,0])
+  const {flow,index}=lockFlow(rows,traits,meta,3)
+  assert.deepEqual([...index],[0,0,0,3,3,6])
+  assert.deepEqual([...flow.slice(0,4)],[0,0,0,.5]) // opposing, one loose
+  assert.deepEqual([...flow.slice(12,16)],[0,1,0,.5])
+  assert.equal(flow[24],flow[25]) // metric step
+  assert.equal(flow[27],0) // singleton
+  assert.ok(lockFlow(rows,traits,meta,2).flow.every(v=>v===0))
+  assert.deepEqual(rows,saved)
+})
+
+test('strand volume is local, width weighted and stable under subdivision',()=>{
+  const line=(n,copies=1,radius=.00004)=>{
+    const controls=[],traits=[]
+    for(let i=0;i<copies;i++){
+      traits.push(0,radius,radius,0)
+      for(let j=0;j<=n;j++)controls.push(12000+j*32000/n,22000,18000,0)
+    }
+    return fibreVolume(controls,traits,{points:n+1,step:[9e-7,9e-7,9e-7]})
+  }
+  const read=v=>v.field.filter((_,k)=>k%4===3)
+  const a=read(line(8,10)), b=read(line(16,10)), c=read(line(8,20))
+  const sum=d=>d.reduce((acc,v)=>acc+v,0)
+  assert.ok(sum(a)>0&&sum(c)>sum(a))
+  assert.ok(Math.abs(sum(b)-sum(a))/sum(a)<.05)
+  assert.deepEqual(c,read(line(8,10,.00008)))
+  assert.ok(read(line(8,10,0)).every(t=>t===0))
+  assert.equal(a[0],0)
+  assert.deepEqual(a,read(line(8,10)))
+})
 
 test('Camera limits include the fitted chin and the gathered tips in the face rest frame',()=>{
   const bone=new T.Bone()

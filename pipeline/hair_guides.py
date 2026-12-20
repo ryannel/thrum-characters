@@ -1,5 +1,5 @@
 """Reproducible, editable locks. One guide set feeds Blender strands and realtime ribbons."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import numpy as np
 from scipy.ndimage import gaussian_filter1d
 from scipy.interpolate import CubicSpline
@@ -21,6 +21,8 @@ class Locks:
     soft: np.ndarray
     observed: np.ndarray | None = None
     release: np.ndarray | None = None
+    tip_cut: np.ndarray | None = None
+    uncut: np.ndarray | None = None
 
     def __post_init__(self):
         # A nonzero value is the optical budget of a separate, observed
@@ -30,6 +32,45 @@ class Locks:
         if (self.release.shape!=self.soft.shape or not np.isfinite(self.release).all()
                 or np.any((self.release<0)|(self.release>1))):
             raise ValueError('Invalid strand release fractions')
+        if self.tip_cut is None and self.uncut is None:
+            self.reset_cut()
+        else:
+            cut=self.tip_cut
+            if (cut is None or self.uncut is None or cut.shape!=self.soft.shape
+                    or not np.isfinite(cut).all() or np.any(cut<0.)
+                    or self.uncut.shape!=(np.count_nonzero(cut),*self.points.shape[1:])
+                    or not np.isfinite(self.uncut).all()
+                    or np.any((cut>0.)&((self.observed!=0)|(self.release!=0)))
+                    or not np.array_equal(self.uncut[:,0],self.points[cut>0.,0])):
+                raise ValueError('Invalid guide cut history')
+
+    def reset_cut(self):
+        self.tip_cut=np.zeros(len(self.points))
+        self.uncut=np.empty((0,*self.points.shape[1:]),dtype=self.points.dtype)
+
+    def growth(self):
+        """Recover the trajectories used for parting, interpolation and noise."""
+        if not len(self.uncut):return self
+        p=self.points.copy()
+        p[self.tip_cut>0.]=self.uncut
+        return replace(self,points=p,uncut=None,tip_cut=None)
+
+    def save(self,path):
+        # Keep older, uncut archives pickle-free and byte compatible.
+        arrays=vars(self).copy()
+        if not len(self.uncut):
+            del arrays['uncut'],arrays['tip_cut']
+        np.savez_compressed(path,**arrays)
+
+    def override(self,changed):
+        """A brush stroke or a garment supersedes only the affected tips."""
+        if not len(self.uncut):return
+        keep=~changed[self.tip_cut>0.]
+        if not keep.any():
+            self.reset_cut()
+        elif not keep.all():
+            self.uncut=self.uncut[keep]
+            self.tip_cut=np.where(changed,0.,self.tip_cut)
 
 
 def sample(points, fraction):
@@ -404,12 +445,17 @@ def crown_turn(s,roots,p,t,available):
 def guides(s):
     """Return ready-to-wear guides for previews and field comparisons."""
     from hair_drape import dress
-    return dress(s,define_locks(s,master_guides(s)))
+    return dress(s,master_guides(s))
 
 
 def master_guides(s):
+    """Form the locks once, before any cut or wardrobe adjustment."""
     if s.volume is not None:
         return s.volume.reconstruct(s)
+    return define_locks(s,procedural_guides(s))
+
+
+def procedural_guides(s):
     cfg = s.cfg
     rng = np.random.default_rng(cfg['seed'])
     n = cfg['guides']
@@ -573,11 +619,12 @@ def master_guides(s):
     return Locks(p, tri, weights, fly | short, fringe, phase[:, 0], soft)
 
 
-def children(s, locks, ids, rng, anchors=None, neighbours=None):
+def children(s, locks, ids, rng, anchors=None, neighbours=None, growth=None):
     """Root scatter, clumping, strand-level noise, broken ends and varying diameters."""
     cfg = s.cfg
     n = len(ids)
-    p = locks.points[ids]
+    if growth is None:growth=locks.growth()
+    p = growth.points[ids]
     t = np.linspace(0., 1., p.shape[1])[None, :]
     fine = locks.fine[ids, None]
     reach = np.clip(rng.normal(.949, .045, (n, 1)), .72, 1.)
@@ -586,7 +633,7 @@ def children(s, locks, ids, rng, anchors=None, neighbours=None):
     p = sample(p, t*reach)
     if neighbours is not None:
         from hair_infill import spread
-        spread(p,locks,neighbours,t*reach,s.ipd)
+        spread(p,growth,neighbours,t*reach,s.ipd)
     scale = np.clip(np.linalg.norm(np.diff(p, axis=1), axis=2).sum(1)/60, .24, 1)
     border = locks.fringe[ids,None]
     spread = (2.53 - .86*fine)*np.maximum(scale[:,None], .51+.23*border)
@@ -620,6 +667,10 @@ def children(s, locks, ids, rng, anchors=None, neighbours=None):
         jitter*=width
         center+=jitter*join[...,None]+(root[measured]-center[:,0])[:,None]*(1.-join)[...,None]
         p[measured]=center
+    if len(locks.uncut):
+        from hair_nape import trim_followers
+        amount=locks.tip_cut[ids]*reach[:,0]
+        trim_followers(p,amount,s.volume.stats['nape'])
     p = s.clear(p, .14,rooted=cfg['volume'])
     p[:, 0] = root
     if getattr(s,'contacts',None) and s.contacts.trim(p):

@@ -35,6 +35,39 @@ def locks(points):
 
 
 class Wardrobe(unittest.TestCase):
+    def test_replay_preserves_sparse_haircut_and_override_is_local(self):
+        from dataclasses import replace
+        import io
+        t=np.linspace(0,1,65)
+        paths=np.array([np.c_[60+55*t,83-a*t,5*np.sin(t*7)] for a in (93.,37.,38.)])
+        g=locks(paths.copy())
+        self.assertIs(g.growth(),g)
+        sparse=paths[[0,2]].copy()
+        sparse[:,-1,1]-=2.
+        g=replace(g,tip_cut=np.array([2.,0.,2.]),uncut=sparse)
+        for original in (g,g.growth()):
+            stream=io.BytesIO()
+            original.save(stream)
+            stream.seek(0)
+            with np.load(stream,allow_pickle=False) as data:
+                self.assertEqual('uncut' in data,len(original.uncut)>0)
+                restored=Locks(**data)
+            np.testing.assert_array_equal(restored.points,original.points)
+            np.testing.assert_array_equal(restored.growth().points,original.growth().points)
+        worn=dress(head(2.),g)
+        np.testing.assert_array_equal(worn.tip_cut,[0.,0.,2.])
+        np.testing.assert_array_equal(worn.growth().points[0],worn.points[0])
+        np.testing.assert_array_equal(worn.growth().points[2],sparse[1])
+        worn.override(np.ones(3,bool))
+        self.assertIs(worn.growth(),worn)
+        np.testing.assert_array_equal(g.tip_cut,[2.,0.,2.])
+        np.testing.assert_array_equal(g.uncut,sparse)
+        with self.assertRaises(ValueError):replace(g,uncut=sparse[:1])
+        with self.assertRaises(ValueError):replace(g,tip_cut=np.array([2.,0.,-1.]))
+        with self.assertRaises(ValueError):replace(g,observed=np.array([2,0,0]))
+        with self.assertRaises(ValueError):replace(g,release=np.array([0.,0.,.2]))
+        with self.assertRaises(ValueError):replace(g,uncut=sparse+1.)
+
     def test_preserve_master_and_bend_over_collar(self):
         t=np.linspace(0,1,65)
         paths=np.array([np.c_[60+55*t,83-93*t,5*np.sin(t*7)],

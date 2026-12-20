@@ -11,17 +11,17 @@ def face_patch(fit,record,x,y):
     ij=(np.stack(np.meshgrid(x,y),axis=2)-mat[2])@np.linalg.inv(mat[:2])
     return cv2.remap(src,ij.astype('f'),None,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
 
-def contacts(fit,poses):
+def contacts(fit,poses,*,center=0.):
     observations={}
     for key in ('gentle','full','laugh','stretch','jaw','E','A'):
         if key not in poses:continue
         shot=poses[key]
         m=shot['mouth']
         e=m.get('upperEdge')
-        if not e or m.get('exposure',0.)<3.6:continue
+        if e is None or m.get('exposure',0.)<3.6:continue
         records=np.asarray(m.get('regions',{}).get('maxilla',[]))
         if len(records)<5:continue
-        xs=np.linspace(-22.,22.,529)
+        xs=np.linspace(-22.,22.,529)+center
         ys=np.linspace(e-.5,e+8.5,109)
         top=np.interp(xs,records[:,0],records[:,1])
         bottom=np.interp(xs,records[:,0],records[:,2])
@@ -35,13 +35,13 @@ def contacts(fit,poses):
         response=(diffuse-local)/np.maximum(72,diffuse)
         count=band.sum(0)
         val=(response.clip(-.24,.4)*band).sum(0)/np.maximum(27,count)
-        center=np.argmax(val-.022*(xs/1.48)**2)
+        mid=np.argmax(val-.022*((xs-center)/1.48)**2)
         def peaks(sign):
-            x=(xs-xs[center])*sign
+            x=(xs-xs[mid])*sign
             index=np.argmax(val-.045*((x-8.5)/1.8)**2)
             side=np.argmax(val-.045*((x-x[index]-5.96)/1.62)**2)
             tip=np.argmax(val-.032*((x-x[side]-4.66)/1.2)**2)
-            return [center,index,side,tip]
+            return [mid,index,side,tip]
         i,j=peaks(-1),peaks(1)
         confidence=float(m['confidence']*np.clip(np.mean(val[[i[0],i[1],j[1]]])/.13,.18,1.))
         observations[key]=dict(x=xs[i[:0:-1]+j].round(3).tolist(),
