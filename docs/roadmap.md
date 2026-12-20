@@ -39,21 +39,24 @@ Start with Nano Banana and keep the base hairless until Phase 7. Judge [candidat
 - [ ] **2.1** Which opaque coverage preserves a fictional adult’s natural contours and leaves the most useful skin visible?
 - [ ] **2.2** Which views and levels of detail give us enough evidence to reconstruct the whole person, including the face, hands and easily hidden areas?
 - [ ] **2.3** How can we generate that set while keeping identity, proportions, pose and skin markings consistent?
-- [ ] **2.4** Where do the candidate sets lose shape or texture detail? Which images improve the result and which can we drop?
+- [ ] **2.4** What detail survives from the whole silhouette down to individual skin pores? Where would different references improve the sculpt or texture, and which images can we drop?
 - [ ] **2.5** Which set should we standardise for scripted production, given the quality, consistency and cost per usable set?
 - [ ] **2.6** Orla, Arun, Mara, Ivar and Ren each have an approved, replayable set of colour, depth and normal references from that recipe.
 
 ## Phase 3. Full-body sculpting
 
-**Produce a full-body sculpt that holds up from silhouette to speaking distance.** Use the shared design from Phase 1 and the references chosen in Phase 2. Rebuild the solver if the evidence calls for it. The person should look natural from every angle, including regions where separate references meet.
+**Produce a full-body sculpt that holds up as we zoom from the whole silhouette down to individual skin pores.** At [macro range](full-character.md#macro-inspection-of-the-sculpt), the skin should have convincing relief that varies naturally across the face and body. We want to see that quality in the sculpt before adding skin colour and materials in Phase 5.
+
+Use the shared design from Phase 1 and the references chosen in Phase 2. Rebuild the solver if the evidence calls for it. The person should look natural from every angle, including regions where separate references meet.
 
 Develop on the five contrasting bodies. We [already know Sanaa and Lev’s faces](../proof/80-surface/holdout/README.md). Their new full-body reference sets and sculpts are the transfer test. Freeze the process, acceptance criteria and budget before either attempt. Preserve both first results.
 
 - [ ] **3.1** One complete sculpt preserves the intended proportions without copying garment pressure into anatomy.
 - [ ] **3.2** The person remains recognisable in close-up, with a natural transition from face to shoulders.
 - [ ] **3.3** Hands, feet and partially hidden surfaces hold up on inspection. Inferred regions are identifiable.
-- [ ] **3.4** One repeatable process achieves that quality across all five development characters.
-- [ ] **3.5** How well does the frozen process work on Sanaa and Lev without individual fixes?
+- [ ] **3.4** A macro zoom in the shared viewer reveals natural pores and fine creases under moving light, without visible seams, repeated patterns or surface noise.
+- [ ] **3.5** One repeatable process achieves that quality across all five development characters.
+- [ ] **3.6** How well does the frozen process work on Sanaa and Lev without individual fixes?
 
 ## Phase 4. Rigging and animation
 
@@ -77,7 +80,7 @@ Prove the individual movements here, including skin and soft tissue. The [existi
 
 - [ ] **5.1** Which texture budgets preserve visible quality by body region and viewing distance?
 - [ ] **5.2** The character’s [skin and markings](full-character.md#complete-skin-across-outfit-changes) remain continuous as clothing coverage changes.
-- [ ] **5.3** Eyes, mouth, nails and fine skin detail look natural together under changing light.
+- [ ] **5.3** Skin materials preserve the sculpt’s pore detail in the same macro views. Eyes, mouth, nails and skin look natural together under changing light.
 - [ ] **5.4** Wrinkle and material changes follow the rig’s stretch and compression without doubling the geometry.
 
 ## Phase 6. Performance showcase

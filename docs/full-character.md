@@ -82,6 +82,14 @@ Fit a complete neutral body using approved proportions and the visible anatomy i
 
 The fitted surface describes a standing pose under gravity. Initialise physics so the character settles back to that pose with the intended support. Applying gravity a second time to an already settled shape can introduce sag. Test a step and stop before tuning jiggle. A still image cannot supply tissue stiffness or damping.
 
+### Macro inspection of the sculpt
+
+The [Phase 3 sculpt](roadmap.md#phase-3-full-body-sculpting) should withstand a continuous zoom from the full figure to an area small enough to see individual pores. Compare skin across regions such as the nose, cheek, forearm and knuckles. Fine relief should change in scale and character with the anatomy and stay continuous where references meet.
+
+Save repeatable views in the shared viewer. Moving a light across a neutral surface lets both reviewers judge relief independently of pigment and shadows in the source image. Where the references cannot resolve individual pores, distinguish inferred detail from observed features. Revisit the same views with the finished materials in Phase 5 to catch detail that disappears or gets applied twice.
+
+This quality target applies to the master sculpt. Use the intended viewing distance and performance budget to decide how much detail each game asset carries.
+
 ### Complete skin across outfit changes
 
 Author a complete body and skin once. Treat clothing coverage as a reversible property of an outfit. Keep the master even when the runtime omits fully covered triangles. A change of outfit should never expose blank skin, a baked strap shadow or a hole left by a previous coverage mask.
