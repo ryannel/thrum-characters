@@ -1,6 +1,6 @@
 // Timeline in seconds, morph weights in ARKit neutral-relative units.
 // No renderer dependency. The same evaluated tracks are used for GLB clips.
-import {resolvePoses,studyPoses,smilePose,mixPose,squeeze} from './poses.js'
+import {resolvePoses,studyPoses,smilePose,smileStops,mixPose,squeeze} from './poses.js'
 export const duration={Idle:7.6,Blink:2.5,Smile:4.2,Frown:4.6,Speech:5.8,Compress:3.7,Stretch:3.9,Soft:4.6,Laugh:4.15,Surprise:3.55,Pucker:3.2,Reel:19.2}
 export const peak={Idle:0,Blink:.247,Smile:.43,Frown:.48,Speech:.385,Compress:.46,Stretch:.48,Soft:.42,Laugh:.425,Surprise:.47,Pucker:.44}
 const clamp=x=>Math.min(1,Math.max(0,x))
@@ -72,13 +72,13 @@ export function frame(mode,t,amount=1,expressive=true){
       break
     case 'Smile':
     case 'Soft': {
-      // Play a conversational smile between this rig's gentle and full
-      // poses. Keep the whole excursion in the fitted broad smile, Laugh
-      // and the manual controls. Roll through the crest without a freeze.
-      const soft=expressive?.592:.681
+      // Soft holds the closed smile. For ordinary conversation stay
+      // closer to the person's gentle smile than to the broad one.
+      // These are clip choices. Keep all fitted excursions in the rig.
+      const [,closed,gentle]=smileStops(expressive)
       const elapsed=mode==='Soft'?hold(u,.028,expressive?.344:.395,.566,.942):
         hold(u,.028,peak.Smile,peak.Smile,.942)
-      const q=elapsed*(mode==='Soft'?soft:(soft+1)/2)
+      const q=elapsed*(mode==='Soft'?closed:gentle+(1.-gentle)/4)
       Object.assign(w,smilePose(q,expressive))
       // Slight timing differences across the two sides, decaying at the
       // measured poses. The quiet take leads with the right corner.

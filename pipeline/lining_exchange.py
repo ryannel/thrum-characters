@@ -70,8 +70,26 @@ def refit(meshes,rails,pivots,prior,spread,side,steps):
 
 
 def coordinate(meshes,rails,pivots,steps=53):
-    """Keep good sides intact. Only commit a contact-tested pair."""
+    """Keep a linear side if its partner already carries the E swing.
+
+    A straight path can clear every contact but leave no arc to export.
+    In that case retry the joint solve with curved paths. Keep testing the
+    exchange because changing the swing can close the gap for A mid-word.
+    """
     from vowel_e import fit
+    from functools import partial
+    result=_coordinate(meshes,rails,pivots,steps,fit)
+    key,arc=channels('E')
+    if key in result and arc not in result:
+        retry=_coordinate(meshes,rails,pivots,steps,partial(fit,require_arc=True))
+        if key not in retry or arc not in retry:
+            raise ValueError('No contact-free swing for the spread vowel')
+        return retry
+    return result
+
+
+def _coordinate(meshes,rails,pivots,steps,fit):
+    """Keep good sides intact. Only commit a contact-tested pair."""
     v,t,prior=meshes['Mouth']
     current=fit(meshes,rails,pivots,steps)
     if not all(k in prior for k in channels('A')):return current

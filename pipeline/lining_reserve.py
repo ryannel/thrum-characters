@@ -8,8 +8,10 @@ clears the whole patch in motion. Nothing on the wet edge moves.
 """
 import numpy as np
 from base import ramp
-from lining_clearance import Clearance,active_paths,channel_paths,intervals,paths
+from lining_clearance import Clearance,active_paths,channel_paths,channels,intervals,paths
 from voice_lining import GAP_MM,KEYS,evaluate,support
+
+JAW=(*channels('jaw'),*channels('hinge'))
 
 
 def isolated(tri,close,contact):
@@ -149,7 +151,127 @@ def check(meshes,seq,pairs,active,faces,weight,nodes,key,candidates):
     return keep
 
 
-def fit(meshes,rails,pivots,steps=53):
+def safe_fraction(accepts,peak):
+    """Keep only a tested part of a displacement, down to the guard margin."""
+    if not np.isfinite(peak) or peak<=GAP_MM:return 0.
+    if accepts(1.):return 1.
+    lo,hi=0.,1.
+    while (hi-lo)*peak>GAP_MM:
+        mid=(lo+hi)*.5
+        if accepts(mid):lo=mid
+        else:hi=mid
+    return lo
+
+
+def shorter_swing(meshes,nodes,key,steps):
+    """Recover room in a transition without moving either endpoint.
+
+    The inward swing that clears a molar on a bare jaw path can occupy
+    the same space as the vowel fold. Check every interval of that arc,
+    including motions with no vowel weight. Pinned triangles stay fixed.
+    """
+    from voice_lining import Sweep
+    delta=meshes['Mouth'][2]
+    if key not in delta or not delta[key][nodes].any():return
+    frames,links,_=channel_paths([key],steps)
+    if not len(links):return
+    guard=Clearance(meshes,frames,links,nodes,margin=GAP_MM)
+    locked=guard.test().any(0)
+    change=-delta[key][nodes]
+    change[np.isin(nodes,guard.faces[locked])]=0.
+    weights=np.array([[w.get(key,0.)] for w in frames])
+    test=Sweep([(guard,weights,locked)],nodes)
+    peak=np.linalg.norm(change,axis=2).max()
+    fraction=safe_fraction(lambda a:test.accepts(a*change[None]),peak)
+    if fraction:return key,nodes,fraction*change
+
+
+def reserves(meshes,rail,steps):
+    change=adjust(meshes,rail,steps)
+    if change is not None:yield change
+    for key in ('__liningArc_jaw','__liningArc_hinge'):
+        change=shorter_swing(meshes,rail[2],key,steps)
+        if change is not None:yield change
+
+
+def accepts_fold(meshes,nodes,move,steps,keys=KEYS):
+    """A fold from a different mesh level must clear this level's whole path."""
+    frames,links,_=channel_paths(keys,steps)
+    if not len(links):return False
+    active=nodes[np.any(move!=0.,axis=(0,-1))]
+    if not len(active):return False
+    coeff=move.reshape(len(keys),-1)
+    for start in range(0,len(links),256):
+        seq,pairs=intervals(frames,links,slice(start,start+256))
+        guard=Clearance(meshes,seq,pairs,active,margin=GAP_MM)
+        # A pinned triangle must stay fixed even if the candidate appears
+        # to move it away from the contact at one sampled pose.
+        if guard.test().any():return False
+        weights=np.array([[w.get(k,0.) for k in keys] for w in seq])
+        delta=np.zeros_like(guard.base)
+        delta[:,nodes]=(weights@coeff).reshape((len(seq),)+move.shape[1:])
+        if guard.test(delta).any():return False
+    return True
+
+
+def jaw_support(meshes,rail,pivots,j,steps,reference,local):
+    """Keep the local fit whenever it supports this side of the opening.
+
+    Reduction can change a cusp just enough for the local search to lose
+    a whole side. The matching higher-detail grid provides a second
+    proposal for the paired free hinge and registered jaw. Test the actual
+    reduced neighbours before any dependent smile or vowel is fitted.
+    """
+    from lining_tip import views,profile_loss
+    if not reference or not all(k in reference for k in JAW):return local
+    nodes=rail[2]
+    track=paths(steps)
+    def supported(move,w,rate):
+        test=views(meshes,rail,pivots,j,w,rate)
+        if not test:return False
+        delta=sum(w.get(k,0.)*d for k,d in zip(JAW,move))
+        return test(delta)>=0. and not profile_loss(np.array([test(delta,True)])).any()
+
+    current=local if local is not None else np.zeros((len(JAW),*nodes.shape,3))
+    if supported(current,track['jaw'][-1],8):return local
+    move=np.stack([reference[k][nodes] for k in JAW])
+    if not np.isfinite(move).all():return local
+    for action in ('jaw','hinge'):
+        for rate in (8,13):
+            if not supported(move,track[action][-1],rate):return local
+    if not accepts_fold(meshes,nodes,move,steps,JAW):return local
+    return move
+
+
+def borrow(meshes,rail,pivots,j,steps,reference):
+    """Try a previously solved fold only on an unsupported side.
+
+    The mouth grid survives head reduction intact. Its neighbours change
+    with head and dental detail, so solve locally first. Treat the other
+    level as one more candidate and test its coverage on this opening.
+    """
+    from lining_tip import views,profile_loss
+    nodes=rail[2]
+    if not reference or KEYS[0] not in reference:return
+    v=meshes['Mouth'][0]
+    zero=np.zeros_like(v)
+    move=np.stack([reference.get(key,zero)[nodes] for key in KEYS])
+    if not move[0].any() or not np.isfinite(move).all():return
+    if not accepts_fold(meshes,nodes,move,steps):return
+    track=paths(steps)
+    for w in (track['A'][-1],track['surprise'][-1],track['hinge'][steps//2]):
+        delta=sum(w.get(key,0.)*d for key,d in zip(KEYS,move))
+        for rate in (8,13):
+            probe=views(meshes,rail,pivots,j,w,rate)
+            if not probe or probe(delta)<0. or profile_loss(np.array([probe(delta,True)])).any():return
+            measure=evaluate(meshes,rail,pivots(w)[j],w,rate,replace_strip=True,row_width=True)
+            if not measure or measure(delta)<=-90.:return
+            missing,width,_=measure(delta,True)
+            if missing>=.03 or width<2.25:return
+    return move
+
+
+def fit(meshes,rails,pivots,steps=53,*,reference=None):
     """Retry a missing open fold. Never trade away an existing one."""
     import voice_lining
     prior=voice_lining.fit(meshes,rails,pivots,steps)
@@ -163,15 +285,29 @@ def fit(meshes,rails,pivots,steps=53):
         if not quality:continue
         missing,width,_=quality(zero[nodes],True)
         if missing<.03 and width>=2.25:continue
-        change=adjust(meshes,rail,steps)
-        if change is None:continue
-        key,controls,delta=change
-        updated=prior.get(key,ds[key]).copy()
-        updated[controls]+=delta
-        attempt={**meshes,'Mouth':(v,t,{**ds,key:updated})}
-        new=voice_lining.fit(attempt,rails,pivots,steps,only=j)
-        if not new.get(KEYS[0],zero)[nodes].any():continue
-        prior[key]=updated
-        for k,motion in new.items():
-            prior.setdefault(k,zero.copy())[nodes]=motion[nodes]
+        carried=borrow(meshes,rail,pivots,j,steps,reference)
+        if carried is not None:
+            for k,d in zip(KEYS,carried):
+                if d.any():prior.setdefault(k,zero.copy())[nodes]=d
+            print('  vowel clearance',int(rail[0]),'rechecked shared fold',flush=True)
+            continue
+        for key,controls,delta in reserves(meshes,rail,steps):
+            updated=prior.get(key,ds[key]).copy()
+            updated[controls]+=delta
+            attempt={**meshes,'Mouth':(v,t,{**ds,key:updated})}
+            new=voice_lining.fit(attempt,rails,pivots,steps,only=j)
+            if not new.get(KEYS[0],zero)[nodes].any():continue
+            if key.startswith('__liningArc_'):
+                # The fitted vowel must actually recover the missing
+                # support. A contact-free but ineffective swing is declined.
+                from lining_tip import views,profile_loss
+                test={**attempt,'Mouth':(v,t,{**attempt['Mouth'][2],**new})}
+                probes=[views(test,rail,pivots,j,vowel,rate) for rate in (8,13)]
+                if not all(probes) or profile_loss(np.array([f(zero[nodes],True) for f in probes])).any():continue
+                print('  vowel clearance',int(rail[0]),key,
+                      round(float(np.linalg.norm(delta,axis=2).max()),4),'model mm',flush=True)
+            prior[key]=updated
+            for k,motion in new.items():
+                prior.setdefault(k,zero.copy())[nodes]=motion[nodes]
+            break
     return prior

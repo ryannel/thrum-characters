@@ -12,6 +12,7 @@ from base import ramp
 from lining_clearance import CORRIDOR,Clearance,intervals,smile_paths
 
 RATE=10
+BATCH=137
 
 
 def side_wall(poses,rail,center,span):
@@ -19,19 +20,22 @@ def side_wall(poses,rail,center,span):
     side,band,nodes,_=rail
     v=poses['Mouth'][0]
     teeth=np.vstack([poses[k][0] for k in ('Teeth','Gingiva')])
+    if not len(teeth) or not np.isfinite(teeth).all() or not np.isfinite(span) or span<=0.:
+        return np.zeros(len(v))
     length=center[2]-teeth[:,2].min()
-    if length<=span:return np.zeros(len(v))
+    if length<=span or not (side*teeth[:,0]>0.).any():return np.zeros(len(v))
     # A running outer envelope bridges individual cusps and gaps in
     # tessellation. Keep the lining behind the lip turn, tapering to zero
     # at the last tooth so that the floor and throat stay undisturbed.
     pitch=span/7.
-    columns=np.arange(0.,-teeth[:,2].min()+2*pitch,pitch)
+    front=teeth[:,2].max()
+    columns=np.arange(0.,front-teeth[:,2].min()+2*pitch,pitch)
     peak=np.zeros(len(columns))
-    at=np.clip(np.rint(-teeth[:,2]/pitch).astype(int),0,len(columns)-1)
+    at=np.rint((front-teeth[:,2])/pitch).astype(int)
     np.maximum.at(peak,at,side*teeth[:,0])
     arch=gaussian_filter1d(maximum_filter1d(peak,5),1.)
     x,y,z=v.T
-    gap=side*x-np.interp(-z,columns,arch)
+    gap=side*x-np.interp(front-z,columns,arch)
     depth=center[2]-z
     gate=ramp(span/4.,span,depth)*ramp(length,length/2.,depth)
     gate*=ramp(2.5*span,.75*span,abs(y-center[1]))*ramp(.68,1.,side*x/arch.max())
@@ -45,17 +49,20 @@ def exposure(poses,center,side,span,rate=RATE):
     from buccal import camera
     image=camera(poses,center,side,False,rate)
     if image is None:return
-    project,arc,front,fields,opening=image
+    project,_,front,fields,opening=image
     back=poses['Teeth'][0][:,2].min()-center[2]
-    band=opening&((np.arange(front.shape[1])/rate-27.)>arc[:,1].max()-span)
-    behind=band&(fields['Mouth']==front)&(front<back)
+    last=np.flatnonzero(opening.any(0))[-1]
+    band=opening&(np.arange(front.shape[1])>last-span*rate)
+    others=np.maximum.reduce([z for k,z in fields.items() if k!='Mouth'])
+    at_risk=band&(others<back)
+    behind=at_risk&(fields['Mouth']==front)&(front<back)
     teeth=band&((fields['Teeth']==front)|(fields['Gingiva']==front))
     v,t=poses['Mouth']
     def measure(shift):
         moved=v.copy()
         moved[:,0]-=side*shift
         z=project(moved,t)
-        return (np.count_nonzero(behind&(z<back))/rate**2,
+        return (np.count_nonzero(at_risk&(z<back))/rate**2,
                 np.count_nonzero(teeth&(z>front))/rate**2)
     return behind.sum()/rate**2,measure
 
@@ -70,6 +77,7 @@ def propose(poses,rail,center,span):
     uncertainty=span/(2.*RATE)
     if opening<=uncertainty:return
     move=side_wall(poses,rail,center,span)
+    if not move.any():return
     best=opening
     chosen=None
     for gain in np.linspace(.05,1.,20):
@@ -92,9 +100,9 @@ def conflicts(meshes,ids,frames,links,shift):
     """
     touched=np.zeros(len(shift[0]),bool)
     fixed=np.zeros_like(touched)
-    for start in range(0,len(links),137):
-        part,pairs=intervals(frames,links,slice(start,start+137))
-        guard=Clearance(meshes,part,pairs,ids,margin=.014)
+    for start in range(0,len(links),BATCH):
+        part,pairs=intervals(frames,links,slice(start,start+BATCH))
+        guard=Clearance(meshes,part,pairs,ids,margin=.014,lateral=abs(shift).max())
         locks=guard.test().any(0)
         fixed[guard.faces[locks]]=True
         motion=np.asarray([[w.get(k,0.) for k in CORRIDOR] for w in part])@shift
@@ -109,6 +117,8 @@ def conflicts(meshes,ids,frames,links,shift):
 def fit(meshes,rails,pivots,span,steps=53):
     """Fit either side independently and test their joint motion."""
     from articulation import pose_weights
+    if not span or not np.isfinite(span) or span<=0.:return {}
+    if any(not len(meshes[k][0]) for k in ('Teeth','Gingiva')):return {}
     v,t,_=meshes['Mouth']
     shift=np.zeros((len(CORRIDOR),len(v)))
     accepted=[]
@@ -155,3 +165,41 @@ def fit(meshes,rails,pivots,span,steps=53):
     # The original wall stays eligible if no continuously clear placement
     # can be demonstrated. Never export the last untested adjustment.
     return {}
+
+
+def audit(meshes,cases,record,steps):
+    """Retest the actual exported strip independently of the fitting mask.
+
+    A missing or corrupt channel must never shrink the tested support.
+    Test all the vertices touched by either smile over the whole handoff,
+    including motion of the teeth, gums, tongue and the rest of the lining.
+    """
+    from collections import Counter
+    _,t,shapes=meshes['Mouth']
+    if any(k.startswith('__buccal') and k not in CORRIDOR for k in shapes):
+        raise ValueError('Unknown posterior wall control')
+    used=[k for k in CORRIDOR if k in shapes]
+    if not used:return
+    for k in used:
+        d=shapes[k]
+        if not np.isfinite(d).all() or not d.any() or d[:,1:].any():
+            raise ValueError('Invalid posterior wall motion in '+k)
+    ids=np.flatnonzero(np.logical_or.reduce([shapes[k][:,0]!=0. for k in used]))
+    faces=np.isin(t,ids).any(1)
+    if not np.isin(ids,t[faces]).all():raise ValueError('Detached posterior wall vertices')
+    extra={'sample.'+tag:[w,w] for tag,w in cases.items() if any(w.get(k) for k in used)}
+    frames,links,names=smile_paths(steps,extra)
+    flagged=0
+    for start in range(0,len(links),BATCH):
+        batch,pairs=intervals(frames,links,slice(start,start+BATCH))
+        guard=Clearance(meshes,batch,pairs,ids)
+        flags=guard.test()
+        for i in np.flatnonzero(flags.any(1)):
+            path,step=names[start+i]
+            row=record.setdefault(f'buccal.{path}.{step}',{})
+            row['Mouth/corridor']=dict(count=int(flags[i].sum()),interval=step)
+            flagged+=1
+        del guard
+    counts=Counter(k for k,_ in names if k not in extra)
+    return dict(channels=used,vertices=len(ids),triangles=int(faces.sum()),steps=steps,
+                intervals=sum(counts.values()),samples=len(extra),byPath=dict(counts),flagged=flagged)

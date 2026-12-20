@@ -12,6 +12,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 from base import ROOT
+from corner_check import CORRIDOR
 from lid_return import positions
 from swept import contacts
 
@@ -67,9 +68,6 @@ def channels(key):
     return '__lining_'+key,'__liningArc_'+key
 
 
-CORRIDOR=('__buccal_gentle','__buccal_full')
-
-
 def smile_paths(steps,extra=None):
     """Include every study transition and both versions of the baked clips."""
     from motion import control_paths,performances
@@ -79,7 +77,10 @@ def smile_paths(steps,extra=None):
             for name,clip in performances(expressive,rate).items():
                 poses[f'{name}.{rate}.{int(expressive)}']=clip['channels']
     if extra:poses.update(extra)
-    return channel_paths(CORRIDOR,steps,poses)
+    # A closed smile still moves the lips, teeth and the cheek bordering
+    # this strip. It can reach and leave the closed pose without engaging
+    # either open-smile correction. Sweep its actual frames as well.
+    return channel_paths((*CORRIDOR,'__closedSmile'),steps,poses)
 
 
 def controls(key):
@@ -125,7 +126,7 @@ class Clearance:
     boundary occurs in two materials. Join the common points only for this
     test so adjacent triangles meet without being reported as collisions.
     """
-    def __init__(self,meshes,frames,links,support,margin=0.):
+    def __init__(self,meshes,frames,links,support,margin=0.,lateral=0.):
         self.margin=margin
         self.links=links
         p,t,ds=meshes['Mouth']
@@ -135,8 +136,11 @@ class Clearance:
         self.base=positions(p,ds,frames)
         low=self.base[:,self.active].min((0,1))
         high=self.base[:,self.active].max((0,1))
-        self.low=low-[12.,8.,3.]
-        self.high=high+[12.,8.,20.]
+        # A wide cheek may travel farther than the ordinary fold. Include
+        # that whole displacement in the broad phase before culling.
+        reach=max(12.,float(lateral)+margin)
+        self.low=low-[reach,8.,3.]
+        self.high=high+[reach,8.,20.]
         surfaces=[self.faces,t[~strip]]
         coords=[self.base]
         boundary=cKDTree(p)

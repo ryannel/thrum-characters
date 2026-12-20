@@ -32,6 +32,8 @@ class Arch:
         self.forward=-self.cfg.get('recess',8.55)-(self.cfg.get('overjet',3.03) if lower else 0)
         self.midline=self.cfg.get('midline',0)+(-.35 if lower else 0)
         self.central=0. if lower else self.cfg.get('upperMidline',self.midline)-self.midline
+        from arch_return import fit_return
+        self.bend=fit_return(self,fit)
     def place(self,u,y,z):
         x=np.abs(u)
         side=np.sign(u)
@@ -547,6 +549,10 @@ def seat_return(fit,skin,p,q,lower,lod):
 
 def dentition(fit,joints,doc,lod,skin=None):
     measures=measure(fit)
+    # Retessellating a different coarse profile changes the incisal
+    # edge, arch separation and where the cheek meets the premolars.
+    # Fitted builds reduce the finished arches in dental_lod instead.
+    detail=0 if fit.identity and skin is not None else lod
     age=fit.cfg['age']
     cfg=fit.cfg.get('dentition',{})
     lower_studies={}
@@ -620,7 +626,7 @@ def dentition(fit,joints,doc,lod,skin=None):
                 measurements.append(dict(tooth=key,width=size[0],height=size[1],edge=size[2],measured=observed is not None,
                                           source=observed.get('source') if observed else 'prior'))
                 specs[side].append((start,size,params))
-                piece=crown(arch,start,i,side,size,observed,row,lod,params,finish=skin is not None)
+                piece=crown(arch,start,i,side,size,observed,row,detail,params,finish=skin is not None)
                 elements['Teeth'].append((piece,lower))
                 start+=width-(.13 if i==0 else .19 if i==1 else .97 if i==2 and not lower else .31)
         # Separation is a geometry constraint. It applies even when no
@@ -629,11 +635,14 @@ def dentition(fit,joints,doc,lod,skin=None):
             from proximal import arrange
             arrange(elements['Teeth'],lower,cfg.get('gap',0.))
         row=[piece for piece,bottom in elements['Teeth'] if bottom==lower] if fit.identity or cfg.get('relief') else None
-        elements['Gingiva'].append((gum(arch,specs,lod,row,lower_studies if lower else measures),lower))
+        elements['Gingiva'].append((gum(arch,specs,detail,row,lower_studies if lower else measures),lower))
     if doc is not None and lod==0:(fit.d/'maps/bite.json').write_text(json.dumps(measurements,indent=2))
     results=[]
     for name,pieces in elements.items():
         p,uv,q,color,lo=combine(pieces)
+        if seat:=(fit.identity or {}).get('arcadeSeat'):
+            from bite_registration import apply
+            p=apply(p,seat)
         if name=='Gingiva' and skin is not None and (fit.identity or {}).get('captureMode')=='compact':
             p=seat_return(fit,skin,p,q,lo,lod)
         local=p*.01+fit.dental_origin

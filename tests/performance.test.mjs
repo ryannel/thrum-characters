@@ -25,16 +25,24 @@ test('A played smile crests between the fitted smiles, with the full pose still 
     const clip=u=>frame('Smile',u*duration.Smile,1,expressive).weights
     const at=clip(peak.Smile)
     const full=resolveMouth(studyPoses.full)
-    const gentle=frame('Soft',peak.Soft*duration.Soft,1,expressive).weights
+    const gentle=resolveMouth(studyPoses.gentle)
+    const soft=frame('Soft',peak.Soft*duration.Soft,1,expressive).weights
+    const closed=resolveMouth(studyPoses.closedSmile)
     for(const k of ['mouthSmileLeft','mouthSmileRight','jawOpen','cheekSquintLeft']){
-      assert.ok(Math.abs(at[k]-(gentle[k]+full[k])/2)<1e-6,k)
+      assert.ok(Math.abs(at[k]-(3*gentle[k]+full[k])/4)<1e-6,k)
+      assert.ok(Math.abs(soft[k]-closed[k])<1e-6,k)
       for(const dt of [-.04,.04])assert.ok(clip(peak.Smile+dt)[k]<at[k],k)
       const t=3+peak.Smile*(6.1-3)
       assert.ok(Math.abs(at[k]-frame('Reel',t,1,expressive).weights[k])<1e-6)
       assert.equal(clip(.999)[k],0)
     }
     assert.ok(full.__full>.9999)
-    assert.ok(Math.abs(at.__gentle-.5)<1e-5&&Math.abs(at.__full-.5)<1e-5)
+    assert.ok(Math.abs(at.__gentle-.75)<1e-5&&Math.abs(at.__full-.25)<1e-5)
+    assert.ok(soft.__closedSmile>.9999)
+    for(let i=0;i<120;i++){
+      const w=frame('Soft',i/120*duration.Soft,1,expressive).weights
+      assert.ok(!w.__full&&!w.__gentle)
+    }
   }
 })
 test('Portrait skeleton animates without body joints',()=>{
@@ -139,6 +147,59 @@ test('A vowel starts inside the cheek and transfers continuously into the open j
       last=step
     }
   }
+})
+test('Spreading lips progressively release the inner cheek before the E pose',()=>{
+  const pull=x=>resolveMouth({jawOpen:.32,mouthUpperUpLeft:.2,mouthUpperUpRight:.2,
+    mouthStretchLeft:x,mouthStretchRight:x})
+  const start=pull(0)
+  assert.ok(start.__liningLead_A>.85)
+  let last=start.__liningLead_A
+  for(let i=1;i<=200;i++){
+    const current=pull(i/1000)
+    const value=current.__liningLead_A||0
+    assert.ok(value<=last+1e-8)
+    assert.ok(value<=(current.__liningArc_A||0))
+    assert.ok(last-value<.02)
+    last=value
+  }
+  assert.ok(last<1e-8)
+  const one=resolveMouth({jawOpen:.32,mouthUpperUpLeft:.2,mouthUpperUpRight:.2,mouthStretchLeft:.1})
+  assert.ok(one.__liningLead_A>.85)
+})
+test('Release from lip closure moves continuously toward A, including the intervening speech frames',()=>{
+  const forward=w=>(w.__liningLead_A||0)+(w.__lining_A||0)
+  let last=0
+  for(let i=0;i<=100;i++){
+    const w=resolveMouth(mixPose(studyPoses.M,studyPoses.A,i/100))
+    const x=forward(w)
+    assert.ok(x>=last-1.e-8)
+    assert.ok(x-last<.03)
+    last=x
+  }
+  assert.equal(last,1)
+  // Follow every transition between A and a raised tongue or pressed lips,
+  // in either order. The fold used to cross most of its range in one frame.
+  const keys=speechKeys()
+  let paths=0
+  for(let i=1;i<keys.length;i++){
+    const pair=[keys[i-1].phone,keys[i].phone]
+    if(!pair.includes('a')||!(pair.includes('m')||pair.includes('l')))continue
+    paths++
+    const begin=keys[i-1].time,end=keys[i].time
+    const sample=t=>forward(frame('Speech',t).weights)
+    const amplitude=Math.abs(sample(end)-sample(begin))
+    for(const hz of [30,60]){
+      for(let j=0;j<=4;j++){
+        let time=begin+j/(5*hz)
+        while(time<end){
+          const next=Math.min(end,time+1/hz)
+          assert.ok(Math.abs(sample(next)-sample(time))<.55*amplitude)
+          time=next
+        }
+      }
+    }
+  }
+  assert.ok(paths>=3)
 })
 test('Tongue approaches E during lip spread and rolls back through rounding',()=>{
   assert.equal(resolveMouth(studyPoses.E).__blade_E,1)
@@ -412,7 +473,14 @@ test('Wet returns follow both depth and height even where lateral coordinates re
   const spec={originMeters:[0,0,0],unit:1000,split:5,rest:[...upper,...upper],
     incisors:Array(33).fill(-1),deltas:{smile:[...moves,...Array(15).fill(0)]}}
   const sample=oralProfile(spec)
+  sample.update({__buccal_gentle:1})
+  assert.equal(sample.smiling.value,1)
+  sample.update({__buccal_full:.42,__buccal_gentle:.58})
+  assert.equal(sample.smiling.value,1)
+  sample.update({__buccal_full:.25})
+  assert.equal(sample.smiling.value,.25)
   sample.update({__lining_E:1})
+  assert.equal(sample.smiling.value,0)
   assert.equal(sample.articulated.value,1)
   sample.update({__lining_A:.25,__lining_E:.5,__liningTurn_A:.125})
   assert.equal(sample.articulated.value,.875)
@@ -437,11 +505,16 @@ test('Wet returns follow both depth and height even where lateral coordinates re
     const shader={uniforms:{},vertexShader:'#include <morphtarget_vertex>',fragmentShader:'#include <opaque_fragment>'}
     applyOral(shader,tuned,name)
     assert.equal(shader.uniforms.lipTurn,tuned.turns)
+    assert.equal(shader.uniforms.activeLining,tuned.articulated)
+    assert.equal(shader.fragmentShader.includes('lowerTurn(vMouth)'),name==='Skin'||name==='Mouth')
+    assert.equal(shader.fragmentShader.includes('crossWall='),name==='Mouth')
     assert.deepEqual(shader.uniforms.sealContrast.value.toArray(),[.62,.45,23.])
     assert.deepEqual(shader.uniforms.tongueShade.value.toArray(),[.4,1.3,.52,.7])
     if(['Teeth','Gingiva'].includes(name)){
       assert.match(shader.fragmentShader,/float upper=1\.-step\(\.5,vMapUv\.y\)/)
     }
+    assert.equal(shader.fragmentShader.includes('through*warmth*transmission'),name==='Teeth')
+    if(name==='Teeth')assert.match(shader.fragmentShader,/through,upper\*\(1\.-smoothstep/)
     assert.match(shader.fragmentShader,/rollDistance\(vMouth\)/)
   }
 })

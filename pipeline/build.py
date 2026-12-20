@@ -139,9 +139,9 @@ def build(name,lods=(0,),rebake=False,folds=False,guide_only=False):
             levelhead=h if not lod else head_mesh(fit,shapes,joints,lod)
         margins=lids(fit,levelhead,joints,lod,doc)
         arches=dentition(fit,joints,doc,lod,skin=levelhead)
-        if fit.identity and not lod:
+        if fit.identity:
             from dental_lod import compact
-            arches=[compact(m) for m in arches]
+            arches=[compact(m,distant_origin=fit.dental_origin if lod else None) for m in arches]
         meshes=[levelhead,*margins,*arches,
                 *mouth_interior(fit,shapes,joints,lod,arches,levelhead,h),*eye_geometry(fit,joints,lod)]
         head_count=sum(len(triangles(m.f)) for m in meshes)

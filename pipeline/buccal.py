@@ -354,12 +354,20 @@ def pair_fit(guard,frames,choices,nodes,locked,keys):
     # Bound the search on difficult cases. Exhaustion keeps the last
     # tested shape or the unchanged mouth. Review also measures the
     # resulting support, even when the solve produces no displacement.
-    for rank,ind in enumerate(np.argsort(-scores.ravel(),kind='stable')):
+    attempted=0
+    for ind in np.argsort(-scores.ravel(),kind='stable'):
         pair=np.unravel_index(ind,scores.shape)
         (_,a,b),(_,c,d)=[trials[i] for trials,i in zip(choices,pair)]
         # Vary the arc of either channel independently if the first
         # joint arc runs into a lateral incisor or the tongue.
         rings=(1.,.55,1.52)
+        # A failed isolated path rules out an entire row or column of
+        # pairs. Do not spend the search budget counting that same
+        # collision again for every partner. The separate cap on full
+        # swept tests and every contact check stay in force.
+        if any(all((index,r) in invalid[k] for r in rings)
+               for k,index in enumerate(pair,1)):continue
+        attempted+=1
         for u,v in [(r,r) for r in rings]+[(r,q) for r in rings for q in rings if r!=q]:
             trial={1:(pair[0],u),2:(pair[1],v)}
             if any(trial[k] in invalid[k] for k in trial):continue
@@ -386,7 +394,7 @@ def pair_fit(guard,frames,choices,nodes,locked,keys):
                         if k!=3:invalid[k].add(trial[k])
                     elif k!=3:passed[k].add(trial[k])
                 if count>18:return
-        if rank>=3000:return
+        if attempted>=3001:return
 
 
 def adjust(base,rail,study,guard,locked,peak,seed,phase,center,smile):
@@ -496,7 +504,7 @@ def adjust(base,rail,study,guard,locked,peak,seed,phase,center,smile):
     return sorted(proposals,key=lambda x:-x[0])
 
 
-def solve(meshes,rails,pivots,width,steps=53,smile=False):
+def solve(meshes,rails,pivots,width,steps=53,smile=False,*,reference=None):
     """Solve both sides independently using the same two public motions."""
     keys=('laugh','stretch') if smile else ('jaw','hinge')
     phases=smile_lining.STEPS if smile else ('lower','roll','tip','blend','join')
@@ -553,6 +561,9 @@ def solve(meshes,rails,pivots,width,steps=53,smile=False):
             if updated is not None:answer=updated
         from lining_section import reseat
         answer=reseat(meshes,rail,guard,locked,bound,keys,frames,endpoints,answer,target)
+        if not smile and reference:
+            from lining_reserve import jaw_support
+            answer=jaw_support(meshes,rail,pivots,j,steps,reference,answer)
         if answer is None:continue
         for key,d in zip(controls,answer):
             if np.any(d[fixed]):raise RuntimeError('Moved a pinned inner cheek triangle')
@@ -560,7 +571,7 @@ def solve(meshes,rails,pivots,width,steps=53,smile=False):
     return changes
 
 
-def solve_key(data,rails,p,delta,width):
+def solve_key(data,rails,p,delta,width,reference=None):
     """Fingerprint every numeric input for a single build's most recent fit.
 
     Two distance levels can use the same head, teeth and mouth before
@@ -578,6 +589,7 @@ def solve_key(data,rails,p,delta,width):
     add(width)
     add(p)
     shapes(delta)
+    if reference:shapes(reference)
     h.update(repr(tuple(data)).encode())
     for v,t,ds in data.values():
         add(v)
@@ -586,6 +598,13 @@ def solve_key(data,rails,p,delta,width):
     for rail in rails:
         for value in rail:add(value)
     return h.digest()
+
+
+def matching_fold(source,mouth):
+    """Only share motion across identical rest vertices and connectivity."""
+    if source is None:return
+    p,f,fold=source
+    if np.array_equal(p,mouth.v) and np.array_equal(f,mouth.f):return fold
 
 
 def fit_lining(fit,inner,skin,arches,tongue,reference):
@@ -602,7 +621,8 @@ def fit_lining(fit,inner,skin,arches,tongue,reference):
     knots=wet_margins()[0][[0,-1]]
     p=(reference.v[knots]-fit.dental_origin)*100.
     delta={k:d[knots]*100. for k,d in reference.shapes.items()}
-    key=solve_key(data,rails,p,delta,width)
+    candidate=None if skin is reference else matching_fold(getattr(fit,'_hero_fold',None),mouth)
+    key=solve_key(data,rails,p,delta,width,reference=candidate)
     if getattr(fit,'_inner_turn',None) and fit._inner_turn[0]==key:
         # Always emit new arrays. Downstream simplification and the
         # independent export checks still run for every detail level.
@@ -613,7 +633,7 @@ def fit_lining(fit,inner,skin,arches,tongue,reference):
         return mouth
     def pivots(w):
         return p+sum(a*delta[k] for k,a in w.items() if k in delta)
-    changes=solve(data,rails,pivots,width)
+    changes=solve(data,rails,pivots,width,reference=candidate)
     # Include the fitted hinge while checking transitions out of a smile.
     # Verify both directions again on the final exported rig.
     data['Mouth'][2].update(changes)
@@ -625,6 +645,7 @@ def fit_lining(fit,inner,skin,arches,tongue,reference):
     from lining_exchange import coordinate as spread
     import lining_approach
     from functools import partial
+    fit_voice=partial(fit_voice,reference=candidate)
     approaches=[partial(lining_approach.fit,key=k) for k in lining_approach.STUDIES]
     for solve_stage in (fit_voice,spread,fit_arc,*approaches,seat):
         data['Mouth'][2].update(changes)
@@ -641,6 +662,22 @@ def fit_lining(fit,inner,skin,arches,tongue,reference):
     data['Mouth'][2].update(changes)
     data['Tongue'][2].update(blade)
     changes.update(preserve_opening(data,rails,pivots))
+    # A pinned diagonal can leave the terminal part of the roll open,
+    # especially after simplification. Keep the final tooth and tongue
+    # projections while restoring support on this side of the opening.
+    from lining_tip import fit as recover_tip
+    data['Mouth'][2].update(changes)
+    changes.update(recover_tip(data,rails,pivots))
+    # Seat the posterior wall after both the speech and smile fits. The
+    # selection and its clearance tests need the final poses of each part.
+    from buccal_corridor import fit as fit_corridor
+    data['Mouth'][2].update(changes)
+    changes.update(fit_corridor(data,rails,pivots,width))
+    if skin is reference:
+        from voice_lining import KEYS
+        from lining_reserve import JAW
+        fold={k:changes[k].copy() for k in (*KEYS,*JAW) if k in changes}
+        fit._hero_fold=(mouth.v.copy(),mouth.f.copy(),fold)
     print('  inner cheek',len(changes),'channels, profile width',round(width,3),'model mm',flush=True)
     if not changes:return inner
     fit._inner_turn=(key,changes,blade)

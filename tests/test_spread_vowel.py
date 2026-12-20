@@ -2,12 +2,13 @@
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 import numpy as np
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'pipeline'))
-from lining_section import coverage,bowed_edge
-from lining_visibility import fit as open_fit,preserves,profile_ok,variants,score
+from lining_section import coverage,bowed_edge,opposite
+from lining_visibility import fit as open_fit,preserves,profile_ok,variants,score,opposite_loss
 from spread_contact import CHANNELS,contacts_on_blade,freedom,moving
 from spread_vowel import acceptable,candidate_score,coordinate
 sys.path.insert(0,str(ROOT/'scripts'))
@@ -15,6 +16,32 @@ from inspect_speech import occluders
 
 
 class SpreadSupport(unittest.TestCase):
+    def test_linear_spread_retries_accepted_sweeps_without_a_straight_option(self):
+        from lining_exchange import coordinate as exchange
+        from lining_clearance import channels
+        key,arc=channels('E')
+        v=np.zeros((4,3))
+        p=np.zeros_like(v)
+        p[:2,1]=1.
+        b=p*[0.,.04,0.]
+        source={'Mouth':(v,None,{})}
+        def candidate(mesh,rails,pivots,steps,*,require_arc=False):
+            return {key:p,arc:b} if require_arc else {key:p}
+        with patch('vowel_e.fit',side_effect=candidate) as solve:
+            result=exchange(source,[],None)
+            self.assertEqual(solve.call_count,2)
+            self.assertIs(result[key],p)
+            self.assertIs(result[arc],b)
+        # A bend on one side suffices. Do not disturb the original pair.
+        for baseline in ({},{key:p,arc:b}):
+            with patch('vowel_e.fit',return_value=baseline) as solve:
+                self.assertIs(exchange(source,[],None),baseline)
+                self.assertEqual(solve.call_count,1)
+        for rejected in ({},{key:p}):
+            with patch('vowel_e.fit',side_effect=[{key:p},rejected]):
+                with self.assertRaisesRegex(ValueError,'swing'):
+                    exchange(source,[],None)
+
     def test_separation_axes_cover_parallel_and_coplanar_triangles(self):
         from lining_span import separation
         a=np.array([[[0.,0.,0.],[1.,0.,0.],[0.,1.,0.]]])
@@ -84,6 +111,22 @@ class SpreadSupport(unittest.TestCase):
         self.assertEqual(intervals((*cheek,*CHANNELS)),a|b)
         self.assertTrue(any(name=='Speech.30' for name,_ in b-a))
 
+    def test_far_cheek_distinguishes_the_outer_edge_from_a_closed_hole(self):
+        blank=np.full((7,11),-10000.)
+        lip=blank.copy()
+        lip[1:6,1:8]=2.
+        lip[2:4,3:5]=-10000.
+        lining=blank.copy()
+        lining[2,3:10]=3.
+        lining[3,1:8]=1.
+        fields=dict(Mouth=lining,Face=lip,Teeth=blank,Tongue=blank,Gingiva=blank)
+        turn=occluders(fields,2)
+        self.assertEqual(turn['wallOverSkinMm2'],.75)
+        self.assertEqual(turn['wallPastContourMm2'],.5)
+        self.assertEqual(turn['wallAcrossRimMm'],2.5)
+        self.assertEqual(turn['wallOverTongueMm2'],0.)
+        self.assertEqual(occluders({**fields,'Mouth':blank},2)['wallPastContourMm2'],0.)
+
     def test_wide_vowel_keeps_unaffected_faces_and_motion(self):
         body=(np.zeros((4,3)),np.zeros((2,3),'i'),{})
         self.assertEqual(open_fit({'Mouth':body},None,None),{})
@@ -100,6 +143,41 @@ class SpreadSupport(unittest.TestCase):
         self.assertTrue(first.any())
         self.assertFalse(first[:,2:4].any())
         self.assertFalse(first[:,6:].any())
+
+    def test_reverse_view_separates_skin_blank_and_supported_lining(self):
+        # A patch spans half a lip and protrudes on the other half. The
+        # fixed wall behind the lower row provides support on that row.
+        # Keep projected boundaries between the raster sample points.
+        xy=np.array([[-2.,-2.,0.],[2.,-2.,0.],[2.,2.,0.],[-2.,2.,0.]])+[.03,.04,0.]
+        quad=np.array([[0,1,2],[0,2,3]])
+        for side in (-1,1):
+            c,s=np.cos(np.pi/3),np.sin(np.pi/3)
+            frame=np.array([[side*c,0.,-side*s],[0.,-1.,0.],[s,0.,c]])
+            as_mesh=lambda x:x@frame.T
+            lip=as_mesh(xy+[-2.,0.,0.])
+            mouth=as_mesh(np.vstack((xy+[0.,0.,2.],xy+[0.,2.,-1.])))
+            poses={'Face':(lip,quad),'Mouth':(mouth,np.vstack((quad,quad+4)))}
+            rail=(side,None,np.arange(4).reshape(2,2),None)
+            read=opposite(poses,rail,np.zeros(3),8,yaw=60.)
+            np.testing.assert_array_equal(read(0.),[8.,4.,4.])
+            # Behind both surfaces, only the part on blank rays remains.
+            np.testing.assert_array_equal(read(as_mesh([0.,0.,-4.])),[0.,4.,2.])
+            np.testing.assert_array_equal(read(0.),[8.,4.,4.])
+            np.testing.assert_array_equal(poses['Mouth'][0],mouth)
+
+    def test_better_front_cannot_pay_for_a_new_silhouette_wedge(self):
+        initial=np.array([[24.,0.,3.],[31.,1.,4.],[21.,9.,5.]])
+        clean=initial*.5
+        self.assertLess(opposite_loss(initial,clean),opposite_loss(initial,initial))
+        for index in (0,1):
+            over=clean.copy()
+            over[index,1]=initial[index,1]+1./64
+            self.assertTrue(np.isinf(opposite_loss(initial,over)))
+        # A near-profile opening can legitimately need backing.
+        profile=clean.copy()
+        profile[2,1]=initial[2,1]+1.
+        self.assertTrue(np.isfinite(opposite_loss(initial,profile)))
+        self.assertGreater(opposite_loss(initial,profile),opposite_loss(initial,clean))
 
     def test_lower_area_can_still_hide_a_more_pointed_edge(self):
         example=np.arange(48)[None,:]>=np.array([22,21,20,19,18])[:,None]

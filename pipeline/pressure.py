@@ -9,7 +9,36 @@ import numpy as np
 from base import unit,ramp,triangles,catmull,subset
 from conform import neighbor,islands
 
-def roll_clearance(rest,move,faces,W):
+def retain_advance(rest,move,trial,faces):
+    """Keep the tooth clearance of a jaw excursion after relaxing a fold.
+
+    Pressure from an open pose may push one wet margin farther forward
+    than its neighbour at rest. Relaxing the displacement alone can put
+    the same patch back through the incisors. Carry the lost advance
+    across both margins. Their surface indices are far apart even when
+    their physical separation is tiny. Size the footprint from local
+    triangle edges, independent of subject scale and mesh density.
+    """
+    from scipy.spatial import cKDTree
+    lost=move[:,2]-trial[:,2]
+    sites=np.flatnonzero(lost>0.)
+    if not len(sites):return trial
+    patch=faces[np.any(lost[faces]>0.,axis=1)]
+    if not len(patch):return trial
+    edges=np.linalg.norm(rest[patch]-rest[np.roll(patch,1,axis=1)],axis=2)
+    span=np.median(edges.max(1))
+    if span<=0:return trial
+    # One triangle across the contact, one more to fade into the lip.
+    tree=cKDTree(rest)
+    pairs=tree.sparse_distance_matrix(cKDTree(rest[sites]),2.*span,output_type='coo_matrix')
+    offset=np.zeros(len(rest))
+    np.maximum.at(offset,pairs.row,lost[sites[pairs.col]]*ramp(2.*span,span,pairs.data))
+    result=trial.copy()
+    result[:,2]+=offset
+    return result
+
+
+def roll_clearance(rest,move,faces,W,*,translation=False,pinned=None):
     """Unfold a compressed vermilion locally, preserving the rest surface.
 
     The roll can be valid on the cage yet compress two adjacent rows of
@@ -32,28 +61,40 @@ def roll_clearance(rest,move,faces,W):
     for step in range(16):
         field[faces[hits.any(0)].ravel()]=1.
         for _ in range(3):field=np.maximum(field,.85*(W@field))
+        # The adjacent lining shares this motion, but is a separate
+        # material. Hold the common edge through both filter passes.
+        if pinned is not None:field[pinned]=0.
         blur=W@trial
         trial+=.5*field[:,None]*(blur-trial)
         hits=test(trial)
         if not hits.any():
-            result.update(steps=step+1,maxMm=float(np.linalg.norm(trial-move,axis=1).max()))
-            return trial,result
+            resolved=trial
+            if translation:
+                resolved=retain_advance(rest,move,trial,faces)
+                if pinned is not None:resolved[pinned]=move[pinned]
+                hits=test(resolved)
+                if hits.any():continue
+            result.update(steps=step+1,maxMm=float(np.linalg.norm(resolved-move,axis=1).max()))
+            return resolved,result
     # Never substitute a different, still-intersecting stroke. The exported
     # surface is checked again by the ordinary contact gates.
     result['after']=result['before']
     return move,result
 
-def condition_rolls(fit,mesh):
+def condition_rolls(fit,mesh,borders):
     from articulation import pose_weights
     rest=(mesh.v-fit.dental_origin)*100.
     faces=triangles(mesh.f)
     region=(abs(rest[faces].mean(1)-[0.,-6.,-10.])<[40.,21.,30.]).all(1)
     W=neighbor(len(rest),mesh.f)
     report={}
-    for key in ('mouthRollUpper','mouthRollLower'):
+    # Lateral and forward pressure is fitted in a combination of poses.
+    # Recheck the whole single-control excursion after sealing the lips.
+    for key in ('mouthRollUpper','mouthRollLower',*TRANSLATIONS):
         if key not in mesh.shapes:continue
         move=mesh.shapes[key]*100.
-        updated,report[key]=roll_clearance(rest,move,faces[region],W)
+        updated,report[key]=roll_clearance(rest,move,faces[region],W,
+                                           translation=key in TRANSLATIONS,pinned=borders)
         if updated is move:continue
         change=.01*(updated-move)
         mesh.shapes[key]+=change

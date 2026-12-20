@@ -80,6 +80,43 @@ def coverage(poses,rail,center,rate=8,*,yaw=0.,blade=False):
     return measure
 
 
+def opposite(poses,rail,center,rate,*,yaw):
+    """See the moving strip from across the mouth.
+
+    From the near side the lining backs a gap between the lips. From
+    the other side the very same fold can hide the lip or stick past
+    the outline of the face. Keep the two measurements separate.
+    """
+    from raster import raster
+    side,_,nodes,_=rail
+    angle=np.radians(-yaw)
+    c,s=np.cos(angle),np.sin(angle)
+    basis=np.array([[side*c,0.,side*s],[0.,-1.,0.],[-s,0.,c]])
+    def depth(x,tr):
+        screen=((x-center)@basis+[19.,16.,0.])*[rate,rate,1.]
+        return raster(screen,tr,35*rate,35*rate)[2]
+    v,t=poses['Mouth']
+    patch=np.isin(t,nodes).any(1)
+    fixed={**poses,'Mouth':(v,t[~patch])}
+    fields={k:depth(x,tr) for k,(x,tr) in fixed.items() if len(tr)}
+    front=np.maximum.reduce(list(fields.values()))
+    skin=(fields['Face']==front)&(front>-9999.)
+    blank=front<-9999.
+    # Project only vertices of the moving triangles on each trial.
+    ids,tri=np.unique(t[patch],return_inverse=True)
+    tri=tri.reshape(-1,3)
+    local=np.searchsorted(ids,nodes)
+    live=v[ids].copy()
+    def measure(move):
+        live[local]=v[nodes]+move
+        top=depth(live,tri)>front+.016
+        covered=top&skin
+        void=top&blank
+        return (covered.sum()/rate**2,void.sum()/rate**2,
+                (covered|void).sum(1).max()/rate)
+    return measure
+
+
 def bowed_edge(mask,rate):
     """Largest inward excursion beyond the chord across a visible fold."""
     rows=np.flatnonzero(mask.any(1))

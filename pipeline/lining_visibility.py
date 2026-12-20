@@ -8,7 +8,8 @@ import numpy as np
 from scipy.stats import qmc
 from buccal import exclusion
 from lining_clearance import Clearance,paths
-from lining_section import coverage
+from lining_section import coverage,opposite
+from corner_check import TIP_MM
 from voice_lining import inner_sweep,evaluate,Sweep,GAP_MM
 
 KEY='__liningEase_A'
@@ -49,6 +50,17 @@ def preserves(before,after):
             np.all(after[:,[2,4]]<=before[:,[2,4]]+1./RATE))
 
 
+def opposite_loss(before,after):
+    """Do not buy visible enamel by extending the far silhouette.
+
+    At 75 degrees the fold itself can be the only backing of the open
+    lip. Charge for its width there, but do not require a missing wall.
+    """
+    skin,blank,width=after.T
+    if np.any(blank[:2]>before[:2,1]):return np.inf
+    return float(np.mean(skin+blank+width*TIP_MM+blank*width))
+
+
 def profile_ok(before,after):
     """Protect the same open-corner criteria as the approach solve."""
     gap,width,notch=after
@@ -76,7 +88,8 @@ def relieve(meshes,rail,j,pivots,frames,steps):
     if not motion.any():return
     w=frames[0]
     v=posed(meshes,w)
-    views=[coverage(v,rail,pivots(w)[j],RATE,yaw=a,blade=True) for a in (0.,25.)]
+    center=pivots(w)[j]
+    views=[coverage(v,rail,center,RATE,yaw=a,blade=True) for a in (0.,25.)]
     if not all(views):return
     def measure(move):return np.array([f(move) for f in views])
     move=np.zeros_like(motion)
@@ -88,6 +101,11 @@ def relieve(meshes,rail,j,pivots,frames,steps):
     locked=np.concatenate([g.faces[b].ravel() for g,w,b in layers])
     limit=exclusion(u,np.isin(nodes,locked))*np.isin(nodes,active)
     if not limit.any():return
+    reverse=[opposite(v,rail,center,RATE,yaw=a) for a in (47.,60.,75.)]
+    def across(x):return np.array([f(x) for f in reverse])
+    start=across(move)
+    def energy(x,values):
+        return score(values)+opposite_loss(start,across(x))
     sweep=Sweep(layers,nodes)
     peak=Clearance(meshes,[w],np.array([[0,0]]),active,margin=GAP_MM)
     trial=np.zeros_like(peak.base)
@@ -113,13 +131,15 @@ def relieve(meshes,rail,j,pivots,frames,steps):
         return True
     for step in range(5):
         candidates=[]
+        goal=energy(move,now)-1./RATE
         for delta in variants(rail,motion+move,limit,step):
             proposal=move+delta
             trial[0,nodes]=proposal
             if (peak.test(trial)&~blocked).any():continue
             val=measure(proposal)
-            loss=score(val)+np.linalg.norm(delta,axis=2).max()/RATE
-            if loss>=score(now)-1./RATE or not preserves(initial,val):continue
+            if not preserves(initial,val):continue
+            loss=energy(proposal,val)+np.linalg.norm(delta,axis=2).max()/RATE
+            if loss>=goal:continue
             candidates.append((loss,proposal,val))
         count=sweep.tests
         previous=now
@@ -139,12 +159,13 @@ def relieve(meshes,rail,j,pivots,frames,steps):
         step=release(rail,motion,limit,move,layers)
         if step is None:break
         candidates=[]
+        goal=energy(move,now)-1./RATE
         for gain in np.linspace(1.,.04,13):
             proposal=move+gain*step
             val=measure(proposal)
             if not preserves(now,val) or not preserves(initial,val):continue
-            loss=score(val)+gain*np.linalg.norm(step,axis=2).max()/RATE
-            if loss<score(now)-1./RATE:candidates.append((loss,proposal,val))
+            loss=energy(proposal,val)+gain*np.linalg.norm(step,axis=2).max()/RATE
+            if loss<goal:candidates.append((loss,proposal,val))
         for _,proposal,val in sorted(candidates,key=lambda x:x[0]):
             if supported(proposal) and sweep.accepts(proposal[None]):
                 move,now=proposal,val
@@ -152,7 +173,9 @@ def relieve(meshes,rail,j,pivots,frames,steps):
         else:break
     if not move.any():return
     print('  open vowel',int(side),'front and oblique [enamel, wall, width, tongue, bow]',
-          initial.round(3).tolist(),'to',now.round(3).tolist(),flush=True)
+          initial.round(3).tolist(),'to',now.round(3).tolist(),
+          'opposite [skin, blank, width]',start.round(3).tolist(),
+          'to',across(move).round(3).tolist(),flush=True)
     return move
 
 

@@ -9,7 +9,52 @@ import numpy as np
 from base import triangles,unit,normals
 
 
-def simplify(v,faces,attributes,limit):
+def outline(xy,faces):
+    """Mark the extrema of each horizontal and vertical section.
+
+    An incisal notch is visible even though it is inside the convex hull.
+    Take sections at vertex coordinates, which needs no camera resolution
+    or tolerance in pixels. Only test the referenced part of the arch.
+    """
+    fixed=np.zeros(len(xy),bool)
+    if not len(faces):return fixed
+    ids=np.unique(faces)
+    paired=np.stack((faces,np.roll(faces,1,1)),axis=2).reshape(-1,2)
+    start,end=np.unique(np.sort(paired,axis=1),axis=0).T
+    for x,y in (xy.T,xy.T[::-1]):
+        legal=y[start]!=y[end]
+        a,b=start[legal],end[legal]
+        # Limit the temporary section-by-edge matrix on large arches.
+        for offset in range(0,len(ids),128):
+            batch=ids[offset:offset+128]
+            fraction=(y[batch,None]-y[a])/(y[b]-y[a])
+            inside=(fraction>=0.)&(fraction<=1.)
+            dx=x[a]+fraction*(x[b]-x[a])-x[batch,None]
+            lo=np.min(dx,axis=1,where=inside,initial=np.inf)
+            hi=np.max(dx,axis=1,where=inside,initial=-np.inf)
+            fixed[batch]|=(lo>=-1.e-6)|(hi<=1.e-6)
+    return fixed
+
+
+def silhouette_cost(v,faces,lower):
+    """Extra plane quadrics for the visible front and profile of each row.
+
+    Upper and lower teeth move independently. In profile, evaluating the
+    complete row would also let a distant molar hide a nearer opening.
+    Add one unit plane per image coordinate. Depth remains free and the
+    contraction can still spend triangles on sharp cusps and contacts.
+    """
+    result=np.zeros_like(v,dtype=float)
+    for moving in (False,True):
+        arch=faces[(lower[faces]==moving).all(1)]
+        left=v[arch,0].mean(1)<0.
+        for part in (arch[left],arch[~left]):
+            result+=outline(v[:,[0,1]],part)[:,None]*[1.,1.,0.]
+            result+=outline(v[:,[2,1]],part)[:,None]*[0.,1.,1.]
+    return result
+
+
+def simplify(v,faces,attributes,limit,*,support=None):
     """Stable batched plane-error contraction on a set of manifold shells."""
     q=triangles(faces)
     if len(q)<=limit:return q
@@ -19,6 +64,10 @@ def simplify(v,faces,attributes,limit):
     metrics=planes[:,:,None]*planes[:,None,:]
     cost=np.zeros((len(v),4,4))
     for ids in q.T:np.add.at(cost,ids,metrics)
+    if support is not None:
+        for k,axis in enumerate(np.eye(3)):
+            plane=np.c_[np.broadcast_to(axis,v.shape),-v[:,k]]
+            cost+=plane[:,:,None]*plane[:,None,:]*support[:,k,None,None]
     shade=normals(v,q)
     p=np.c_[v,np.ones(len(v))]
     # Adjacent vertex neighbourhoods never contract in the same pass.
@@ -83,7 +132,7 @@ def simplify(v,faces,attributes,limit):
     return q
 
 
-def compact(mesh):
+def compact(mesh,*,distant_origin=None):
     if not np.array_equal(mesh.ft,mesh.f):
         raise ValueError('Dental reduction requires a single attribute chart per tooth')
     # Preserve the dense surface for all normal deltas, including jaw arc
@@ -91,5 +140,18 @@ def compact(mesh):
     limit={'Teeth':5040,'Gingiva':2220}[mesh.name]
     attrib=np.c_[mesh.colors,mesh.uv]
     q=simplify((mesh.v-mesh.v.mean(0))*100.,mesh.f,attrib,limit)
+    if distant_origin is not None:
+        # Derive both distance levels from the very same fitted crowns.
+        # Restrict the second pass to vertices used in the hero export.
+        # Keep the existing per-part triangle budgets at distance.
+        keep,index=np.unique(q,return_inverse=True)
+        faces=index.reshape(-1,3)
+        points=(mesh.v[keep]-distant_origin)*100.
+        support=None
+        if mesh.name=='Teeth':
+            lower=np.linalg.norm(mesh.shapes['jawOpen'][keep],axis=1)>0.
+            support=silhouette_cost(points,faces,lower)
+        target={'Teeth':1944,'Gingiva':2064}[mesh.name]
+        q=keep[simplify(points-points.mean(0),faces,attrib[keep],target,support=support)]
     return replace(mesh,f=q,ft=q,custom_n=normals(mesh.v,mesh.f),normal_faces=mesh.f)
 

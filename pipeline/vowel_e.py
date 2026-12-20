@@ -49,7 +49,7 @@ def alternatives(d,arc,sign,more):
     yield from d[...,1:2]*stride[:,None,None,:]
 
 
-def fit(meshes,rails,pivots,steps=53):
+def fit(meshes,rails,pivots,steps=53,*,require_arc=False):
     from lining_section import coverage
     layers=banks(meshes,rails,steps,'E')
     vowel=paths(steps)['E'][-1]
@@ -92,6 +92,7 @@ def fit(meshes,rails,pivots,steps=53):
         for rank,(grade,d,arc) in enumerate(sorted(ranked,key=lambda a:a[0],reverse=True)):
             if rank>530 or check.tests>125:break
             for swung in alternatives(d,arc,sign,rank<32):
+                if require_arc and not swung.any():continue
                 if check.accepts(np.stack((d,swung))):break
             else:continue
             if not grade[0]:

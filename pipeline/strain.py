@@ -269,6 +269,10 @@ def atlas(fit,mesh,out):
     layout=manifest()
     if compact:
         layout['compact']=project_actions(fit,mesh,rest,vi,result,extra,upper,tint)
+        from smile_pressure import transfer
+        poses={key:rest+sum(mesh.shapes[k][vi]*(100*a) for k,a in pose_weights()[key].items()
+                            if a and k in mesh.shapes) for key in ACTIONS}
+        transfer(fit,np.c_[uv[:,0],1.-uv[:,1]],f,poses,result,layout['compact'],read(out/'skin.jpg'))
     Image.fromarray(np.vstack([result,upper,extra[HOLD_START:],tint])).save(out/'strain.png',compress_level=2)
     if turn:layout['turn']=smile_turn.TURN
     return layout

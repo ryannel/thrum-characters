@@ -107,7 +107,7 @@ class Sweep:
         return True
 
 
-def row_clearance(aperture,rate):
+def row_clearance(aperture,rate,*,tip_mm=None):
     """Measure from each row's own lip, including on an oblique return.
 
     Measuring from the deepest point anywhere on the lip credits the
@@ -127,6 +127,30 @@ def row_clearance(aperture,rate):
     if not middle.any():middle=tip
     use=rows[middle]
     end=right[middle]
+    if tip_mm is not None:
+        # Match the scale of the profile inspection. The last visible row
+        # of sky can otherwise be a single pixel behind a tooth.
+        height=(rows-np.median(rows[tip]))/rate
+        core=cv2.erode(window.astype('B'),np.ones((3,3),'B'))>0
+        band=core&((right.max()-np.arange(window.shape[1]))<tip_mm*rate)
+        # Follow each row, not a single rectangular window. A pixel of
+        # new sky under the last tooth must not be hidden by a net gain.
+        guarded=(right[:,None]-np.arange(window.shape[1]))<5.*rate
+        area=band.sum()/rate**2
+        if not area:return
+        def inspect(sky,baseline=None):
+            gaps=clean(sky&window)[rows]
+            last=window.shape[1]-1-gaps[:,::-1].argmax(1)
+            yes=gaps.any(1)
+            width=np.median(np.where(yes,(right-last)/rate,8.)[middle])
+            def notch(direction,span):
+                inside=yes&(height*direction>0.)&(height*direction<span)
+                reach=(right.max()-last[inside][::direction])/rate
+                return np.max(np.maximum.accumulate(reach)-reach,initial=0.)
+            result=(sky&band).sum()/band.sum(),width,max(notch(-1,6.),notch(1,11.5)),area
+            if baseline is not None:return (*result,((sky&~baseline)[rows]&guarded).sum())
+            return result
+        return inspect
     def measure(sky):
         open_rows=clean(sky&window)[use]
         last=window.shape[1]-1-open_rows[:,::-1].argmax(1)

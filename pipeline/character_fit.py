@@ -382,7 +382,14 @@ def calibrate_hinge(fit):
     from profile_bite import observations,refine
     contact=spec['sideContact']=observations(fit)
     correction=spec['regions']['teeth']['edgeRefinement']
+    spec.pop('arcadeSeat',None)
     arcade=dentition(fit,{'Head':None},None,0)
+    if spec.get('captureMode')=='compact':
+        from bite_registration import register
+        seat=register(fit,arcade[0])
+        if seat:
+            spec['arcadeSeat']=seat
+            arcade=dentition(fit,{'Head':None},None,0)
     correction['value']=crown_fit(fit,arcade[0]).tolist()
     if correction['override'] is None:
         cfg['edgeRefinement']=correction['value']

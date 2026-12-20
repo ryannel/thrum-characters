@@ -21,6 +21,13 @@ OPEN_TURNS=('fit.jaw','fit.laugh','fit.stretch','fit.full','fit.A','fit.surprise
             *(f'opening.{i}' for i in range(9,25)),
             *(f'smileVowel.{i}' for i in range(17,25)))
 TIP_MM=2.4
+MIN_SUPPORT_MM=2.
+CORRIDOR=('__buccal_gentle','__buccal_full')
+
+
+def tip_limit(total):
+    """Uncovered area permitted inside the terminal profile sample."""
+    return min(total,max(.125,.05*total))
 
 
 def pressure_paths():
@@ -69,11 +76,33 @@ for _pose in ('laugh','stretch'):
                                                  'jawLeft','jawRight','jawForward')))
 
 
+def valid_corridor(report,steps):
+    """The smile handoff and every shipped clip variant must be present."""
+    if (not isinstance(report,dict) or report.get('flagged')!=0 or
+            report.get('steps')!=steps or steps<113):return False
+    if any(type(report.get(key))!=int or report[key]<=0
+           for key in ('vertices','triangles','intervals','samples')):return False
+    used=report.get('channels')
+    if not isinstance(used,list) or not used or [k for k in CORRIDOR if k in used]!=used:return False
+    paths=report.get('byPath')
+    if (not isinstance(paths,dict) or paths.get('gentle.full')!=steps or
+            not all(isinstance(k,str) and type(n)==int and n>0 for k,n in paths.items()) or
+            sum(paths.values())!=report['intervals']):return False
+    required={f'{name}.{rate}.{on}' for name in ('Soft','Smile','Reel','Laugh')
+              for rate in (15,30) for on in (0,1)}
+    for k in ('gentle','full'):
+        required.add(k)
+        required.update(k+'.'+move for move in ('jawLeft','jawRight','jawForward','tongueOut',
+                                                'jaw','A','E','F','M','O','U','laugh','stretch'))
+    return required<=paths.keys()
+
+
 def valid_sweep(sweep):
     """Every moved control needs its own continuous contact test."""
     if not isinstance(sweep,dict):return False
     steps=sweep.get('steps')
     if type(steps)!=int or steps<40 or sweep.get('flagged')!=0:return False
+    if 'corridor' in sweep and not valid_corridor(sweep['corridor'],steps):return False
     controls=sweep.get('controls')
     if not isinstance(controls,dict):return False
     if not controls:
@@ -109,6 +138,18 @@ def valid_sweep(sweep):
     return True
 
 
+def corridor_matches(model,sweep):
+    """Older rigs legitimately have no wall targets. Check the GLB directly."""
+    from exported import target_names
+    if not isinstance(sweep,dict):return False
+    names={k for k in target_names(model,'Mouth') if k.startswith('__buccal')}
+    if not names:return 'corridor' not in sweep
+    steps=sweep.get('steps')
+    record=sweep.get('corridor')
+    return (type(steps)==int and valid_corridor(record,steps)
+            and names==set(record['channels']))
+
+
 def lining_problem(sweep,corners):
     """Report the first failing view, including on an unchanged lining."""
     if not valid_sweep(sweep):return 'Missing or failed swept inner cheek contact test'
@@ -124,7 +165,7 @@ def support_problem(corners):
             for layer in ('nearSide','backing'):
                 data=row[layer]
                 label=f'{key} {angle} degrees {layer}'
-                if data['centralMm']<2.:
+                if data['centralMm']<MIN_SUPPORT_MM:
                     return f"{label} has {data['centralMm']:.3f} mm central support, requires 2 mm"
                 # A rear tooth can block the centre while leaving a slot
                 # just below its tip. Require the same support before a
@@ -134,7 +175,7 @@ def support_problem(corners):
                 if data.get('tipMm')!=TIP_MM or not all(type(v) in (float,int) and math.isfinite(v)
                                                        for v in (total,sky)):
                     return f'{label} has no valid {TIP_MM} mm tip sample'
-                limit=min(total,max(.125,.05*total))
+                limit=tip_limit(total)
                 if total<=0 or not 0<=sky<=limit:
                     return f'{label} leaves {sky:.3f} of {total:.3f} mm² uncovered, limit {limit:.3f} mm²'
                 for f in ('upperNotchMm','lowerNotchMm'):

@@ -10,6 +10,7 @@ from base import triangles,catmull,subset
 from mesh import Mesh
 from conform import islands
 from lip_rings import BOOTH
+from lip_seal import margins
 from nasal import RIM,pair
 
 
@@ -74,10 +75,12 @@ def topology(hero):
     # Preserve the return inside the nostril too. The near lip of this
     # fold can pass through a coarse chord when the nose moves in pucker.
     refine|=np.isin(edge,edge[refine]).any(axis=1)
-    # A lip rolls backwards around a curved dental arch. The coarse
-    # chord through the last strip can cross the opposing lip halfway
-    # into a smile. Retain the same shared samples as the oral lining.
-    refine|=np.isin(ids[q],np.asarray(BOOTH)[:,:4]).all(1)
+    # Keep every quad centre used by the two lip rolls. A chord through
+    # the outer roll can uncover a slot below a premolar in a smile even
+    # when the inner seal exactly matches. Use the same strip as the
+    # contact and vowel fits, including both returns into the cheek.
+    rolls=margins(ids,q,False,band=True)
+    refine|=np.isin(block[:,0,2],np.concatenate([row.ravel() for row in rolls]))
     refine|=oral[q].any(axis=1)
     # Preserve the three bands from the contact seam to the lash roots
     # and the two immediately beyond it. The upper lid doubles back over

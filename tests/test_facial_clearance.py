@@ -7,8 +7,37 @@ import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'pipeline'))
 from base import triangles
 from conform import neighbor, fit_margins
-from pressure import roll_clearance
+from pressure import retain_advance,roll_clearance
 from swept import contacts
+
+
+class LipReduction(unittest.TestCase):
+    def test_distance_levels_retain_both_fitted_rolls_through_the_corner(self):
+        from types import SimpleNamespace
+        from base import catmull,subset
+        from conform import islands
+        from distance import topology,transition
+        from lip_seal import margins
+
+        f,ft,tag=islands()
+        ids,j,cage,texture=subset(f,ft,tag==0)
+        vertices,full=catmull(len(ids),cage)
+        _,charts=catmull(len(j),texture,False)
+        _,_,_,refined,split=topology(SimpleNamespace(f=full))
+        keep,t=transition(full,refined,split)
+        _,uv=transition(charts,refined,split)
+        self.assertEqual(t.shape,uv.shape)
+        self.assertLess(len(keep),vertices.shape[0])
+        # A seal alone is insufficient. Every original triangle on the
+        # pressure-tested strip must survive, including edge midpoints on
+        # the outer bend. A long diagonal through these can expose a void.
+        original=triangles(full)
+        surviving={tuple(tri) for tri in keep[t]}
+        for roll in margins(ids,cage,False,band=True):
+            eligible=original[np.isin(original,roll).all(1)]
+            self.assertTrue(len(eligible))
+            self.assertTrue(np.isin(roll,keep).all())
+            self.assertFalse({tuple(tri) for tri in eligible}-surviving)
 
 
 class LocalClearance(unittest.TestCase):
@@ -68,6 +97,64 @@ class LocalClearance(unittest.TestCase):
         unchanged,result=roll_clearance(self.pos,move,self.t,self.W)
         self.assertIs(unchanged,move)
         self.assertGreater(result['after'],0)
+
+    def test_jaw_stroke_clears_the_opposing_lip_and_keeps_tooth_clearance(self):
+        # An incisor pressing on one lip in an open vowel also moves
+        # the same vertex in a closed-mouth jaw advance.
+        original=self.pos*0.
+        original[0,2]=.35
+        for scale in (.48,1.,2.3):
+            move=original*scale
+            rest=self.pos*scale+[12.,2.,-30.]
+            relaxed,report=roll_clearance(rest,move,self.t,self.W)
+            self.assertGreater(report['before'],0)
+            self.assertLess(relaxed[0,2],move[0,2])
+            held,report=roll_clearance(rest,move,self.t,self.W,translation=True)
+            self.assertEqual(report['after'],0)
+            self.assertGreaterEqual(held[0,2],move[0,2]-1.e-10)
+            self.assertGreater(held[4,2],0.)
+            self.assertFalse(contacts([rest,rest+held],self.t,[[0,1]]).any())
+            np.testing.assert_array_equal(held[:,:2],move[:,:2])
+            clear=move*.45
+            self.assertIs(roll_clearance(rest,clear,self.t,self.W,translation=True)[0],clear)
+
+    def test_split_material_boundary_is_pinned_through_either_filter(self):
+        # A separate lining uses the preconditioned cage movement. Both
+        # the smoothing and retained forward pressure reach this border.
+        pinned=np.array([1,2,3,7])
+        for i,depth,translation in ((4,-.30,False),(0,.35,True)):
+            move=np.zeros_like(self.pos)
+            move[i,2]=depth
+            free,_=roll_clearance(self.pos,move,self.t,self.W,translation=translation)
+            self.assertTrue(free[pinned].any())
+            held,report=roll_clearance(self.pos,move,self.t,self.W,
+                                       translation=translation,pinned=pinned)
+            self.assertGreater(report['before'],0)
+            self.assertEqual(report['after'],0)
+            np.testing.assert_array_equal(held[pinned],move[pinned])
+            self.assertFalse(contacts([self.pos,self.pos+held],self.t,[[0,1]]).any())
+            unchanged,report=roll_clearance(self.pos,move,self.t,self.W,
+                                            translation=translation,pinned=np.arange(len(move)))
+            self.assertIs(unchanged,move)
+            self.assertGreater(report['after'],0)
+
+    def test_clearance_transfer_is_local_and_never_uses_a_retreat_as_pressure(self):
+        rest=np.vstack([self.pos,self.pos+[15.,0.,0.]])
+        move=rest*0.
+        move[0,2]=.3
+        trial=move.copy()
+        trial[0,2]=.14
+        trial[3,0]=.015
+        resolved=retain_advance(rest,move,trial,self.t)
+        np.testing.assert_array_equal(resolved[8:],trial[8:])
+        np.testing.assert_array_equal(resolved[:,:2],trial[:,:2])
+        self.assertAlmostEqual(resolved[4,2],.16)
+        self.assertIs(retain_advance(rest,trial,move,self.t),move)
+        move=self.pos*0.
+        move[:4,2]=.4
+        result,report=roll_clearance(self.pos,move,self.t,self.W,translation=True)
+        self.assertIs(result,move)
+        self.assertGreater(report['after'],0)
 
     def test_cornea_inside_a_closed_chord(self):
         from lid_envelope import reserve

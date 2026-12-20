@@ -14,6 +14,22 @@ from inspect_smile import opening,trace
 
 
 class SmileMeasurement(unittest.TestCase):
+    def test_posterior_wall_score_ignores_teeth_and_the_opposite_side(self):
+        blank=np.full((120,320),-1.e8)
+        parts={k:blank.copy() for k in ('Teeth','Gingiva','Tongue','Mouth','Face')}
+        parts['Mouth'][50:70,50:270]=-24.
+        parts['Mouth'][50:70,50:105]=-70.
+        parts['Teeth'][50:70,82:190]=-9.
+        parts['Tongue'][50:70,255:270]=-19.
+        corners=opening(parts,10,back=-43.)['corners']
+        self.assertEqual(corners['imageLeft']['behindArchMm2'],6.4)
+        self.assertEqual(corners['imageLeft']['enamelMm2'],9.6)
+        self.assertEqual(corners['imageRight']['wallMm2'],13.)
+        self.assertEqual(corners['imageRight']['behindArchMm2'],0.)
+        parts['Face'][:]=-1.
+        for row in opening(parts,10,back=-43.)['corners'].values():
+            self.assertFalse(any(row.values()))
+
     def test_subpixel_seams_and_disconnected_fragments_do_not_inflate_width(self):
         z=np.full((120,220),-10000.)
         fields={k:z.copy() for k in ('Teeth','Gingiva','Tongue','Mouth')}
@@ -138,3 +154,54 @@ class SmileTransfer(unittest.TestCase):
         f.identity['captureMode']='full'
         f.studies['full']=deepcopy(f.studies['stretch'])
         self.assertIs(targets(f),f)
+
+    def arches(self,offset=0.,scale=1.):
+        f=self.fit(outer=7.,inner=6.,lift=6.,alignment=.43)
+        m=f.studies['stretch']['mouth']
+        x=np.arange(-22.,22.5,.5)
+        m['pairedEnamel'].update(centralPair=dict(xMm=(np.arange(-1.,2.)*8.*scale+offset).tolist()),
+                edges=dict(maxilla=np.c_[x*scale+offset,x*0.-62.,x*0.-69.].tolist()))
+        for r in f.studies.values():
+            r['landmarks'][:,0]=r['landmarks'][:,0]*scale+offset
+            mouth=r['mouth']
+            for k in ('left','right'):mouth[k]=mouth[k]*scale+offset
+            mouth['width']*=scale
+        m['cornerInsetMm']=(np.array(m['cornerInsetMm'])*scale).tolist()
+        return f
+
+    def test_limit_lateral_excess_without_lowering_a_supported_centre(self):
+        results=[]
+        for offset,scale in [(0.,1.),(-12.2,1.1),(8.2,.9)]:
+            f=self.arches(offset,scale)
+            bound=support(f.studies,read_prior()['motion'])
+            self.assertIsNotNone(bound['lateral'])
+            self.assertAlmostEqual(bound['widthMm'],(.5*(52.+57.))*scale+.86)
+            bound['upperRatio']=1.
+            b=-57.+np.linspace(-.9,.9,41)
+            c=b-12.*(1.-np.linspace(-1.,1.,41)**2)
+            w,high,low=limit(bound,60.*scale,b,c,b*0.-63.)
+            self.assertLess(w,60.*scale)
+            self.assertLess(high[0],b[0])
+            self.assertEqual(high[20],b[20])
+            self.assertEqual(low[20],c[20])
+            self.assertAlmostEqual(high[-1]-high[0],b[-1]-b[0])
+            np.testing.assert_array_equal(high[[0,-1]],low[[0,-1]])
+            self.assertTrue((high>=low).all())
+            results.append(high)
+            # One unexpectedly high edge is not enough to change either.
+            b[:19]-=6.
+            c[:19]-=6.
+            self.assertIs(limit(bound,w,b,c,b*0.-63.)[1],b)
+        for x in results[1:]:np.testing.assert_allclose(x,results[0])
+
+    def test_no_lateral_bound_with_incomplete_or_conflicting_teeth(self):
+        for change in (lambda p:p.update(centralPair=None),
+                       lambda p:p['centralPair'].update(xMm=[-4.,6.,14.]),
+                       lambda p:p['edges'].update(maxilla=p['edges']['maxilla'][:50]),
+                       lambda p:p['edges'].update(maxilla=[[0.,1.]]),
+                       lambda p:p['edges'].update(maxilla=[[x,t,-45.] for x,t,b in p['edges']['maxilla']])):
+            f=self.arches()
+            change(f.studies['stretch']['mouth']['pairedEnamel'])
+            bounds=support(f.studies,read_prior()['motion'])
+            self.assertIsNone(bounds['lateral'])
+            self.assertAlmostEqual(bounds['widthMm'],57.86)

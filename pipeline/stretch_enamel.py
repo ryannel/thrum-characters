@@ -121,6 +121,7 @@ def curve_estimate(pair,prior):
     if len(rows)<50:return {}
     x,top,bottom=np.asarray(rows).T
     if not np.all(np.isfinite(rows)) or np.any(np.diff(x)<=0):return {}
+    x=x-pair.get('mouthCenterMm',0.)
     good=top-bottom>1.8
     ends=[]
     for sign in (-1,1):
@@ -266,8 +267,9 @@ def blade(labels,start,end,matrix,bands,mouth):
     xx=np.mean(xyz[:,:,0],0)
     if np.any(np.diff(xx)<=0) or not 11.<np.ptp(xx)<46.:return
     edge=xyz[:,:,1]
-    if xx.min()>-5. or xx.max()<5. or not (abs(xx)<4.).any():return
-    if np.any(edge[0]<edge[1]) or abs(np.median(edge[0,abs(xx)<4.])-bands['tongue']['yMm'][0])>1.92:return
+    local=xx-bands['tongue'].get('centerMm',0.)
+    if local.min()>-5. or local.max()<5. or not (abs(local)<4.).any():return
+    if np.any(edge[0]<edge[1]) or abs(np.median(edge[0,abs(local)<4.])-bands['tongue']['yMm'][0])>1.92:return
     xxq=np.linspace(*np.percentile(xx,[1,99]),53)
     hi,lo=[np.interp(xxq,xx,gaussian_filter1d(t,max(1.,w*.003))) for t in edge]
     frac=float(np.mean(hi-lo)*np.ptp(xxq)/(mouth['width']*mouth['aperture']*.66))
@@ -275,7 +277,7 @@ def blade(labels,start,end,matrix,bands,mouth):
     return dict(rows=np.c_[xxq,hi,lo].round(4).tolist(),fraction=round(frac,4))
 
 
-def margins(fit,record,labels,start,end,matrix):
+def margins(fit,record,labels,start,end,matrix,*,center=0.):
     """Keep only edges supported independently by the original RGB.
 
     The label map groups the posterior uppers and the entire lower arch.
@@ -298,7 +300,9 @@ def margins(fit,record,labels,start,end,matrix):
         if np.any(np.diff(x)<-.45) or not np.isfinite(p).all():continue
         # Downsample in physical units. A single high-resolution mask
         # should not get more votes in the solver than a full study.
-        grid=np.arange(-25.,25.1,.625)
+        # Sample in mouth coordinates. Leave the measurements themselves
+        # in the registered camera frame for comparison with the final rig.
+        grid=np.arange(-25.,25.1,.625)+center
         y=np.arange(np.max(p[:,:,1])+2.,np.min(p[:,:,1])-2.,-.085)
         samples=face_patch(fit,record,(grid[:,None]+np.linspace(-.46,.46,9)).ravel(),y)
         samples=samples.reshape(len(y),len(grid),9,3)
@@ -320,7 +324,7 @@ def margins(fit,record,labels,start,end,matrix):
                 base=transition(samples[:,i],y,lo,-1.)
                 if base is not None and abs(base-lo)<=.95 and 1.16<q-base<6.45:
                     lower_rows.append([col,q,.36*lo+.64*base])
-            if not lower and abs(col)<15.:
+            if not lower and abs(col-center)<15.:
                 # The same RGB strip must show both transitions. A lip
                 # can hide an unknown amount of the top of a crown.
                 edge=transition(samples[:,i],y,hi,1.)
@@ -328,7 +332,7 @@ def margins(fit,record,labels,start,end,matrix):
                 top=.39*hi+.61*edge
                 if 4.1<top-q<11.6:crowns.append([col,top,q])
         a=np.array(row)
-        if len(a)<20 or min((a[:,0]*s>4.).sum() for s in (-1.,1.))<5:continue
+        if len(a)<20 or min(((a[:,0]-center)*s>4.).sum() for s in (-1.,1.))<5:continue
         paths[region]=a.round(4).tolist()
     return (paths,np.round(crowns,4).tolist() if 'maxilla' in paths else [],
             np.round(lower_rows,4).tolist() if 'mandible' in paths else [])
@@ -348,13 +352,13 @@ def contact_agreement(bounds,study):
     return dict(xMm=x.tolist(),contrast=strength.tolist(),labelMm=np.round(bounds,4).tolist())
 
 
-def central_pair(fit,record,labels,start,end,matrix,edges):
+def central_pair(fit,record,labels,start,end,matrix,edges,*,center=0.):
     """Check the central span against the actual parent image along the fitted arch."""
     from crown_study import contacts
     rows=edges.get('maxilla',[])
     if len(rows)<34:return
     x,top,bottom=np.asarray(rows).T
-    inside=abs(x)<6.
+    inside=abs(x-center)<6.
     if inside.sum()<12 or np.max(np.diff(x[inside]))>2.65:return
     y,x=(labels==1).nonzero()
     if len(x)<100:return
@@ -366,7 +370,7 @@ def central_pair(fit,record,labels,start,end,matrix,edges):
     # This score concerns only contact contrast. The sparse lip limit
     # stays unchanged on the original observation.
     mouth['confidence']=1.
-    study=contacts(fit,dict(stretch=dict(record,mouth=mouth))).get('stretch')
+    study=contacts(fit,dict(stretch=dict(record,mouth=mouth)),center=center).get('stretch')
     return contact_agreement(bounds,study)
 
 
@@ -408,12 +412,14 @@ def paired(fit,record,points):
     height=(observed[1]-observed[2])*.65+(tip-base)*.35
     if not .65<height<7.:return
     bands=light_bands(fit,record,labels,x,rows,axis,observed,positions[2,:,0].mean())
-    edges,crowns,lower=margins(fit,record,labels,start,end,matrix)
+    center=.5*(mouth['left']+mouth['right'])
+    edges,crowns,lower=margins(fit,record,labels,start,end,matrix,center=center)
     return dict(method='mouth-mask + stretch',sources=['mouth-mask.png','mouth-study.png','stretch.png'],
                 upperMm=round(float(up-edge),4),lowerMm=round(float(height),4),
                 bands=bands,blade=blade(labels,start,end,matrix,bands,mouth),
                 upperMargin=upper_margin(fit,record,labels,start,end,matrix),
                 lowerMargin=lower_margin(mouth,lower),lowerBorders=lower,
-                edges=edges,crowns=crowns,centralPair=central_pair(fit,record,labels,start,end,matrix,edges),
+                edges=edges,crowns=crowns,mouthCenterMm=round(float(center),5),
+                centralPair=central_pair(fit,record,labels,start,end,matrix,edges,center=center),
                 observedYmm=observed.round(4).tolist(),macroYmm=np.round([edge,tip,base],4).tolist(),
                 confidence=round(float(.94/(1.+(.5*np.median(errors))**2)),4))

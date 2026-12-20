@@ -65,8 +65,12 @@ def front_shapes(fit):
                 teeth[side,i,lower]=dict(box=box,profile=profile,rgb=np.median(rgb[valid>0],0),raw=extend(rgb,valid),source='arches')
     return teeth
 
-def path(s,k0,k1,turn):
-    tangent=np.minimum(k0*s+k1*np.maximum(s-turn,0),1.51)
+MAX_TURN_RATE=.059
+
+def path(s,k0,k1,turn,*,canine=0.,extra=0.):
+    tangent=k0*s+k1*np.maximum(s-turn,0)
+    if extra:tangent+=extra*np.maximum(s-canine,0.)
+    tangent=np.minimum(tangent,1.51)
     return np.cumsum(np.c_[np.cos(tangent),np.sin(tangent)]*np.gradient(s)[:,None],axis=0)-[s[1],0]
 
 def estimate_path(section,mm,lower,prior):
@@ -93,7 +97,7 @@ def estimate_path(section,mm,lower,prior):
         xy=path(s,*p)
         indices=np.argmin(((data[:,None,:]-xy)**2).sum(-1),axis=1)
         return np.r_[(data-xy[indices]).ravel(),(p-prior)*[310,177,.79]]
-    m=least_squares(residual,prior,bounds=([.012,.021,7.5],[.035,.059,16.]),loss='soft_l1')
+    m=least_squares(residual,prior,bounds=([.012,.021,7.5],[.035,MAX_TURN_RATE,16.]),loss='soft_l1')
     med=np.median(np.linalg.norm(m.fun[:-3].reshape(-1,2),axis=1))
     w=np.clip(1.-med/4.5,.23,.85)
     # Occlusal study gives the centre path. The modelling curve is the

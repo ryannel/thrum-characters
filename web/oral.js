@@ -35,7 +35,7 @@ export function oralProfile(data){
     const b=T.MathUtils.clamp((x-pose[j])/Math.max(.001,pose[j+3]-pose[j]),0,1)
     return pose[j+axis]+b*(pose[j+3+axis]-pose[j+axis])
   }
-  const wide={value:0},articulated={value:0}
+  const wide={value:0},articulated={value:0},smiling={value:0}
   function update(w){
     // Both vowels lift the same tissue under the arch. Follow its motion
     // through the hand-off, including the two early approaches. Lighting
@@ -43,6 +43,7 @@ export function oralProfile(data){
     const lifted=(w.__liningLead_A||0)+(w.__liningTurn_A||0)
     articulated.value=Math.min(1,(w.__lining_A||0)+(w.__lining_E||0)+lifted)
     wide.value=Math.min(1,(w.__lining_laugh||0)+(w.__lining_stretch||0))
+    smiling.value=Math.min(1,(w.__buccal_gentle||0)+(w.__buccal_full||0))
     pose.set(rest)
     for(const [k,d] of deltas){
       const amount=w[k]||0
@@ -80,18 +81,41 @@ export function oralProfile(data){
   const roll={value:new T.Vector4(...(data.tongueShade||[1.,1.,1.,1.]))}
   const blade={value:new T.Vector2(...(data.tongueLight||[.39,.45]))}
   const cleft={value:new T.Vector3(...(data.cleft||[0,1.24,.15]))}
-  return {update,wide,articulated,samples,turns,origin,seal,shade,roll,blade,cleft,paired:{value:data.singleRowLight?1:0},key:{value:new T.Vector3(0,0,1)}}
+  return {update,wide,articulated,smiling,samples,turns,origin,seal,shade,roll,blade,cleft,paired:{value:data.singleRowLight?1:0},key:{value:new T.Vector3(0,0,1)}}
 }
 
 const common=`
   varying vec3 vMouth;
   uniform vec4 rim[33];
   uniform vec3 lipTurn[10];
-  uniform float wideLining,activeLining;
+  uniform float wideLining,activeLining,smileLining;
   uniform vec3 sealContrast;
   float arcDistance(vec3 a,vec3 b,vec3 p){
     vec3 e=b-a,v=p-a;
     return length(v-e*clamp(dot(e,v)/max(dot(e,e),.001),0.,1.));
+  }
+  // Match the inside of the lip to the cheek turning behind it. At a
+  // given height the two surfaces can have different closest points
+  // on the rolled lip. Interpolate the same lower contour for both.
+  vec2 lowerTurn(vec3 p){
+    int i=p.x<0.?0:5;
+    vec3 a=lipTurn[i],b=lipTurn[i+3],c=lipTurn[i+4];
+    float u=clamp((a.y-p.y)/max(.25,a.y-b.y),0.,1.);
+    float v=clamp((b.y-p.y)/max(.25,b.y-c.y),0.,1.);
+    vec3 edge=mix(mix(a,b,u),c,v);
+    vec3 delta=p-edge;
+    float inner=dot(delta.xz,normalize(vec2(-sign(p.x),-1.)));
+    float opened=max(0.,lipTurn[i+2].y-c.y);
+    float rise=a.y-p.y;
+    float turn=smoothstep(.15,3.1,rise)*(1.-smoothstep(-2.,4.,c.y-p.y));
+    float exposure=activeLining*turn*smoothstep(4.5,9.,opened);
+    exposure*=1.-smoothstep(5.,8.,length(delta));
+    return vec2(inner,exposure);
+  }
+  vec3 rollFlux(float inset,vec3 key){
+    float flux=dot(key,vec3(.11,.12,.028));
+    float glow=1.-smoothstep(-1.35,2.1,inset);
+    return (vec3(.015,.0026,.0023)+glow*vec3(.162,.036,.036))*(.33+.67*min(1.35,flux));
   }
   vec3 rollDistance(vec3 p){
     int i=p.x<0.?0:5;
@@ -123,6 +147,7 @@ export function applyOral(shader,data,name){
   shader.uniforms.lipTurn=data.turns
   shader.uniforms.wideLining=data.wide
   shader.uniforms.activeLining=data.articulated
+  shader.uniforms.smileLining=data.smiling
   shader.uniforms.sealContrast=data.seal
   shader.uniforms.mouthFrame=data.origin
   shader.vertexShader='varying vec3 vMouth; uniform vec4 mouthFrame;\n'+shader.vertexShader
@@ -189,7 +214,8 @@ export function applyOral(shader,data,name){
         float narrowRoll=(1.-smoothstep(.1,2.34,lip.y))*turn;
         float tissue=turn*wet*(.68+.32*lowRoll);
         outgoingLight*=vec3(1.)-vec3(.11,.29,.26)*tissue;
-        outgoingLight+=vec3(.054,.012,.012)*narrowRoll*(1.-smoothstep(.08,.38,outgoingLight.r));
+        vec3 rollReturn=vec3(.054,.012,.012);
+        outgoingLight+=rollReturn*narrowRoll*(1.-smoothstep(.08,.38,outgoingLight.r));
         // The narrow contact already contains shadow in the surface map.
         // Restore scattered light according to the observed contrast between
         // closed lips. Lose it as soon as the corresponding section opens.
@@ -204,6 +230,22 @@ export function applyOral(shader,data,name){
         float facing=clamp(dot(tissueNormal,directionalLights[0].direction),-.65,1.);
         float scatter=gain*sealed*path*limits*(.88+.34*facing)*(1.-smoothstep(.67,1.,u)*.63);
         outgoingLight+=max(vec3(0.),vec3(.07,.022,.024)-.35*outgoingLight)*scatter;
+        // At the turn the skin curls behind the wet border. The existing
+        // roll distance grows here even though the key is more occluded.
+        // Approximate the solid angle through the opening at each depth.
+        int cornerIndex=vMouth.x<0.?0:5;
+        vec3 hinge=lipTurn[cornerIndex];
+        float radial=length(vMouth.xy-hinge.xy);
+        float depth=max(.0,hinge.z-vMouth.z);
+        float gap=max(.0,lipTurn[cornerIndex+1].y-lipTurn[cornerIndex+3].y);
+        float radius=.5*(radial+min(2.,gap*.25))+.18;
+        float screen=depth*depth/(radius*radius+depth*depth);
+        screen*=(1.-smoothstep(.85,4.5,radial))*turn*smoothstep(.35,2.1,front.x-front.y);
+        // Keep the existing warm return from the lower roll.
+        outgoingLight-=max(vec3(0.),outgoingLight-rollReturn)*screen;
+        vec2 wetTurn=lowerTurn(vMouth);
+        float behind=wetTurn.y*smoothstep(-1.9,-.15,wetTurn.x);
+        outgoingLight=mix(outgoingLight,rollFlux(wetTurn.x,directionalLights[0].color),.975*behind);
       }
   `:`
       vec4 m=margins();
@@ -283,7 +325,15 @@ export function applyOral(shader,data,name){
       float transmission=(.018+.12*join+.115*angle)*(.7+.30*direct);
       float anterior=1.-smoothstep(12.,27.,abs(vMouth.x));
       vec3 warmth=mix(vec3(1.,.64,.52),vec3(1.,.89,.81),upper);
-      outgoingLight+=warmth*transmission*illum*anterior*aperture*tint;
+      // Scattered light travels through the same dentin as the diffuse
+      // return. Use its local tint rather than adding a white veil. The
+      // separate upper tooth observations end at the canines. Leave the
+      // opposing row, posterior caps and surface reflections alone.
+      vec3 body=diffuseColor.rgb;
+      float peakDye=max(body.r,max(body.g,body.b));
+      vec3 through=(peakDye>.008?body/peakDye:vec3(1.));
+      through=mix(vec3(1.),through,upper*(1.-smoothstep(2.5,3.5,vMapUv.x*8.)));
+      outgoingLight+=through*warmth*transmission*illum*anterior*aperture*tint;
       // In an open jaw the biting table sees less of the key than
       // the exposed enamel. Keep a warm return from adjacent tissue and
       // lose intensity towards the back of the dental arcade.
@@ -376,7 +426,7 @@ export function applyOral(shader,data,name){
       // Return some transmitted light at the proximal shoulder, where
       // adjacent crowns screen the panel. Keep cutting edges translucent.
       float wall=upper*proximal*(1.-.67*worn)*illum*sideLight;
-      outgoingLight+=vec3(.115,.073,.052)*wall*(1.-smoothstep(.15,.55,outgoingLight.r));
+      outgoingLight+=through*vec3(.115,.073,.052)*wall*(1.-smoothstep(.15,.55,outgoingLight.r));
       // The cervical shoulder sits under soft tissue. Match the return
       // of the lip with a gradual transition into the cooler enamel.
       float margin=upper*(1.-smoothstep(.085,.43,level-.136*proximal))*aperture;
@@ -707,6 +757,24 @@ export function applyOral(shader,data,name){
       float belowEdge=smoothstep(-1.6,6.,crest-vMouth.y);
       float scatterInside=(.003+.023*belowEdge)*sideLight*smoothstep(.35,2.1,wallGap);
       outgoingLight+=vec3(1.,.254,.216)*scatterInside*mouthSide*(.64+.36*angular);
+      vec2 wetTurn=lowerTurn(vMouth);
+      float openingTurn=wetTurn.y*(1.-smoothstep(1.9,4.2,wetTurn.x));
+      // Only the side facing into the mouth shares the scatter at
+      // the wet border. The current folded triangles have different
+      // orientations even at a single point on the relaxed mesh.
+      vec3 crossWall=cross(dFdx(vMouth),dFdy(vMouth));
+      float toward=-sign(vMouth.x)*crossWall.x*(gl_FrontFacing?1.:-1.)/max(1.e-7,length(crossWall));
+      float inside=smoothstep(-.38,.38,toward);
+      outgoingLight=mix(outgoingLight,rollFlux(wetTurn.x,directionalLights[0].color),.975*openingTurn*inside);
+      // The outside of that fold receives a gentle return from the
+      // lower roll, attenuated above the edge of the dental arch.
+      float facingRim=smoothstep(-1.,4.5,beyond)*(1.-inside);
+      float underCusp=smoothstep(.0,7.,crest-vMouth.y);
+      float riseLight=smoothstep(1.,8.,rise);
+      vec3 shadow=outgoingLight*mix(.24,1.,riseLight);
+      vec3 underGlow=rollFlux(-.5,directionalLights[0].color);
+      vec3 response=shadow+underGlow*(.72+.28*angular)*riseLight*underCusp;
+      outgoingLight=mix(outgoingLight,response,wetTurn.y*facingRim);
       // The opposite cheek can be seen behind the teeth in a turn.
       // It receives very little light, even when its normal faces the key.
       float backWall=smoothstep(29.,55.,-vMouth.z);
@@ -714,6 +782,19 @@ export function applyOral(shader,data,name){
       float spill=.215+.36*nearBite+.062*direct;
       outgoingLight*=mix(1.,spill,backWall);
       outgoingLight+=vec3(.009,.0015,.0011)*backWall*sideLight*opening;
+      // In a narrow smile the two arches shelter the lining. Part of the
+      // return at the back comes from the adjacent wet enamel, even when
+      // the line of sight reaches behind the last tooth.
+      float vestibule=smoothstep(.43,.88,abs(vMouth.x)/max(1.,abs(anchor.x)));
+      float underRim=smoothstep(-1.,3.,depth)*vestibule*support*smileLining;
+      float cavity=smoothstep(5.,29.,-beyond);
+      float posteriorKey=smoothstep(-.8,1.,diffuseFace);
+      float trapped=(.50+.24*nearBite+.26*posteriorKey);
+      float posteriorWarmth=(.58+.42*opening)*(.68+.32*angular);
+      vec3 returned=vec3(.059,.014,.012)*sideLight*posteriorWarmth*trapped;
+      vec3 lining=outgoingLight*(.33+.32*posteriorKey+.22*through);
+      lining+=max(vec3(0.),returned-.18*lining)*(.28+1.35*cavity);
+      outgoingLight=mix(outgoingLight,lining,underRim);
       `:''}
       `
   shader.fragmentShader=common+shader.fragmentShader

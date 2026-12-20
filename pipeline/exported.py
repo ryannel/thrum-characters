@@ -3,7 +3,24 @@ from pathlib import Path
 import numpy as np
 import struct,json
 
-def parse(path,parts=("Face","Gingiva","Teeth","Tongue"),*,neutral=False,transport=False):
+
+def target_names(path,part):
+    """Read the actual channel names for one exported part without the buffers."""
+    with Path(path).open('rb') as f:
+        magic,version,_,length,kind=struct.unpack('<4sIII4s',f.read(20))
+        if (magic,version,kind)!=(b'glTF',2,b'JSON'):raise ValueError('Expected a GLB 2.0 file')
+        doc=json.loads(f.read(length))
+    for m in doc['meshes']:
+        if m['name']!=part:continue
+        names=m.get('extras',{}).get('targetNames',[])
+        if len(set(names))!=len(names) or any(len(p.get('targets',[]))!=len(names) for p in m['primitives']):
+            raise ValueError('Inconsistent '+part+' target names')
+        return names
+    return []
+
+def parse(path,parts=("Face","Gingiva","Teeth","Tongue"),*,neutral=False,transport=False,uv=False):
+    if uv and (neutral or transport):
+        raise ValueError('UVs require the complete morph payload')
     raw=Path(path).read_bytes()
     size=struct.unpack_from('<I',raw,12)[0]
     doc=json.loads(raw[20:20+size])
@@ -22,7 +39,9 @@ def parse(path,parts=("Face","Gingiva","Teeth","Tongue"),*,neutral=False,transpo
             yield m['name'],result
             continue
         dsp={k:acc(d['POSITION']) for k,d in zip(m.get('extras',{}).get('targetNames',[]),p.get('targets',[]))}
-        yield m['name'],(v,acc(p['indices']).reshape(-1,3),dsp)
+        result=(v,acc(p['indices']).reshape(-1,3),dsp)
+        if uv:result=(*result,acc(p['attributes']['TEXCOORD_0']))
+        yield m['name'],result
 
 
 

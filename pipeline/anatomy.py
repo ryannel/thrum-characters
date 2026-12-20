@@ -228,14 +228,14 @@ def head_mesh(fit,shapes,joints,lod=0):
             fit_turns(mesh,i,q)
         from commissure import anchor
         anchor(fit,mesh,i,q,lod)
-        if not lod:
-            from pressure import condition_rolls
-            import json
-            report=condition_rolls(fit,mesh)
-            (fit.cache/'lip-rolls.json').write_text(json.dumps(report,indent=2)+'\n')
     pairs=np.c_[mesh.f.ravel(),np.roll(mesh.f,-1,1).ravel()]
     _,first,count=np.unique(np.sort(pairs,axis=1),axis=0,return_index=True,return_counts=True)
     borders=np.unique(pairs[first[count==1]])
+    if fit.identity and not lod:
+        from pressure import condition_rolls
+        import json
+        report=condition_rolls(fit,mesh,borders)
+        (fit.cache/'lip-rolls.json').write_text(json.dumps(report,indent=2)+'\n')
     W=neighbor(len(mesh.v),mesh.f)
     # Curve the upper and lower margins around the globe, carrying the
     # surrounding canthus with them. Use the same non-linear wrap in every

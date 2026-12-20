@@ -35,9 +35,10 @@ export function mixPose(a,b,t){
     out[key]=(a[key]||0)*(1-t)+(b[key]||0)*t
   return out
 }
+export const smileStops=(expressive=true)=>expressive?[0,.271,.592,1]:[0,.336,.681,1]
 export function smilePose(q,expressive=true){
   // The lips close first. Cheeks stay engaged while the jaw settles.
-  const stops=expressive?[0,.271,.592,1]:[0,.336,.681,1]
+  const stops=smileStops(expressive)
   const targets=['neutral','closedSmile','gentle','full']
   const i=q>stops[2]?2:q>stops[1]?1:0
   return mixPose(studyPoses[targets[i]],studyPoses[targets[i+1]],clamp((q-stops[i])/(stops[i+1]-stops[i])))
@@ -316,7 +317,14 @@ export function resolvePoses(w){
   const handoff=Math.max(ease(.72,.36,out.__E||0),ease(.234,.313,jaw))
   const ready=ease(.071,.164,jaw)*ease(.54,.31,s)*ease(.703,.51,press)*handoff*
     ease(.325,.081,w.mouthPucker||0)*ease(.62,.32,lateral)*ease(.48,.295,w.tongueOut||0)
-  const vowel=ease(.285,.475,jaw)*ease(.495,.02,s)*ease(.32,.08,press)*
+  // Coming out of a pressed M, pressure release and jaw opening are
+  // linked. Multiplying both late ramps makes the fold traverse nearly
+  // its entire path in one frame. Use the slower of the two from the end
+  // of the inward swing, only where both fitted actions contribute.
+  const seated=ease(.285,.475,jaw)*ease(.32,.08,press)
+  const unseal=clamp(4*(out.__M||0)*(out.__A||0))
+  const risingA=Math.min(ease(.164,.475,jaw),ease(.51,.08,press))
+  const vowel=(seated+(risingA-seated)*unseal)*ease(.495,.02,s)*
     ease(.266,.074,w.mouthPucker||0)*ease(.33,.096,lateral)*ease(.26,.12,w.tongueOut||0)
   if(ready*free>1e-6){
     out.__lining_A=ready*vowel*free
@@ -336,7 +344,13 @@ export function resolvePoses(w){
       ease(.12,.046,press)*ease(.24,.041,lateral)*ease(.21,.068,w.tongueOut||0)*
       ease(.235,.07,out.__E||0)
     // Let the lower lip clear the teeth at the start and end of the rise.
-    out.__liningLead_A=rising*(1-pulling)*ease(.279,.318,jaw)*ease(.445,.388,jaw)
+    // The early lift belongs to a vertical opening. As horizontal pull
+    // catches up, seat the fold progressively before the jaw closes.
+    // A pure hinge keeps the lift ratio of the open jaw study.
+    const pull=both('mouthStretch')
+    const lift=Math.max(both('mouthUpperUp'),jaw*studyPoses.jaw.mouthUpperUpRight/studyPoses.jaw.jawOpen)
+    const forward=ease(1,0,2*pull/Math.max(1.e-6,pull+lift))
+    out.__liningLead_A=rising*(1-pulling)*ease(.279,.318,jaw)*ease(.445,.388,jaw)*forward
     out.__liningTurn_A=rising*pulling*ease(.473,.255,s)
   }
   const lateralE=ease(.228,.064,lateral)*ease(.32,.08,w.tongueOut||0)*
@@ -375,8 +389,8 @@ export function resolvePoses(w){
 export function studyFrame(key,t){
   const u=clamp(t)
   if(key==='full')return smilePose(u)
-  if(key==='gentle')return smilePose(u*.592)
-  if(key==='closedSmile')return smilePose(u*.271)
+  if(key==='gentle')return smilePose(u*smileStops()[2])
+  if(key==='closedSmile')return smilePose(u*smileStops()[1])
   if(key==='laugh'){
     return u<=.62?smilePose(u/.62):mixPose(studyPoses.full,studyPoses.laugh,(u-.62)/.38)
   }
