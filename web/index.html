@@ -89,6 +89,7 @@
       <label for="surface" title="Change just the head color map. Press T to compare with the combined skin.">Albedo</label>
       <select id="surface" aria-label="Head albedo source">
         <option value="combined">Combined</option>
+        <option value="baseline" hidden disabled>Previous bake</option>
         <option value="original">Original</option>
         <option value="direct">Nano · UV</option>
         <option value="views">Nano · 6 views</option>
@@ -132,7 +133,24 @@
   <select id="sheet" aria-label="Reference image"><option value="concept">Concept</option><option value="front">Neutral</option><option value="obliqueLeft">Three-quarter left</option><option value="obliqueRight">Three-quarter right</option><option value="west">Profile left</option><option value="east">Profile right</option><option value="back">Rear</option><option value="closed">Closed lids</option><option value="compress">Compress</option><option value="stretch">Stretch</option></select>
 </div>
 <footer>
-  <nav id="shots" aria-label="Camera"><button id="turntable" aria-pressed="false" title="Orbit around the head (O)" aria-label="Orbit around head"><svg><use href="#orbit"/></svg>360°</button></nav>
+  <nav id="shots" aria-label="Inspect character">
+    <details id="cameras">
+      <summary title="Camera presets" aria-label="Camera presets"><svg aria-hidden="true"><use href="#camera"/></svg><span id="currentShot">Portrait</span><i></i></summary>
+      <div id="presets" role="group" aria-label="Camera presets"></div>
+    </details>
+    <button id="turntable" aria-pressed="false" title="Orbit around the head (O)" aria-label="Orbit around head"><svg><use href="#orbit"/></svg>360°</button>
+    <div class="quickGroup" id="quickViews" role="group" aria-label="Shading">
+      <button data-view="Beauty" title="Show the lit character">Lit</button>
+      <button data-view="Flat" title="Unlit colour, without viewer shadows or reflections">Flat</button>
+      <button data-view="Clay" title="Inspect shape without skin colour or surface detail">Clay</button>
+      <button data-view="Normals" title="Inspect surface directions and seams">Normals</button>
+    </div>
+    <div class="quickGroup" id="quickLayers" role="group" aria-label="Visible layers">
+      <button id="quickHair" aria-pressed="false" title="Show or hide scalp hair without moving the camera">Hair</button>
+      <button id="quickFibres" aria-pressed="false" title="Show individual hairs over the underlying hair cards">Strands</button>
+      <button id="quickBeard" aria-pressed="false" title="Toggle facial hair strands. Captured beard colour remains on the skin." hidden>Beard</button>
+    </div>
+  </nav>
   <div class="hint">Drag to orbit<span>Scroll to zoom</span><span>Right-drag to pan</span><span>H to hide controls</span></div>
 </footer>
 <button id="mobile" title="Toggle controls" aria-label="Toggle controls"><svg><use href="#instrument"/></svg></button>

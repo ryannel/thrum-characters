@@ -133,14 +133,28 @@ meter::-moz-meter-bar{background:var(--zone)}
 #reference img{margin:9px 0;width:100%;border-radius:9px}
 #sheet{width:100%}
 footer{position:absolute;bottom:var(--inset);left:calc(50% - var(--rail)*.5);transform:translateX(-50%)}
-#shots{padding:5px 6px 5px 13px}
-#shots button{border-radius:20px;padding:5px 12px;color:#c5cfce;font-size:12px;min-height:31px}
+#shots{padding:5px;position:relative;width:max-content;white-space:nowrap}
+#shots button,#cameras summary{border-radius:20px;padding:5px 11px;color:#c5cfce;font-size:12px;min-height:31px}
 #shots svg{margin:0 7px 0 3px;color:#bac4c6}
 #shots button.selected{color:#141b1d;background:#f4efe6;font-weight:550}
 #shots #turntable{font-variant-numeric:tabular-nums;padding-inline:8px;gap:4px;margin-right:3px}
 #shots #turntable svg{margin:0;width:16px;height:16px;color:inherit}
 #shots #turntable[aria-pressed=true]{color:var(--accent);box-shadow:inset 0 0 0 1px #f4b77a55}
-#shots:has(#turntable){padding-left:5px}
+#shots .quickGroup{display:flex;align-items:center;gap:2px}
+#shots .quickGroup:before{content:'';height:19px;width:1px;background:#ffffff25;margin:0 6px 0 2px}
+#shots #quickLayers button{gap:6px}
+#quickLayers button:before{content:'';width:6px;height:6px;border-radius:50%;box-shadow:inset 0 0 0 1px #8b969a}
+#quickLayers button[aria-pressed=true]:before{background:var(--accent);box-shadow:none}
+#shots #quickLayers button[aria-pressed=true]{color:var(--accent)}
+#shots button:disabled{opacity:.42;cursor:default;background:none}
+#cameras summary{list-style:none;display:flex;align-items:center;gap:6px;cursor:pointer}
+#cameras summary::-webkit-details-marker{display:none}
+#cameras summary:focus-visible{outline:2px solid var(--accent)}
+#cameras summary:hover,#cameras[open] summary{color:white;background:#ffffff13}
+#cameras summary svg{width:15px;height:15px;margin:0}
+#cameras summary i{width:6px;height:6px;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:translateY(2px) rotate(-45deg);margin:0 3px}
+#presets{position:absolute;bottom:calc(100% + 9px);left:0;padding:7px;display:grid;grid-template-columns:repeat(2,1fr);gap:3px;box-shadow:0 8px 26px #0004;background:var(--glass);border-radius:17px;border:1px solid #ffffff25}
+#shots #presets button{padding-inline:15px}
 .hint{justify-content:center;font-size:11px;white-space:nowrap;margin-top:11px;color:#ced6d6cc;gap:13px;text-shadow:0 1px 4px #000}
 .hint span:before{content:'·';margin-right:13px}
 #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#10171bea;gap:16px;font-size:14px}
@@ -177,9 +191,9 @@ footer{position:absolute;bottom:var(--inset);left:calc(50% - var(--rail)*.5);tra
   .drawer #panel{display:block}
   #reference{width:min(360px,100vw - 24px);left:12px;top:75px}
   footer{left:12px;right:64px;bottom:20px;transform:none}
-  #shots{padding:5px;max-width:100%;width:fit-content;margin:auto;overflow:auto;scrollbar-width:none}
+  #shots{max-width:100%;margin:auto}
   #shots svg{display:none}
-  #shots button{white-space:nowrap;flex:none;padding:6px 10px}
+  #shots button{white-space:nowrap;flex:none;padding:6px 7px}
 }
 @media(max-width:540px){
   .utilities{gap:4px}
@@ -219,9 +233,27 @@ footer{position:absolute;bottom:var(--inset);left:calc(50% - var(--rail)*.5);tra
 #wipeLabels span,#wipeLabels select{font-size:11px;letter-spacing:.025em;line-height:1.55;border:1px solid #ffffff1a;background:#13191cbd;padding:4px 11px;border-radius:20px;backdrop-filter:blur(15px)}
 @media (min-width:851px) and (max-width:999px){
   footer{width:calc(100% - 328px)}
-  #shots{overflow-x:auto;scrollbar-width:none;white-space:nowrap;justify-content:flex-start}
+  #shots{margin:auto}
   #shots button{font-size:11px;padding:5px 6px;flex:1}
   #shots svg{display:none}
+}
+@media(max-width:710px),(min-width:851px) and (max-width:932px){
+  #shots{display:grid;grid-template-columns:auto auto 1fr;width:max-content;border-radius:21px;padding:4px;gap:3px}
+  #quickViews{grid-row:1;grid-column:1/-1;justify-content:space-evenly}
+  #quickLayers{grid-row:2;grid-column:3}
+  #shots #quickViews:before{display:none}
+  #shots #quickViews button{flex:1}
+  #shots #quickLayers button{gap:4px}
+  #shots button,#cameras summary,#shots #turntable{font-size:11px;padding:5px 6px}
+  #shots #turntable{margin:0}
+  #shots .quickGroup:before{margin:0 2px}
+  .drawer footer{display:none}
+  #wipe{bottom:111px}
+}
+@media(max-width:395px){
+  #cameras summary svg{display:block}
+  #currentShot{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #shots button,#cameras summary,#shots #turntable{padding-inline:4px}
 }
 @media (max-width:850px){
   #wipe{top:68px;bottom:77px}

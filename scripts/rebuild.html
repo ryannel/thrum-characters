@@ -41,6 +41,18 @@ p{margin:0;max-width:74ch}
 #stat{display:block;color:var(--amber)}
 #credit{max-width:52ch}
 #links{display:flex;gap:14px;flex-wrap:wrap}
+#movie{max-width:1330px;margin:auto}
+video{display:block;width:100%;height:auto;max-height:62vh;background:#101718;cursor:pointer}
+#transport,#measure{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#transport{padding:14px 0;justify-content:center}
+#transport input{min-width:120px}
+#transport button:disabled{opacity:.5;cursor:default}
+#position{min-width:180px;font-variant-numeric:tabular-nums}
+#play{min-width:78px;background:#cae0d4;color:#142720}
+#measure{display:grid;grid-template-columns:repeat(3,1fr);background:#192223;padding:11px 16px}
+#measure span{font-size:14px;color:#cbd9d8}
+#measure strong{display:block;color:#f5eee4;letter-spacing:-.02em;font-size:clamp(16px,1.4vw,20px);font-weight:550;font-variant-numeric:tabular-nums}
+@media(max-width:670px){#transport input{order:6;flex-basis:100%}#measure{grid-template-columns:1fr}#measure strong{display:inline;float:right}#position{min-width:0}#speed{margin:0}}
 @media(min-width:1051px){main:not(.split) img{max-height:73vh}}
 @media(max-width:850px){.controls{justify-content:start}article{gap:7px}article label{font-size:13px}select,button{padding:7px 10px}main.triple{grid-template-columns:repeat(2,minmax(0,1fr))}main.triple figure:first-child{grid-column:span 2;width:50%;margin:0 auto}}
 @media(max-width:590px){body{padding-top:17px}main,main.triple{display:flex;flex-direction:column;gap:16px}figure,main.triple figure:first-child{width:100%}main.triple figure:first-child{width:75%}button,select{font-size:14px}.controls{gap:10px}main.split figure:nth-of-type(2){height:100%}}
@@ -53,13 +65,30 @@ p{margin:0;max-width:74ch}
 <div class="buttons" id="view"></div>
 <article>
 <label id="express">Pose<select id="pose"></select></label>
-<label>Angle<select id="yaw"></select></label>
+<label id="angle">Angle<select id="yaw"></select></label>
+<label id="selectClip" hidden>Clip<select id="clip"></select></label>
 <label id="backdrop">Backdrop<select id="bg"><option value="#edebe6">Light</option><option value="#273036">Dark</option></select></label>
 </article>
 <div class="buttons" id="layout"></div>
 </section>
 <div id="adjust" hidden>Earlier<input id="divider" aria-label="Comparison split" type="range" min="0" max="100" value="50">Rebuilt</div>
 <main id="photos" style="--at:50%"></main>
+<section id="movie" hidden aria-label="Motion comparison">
+<video id="film" playsinline muted loop preload="metadata"></video>
+<div id="transport">
+<button id="play">Play</button>
+<button id="previous" aria-label="Previous frame" title="Previous frame">−1</button>
+<button id="next" aria-label="Next frame" title="Next frame">+1</button>
+<input id="scrub" aria-label="Frame" type="range" min="0" step="1">
+<span id="position"></span>
+<select id="speed" aria-label="Playback speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option selected value="1">1×</option></select>
+</div>
+<div id="measure" hidden>
+<span>Mouth width<strong></strong></span>
+<span>Visible teeth<strong></strong></span>
+<span>Visible gum<strong></strong></span>
+</div>
+</section>
 <p id="info" role="status"></p>
 <footer>
 <p id="credit"></p>
@@ -67,7 +96,7 @@ p{margin:0;max-width:74ch}
 </footer>
 <script>
 const people=/*DATA*/, el=id=>document.getElementById(id)
-const state={who:0,tab:'Portrait',layout:'Pair',pose:'full',yaw:0,angle:47}
+const state={who:0,tab:'Portrait',layout:'Pair',pose:'full',yaw:0,angle:47,clip:0,frame:null}
 const names={neutral:'Rest',full:'Open smile',gentle:'Gentle smile',stretch:'Stretch',laugh:'Laugh',jaw:'Open jaw',surprise:'Surprise','smile.7':'Smile transition','opening.8':'Jaw at 32%','opening.12':'Jaw at 48%','opening.18':'Jaw at 72%','opening.24':'Jaw at 96%','laugh.12':'Laugh transition','smileVowel.17':'Smile to A','speech5':'Speech at 0.42 s'}
 const title=s=>s[0].toUpperCase()+s.slice(1)
 function choices(id,labels,active,choose){
@@ -98,7 +127,127 @@ function photo(label,path,width,height){
   box.append(cap,img)
   return box
 }
+const clipNames={playback:'Viewer smile',smile:'Matched smile',mix:'Transitions',turn:'Turn and speech',speech:'Speech'}
+const frameDefault=c=>['playback','smile'].includes(c.mode)?Math.round(.43*(c.frames-1)):0
+const film=el('film')
+function clipLabel(c){
+  const angle=Math.round(c.angle)
+  return clipNames[c.mode]+' · '+(angle?((angle>0?'+':'')+angle+'°'):'Front')
+}
+function jump(index){
+  const c=people[state.who].clips[state.clip]
+  film.pause()
+  state.frame=Math.max(0,Math.min(c.frames-1,index))
+  if(film.readyState>=1)film.currentTime=(state.frame+.25)/c.rate
+  progress(c,state.frame)
+  filmHash()
+}
+function filmHash(){
+  if(state.tab!=='Motion')return
+  const hash=new URLSearchParams({c:people[state.who].name,view:state.tab,clip:state.clip,frame:state.frame})
+  history.replaceState(null,'','#'+hash.toString())
+}
+function progress(c,i){
+  state.frame=i
+  el('scrub').value=i
+  el('position').textContent='Frame '+(i+1)+' / '+c.frames+'  ·  '+(i/c.rate).toFixed(2)+' s'
+  el('scrub').setAttribute('aria-valuetext',el('position').textContent)
+  el('previous').disabled=i===0
+  el('next').disabled=i===c.frames-1
+  if(c.smile){
+    const digits=[1,0,0],units=[' mm',' mm²',' mm²']
+    el('measure').querySelectorAll('strong').forEach((tag,k)=>{
+      tag.textContent=c.smile.map(s=>s.frames[i][k].toFixed(digits[k])).join(' → ')+units[k]
+    })
+  }
+}
+function frameAt(c,time){
+  return Math.min(c.frames-1,Math.max(0,Math.floor(time*c.rate+.0001)))
+}
+let tick
+function displayMotion(p,base){
+  const c=p.clips[state.clip]
+  const index=Number.isInteger(state.frame)?state.frame:frameDefault(c)
+  options('clip',p.clips.map((m,i)=>[i,clipLabel(m)]),state.clip)
+  el('scrub').max=c.frames-1
+  el('measure').hidden=!c.smile
+  film.width=c.width
+  film.height=c.height
+  film.setAttribute('aria-label',title(p.name)+' · '+clipLabel(c)+' · Earlier on the left, rebuilt on the right')
+  film.onloadedmetadata=()=>{
+    film.playbackRate=Number(el('speed').value)
+    jump(state.frame)
+  }
+  film.onplay=()=>{
+    el('play').textContent='Pause'
+    function update(){
+      if(film.paused)return
+      const i=frameAt(c,film.currentTime)
+      if(i!==state.frame)progress(c,i)
+      tick=requestAnimationFrame(update)
+    }
+    cancelAnimationFrame(tick)
+    tick=requestAnimationFrame(update)
+  }
+  film.onpause=()=>{
+    el('play').textContent='Play'
+    cancelAnimationFrame(tick)
+    filmHash()
+  }
+  film.onerror=()=>el('info').textContent='The browser could not play this clip. Open the MP4 below.'
+  film.src=base+c.file
+  progress(c,Math.min(c.frames-1,Math.max(0,index)))
+  const earlier=c.published?'Earlier build':'First trial'
+  el('info').textContent=earlier+' on the left · Rebuilt on the right · '+c.light+' lighting · '+c.rate+' fps'
+  const native=c.mode==='playback'
+  const prior=p.poses.some(q=>q.source==='prior')
+  const desc=native?'Same time in each viewer’s Smile action. Intensity and timing can change.':'Identical public controls and motion. Each rig applies its own corrections.'
+  const evidence=prior?'Compact capture. Speech, jaw opening and the gentle and full smiles are inferred.':'The fitted poses use expression studies. Motion between them is inferred.'
+  el('credit').textContent=desc+' '+evidence
+  el('links').replaceChildren(link('Open MP4',base+c.file),link('Motion data',base+c.data))
+  if(c.smile){
+    const label=document.createElement('span')
+    label.id='stat'
+    label.textContent='Full smile width '+c.smile.map(s=>s.full[0].toFixed(1)).join(' → ')+' mm. The numbers above use frontal model projections.'
+    el('credit').append(label)
+    el('links').append(link('Earlier measurements',base+'earlier/playback.json'),link('Rebuilt measurements',base+'rebuilt/playback.json'))
+  }
+  document.title=title(p.name)+' · '+clipLabel(c)+' — Thrum'
+  filmHash()
+}
+el('clip').onchange=e=>{state.clip=Number(e.target.value);state.frame=null;render()}
+el('previous').onclick=()=>jump(state.frame-1)
+el('next').onclick=()=>jump(state.frame+1)
+el('play').onclick=async()=>{
+  if(!film.paused){film.pause();return}
+  if(state.frame===Number(el('scrub').max))jump(0)
+  try{await film.play()}catch(e){
+    if(e.name!=='AbortError')el('info').textContent='Playback unavailable. Open the MP4 below.'
+  }
+}
+film.onclick=()=>el('play').click()
+el('scrub').oninput=e=>jump(Number(e.target.value))
+el('speed').onchange=e=>film.playbackRate=Number(e.target.value)
+
 function render(){
+  const clips=people[state.who].clips||[]
+  if(!(state.clip in clips))state.clip=0
+  if(!clips.length&&state.tab==='Motion')state.tab='Portrait'
+  film.pause()
+  film.onpause=null
+  film.onloadedmetadata=null
+  film.onerror=null
+  cancelAnimationFrame(tick)
+  el('play').textContent='Play'
+  const motion=state.tab==='Motion'
+  el('selectClip').hidden=el('movie').hidden=!motion
+  el('angle').hidden=el('layout').hidden=el('photos').hidden=motion
+  choices('cast',people.map(v=>title(v.name)),title(people[state.who].name),(v,i)=>state.who=i)
+  choices('view',['Portrait','Bare head','Mouth',...(clips.length?['Motion']:[])],state.tab,v=>state.tab=v)
+  if(motion){
+    el('express').hidden=el('backdrop').hidden=el('adjust').hidden=true
+    return displayMotion(people[state.who],'pairs/'+people[state.who].name+'/')
+  }
   const p=people[state.who],base='pairs/'+p.name+'/',face=state.tab==='Portrait',bare=state.tab==='Bare head'
   const oral=!face&&!bare
   if(!p.poses.some(q=>q.label===state.pose))state.pose=p.poses[0].label
@@ -111,8 +260,6 @@ function render(){
   if(face&&p.source)layouts.push('Casting')
   if(study)layouts.push('Study')
   if(!layouts.includes(state.layout))state.layout='Pair'
-  choices('cast',people.map(v=>title(v.name)),title(p.name),(v,i)=>state.who=i)
-  choices('view',['Portrait','Bare head','Mouth'],state.tab,v=>state.tab=v)
   choices('layout',layouts,state.layout,v=>state.layout=v)
   options('pose',p.poses.map(q=>[q.label,names[q.label]||q.label]),state.pose)
   options('yaw',[...angles].sort((a,b)=>a-b).map(k=>[k,k===0?'Front':(k>0?'+':'')+k+'°']),angle)
@@ -126,7 +273,8 @@ function render(){
   box.replaceChildren()
   if(state.layout==='Casting')box.append(photo('Casting image',base+'concept.png',1,1))
   if(state.layout==='Study')box.append(photo('Capture crop',base+study,w,h))
-  box.append(photo('Earlier build',base+'earlier/'+file,w,h),photo('Rebuilt',base+'rebuilt/'+file,w,h))
+  const earlier=clips.some(c=>!c.published)?'First trial':'Earlier build'
+  box.append(photo(earlier,base+'earlier/'+file,w,h),photo('Rebuilt',base+'rebuilt/'+file,w,h))
   const depth=pose.source==='prior'?'Estimated from the motion template':pose.source==='transition'?'Between two poses':'Fitted to an expression image'
   el('info').textContent=oral?depth+' · '+p.closeLight+' lighting · Same camera and public controls for both renders':p.lens+' mm · '+p.light+' lighting · '+(bare?'Groom hidden':'Wind '+p.wind+' · Full detail')
   const evidence=study?(state.layout==='Study'?'The capture crop comes from the generated study. Its angle, scale and lighting are approximate.':'Choose Study to compare the two renders with the generated capture.'):'There is no matching capture at this angle and pose. Both views are renders.'
@@ -153,7 +301,9 @@ el('bg').onchange=render
 el('divider').oninput=e=>el('photos').style.setProperty('--at',e.target.value+'%')
 const q=new URLSearchParams(location.hash.slice(1))
 state.who=Math.max(0,people.findIndex(v=>v.name===q.get('c')))
-if(['Portrait','Bare head','Mouth'].includes(q.get('view')))state.tab=q.get('view')
+if(['Portrait','Bare head','Mouth','Motion'].includes(q.get('view')))state.tab=q.get('view')
+if(q.has('clip')&&/^\d+$/.test(q.get('clip')))state.clip=Number(q.get('clip'))
+if(q.has('frame')&&/^\d+$/.test(q.get('frame')))state.frame=Number(q.get('frame'))
 if(['Pair','Split','Casting','Study'].includes(q.get('layout')))state.layout=q.get('layout')
 if(q.has('pose'))state.pose=q.get('pose')
 if(q.has('angle'))state[state.tab==='Mouth'?'angle':'yaw']=Number(q.get('angle'))

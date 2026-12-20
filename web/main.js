@@ -10,8 +10,10 @@ const el=id=>document.getElementById(id)
 const catalog=await fetch('/characters/catalog.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>[])
 const cast=catalog.filter(item=>/^[a-z][a-z0-9_-]{0,62}$/.test(item.id))
 const who=cast.find(item=>item.id===params.get('c'))?.id||cast[0]?.id
-const defaults=()=>({mode:'Reel',running:true,t:0,rate:1,amount:1,move:true,detail:true,style:'Capture',angle:0,spin:false,view:'Beauty',manual:false,weights:{},shot:'Face'})
+const defaults=()=>({mode:'Reel',running:true,t:0,rate:1,amount:1,move:true,detail:true,style:'Capture',angle:0,spin:false,view:'Beauty',beard:true,manual:false,weights:{},shot:'Face'})
 const state=defaults()
+if([...views,'Flat'].includes(params.get('view')))state.view=params.get('view')
+state.beard=params.get('beard')!=='0'
 const shots=['Portrait','Face','Eyes','Brow','Mouth','Profile','Rear','Hairline','Full']
 const groomShots=['LeftEar','RightEar','Crown','Temple','Nape','Gather']
 // Artist-facing links should open with the published hair. Captures in
@@ -147,7 +149,7 @@ function inspectWidth(){
 function positionWipe(){
   if(!studio.active)return
   const width=inspectWidth(),x=fraction*width
-  const visible=split&&['Beauty','Albedo'].includes(state.view)
+  const visible=split&&['Beauty','Albedo','Flat'].includes(state.view)
   el('wipe').hidden=!visible
   el('wipe').style.width=width+'px'
   el('wipeTrack').style.left=x+'px'
@@ -169,13 +171,14 @@ function updateStudy(){
   const hair=el('groom')
   hair.disabled=(!studio.active.hair&&studio.active.info.subject.faceOnly)||split||!['combined','original'].includes(input.value)
   el('hairTools').hidden=!studio.active.hair||!hair.checked||hair.disabled
+  quickControls()
   positionWipe()
 }
 function toggleWipe(){
   split=!split
   if(split){
     if(el('surface').value==='combined')el('surface').value=previousSurface
-    if(!['Beauty','Albedo'].includes(state.view))$('#views button').click()
+    if(!['Beauty','Albedo','Flat'].includes(state.view))$('#views button').click()
     fraction=.5
   }
   setSurface()
@@ -205,6 +208,8 @@ function orbit(run,animate=true){
   history.replaceState(null,'',url)
 }
 function selectShot(k,animate=true){
+  el('cameras').open=false
+  el('currentShot').textContent=k.replace(/([a-z])([A-Z])/g,'$1 $2')
   if(animate&&orbiting)orbit(false)
   state.shot=k
   selected('shots',k)
@@ -258,6 +263,7 @@ function hairControls(wind,cut){
     $('[for="'+name+'"]').value=Math.round(el(name).value*100)+'%'
   }
   const hair=studio.active.hair
+  quickControls()
   if(!hair)return
   hair.fibres=el('hairFibres').checked
   hair.rootKind=el('hairRootKind').value
@@ -273,7 +279,7 @@ function hairControls(wind,cut){
     hair.roots?hair.rootCount.toLocaleString('en')+' '+label:
     (n>=1e6?(n/1e6).toFixed(2)+'M':Math.round(n/1e3)+'k')+' tris'
 }
-async function setSurface(){
+async function setSurface(holdCamera=false){
   const n=++salt,active=studio.active
   const input=el('surface'),message=el('sampleStatus')
   const source=input.value
@@ -289,7 +295,7 @@ async function setSurface(){
     if(n!==salt||active!==studio.active)return
     if(active.hair){
       hairControls()
-      if(studio.onPreset&&active.hair.visible!==wasVisible)studio.preset(orbiting?'Turn':state.shot)
+      if(holdCamera!==true&&studio.onPreset&&active.hair.visible!==wasVisible)studio.preset(orbiting?'Turn':state.shot)
     }
     urlHair(hair.checked)
     message.textContent=split?'Drag the divider to compare head color':'Head color study · T to compare'
@@ -312,6 +318,41 @@ async function setSurface(){
     await active.appearance('combined',hair.checked)
     console.error(e)
   }
+}
+function quickControls(){
+  const active=studio.active
+  if(!active)return
+  const hair=el('groom'),on=hair.checked&&!hair.disabled
+  const layer=(id,visible,enabled,shown)=>{
+    const b=el(id)
+    b.hidden=!visible
+    b.disabled=!enabled
+    b.setAttribute('aria-pressed',String(!!(enabled&&shown)))
+  }
+  const available=!!active.hair||!active.info.subject.faceOnly
+  layer('quickHair',available,!hair.disabled,on)
+  layer('quickFibres',!!active.hair&&!level,on&&!el('hairRoots').checked,el('hairFibres').checked)
+  layer('quickBeard',!!active.beard,el('surface').value==='combined'&&!split&&['Beauty','Flat'].includes(state.view),state.beard)
+  el('quickLayers').hidden=!available&&!active.beard
+  if(active.beard)active.beard.enabled=state.beard
+  selected('quickViews',state.view,'view')
+}
+function setView(key){
+  state.view=key
+  selected('views',key)
+  resetTiming()
+  studio.debug(key)
+  if(split&&!['Beauty','Albedo','Flat'].includes(key)){
+    split=false
+    setSurface()
+  }
+  const url=new URL(location.href)
+  if(key==='Beauty')url.searchParams.delete('view')
+  else url.searchParams.set('view',key)
+  if(state.beard)url.searchParams.delete('beard')
+  else url.searchParams.set('beard','0')
+  history.replaceState(null,'',url)
+  quickControls()
 }
 function chooseMode(k){
   state.t=state.running?0:(peak[k]??0)*duration[k]
@@ -414,6 +455,8 @@ async function changeSubject(id){
     const samples=active.info.surfaces||[]
     const localAtlas=cast.find(c=>c.id===id)?.pipeline?.registeredUV
     for(const field of ['surface','rightSide']){
+      const base=el(field).querySelector('option[value="baseline"]')
+      if(base)base.hidden=base.disabled=!samples.includes('baseline')
       const option=el(field).querySelector('option[value="direct"]')
       if(option)option.textContent=localAtlas?'Local · UV':'Nano · UV'
     }
@@ -441,8 +484,7 @@ async function changeSubject(id){
     makeSliders()
     selected('cast',id,'id')
     if($('#cast select'))$('#cast select').value=id
-    selected('views',state.view)
-    studio.debug(state.view)
+    setView(state.view)
     reference()
     resize()
     selectShot(state.shot,false)
@@ -482,7 +524,20 @@ function setup(){
     el('cast').append(menu)
   }
   choices('clips',['Reel','Idle','Blink','Soft','Smile','Laugh','Frown','Surprise','Speech','Pucker','Compress','Stretch'],chooseMode)
-  choices('shots',shots,selectShot)
+  choices('presets',shots,k=>{
+    selectShot(k)
+    $('#cameras summary').focus({preventScroll:true})
+  })
+  const cameras=el('cameras')
+  document.addEventListener('pointerdown',e=>{if(!cameras.contains(e.target))cameras.open=false})
+  cameras.addEventListener('focusout',e=>{if(e.relatedTarget&&!cameras.contains(e.relatedTarget))cameras.open=false})
+  el('quickHair').onclick=()=>{
+    hairPreference=el('groom').checked=!el('groom').checked
+    setSurface(true)
+  }
+  el('quickFibres').onclick=()=>el('hairFibres').click()
+  el('quickBeard').onclick=()=>{state.beard=!state.beard;setView(state.view)}
+  for(const button of $$('#quickViews button'))button.onclick=()=>setView(button.dataset.view)
   for(const button of $$('#ears button,#hairClose button'))button.onclick=()=>selectShot(button.dataset.key)
   el('turntable').onclick=()=>orbit(!orbiting)
   studio.controls.addEventListener('start',()=>{if(orbiting&&!walkthrough?.open()&&!fitting?.open())orbit(false)})
@@ -526,16 +581,7 @@ function setup(){
     if(e.key in to){e.preventDefault();moveWipe(to[e.key])}
   }
   drag.ondblclick=()=>moveWipe(.5)
-  choices('views',['Beauty','Albedo','Normals','Tangent','Creases','Wire','Clay','Depth'],key=>{
-    state.view=key
-    selected('views',key)
-    resetTiming()
-    studio.debug(key)
-    if(split&&!['Beauty','Albedo'].includes(key)){
-      split=false
-      setSurface()
-    }
-  })
+  choices('views',['Beauty','Albedo','Normals','Tangent','Creases','Wire','Clay','Depth'],setView)
   el('search').oninput=()=>{
     const s=el('search').value.toLowerCase().replace(/\s/g,'')
     $$('#mix label').forEach(l=>{l.hidden=!l.dataset.name.includes(s)})
@@ -619,6 +665,11 @@ function setup(){
     if(walkthrough?.open())return walkthrough.keydown(e)
     if(e.target.matches('input[type=search]'))return
     const k=e.key.toLowerCase()
+    if(k==='escape'&&cameras.open){
+      cameras.open=false
+      $('#cameras summary').focus({preventScroll:true})
+      return
+    }
     if(k==='f'&&!e.repeat&&studio.active?.info.fitting){e.preventDefault();inspectFit();return}
     if(k==='p'&&!e.repeat){e.preventDefault();present();return}
     if(e.target.matches('select'))return

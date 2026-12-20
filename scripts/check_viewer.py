@@ -20,7 +20,9 @@ def inspect(page,options):
         page.screenshot(path=dest/(name+'.png'))
     def click(css):
         page.locator(css).click(timeout=5000)
-    def choose(group,name):click('#'+group+' [data-key="'+name+'"]')
+    def choose(group,name):
+        if group=='shots':click('#cameras summary')
+        click('#'+group+' [data-key="'+name+'"]')
     page.wait_for_timeout(1600)
     capture('desktop')
     click('#run')

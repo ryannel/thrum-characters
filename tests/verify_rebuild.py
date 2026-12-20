@@ -10,12 +10,13 @@ from capture_set import digest,roster
 from workflow import read,write
 
 
-def verify(home,subject):
+def verify(home,subject,earlier_viewer=None):
     data=home/'pairs'/subject['name']
     both=[data/k for k in ('earlier','rebuilt')]
     body=[read(d/'mouth.json') for d in both]
     head=[read(d/'hair.json') for d in both]
-    paired_mouth(body)
+    if paired_mouth(body,earlier_viewer)!=subject.get('timing'):
+        raise ValueError('Changed timing or resolver in comparison')
     views=paired_hair(head)
     front=[r['views'][views.index(('all',0.))] for r in head]
     for key,value in transmission(front).items():
@@ -150,13 +151,14 @@ def browser_test(home,data,out):
 if __name__=='__main__':
     a=argparse.ArgumentParser(description=__doc__)
     a.add_argument('--home',type=Path,required=True)
+    a.add_argument('--earlier-viewer',type=Path,help='Trusted checkout of the earlier viewer')
     a.add_argument('--out',type=Path,required=True)
     opt=a.parse_args()
     home=opt.home.resolve()
     data=read(home/'comparison.json')
     names=roster([item['name'] for item in data])
     opt.out.mkdir(exist_ok=True,parents=True)
-    counts={person['name']:verify(home,person) for person in data}
+    counts={person['name']:verify(home,person,opt.earlier_viewer) for person in data}
     browser_test(home,data,opt.out)
     write(opt.out/'report.json',dict(page=digest(home/'index.html'),renders=counts,errors=[]))
     print('Checked',sum(counts.values()),'PNGs across',len(names),'actors at 6 display widths')

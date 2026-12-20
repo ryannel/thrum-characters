@@ -1,9 +1,39 @@
 """An older rig can lack derived inner-cheek controls, but no public input can change."""
-import copy,sys,unittest
+import copy,sys,tempfile,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT/p) for p in ('scripts','pipeline')]
-from compare_rebuild import paired_mouth,study_crop,transmission
+from compare_rebuild import paired_mouth,study_crop,transmission,smile_readout,motion_clips
+
+
+class MotionComparison(unittest.TestCase):
+    def setUp(self):
+        js={'poses.js':'a','performance.js':'b'}
+        self.film=dict(mode='playback',mesh='hero',frames=3,fps=2,scripts=js)
+        sizes=dict(widthMm=45.,Teeth={'areaMm2':6.},Gingiva={'areaMm2':0.})
+        self.row=dict(mesh='hero',level=0,hz=2,seconds=1.,samples=3,scripts=js,
+                      sweep=[dict(phase=p,**sizes) for p in (0,.5,1)],
+                      probes={'full':dict(source='prior',**sizes)})
+
+    def test_exact_recording_keeps_estimates_distinct(self):
+        data=smile_readout(self.row,self.film)
+        self.assertEqual(data['frames'],[[45.,6.,0.]]*3)
+        self.assertEqual(data['source'],'prior')
+        self.assertEqual(motion_clips(None,None,None,None,None),[])
+
+    def test_reject_other_build_rate_solver_and_partial_or_offset_animation(self):
+        for kwargs in [dict(mesh='other'),dict(level=1),dict(hz=12),dict(seconds=4.),dict(samples=2),
+                       dict(scripts={'poses.js':'new'}),dict(sweep=self.row['sweep'][:2])]:
+            with self.assertRaises(ValueError):smile_readout({**self.row,**kwargs},self.film)
+        for phase in (.4,float('nan')):
+            self.row['sweep'][1]['phase']=phase
+            with self.assertRaisesRegex(ValueError,'timeline'):smile_readout(self.row,self.film)
+
+    def test_reject_non_measurement_or_unsupported_mode(self):
+        self.row['sweep'][1]['widthMm']=float('nan')
+        with self.assertRaisesRegex(ValueError,'projections'):smile_readout(self.row,self.film)
+        with self.assertRaisesRegex(ValueError,'Unknown motion'):
+            motion_clips(None,'one',[],[('wrong',None,None)],None)
 
 
 class Comparison(unittest.TestCase):
@@ -37,6 +67,51 @@ class Comparison(unittest.TestCase):
             with self.assertRaises(ValueError):paired_mouth((self.base,moved))
         self.base['poses']['opening']['frames'].append(dict(yaw=90))
         with self.assertRaises(ValueError):paired_mouth((self.base,self.base))
+
+    def test_existing_lining_change_needs_two_exact_replays(self):
+        before=self.base['poses']['opening']['controls']
+        before.update(__lining_hinge=.75,__liningArc_hinge=.25)
+        pair=(self.base,self.recent)
+        with self.assertRaisesRegex(ValueError,'earlier-viewer'):paired_mouth(pair)
+        with self.assertRaisesRegex(ValueError,'earlier derived'):paired_mouth(pair,ROOT)
+        with tempfile.TemporaryDirectory() as folder:
+            old=Path(folder)
+            (old/'web').mkdir()
+            (old/'package.json').write_text('{"type":"module"}')
+            (old/'web/poses.js').write_text('export const weight=.75')
+            (old/'web/performance.js').write_text("""
+                import {weight} from './poses.js'
+                export function resolveMouth(w){
+                  return {...w,__jawArc:0,__lining_hinge:weight,__liningArc_hinge:1-weight}
+                }
+            """)
+            trace=paired_mouth(pair,old)
+            self.assertEqual(trace['retimed'],{'opening':['__liningArc_hinge','__lining_hinge']})
+            self.assertNotEqual(*trace['solvers'])
+            for side,key in ((0,'__lining_hinge'),(1,'__liningArc_hinge'),(1,'jawOpen'),
+                             (0,'__jawArc'),(1,'__other'),(0,'__liningArc_unknown')):
+                changed=copy.deepcopy(pair)
+                changed[side]['poses']['opening']['controls'][key]=.001
+                with self.subTest(side=side,key=key),self.assertRaises(ValueError):
+                    paired_mouth(changed,old)
+            del self.controls['__lining_hinge']
+            with self.assertRaises(ValueError):paired_mouth(pair,old)
+
+    def test_new_cheek_support_must_match_resolver_and_original_smile(self):
+        from inspect_smile import controls
+        for name in ('full','gentle','playback'):
+            with self.subTest(pose=name):
+                pose=controls(ROOT,True,0)['probes'][name]
+                source={k:v for k,v in pose.items() if not k.startswith('__buccal_')}
+                hidden=pose.keys()-source.keys()
+                self.assertTrue(hidden)
+                self.base['poses']['opening']['controls']=source
+                self.recent['poses']['opening']['controls']=pose
+                paired_mouth((self.base,self.recent))
+                for key in ['mouthSmileLeft','__jawArc',*hidden]:
+                    tampered=copy.deepcopy(self.recent)
+                    tampered['poses']['opening']['controls'][key]+=.01
+                    with self.assertRaises(ValueError):paired_mouth((self.base,tampered))
 
     def test_compare_sides_only_in_matched_portrait_samples(self):
         a={'transmission':.12412,'pixels':340}
