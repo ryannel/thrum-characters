@@ -187,8 +187,16 @@ def lining_sweep(meshes,center,scale,cases,record,steps=113):
             study[key]['blade']=dict(triangles=int(blade.sum()),flagged=tongue_flags,
                                      intervals=len(links)-len(extra),samples=len(extra))
             study[key]['flagged']+=tongue_flags
-    return dict(steps=steps,controls=study,mode='fitted' if study else 'unchanged',
+    result=dict(steps=steps,controls=study,mode='fitted' if study else 'unchanged',
                 flagged=sum(v['flagged'] for v in study.values()))
+    from buccal_corridor import audit
+    corridor=audit(data,cases,record,steps)
+    if corridor:
+        result['corridor']=corridor
+        result['flagged']+=corridor['flagged']
+        print('Posterior cheek',corridor['vertices'],'vertices,',corridor['intervals'],
+              'intervals,',corridor['flagged'],'flagged',flush=True)
+    return result
 
 
 def check(who,allposes,lod=0):

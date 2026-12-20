@@ -7,7 +7,7 @@ import sys
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'pipeline'))
 from capture_set import digest
-from corner_check import valid_corners,valid_lining
+from corner_check import corridor_matches,valid_corners,valid_lining
 from workflow import write
 
 
@@ -34,6 +34,7 @@ def level(name,lod,earlier,out):
     corners=occlusion['corners']
     sweep=contacts['sweptLining']
     if (not valid_corners(corners) or corners['failures'] or not valid_lining(sweep,corners)
+            or not corridor_matches(ROOT/'web/public/characters'/name/glb,sweep)
             or surface['flags'] or contacts['intersections']):
         raise ValueError(f'{name} {glb} failed checks')
     speech=surface['sweptSpeech']

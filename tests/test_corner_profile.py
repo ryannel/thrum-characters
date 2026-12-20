@@ -7,7 +7,7 @@ import numpy as np
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT/'pipeline'),str(ROOT/'scripts')]
 from corner_profile import INSET,section,shared,visible_lining,lining_prior
-from check_corner_light import screen,tooth_cover
+from check_corner_light import screen,tooth_cover,ridge
 from check_corners import trace,defects,background,interface,backing
 from corner_check import ANGLES,POSES,TRANSITIONS,valid_corners,valid_lining,exposure_tag
 from oral_light import contact_contrast
@@ -19,6 +19,18 @@ from motion_prior import corner_travel
 
 
 class CornerArc(unittest.TestCase):
+    def test_wet_margin_peak_separates_a_thin_glint_from_a_step(self):
+        for mm in (.05,.1,.2):
+            tile=np.zeros((160,160,3),'B')
+            tile[:,80:]=50
+            self.assertEqual(ridge(tile,mm,80,80)['peak'],0.)
+            tile[:,80]=120
+            self.assertAlmostEqual(ridge(tile,mm,80,80)['peak'],70.,places=2)
+            self.assertAlmostEqual(ridge(tile.transpose(1,0,2),mm,80,80)['peak'],70.,places=2)
+        self.assertIsNone(ridge(tile,.1,1,1))
+        self.assertIsNone(ridge(tile,.201,80,80))
+        self.assertEqual(ridge(tile,.1,42,80)['peak'],0.)
+
     def test_lower_cheek_trim_keeps_locked_faces_fixed_before_scoring(self):
         from buccal import adjust
         # A returning fold has an active low edge and a pinned high edge.

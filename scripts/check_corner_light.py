@@ -20,6 +20,42 @@ LUMA=np.float32([.2126,.7152,.0722])
 STRIPS={'tip':(.16,2.4),'last':(2.4,5.5),'near':(5.5,9.),'front':(9.,14.)}
 
 
+def ridge(rgb,mm,x,y):
+    """Local positive peaks above both neighbours around a moving turn.
+
+    A narrow rim highlight can be one or two pixels wide. The aperture
+    median misses it. This measurement also sees moustache strands. Use
+    matching material and lighting passes when investigating changes.
+    """
+    if not np.isfinite([mm,x,y]).all() or not 0.<mm<=.2:return
+    h,w=rgb.shape[:2]
+    r=int(np.ceil(3./mm))
+    a,b=int(np.floor(x))-r,int(np.floor(y))-r
+    size=2*r+1
+    pad=round(.4/mm)
+    if min(a,b,w-a-size,h-b-size)<pad:return
+    yy,xx=np.ogrid[:size,:size]
+    inside=((xx+.5+a-x)**2+(yy+.5+b-y)**2)*mm**2<9.
+    light=rgb[b-pad:b+size+pad,a-pad:a+size+pad].astype('f')@LUMA
+    def at(i,j):
+        return light[pad+i:pad+i+size,pad+j:pad+j+size]
+    def peak(step):
+        return np.maximum.reduce([at(0,0)-np.maximum(at(i,j),at(-i,-j))
+                                  for i,j in [(0,step),(step,0),(step,step),(step,-step)]])
+    signal=np.maximum(0.,np.minimum(peak(round(.2/mm)),peak(pad)))[inside]
+    return dict(peak=round(float(signal.max()),3),p99=round(float(np.percentile(signal,99)),3))
+
+
+def front_turns(rgb,cam,profile,weights):
+    h,w=rgb.shape[:2]
+    unit=cam['pupilSpanMm']/profile['ipd']
+    mm=cam['heightMm']/h
+    anchor=profile['oralLight']
+    ends=trace(anchor,weights)[0]/anchor['unit']+np.asarray(anchor['originMeters'])
+    projected=(ends-profile['eye'])*unit-cam['targetMm']
+    return [ridge(rgb,mm,w*.5+x/mm,h*.5-y/mm) for x,y,_ in projected]
+
+
 def screen(rgb,aperture,teeth,mm,backed=None):
     """Anchor a sampling window to the near-side aperture in this image."""
     r=max(1,int(round(.22/mm)))
@@ -137,6 +173,15 @@ def check(name,folder,characters):
     fit=conform(name)
     meshes=dict(parse(head,parts))
     score={}
+    peaks={}
+    for key,pose in record['poses'].items():
+        front=next((x for x in pose['frames'] if x['yaw']==0),None)
+        if not front:continue
+        path=folder/front['file']
+        if path.name!=front['file'] or digest(path)!=front['sha256']:raise ValueError('Changed mouth render')
+        rgb=read(path)
+        if tuple(rgb.shape[:2])!=(record['height'],record['width']):raise ValueError('Mismatched frame size')
+        peaks[key]=dict(frame=front['sha256'],sides=front_turns(rgb,record['camera'],profile,pose['controls']))
     for key in ('full','laugh','gentle','jaw','stretch'):
         pose=record['poses'].get(key)
         if not pose:continue
@@ -156,7 +201,7 @@ def check(name,folder,characters):
     return dict(subject=name,mesh=record['mesh'],sequence=digest(folder/(name+'.json')),
                 units='sRGB luma p10, median, p90',
                 method='Distance inward from the visible corner of each opening, in model mm. Background through the open jaw is reported separately and excluded from brightness. Only measured views have targets.',
-                intervalsMm=STRIPS,views=score)
+                intervalsMm=STRIPS,views=score,frontRidges=peaks)
 
 
 if __name__=='__main__':

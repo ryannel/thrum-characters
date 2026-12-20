@@ -130,6 +130,10 @@ def evidence(draft=False):
             counts['warnings']+=record['numWarnings']
             if i:
                 d={key:r[name] for key,r in reports[i-1].items()}
+                if not draft:
+                    from corner_check import corridor_matches
+                    require(corridor_matches(ROOT/path,d['contacts'].get('sweptLining')),
+                            'Posterior cheek sweep does not cover '+str(path))
                 for key,n in audit_motion(d,k['sha256'],i-1,draft).items():
                     counts[key]+=n
                 counts['surface']+=d['surface']['poses']

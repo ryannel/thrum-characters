@@ -27,6 +27,7 @@ def controls(root,expressive,hz):
     const probes=Object.fromEntries(keys.map(k=>[k,resolveMouth(p[k])]))
     const at=t=>frame('Smile',duration.Smile*t,1,active==='1').weights
     probes.playback=at(peak.Smile)
+    probes.softPlayback=frame('Soft',duration.Soft*peak.Soft,1,active==='1').weights
     const n=Math.ceil(duration.Smile*Number(hz))
     const times=n?Array.from({length:n+1},(_,i)=>i/n):[]
     console.log(JSON.stringify({probes,times,sweep:times.map(at),seconds:duration.Smile,phase:peak.Smile}))"""
@@ -34,7 +35,7 @@ def controls(root,expressive,hz):
         ['node','--input-type=module','-e',js,'1' if expressive else '0',str(hz)],cwd=root))
 
 
-def opening(fields,rate):
+def opening(fields,rate,back=None):
     """Use one connected oral opening, ignoring isolated subpixel seams."""
     z=np.maximum.reduce(list(fields.values()))
     inside=(z>fields['Face'])&(z>-9999.)
@@ -56,6 +57,25 @@ def opening(fields,rate):
     for k in ('Teeth','Gingiva','Tongue','Mouth'):
         visible=mask&(fields[k]==z)
         result[k]=dict(areaMm2=area(visible),centreMm=height(visible))
+    if back is not None:
+        # A cheek can back the lip directly or leave a ray to the throat.
+        # Use the actual posterior arch on this frame. Measure the first
+        # 8 mm from either corner, excluding the opposite half on tiny gaps.
+        side={}
+        x=np.arange(z.shape[1])
+        for label,sign in (('imageLeft',-1),('imageRight',1)):
+            strip=np.zeros_like(mask)
+            if len(columns):
+                last=columns[-1 if sign>0 else 0]
+                span=sign*(last-x)
+                strip=mask&(span>=0)&(span<8*rate)&((x-centre)*sign>=0)
+                strip[:,centre]&=sign>0
+            wall=strip&(z==fields['Mouth'])
+            side[label]=dict(areaMm2=area(strip),wallMm2=area(wall),
+                             behindArchMm2=area(wall&(z<back)),
+                             enamelMm2=area(strip&(z==fields['Teeth'])),
+                             gumMm2=area(strip&(z==fields['Gingiva'])))
+        result['corners']=side
     return result
 
 
@@ -84,16 +104,18 @@ def audit(folder,lod=0,rate=10,hz=0,root=ROOT):
     case=controls(root,data['subject'].get('performance')!='quiet',hz)
     def inspect(w):
         fields={}
+        back=None
         for name,(v,t,ds) in meshes.items():
             pos=v-origin
             for k,value in w.items():
                 if value and k in ds:pos+=value*ds[k]
             points=pos*unit*[rate,-rate,1.]+[45*rate,21*rate,0.]
+            if name=='Teeth':back=points[:,2].min()
             fields[name]=raster(points,t,90*rate,52*rate)[2]
-        return {**trace(profile,w),**opening(fields,rate)}
+        return {**trace(profile,w),**opening(fields,rate,back)}
     probes={}
     for key,w in case['probes'].items():
-        source='playback' if key=='playback' else 'prior' if key in motion.get('inferred',[]) else 'study'
+        source='playback' if key in ('playback','softPlayback') else 'prior' if key in motion.get('inferred',[]) else 'study'
         probes[key]=dict(source=source,weights=w,**inspect(w))
     sweep=[dict(phase=round(t,6),**inspect(w)) for w,t in zip(case['sweep'],case['times'])]
     return dict(mesh=digest(model),metadata=digest(folder/'asset.json'),level=lod,
