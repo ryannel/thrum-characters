@@ -5,7 +5,7 @@ from pathlib import Path
 from functools import lru_cache
 from hashlib import sha256
 from urllib.parse import urlsplit
-import json, mimetypes, shutil
+import json, mimetypes, re, shutil
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -31,6 +31,19 @@ for library in ("loaders/GLTFLoader", "controls/OrbitControls", "utils/BufferGeo
     FILES["/addons/" + library + ".js"] = THREE / "examples/jsm" / (library + ".js")
 for module in "studio materials oral cornea ocular lash beard assets performance poses".split():
     FILES["/web/" + module + ".js"] = ROOT / "web" / (module + ".js")
+
+# Subject-independent review records are addressed by content, never by a
+# user-supplied path. Nothing in inputs, work or the rest of the cache is served.
+SCULPT = ROOT / ".cache/sculpt81/review"
+for item in ("index.html", "review.css", "review.js", "state.js"):
+    FILES["/sculpt/" + ("" if item == "index.html" else item)] = HERE.parent / "81-sculpt" / item
+
+
+def sculpt_catalog():
+    return [json.loads(p.read_bytes()) for p in sorted(
+        (SCULPT / "catalog").glob("*.json"), key=lambda p: p.stat().st_mtime_ns, reverse=True
+    )]
+
 
 VIEWS = (
     "front",
@@ -293,6 +306,26 @@ class Request(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = urlsplit(self.path).path
+        if path == "/sculpt/catalog.json":
+            return self.metadata(sculpt_catalog())
+        if path.startswith("/sculpt/data/"):
+            match = re.fullmatch(r"/sculpt/data/([0-9a-f]{64})\.(json|png|glb)", path)
+            if not match:
+                return self.send_error(404)
+            target = SCULPT / path.split("/")[-1]
+            if not target.is_file() or target.is_symlink():
+                return self.send_error(404)
+            payload = target.read_bytes()
+            if sha256(payload).hexdigest() != match[1]:
+                return self.send_error(409, "Sculpt checksum mismatch")
+            self.send_response(200)
+            self.send_header("Content-Type", mimetypes.guess_type(target)[0] or "application/octet-stream")
+            self.send_header("Content-Length", str(len(payload)))
+            self.send_header("Cache-Control", "private, no-store")
+            self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+            self.end_headers()
+            self.wfile.write(payload)
+            return
         if path == "/people.json":
             current_folder = current()
             data = json.dumps(
@@ -360,7 +393,9 @@ class Request(BaseHTTPRequestHandler):
         else:
             if path == "/version.json":
                 return self.metadata({"updated": summary(current() / "steps.json").get("updated")})
-            file = FILES.get(path) or routes(current()).get(path)
+            file = FILES.get(path)
+            if file is None and not path.startswith("/sculpt/") and (current() / "steps.json").is_file():
+                file = routes(current()).get(path)
         compressed = False
         if file is not None and file.suffix == ".bin" and not file.is_file():
             from mesh_store import actual, stored_size, reader

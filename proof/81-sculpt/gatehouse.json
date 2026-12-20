@@ -1,0 +1,149 @@
+{
+  "subject": "gatehouse",
+  "title": "Gatehouse",
+  "task": "1.2",
+  "inputs": {
+    "sheet": "01475b6d8bb00762cc05a791d93b9983a76a6a0e5fc88e62bca19f868ca7932f",
+    "depth": "510500b06a78306220c0ea1ecd8c160d24f47e984f0b7ae21452305c434e71e6",
+    "normal": "746f345aa92bb7c7785c0783ef62980a3c0a6f4693443b23da378945b62a91f4"
+  },
+  "layout": [
+    5,
+    2
+  ],
+  "pixels": [
+    440,
+    472
+  ],
+  "range": 1,
+  "bounds": [
+    0.74,
+    0.65,
+    0.68
+  ],
+  "step": 0.011,
+  "cameras": [
+    {
+      "name": "Front",
+      "angle": [
+        0,
+        0
+      ],
+      "span": 1
+    },
+    {
+      "name": "L 45",
+      "angle": [
+        45,
+        0
+      ],
+      "span": 1
+    },
+    {
+      "name": "Left",
+      "angle": [
+        90,
+        0
+      ],
+      "span": 1
+    },
+    {
+      "name": "L 135",
+      "angle": [
+        135,
+        0
+      ],
+      "span": 1
+    },
+    {
+      "name": "Rear",
+      "angle": [
+        180,
+        0
+      ],
+      "span": 1
+    },
+    {
+      "name": "R 135",
+      "angle": [
+        225,
+        0
+      ],
+      "span": 1
+    },
+    {
+      "name": "Right",
+      "angle": [
+        270,
+        0
+      ],
+      "span": 1
+    },
+    {
+      "name": "R 45",
+      "angle": [
+        315,
+        0
+      ],
+      "span": 1
+    },
+    {
+      "name": "High",
+      "angle": [
+        0,
+        45
+      ],
+      "span": 1
+    },
+    {
+      "name": "Low",
+      "angle": [
+        0,
+        -45
+      ],
+      "span": 1
+    }
+  ],
+  "scale": "1 m assumed height",
+  "rights": "Private study \u00b7 Nano Banana 3 \u00b7 no open grant",
+  "decision": "Front and rear passage visible. Converging verticals. Dark windows may be shallow recesses.",
+  "stages": [
+    {
+      "id": "strict",
+      "label": "Strict outlines",
+      "settings": {},
+      "note": "Intersect all ten silhouettes. Every camera can remove material."
+    },
+    {
+      "id": "depth",
+      "label": "Depth only",
+      "parent": "strict",
+      "settings": {
+        "slopes": 0
+      },
+      "note": "Four visible-ray updates from the strict hull. Per-view depth offsets fixed from that hull."
+    },
+    {
+      "id": "both",
+      "label": "Depth + normals",
+      "parent": "strict",
+      "settings": {},
+      "note": "Same four updates, with normal slopes added. Missing components cannot grow back."
+    },
+    {
+      "id": "relaxed",
+      "label": "Allow one miss",
+      "settings": {
+        "rank": 1
+      },
+      "note": "Ignore the most restrictive silhouette at each sample. Watch for filled holes and extra parts."
+    },
+    {
+      "id": "fit",
+      "label": "Relaxed fit",
+      "parent": "relaxed",
+      "settings": {},
+      "note": "Depth and normals applied to the relaxed silhouette intersection. Same range calibration."
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thrum · Sculpt review</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="review.css">
+<script type="importmap">{"imports":{"three":"/three.module.js","three/addons/":"/addons/"}}</script>
+<header><b>THRUM</b><span>01 &nbsp; / &nbsp; Sculpting</span><nav id="subjects" aria-label="Studies"></nav>
+<a href="/compare/?view=front&joined=">Head studies ↗</a><button id="copy">Copy link</button></header>
+<p id="error" role="alert" hidden></p>
+<main hidden>
+<div class="tools">
+<nav id="modes" aria-label="Display mode"></nav>
+<label>Light <input type="range" min="-180" max="180" id="light"></label>
+<button id="mark">Mark a spot</button><button id="reset">Reset view</button>
+</div>
+<section id="cards">
+<article><div><strong id="sourceTitle">Reference</strong>
+<select id="source" aria-label="Evidence"><option value="source">Colour</option><option value="mask">Mask</option><option value="depth">Depth</option><option value="normal">Normals</option></select>
+</div><figure><img id="image" draggable="false" alt="Registered evidence"><i></i></figure><p id="camera"></p></article>
+<article><div><strong>A</strong><select id="a" aria-label="Build A"></select><a id="keyA" target="_blank" rel="noopener"></a></div>
+<figure><canvas></canvas><i></i></figure><p id="statsA"></p></article>
+<article><div><strong>B</strong><select id="b" aria-label="Build B"></select><a id="keyB" target="_blank" rel="noopener"></a></div>
+<figure><canvas></canvas><i></i></figure><p id="statsB"></p></article>
+</section>
+<nav id="angles" aria-label="Registered cameras"></nav>
+<div class="tools hint"><span id="status" role="status"></span><span id="legend"></span></div>
+<div class="tools" id="annotation" hidden>
+<label>Observation <input id="note" maxlength="220" placeholder="What is visible?"></label>
+<label>Possible cause <input id="cause" maxlength="220" placeholder="What might explain it?"></label>
+<button id="clear">Clear mark</button></div>
+<section id="facts"><div id="factsSource"></div><div id="factsA"></div><div id="factsB"></div></section>
+<details><summary>Measurements and export records</summary><p id="detail"></p>
+<div id="exports"></div></details>
+</main><script type="module" src="review.js"></script></html>

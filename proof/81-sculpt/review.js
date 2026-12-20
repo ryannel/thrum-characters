@@ -1,0 +1,268 @@
+import * as T from 'three'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {modes,initial,clamp,restore,serialize,viewport} from './state.js'
+const $=id=>document.getElementById(id)
+const figures=[...document.querySelectorAll('figure')]
+const main=document.querySelector('main')
+const pct=v=>(100*v).toFixed(1)+'%'
+const mm=v=>(1000*v).toFixed(1)+' mm'
+const link=name=>'data/'+name
+let s, records, current, catalog, marking=false
+function fail(e){
+  $('error').textContent=e.message+' · Inspection open.'
+  $('error').hidden=false
+  main.hidden=true
+  $('copy').disabled=true
+}
+async function json(url){
+  const res=await fetch(url)
+  if(!res.ok) throw Error('Missing or changed record '+url+' ('+res.status+')')
+  return res.json()
+}
+function button(parent,text,action){
+  const b=document.createElement('button')
+  b.textContent=text
+  b.onclick=action
+  $(parent).append(b)
+  return b
+}
+function go(changes){
+  location.search=serialize({...s,...changes})
+}
+function fact(id,title,text){
+  const strong=document.createElement('strong')
+  strong.textContent=title
+  $(id).replaceChildren(strong,document.createTextNode(text))
+}
+function selected(el,yes){el.setAttribute('aria-pressed',String(yes))}
+function url(){history.replaceState(null,'',serialize(s))}
+function mark(on){
+  marking=on
+  selected($('mark'),marking)
+  document.body.classList.toggle('marking',on)
+}
+function clear(){
+  for(const k of ['mx','my','note','cause']) delete s[k]
+  $('note').value=$('cause').value=''
+  mark(false)
+}
+function snap(v){
+  clear()
+  Object.assign(s,{v,x:0,y:0,yaw:0,pitch:0,z:1})
+  display()
+}
+const legends={
+  clay:'Smooth shading · local GLB',facets:'Face normals · local GLB',mask:'White = silhouette',
+  normal:'Camera normals · left is red, up is green',depth:'Calibrated depth · brighter is nearer',
+  support:'Teal ≥ 2 cameras · blue 1 · amber 0 · pink supplied'
+}
+const vertexShader=`
+attribute float _support;
+attribute float _prior;
+varying vec3 pos;
+varying vec3 axis;
+varying vec2 proof;
+void main(){
+  pos=(modelViewMatrix*vec4(position,1.)).xyz;
+  axis=normalMatrix*normal;
+  proof=vec2(_support,_prior);
+  gl_Position=projectionMatrix*vec4(pos,1.);
+}`
+const fragmentShader=`
+varying vec3 pos;
+varying vec3 axis;
+varying vec2 proof;
+uniform float span;
+uniform float distanceToOrigin;
+uniform float light;
+uniform int mode;
+void main(){
+  vec3 tri=normalize(cross(dFdx(pos),dFdy(pos)))*(gl_FrontFacing?1.:-1.);
+  vec3 n=mode==1?tri:normalize(axis);
+  vec3 dir=normalize(vec3(-sin(light),.68,cos(light)));
+  float lambert=max(0.,dot(n,dir));
+  float rim=pow(1.-clamp(n.z,0.,1.),3.);
+  vec3 color=vec3(.76,.81,.82)*(.32+.68*lambert)+vec3(.09,.11,.14)*rim
+    +vec3(.09)*pow(max(0.,dot(n,normalize(dir+vec3(0.,0.,1.)))),20.);
+  if(mode==2)color=vec3(1.);
+  if(mode==3)color=vec3(clamp((128.+224.*(pos.z+distanceToOrigin)/span)/255.,0.,1.));
+  if(mode==4)color=.5+.5*tri*vec3(-1.,1.,1.);
+  if(mode==5)color=(proof.y>.1?vec3(1.,.34,.66):proof.x<.5?vec3(1.,.64,.20):
+    proof.x<1.5?vec3(.37,.63,1.):vec3(.21,.89,.73))*(.61+.39*lambert);
+  gl_FragColor=vec4(color,1.);
+}`
+async function panel(canvas,entry){
+  const asset=await new GLTFLoader().loadAsync(link(entry.glb))
+  const mesh=asset.scene.children[0]
+  if(!mesh.geometry?.attributes._support||!mesh.geometry.attributes._prior)throw Error('Missing evidence fields')
+  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true})
+  const camera=new T.OrthographicCamera()
+  const distance=entry.span*5
+  const uniforms={mode:{value:0},light:{value:0},span:{value:entry.span},distanceToOrigin:{value:distance}}
+  mesh.material=new T.ShaderMaterial({vertexShader,fragmentShader,uniforms,side:T.DoubleSide})
+  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio))
+  return (frame,w,h,rect)=>{
+    renderer.setSize(w,h,false)
+    const rotation=new T.Matrix4().makeBasis(...frame.camera.R.map(row=>new T.Vector3(...row)))
+    camera.quaternion.setFromRotationMatrix(rotation)
+    camera.rotateY(s.yaw*Math.PI/180)
+    camera.rotateX(s.pitch*Math.PI/180)
+    camera.position.set(0,0,distance).applyQuaternion(camera.quaternion)
+    ;[camera.left,camera.right,camera.top,camera.bottom]=rect.frustum
+    camera.near=.001
+    camera.far=distance*2
+    camera.updateProjectionMatrix()
+    uniforms.light.value=s.light*Math.PI/180
+    uniforms.mode.value=Object.keys(modes).indexOf(s.mode)
+    renderer.render(asset.scene,camera)
+  }
+}
+let renders
+function draw(){
+  if(!renders)return
+  url()
+  const frame=current.frames[s.v]
+  for(const [i,fig] of figures.entries()){
+    const w=fig.clientWidth,h=fig.clientHeight
+    const rect=viewport(s,frame,w,h)
+    if(i===0){
+      const {top,left,width,height}=rect
+      Object.assign($('image').style,{top:top+'px',left:left+'px',width:width+'px',height:height+'px'})
+    }else renders[i-1](frame,w,h,rect)
+    const pin=fig.querySelector('i')
+    Object.assign(pin.style,{display:s.mx==null?'none':'block',left:(rect.left+rect.width*s.mx)+'px',
+      top:(rect.top+rect.height*s.my)+'px'})
+  }
+  $('annotation').hidden=s.mx==null
+  $('status').textContent=s.z.toFixed(2)+'× · '+(s.yaw||s.pitch?
+    'Orbit '+s.yaw.toFixed(1)+'° / '+s.pitch.toFixed(1)+'° · reference and scores stay fixed':
+    'Matched camera · drag clay to orbit · scroll to zoom · Shift-drag to pan')
+}
+function display(){
+  const f=current.frames[s.v]
+  if(!f)throw Error('Camera absent on this build')
+  document.body.dataset.mode=s.mode
+  document.body.dataset.source=s.source
+  $('image').src=link(f.images[s.source])
+  $('source').value=s.source
+  $('camera').textContent=f.name+' · '+(f.used?'Fit':'Withheld')+' · '+f.shape[1]+' × '+f.shape[0]+' px · '+current.scale
+  $('legend').textContent=legends[s.mode]
+  ;[...$('angles').children].forEach((el,i)=>selected(el,i===s.v))
+  ;[...$('modes').children].forEach((el,i)=>selected(el,Object.keys(modes)[i]===s.mode))
+  for(const [i,id] of ['A','B'].entries()){
+    const r=records[i],v=r.stats.views[f.name],t=r.stats.topology
+    $('stats'+id).textContent='Overlap '+pct(v.iou)+' · depth '+pct(v.depth.within)+' · normals '+pct(v.angle.within)
+    fact('facts'+id,r.label+' · '+t.components+' part'+(t.components===1?'':'s'),r.note)
+  }
+  fact('factsSource',current.source+' · '+(f.used?'used in fit':'withheld'),current.decision)
+  $('detail').textContent='Overlap is silhouette intersection over union. Depth and triangle normal agreement count all valid map pixels, including misses, within '+mm(records[0].stats.views[f.name].depth.tolerance)+' and 25°. Depth offset '+mm(f.bias)+' from the fixed seed. Support counts cameras with at least one nearby agreeing depth hit on an incident triangle. '+current.rights+'.'
+  $('exports').replaceChildren()
+  records.forEach((r,i)=>{
+    const a=document.createElement('a'),v=r.stats.views[f.name]
+    a.href=link(r.glb)
+    a.download=r.glb
+    a.textContent='AB'[i]+' · GLB '+r.glb.slice(0,12)+' ↗'
+    $('exports').append(a,document.createTextNode(v.missed+' missed · '+v.outside+' outside · '+r.stats.topology.triangles+' triangles'))
+  })
+  draw()
+}
+function gestures(fig,i){
+  let drag
+  fig.onpointerdown=e=>{
+    const b=fig.getBoundingClientRect()
+    const r=viewport(s,current.frames[s.v],b.width,b.height)
+    if(marking){
+      s.mx=(e.clientX-b.left-r.left)/r.width
+      s.my=(e.clientY-b.top-r.top)/r.height
+      mark(false)
+      draw()
+      $('note').focus()
+      return
+    }
+    fig.setPointerCapture(e.pointerId)
+    drag={x:e.clientX,y:e.clientY,pan:e.shiftKey||!i,r,start:{...s}}
+  }
+  fig.onpointermove=e=>{
+    if(!drag)return
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y,{start,r}=drag
+    if(drag.pan){
+      s.x=clamp(start.x-dx/r.width,-1,1)
+      s.y=clamp(start.y-dy/r.height,-1,1)
+    }else{
+      s.yaw=(start.yaw-dx*.45)%360
+      s.pitch=clamp(start.pitch-dy*.45,-180,180)
+    }
+    draw()
+  }
+  fig.onlostpointercapture=()=>{drag=null}
+  fig.onwheel=e=>{
+    e.preventDefault()
+    const b=fig.getBoundingClientRect()
+    const r=viewport(s,current.frames[s.v],b.width,b.height)
+    const z=clamp(s.z*Math.exp(-e.deltaY*.002),.25,40)
+    s.x=clamp(s.x+(1-s.z/z)*(e.clientX-b.left-b.width/2)/r.width,-1,1)
+    s.y=clamp(s.y+(1-s.z/z)*(e.clientY-b.top-b.height/2)/r.height,-1,1)
+    s.z=z
+    draw()
+  }
+}
+async function start(){
+  catalog=await json('catalog.json')
+  s=restore(location.search,catalog)
+  records=await Promise.all([s.a,s.b].map(k=>json(link(k+'.json'))))
+  current=records[1]
+  if(records[0].calibration!==current.calibration||current.registration!==records[0].registration)throw Error('Different cameras or scale')
+  for(const subject of [...new Set(catalog.map(r=>r.subject))].sort((a,b)=>
+    catalog.find(r=>r.subject===a).task.localeCompare(catalog.find(r=>r.subject===b).task))){
+    const row=catalog.find(r=>r.subject===subject)
+    selected(button('subjects',row.task+' '+row.title,()=>{location.search='?subject='+subject}),subject===current.subject)
+  }
+  for(const id of ['a','b']){
+    const entries=catalog.filter(r=>r.calibration===current.calibration)
+    for(const row of entries.reverse())$(id).add(new Option(row.label+' · '+row.key.slice(0,6),row.key))
+    $(id).value=s[id]
+    $(id).onchange=()=>go({[id]:$(id).value})
+    const a=$('key'+id.toUpperCase())
+    a.href=link(s[id]+'.json')
+    a.textContent=s[id].slice(0,8)+' ↗'
+    a.title='View record '+s[id]
+  }
+  for(const [mode,label] of Object.entries(modes)){
+    button('modes',label,()=>{
+      s.mode=mode
+      s.source=['mask','normal','depth'].includes(mode)?mode:'source'
+      display()
+    })
+  }
+  current.frames.forEach((f,i)=>{
+    const b=button('angles',f.name+(!f.used?' *':''),()=>snap(i))
+    const img=new Image()
+    img.onerror=()=>fail(Error('Missing or changed source '+f.name))
+    img.src=link(f.images.source)
+    b.prepend(img)
+  })
+  $('image').onerror=()=>fail(Error('Missing or changed evidence '+s.source))
+  $('source').onchange=e=>{s.source=e.target.value;display()}
+  $('light').value=s.light
+  $('light').oninput=e=>{s.light=+e.target.value;draw()}
+  $('reset').onclick=()=>snap(s.v)
+  $('mark').onclick=()=>mark(!marking)
+  $('clear').onclick=()=>{clear();draw()}
+  for(const k of ['note','cause']){
+    $(k).value=s[k]||''
+    $(k).oninput=e=>{s[k]=e.target.value;url()}
+  }
+  $('copy').onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText(location.href)
+      $('copy').textContent='Copied'
+      setTimeout(()=>$('copy').textContent='Copy link',1400)
+    }catch{window.prompt('Copy this link',location.href)}
+  }
+  renders=await Promise.all([...document.querySelectorAll('canvas')].map((c,i)=>panel(c,records[i])))
+  main.hidden=false
+  figures.forEach(gestures)
+  window.addEventListener('resize',draw)
+  display()
+}
+start().catch(fail)

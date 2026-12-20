@@ -1,0 +1,149 @@
+{
+  "subject": "orla",
+  "title": "Orla",
+  "task": "1.1",
+  "inputs": {
+    "sheet": "b48b39673b5b462a2f4832ce5daf8befe93c557f949b29497020ab2f16b089ed",
+    "depth": "d0a990ba6f85f89a0aedf1878e04beae7d57cc2fff4ae3b05b43bcb09032ca80",
+    "normal": "2c4f00b2894a83a4b5659ec7332b95b8b417980aa5ceb27125f5f0f02fb6b012"
+  },
+  "layout": [
+    5,
+    2
+  ],
+  "pixels": [
+    320,
+    600
+  ],
+  "range": 1.71,
+  "bounds": [
+    0.56,
+    0.94,
+    0.46
+  ],
+  "step": 0.009,
+  "cameras": [
+    {
+      "name": "Front",
+      "angle": [
+        0,
+        0
+      ],
+      "span": 1.71
+    },
+    {
+      "name": "L 45",
+      "angle": [
+        45,
+        0
+      ],
+      "span": 1.71
+    },
+    {
+      "name": "Left",
+      "angle": [
+        90,
+        0
+      ],
+      "span": 1.71
+    },
+    {
+      "name": "L 135",
+      "angle": [
+        135,
+        0
+      ],
+      "span": 1.71
+    },
+    {
+      "name": "Rear",
+      "angle": [
+        180,
+        0
+      ],
+      "span": 1.71
+    },
+    {
+      "name": "R 135",
+      "angle": [
+        225,
+        0
+      ],
+      "span": 1.71
+    },
+    {
+      "name": "Right",
+      "angle": [
+        270,
+        0
+      ],
+      "span": 1.71
+    },
+    {
+      "name": "R 45",
+      "angle": [
+        315,
+        0
+      ],
+      "span": 1.71
+    },
+    {
+      "name": "High",
+      "angle": [
+        0,
+        45
+      ],
+      "span": 1.71
+    },
+    {
+      "name": "Low",
+      "angle": [
+        0,
+        -45
+      ],
+      "span": 1.71
+    }
+  ],
+  "scale": "1.71 m design height",
+  "rights": "Private study \u00b7 Nano Banana 3 \u00b7 no open grant",
+  "decision": "Text-only adult Orla design. Similar suit and pose. Feet separate in profile. Identity unverified.",
+  "stages": [
+    {
+      "id": "strict",
+      "label": "Strict outlines",
+      "settings": {},
+      "note": "Intersect all ten silhouettes. Every camera can remove material."
+    },
+    {
+      "id": "depth",
+      "label": "Depth only",
+      "parent": "strict",
+      "settings": {
+        "slopes": 0
+      },
+      "note": "Four visible-ray updates from the strict hull. Per-view depth offsets fixed from that hull."
+    },
+    {
+      "id": "both",
+      "label": "Depth + normals",
+      "parent": "strict",
+      "settings": {},
+      "note": "Same four updates, with normal slopes added. Missing components cannot grow back."
+    },
+    {
+      "id": "relaxed",
+      "label": "Allow one miss",
+      "settings": {
+        "rank": 1
+      },
+      "note": "Ignore the most restrictive silhouette at each sample. Watch for filled holes and extra parts."
+    },
+    {
+      "id": "fit",
+      "label": "Relaxed fit",
+      "parent": "relaxed",
+      "settings": {},
+      "note": "Depth and normals applied to the relaxed silhouette intersection. Same range calibration."
+    }
+  ]
+}

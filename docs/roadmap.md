@@ -64,6 +64,8 @@ For example, Phase 2 ends by generating Sanaa’s and Lev’s references with th
 
 Use the same starting experiment for each subject. Create a ten-view turnaround, derive depth and normals and attempt a rough sculpt. Workarounds are welcome. Show what failed and what the workaround contributed in the [shared review](#one-place-to-review-the-work). An explained failure can settle the question without a polished sculpt.
 
+20 December 2026 · [First ten-view attempts and measured replays](../proof/81-sculpt/README.md#first-intersection) expose disconnected wrists, distorted piers and lost wings.
+
 - [ ] **1.1** What breaks when we take one development character from a head to a full body?
 - [ ] **1.2** How well does the same approach recover a building’s flat surfaces, edges and openings?
 - [ ] **1.3** What does a dragon reveal about unfamiliar anatomy, overlapping forms and thin features?

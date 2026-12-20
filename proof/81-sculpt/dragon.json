@@ -1,0 +1,149 @@
+{
+  "subject": "dragon",
+  "title": "Dragon",
+  "task": "1.3",
+  "inputs": {
+    "sheet": "4acd474e469574bcf6de56bfaef5c95cfba195ed85e978fe3b30b1a36ec190d1",
+    "depth": "f4afb2029a123e58f1802e030c7af11124606aab181ff46b24f8ec7c17ccc06f",
+    "normal": "38fa84ebe8c5ed2b1bb6708ce51a0051645f0befcdb8414a2f2827c0518236e5"
+  },
+  "layout": [
+    5,
+    2
+  ],
+  "pixels": [
+    440,
+    472
+  ],
+  "range": 1,
+  "bounds": [
+    0.78,
+    0.65,
+    0.84
+  ],
+  "step": 0.01,
+  "cameras": [
+    {
+      "name": "Front",
+      "angle": [
+        0,
+        0
+      ],
+      "span": 1
+    },
+    {
+      "name": "L 45",
+      "angle": [
+        45,
+        0
+      ],
+      "span": 1
+    },
+    {
+      "name": "Left",
+      "angle": [
+        90,
+        0
+      ],
+      "span": 1
+    },
+    {
+      "name": "L 135",
+      "angle": [
+        135,
+        0
+      ],
+      "span": 1
+    },
+    {
+      "name": "Rear",
+      "angle": [
+        180,
+        0
+      ],
+      "span": 1
+    },
+    {
+      "name": "R 135",
+      "angle": [
+        225,
+        0
+      ],
+      "span": 1
+    },
+    {
+      "name": "Right",
+      "angle": [
+        270,
+        0
+      ],
+      "span": 1
+    },
+    {
+      "name": "R 45",
+      "angle": [
+        315,
+        0
+      ],
+      "span": 1
+    },
+    {
+      "name": "High",
+      "angle": [
+        0,
+        45
+      ],
+      "span": 1
+    },
+    {
+      "name": "Low",
+      "angle": [
+        0,
+        -45
+      ],
+      "span": 1
+    }
+  ],
+  "scale": "1 m assumed height",
+  "rights": "Private study \u00b7 Nano Banana 3 \u00b7 no open grant",
+  "decision": "Wing pose, tail and limb overlap change. Retain the contradictions.",
+  "stages": [
+    {
+      "id": "strict",
+      "label": "Strict outlines",
+      "settings": {},
+      "note": "Intersect all ten silhouettes. Every camera can remove material."
+    },
+    {
+      "id": "depth",
+      "label": "Depth only",
+      "parent": "strict",
+      "settings": {
+        "slopes": 0
+      },
+      "note": "Four visible-ray updates from the strict hull. Per-view depth offsets fixed from that hull."
+    },
+    {
+      "id": "both",
+      "label": "Depth + normals",
+      "parent": "strict",
+      "settings": {},
+      "note": "Same four updates, with normal slopes added. Missing components cannot grow back."
+    },
+    {
+      "id": "relaxed",
+      "label": "Allow one miss",
+      "settings": {
+        "rank": 1
+      },
+      "note": "Ignore the most restrictive silhouette at each sample. Watch for filled holes and extra parts."
+    },
+    {
+      "id": "fit",
+      "label": "Relaxed fit",
+      "parent": "relaxed",
+      "settings": {},
+      "note": "Depth and normals applied to the relaxed silhouette intersection. Same range calibration."
+    }
+  ]
+}

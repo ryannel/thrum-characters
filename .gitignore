@@ -195,3 +195,10 @@ exports/*.zip
 !/proof/80-surface/holdout/frozen.sha256
 !/proof/80-surface/holdout/*.json
 !/proof/80-surface/holdout/*.csv
+
+# Phase 1. Commit scripts and measurements only.
+!/proof/81-sculpt/*.py
+!/proof/81-sculpt/*.js
+!/proof/81-sculpt/*.html
+!/proof/81-sculpt/*.css
+!/proof/81-sculpt/*.json

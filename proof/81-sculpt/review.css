@@ -1,0 +1,41 @@
+:root{color-scheme:dark;--edge:#334144;--fg:#e4edec;--soft:#a5bab9;--mint:#99ead5;--gold:#ffcb83}
+*{box-sizing:border-box}body{margin:auto;max-width:2100px;padding:0 2vw 24px;font:14px/1.45 -apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#0e1518;color:var(--fg)}
+header,nav,.tools,article div,label,#exports{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--edge);gap:16px;padding:13px 0}
+header b{letter-spacing:3px;color:var(--mint);font-size:13px}
+header a{margin-left:auto}a{color:var(--mint);text-decoration:none}a:hover{text-decoration:underline}
+button,select,input{font:inherit;font-size:13px;color:var(--fg);border:1px solid var(--edge);background:#131e21;border-radius:6px;padding:6px 10px;cursor:pointer;min-width:0}
+button:hover,select:hover{border-color:var(--mint)}
+button[aria-pressed=true],#copy{background:#1e403c;color:var(--mint);border-color:#47776a}
+#copy{font-weight:550}
+#subjects button{border:0}#modes{gap:4px}#modes button{padding:5px 9px}
+.tools{margin:12px 0}.tools label:first-of-type{margin-left:auto}
+label,summary,header span,.hint,p,#facts,#exports{font-size:13px;color:var(--soft)}
+input[type=range]{accent-color:var(--mint);width:100px;padding:0}
+#cards,#facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+article{min-width:0;background:#172225;border-radius:9px;overflow:hidden}
+article div{height:44px;padding:0 11px;flex-wrap:nowrap}
+article a{font:12px ui-monospace,monospace;margin-left:auto}
+article strong{color:var(--mint);font-weight:500;white-space:nowrap}
+article select{padding:4px 5px;max-width:75%}
+#source{margin-left:auto}
+figure{height:clamp(300px,calc(100svh - 415px),52vw);margin:0;position:relative;overflow:hidden;touch-action:none;cursor:grab;background:radial-gradient(ellipse at 50% 40%,#415158,#202c32 85%)}
+figure img,canvas{position:absolute;display:block;user-select:none;pointer-events:none}
+canvas{width:100%;height:100%}figure:first-of-type img{background:#fff}article:first-child figure{background:white}
+body[data-source=mask] article:first-child figure,body[data-source=depth] article:first-child figure,body[data-source=normal] article:first-child figure,body[data-mode=depth] canvas,body[data-mode=normal] canvas,body[data-mode=mask] canvas{background:black}
+figure i{display:none;position:absolute;border-radius:50%;border:2px solid #ffb64f;box-shadow:0 0 0 1px #201c18,inset 0 0 0 1px #201c18;width:32px;height:32px;transform:translate(-50%,-50%);pointer-events:none}
+.marking figure{cursor:crosshair}
+article p{margin:9px 11px;font-variant-numeric:tabular-nums;font-size:12px}strong{color:var(--fg)}
+#angles{display:grid;grid-template-columns:repeat(10,minmax(65px,1fr));overflow:auto;margin-top:12px;gap:6px}
+#angles button{padding:4px;font-size:12px}
+#angles img{width:100%;object-fit:contain;display:block;background:white;height:clamp(48px,7.8vh,105px);border-radius:3px;margin-bottom:4px;opacity:.85}
+#angles button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--mint)}
+#angles button[aria-pressed=true] img{opacity:1}
+#legend{margin-left:auto;color:var(--gold)}#facts{border-top:1px solid var(--edge);padding:11px 0}
+#facts div{padding-right:10px}#facts strong{display:block;color:var(--fg);margin-bottom:4px}
+summary{cursor:pointer;color:var(--mint)}#detail,#exports{overflow-wrap:anywhere}
+#annotation{padding:9px;background:#1a282b;border-radius:8px}#annotation label{flex:1}
+#annotation input{flex:1;cursor:text}#error{color:var(--gold)}
+[hidden]{display:none!important}
+@media(max-width:950px){article a{display:none}header{gap:6px}#cards,#facts{gap:5px}article div{padding:0 6px}figure{height:42vw}article p{margin:6px}#facts,.hint{font-size:12px}}
+@media(max-width:650px){#cards{grid-template-columns:1fr 1fr}#cards article:first-child{grid-column:span 2}figure{height:48vw}article:first-child figure{height:37vw}#facts{grid-template-columns:1fr}#annotation label{flex-basis:100%}header nav{order:4;width:100%}#subjects button{font-size:12px;padding:5px}#modes button{font-size:12px}#modes{width:100%}.tools label:first-of-type{margin-left:0}}

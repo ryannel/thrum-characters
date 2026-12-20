@@ -1,1 +1,1 @@
-"""Surface and attachment constraints for rigged neutral exports."""
+"""Surface reconstruction experiments and existing rigged neutral export constraints."""

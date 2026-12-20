@@ -1,0 +1,636 @@
+{
+  "first": [
+    {
+      "subject": "orla",
+      "providerRequests": 0,
+      "reviewCalls": 0,
+      "retries": 0,
+      "issues": [],
+      "stages": [
+        {
+          "stage": "register",
+          "key": "3f616b0672675f35276ed54c15ab083e478cabf9e2fbf16b9f7114b64cf2b91f",
+          "state": "build",
+          "seconds": 1.5835,
+          "previousSeconds": 1.58031
+        },
+        {
+          "stage": "strict",
+          "key": "7f3fac638a13a471734d53b97cde4f70132fdb038d47c650ba54aceb2ca74f5b",
+          "state": "build",
+          "seconds": 0.19195,
+          "previousSeconds": 0.19037
+        },
+        {
+          "stage": "strict \u00b7 export and check",
+          "key": "e56c4d815880ef20cb2ab9234124daf92e8aab7b63e6dec620cf009bd15dd34f",
+          "state": "build",
+          "seconds": 0.18254,
+          "previousSeconds": 0.18076
+        },
+        {
+          "stage": "depth",
+          "key": "a79a3505525b3be89b9708ab7402aee5194b908a29f41bc81cf9735fd95a01bd",
+          "state": "build",
+          "seconds": 0.45558,
+          "previousSeconds": 0.45414
+        },
+        {
+          "stage": "depth \u00b7 export and check",
+          "key": "9d21795a20c637092beb1aa4c40699ca62dd4f60fdd37034b88530875ad14d3f",
+          "state": "build",
+          "seconds": 0.19507,
+          "previousSeconds": 0.1935
+        },
+        {
+          "stage": "both",
+          "key": "e972a6f5447e72a5e0cb2592609b562c74f5e4d5209611094b6f76b8e8e6f9a0",
+          "state": "build",
+          "seconds": 0.75866,
+          "previousSeconds": 0.75754
+        },
+        {
+          "stage": "both \u00b7 export and check",
+          "key": "2781b8d15287b442d334bde19141683a2a12ae68cf600780714063797f71c350",
+          "state": "build",
+          "seconds": 0.15936,
+          "previousSeconds": 0.15794
+        },
+        {
+          "stage": "relaxed",
+          "key": "39c7059f4bacb6ecb8aed6d1b383bf38875611edb8c454adb0eb4e7bf0f87bec",
+          "state": "build",
+          "seconds": 0.25138,
+          "previousSeconds": 0.2499
+        },
+        {
+          "stage": "relaxed \u00b7 export and check",
+          "key": "8b0b7485503c67f307bfd8e3aa61b83428f9ab4242fe5b16809595c05c6e9081",
+          "state": "build",
+          "seconds": 0.20015,
+          "previousSeconds": 0.19828
+        },
+        {
+          "stage": "fit",
+          "key": "33f9f024d0826b7b9a338d988bff0306458342c278383e077ff8931fac1e1375",
+          "state": "build",
+          "seconds": 0.84341,
+          "previousSeconds": 0.8417
+        },
+        {
+          "stage": "fit \u00b7 export and check",
+          "key": "79d8c487cea6d72b2f3518cd1fb337284d941d49b5ef2d45770ed66de8198a72",
+          "state": "build",
+          "seconds": 0.19547,
+          "previousSeconds": 0.19333
+        }
+      ],
+      "builds": {
+        "strict": "7896e6ff81c184bd5f50ecb424a1b640d6efa8dd11b30f949a49dd01ac791e30",
+        "depth": "24766f054877dcd3a459f0bf4a43c35154785d0cea41e6abba192d0c6e8cefa8",
+        "both": "cc31bbf3482beca320f8cd90dcea7b7f0fb0e913d0af1e1cedecb3fc053fd33e",
+        "relaxed": "a9b68a276e0338c96ce2b1d8730b935db3d27c16e65a3093468fd2b73033b916",
+        "fit": "ed4557ce83d8a96849480f5629519daed8c12a4c13396f192fd7bda4f3204a41"
+      },
+      "environment": {
+        "python": "3.13.17",
+        "machine": "arm64",
+        "system": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+        "numpy": "2.4.4",
+        "scipy": "1.17.1",
+        "skimage": "0.26.0",
+        "cv": "5.1.0"
+      },
+      "seconds": 5.68955,
+      "verifiedBytes": 72263652,
+      "processPeakBytes": 553156608
+    },
+    {
+      "subject": "gatehouse",
+      "providerRequests": 0,
+      "reviewCalls": 0,
+      "retries": 0,
+      "issues": [],
+      "stages": [
+        {
+          "stage": "register",
+          "key": "a9236dca5d4d8980e13bbe5fbbd12c418b096fc1501125343faaef6494f7719e",
+          "state": "build",
+          "seconds": 1.59744,
+          "previousSeconds": 1.59433
+        },
+        {
+          "stage": "strict",
+          "key": "2334d5795dc704dc32bd9ac7605ebe5ac7adb686f88d1da9dd387da974aab819",
+          "state": "build",
+          "seconds": 0.15417,
+          "previousSeconds": 0.15299
+        },
+        {
+          "stage": "strict \u00b7 export and check",
+          "key": "0310987093ec301e4f4abf423e7f18180262fba32e8e207778e255e10b114e78",
+          "state": "build",
+          "seconds": 0.16912,
+          "previousSeconds": 0.16777
+        },
+        {
+          "stage": "depth",
+          "key": "29baae992f254096776a1fa90fc8f17edeae6e4025b90194ce5d075e816276cd",
+          "state": "build",
+          "seconds": 0.63038,
+          "previousSeconds": 0.62875
+        },
+        {
+          "stage": "depth \u00b7 export and check",
+          "key": "878396a1f370774219846654b107216192d70c65db8d2b1700039bcf75fdaed8",
+          "state": "build",
+          "seconds": 0.2315,
+          "previousSeconds": 0.22938
+        },
+        {
+          "stage": "both",
+          "key": "0e9f85d498a73d9c0d61842ba6f654575807477c08e32e4177d0795fb38e3fc0",
+          "state": "build",
+          "seconds": 1.08593,
+          "previousSeconds": 1.08446
+        },
+        {
+          "stage": "both \u00b7 export and check",
+          "key": "47e29fc0cd815b557f656804af6ce48f976bd454d30f640869059eb65e4e5cf3",
+          "state": "build",
+          "seconds": 0.24351,
+          "previousSeconds": 0.2422
+        },
+        {
+          "stage": "relaxed",
+          "key": "8ed94dc293a14a7e4f7ca153e04f2fc6a35203269b942f815e718e5419d50e39",
+          "state": "build",
+          "seconds": 0.21434,
+          "previousSeconds": 0.21316
+        },
+        {
+          "stage": "relaxed \u00b7 export and check",
+          "key": "5c42f4068dcf3447afde3924e8b40d4a3093314b5509528cc26c2a8e9ca1abf5",
+          "state": "build",
+          "seconds": 0.20411,
+          "previousSeconds": 0.20283
+        },
+        {
+          "stage": "fit",
+          "key": "719d5a93027b00f5d2692ac99c03c20d1eb8335d13c03d89dacb5e29eebb64d3",
+          "state": "build",
+          "seconds": 1.0888,
+          "previousSeconds": 1.08758
+        },
+        {
+          "stage": "fit \u00b7 export and check",
+          "key": "a922edb4771085cfac442059af64d1bd32c09a0721fce45d639e72bfc6fe399b",
+          "state": "build",
+          "seconds": 0.21287,
+          "previousSeconds": 0.20941
+        }
+      ],
+      "builds": {
+        "strict": "04b337c196a6aa091e1a5027e741107ddd52d128b133031d227f1f171c2bd41e",
+        "depth": "2aa9cae530e06fa2f49df3648b7372be2d10e161545f7f47c554d3a0cdc83cfe",
+        "both": "ff1b6f0cbf289904aa762f6bb54413321a4ddfd15f97b2b5bf96df936f353ad8",
+        "relaxed": "07b4aa920c87b98af84f932fdd3e603fdb949926713800d4478418b09531d99c",
+        "fit": "6df5446d8fd78a8b6731b9a0a100717a1c88690f9bfc7f28e1eb26fe15bd524f"
+      },
+      "environment": {
+        "python": "3.13.17",
+        "machine": "arm64",
+        "system": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+        "numpy": "2.4.4",
+        "scipy": "1.17.1",
+        "skimage": "0.26.0",
+        "cv": "5.1.0"
+      },
+      "seconds": 6.39496,
+      "verifiedBytes": 78551010,
+      "processPeakBytes": 572129280
+    },
+    {
+      "subject": "dragon",
+      "providerRequests": 0,
+      "reviewCalls": 0,
+      "retries": 0,
+      "issues": [],
+      "stages": [
+        {
+          "stage": "register",
+          "key": "8c81ca69cab1391ff6304b8d25829c7520089f348631f0f9037fe97fedc3f5d7",
+          "state": "build",
+          "seconds": 1.66149,
+          "previousSeconds": 1.65657
+        },
+        {
+          "stage": "strict",
+          "key": "468482780c8377cf5e15da03bcf1597f36e21ce3b65f5a11d1a6b81eed6a3b53",
+          "state": "build",
+          "seconds": 0.2016,
+          "previousSeconds": 0.20032
+        },
+        {
+          "stage": "strict \u00b7 export and check",
+          "key": "6be138014c031f9646e04723ca488987a9bd9aff81d4238ceecef453d7c202c0",
+          "state": "build",
+          "seconds": 0.10903,
+          "previousSeconds": 0.10772
+        },
+        {
+          "stage": "depth",
+          "key": "30c5aba4165a0a6ec21cb39f4d070f9edff9fce5e133c7f0c1c89f098f7f4d0b",
+          "state": "build",
+          "seconds": 0.35384,
+          "previousSeconds": 0.3525
+        },
+        {
+          "stage": "depth \u00b7 export and check",
+          "key": "aa48c58dee309db479e607212896ad2c119b3a4641315727bfe0f80601b99eb0",
+          "state": "build",
+          "seconds": 0.16006,
+          "previousSeconds": 0.15871
+        },
+        {
+          "stage": "both",
+          "key": "416bbce92130528bb70987befefa73894fb129c832c3a0694a8c3094e3156f18",
+          "state": "build",
+          "seconds": 0.54067,
+          "previousSeconds": 0.53959
+        },
+        {
+          "stage": "both \u00b7 export and check",
+          "key": "095ae5b7274887060d9ebdd8bda97fa7e23f5e7267014c56d7bfc84af76075e3",
+          "state": "build",
+          "seconds": 0.12863,
+          "previousSeconds": 0.12722
+        },
+        {
+          "stage": "relaxed",
+          "key": "f03b283a066d3a6f723d1eae35c3c8374b55c7e6d7a3a9e12a3f00fb6c52a9b4",
+          "state": "build",
+          "seconds": 0.31042,
+          "previousSeconds": 0.30908
+        },
+        {
+          "stage": "relaxed \u00b7 export and check",
+          "key": "05580605bd1771c6db19e807a10c0639421ea8b722a3f45640db6f76814bb404",
+          "state": "build",
+          "seconds": 0.21463,
+          "previousSeconds": 0.21329
+        },
+        {
+          "stage": "fit",
+          "key": "00dcded1932d38ef664a7f177410cebed3548991ecdaf55886d297eb347f9a37",
+          "state": "build",
+          "seconds": 0.90743,
+          "previousSeconds": 0.90637
+        },
+        {
+          "stage": "fit \u00b7 export and check",
+          "key": "87031dc3ee4b2e35c548025bdd27608b66216d5ca9e5f52f8e3872e7bacbc9ef",
+          "state": "build",
+          "seconds": 0.19905,
+          "previousSeconds": 0.19747
+        }
+      ],
+      "builds": {
+        "strict": "1e7119565d52b908486971bffbcd7fb2e00eabe6a7989562c939b951afe0e368",
+        "depth": "98bf6505fb949f79ed7d5163f9214f29f52e46c12b2243b73ce23e43cefa265c",
+        "both": "e1636386eff7467144c1f1b7db21ca675a3307476b1451ca5755fc9d2701bfdf",
+        "relaxed": "57c2a86de40003e4478db01457ce23b96f13db32d59c6606ec74bcb83c2f99bd",
+        "fit": "f5c7810f79411d20481d827e2a3f7410eb9c379eeb1e8f510dd0a0925b32737f"
+      },
+      "environment": {
+        "python": "3.13.17",
+        "machine": "arm64",
+        "system": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+        "numpy": "2.4.4",
+        "scipy": "1.17.1",
+        "skimage": "0.26.0",
+        "cv": "5.1.0"
+      },
+      "seconds": 5.39111,
+      "verifiedBytes": 76350417,
+      "processPeakBytes": 608206848
+    }
+  ],
+  "repeat": [
+    {
+      "subject": "orla",
+      "providerRequests": 0,
+      "reviewCalls": 0,
+      "retries": 0,
+      "issues": [],
+      "stages": [
+        {
+          "stage": "register",
+          "key": "3f616b0672675f35276ed54c15ab083e478cabf9e2fbf16b9f7114b64cf2b91f",
+          "state": "reuse",
+          "seconds": 0.02395,
+          "previousSeconds": 1.58031
+        },
+        {
+          "stage": "strict",
+          "key": "7f3fac638a13a471734d53b97cde4f70132fdb038d47c650ba54aceb2ca74f5b",
+          "state": "reuse",
+          "seconds": 0.00878,
+          "previousSeconds": 0.19037
+        },
+        {
+          "stage": "strict \u00b7 export and check",
+          "key": "e56c4d815880ef20cb2ab9234124daf92e8aab7b63e6dec620cf009bd15dd34f",
+          "state": "reuse",
+          "seconds": 0.00617,
+          "previousSeconds": 0.18076
+        },
+        {
+          "stage": "depth",
+          "key": "a79a3505525b3be89b9708ab7402aee5194b908a29f41bc81cf9735fd95a01bd",
+          "state": "reuse",
+          "seconds": 0.00717,
+          "previousSeconds": 0.45414
+        },
+        {
+          "stage": "depth \u00b7 export and check",
+          "key": "9d21795a20c637092beb1aa4c40699ca62dd4f60fdd37034b88530875ad14d3f",
+          "state": "reuse",
+          "seconds": 0.00607,
+          "previousSeconds": 0.1935
+        },
+        {
+          "stage": "both",
+          "key": "e972a6f5447e72a5e0cb2592609b562c74f5e4d5209611094b6f76b8e8e6f9a0",
+          "state": "reuse",
+          "seconds": 0.00775,
+          "previousSeconds": 0.75754
+        },
+        {
+          "stage": "both \u00b7 export and check",
+          "key": "2781b8d15287b442d334bde19141683a2a12ae68cf600780714063797f71c350",
+          "state": "reuse",
+          "seconds": 0.00621,
+          "previousSeconds": 0.15794
+        },
+        {
+          "stage": "relaxed",
+          "key": "39c7059f4bacb6ecb8aed6d1b383bf38875611edb8c454adb0eb4e7bf0f87bec",
+          "state": "reuse",
+          "seconds": 0.00733,
+          "previousSeconds": 0.2499
+        },
+        {
+          "stage": "relaxed \u00b7 export and check",
+          "key": "8b0b7485503c67f307bfd8e3aa61b83428f9ab4242fe5b16809595c05c6e9081",
+          "state": "reuse",
+          "seconds": 0.00752,
+          "previousSeconds": 0.19828
+        },
+        {
+          "stage": "fit",
+          "key": "33f9f024d0826b7b9a338d988bff0306458342c278383e077ff8931fac1e1375",
+          "state": "reuse",
+          "seconds": 0.00625,
+          "previousSeconds": 0.8417
+        },
+        {
+          "stage": "fit \u00b7 export and check",
+          "key": "79d8c487cea6d72b2f3518cd1fb337284d941d49b5ef2d45770ed66de8198a72",
+          "state": "reuse",
+          "seconds": 0.00715,
+          "previousSeconds": 0.19333
+        }
+      ],
+      "builds": {
+        "strict": "7896e6ff81c184bd5f50ecb424a1b640d6efa8dd11b30f949a49dd01ac791e30",
+        "depth": "24766f054877dcd3a459f0bf4a43c35154785d0cea41e6abba192d0c6e8cefa8",
+        "both": "cc31bbf3482beca320f8cd90dcea7b7f0fb0e913d0af1e1cedecb3fc053fd33e",
+        "relaxed": "a9b68a276e0338c96ce2b1d8730b935db3d27c16e65a3093468fd2b73033b916",
+        "fit": "ed4557ce83d8a96849480f5629519daed8c12a4c13396f192fd7bda4f3204a41"
+      },
+      "environment": {
+        "python": "3.13.17",
+        "machine": "arm64",
+        "system": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+        "numpy": "2.4.4",
+        "scipy": "1.17.1",
+        "skimage": "0.26.0",
+        "cv": "5.1.0"
+      },
+      "seconds": 0.74326,
+      "verifiedBytes": 83734550,
+      "processPeakBytes": 200294400
+    },
+    {
+      "subject": "gatehouse",
+      "providerRequests": 0,
+      "reviewCalls": 0,
+      "retries": 0,
+      "issues": [],
+      "stages": [
+        {
+          "stage": "register",
+          "key": "a9236dca5d4d8980e13bbe5fbbd12c418b096fc1501125343faaef6494f7719e",
+          "state": "reuse",
+          "seconds": 0.01823,
+          "previousSeconds": 1.59433
+        },
+        {
+          "stage": "strict",
+          "key": "2334d5795dc704dc32bd9ac7605ebe5ac7adb686f88d1da9dd387da974aab819",
+          "state": "reuse",
+          "seconds": 0.01805,
+          "previousSeconds": 0.15299
+        },
+        {
+          "stage": "strict \u00b7 export and check",
+          "key": "0310987093ec301e4f4abf423e7f18180262fba32e8e207778e255e10b114e78",
+          "state": "reuse",
+          "seconds": 0.00924,
+          "previousSeconds": 0.16777
+        },
+        {
+          "stage": "depth",
+          "key": "29baae992f254096776a1fa90fc8f17edeae6e4025b90194ce5d075e816276cd",
+          "state": "reuse",
+          "seconds": 0.00917,
+          "previousSeconds": 0.62875
+        },
+        {
+          "stage": "depth \u00b7 export and check",
+          "key": "878396a1f370774219846654b107216192d70c65db8d2b1700039bcf75fdaed8",
+          "state": "reuse",
+          "seconds": 0.00958,
+          "previousSeconds": 0.22938
+        },
+        {
+          "stage": "both",
+          "key": "0e9f85d498a73d9c0d61842ba6f654575807477c08e32e4177d0795fb38e3fc0",
+          "state": "reuse",
+          "seconds": 0.00686,
+          "previousSeconds": 1.08446
+        },
+        {
+          "stage": "both \u00b7 export and check",
+          "key": "47e29fc0cd815b557f656804af6ce48f976bd454d30f640869059eb65e4e5cf3",
+          "state": "reuse",
+          "seconds": 0.00813,
+          "previousSeconds": 0.2422
+        },
+        {
+          "stage": "relaxed",
+          "key": "8ed94dc293a14a7e4f7ca153e04f2fc6a35203269b942f815e718e5419d50e39",
+          "state": "reuse",
+          "seconds": 0.01279,
+          "previousSeconds": 0.21316
+        },
+        {
+          "stage": "relaxed \u00b7 export and check",
+          "key": "5c42f4068dcf3447afde3924e8b40d4a3093314b5509528cc26c2a8e9ca1abf5",
+          "state": "reuse",
+          "seconds": 0.01062,
+          "previousSeconds": 0.20283
+        },
+        {
+          "stage": "fit",
+          "key": "719d5a93027b00f5d2692ac99c03c20d1eb8335d13c03d89dacb5e29eebb64d3",
+          "state": "reuse",
+          "seconds": 0.0243,
+          "previousSeconds": 1.08758
+        },
+        {
+          "stage": "fit \u00b7 export and check",
+          "key": "a922edb4771085cfac442059af64d1bd32c09a0721fce45d639e72bfc6fe399b",
+          "state": "reuse",
+          "seconds": 0.01566,
+          "previousSeconds": 0.20941
+        }
+      ],
+      "builds": {
+        "strict": "04b337c196a6aa091e1a5027e741107ddd52d128b133031d227f1f171c2bd41e",
+        "depth": "2aa9cae530e06fa2f49df3648b7372be2d10e161545f7f47c554d3a0cdc83cfe",
+        "both": "ff1b6f0cbf289904aa762f6bb54413321a4ddfd15f97b2b5bf96df936f353ad8",
+        "relaxed": "07b4aa920c87b98af84f932fdd3e603fdb949926713800d4478418b09531d99c",
+        "fit": "6df5446d8fd78a8b6731b9a0a100717a1c88690f9bfc7f28e1eb26fe15bd524f"
+      },
+      "environment": {
+        "python": "3.13.17",
+        "machine": "arm64",
+        "system": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+        "numpy": "2.4.4",
+        "scipy": "1.17.1",
+        "skimage": "0.26.0",
+        "cv": "5.1.0"
+      },
+      "seconds": 0.7906,
+      "verifiedBytes": 92096765,
+      "processPeakBytes": 246890496
+    },
+    {
+      "subject": "dragon",
+      "providerRequests": 0,
+      "reviewCalls": 0,
+      "retries": 0,
+      "issues": [],
+      "stages": [
+        {
+          "stage": "register",
+          "key": "8c81ca69cab1391ff6304b8d25829c7520089f348631f0f9037fe97fedc3f5d7",
+          "state": "reuse",
+          "seconds": 0.05045,
+          "previousSeconds": 1.65657
+        },
+        {
+          "stage": "strict",
+          "key": "468482780c8377cf5e15da03bcf1597f36e21ce3b65f5a11d1a6b81eed6a3b53",
+          "state": "reuse",
+          "seconds": 0.0097,
+          "previousSeconds": 0.20032
+        },
+        {
+          "stage": "strict \u00b7 export and check",
+          "key": "6be138014c031f9646e04723ca488987a9bd9aff81d4238ceecef453d7c202c0",
+          "state": "reuse",
+          "seconds": 0.01963,
+          "previousSeconds": 0.10772
+        },
+        {
+          "stage": "depth",
+          "key": "30c5aba4165a0a6ec21cb39f4d070f9edff9fce5e133c7f0c1c89f098f7f4d0b",
+          "state": "reuse",
+          "seconds": 0.01554,
+          "previousSeconds": 0.3525
+        },
+        {
+          "stage": "depth \u00b7 export and check",
+          "key": "aa48c58dee309db479e607212896ad2c119b3a4641315727bfe0f80601b99eb0",
+          "state": "reuse",
+          "seconds": 0.0086,
+          "previousSeconds": 0.15871
+        },
+        {
+          "stage": "both",
+          "key": "416bbce92130528bb70987befefa73894fb129c832c3a0694a8c3094e3156f18",
+          "state": "reuse",
+          "seconds": 0.01023,
+          "previousSeconds": 0.53959
+        },
+        {
+          "stage": "both \u00b7 export and check",
+          "key": "095ae5b7274887060d9ebdd8bda97fa7e23f5e7267014c56d7bfc84af76075e3",
+          "state": "reuse",
+          "seconds": 0.00812,
+          "previousSeconds": 0.12722
+        },
+        {
+          "stage": "relaxed",
+          "key": "f03b283a066d3a6f723d1eae35c3c8374b55c7e6d7a3a9e12a3f00fb6c52a9b4",
+          "state": "reuse",
+          "seconds": 0.01108,
+          "previousSeconds": 0.30908
+        },
+        {
+          "stage": "relaxed \u00b7 export and check",
+          "key": "05580605bd1771c6db19e807a10c0639421ea8b722a3f45640db6f76814bb404",
+          "state": "reuse",
+          "seconds": 0.00974,
+          "previousSeconds": 0.21329
+        },
+        {
+          "stage": "fit",
+          "key": "00dcded1932d38ef664a7f177410cebed3548991ecdaf55886d297eb347f9a37",
+          "state": "reuse",
+          "seconds": 0.01044,
+          "previousSeconds": 0.90637
+        },
+        {
+          "stage": "fit \u00b7 export and check",
+          "key": "87031dc3ee4b2e35c548025bdd27608b66216d5ca9e5f52f8e3872e7bacbc9ef",
+          "state": "reuse",
+          "seconds": 0.00781,
+          "previousSeconds": 0.19747
+        }
+      ],
+      "builds": {
+        "strict": "1e7119565d52b908486971bffbcd7fb2e00eabe6a7989562c939b951afe0e368",
+        "depth": "98bf6505fb949f79ed7d5163f9214f29f52e46c12b2243b73ce23e43cefa265c",
+        "both": "e1636386eff7467144c1f1b7db21ca675a3307476b1451ca5755fc9d2701bfdf",
+        "relaxed": "57c2a86de40003e4478db01457ce23b96f13db32d59c6606ec74bcb83c2f99bd",
+        "fit": "f5c7810f79411d20481d827e2a3f7410eb9c379eeb1e8f510dd0a0925b32737f"
+      },
+      "environment": {
+        "python": "3.13.17",
+        "machine": "arm64",
+        "system": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+        "numpy": "2.4.4",
+        "scipy": "1.17.1",
+        "skimage": "0.26.0",
+        "cv": "5.1.0"
+      },
+      "seconds": 0.812,
+      "verifiedBytes": 87330739,
+      "processPeakBytes": 275906560
+    }
+  ]
+}
