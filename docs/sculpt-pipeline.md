@@ -43,6 +43,33 @@ The routine path should accept one recipe, plan dependencies, resume valid work,
 
 **Proof of independence.** With approved observations and decisions present, replay a representative job offline without an agent or provider credentials. Demonstrate zero model requests, zero new review calls and matching results. Then remove one required input from a disposable copy. The plan should identify the exact gap without starting a replacement request. Keep existing publication checks in force.
 
+## Fast iteration and batch production
+
+Start with the first reconstruction experiment. An artist needs quick feedback on one change. A production run needs many distinct, usable characters per machine-hour. Report both, with separate figures for static sculpts, animated kits and variants of existing characters. Count only assets that pass the checks for their stated deliverable. A failed batch still consumes time and money.
+
+### First benchmark
+
+Use the [local timing notes](../AGENTS.md) to budget the work. The observed 26-minute offline character build and 36-second isolated groom replay did different jobs. Neither establishes the speed of the new sculpt pipeline. Begin with the small synthetic shape and saved Orla observations. Add Arun to check transfer before scheduling a larger run.
+
+| Workload | What to measure |
+| --- | --- |
+| New sculpt from approved evidence | Start with an empty derived cache in an isolated directory. Time registration, reconstruction, refinement, export and verification. Measure setup and native compilation separately. Compare the [default final solve](../proof/80-surface/heads.py) with diagnostic history as separate workloads. |
+| Unchanged replay and one edit | Repeat unchanged, then vary a single field, haircut or export setting as each becomes available. Record time to a reviewable preview and to a checked result, stages invalidated, bytes read and work reused. Verify against a clean rebuild. |
+| Batch of distinct identities | Run the same manifest serially and with bounded parallelism. Include a difficult case, a missing input and an interrupted worker. Count each successful identity once. Report failures, retries, queue time, peak total memory, temporary storage and cost per accepted output. Test outfit and hair variants in a separate batch. |
+
+Save hardware, versions, input hashes, recipe, thread counts, cache state, exact command and raw timings with each comparison. Measure wall time including startup, transfers, checks and retries. Separate provider wait and manual review from local computation. For short runs show individual samples and median. Report tail latency on a large enough batch, with the sample count. Report zero throughput explicitly if every job fails.
+
+Set the production target from a concrete cast size, delivery window and available machines before scaling up. For example, 100 accepted characters in 10 hours on two identical machines needs **5 accepted characters per machine-hour**. This is a sizing example. Establish a separate edit-time target with the artist. Record the measured baseline, target and gap in the study handoff.
+
+### Order of experiments
+
+1. **Find wasted work.** Trace the slowest path through the scripts, including repeated process starts, decoding, mesh copies, disk traffic and verification. The [current source fingerprint](../proof/80-surface/make_heads.py) covers several entire folders. Test whether an unrelated groom change forces a head rebuild. Narrow keys only when changes to every true dependency still invalidate the affected results.
+2. **Reduce the work per job.** Test reuse of calibrated views and templates, fewer conversions and allocations, and better algorithms for the measured bottleneck. Keep intermediate history optional. Label reduced-resolution previews and rerun full checks before release.
+3. **Use the machine efficiently.** Compare one multithreaded job with several smaller workers. Set a shared CPU, GPU and memory budget, including native library threads. Limit concurrent high-memory stages. Deduplicate identical tasks, isolate temporary files, publish verified cache entries atomically and resume interrupted batches without repeating successful work. Compare output under different worker counts and job orders.
+4. **Try Rust where it can change the total.** The [field solver](../pipeline/depth/shell/field.py) already calls [C++](../pipeline/depth/shell/field.cpp). Profile across the language boundary. If a numerical loop dominates, compare the best existing implementation with a release-mode Rust prototype behind the same script interface. Pass arrays in bulk and include copying, compilation, packaging and maintenance costs. If a stage takes 10% of total time, eliminating it can save at most 10% on that run. Revisit orchestration itself only if it remains a measured bottleneck.
+
+**Decision to ship.** Keep an optimisation when repeated, matched runs improve edit time or accepted throughput beyond measurement noise, meet memory and cost budgets and preserve correctness on a held-out case. Compare hashes or predeclared tolerances, coverage, normals, topology, visible detail and downstream motion and export checks as applicable. Preserve the existing failure verdicts and zero new AI calls on replay. Keep a reference path for debugging. Record the decision, including reasons to stay with the current language, in the handoff. Run the small benchmark on relevant changes and reserve full batches for scale and release decisions.
+
 ## Where AI earns its cost
 
 | Unresolved question | What scripts should supply first | When AI is useful |
