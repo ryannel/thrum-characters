@@ -66,9 +66,9 @@ If the pose improves and the motion still feels wrong, investigate timing, gaze 
 
 ### 3. Can we recover the body without copying a garment?
 
-Compare [Phase 2 capture options](full-character.md#standard-panel-layout) using realistic colour references of a fictional adult in opaque, low-compression swimwear. Keep the chosen identity and proportions consistent. Select the production format from the results.
+Compare [Phase 2 reference sets](full-character.md#choosing-the-reference-set) using realistic colour references of a fictional adult in opaque, low-compression swimwear. Keep the chosen identity and proportions consistent. Choose the production set according to the shape and skin detail it preserves.
 
-Extend the [known-body experiment](../proof/78-depth/body.py) to two complete digital figures. Render matching panels locally with a known swimwear boundary and local pressure. Hide the resting surface from the fitter. Compare silhouette and measurement fitting with depth, normals and both. Run the [three-scale comparison](full-character.md#5-first-experiment--does-the-middle-view-earn-its-cost) on the same inputs. Score hidden regions separately from visible ones and use independent obliques for evaluation.
+Extend the [known-body experiment](../proof/78-depth/body.py) to two complete digital figures. Render matching panels locally with a known swimwear boundary and local pressure. Hide the resting surface from the fitter. Compare silhouette and measurement fitting with depth, normals and both. The [overlap study](full-character.md#5-optional-study-of-overlapping-views) may help if the proposed set includes regional views. Score hidden regions separately from visible ones and use independent obliques for evaluation.
 
 **Decision.** Reject a fit that copies garment edges into anatomy, changes stature or loses facial detail. Use measurements and fitted anatomy for obscured volume. Derive a continuous skin atlas from the character’s accepted colour panels and regional samples. Label inferred regions and keep garment pressure reversible. Use clay for inspecting geometry. Changes to the reference layout belong in a versioned design revision.
 

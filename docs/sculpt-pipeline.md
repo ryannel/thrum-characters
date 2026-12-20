@@ -6,6 +6,8 @@ The seven static heads, animated pilots and existing character releases remain s
 
 ## Where the sculpt ends and the character begins
 
+This is a proposed division of responsibilities. Revise it against the [Phase 1 findings](roadmap.md#phase-1-sculpting-foundation) so the code reflects what actually transfers across subjects.
+
 | Responsibility | What it owns | What it gives the next stage |
 | --- | --- | --- |
 | Evidence preparation | Accept supplied images, local renders or previously generated observations. Keep originals, masks, cameras, pixel conventions, known scale or scale uncertainty, source relationships, usage rights and review decisions. | A versioned set of views. Each field states whether it is measured, predicted or inferred. Separate fit inputs from withheld checks. |
@@ -13,17 +15,17 @@ The seven static heads, animated pilots and existing character releases remain s
 | Humanoid specialisation | Choose the capture poses and anatomy, supply body proportions, landmarks, MakeHuman support and the neck attachment policy. Fit stable animation topology, separate eyes and mouth interiors, joint placement, expression targets, skin, clothing and hair. | An editable, rigged character with documented controls, compatible parts and supported shape ranges. |
 | Delivery | Produce the meshes, maps, detail levels and target-specific files from the same approved source. Check the actual exported assets. | The [portable kit and Thrum sources](character-portability.md), sample performance and compatibility evidence. |
 
-The shared solver can accept a point, silhouette or protected edge without knowing that it represents an eyelid. Keep assumptions about pupil distance, ten fixed views, named bones, bilateral symmetry and the removable neck cap in the humanoid work. Specify units, valid boundaries, component count and closure requirements per job. A single closed head is a valid requirement for the current study. A future object could have an opening or separate parts. Preserve the existing head checks.
+The shared solver can accept a point, silhouette or protected edge without knowing that it represents an eyelid. The capture recipe determines the views. Pupil distance, named bones and the removable neck cap come from character work. Specify units, valid boundaries, component count and closure requirements per job. A single closed head is a valid requirement for the current study. A future object could have an opening or separate parts. Preserve the existing head checks.
 
 **Scope.** The full-body human, building and dragon are rough tests of the shared technology. Only humanoids continue to production rigging and animation.
 
 ## First engineering brief
 
-**Can one reconstruction process handle all three subjects?** Start with the [existing head work](../proof/80-surface/README.md) and its [camera](../pipeline/depth/camera.py), [visibility](../pipeline/depth/rays.py), [fusion](../pipeline/depth/fusion.py) and [evaluation](../pipeline/depth/evaluate.py) logic. For each subject generate a ten-view turnaround, obtain depth and normal maps and sculpt the subject. All three should be inspectable alongside their inputs.
+**What would it take to support a fourth kind of subject?** The [head study](../proof/80-surface/README.md) gives us working [camera](../pipeline/depth/camera.py), [visibility](../pipeline/depth/rays.py), [fusion](../pipeline/depth/fusion.py) and [evaluation](../pipeline/depth/evaluate.py) code to investigate. The ten-view turnaround gives the three trials a common starting point. Its suitability for production is an open question.
 
-The useful evidence is where the same code stops working. A human may expose assumptions about framing and scale. A building may expose a dependence on smooth closed surfaces. A dragon may expose trouble separating wings, limbs and tail. These are hypotheses. Record the dependencies actually encountered, including any geometry supplied by a starting mesh.
+The useful distinction is what the images tell us and what we have to supply. A building’s window might disappear because no view sees through it, because the solver closes holes or because a flat wall needs an explicit constraint. Each finding suggests a different design. Show the effect of any workaround and where the evidence still leaves competing explanations. The [known-geometry controls](../proof/78-depth/controls.md) can help isolate a failure.
 
-A shared command that hides three independent solvers would leave the question unanswered. Conversely, an imperfect wing or a blocked window is useful evidence if the same reconstruction path produced all three rough sculpts. Leave polishing, arbitrary topology, animation and engine work for later. The [known-geometry controls](../proof/78-depth/controls.md) are available when they help explain a failure.
+Use those results to decide which code can serve new subjects, where specialised logic belongs and how the two work together. If only some stages generalise, name them and explain the practical limits. Three successful examples alone cannot establish generality. A failed trial with a clear cause can inform the design just as well.
 
 ## What should run without an agent
 
@@ -78,11 +80,11 @@ Set the production target from a concrete cast size, delivery window and availab
 
 ## Where AI earns its cost
 
-During [Phase 2](full-character.md#standard-panel-layout), compare capture formats before standardising one. Keep the resulting production recipe predictable. A rejected slot never adds an automatic paid request.
+During [Phase 2](full-character.md#choosing-the-reference-set), discover which images are worth generating before standardising the set. Keep the resulting production recipe predictable. A rejected slot never adds an automatic paid request.
 
 | Unresolved question | What scripts should supply first | When AI is useful |
 | --- | --- | --- |
-| Is the back of the head, inner arm or garment edge visible enough? | Coverage, projected size and the smallest missing angle | Generate one justified view or map if current evidence and local estimates cannot answer the question. |
+| Is the back of the head, inner arm or garment edge visible enough? | Coverage, projected size and the smallest missing angle | During capture research, test whether an additional view or map resolves the uncertainty. Production runs use the agreed set. |
 | Is a feature real, an identity change or a reconstruction artefact? | Aligned source, clay, depth and normal crops from neighbouring views with the changed regions highlighted | Review the ambiguous region, record the evidence and recommend retaining, replacing or escalating it. |
 | Does the person still look and move like themselves? | Matched clips, contact failures and the worst transitions | Judge expression, gaze, groom and movement where measurements leave more than one plausible result. Preserve room for artistic review. |
 

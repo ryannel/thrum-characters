@@ -20,32 +20,34 @@ Script repeatable work so approved inputs replay offline without new AI calls or
 
 ## Phase 1. Sculpting foundation
 
-**Find and remove assumptions about human heads from the shared sculpting process.** The [seven heads](../proof/80-surface/HANDOFF.md) give us a starting point. We want to know whether the same technology can take us beyond faces before we invest in full-body quality.
+**Decide how far depth and normal sculpting can generalise, and design the code around what we learn.** We want to keep building people without making it harder to support other subjects later. The [seven heads](../proof/80-surface/HANDOFF.md) show what works for faces. We still need to learn how much of that success depends on knowing what a face looks like.
 
-For each subject, create a ten-view turnaround, derive depth and normals and produce a rough 3D sculpt through the same pipeline. We’re done when we can inspect all three and explain [what still depends on the subject](sculpt-pipeline.md#first-engineering-brief). Stop there. Polish, rigging and engine tests can wait.
+Use the same starting experiment for each subject. Create a ten-view turnaround, derive depth and normals and attempt a rough sculpt. Workarounds are welcome. Show what failed and what the workaround contributed in the [shared review](#one-place-to-review-the-work). An explained failure can settle the question without a polished sculpt.
 
-- [ ] **1.1** A full-body sculpt of one development character exposes assumptions about framing, scale and anatomy.
-- [ ] **1.2** A building tests the same process on hard edges, openings and flat surfaces.
-- [ ] **1.3** A dragon tests it on unfamiliar anatomy, overlapping forms and thin features.
-- [ ] **1.4** Can the shared process handle all three without depending on facial landmarks or a human template?
+- [ ] **1.1** What breaks when we take one development character from a head to a full body?
+- [ ] **1.2** How well does the same approach recover a building’s flat surfaces, edges and openings?
+- [ ] **1.3** What does a dragon reveal about unfamiliar anatomy, overlapping forms and thin features?
+- [ ] **1.4** Is general-purpose sculpting viable? Use the three trials to explain what transfers, where subject knowledge helps or becomes essential, and what remains beyond reach.
+- [ ] **1.5** The [shared code](sculpt-pipeline.md#first-engineering-brief) supports what proved reusable across the trials. A contributor can add support for another subject without taking on human-specific assumptions.
 
 ## Phase 2. Human reference generation
 
-**Find a repeatable way to capture enough detail for a high-quality full body while keeping the same person across ten views.** One sheet worked for heads. In the [body study](../proof/65-body-study/README.md), the mouth was only about 82 pixels wide and garment folds looked like anatomy. Separate images offer more pixels but may disagree about the person.
+**Find the repeatable set of reference images that gives us the best full-body sculpt and skin textures.** The number of images, angles, framing, resolution and layout are all open. The [body study](../proof/65-body-study/README.md) left only about 82 pixels across the mouth and garment folds looked like anatomy. More images could reveal missing detail or introduce contradictions between views.
 
-We need realistic colour for later skin work and natural proportions. Keep the base hairless until Phase 7. Start with Nano Banana. Compare [capture options](full-character.md#standard-panel-layout) by what the resulting geometry preserves and what a usable set costs. Agree on a standard recipe after the experiment.
+Start with Nano Banana and keep the base hairless until Phase 7. Judge [candidate sets](full-character.md#choosing-the-reference-set) by what we can recover from them. Rough sculpts and texture samples are enough to guide this decision. Phase 3 and Phase 5 take them to production quality.
 
-- [ ] **2.1** Which opaque, low-compression coverage preserves natural contours and leaves useful skin visible on a fictional adult?
-- [ ] **2.2** Can ten independently generated high-resolution views stay consistent enough for a single sculpt?
-- [ ] **2.3** How does a full-body sheet with overlapping detail turnarounds for the head, hands and other regions compare?
-- [ ] **2.4** Which approach gives the best usable detail, alignment and likeness in a rough reconstruction?
-- [ ] **2.5** Orla, Arun, Mara, Ivar and Ren each have an approved, replayable set of colour, depth and normal references.
+- [ ] **2.1** Which opaque coverage preserves a fictional adult’s natural contours and leaves the most useful skin visible?
+- [ ] **2.2** Which views and levels of detail give us enough evidence to reconstruct the whole person, including the face, hands and easily hidden areas?
+- [ ] **2.3** How can we generate that set while keeping identity, proportions, pose and skin markings consistent?
+- [ ] **2.4** Where do the candidate sets lose shape or texture detail? Which images improve the result and which can we drop?
+- [ ] **2.5** Which set should we standardise for scripted production, given the quality, consistency and cost per usable set?
+- [ ] **2.6** Orla, Arun, Mara, Ivar and Ren each have an approved, replayable set of colour, depth and normal references from that recipe.
 
 ## Phase 3. Full-body sculpting
 
-**Produce a full-body sculpt that holds up from silhouette to speaking distance.** Phase 1 asks only whether the same process can work on different subjects. Phase 2 may change the inputs enough to justify rebuilding the solver. Keep what earns its place. The person should look natural from every angle, including regions where separate references meet.
+**Produce a full-body sculpt that holds up from silhouette to speaking distance.** Use the shared design from Phase 1 and the references chosen in Phase 2. Rebuild the solver if the evidence calls for it. The person should look natural from every angle, including regions where separate references meet.
 
-Develop on the five contrasting bodies. We [already know Sanaa and Lev’s faces](../proof/80-surface/holdout/README.md). Their new full-body turnarounds and sculpts are the transfer test. Freeze the process, acceptance criteria and budget before either attempt. Preserve both first results.
+Develop on the five contrasting bodies. We [already know Sanaa and Lev’s faces](../proof/80-surface/holdout/README.md). Their new full-body reference sets and sculpts are the transfer test. Freeze the process, acceptance criteria and budget before either attempt. Preserve both first results.
 
 - [ ] **3.1** One complete sculpt preserves the intended proportions without copying garment pressure into anatomy.
 - [ ] **3.2** The person remains recognisable in close-up, with a natural transition from face to shoulders.

@@ -1,6 +1,6 @@
 # Designing a whole character
 
-This is the humanoid capture design for the [shared sculpting pipeline](sculpt-pipeline.md). Human proportions, landmark definitions, camera recipes and rig constraints belong here. The reconstruction scripts should accept other scales, views and surface boundaries. Compare [Phase 2 capture formats](#standard-panel-layout) and replay approved inputs offline.
+This is the humanoid capture design for the [shared sculpting pipeline](sculpt-pipeline.md). Human proportions, landmark definitions, camera recipes and rig constraints belong here. The reconstruction scripts should accept other scales, views and surface boundaries. Compare [Phase 2 reference sets](#choosing-the-reference-set) and replay approved inputs offline.
 
 **Proposed workflow · first turnaround and head fitting studies complete.** Start by choosing the person we want to see in a wide shot and in close dialogue. Build one moving character from evidence at several scales. The current [portrait workflow](photographic.md) remains available for comparison. Start the capture trials with Nano Banana. Keep downstream processing independent of the provider.
 
@@ -23,25 +23,26 @@ Render the proposed proportions as a simple posed figure. Review the portrait be
 
 **Resolve contradictions here.** If the customer specified height, keep it fixed. If a body image depicts another face, use only its pose and silhouette. If the portrait is expressive, preserve it as the likeness reference and record the relaxed pose as an interpretation. When the evidence does not settle a hidden dimension, retain the recipe default with its uncertainty.
 
-## 2. Design overlapping turnarounds
+## 2. Discover the full-body references
 
-In the [shared viewer](roadmap.md#one-place-to-review-the-work), compare the approved character at three scales. At 2,048 pixels vertically, a 216.4 mm crown-to-chin extent occupies about 231, 672 or 1,641 pixels for vertical spans of 1.92, 0.66 and 0.27 m. Inspect the same landmarks in the full body, shoulders and head panels before fitting.
+### Choosing the reference set
 
-A close camera supplies about seven times the linear sampling on this head. This makes dedicated detail views worth testing. Enlarging a crop from a full-length panel cannot recover missing detail.
+**Which images give the sculptor and texture artist enough reliable information to recreate the same person?** The [head sheet](../templates/head-turntable-bare.txt) kept ten angles consistent. For a full body, ten images, thirty or a different number could be appropriate. The images that best describe a silhouette may miss fine skin detail. The sets for geometry and colour can overlap or differ.
 
-### Standard panel layout
+Image count alone tells us little about useful detail. At 2,048 pixels vertically, a 216.4 mm crown-to-chin extent occupies about 231 pixels in a 1.92 m frame and 1,641 in a 0.27 m frame. Enlarging a crop cannot recover the missing detail.
 
-**The format is an open Phase 2 decision.** The ten-view turnaround is the common comparison. The [head sheet](../templates/head-turntable-bare.txt) kept ten angles together. A whole person occupies those pixels very differently. The goal is a repeatable, scripted set for all five development characters. A single image per sheet, a grid and a combination are all viable until tested.
+These are possibilities to explore as the evidence warrants.
 
-| Candidate | What we need to learn |
+| Reference choice | What could change the decision? |
 | --- | --- |
-| Ten full-body angles on a shared sheet | How much detail survives at the face, fingers and feet? |
-| Ten separately generated high-resolution views with a consistent prompt and identity | Does extra resolution outweigh variation in proportions, markings, pose or camera angle between renders? |
-| A full-body turnaround plus overlapping regional turnarounds | Can dedicated views of the head, hands, feet or shoulders preserve detail without introducing seams or changing identity? |
+| Different viewpoints and framing | Which surfaces become visible, and do depth and normals recover their shape? |
+| Shared sheets or independent high-resolution renders | Is the extra detail usable once differences in identity, pose, scale and lighting are accounted for? |
+| Overlapping regional views | Can a close view of the hands or face improve detail without creating seams? |
+| Dedicated colour references | Can we recover skin detail and markings across views without baking in shadows or garment edges? |
 
-Judge the alternatives on the same design and intended views. Inspect how well the colour, depth and normals support a rough fit. Compare the detail retained in the fit, disagreement between views, unusable outputs, cost and time per accepted set. Generated views may agree on an invented feature. [Known geometry](../proof/78-depth/controls.md#full-length-occlusion-and-sampling) helps separate a capture problem from a solver problem.
+Compare what the candidate sets produce in the [shared viewer](roadmap.md#one-place-to-review-the-work). A rough fit can show whether extra views resolve an ambiguous contour. Skin samples projected across an overlap can reveal inconsistent colour even when the shape looks right. [Known geometry](../proof/78-depth/controls.md#full-length-occlusion-and-sampling) can help distinguish missing evidence from a solver limitation.
 
-Settle the number of files, regional coverage and resolution from the trial. Once selected, the recipe defines the same expected inputs for every run. A failed view gets flagged for review without inventing extra requests.
+Standardise the expected images and how to generate them once the results justify the choice. Count rejected outputs and retries in the cost. The five development characters should use the same repeatable recipe. Flag a failed input for review without inventing extra requests.
 
 ### Appearance and coverage
 
@@ -117,13 +118,13 @@ Author a complete body and skin once. Treat clothing coverage as a reversible pr
 
 A change to shoes should refit feet contacts, affected garments and movement tests. A change to body shape should refit the body, neck, skeleton, clothes and collisions and rerun facial comparisons. Neither should regenerate the portrait. Cache by input dependencies and solver versions.
 
-## 5. First experiment — does the middle view earn its cost?
+## 5. Optional study of overlapping views
 
-**Question.** Can we preserve the chosen body shape and the quality of a dedicated head while making the neck and shoulders convincing in motion?
+**If regional views look promising, does a shoulder view improve the join between head and body enough to justify its cost?** A static comparison can inform Phase 2. Motion checks can follow once a rig exists.
 
 **Offline first.** Use two contrasting known geometries. Render the same cameras at three scales with known dimensions. Hide the target geometry from the fitter, perturb the starting body and camera, and test recovery. Include one inconsistent profile and one displaced eyelid as negative controls. The framing calculation above establishes pixel coverage only.
 
-**Optional overlap study.** If the regional capture approach looks promising, compare the variants using the same full-body, shoulder and head inputs. Withhold an independently rendered body oblique and a close head oblique on the known figures. For the generated character, compare consistency in the existing grids. No additional generation is part of this comparison.
+**Overlap study.** Compare the variants using the same full-body, shoulder and head inputs. Withhold an independently rendered body oblique and a close head oblique on the known figures. For the generated character, compare consistency in the existing grids. No additional generation is part of this comparison.
 
 | Variant | Inputs | What it tests |
 | --- | --- | --- |
