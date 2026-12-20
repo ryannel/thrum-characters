@@ -201,13 +201,19 @@ def lid_motion(mesh,inner,center,rad,side,W,lod):
         amount=.60 if key=='eyeSquint'+side else 1.
         delta[ii]+=(shared-fragment)*(amount*attach)[:,None]
 
-def head_mesh(fit,shapes,joints,lod=0):
+def head_topology():
+    """Common HM08 facial island used by the head and its material masks."""
     f,ft,tag=islands()
     uv=obj(T/'base.obj')[1]
     i,j,q,t=subset(f,ft,tag==0)
     # Rotate HM08 facial island and give the central facial features more texels.
     x,y=uv[j].T
     uv=np.c_[.5+.484*np.arcsinh((y-.48317)*10)/np.arcsinh(3.36),.5-.48*np.arcsinh((x-.84)*5.5)/np.arcsinh(1.11)]
+    return i,q,uv,t
+
+
+def head_mesh(fit,shapes,joints,lod=0):
+    i,q,uv,t=head_topology()
     mesh=Mesh('Face',fit.v[i],q,uv,t,'Skin',bone_weight(joints,len(i)),{k:a[i] for k,a in shapes.items() if np.any(a[i])})
     if lod==0: mesh=mesh.subd()
     if fit.identity:

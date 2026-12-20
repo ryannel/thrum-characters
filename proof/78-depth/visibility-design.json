@@ -1,0 +1,25 @@
+{
+  "utc": "2026-12-19T02:05:06.347578+00:00",
+  "design": {
+    "base": "5e54ea4d3572dc43208881a4a76ad8fe5a98c9994b7d078a3a3bc5d339a1a792",
+    "peers": {
+      "orla": {
+        "saved": "8aa724c5ee183899afe3093b1549bee7bfe1cfb0a537d01c9888201b71bbcbd4",
+        "direct": "175f27c01a9b0121da5d73ff05b89ececdc408f8d950afe9003993a09e13f874"
+      },
+      "arun": {
+        "saved": "000674dd550855c41b2fd201e9750bfd1344b3d89a2c65d4f38aefa55ace41f2",
+        "direct": "836e6290ad3314f3dffa4bb4d9e27ae6bd82d0e5c462aeab647c413b3704a752"
+      }
+    },
+    "program": {
+      "proof/78-depth/visibility.py": "45f0f289b631f49d52e108f6c38a44ac2200cb04ddbb902b1c0068844a96d704",
+      "pipeline/depth/steps.py": "0f2ca232ae35f3fa515cf3dcec7784bc578bdc8afdd9dc3c592d9ca441edd053",
+      "pipeline/depth/peers.py": "f596016127e6c8d5ca5f5a97e6605ba1561f202ffdf31e833a7a09cbc5d6366d",
+      "proof/78-depth/native_peers.py": "6bba54a1b5c9f9ad5aa6c30bbd3bacc088c286f58aef167c237d528a475fffaa",
+      "proof/78-depth/paired_balance.py": "690f021ec8ae872bf02aedce9cd35866dbf2ca64234a4b7458c12cd390180762"
+    },
+    "comparison": "Orla saved boundary only, all four cohorts with independent weights",
+    "scope": "Secondary analysis on previously measured people. Pilot on Orla saved."
+  }
+}

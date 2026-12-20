@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thrum · Sculpt in progress</title><link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"/three.module.js"}}</script>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:0 2.2vw;max-width:1800px;background:#0e1416;color:#edf0ee;font:14px/1.35 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+header,div,nav,footer{display:flex;align-items:center;gap:8px}header{border-bottom:1px solid #293638;padding:14px 0;gap:15px}header b{font-size:12px;letter-spacing:3px;color:#8ce4d0}
+h1{font:24px Georgia;margin:0}#state{margin-left:auto;color:#a8babc;font-size:13px}#state.on:before{content:'●';color:#6be0b8;padding-right:7px}
+button{color:#bacacb;background:transparent;border:1px solid transparent;border-radius:6px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
+button:hover{background:#1b282b;color:white}button[aria-pressed=true]{background:#223f3d;color:#a8efdf;border-color:#42726a}
+#steps{margin:13px 0 6px;flex-wrap:wrap;gap:4px}#steps button{border:1px solid #334445}
+p{margin:0 0 12px;color:#b1c1c3;font-size:13px}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;border-radius:10px;overflow:hidden}
+section{min-width:0;background:#1a2427}section>div{padding:7px 10px;flex-wrap:wrap}
+strong{font-size:13px;letter-spacing:.3px;margin-right:auto}
+figure{margin:0;position:relative;height:min(56vw,calc(100svh - 322px));min-height:min(350px,60vw);overflow:hidden;background:radial-gradient(ellipse at 48% 43%,#3e5055,#19242a)}
+figure>*{width:100%;height:100%;object-fit:contain;position:absolute;inset:0;user-select:none;touch-action:none}
+#photo,#movement{pointer-events:none}#changeLegend{display:flex;flex-flow:row wrap;gap:6px 16px;margin:6px 0 11px;font-size:12px;line-height:1.55}
+#changeLegend span::before{display:inline-block;content:'';height:9px;width:9px;border-radius:50%;background:var(--tone);margin-right:5px}
+#changeLegend[hidden],#movement[hidden]{display:none}#reference{cursor:crosshair}canvas{cursor:grab}canvas:active{cursor:grabbing}svg{pointer-events:none;overflow:visible}
+#views{margin:12px auto;display:grid;grid-template-columns:repeat(10,1fr);gap:4px;overflow:auto}
+#views button{min-width:52px;padding:3px 3px 5px;font-size:12px;white-space:nowrap}#views img{display:block;width:100%;height:clamp(46px,6.5vw,85px);object-fit:contain;border-radius:4px;margin-bottom:4px;opacity:.76}
+#views [aria-pressed=true] img{opacity:1}#views button.used:not([aria-pressed=true]){color:#8ce4d0}footer{justify-content:space-between;font-size:12px;color:#a6babb;padding-bottom:15px}#time{white-space:nowrap}
+@media(max-width:980px){section>div{gap:1px;padding:7px}button{padding:5px 7px;font-size:12px}#views button{font-size:11px}}
+@media(max-width:670px){header{flex-wrap:wrap;gap:6px}#state{width:100%}strong{width:100%;margin-bottom:3px}section button{padding:4px;font-size:11px}p,footer{font-size:12px}#views{gap:1px}}
+footer{flex-wrap:wrap}footer button{border:1px solid #374849}#authored[hidden]{display:none}#authored{margin-bottom:8px;justify-content:flex-start}#authored strong{margin:0}#svg{display:none}#model.normal,#reference.normal{background:#000}#model.depth{background:#0e0e0e}
+@media(max-width:800px){#time{display:none}#hint{max-width:48%}}
+#conversion[hidden]{display:none}
+#conversion{background:#121c1e;gap:4px;flex-wrap:wrap;padding:5px 8px;border-bottom:1px solid #293638}
+#conversion button{padding:4px 7px;font-size:12px}
+#conversion span{color:#b1c1c3;font-size:12px;margin-left:4px}
+#inspectRow[hidden],#inspector[hidden],#note[hidden]{display:none}
+#inspectRow{margin-left:auto}
+#inspectRow button,#inspector button,#inspectType{border:1px solid #40565a}
+#inspectType{border-radius:6px;color:#dcf6ef;background:#172b30;padding:5px;font:inherit}
+#inspector{font-size:13px;margin:0 0 8px;flex-wrap:wrap;gap:6px}
+#inspector output{font-variant-numeric:tabular-nums;color:#c0d2d5;flex:1;min-width:215px;font-size:12px}
+#whole{margin-left:auto}
+#locate{white-space:nowrap}#locate[aria-pressed=true]{color:#ffe09f;background:#483a23;border-color:#976935}
+#authored,#stageControls{flex-wrap:wrap}
+@media(max-width:850px){#inspector output{order:10;min-width:100%}#inspector button{font-size:12px}}
+#inspectRow{gap:7px}
+#hint{white-space:normal}
+#origin{color:#9cbbb8;font-size:12px}#reference.depth{background:#0e0e0e}
+#inspectCount{min-width:28px;text-align:center}
+[hidden]{display:none!important}
+#openSheet,#additions,#earlier,#closeSheet,#album button{border:1px solid #3b5055}
+#openSheet{display:flex;align-items:center;gap:7px;white-space:nowrap}
+#openSheet svg{width:14px;height:14px;flex-shrink:0}
+#album{padding:18px;border:1px solid #3c5257;border-radius:14px;background:#121b1e;color:#edf0ee;width:min(1440px,93vw);box-sizing:border-box}
+#album::backdrop{background:#000c}
+#album h2{font:23px Georgia;margin:0 auto 0 0}
+#album a{color:#97decf;text-underline-offset:3px}
+#plateTools,#albumTop,#albumFoot{flex-wrap:wrap}
+#plateTools{margin:12px 0}
+#plateTools a{margin-left:auto;font-size:13px}
+#sheetImage{display:block;width:100%;height:auto;max-height:62svh;object-fit:contain}
+#sheetSurface{display:block;position:relative;width:min(100%,144.65svh);margin:auto}
+#album #cells{display:block;position:absolute;inset:0}
+#album #cells button{position:absolute;background:transparent;border:1px solid transparent;border-radius:0;padding:0}
+#album #cells button:hover,#album #cells button:focus-visible{background:#12a39814;box-shadow:inset 0 0 0 2px #218e80}
+#albumFoot{justify-content:space-between;margin-top:12px;color:#b1c1c3;font-size:13px}
+#albumFoot code{font-size:12px;overflow-wrap:anywhere}
+#stageControls{gap:7px;margin:12px 0 8px;flex-wrap:wrap}
+#steps{margin:0;gap:6px}
+#steps button{padding:7px 11px;border-color:#36484e}
+#steps.dense{gap:4px}#steps.dense button{padding:6px 8px;font-size:12px}
+#baseline{margin-left:auto}
+@media(max-width:1300px){#people a{padding:5px 8px}#origin{display:none}header{gap:9px}}
+@media(max-width:1150px){#people{flex-wrap:wrap}#baseline{margin-left:0}}
+#steps [aria-pressed=true]{border-color:#548b82;background:#213e3c}
+#earlier{margin-left:auto}
+#views button{position:relative}
+#views [data-order]:after{content:attr(data-order);font-variant-numeric:tabular-nums;position:absolute;left:5px;top:5px;width:17px;line-height:17px;text-align:center;font-size:11px;border-radius:50%;background:#102729;color:#a6ecda;border:1px solid #81b9ae}
+#views [data-order] img{opacity:1}
+#additions[aria-pressed=true]{color:#ffe0a6;border-color:#a47b40;background:#47351e}
+#additions::before{content:'●';color:#ffbf5d;padding-right:6px}
+#note{min-height:18px;margin:6px 0 7px}
+#numbers{justify-content:space-between;font-size:12px;line-height:1.55;color:#a6babb;flex-wrap:wrap;font-variant-numeric:tabular-nums;margin:0 0 10px;gap:3px 12px}
+#numbers strong{color:#e1eeec;font-weight:500;white-space:nowrap}
+#numbers[hidden]{display:none}
+#numbers span{white-space:nowrap}
+@media(max-width:850px){#numbers{font-size:11.5px;line-height:1.3}}
+@media(max-width:690px){#numbers{display:grid;grid-template-columns:repeat(2,1fr)}}
+#progressText{color:#94b1ac;font-size:12px;white-space:nowrap}
+#state{min-width:0;text-align:right}
+#origin{white-space:nowrap}
+#stageControls>button{font-size:12px}
+body{max-width:1750px}
+@media(max-width:850px){#origin{display:none}header{gap:12px}#state{font-size:12px}#steps button{padding:6px 8px}#stageControls{gap:4px}#album{padding:13px}}
+@media(max-width:620px){#state{width:auto;margin:0;text-align:left}#openSheet{margin-left:auto}#progressText{display:none}#views{grid-template-columns:repeat(10,minmax(65px,1fr))}}
+#people{display:flex;gap:2px;border-radius:8px;padding:3px;border:1px solid #35464a;align-items:center}
+#people a{display:block;color:#bbcaca;padding:5px 13px;border-radius:5px;font-weight:500;line-height:1.35;font-size:13px;text-decoration:none}
+#people a:hover{color:white;background:#1a282b}
+#people a[aria-current]{background:#244541;color:#a8efdf}
+@media(max-width:1100px){header,#stageControls{flex-wrap:wrap}#people a{padding:4px 8px}}
+@media(max-width:670px){#people{flex-wrap:wrap}#state{width:100%}}
+#people:not([hidden])~h1{display:none}
+html.pair body{padding:0;max-width:none;overflow:hidden}
+html.pair header,html.pair #stageControls,html.pair #authored,html.pair #views,html.pair footer,html.pair #note{display:none}
+html.pair main{background:#263537;gap:2px;border-radius:0 0 10px 10px}
+html.pair figure{height:calc(100svh - 34px);min-height:0}
+html.pair strong{font-size:12px;line-height:18px;margin:0;color:#d4dfe0}
+html.pair section>div{height:34px;padding:5px 10px;justify-content:space-between}
+html.pair section button{display:none}html.pair canvas{cursor:default;touch-action:pan-y}
+html.pair #numbers,html.pair #inspector{display:none}
+html.pair #album{width:95vw}
+</style>
+<header><b>THRUM</b><nav id="people" aria-label="Characters" hidden></nav><h1 id="subject"></h1><span id="origin"></span>
+<button id="workLink" hidden>Sculpt test</button>
+<button id="openSheet" hidden aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 16 16" stroke="currentColor" fill="none"><rect x="1" y="2" width="14" height="12" rx="1"/><path d="M1 8h14M6 2v12M10 2v12"/></svg>Original sheet</button><span id="state">Loading the latest step…</span></header>
+<dialog id="album" aria-labelledby="sheetName">
+<div id="albumTop"><h2 id="sheetName">Original reference sheet</h2><button id="closeSheet" autofocus>Close</button></div>
+<nav id="plateTools" aria-label="Original files">
+<button data-plate="raw" hidden>Generated</button><button data-plate="sheet">Photo</button><button data-plate="depth">Depth</button><button data-plate="normal">Normals</button>
+<a id="fullSheet" target="_blank" rel="noopener">Open full size ↗</a></nav>
+<div id="sheetSurface"><img id="sheetImage" alt="All ten original views"><div id="cells"></div></div>
+<div id="albumFoot"><span id="sheetMeta"></span><code id="sourceHash"></code></div>
+</dialog>
+<div id="stageControls"><nav id="steps" aria-label="Sculpt stages"></nav><button id="additions" aria-label="Show additions" hidden>Show additions</button>
+<button id="trialFit" hidden>Try update</button><button id="candidateFit" hidden title="Compare the next fit with this export at the same camera and zoom">Try next fit</button><button id="firstFit" hidden>First fit</button><button id="baseline" hidden>Earlier fit</button><button id="earlier" hidden>Previous attempt</button></div><div id="authored" hidden><strong>Surface normals</strong><button id="given">From map</button><button id="derived">From triangles</button>
+<div id="inspectRow" hidden><button id="inspect" aria-pressed="false">Inspect differences</button></div></div>
+<div id="changeLegend" aria-live="polite" hidden></div><p id="note"></p>
+<div id="numbers" hidden aria-label="Measured across this view"></div>
+<nav id="inspector" hidden aria-label="Largest differences on the measured pixels">
+<select id="inspectType" aria-label="Difference to inspect">
+<option value="ridges">Extra ridges</option><option value="flattened">Flattened edges</option>
+<option value="layers">Displaced edges</option><option value="quiet">Dents and bumps</option><option value="soft">Lost detail</option><option value="extra">Extra detail</option>
+<option value="gaps" selected>Open seams</option><option value="joins">Join lines</option><option value="overlap">Competing surfaces</option><option value="creases">Mesh creases</option><option value="stretch">Stretched triangles</option><option value="mapEdge">New edges in normals</option><option value="surfaceEdge">New edges in geometry</option>
+<option value="rangeEdge">Depth jumps</option><option value="normal">Map normal error</option>
+<option value="surface">Mesh normal error</option><option value="depth">Depth error</option><option value="outline">Outline</option>
+</select>
+<button id="prev" aria-label="Previous area">‹</button><span id="inspectCount"></span><button id="next" aria-label="Next area">›</button>
+<output id="error" aria-live="polite"></output><button id="locate" hidden aria-pressed="false">Mark seams</button><button id="whole">Full view</button>
+</nav>
+<div id="conversion" hidden><strong>Portrait depth</strong><button data-depth="source">Nano Banana PNG</button><button data-depth="before">Old conversion</button><button data-depth="corrected">Corrected</button><span>Same file · Changes the reference only</span></div>
+<main>
+<section><div><strong>Reference</strong><button data-ref="photo">Photo</button><button data-ref="depth">Depth</button><button data-ref="normal">Normals</button></div><figure id="reference"><img id="photo" alt="Reference"><svg id="targets" aria-hidden="true"></svg></figure></section>
+<section><div><strong id="sculptTitle">Sculpt</strong><button data-show="clay">Clay</button><button data-show="depth">Depth</button><button data-show="normal">Normals</button></div>
+<figure id="model"><canvas></canvas><img id="movement" alt="" hidden><svg id="svg"><path id="curve" fill="none" stroke="#39f7d1" stroke-width="1.7" vector-effect="non-scaling-stroke"/></svg><svg id="projected" aria-hidden="true"></svg></figure></section>
+</main>
+<nav id="views" aria-label="Camera selection"></nav>
+<footer><div><button id="anchors" hidden>Anchors</button><button id="sky" hidden title="Show contact shadows computed from this mesh. Depth and normals are unchanged.">Contact shadows</button><button id="outline">Outline</button><button id="zoom">Zoom</button><button id="reset">Reset</button></div><span id="hint"></span><span id="progressText"></span><span id="time"></span></footer>
+<script type="module" src="/live.js"></script></html>

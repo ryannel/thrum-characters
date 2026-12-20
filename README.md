@@ -24,6 +24,8 @@ I’m working on heads first. The pipeline exports an animated head as a **glTF 
 
 The GLB carries joint and facial animation. To match the viewer’s dynamic wrinkles, eye reflections, skin lighting and hair motion, an engine also needs the companion data and equivalent rendering and simulation code. See the [integration notes](docs/faces.md) and [hair guide](docs/hair.md).
 
+[The depth study](proof/78-depth/README.md) tests how closely a rigged clay head can reproduce a portrait and ten estimated views. The [private capture and fitting command](proof/78-depth/reproduction.md#a-new-portrait) starts with one portrait and leaves published builds untouched.
+
 ## Getting started
 
 The public checkout includes the tools, templates and viewer source. **The example captures and built characters are separate.** The localhost links below work after you build the corresponding characters and start the local server.

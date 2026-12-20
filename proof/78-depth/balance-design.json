@@ -1,0 +1,25 @@
+{
+  "utc": "2026-12-19T01:48:50.320312+00:00",
+  "design": {
+    "base": "1363720f81ea44ce54cee4bfe7602646f899c616ac6d9923681c75127e5e08d3",
+    "clearance": "e7f276ef8f634fe01321dc7a8d50c09bb963e78fe5a0d45c6e996e2ab1f9f650",
+    "program": {
+      "pipeline/depth/relative.py": "05f2d2f679ac3588927c1119fb3b553472eaf35bcc9cd9b604ee600de9db48a5",
+      "pipeline/depth/envelope.py": "ac95ddf56efb4ff3f17fa2fb74c606b9b51e598dfe0540d10cc3f5094a222f38",
+      "pipeline/clay/balance.py": "a3a43a5fb43f53e7c4fa621f669c1dbd552fa4cec42e7ebcb416f95a74d54644"
+    },
+    "sources": {
+      "orla": {
+        "saved": "6430d42eba2fdc768b74864cafa3ee1a2d4a30fac6968b450ddfe6b74cf30894",
+        "direct": "8eae4842841e5a79372516642d3cab04ebf79ce947d0665092752b4036b285d9"
+      },
+      "arun": {
+        "saved": "c2056c73a0afe90b36fca1a8bdf8e58547bc8771d06a4e2b021b0cc70d083ced",
+        "direct": "d2898f49df45e4af5b499815afd3efa562d660a33a4291fc9af73a7bf2968311"
+      }
+    },
+    "limits": "7c59fb82ca29078f57467fdf82312b927280c1c98634d75555551a135ec89fea",
+    "development": "orla/saved",
+    "scope": "Secondary assessment on already studied people. No fresh holdout."
+  }
+}

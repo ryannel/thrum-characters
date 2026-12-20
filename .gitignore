@@ -22,3 +22,44 @@ exports/*.zip
 !/proof/**/
 !/proof/**/*.md
 !/proof/60-photographic/cast.jpg
+# Study 78 keeps the numeric evidence and review plates. Original
+# conditioning images, full-resolution fields and rigs stay private.
+!/proof/78-depth/*.py
+!/proof/78-depth/revisions/*.py
+!/proof/78-depth/revisions/scale/*.py
+!/proof/78-depth/*.html
+!/proof/78-depth/*.css
+!/proof/78-depth/*.js
+!/proof/78-depth/**/*.json
+!/proof/78-depth/**/*.csv
+!/proof/78-depth/checks/*.txt
+!/proof/78-depth/**/*.jpg
+# Turntable repeatability results. Native portraits and outputs remain private.
+!/proof/79-turntable/*.py
+!/proof/79-turntable/pilot.txt
+!/proof/79-turntable/**/*.json
+!/proof/79-turntable/*.csv
+!/proof/79-turntable/*.jpg
+
+# Only measurements and inspection plates. Native captures and live geometry stay private.
+!/proof/80-surface/*.py
+!/proof/80-surface/*.js
+!/proof/80-surface/*.html
+!/proof/80-surface/*.json
+!/proof/80-surface/*.jpg
+!/proof/80-surface/*.txt
+
+# Preserve the numeric study and review protocol. Keep source images,
+# viewer payloads, native arrays and unpublished models in the local cache.
+!/proof/80-surface/*.css
+!/proof/80-surface/checks/**/*.json
+!/proof/80-surface/checks/**/*.csv
+!/proof/80-surface/checks/**/*.txt
+!/proof/80-surface/transfer/*/137-*.json
+!/proof/80-surface/transfer/*/clean-cut4-audit.json
+!/proof/80-surface/experiments/*.json
+!/proof/80-surface/thrum-merge-review/**/*.json
+!/proof/80-surface/holdout/*-portrait.txt
+!/proof/80-surface/holdout/frozen.sha256
+!/proof/80-surface/holdout/*.json
+!/proof/80-surface/holdout/*.csv

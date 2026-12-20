@@ -1,0 +1,143 @@
+:root{--accent:#ebbf89}
+header{height:56px}
+.tools{gap:16px;min-height:0;padding:13px 0 11px}
+.picker select,#build{height:34px}
+#target{width:178px}
+#build{width:243px}
+.versions-list{margin-left:auto}
+.versions,.panels,.switches,#refModes,#progress,#comparisonTools{display:flex;align-items:center}
+.versions,#refModes,#modes{padding:3px;background:#0d1214;border:1px solid #303b3e;border-radius:8px;gap:1px}
+.versions button,#modes button,#refModes button{font-size:12px;padding:5px 12px;line-height:18px;border-radius:5px;color:#b5c3c4}
+.versions button[aria-pressed=true],#refModes button[aria-pressed=true],#modes button[aria-pressed=true]{background:#293e3e;color:#a6e9d8;box-shadow:inset 0 0 0 1px #88dbcd20}
+.versions button:hover,#refModes button:hover,#modes button:hover{color:white}
+.versions button:disabled,#refModes button:disabled{opacity:.34;cursor:default}
+#progress{font-size:12px;padding:0 0 12px;gap:12px;border-bottom:1px solid var(--line);line-height:1.55}
+#activeTitle{font-weight:550;color:var(--mint);white-space:nowrap;display:flex;align-items:center;gap:7px}
+#activeTitle::before{content:"";width:6px;height:6px;background:currentColor;border-radius:100%}
+#activeTitle.old{color:var(--accent)}
+#update{color:#bac7c7}
+.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:12px 0}
+.switches{justify-content:space-between;gap:8px;min-width:0}
+.switches strong{font-size:13px;letter-spacing:.1px;font-weight:550}
+#stage{height:clamp(390px,calc(100svh - 414px),980px);--divide:50%;flex-grow:1}
+#model.normals{background:#8080ff}
+#stage.wipe{display:block}
+#stage.wipe .frame{position:absolute;inset:0}
+#stage.wipe #model{clip-path:inset(0 0 0 var(--divide));background:#202b30}
+#stage.wipe #model.normals{background:#8080ff}
+#stage.wipe #modelLabel{right:12px;left:auto}
+#stage.wipe #status{display:none}
+#scrub{position:absolute;inset:0;z-index:2}
+#scrub>span{display:block;position:absolute;left:var(--divide);height:100%;width:2px;transform:translateX(-1px);background:white;box-shadow:0 0 10px #0006}
+#scrub>span::after{content:"‹  ›";position:absolute;left:1px;top:50%;transform:translate(-50%,-50%);border-radius:100%;background:#fbfbfa;color:#192425;text-align:center;font-size:21px;font-weight:600;line-height:33px;width:33px;box-shadow:0 1px 5px #0005}
+#divider{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:ew-resize;margin:0}
+#scrub:focus-within>span::after{outline:2px solid #2ca68f}
+.pointer{pointer-events:none;position:absolute;z-index:1;transform:translate(-50%,-50%);border-radius:100%;width:17px;height:17px;border:1.5px solid white;box-shadow:0 0 2px 1px #0006,inset 0 0 2px #0006}
+#comparisonTools{gap:6px;margin-left:auto}
+#comparisonTools button,#raw{height:31px;border:1px solid #39474a;border-radius:6px;padding:0 10px;font-size:12px;color:var(--text)}
+#comparisonTools button:hover,#comparisonTools button[aria-pressed=true]{color:var(--mint);border-color:#548d86;background:#203333}
+.under{min-height:51px;gap:8px;flex-wrap:wrap;padding:9px 0}
+#orbit{gap:9px}
+#mapInfo{font-size:12px;color:var(--dim)}
+#legend{gap:5px;font-size:11px;flex-wrap:wrap}
+.scale{width:72px}
+.swatch{margin:0 3px}
+#views{padding-top:12px}
+#views img{height:clamp(54px,5.1vw,89px)}
+aside{margin-top:12px}
+#orientation{display:none}
+#orbit label:first-of-type{margin-left:0}
+footer{height:34px}
+@media(min-width:1500px){#orientation{display:block}#orbit label:first-of-type{margin-left:auto}}
+@media(max-width:1240px){#refModes button,#modes button{padding-inline:7px}.switches{gap:3px}.panels{gap:11px}}
+@media(max-width:1110px){.switches{flex-wrap:wrap;gap:6px}.switches strong{width:100%;font-size:12px}#modes,#refModes{margin:0;width:100%}#modes button,#refModes button{flex:1;padding-inline:4px}#target{width:151px}#build{width:212px}.tools{gap:9px}.picker span{display:none}#orbit label{gap:4px}#orbit select{font-size:12px}}
+@media(max-width:930px){
+  .body{gap:4px}header{height:49px}.tools{display:flex;flex-wrap:nowrap;gap:8px;padding:10px 0}
+  .picker,.versions-list{display:block;flex:0 1 auto;min-width:0}
+  #target{width:162px}#build{width:218px}
+  .panels{padding:10px 0;gap:10px}
+  .switches{flex-wrap:nowrap;gap:8px}.switches strong{width:auto}
+  #refModes,#modes{width:auto;flex:1}
+  #stage{height:clamp(296px,min(53vw,calc(100svh - 327px)),535px)}
+  #views{padding:10px 0 4px;gap:5px;overflow-x:auto;justify-content:start}
+  #views button{min-width:51px;gap:4px}
+  #views img{height:clamp(49px,7vw,68px)}
+  .under{padding:7px 0;min-height:47px}#progress{padding-bottom:8px;gap:9px}
+  #status{bottom:8px;top:auto}aside{margin-top:10px}
+}
+@media(max-width:720px){
+  .switches{flex-wrap:wrap;gap:4px}.switches strong{width:100%}
+  #refModes button,#modes button{padding:5px 3px;font-size:11px}
+  .versions button{padding:5px 8px}#progress{font-size:11px}
+  #target,#build{width:100%}.picker{flex:1}.versions-list{flex:1.38}
+  #orbit label{font-size:0}#comparisonTools button,#raw{font-size:11px;padding:0 7px}
+}
+@media(max-width:540px){
+  .tools{display:grid;grid-template-columns:1fr 1.15fr;gap:6px;padding-bottom:7px}
+  #target,#build{height:31px}.versions-list{grid-column:span 2;width:100%}.versions-list select{font-weight:520}
+  .versions button{flex:1;line-height:14px}.versions{padding:2px}#progress{display:block}
+  #activeTitle{display:none}#update{display:block;line-height:1.4}.panels{padding:7px 0}
+  #stage{height:clamp(206px,58vw,302px)}
+  #modes,#refModes{padding:1px;gap:0}#modes button,#refModes button{font-size:10px;padding:5px 2px}
+  #orbit{gap:5px;flex-basis:100%}#mapInfo{font-size:10px}#comparisonTools{margin:0}
+  #comparisonTools button{height:28px}#regionReadout{word-break:normal}#raw{height:23px}
+  #legend{font-size:10px}.swatch{flex-wrap:wrap}.scale{width:61px}
+  #play{min-width:60px}#pair{order:3}#views button{min-width:50px}
+  #views img{height:53px}.plate{font-size:9px}
+}
+
+/* The comparison opens with just the person, the camera and both surfaces. */
+#details,#motion{height:32px;padding:0 12px;border:1px solid #39474a;border-radius:7px;font-size:12px;color:var(--dim)}
+#details{margin-left:auto}
+#motion[aria-expanded=true],#details[aria-expanded=true]{color:var(--mint);background:#203333}
+.summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 11px;border-bottom:1px solid var(--line)}
+.summary>div:first-child{display:flex;align-items:baseline;gap:14px}
+#viewTitle{font-size:23px;margin:0}
+#update{font-size:13px;color:var(--dim)}
+#archive{display:flex;align-items:center;gap:18px;padding:10px 0}
+#archive a{font-size:12px;color:var(--mint);margin-left:auto}
+#comparisonTools{margin-left:auto}
+#stage{height:clamp(355px,min(51vw,calc(100svh - 356px)),960px);flex-grow:0}
+#views{order:1}
+.under{order:2;border:0;border-top:1px solid var(--line);margin-top:12px}
+#caption{font-size:12px}
+footer{justify-content:center;gap:10px;height:auto;padding-bottom:12px}
+body:not(.archive) #views button{max-width:118px}
+body:not(.archive) #views img{height:clamp(54px,8vw,82px)}
+body:not(.archive) .switches strong{font-size:14px}
+#measurementNote{font-size:12px}
+#motion{flex-shrink:0}
+#motion[aria-expanded=true] + #orbit{flex-wrap:wrap}
+@media(max-width:930px){
+ .summary>div:first-child{display:block}
+ #viewTitle{font-size:21px}
+ .summary{padding:10px 0}
+ #stage{height:clamp(257px,min(53vw,calc(100svh - 314px)),513px)}
+ .under{margin-top:9px}
+ #update{font-size:12px}
+ .switches{flex-wrap:nowrap}
+ .switches strong{width:auto}
+ #archive{flex-wrap:wrap}
+}
+@media(max-width:690px){
+ .summary{align-items:flex-start}
+ .summary>div:first-child{display:contents}
+ .summary{display:grid;grid-template-columns:1fr auto;gap:6px}
+ .summary #update{grid-column:span 2;grid-row:2}
+ .summary .versions{grid-column:2;grid-row:1}
+ #details{font-size:11px;padding:0 6px}
+ #viewTitle{align-self:center;font-size:18px}
+ .switches{flex-wrap:wrap}
+ .switches strong{width:100%}
+ #modes,#refModes{padding:2px}
+ #refModes button,#modes button{font-size:11px;padding-inline:1px}
+ #stage{height:53vw;min-height:188px}
+ #views button{min-width:52px}
+ #motion{font-size:11px;padding:0 8px}
+ .under #comparisonTools{margin-left:auto}
+ #orbit{order:3}
+ #archive label{width:100%}
+ .brand{gap:4px}#people{margin:0 auto}#details{margin:0}
+}
+@media(max-width:410px){#people button{width:51px}header{gap:4px}#details{font-size:10px}.brand{font-size:11px}}
+

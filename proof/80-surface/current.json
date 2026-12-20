@@ -1,0 +1,453 @@
+{
+  "support": 19,
+  "attachment": 0.28,
+  "passes": [
+    [
+      "layers",
+      {
+        "lock": false,
+        "cardinal": 0.86,
+        "pitch": 0.0056,
+        "radius": 0.155,
+        "reach": 0.19,
+        "thickness": 0.28,
+        "margin": 0.148,
+        "sharp": 0.53,
+        "channel": 0.4,
+        "coverage": 0.215,
+        "scale": 0.016,
+        "drop": 0.117,
+        "position": 0.84,
+        "limit": 0.087,
+        "penalty": 0.041,
+        "oblique": 0,
+        "primary": 0,
+        "back": 0,
+        "poles": 0,
+        "shrink": 0.94
+      }
+    ],
+    [
+      "width",
+      {
+        "pitch": 0.0076,
+        "radius": 0.178,
+        "penalty": 0.096,
+        "limit": 0.118,
+        "primary": 2.4,
+        "rear": 0.68,
+        "oblique": 1.04,
+        "window": 0.216,
+        "edge": 0.34,
+        "gain": 0.81,
+        "lift": 0
+      }
+    ],
+    [
+      "field",
+      {
+        "reach": 0.155,
+        "clip": 0.049,
+        "pitch": 0.0058,
+        "tilt": 0.92,
+        "softness": 0.19,
+        "regularity": 0.052,
+        "window": 0.27,
+        "power": 7,
+        "facing": 0.12,
+        "authority": 4.7,
+        "boost": 1.28,
+        "cardinal": 9,
+        "rotations": {
+          "stiffness": 0.08,
+          "turn": 1.55,
+          "width": 0.16
+        },
+        "max_bend": 0,
+        "association": {
+          "spacing": 0.054,
+          "regularity": 0.083,
+          "stiffness": 0.023,
+          "amplitude": 1,
+          "native": 0.24,
+          "angle": 0.51,
+          "options": {
+            "window": 0.134,
+            "reach": 0.224,
+            "cycle": 0.064,
+            "band": 0.018
+          }
+        }
+      }
+    ],
+    [
+      "field",
+      {
+        "reach": 0.111,
+        "clip": 0.049,
+        "pitch": 0.0058,
+        "tilt": 0.92,
+        "softness": 0.19,
+        "regularity": 0.052,
+        "window": 0.27,
+        "power": 7,
+        "facing": 0.12,
+        "authority": 4.7,
+        "boost": 1.28,
+        "cardinal": 9,
+        "rotations": {
+          "stiffness": 0.08,
+          "turn": 1.55,
+          "width": 0.16
+        },
+        "max_bend": 0,
+        "association": {
+          "spacing": 0.054,
+          "regularity": 0.083,
+          "stiffness": 0.023,
+          "amplitude": 1,
+          "native": 0.24,
+          "angle": 0.51,
+          "options": {
+            "window": 0.134,
+            "reach": 0.224,
+            "cycle": 0.064,
+            "band": 0.018
+          }
+        }
+      }
+    ],
+    [
+      "width",
+      {
+        "pitch": 0.0062,
+        "radius": 0.159,
+        "penalty": 0.155,
+        "limit": 0.084,
+        "primary": 3.1,
+        "rear": 0.51,
+        "oblique": 0.92,
+        "window": 0.216,
+        "edge": 0.31,
+        "gain": 0.73,
+        "lift": 0
+      }
+    ],
+    [
+      "field",
+      {
+        "reach": 0.08,
+        "clip": 0.049,
+        "pitch": 0.0058,
+        "tilt": 0.92,
+        "softness": 0.19,
+        "regularity": 0.052,
+        "window": 0.27,
+        "power": 7,
+        "facing": 0.12,
+        "authority": 4.7,
+        "boost": 1.28,
+        "cardinal": 9,
+        "rotations": {
+          "stiffness": 0.08,
+          "turn": 1.55,
+          "width": 0.16
+        },
+        "max_bend": 0,
+        "association": {
+          "spacing": 0.054,
+          "regularity": 0.083,
+          "stiffness": 0.023,
+          "amplitude": 1,
+          "native": 0.24,
+          "angle": 0.51,
+          "options": {
+            "window": 0.134,
+            "reach": 0.224,
+            "cycle": 0.064,
+            "band": 0.018
+          }
+        }
+      }
+    ],
+    [
+      "transverse",
+      {
+        "radii": [
+          0.46,
+          0.344,
+          0.44
+        ],
+        "ridge": 0.105,
+        "hold": 1.6,
+        "range_gain": 0.42,
+        "limit": 0.064,
+        "huber": 0.061,
+        "robust": 0.047
+      }
+    ],
+    [
+      "topology",
+      [
+        [
+          "split",
+          {
+            "relax": 3,
+            "redistribute": {
+              "passes": 10,
+              "amount": 0.47,
+              "shrink": 0.15
+            }
+          }
+        ],
+        [
+          "open",
+          {
+            "start": -1.96,
+            "bend": 0.041,
+            "hull": 0.35,
+            "fit_contour": true
+          }
+        ]
+      ]
+    ],
+    [
+      "field",
+      {
+        "max_bend": 0,
+        "softness": 0.02,
+        "tilt": 0.6,
+        "reach": 0.102,
+        "pitch": 0.0038,
+        "regularity": 0.064,
+        "vertex": 0.76,
+        "rays": 0.83,
+        "clip": 0.015,
+        "sharpness": 0.24,
+        "protect": 0.92,
+        "authority": 6.7,
+        "compatible": 0.22,
+        "spread": 0.019,
+        "boost": 1.39,
+        "association": {
+          "spacing": 0.054,
+          "regularity": 0.061,
+          "stiffness": 0.041,
+          "amplitude": 0.96,
+          "native": 0.24,
+          "angle": 0.51,
+          "options": {
+            "window": 0.134,
+            "reach": 0.182,
+            "cycle": 0.044,
+            "band": 0.012
+          }
+        },
+        "power": 7,
+        "facing": 0.21
+      }
+    ],
+    [
+      "field",
+      {
+        "max_bend": 0,
+        "softness": 0.02,
+        "tilt": 0.56,
+        "reach": 0.045,
+        "pitch": 0.0031,
+        "regularity": 0.031,
+        "vertex": 0.95,
+        "rays": 0.95,
+        "clip": 0.008,
+        "sharpness": 0.39,
+        "protect": 0.88,
+        "authority": 6.7,
+        "boost": 1.28,
+        "compatible": 0.31,
+        "spread": 0.019,
+        "association": {
+          "spacing": 0.054,
+          "regularity": 0.061,
+          "stiffness": 0.041,
+          "amplitude": 0.96,
+          "native": 0.24,
+          "angle": 0.51,
+          "options": {
+            "window": 0.134,
+            "reach": 0.182,
+            "cycle": 0.044,
+            "band": 0.012
+          }
+        },
+        "power": 7,
+        "facing": 0.21
+      }
+    ],
+    [
+      "detail",
+      {
+        "dominance": 0.44,
+        "reach": 0.061,
+        "power": 1.8,
+        "gain": 1.12
+      }
+    ],
+    [
+      "field",
+      {
+        "max_bend": 0,
+        "softness": 0.02,
+        "tilt": 0.71,
+        "reach": 0.071,
+        "pitch": 0.0031,
+        "regularity": 0.04,
+        "vertex": 0.95,
+        "rays": 0.95,
+        "clip": 0.011,
+        "sharpness": 0.28,
+        "protect": 0.97,
+        "authority": 8,
+        "boost": 1.21,
+        "compatible": 0.52,
+        "spread": 0.019,
+        "association": {
+          "spacing": 0.054,
+          "regularity": 0.083,
+          "stiffness": 0.041,
+          "amplitude": 0.56,
+          "native": 0.24,
+          "angle": 0.51,
+          "options": {
+            "window": 0.134,
+            "reach": 0.182,
+            "cycle": 0.044,
+            "band": 0.012
+          },
+          "fidelity": 0.103
+        },
+        "power": 7,
+        "facing": 0.21,
+        "cardinal": 15
+      }
+    ],
+    [
+      "move",
+      {
+        "pitch": 0.012,
+        "spacing": 0.049,
+        "sigma": 0.176,
+        "limit": 0.073,
+        "ridge": 0.041,
+        "depth": 0.016,
+        "range_width": 0.147,
+        "feature": 0.104,
+        "front": 1.55,
+        "oblique": 0.31,
+        "back": 0.56,
+        "options": {
+          "window": 0.192,
+          "reach": 0.19,
+          "cycle": 0.054,
+          "band": 0.019
+        },
+        "poles": 0.09,
+        "primary": [
+          0.13,
+          0.77,
+          0.23
+        ]
+      }
+    ],
+    [
+      "move",
+      {
+        "pitch": 0.01,
+        "spacing": 0.039,
+        "sigma": 0.085,
+        "limit": 0.049,
+        "ridge": 0.049,
+        "depth": 0.011,
+        "range_width": 0.11,
+        "feature": 0.077,
+        "front": 1.51,
+        "oblique": 0.22,
+        "back": 0.49,
+        "options": {
+          "window": 0.124,
+          "reach": 0.161,
+          "cycle": 0.037,
+          "band": 0.016
+        },
+        "gain": 0.87,
+        "poles": 0.11,
+        "primary": [
+          0.09,
+          0.66,
+          0.23
+        ]
+      }
+    ],
+    [
+      "transverse",
+      {
+        "radii": [
+          0.33,
+          0.16,
+          0.28
+        ],
+        "ridge": 0.062,
+        "hold": 0.59,
+        "range_gain": 0.19,
+        "limit": 0.056,
+        "huber": 0.061,
+        "robust": 0.048
+      }
+    ],
+    [
+      "field",
+      {
+        "max_bend": 76,
+        "softness": 0.048,
+        "tilt": 0.72,
+        "reach": 0.065,
+        "pitch": 0.0031,
+        "regularity": 0.031,
+        "vertex": 0.95,
+        "rays": 0.95,
+        "clip": 0.011,
+        "sharpness": 0.28,
+        "protect": 0.88,
+        "authority": 4,
+        "boost": 1.26,
+        "compatible": 0.39,
+        "spread": 0.019,
+        "cardinal": 15,
+        "margin": 0.095,
+        "power": 5,
+        "window": 0.3
+      }
+    ],
+    [
+      "detail",
+      {
+        "reach": 0.083,
+        "dominance": 0.36,
+        "tilt": 0.78,
+        "clip": 0.013,
+        "power": 1.8,
+        "gain": 1.22,
+        "max_bend": 74
+      }
+    ]
+  ],
+  "safety": {
+    "passes": 6,
+    "options": {
+      "angle": 82,
+      "sweeps": 5,
+      "spread": 3,
+      "fraction": 0.44
+    }
+  },
+  "closure": {}
+}

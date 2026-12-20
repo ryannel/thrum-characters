@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Thrum · Depth study</title>
+  <link rel="icon" href="data:,">
+  <link href="./study.css" rel="stylesheet">
+  <script type="importmap">{"imports":{"three":"/three/build/three.module.min.js","three/addons/":"/three/examples/jsm/"}}</script>
+</head>
+<body>
+  <header>
+    <div class="brand"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+      <path d="M3 9c6-11 20-9 24-1s1 18-7 21M2 14c3-10 15-13 21-5s2 16-6 19M2 20C2 5 18 2 21 14c2 8-7 17-14 12M4 23C2 11 15 6 17 15c2 7-11 15-10 4 0-5 5-7 6-3 1 4-4 5-3 2" stroke-linecap="round"/>
+    </svg> THRUM</div>
+    <span class="byline">Depth study <b>78</b></span>
+    <div id="people" role="group" aria-label="Character"></div>
+    <a class="previous" href="http://127.0.0.1:5201/" rel="noreferrer" target="_blank">Study 75 <span aria-hidden="true">↗</span></a>
+    <span class="privacy"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="9" rx="2"/><path d="M6 9V6a4 4 0 1 1 8 0v3M10 12v3"/></svg>Private</span>
+  </header>
+  <main>
+    <div class="tools">
+      <label class="picker">Evidence
+        <select id="target" aria-label="Evidence"></select>
+      </label>
+      <label class="picker">Sculpt
+        <select id="build" aria-label="Sculpt"></select>
+      </label>
+      <div id="modes" role="group" aria-label="Display">
+        <button data-mode="clay">Clay</button>
+        <button data-mode="depth">Depth</button>
+        <button data-mode="local">Local relief</button>
+        <button data-mode="fine">Fine relief</button>
+      </div>
+    </div>
+    <section class="body">
+      <div class="work">
+        <div id="stage">
+          <div class="frame" id="reference">
+            <img id="photo" alt="Reference on the fixed source rays">
+            <span class="plate" id="sourceLabel"></span>
+          </div>
+          <div class="frame" id="model">
+            <canvas aria-label="Interactive plain clay, drag to orbit"></canvas>
+            <img id="render" alt="Depth rendered from the neutral GLB" hidden>
+            <span class="plate" id="modelLabel"></span>
+            <span class="plate" id="status"></span>
+            <button type="button" class="corner" id="reset" title="Return to the reference camera" aria-label="Reset camera">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H3v4m14-4h4v4M3 17v4h4m10 0h4v-4"/><circle cx="12" cy="12" r="4"/></svg>
+            </button>
+          </div>
+          <div class="frame" id="difference" hidden>
+            <img id="errorMap" alt="Signed error on the fixed source rays">
+            <span class="plate" id="errorLabel">Signed error</span>
+          </div>
+          <div id="waiting" role="status">Loading study…</div>
+        </div>
+        <div class="under">
+          <div id="orbit">
+            <span class="hint" id="orientation">Drag to orbit · Scroll to zoom</span>
+            <label>Light<select aria-label="Lighting" id="light"><option>Studio</option><option>Raking</option><option>Even</option><option>Wireframe</option></select></label>
+            <label>Pose<select aria-label="Pose" id="pose"></select></label>
+            <button id="play" aria-pressed="false" aria-label="Play poses"><span aria-hidden="true">▶</span> Play</button>
+          </div>
+          <div id="legend" hidden>
+            <span>Farther</span><span class="scale"></span><span>Closer</span>
+            <span class="swatch loss">Missing hit or neighbour</span><span class="swatch unavailable">No source</span>
+          </div>
+          <button type="button" id="zoom" aria-pressed="false">Inspect face</button>
+        </div>
+        <nav id="views" aria-label="Reference cameras"></nav>
+      </div>
+      <aside>
+        <div class="heading"><span id="eyebrow">Camera</span><span id="frameNumber"></span></div>
+        <h1 id="camera">Portrait</h1>
+        <div class="pose" id="angles"></div>
+        <section>
+          <h2 id="band">Absolute depth</h2>
+          <div class="measurement"><strong id="within"></strong><span>within<br><b id="limit"></b></span></div>
+          <div class="track"><div id="meter"></div></div>
+          <dl id="numbers"></dl>
+          <p id="missing" hidden></p>
+        </section>
+        <section>
+          <h2>Required views <span class="subtle">within limit</span></h2>
+          <div id="mainviews"></div>
+          <p id="gate"></p>
+        </section>
+        <section class="regions">
+          <h2><label for="region">Local check</label></h2>
+          <select id="region" aria-label="Local region"></select>
+          <div id="regionReadout"></div>
+        </section>
+        <p id="note">Statistics use the neutral GLB on fixed rays. Every missing hit fails.</p>
+      </aside>
+    </section>
+  </main>
+  <footer>
+    <span id="stamp"></span>
+    <span>Source and export share a fixed camera · model-scale mm</span>
+  </footer>
+  <div id="error" role="alert" hidden></div>
+  <script type="module" src="./viewer.js"></script>
+</body>
+</html>

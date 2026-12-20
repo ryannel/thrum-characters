@@ -1,0 +1,705 @@
+{
+  "method": "Neutral surface 10",
+  "ordering": [
+    "front",
+    "left45",
+    "above",
+    "right45",
+    "left",
+    "right",
+    "rear",
+    "left135",
+    "right135",
+    "below"
+  ],
+  "fit": {
+    "lens": true,
+    "aspect": true,
+    "contact": 0.58,
+    "strength": 0.085,
+    "outline": 0.72,
+    "detail": 1.65
+  },
+  "steps": [
+    [
+      "position",
+      {
+        "gain": 0.92,
+        "reg": 0.07,
+        "rim": 0.46,
+        "depth": 0.04,
+        "robust": 0.55
+      }
+    ],
+    [
+      "position",
+      {
+        "gain": 0.8,
+        "reg": 0.066,
+        "spacing": 0.17,
+        "pitch": 0.014,
+        "rim": 0.42,
+        "depth": 0.022,
+        "inner": 0.014,
+        "outer": 0.09,
+        "radius": 0.222,
+        "search": 0.126,
+        "step": 0.1,
+        "cycle": 0.043
+      }
+    ],
+    [
+      "complete",
+      {
+        "start": -1.96,
+        "cuff": true,
+        "bend": 0.038
+      }
+    ],
+    [
+      "solid",
+      {
+        "clearance": 1,
+        "genus": 0,
+        "pitch": 0.024,
+        "sigma": 0.042
+      }
+    ],
+    [
+      "sleeve",
+      {
+        "bend": 0.038
+      }
+    ],
+    [
+      "extent",
+      {
+        "depth": 0.19,
+        "axis": 2,
+        "iterations": 14,
+        "reach": 0.064,
+        "fair": {}
+      }
+    ],
+    [
+      "strain",
+      {
+        "pitch": 0.011,
+        "reach": 0.245,
+        "power": 8,
+        "authority": 2,
+        "window": 0.245,
+        "margin": 0.15,
+        "depth": 0.24,
+        "stretch": 0.14,
+        "gain": 1,
+        "fair": {
+          "bend": 0.16,
+          "stretch": 0.08
+        }
+      }
+    ],
+    [
+      "strain",
+      {
+        "pitch": 0.008,
+        "reach": 0.145,
+        "power": 10,
+        "authority": 4,
+        "window": 0.24,
+        "margin": 0.13,
+        "depth": 0.07,
+        "stretch": 0.09,
+        "gain": 1.06,
+        "fair": {
+          "bend": 0.12,
+          "stretch": 0.05
+        }
+      }
+    ],
+    [
+      "strain",
+      {
+        "pitch": 0.007,
+        "reach": 0.103,
+        "power": 12,
+        "authority": 4,
+        "window": 0.24,
+        "margin": 0.12,
+        "depth": 0.01,
+        "stretch": 0.09,
+        "gain": 0.96,
+        "fair": {
+          "bend": 0.115,
+          "stretch": 0.045
+        }
+      }
+    ],
+    [
+      "occluding",
+      {
+        "trim": true,
+        "radius": 0.175,
+        "penalty": 0.195,
+        "reach": 0.175,
+        "gain": 0.96,
+        "outline_weight": 0.98,
+        "vertical": 0.4,
+        "cardinal": 1.5,
+        "oblique": 0.56,
+        "poles": 0.21
+      }
+    ],
+    [
+      "occluding",
+      {
+        "trim": true,
+        "radius": 0.124,
+        "penalty": 0.15,
+        "reach": 0.133,
+        "gain": 0.94,
+        "outline_weight": 0.87,
+        "vertical": 0.45,
+        "cardinal": 2.1,
+        "oblique": 0.42,
+        "poles": 0.23
+      }
+    ],
+    [
+      "strain",
+      {
+        "pitch": 0.006,
+        "reach": 0.125,
+        "power": 11,
+        "authority": 4,
+        "window": 0.245,
+        "margin": 0.13,
+        "depth": 0.012,
+        "stretch": 0.105,
+        "steps": 6,
+        "gain": 1.02,
+        "fair": {
+          "bend": 0.18,
+          "stretch": 0.07
+        }
+      }
+    ],
+    [
+      "screen",
+      {
+        "trim": true,
+        "depth": 0.5,
+        "pitch": 0.009,
+        "stride": 0.028,
+        "radius": 0.146,
+        "sigma": 0.042,
+        "limit": 0.068,
+        "penalty": 0.158,
+        "anchor": 3.1,
+        "poles": 0.25,
+        "oblique": 0.38,
+        "edges": {
+          "anchor": 3,
+          "poles": 0.15,
+          "oblique": 0.31,
+          "outline_weight": 0.65,
+          "reach": 0.125,
+          "limit": 0.056
+        }
+      }
+    ],
+    [
+      "screen",
+      {
+        "trim": true,
+        "depth": 0.73,
+        "pitch": 0.009,
+        "stride": 0.025,
+        "radius": 0.117,
+        "sigma": 0.042,
+        "limit": 0.068,
+        "penalty": 0.158,
+        "anchor": 2.6,
+        "poles": 0.32,
+        "oblique": 0.41,
+        "edges": {
+          "anchor": 3,
+          "poles": 0.15,
+          "oblique": 0.31,
+          "outline_weight": 0.84,
+          "reach": 0.125,
+          "limit": 0.056
+        }
+      }
+    ],
+    [
+      "space",
+      {
+        "pitch": 0.0075,
+        "jump": 0.156,
+        "slack": 0.076,
+        "reach": 0.122,
+        "clip": 0.064,
+        "hold": 0.78,
+        "smooth": 4,
+        "relax": 0.5,
+        "poles": 0.24
+      }
+    ],
+    [
+      "occluding",
+      {
+        "radius": 0.103,
+        "penalty": 0.192,
+        "reach": 0.125,
+        "gain": 0.92,
+        "trim": true,
+        "outline_weight": 0.62,
+        "vertical": 0.28,
+        "cardinal": 2.1,
+        "oblique": 0.42,
+        "poles": 0.12
+      }
+    ],
+    [
+      "space",
+      {
+        "pitch": 0.0075,
+        "jump": 0.156,
+        "slack": 0.076,
+        "reach": 0.122,
+        "clip": 0.064,
+        "hold": 0.78,
+        "smooth": 4,
+        "relax": 0.5,
+        "poles": 0.24
+      }
+    ],
+    [
+      "occluding",
+      {
+        "radius": 0.073,
+        "penalty": 0.14,
+        "reach": 0.096,
+        "gain": 0.92,
+        "trim": true,
+        "outline_weight": 0.5,
+        "vertical": 0.27,
+        "cardinal": 2.4,
+        "oblique": 0.38,
+        "poles": 0.11
+      }
+    ],
+    [
+      "solid",
+      {
+        "clearance": 1,
+        "genus": 0,
+        "pitch": 0.02,
+        "sigma": 0.026,
+        "carving": {
+          "fraction": 0.38
+        }
+      }
+    ],
+    [
+      "smooth",
+      {
+        "radius": 0.224,
+        "lower": 0.19,
+        "cap": 0.034,
+        "influence": 2.9,
+        "repeats": 3
+      }
+    ],
+    [
+      "strain",
+      {
+        "pitch": 0.006,
+        "reach": 0.125,
+        "power": 11,
+        "authority": 4,
+        "window": 0.245,
+        "margin": 0.13,
+        "depth": 0.012,
+        "stretch": 0.105,
+        "steps": 6,
+        "gain": 1.02,
+        "fair": {
+          "bend": 0.18,
+          "stretch": 0.07
+        }
+      }
+    ],
+    [
+      "smooth",
+      {
+        "radius": 0.092,
+        "lower": 0.12,
+        "pitch": 0.008,
+        "cap": 0.018,
+        "influence": 2.4,
+        "repeats": 2
+      }
+    ],
+    [
+      "curvature",
+      {
+        "radius": 0.082,
+        "reach": 0.222,
+        "limit": 0.061,
+        "poles": 0.81,
+        "protect": 0.047,
+        "weak": 0.14,
+        "penalty": 0.24,
+        "gain": 1.28
+      }
+    ],
+    [
+      "space",
+      {
+        "pitch": 0.006,
+        "jump": 0.13,
+        "slack": 0.063,
+        "reach": 0.11,
+        "clip": 0.044,
+        "hold": 1,
+        "smooth": 6,
+        "relax": 0.54,
+        "poles": 0.23
+      }
+    ],
+    [
+      "screen",
+      {
+        "trim": true,
+        "depth": 0.28,
+        "pitch": 0.0065,
+        "stride": 0.021,
+        "radius": 0.086,
+        "sigma": 0.019,
+        "limit": 0.033,
+        "penalty": 0.16,
+        "anchor": 3.45,
+        "poles": 0.25,
+        "oblique": 0.33,
+        "edges": {
+          "anchor": 3,
+          "poles": 0.19,
+          "oblique": 0.33,
+          "outline_weight": 0.64,
+          "reach": 0.073,
+          "limit": 0.04
+        },
+        "edge_weight": 0.9
+      }
+    ],
+    [
+      "curvature",
+      {
+        "radius": 0.047,
+        "reach": 0.17,
+        "pitch": 0.007,
+        "limit": 0.037,
+        "poles": 0.95,
+        "stride": 0.02,
+        "protect": 0.034,
+        "weak": 0.33,
+        "penalty": 0.27,
+        "gain": 1.11
+      }
+    ],
+    [
+      "occluding",
+      {
+        "radius": 0.057,
+        "penalty": 0.167,
+        "reach": 0.076,
+        "gain": 0.93,
+        "trim": true,
+        "outline_weight": 0.59,
+        "vertical": 0.32,
+        "cardinal": 2.4,
+        "oblique": 0.36,
+        "poles": 0.14
+      }
+    ],
+    [
+      "strain",
+      {
+        "pixels": true,
+        "axis_mix": 0.18,
+        "steps": 14,
+        "detail": {
+          "band": 0.087,
+          "tilt": 0.82,
+          "facing": 0.21,
+          "depth_scale": 0.121
+        },
+        "vertex": 0.5,
+        "pitch": 0.0058,
+        "reach": 0.102,
+        "power": 4,
+        "authority": 2.6,
+        "window": 0.251,
+        "margin": 0.04,
+        "depth": 0.019,
+        "stretch": 0.076,
+        "gain": 1.18,
+        "floor": 0.018,
+        "ray": 0.57,
+        "ray_power": 6,
+        "clip": 0.042,
+        "cardinal": 0.1,
+        "oblique_floor": 0.5,
+        "fair": {
+          "bend": 0.185,
+          "stretch": 0.055
+        }
+      }
+    ],
+    [
+      "split",
+      {
+        "relax": 3
+      }
+    ],
+    [
+      "clearance",
+      {
+        "jump": 0.095,
+        "match": 0.067,
+        "outer": 0,
+        "slab": 0.92,
+        "oblique": 0.15,
+        "poles": 0.05,
+        "smooth": 6,
+        "continuous": true
+      }
+    ],
+    [
+      "strain",
+      {
+        "pitch": 0.005,
+        "reach": 0.065,
+        "power": 12,
+        "authority": 4,
+        "window": 0.24,
+        "margin": 0.095,
+        "depth": 0.01,
+        "stretch": 0.14,
+        "steps": 10,
+        "gain": 1.18,
+        "fair": {
+          "bend": 0.14,
+          "stretch": 0.05
+        }
+      }
+    ],
+    [
+      "strain",
+      {
+        "pitch": 0.0043,
+        "reach": 0.035,
+        "power": 16,
+        "authority": 6,
+        "window": 0.193,
+        "margin": 0.075,
+        "depth": 0,
+        "stretch": 0.105,
+        "steps": 8,
+        "gain": 1.16,
+        "fair": {
+          "bend": 0.09,
+          "stretch": 0.04
+        }
+      }
+    ],
+    [
+      "strain",
+      {
+        "pitch": 0.0042,
+        "reach": 0.079,
+        "power": 5,
+        "authority": 2,
+        "window": 0.353,
+        "margin": 0.195,
+        "depth": 0,
+        "stretch": 0.105,
+        "steps": 10,
+        "gain": 1.19,
+        "floor": 0.042,
+        "ray": 0.97,
+        "ray_power": 6,
+        "clip": 0.021,
+        "cardinal": 19,
+        "oblique_floor": 0.018,
+        "fair": {
+          "bend": 0.105,
+          "stretch": 0.033
+        }
+      }
+    ],
+    [
+      "strain",
+      {
+        "vertex": 0.77,
+        "pitch": 0.003,
+        "reach": 0.042,
+        "power": 5,
+        "authority": 6,
+        "window": 0.365,
+        "margin": 0.13,
+        "depth": 0,
+        "stretch": 0.064,
+        "steps": 6,
+        "gain": 1.19,
+        "floor": 0.018,
+        "ray": 0.97,
+        "ray_power": 7,
+        "clip": 0.019,
+        "cardinal": 21,
+        "oblique_floor": 0.012,
+        "fair": {
+          "bend": 0.047,
+          "stretch": 0.017
+        }
+      }
+    ],
+    [
+      "open",
+      {
+        "start": -1.96,
+        "bend": 0.038
+      }
+    ],
+    [
+      "strain",
+      {
+        "pixels": true,
+        "axis_mix": 0.14,
+        "steps": 21,
+        "detail": {
+          "band": 0.055,
+          "tilt": 0.48,
+          "facing": 0.17,
+          "depth_scale": 0.096
+        },
+        "vertex": 0.85,
+        "pitch": 0.0038,
+        "reach": 0.055,
+        "power": 5,
+        "authority": 2.4,
+        "window": 0.245,
+        "margin": 0.047,
+        "depth": 0,
+        "stretch": 0.061,
+        "gain": 1.31,
+        "floor": 0.015,
+        "ray": 0.7,
+        "ray_power": 7,
+        "clip": 0.02,
+        "cardinal": 1.8,
+        "oblique_floor": 0.38,
+        "fair": {
+          "bend": 0.091,
+          "stretch": 0.03
+        }
+      }
+    ],
+    [
+      "strain",
+      {
+        "pixels": true,
+        "vertex": 0.9,
+        "pitch": 0.0037,
+        "reach": 0.058,
+        "power": 3.1,
+        "authority": 2.5,
+        "window": 0.285,
+        "margin": 0.067,
+        "depth": 0,
+        "stretch": 0.082,
+        "steps": 6,
+        "gain": 1.04,
+        "floor": 0.018,
+        "ray": 0.45,
+        "ray_power": 7,
+        "clip": 0.013,
+        "cardinal": 5,
+        "oblique_floor": 0.15,
+        "fair": {
+          "bend": 0.036,
+          "stretch": 0.013
+        },
+        "detail": {
+          "band": 0.059,
+          "tilt": 0.27,
+          "facing": 0.41
+        }
+      }
+    ],
+    [
+      "strain",
+      {
+        "pixels": true,
+        "vertex": 0.9,
+        "pitch": 0.0037,
+        "reach": 0.04,
+        "power": 5,
+        "authority": 6,
+        "window": 0.365,
+        "margin": 0.13,
+        "depth": 0,
+        "stretch": 0.053,
+        "steps": 6,
+        "gain": 1.36,
+        "floor": 0.018,
+        "ray": 0.97,
+        "ray_power": 7,
+        "clip": 0.013,
+        "cardinal": 21,
+        "oblique_floor": 0.012,
+        "fair": {
+          "bend": 0.036,
+          "stretch": 0.013
+        }
+      }
+    ],
+    [
+      "recess",
+      {
+        "carve": true,
+        "amount": 0.89,
+        "length": 4.5,
+        "steps": 58,
+        "align": 2.7,
+        "flow": 0.41,
+        "size": 1.09,
+        "cross": 0.94,
+        "increment": 3,
+        "wet": 0.65
+      }
+    ],
+    [
+      "recess",
+      {
+        "edge": true,
+        "anchor": 6,
+        "poles": 0.09,
+        "oblique": 0.19,
+        "range_weight": 1.2,
+        "reach": 0.064,
+        "limit": 0.051,
+        "jump": 0.052,
+        "radius": 0.052,
+        "penalty": 0.11,
+        "pitch": 0.004
+      }
+    ],
+    [
+      "base",
+      {}
+    ]
+  ]
+}

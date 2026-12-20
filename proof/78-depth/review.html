@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Thrum · Sculpt review</title>
+  <link rel="icon" href="data:,">
+  <link href="./study.css" rel="stylesheet">
+  <link href="./review.css" rel="stylesheet">
+  <script type="importmap">{"imports":{"three":"/three/build/three.module.min.js","three/addons/":"/three/examples/jsm/"}}</script>
+</head>
+<body>
+  <header>
+    <div class="brand"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+      <path d="M3 9c6-11 20-9 24-1s1 18-7 21M2 14c3-10 15-13 21-5s2 16-6 19M2 20C2 5 18 2 21 14c2 8-7 17-14 12M4 23C2 11 15 6 17 15c2 7-11 15-10 4 0-5 5-7 6-3 1 4-4 5-3 2" stroke-linecap="round"/>
+    </svg> THRUM</div>
+    <span class="byline">Sculpt review</span>
+    <div id="people" role="group" aria-label="Character"></div>
+    <button id="details" aria-expanded="false">Measurements</button>
+  </header>
+  <main>
+    <div class="summary">
+      <div><h1 id="viewTitle"></h1><span id="update"></span></div>
+      <div class="versions" aria-label="Sculpt version">
+        <button id="now">Latest sculpt</button><button id="baseline">Earlier sculpt</button>
+      </div>
+    </div>
+    <div id="archive" hidden>
+      <label class="picker">Source<select id="target" aria-label="Evidence"></select></label>
+      <label class="picker">Experiment<select id="build" aria-label="Sculpt"></select></label>
+      <a href="/">Return to comparison</a>
+    </div>
+    <section class="body">
+      <div class="work">
+        <div class="panels">
+          <div class="switches"><strong>Reference</strong><div id="refModes" role="group" aria-label="Reference display">
+            <button data-ref="photo">Photo</button><button data-ref="depth">Depth</button><button data-ref="normal">Normals</button>
+          </div></div>
+          <div class="switches"><strong>Sculpt</strong><div id="modes" role="group" aria-label="Sculpt display">
+            <button data-mode="clay">Clay</button><button data-mode="depth">Depth</button><button data-mode="normal">Normals</button><button hidden id="showError" data-mode="error">Error</button>
+          </div></div>
+        </div>
+        <div id="stage">
+          <div class="frame" id="reference">
+            <img id="photo" alt="Reference on the fixed source rays">
+            <span class="plate" id="sourceLabel"></span>
+            <button type="button" class="corner" id="raw" hidden>Raw depth</button>
+            <i class="pointer" hidden></i>
+          </div>
+          <div class="frame" id="model">
+            <canvas aria-label="Interactive plain clay, drag to orbit"></canvas>
+            <img id="render" alt="Depth rendered from the neutral GLB" hidden>
+            <span class="plate" id="modelLabel"></span><i class="pointer" hidden></i>
+            <span class="plate" id="status" hidden></span>
+            <button type="button" class="corner" id="reset" title="Return to the reference camera" aria-label="Reset camera">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H3v4m14-4h4v4M3 17v4h4m10 0h4v-4"/><circle cx="12" cy="12" r="4"/></svg>
+            </button>
+          </div>
+          <div class="frame" id="difference" hidden>
+            <img id="errorMap" alt="Signed error on the fixed source rays">
+            <span class="plate" id="errorLabel">Signed error</span>
+          </div>
+          <div id="scrub" hidden><span></span><input id="divider" aria-label="Comparison divider" type="range" min="0" max="100" step="0.1" value="50"></div>
+          <div id="waiting" role="status">Loading comparison…</div>
+        </div>
+        <div class="under">
+          <div id="errorModes" class="versions" role="group" aria-label="Error scale" hidden>
+            <button data-band="depth">Depth</button><button data-band="local">Local</button><button data-band="fine">Fine</button>
+          </div>
+          <div id="mapInfo" hidden></div>
+          <button type="button" id="motion" aria-expanded="false">Light &amp; pose</button>
+          <div id="orbit">
+            <span class="hint" id="orientation">Drag to orbit · Scroll to zoom</span>
+            <label>Light<select aria-label="Lighting" id="light"><option>Studio</option><option>Raking</option><option>Even</option><option>Wireframe</option></select></label>
+            <label>Pose<select aria-label="Pose" id="pose"></select></label>
+            <button id="play" aria-pressed="false" aria-label="Play poses"><span aria-hidden="true">▶</span> Play</button>
+          </div>
+          <div id="legend" hidden>
+            <span>Farther</span><span class="scale"></span><span>Closer</span>
+            <span class="swatch loss">Missing hit or neighbour</span><span class="swatch unavailable">No source</span>
+          </div>
+          <div id="comparisonTools">
+          <button type="button" id="pair" title="Show the same map on both sides">Match maps</button>
+          <button type="button" id="overlay" aria-pressed="false">Slider</button>
+          <button type="button" id="zoom" aria-pressed="false">Inspect face</button></div>
+        </div>
+        <nav id="views" aria-label="Reference cameras"></nav>
+      </div>
+      <aside hidden>
+        <div class="heading"><span id="eyebrow">Camera</span><span id="frameNumber"></span></div>
+        <h1 id="camera">Portrait</h1>
+        <p id="measurementNote"></p>
+        <div class="pose" id="angles"></div>
+        <section>
+          <h2 id="band">Absolute depth</h2>
+          <div class="measurement"><strong id="within"></strong><span>within<br><b id="limit"></b></span></div>
+          <div class="track"><div id="meter"></div></div>
+          <dl id="numbers"></dl>
+          <p id="missing" hidden></p>
+        </section>
+        <section>
+          <h2>Required views <span class="subtle">within limit</span></h2>
+          <div id="mainviews"></div>
+          <p id="gate"></p>
+        </section>
+        <section class="regions">
+          <h2><label for="region">Local check</label></h2>
+          <select id="region" aria-label="Local region"></select>
+          <div id="regionReadout"></div>
+        </section>
+        <p id="note">Statistics use the neutral GLB on fixed rays. Every missing hit fails.</p>
+      </aside>
+    </section>
+  </main>
+  <footer>
+    <span id="stamp" hidden></span>
+    <span id="caption"></span>
+  </footer>
+  <div id="error" role="alert" hidden></div>
+  <script type="module" src="./review.js"></script>
+</body>
+</html>

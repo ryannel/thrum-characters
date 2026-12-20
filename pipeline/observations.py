@@ -190,9 +190,13 @@ def sparse_opening(m,landmarks):
              cornerInsetMm=inset.round(4).tolist(),lips=np.array([a,b,c,e]).round(4).tolist())
 
 
-def load(fit):
+def load(fit,*,mouth_offset=None):
     d=fit.d;folder=d/'performance'
     ref=(fit.pts-fit.center)*[100/fit.scale,-100/fit.scale]
+    orientation=getattr(fit,'portrait_rotation',None)
+    if orientation is not None:
+        ref=ref@orientation
+    falloff=None
     out={}
     for n,labels in enumerate((*SETS,('blink',))):
         file=folder/f'lips-{n}-mask.png'
@@ -208,12 +212,30 @@ def load(fit):
             if pts is None:continue
             raw=(pts-fit.center)*[100/fit.scale,-100/fit.scale]
             M,bias,err=similarity(raw,ref)
-            if k=='neutral':M=np.eye(2);bias=np.zeros(2)
+            if k=='neutral':
+                M=np.eye(2) if orientation is None else orientation
+                bias=np.zeros(2)
             A=np.diag([100/fit.scale,-100/fit.scale])@M
             B=bias-fit.center@A
             lm=pts@A+B
             result={'source':str(path.relative_to(d)), 'alignmentMm':round(err,4),
                     'matrix':np.vstack([A,B]).round(8).tolist(),'landmarks':lm.round(4)}
+            if mouth_offset is not None:
+                # The compact performances belong to an earlier neutral.
+                # Carry the same translation across all expressions and
+                # their dental crops. Preserve the orbital camera.
+                if masks is not None:
+                    raise ValueError('Only compact studies need this transfer')
+                B=B+mouth_offset
+                lm=pts@A+B
+                result['mouthMatrix']=np.vstack([A,B]).round(8).tolist()
+                if falloff is None:
+                    # Measure once in rest coordinates. Expressions must
+                    # not modulate the registration itself.
+                    y=ref[[2,0],1]
+                    falloff=ramp(y[0],y[1],ref[:,1])[:,None]
+                    falloff[np.unique(UP+LO+LAB+BASE)]=1.
+                result['landmarks']+=falloff*mouth_offset
             if k in rects:
                 m=measure_cell(masks,**rects[k],transform=(A,B),landmarks=lm,photograph=image,fields=fields)
                 if m:result['mouth']=m

@@ -17,7 +17,8 @@ extern "C" void project(int w,int h,int n,const float* xyz,const int* tri,float*
    float u=((x-a[0])*y2-(y-a[1])*x2)/det,v=(x1*(y-a[1])-y1*(x-a[0]))/det;
    if(u<-.00001f||v<-.00001f||u+v>1.00001f)continue;
    int k=y*w+x;
-   float z=a[2]+u*(b[2]-a[2])+v*(c[2]-a[2]);
+   // Preserve exact vertex depths even when subtracting a distant neighbour.
+   float z=u==1.f&&v==0.f?b[2]:(v==1.f&&u==0.f?c[2]:a[2]+u*(b[2]-a[2])+v*(c[2]-a[2]));
    if(z<=depth[k])continue;
    hit[k]=i;depth[k]=z;bary[k*2]=u;bary[k*2+1]=v;
   }

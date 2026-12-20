@@ -325,6 +325,8 @@ def verify(names,report,jobs=1):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     subs=parser.add_subparsers(dest='cmd',required=True)
+    from turnaround import workflow as depth_workflow
+    depth_workflow.command(subs,identifier)
     p=subs.add_parser('init',help='Stage a single concept locally without network work')
     p.add_argument('name',type=identifier)
     p.add_argument('image',type=Path)
@@ -415,6 +417,8 @@ def main():
             p.add_argument('--jobs',type=int,choices=(1,2,3),default=1,
                            help='Run checks for separate detail levels concurrently')
     o=parser.parse_args()
+    if o.cmd=='depth':
+        return depth_workflow.execute(o,new_recipe(o.name,o.recipe))
     if o.cmd=='hair-review':
         return run(PYTHON,'scripts/hair_review.py',*o.names,'--url',o.url,'--out',o.out.resolve())
     if o.cmd=='hair-roots':

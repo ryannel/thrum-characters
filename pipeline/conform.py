@@ -216,6 +216,7 @@ class Fit:
     camera_cage:np.ndarray|None=None
     identity:dict|None=None
     studies:dict|None=None
+    portrait_rotation:np.ndarray|None=None
 
     @property
     def dental_origin(self):
@@ -225,11 +226,17 @@ class Fit:
         return np.array([0.,self.eye_y,self.eye_z])+.01*np.asarray(frame)
 
     def pixels(self,p):
-        return (p[...,:2]-[0,self.eye_y])*[self.scale,-self.scale]+self.center
+        local=p[...,:2]-[0,self.eye_y]
+        if self.portrait_rotation is not None:
+            local=local@self.portrait_rotation.T
+        return local*[self.scale,-self.scale]+self.center
     def project_target(self,p):
         return (p[...,:2]-[0,self.eye_y])*[self.ss,-self.ss]+self.s0
     def to_world(self,p):
-        return (p-self.center)/[self.scale,-self.scale]+[0,self.eye_y]
+        local=(p-self.center)/[self.scale,-self.scale]
+        if self.portrait_rotation is not None:
+            local=local@self.portrait_rotation
+        return local+[0,self.eye_y]
 
 def posterior_alignment(vertices,cloud,legacy,proposed):
     """Choose one coherent posterior warp using both sides of the sculpt.

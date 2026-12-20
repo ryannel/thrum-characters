@@ -1,0 +1,41 @@
+{
+  "passes": [
+    [
+      "transverse",
+      {
+        "radii": [
+          0.46,
+          0.344,
+          0.44
+        ],
+        "ridge": 0.105,
+        "hold": 1.6,
+        "range_gain": 0.42,
+        "limit": 0.064,
+        "huber": 0.061,
+        "robust": 0.047
+      }
+    ],
+    [
+      "round",
+      {
+        "radius": 0.065,
+        "low": 0.138,
+        "high": 0.35,
+        "retain": 0.25,
+        "expand": 1,
+        "hold": 0.88
+      }
+    ],
+    [
+      "detail",
+      {}
+    ],
+    [
+      "condition",
+      {}
+    ]
+  ],
+  "attachment": 0.28,
+  "closure": {}
+}

@@ -1,0 +1,399 @@
+"""Private, read-only viewer. Each named route serves one explicitly registered reference set."""
+
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from functools import lru_cache
+from hashlib import sha256
+from urllib.parse import urlsplit
+import json, mimetypes, shutil
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+BANK = ROOT / ".cache/surface80"
+THREE = ROOT / "node_modules/three"
+FILES = {
+    "/": HERE / "index.html",
+    "/live.js": HERE / "live.js",
+    "/compare/": HERE / "compare.html",
+    "/compare.js": HERE / "compare.js",
+    "/people.js": HERE / "people.js",
+    "/three.module.js": THREE / "build/three.module.min.js",
+    "/three.core.min.js": THREE / "build/three.core.min.js",
+    "/controls.js": THREE / "examples/jsm/controls/OrbitControls.js",
+}
+FILES.update({
+    "/motion/": HERE / "motion.html",
+    "/motion.js": HERE / "motion.js",
+    "/motion.css": HERE / "motion.css",
+})
+for library in ("loaders/GLTFLoader", "controls/OrbitControls", "utils/BufferGeometryUtils",
+                "utils/SkeletonUtils"):
+    FILES["/addons/" + library + ".js"] = THREE / "examples/jsm" / (library + ".js")
+for module in "studio materials oral cornea ocular lash beard assets performance poses".split():
+    FILES["/web/" + module + ".js"] = ROOT / "web" / (module + ".js")
+
+VIEWS = (
+    "front",
+    "left45",
+    "left",
+    "left135",
+    "rear",
+    "right135",
+    "right",
+    "right45",
+    "above",
+    "below",
+)
+
+
+def subjects():
+    result = {}
+    for file in sorted((BANK / "subjects").glob("*.json")):
+        name, mark, variant = file.stem.partition("~")
+        if not name.replace("-", "").replace("_", "").isalnum():
+            continue
+        if mark and not variant.replace("-", "").isalnum():
+            continue
+        row = json.loads(file.read_text())
+        folder = (BANK / row["path"]).resolve()
+        expected = (BANK / "sheets" / name).resolve()
+        if folder.name != "live" or folder.parent.parent != expected or BANK not in folder.parents:
+            continue
+        src = json.loads((folder.parent / "source.json").read_text())
+        if (
+            row["sheet"] == src["sheet"]
+            and src["name"] == name
+            and (variant or "hybrid") == src.get("variant", "hybrid")
+        ):
+            result[file.stem] = (folder, src["sheet"])
+    return result
+
+
+def current():
+    # The selector is written locally, never supplied by a URL.
+    pointer = BANK / "active.json"
+    if not pointer.exists():
+        return BANK / "live"
+    info = json.loads(pointer.read_text())
+    target = (BANK / info["path"]).resolve()
+    if target.name != "live" or BANK not in target.parents:
+        raise ValueError("Invalid snapshot")
+    return target
+
+
+@lru_cache(maxsize=32)
+def _summary(path, inode, modified, size):
+    # Avoid parsing millions of inspection coordinates on every thumbnail,
+    # poll and WebGL fetch. Files are replaced atomically by the publisher.
+    data = json.loads(path.read_bytes())
+    doc = {k: v for k, v in data.items() if k != "steps"}
+    doc["steps"] = [
+        dict({k: v for k, v in item.items() if k not in ("review", "inspections", "cameras")},
+             cameraHash=sha256(json.dumps(item.get("cameras"), sort_keys=True).encode()).hexdigest())
+        for item in data["steps"]
+    ]
+    return doc
+
+
+def summary(path):
+    stat = path.stat()
+    return _summary(path, stat.st_ino, stat.st_mtime_ns, stat.st_size)
+
+
+def append_finish(series, addition):
+    """Attach an optional refinement to exactly its parent in the live history.
+
+    The numeric index is solely for navigation. Both fits used ten cameras.
+    A new source or solver invalidates this pointer without rewriting history.
+    """
+    if len(addition.get("steps", [])) != 1 or not series.get("steps"):
+        return series
+    base = series["steps"][-1]
+    result = addition["steps"][0]
+    if not (
+        result.get("refined")
+        and base.get("stage") == result.get("stage") == len(result.get("used", [])) == 10
+        and base["key"] == result["parentKey"]
+        and base["solverKey"] == result["parentSolver"]
+        and series["sheet"] == addition["sheet"] == base["sheet"] == result["sheet"]
+        and base["used"] == result["used"]
+        and base.get("cameras") == result.get("cameras")
+        and base.get("cameraHash") == result.get("cameraHash")
+        and base.get("range") == result.get("range")
+        and result.get("neutralGlb", {}).get("viewerMesh") == result.get("key")
+        and result["key"] != base["key"]
+        and set(result.get("changes", {})) == set(base["used"])
+        and all(change["previous"] == base["key"] and change["current"] == result["key"]
+                for change in result["changes"].values())
+    ):
+        return series
+    stage = dict(result, stage=base["stage"] + 1)
+    return dict(series, steps=[*series["steps"], stage],
+                updated=max(series["updated"], addition["updated"]))
+
+
+def turn_hints(folder, series, *, full):
+    """Only attach review rectangles to the exact measured export."""
+    from datetime import datetime, timezone
+    updated = series["updated"]
+    for row in series["steps"]:
+        key = row.get("key", "")
+        if len(key) != 16 or any(c not in "0123456789abcdef" for c in key):
+            continue
+        path = folder / (key + ".turns.json")
+        if not path.is_file():
+            continue
+        stamp = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).isoformat()
+        updated = max(updated, stamp)
+        if not full:
+            continue
+        data = json.loads(path.read_bytes())
+        if not (
+            data["export"] == row["key"]
+            and data["sheet"] == series["sheet"] == row["sheet"]
+            and data["solver"] == row.get("solverKey")
+            and data["glb"] == row.get("neutralGlb", {}).get("sha256")
+        ):
+            continue
+        for view, focus in data["views"].items():
+            entry = row.get("inspections", {}).get(view)
+            if entry is None or entry.get("view") != view:
+                continue
+            entry["turnStepMm"] = data["turnStepMm"]
+            for field in ("ridges", "flattened"):
+                entry["focus"][field] = focus[field]
+    return dict(series, updated=updated)
+
+
+def trial_key(folder, sheet, *, earlier=False, candidate=False):
+    """Offer the other side of a checked comparison at its original calibration."""
+    link = folder / ("candidate-steps.json" if candidate else "trial-steps.json")
+    work = folder / "work-steps.json"
+    if not (link.is_file() and work.is_file()):
+        return None
+    doc = summary(link)
+    match = doc.get("matchedTrial")
+    if not match or doc.get("sheet") != sheet or len(doc["steps"]) != 2:
+        return None
+    old, new = doc["steps"]
+    series = history(work)
+    if not series["steps"] or series["sheet"] != sheet:
+        return None
+    current = series["steps"][-1]
+    reference, other = (new, old) if earlier else (old, new)
+    if not (
+        old.get("previous") and new.get("trial")
+        and match.get("before") == old.get("key")
+        and match.get("after") == new.get("key")
+        and reference.get("key") == current.get("key") != other.get("key")
+        and (not earlier or (
+            current.get("neutralGlb", {}).get("viewerMesh") == current.get("key")
+            and old.get("neutralGlb", {}).get("viewerMesh") == old.get("key")
+        ))
+        and len(match.get("checked", [])) == 10
+        and match["checked"] == new.get("used")
+        and new.get("neutralGlb", {}).get("viewerMesh") == new.get("key")
+        and old.get("calibration") == new.get("calibration")
+        and (current.get("calibration") == old.get("calibration") or (
+            earlier and new.get("generationCalibration")
+            and new["generationCalibration"] == current.get("calibration")
+        ))
+        and all(current.get(k) == old.get(k) == new.get(k)
+                for k in ("used", "sheet", "range", "cameraHash"))
+    ):
+        return None
+    return other["key"]
+
+
+def history(path, *, full=False):
+    """Summary and full requests use the same parent selection."""
+    read = (lambda p: json.loads(p.read_bytes())) if full else summary
+    series = read(path)
+    if path.name == "work-steps.json":
+        pointer = path.with_name("refined.json")
+        if pointer.is_file():
+            series = append_finish(series, read(pointer))
+        return turn_hints(path.parent, series, full=full)
+    if path.name == "first-steps.json":
+        return turn_hints(path.parent, series, full=full)
+    return series
+
+
+def summary_fields(web, sheet):
+    data = summary(web / "steps.json")
+    rows = [s for s in data["steps"] if not s.get("previous")]
+    if data["sheet"] != sheet or any(r["sheet"] != sheet for r in rows):
+        raise ValueError("Mixed reference sheets")
+    return dict(
+        stage=rows[-1]["stage"] if rows else 0,
+        ready=any(s["stage"] == 2 and s.get("frontFixed") for s in rows),
+        updated=data.get("updated"),
+    )
+
+
+def routes(web, control=False, work=False, *, trial=False, first=False, candidate=False):
+    listed = FILES.copy()
+    for name in (
+        "steps.json",
+        "views.json",
+        "original-sheet.jpg",
+        "original-sheet.png",
+        "original-normal.png",
+        "original-depth.png",
+        "original-raw.jpg",
+        "original-raw.png",
+    ):
+        listed["/" + name] = web / name
+    for key in VIEWS:
+        for ext in ("photo.jpg", "normal.jpg", "depth.jpg", "normal.png", "depth.png", "photo.png"):
+            file = key + "-" + ext
+            listed["/" + file] = web / file
+    if web == BANK / "live":
+        listed.update(
+            {
+                "/front-source.png": ROOT / "sources/orla/depth.png",
+                "/front-normals.png": web / "front-match.png",
+                "/front-before.png": web / "front-before.png",
+                "/front-corrected.png": web / "front-corrected.png",
+            }
+        )
+    if control:
+        for name in ("views.json", "steps.json"):
+            listed["/" + name] = web / ("control-" + name)
+    if work:
+        mode = "first" if first else "candidate" if candidate else "trial" if trial else "work"
+        listed["/steps.json"] = web / (mode + "-steps.json")
+    for rec in history(listed["/steps.json"])["steps"]:
+        key = rec["key"]
+        if len(key) != 16 or not key.isalnum():
+            raise ValueError("Invalid export id")
+        for ext in (".bin", ".ao"):
+            listed["/" + key + ext] = web / (key + ext)
+        if work:
+            for delta in rec.get("changes", {}).values():
+                name = delta.get("image", "")
+                if (name.endswith(".delta.png") and len(name)==26
+                        and all(c in "0123456789abcdef" for c in name[:16])):
+                    listed["/" + name] = web / name
+    return listed
+
+
+class Request(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def metadata(self, value):
+        data = json.dumps(value, separators=(",", ":")).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "private, no-store")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        path = urlsplit(self.path).path
+        if path == "/people.json":
+            current_folder = current()
+            data = json.dumps(
+                [
+                    dict(
+                        id=name,
+                        title=name.partition("~")[0].title(),
+                        sheet=sheet,
+                        group=name.partition("~")[0],
+                        variant=name.partition("~")[2] or "hybrid",
+                        default=folder == current_folder,
+                        control=(folder / "control-steps.json").exists(),
+                        surface=(folder / "work-steps.json").is_file(),
+                        first=(folder / "first-steps.json").is_file(),
+                        trial=trial_key(folder, sheet),
+                        candidate=trial_key(folder, sheet, candidate=True),
+                        earlierTrial=trial_key(folder, sheet, earlier=True),
+                        workUpdated=(history(folder / "work-steps.json").get("updated")
+                                     if (folder / "work-steps.json").is_file() else None),
+                        **summary_fields(folder, sheet),
+                    )
+                    for name, (folder, sheet) in sorted(
+                        subjects().items(), key=lambda item: item[1][0] != current_folder
+                    )
+                ]
+            ).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "private, no-store")
+            self.end_headers()
+            self.wfile.write(data)
+            return
+        if path == "/cast.json" or path.startswith("/characters/"):
+            from motion_assets import cast
+            exports = list(cast(subjects()))
+            if path == "/cast.json":
+                return self.metadata({k: row for k,row,_ in exports})
+            file = next((files[k] for name,_,files in exports for k in files
+                         if path == f"/characters/{name}/{k}"), None)
+        elif path.startswith(("/people/", "/control/", "/work/", "/trial/", "/candidate/", "/first/")):
+            _, mode, name, *parts = path.split("/")
+            sep = bool(parts)
+            resource = "/".join(parts)
+            item = subjects().get(name)
+            if not item or not sep:
+                return self.send_error(404)
+            folder, code = item
+            control = mode == "control"
+            work = mode in ("work","trial","first","candidate")
+            prefix = mode+"-" if control or work else ""
+            requested = folder / (prefix + "steps.json")
+            if not requested.is_file():
+                return self.send_error(404)
+            series = history(requested)
+            if series["sheet"] != code:
+                return self.send_error(409)
+            if resource == "version.json":
+                return self.metadata({"updated": series.get("updated")})
+            if resource == "summary.json":
+                return self.metadata(series)
+            if mode in ("work","first") and resource == "steps.json":
+                return self.metadata(history(requested, full=True))
+            file = routes(folder, control, work, trial=mode=="trial", first=mode=="first", candidate=mode=="candidate").get("/" + resource)
+        else:
+            if path == "/version.json":
+                return self.metadata({"updated": summary(current() / "steps.json").get("updated")})
+            file = FILES.get(path) or routes(current()).get(path)
+        compressed = False
+        if file is not None and file.suffix == ".bin" and not file.is_file():
+            from mesh_store import actual, stored_size, reader
+            if actual(file).is_file():
+                try:
+                    size = stored_size(file)
+                except ValueError:
+                    return self.send_error(409)
+                compressed = True
+        if file is None or not (compressed or file.is_file()):
+            return self.send_error(404)
+        self.send_response(200)
+        self.send_header(
+            "Content-Type", mimetypes.guess_type(file)[0] or "application/octet-stream"
+        )
+        self.send_header("Content-Length", str(size if compressed else file.stat().st_size))
+        self.send_header("Cache-Control", "private, no-store")
+        self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+        self.end_headers()
+        try:
+            if compressed:
+                with reader(file) as data:
+                    shutil.copyfileobj(data, self.wfile, 1024 * 1024)
+            else:
+                with file.open("rb") as data:
+                    shutil.copyfileobj(data, self.wfile, 1024 * 1024)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--port", type=int, default=5204)
+    ThreadingHTTPServer(("127.0.0.1", parser.parse_args().port), Request).serve_forever()

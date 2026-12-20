@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thrum · Animated heads</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="/motion.css">
+<script type="importmap">{"imports":{"three":"/three.module.js","three/addons/":"/addons/"}}</script>
+</head>
+<body>
+<header>
+  <h1>THRUM</h1>
+  <nav id="cast" aria-label="Characters"></nav>
+  <div class="grow"></div>
+  <a id="steps" href="/">Merge steps</a>
+  <button id="info" aria-haspopup="dialog">Build details</button>
+</header>
+<main>
+  <section id="pair">
+    <article id="evidence">
+      <div class="bar"><h2>Reference</h2><nav id="layers" aria-label="Reference type"></nav></div>
+      <div class="plate"><img id="photo" draggable="false" alt=""></div>
+    </article>
+    <article id="model">
+      <div class="bar"><h2 id="who">MakeHuman</h2><nav id="looks" aria-label="Sculpt display"></nav></div>
+      <div class="plate" id="viewport"><canvas aria-label="Animated 3D head. Drag to turn, scroll to zoom."></canvas>
+        <div id="status" role="status">Opening the latest head…</div>
+        <button id="align" hidden>Return to camera</button>
+      </div>
+    </article>
+  </section>
+  <section id="controls" aria-label="Playback and lighting">
+    <button id="play" disabled>Play</button>
+    <select aria-label="Expression" id="motion"></select>
+    <input id="time" type="range" min="0" max="1000" value="0" aria-label="Animation time">
+    <output id="seconds">0.00 s</output>
+    <button id="rest">Rest</button>
+    <select aria-label="Light" id="light"><option>Studio</option><option>Soft</option><option>Raking</option><option>Study</option><option>Capture</option></select>
+    <button id="closer">Zoom</button>
+    <button id="solo">Hide reference</button>
+  </section>
+  <nav id="views" aria-label="Camera views"></nav>
+</main>
+<dialog id="details">
+  <form method="dialog"><h2>Build details</h2><button>Close</button></form>
+  <p id="build"></p><p id="source"></p><dl id="coverage"></dl>
+  <p>Colour coverage counts skin texels sampled from the turnaround. Nearby skin supplies colour in unseen areas. Eyes and the inside of the mouth use separate performance references.</p>
+  <p id="hash"></p><a id="file" download>Download the animated GLB ↗</a>
+</dialog><script type="module" src="/motion.js"></script>
+</body></html>

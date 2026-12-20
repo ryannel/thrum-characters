@@ -1,5 +1,6 @@
 """Measure reference landmarks once so rebuilding does not require the detector or API."""
 import sys, hashlib, json, os
+from threading import Lock
 from pathlib import Path
 import numpy as np
 from PIL import Image,ImageOps
@@ -23,12 +24,14 @@ def split(d):
         im.thumbnail((1800,2048),Image.Resampling.LANCZOS)
         im.save(d/(angle+'.jpg'),quality=98,subsampling=0)
         
-def measure(paths,optional=False):
-    paths=[p for p in paths if not p.with_suffix('.points.json').exists()
-           or json.loads(p.with_suffix('.points.json').read_text()).get('sha256')!=sha(p)
-           or (not optional and len(json.loads(p.with_suffix('.points.json').read_text()).get('points',[]))!=478)]
-    if not paths:return
-    import mediapipe as mp
+_model_lock=Lock()
+
+
+def detector_model():
+    with _model_lock:return _verified_model()
+
+
+def _verified_model():
     model=ROOT/'.cache/face_landmarker.task'
     if not model.exists():
         if os.getenv('THRUM_OFFLINE')=='1':raise RuntimeError('Missing cached landmark data and detector. Run the measurement stage first.')
@@ -39,6 +42,16 @@ def measure(paths,optional=False):
         model.write_bytes(r.content)
     if sha(model)!='64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff':
         raise ValueError('Unexpected face landmark model digest')
+    return model
+
+
+def measure(paths,optional=False):
+    paths=[p for p in paths if not p.with_suffix('.points.json').exists()
+           or json.loads(p.with_suffix('.points.json').read_text()).get('sha256')!=sha(p)
+           or (not optional and len(json.loads(p.with_suffix('.points.json').read_text()).get('points',[]))!=478)]
+    if not paths:return
+    import mediapipe as mp
+    model=detector_model()
     vision=mp.tasks.vision
     opts=vision.FaceLandmarkerOptions(base_options=mp.tasks.BaseOptions(model_asset_path=str(model)),num_faces=1)
     with vision.FaceLandmarker.create_from_options(opts) as detector:
