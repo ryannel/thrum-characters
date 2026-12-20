@@ -89,7 +89,7 @@ Keep one record per target, version, asset hash and feature. Use **works on impo
 | Identity and deformation | Matched silhouettes, lid and lip boundaries, skin and joint samples, worst discrepancy and frame |
 | Acting and contact | Audio offset, lip seals, eye convergence, foot and palm drift, contact and release frames |
 | Customisation | Reversible outfit and hair swaps across the cast, saved and restored state |
-| Appearance and cost | Plain and enhanced views, detail transitions, texture and mesh memory, draw calls, frame timing and hardware |
+| Appearance and cost | Matched views for each quality level, including the highest level’s [macro test](full-character.md#macro-inspection-of-the-sculpt), detail transitions, texture and mesh memory, draw calls, frame timing and hardware |
 | Independent use | A second animator's clean import, changed line, new walk and outfit using only the supplied kit and documented setup |
 
 Tie failures to the affected target and feature. Fix bad source data in the character kit. Put engine-specific conversions in the export profile. Send reproducible missing engine capabilities to Thrum as feature requests. Keep the reference assets and earlier validated exports available for regression checks.

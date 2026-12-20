@@ -137,7 +137,9 @@ The [Phase 11 stretch goal](roadmap.md#phase-11-body-transformation-and-ageing-s
 
 ## What “game ready” means here
 
-In Phase 5, use comparable high-end game assets as context. Decide between 2K, 4K or other map sizes by comparing visible detail and memory at the intended viewing distances. In Phase 9, agree on reference hardware, camera distance, resolution, target frame rate and number of visible characters before setting runtime budgets. Publish the measured results for dialogue, normal gameplay and distance. Include triangles, joints and influences, active shapes, texture and mesh memory, draw calls, import size and the time spent on deformation, hair and cloth. Compare transitions between levels during the camera move.
+In [Phase 5](roadmap.md#phase-5-skin-textures-and-materials), deliver multiple quality levels from the same source. The most detailed version must survive the macro zoom with finished skin materials. A smaller texture, simpler shader or lighter mesh may suit a different shot. Compare each version at matched framing and lighting so teams can see what they gain in performance and what detail they give up. A texture size alone says little about how a cheek looks in close-up.
+
+In Phase 9, measure each supported level after import. Record hardware, camera distance, resolution, target frame rate and number of visible characters. Publish results from macro close-ups to crowds. Include triangles, joints and influences, active shapes, texture and mesh memory, draw calls, import size and the time spent on deformation, hair and cloth. Compare transitions during the camera move and document how the host selects levels.
 
 Use the [per-target results table](character-portability.md#evidence-for-each-release). Compare the same frames in Blender, the viewer and each clean import. Track geometry and contact errors separately from material differences. A missing driver can leave the supplied clip looking perfect and the animator's next clip broken. The handoff test catches that failure.
 

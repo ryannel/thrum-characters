@@ -88,13 +88,15 @@ Prove the individual movements here, including skin and soft tissue. The [existi
 
 ## Phase 5. Skin, textures and materials
 
-**Reach contemporary high-end game quality at the distances players will actually see.** The speaking close-up will expose missing facial detail. Wider shots can waste memory on invisible detail. Use comparable shipped character work and our own renders to decide where 2K, 4K or another resolution earns its cost.
+**Give teams several quality levels of the same finished character. The highest must hold up under a macro zoom down to individual pores.** A team should also be able to use that person in dialogue, gameplay or a crowd at a cost that suits the scene. Use high-end game characters as a benchmark and our own comparisons to decide how many levels we need and what each should preserve.
 
-- [ ] **5.1** Which texture budgets preserve visible quality by body region and viewing distance?
+- [ ] **5.1** What should each quality level deliver, and how will we judge its appearance and cost?
 - [ ] **5.2** The character’s [skin and markings](full-character.md#complete-skin-across-outfit-changes) remain continuous as clothing coverage changes.
-- [ ] **5.3** Skin materials preserve the sculpt’s pore detail in the same macro views. Eyes, mouth, nails and skin look natural together under changing light.
+- [ ] **5.3** At the highest level, the fully textured character preserves individual pores and fine creases in the [Phase 3 macro views](full-character.md#macro-inspection-of-the-sculpt). Eyes, mouth, nails and skin look natural together under changing light.
 - [ ] **5.4** Wrinkle and material changes follow the rig’s stretch and compression without doubling the geometry.
-- [ ] **5.5** Does the same material process preserve Sanaa’s and Lev’s individual skin detail under changing light and at macro range?
+- [ ] **5.5** Lighter versions reduce memory and rendering cost while preserving likeness, complexion and distinctive markings at their intended distances.
+- [ ] **5.6** Can we move between levels in the shared viewer without distracting changes in colour, detail or shading?
+- [ ] **5.7** How well do Sanaa and Lev hold up at every level, including the fully textured macro zoom?
 
 ## Phase 6. Performance showcase
 
@@ -134,7 +136,7 @@ Prove the individual movements here, including skin and soft tissue. The [existi
 - [ ] **9.1** The kit includes editable source, portable assets and clear redistribution rights.
 - [ ] **9.2** Native Thrum playback makes clear which body, face and clothing features work. Verified gaps have [reproducible feature requests](character-portability.md#draft-requests-for-the-thrum-repository).
 - [ ] **9.3** The Three.js demo and Godot import show what works out of the box.
-- [ ] **9.4** What quality and performance can teams expect in dialogue, gameplay and crowds?
+- [ ] **9.4** Which quality levels survive import on each target, from macro close-ups to crowds? What does each cost in memory and frame time?
 - [ ] **9.5** An independent animator can adapt the kit without our pipeline.
 - [ ] **9.6** How do Sanaa’s and Lev’s kits import and play in Thrum, Three.js and Godot with the established export process?
 - [ ] **9.7 · Unity · deferred.** The kit and edits work in a clean Unity project.

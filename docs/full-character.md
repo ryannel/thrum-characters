@@ -90,7 +90,7 @@ The [Phase 3 sculpt](roadmap.md#phase-3-full-body-sculpting) should withstand a 
 
 Save repeatable views in the shared viewer. Moving a light across a neutral surface lets both reviewers judge relief independently of pigment and shadows in the source image. Where the references cannot resolve individual pores, distinguish inferred detail from observed features. Revisit the same views with the finished materials in Phase 5 to catch detail that disappears or gets applied twice.
 
-This quality target applies to the master sculpt. Use the intended viewing distance and performance budget to decide how much detail each game asset carries.
+Both the master sculpt and the highest-quality [finished character](roadmap.md#phase-5-skin-textures-and-materials) must pass the macro review. Compare lighter versions with that character at their intended viewing distances.
 
 ### Complete skin across outfit changes
 
