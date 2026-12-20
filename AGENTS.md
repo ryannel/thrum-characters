@@ -10,6 +10,9 @@ checkbox. Record evidence and blockers there, then stop at the requested
 boundary. Leave the Phase 11 stretch goal and deferred editor checks open
 until explicitly requested.
 
+Follow the [holdout process](docs/roadmap.md#five-development-characters-and-two-holdouts)
+from Phase 2 onwards. Reserve Sanaa and Lev for each phase’s final test.
+
 Use the [shared review viewer](docs/roadmap.md#one-place-to-review-the-work)
 for every phase. Open the user's saved view when investigating a report.
 Verify the selected build and reproduce the issue there. Return a link to

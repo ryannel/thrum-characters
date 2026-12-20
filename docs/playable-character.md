@@ -44,7 +44,7 @@ The [Blender glTF exporter](https://docs.blender.org/manual/en/latest/addons/sce
 
 ## The first three investigations
 
-The [roadmap](roadmap.md) sets the work order. These briefs inform the Phase 4 rig and the Phase 2 capture experiments. Use existing evidence before spending quota.
+The [roadmap](roadmap.md) sets the work order. These briefs inform the Phase 4 rig and the Phase 2 capture experiments. Choose trial subjects from the [five development characters](roadmap.md#five-development-characters-and-two-holdouts). Use existing evidence before spending quota.
 
 ### 1. Can we keep the sculpt when we rig it?
 
@@ -52,7 +52,7 @@ Use the complete development sculpts from Phase 3. The saved head sculpts and mo
 
 The leading idea is to fit a stable animation mesh to the sculpt. Keep a consistent address on the skin for each lip corner, eyelid edge, freckle, garment attachment and hair root. Reserve geometry for silhouettes and moving folds. Bake finer relief into maps where it survives the close-up. The dense sculpt remains available for comparison. Choose the topology by the evidence.
 
-**Decision.** Compare against the current pilot at equal face size in clay and skin, front, both profiles and three-quarter views. Show where the neutral changed, then blink, open the jaw, turn the neck and return to rest. Check lid contact, lip seal, changing silhouette, UV drift and intersections after reimport. A new visible identity loss or broken contact needs a local explanation before we build more expressions. Judge transfer across the five development bodies without person-specific fixes.
+**Decision.** Compare against the current pilot at equal face size in clay and skin, front, both profiles and three-quarter views. Show where the neutral changed, then blink, open the jaw, turn the neck and return to rest. Check lid contact, lip seal, changing silhouette, UV drift and intersections after reimport. A new visible identity loss or broken contact needs a local explanation before we build more expressions. Refine the rig across the five development bodies before testing transfer to Sanaa and Lev.
 
 ### 2. Does a 3D expression target improve acting?
 

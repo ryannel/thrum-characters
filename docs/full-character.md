@@ -4,7 +4,7 @@ This is the humanoid capture design for the [shared sculpting pipeline](sculpt-p
 
 **Proposed workflow · first turnaround and head fitting studies complete.** Start by choosing the person we want to see in a wide shot and in close dialogue. Build one moving character from evidence at several scales. The current [portrait workflow](photographic.md) remains available for comparison. Start the capture trials with Nano Banana. Keep downstream processing independent of the provider.
 
-The [roadmap](roadmap.md) defines the five development characters and two full-body holdouts. All fits here produce complete bodies. Head panels and saved sculpts provide close-up evidence only.
+Follow the [development and holdout process](roadmap.md#five-development-characters-and-two-holdouts) for each phase. All fits here produce complete bodies. Head panels and saved sculpts provide close-up evidence only.
 
 The [five-head experiment without Studio](../proof/66-template-fit/README.md) supports testing a direct fit to MakeHuman using the [body turnaround studies](../proof/65-body-study/README.md). A side silhouette provided the strongest constraint on facial projection. Test the same idea on the torso with an independent oblique view before committing to a capture recipe. The body studies have no dense body fields yet.
 
@@ -67,7 +67,9 @@ Each observation needs a role, source hashes, prompt and provider version, inten
 | Depth or normal boundary differs from colour | Register, mask or downweight the field. Treat generated depth as relative. Never derive centimetres from it alone. |
 | Several views repeat the same failure | Check shared guides, prompts, registration and renderer before buying replacements. |
 
-Make a plan of missing outputs, cost ceilings and allowed retries before generation. Keep accepted evidence immutably cached. Missing required slots block the dependent stage. Show the affected file, view and reason. An authorised retry replaces the affected input. Keep other valid inputs. A region hidden in an otherwise valid panel is inferred from the fixed inputs. Never request another angle automatically. Holdout images never supply textures, prompt corrections or solver parameters. Once used for tuning, retire them from evaluation.
+Make a plan of missing outputs, cost ceilings and allowed retries before generation. Keep accepted evidence immutably cached. Missing required slots block the dependent stage. Show the affected file, view and reason. An authorised retry replaces the affected input. Keep other valid inputs. A region hidden in an otherwise valid panel is inferred from the fixed inputs. Never request another angle automatically.
+
+**Holding out a character and withholding a camera view serve different purposes.** Sanaa and Lev receive the same inputs as the development cast when testing the frozen method. Their approved references can supply their own geometry and textures. A specific image reserved for independent scoring stays out of fitting, texturing and tuning for that comparison, whoever it depicts.
 
 ### Body geometry without hand sculpting
 
