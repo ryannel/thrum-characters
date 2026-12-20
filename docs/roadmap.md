@@ -4,9 +4,47 @@ An animator should be able to take one of our characters into their own game, ch
 
 **Our production focus is complete humanoids.** Reuse existing heads and close-ups as identity references. Standalone head builds are out of scope.
 
-“Complete Phase 3” asks for the outcome of that phase. “Complete task 3.2” asks for one result in the context of its phase. “Next task” means the first ready unchecked core task. Choose the most effective route. The checkboxes track results and can share work. The linked studies explain what we know and what we’ve tried. Phases 1–10 cover the core product. Leave Phase 11 and deferred editor checks until explicitly requested.
+[How we work](#how-we-work) · [Shared review](#one-place-to-review-the-work) · [Finishing a task](#how-to-close-a-task) · [Holdouts](#five-development-characters-and-two-holdouts)
 
 [1 Sculpting](#phase-1-sculpting-foundation) · [2 References](#phase-2-human-reference-generation) · [3 Full body](#phase-3-full-body-sculpting) · [4 Rigging and animation](#phase-4-rigging-and-animation) · [5 Skin](#phase-5-skin-textures-and-materials) · [6 Showcase](#phase-6-performance-showcase) · [7 Hair](#phase-7-hair-and-grooming) · [8 Clothing](#phase-8-clothing-and-accessories) · [9 Delivery](#phase-9-portable-character-delivery) · [10 Scale](#phase-10-production-and-scale) · [11 Stretch goal](#phase-11-body-transformation-and-ageing-stretch-goal)
+
+## How we work
+
+**A short request like “Complete Phase 1” should be enough.** This roadmap is the single progress tracker. Each phase explains the outcome we want and why it matters. Choose the most effective way to get there. The linked studies give context and options. Challenge assumptions, try alternatives and let the evidence change the approach.
+
+Work independently through the requested scope. “Complete Phase 3” covers all its unfinished work. “Complete task 3.2” covers one result. “Next task” means the first ready unchecked core task. Share findings as you go and keep iterating without waiting for a review of every attempt. If blocked, record what’s missing and continue independent work in scope. Stop at the requested boundary. Phases 1–10 cover the core product. Leave Phase 11 and deferred editor checks until explicitly requested.
+
+### One place to review the work
+
+**The user and agent judge the same result in the [local viewer](http://127.0.0.1:5204/compare/?view=front&joined=).** It [currently covers heads](../proof/80-surface/README.md#look-at-the-same-surface). Extend it as each phase needs it, starting with the three rough sculpts. Either reviewer should be able to find a task, subject and build, inspect intermediate results and failures, and compare revisions offline without rebuilding.
+
+**Use the UI yourself throughout development.** Inspect the actual output, including the reloaded export where relevant. Check what changed against a baseline under matching conditions and look for regressions. Show the worst remaining failure alongside improvements. Measurements help explain what we see. A passing test alone cannot establish likeness, natural movement or a convincing surface.
+
+**One link should reproduce a reported problem.** Let either reviewer mark a spot or frame and share the view. When given a link, open it, verify the build and reproduce the issue. After a fix, return a [matched comparison](sculpt-pipeline.md#shared-review-requirements) and verify that the original link still opens the original defect in a fresh session. If the requested build is unavailable, say what’s missing and leave the visual check open.
+
+| Work | What we should be able to inspect together |
+| --- | --- |
+| Sculpting and references · 1–3 | Compare the source, masks, depth, normals and reloaded surface at the same angle and zoom. See where a template or workaround supplied missing shape. |
+| Rig, materials and performance · 4–6 | Scrub a smile or syllable beside the target, inspect skin at macro range under moving light and revisit a missed contact in the full take. |
+| Hair, clothing and optional body states · 7–8, 11 | Compare the same pose or action across changes. Reopen the moment a collision, fit or attachment fails. |
+| Delivery · 9 | Compare the source with matched captures from actual imports. Distinguish recorded evidence, live playback and untested features. |
+| Production · 10 | Compare quality, time, memory and failures across a batch. Open the affected build directly from a failed check. |
+
+### Scripts, AI and cost
+
+**Make the next iteration cheap.** [Script repeatable work](sculpt-pipeline.md#what-should-run-without-an-agent) and demonstrate that approved inputs replay offline without provider credentials, new AI calls or another agent review. Reuse unaffected work. If an input is missing, identify it and let the job resume once it’s available. Never trigger an automatic paid request to fill the gap.
+
+**Spend AI quota where it improves the result.** Reference generation and ambiguous visual judgements are good candidates. Check [usage and redistribution rights](provenance.md#open-character-releases) before committing to inputs. Estimate new calls, retries and cost before a batch. Use the existing Nano Banana quota first. If it runs out, discuss costs before switching providers or renting compute. A licensed open-weight workflow remains an option. Keep private captures local and preserve publication checks.
+
+**Measure speed from the first study.** We care about both time to see one change and the cost of producing a cast. Follow the [build budget](../AGENTS.md#budgeting-character-rebuilds). Compare fresh builds, cached replays and small edits as relevant. Count failures, retries and human attention when reporting cost per accepted result. [Profile bottlenecks](sculpt-pipeline.md#fast-iteration-and-batch-production) and consider Rust where it could materially improve end-to-end performance at equivalent quality.
+
+### How to close a task
+
+**Leave evidence the next person can check.** Update the checkbox here as soon as the outcome is demonstrated. Add the date, a short finding and a verified link to the exact comparison or measurements. Distinguish observed detail from inference. A view used to fit a sculpt can tell us how well it matches that input. An independent test needs evidence the fit never saw. An experiment can establish that an approach failed. A missing deliverable stays open with its blocker and next useful action.
+
+**Make the work easy to pick up without this conversation.** Keep coherent commits. Save the replay command, output or private asset key, relevant checks, timings, costs and remaining limitations with the study in `proof/`. Keep the [handoff and agent context](sculpt-pipeline.md#skills-and-handoff-for-fresh-agents) current as each capability lands. A fresh agent should be able to reproduce the result, understand the decision and continue from the same review link.
+
+Use `prompting-agents` for agent briefs. When a recurring judgement needs specialist context, use `skill-creator` to write or improve the relevant `SKILL.md` and test it on real examples. Keep routine checks in scripts. At the requested stopping point, report the main finding, show the comparisons and explain what remains uncertain or blocked.
 
 ## Five development characters and two holdouts
 
@@ -19,16 +57,6 @@ Phase 1 is the only exception. It explores one development character, a building
 3. **Show what transferred.** Link both first results in the shared viewer, including failures. Explain where the method needed help. Test shared fixes on the development cast and show any reruns separately. A repair can make the asset usable without changing the first result.
 
 For example, Phase 2 ends by generating Sanaa’s and Lev’s references with the chosen recipe. In Phase 3 we return to the five to develop the sculpting method. Only once it’s frozen do we use Sanaa’s and Lev’s approved references to sculpt them.
-
-## One place to review the work
-
-The user and agent should be able to open the [same result](http://127.0.0.1:5204/compare/?view=front&joined=), point to a problem and see what changed. The [viewer](../proof/80-surface/README.md#look-at-the-same-surface) currently covers heads. Extend it as each phase needs it.
-
-Check off demonstrated outcomes here with a short finding and a link to the exact comparison or measurements. Keep the replay command and output in `proof/`. An experiment may rule out an approach. Leave blocked results open, explain what’s missing and continue independent work within scope.
-
-Script repeatable work so approved inputs replay offline without new AI calls or agent review. Use authorised AI where it adds value. Keep [agent context](sculpt-pipeline.md#skills-and-handoff-for-fresh-agents), [rights](provenance.md#open-character-releases) and cost per accepted result current as the pipeline grows. Respect the [build budget](../AGENTS.md), private inputs and publication checks.
-
-**Generation budget.** Use the existing Nano Banana quota first. Account for rejected renders and retries when estimating a batch. If the quota runs out, discuss costs before switching providers or renting compute. A licensed open-weight workflow is an option to evaluate on quality, throughput and total cost.
 
 ## Phase 1. Sculpting foundation
 

@@ -2,22 +2,22 @@
 
 Apply the `prompting-agents` skill before you hand a prompt to another agent.
 
-## Working through the character plan
+## How we work
 
-[The roadmap](docs/roadmap.md) is the single task tracker. “Complete Phase 3”
-covers the remaining work in that phase. “Complete task 3.2” covers one
-checkbox. Record evidence and blockers there, then stop at the requested
-boundary. Leave the Phase 11 stretch goal and deferred editor checks open
-until explicitly requested.
+Follow [How we work](docs/roadmap.md#how-we-work) for every roadmap task.
+The roadmap is the single progress tracker. Work independently within the
+requested task or phase and [record evidence](docs/roadmap.md#how-to-close-a-task)
+as you go. Stop at the requested boundary. Leave Phase 11 and deferred
+editor checks open until explicitly requested.
+
+Use the [shared review viewer](docs/roadmap.md#one-place-to-review-the-work)
+throughout development. Inspect the result yourself. For a reported issue,
+reopen the user's exact build and view, then return a verified comparison.
+Keep [routine work scripted and replayable offline](docs/roadmap.md#scripts-ai-and-cost).
+Maintain the handoff and relevant skills so a fresh agent can resume.
 
 Follow the [holdout process](docs/roadmap.md#five-development-characters-and-two-holdouts)
 from Phase 2 onwards. Reserve Sanaa and Lev for each phase’s final test.
-
-Use the [shared review viewer](docs/roadmap.md#one-place-to-review-the-work)
-for every phase. Open the user's saved view when investigating a report.
-Verify the selected build and reproduce the issue there. Return a link to
-the exact comparison you inspected. If the view is unavailable, state what
-you could verify and leave the visual check open.
 
 ## Choosing tests
 
