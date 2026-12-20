@@ -4,6 +4,8 @@ This is the humanoid capture design for the [shared sculpting pipeline](sculpt-p
 
 **Proposed workflow · first turnaround and head fitting studies complete.** Start by choosing the person we want to see in a wide shot and in close dialogue. Build one moving character from evidence at several scales. The current [portrait workflow](photographic.md) remains available for comparison. Start the capture trials with Nano Banana. Keep downstream processing independent of the provider.
 
+The [roadmap](roadmap.md) defines the five development characters and two full-body holdouts. All fits here produce complete bodies. Head panels and saved sculpts provide close-up evidence only.
+
 The [five-head experiment without Studio](../proof/66-template-fit/README.md) supports testing a direct fit to MakeHuman using the [body turnaround studies](../proof/65-body-study/README.md). A side silhouette provided the strongest constraint on facial projection. Test the same idea on the torso with an independent oblique view before committing to a capture recipe. The body studies have no dense body fields yet.
 
 **Design for open distribution.** Follow the [open character release plan](provenance.md#open-character-releases) from casting through export. Track the rights to redistribute the actual editable character separately from permission to run the tools. Paid generation and custom-licensed tools are acceptable when the intended use is permitted and the finished character can be released openly.
@@ -132,7 +134,7 @@ A change to shoes should refit feet contacts, affected garments and movement tes
 
 **Question.** Can we preserve the chosen body shape and the quality of a dedicated head while making the neck and shoulders convincing in motion?
 
-**Offline first.** Use two contrasting known geometries. Render the same cameras at three scales with known dimensions. Hide the target geometry from the fitter, perturb the starting body and camera, and test recovery. Include one inconsistent profile and one displaced eyelid as negative controls. Mara's illustration above establishes pixel coverage only. It does not validate the solver.
+**Offline first.** Use two contrasting known geometries. Render the same cameras at three scales with known dimensions. Hide the target geometry from the fitter, perturb the starting body and camera, and test recovery. Include one inconsistent profile and one displaced eyelid as negative controls. The framing calculation above establishes pixel coverage only.
 
 **Compare by replaying the same sheets.** Use the same frozen B, S and H inputs across variants. Withhold an independently rendered body oblique and a close head oblique on the known figures. For the generated character, compare consistency in the existing grids. No additional generation is part of this comparison.
 
@@ -141,7 +143,7 @@ A change to shoes should refit feet contacts, affected garments and movement tes
 | A | Body views with face crops | How much the wide images alone lose |
 | B | Body and native head views | Value of dedicated head pixels |
 | C | B plus shared-region views | Value of the extra four images |
-| Reference | Same native head views fitted alone | How much assembly changes the close-up |
+| Reference | Saved close-up references | How well the full-body fit preserves identity |
 
 The portrait is the evaluation reference for all variants. Keep it out of the geometric fit in A so it cannot substitute for the missing close-ups. Freeze solver settings, budgets per texture region, pose and evaluation cameras. Compare neutral geometry first. Then apply the same diagnostic motions to each candidate and label inferred expressions. Generated panels share a source and can agree on the same error. Use known geometry for dimensional accuracy and human comparison for likeness.
 
@@ -152,6 +154,6 @@ The portrait is the evaluation reference for all variants. Keep it out of the ge
 - Close shot — blinded portrait comparison, pupil-normalised facial landmarks, eyelid and lip boundaries, tooth exposure, texture detail and hairline at fixed screen size.
 - Motion — foot slip, skin collapse, jaw and neck seams, lash and mouth contacts, hair and cloth crossings, plus time and memory per stage.
 
-Estimate measurement noise by repeating the baseline with camera and landmark perturbations. Set tolerances from that spread and the intended screen size before opening the held results. Require no meaningful close-up regression relative to the head-only reference and no body regression relative to B. Report whether C improves the overlap beyond repeat variation on a second, untuned design. Use that result to propose a future recipe revision. Keep the current layout identical across characters. Record ambiguous results and per-person regressions. A failure at all scales sends us back to casting or calibration.
+Estimate measurement noise by repeating the baseline with camera and landmark perturbations. Set tolerances from that spread and the intended screen size before opening the held results. Require no meaningful close-up regression relative to the saved reference and no body regression relative to B. Report whether C improves the overlap beyond repeat variation on a second, untuned design. Use that result to propose a future recipe revision. Keep the current layout identical across characters. Record ambiguous results and per-person regressions. A failure at all scales sends us back to casting or calibration.
 
 Save the frozen inputs, cameras, costs, matched renders, short motion review and rejected trials under a new proof number. This experiment evaluates the fixed capture strategy. Publication still requires the normal checks plus full-body and wardrobe validation.

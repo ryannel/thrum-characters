@@ -20,7 +20,7 @@ I fit the same mesh to each face, then project the skin onto it and attach the h
 
 ## Where Thrum fits in
 
-I’m working on heads first. The pipeline exports an animated head as a **glTF 2.0** file at `exports/<id>/face.glb` and an editable Blender project at `exports/<id>/face.blend`. The images above come from the browser viewer. Bringing the full result into Thrum is still a separate step.
+The current focus is full-body characters. The earlier head pipeline exports an animated head as a **glTF 2.0** file at `exports/<id>/face.glb` and an editable Blender project at `exports/<id>/face.blend`. The images above come from the browser viewer. Bringing the full result into Thrum is still a separate step.
 
 The GLB carries joint and facial animation. To match the viewer’s dynamic wrinkles, eye reflections, skin lighting and hair motion, an engine also needs the companion data and equivalent rendering and simulation code. See the [integration notes](docs/faces.md) and [hair guide](docs/hair.md).
 

@@ -19,14 +19,14 @@ The shared solver can accept a point, silhouette or protected edge without knowi
 
 ## First engineering brief
 
-**Question.** How much of the current head reconstruction can be reused without any knowledge of a human? Establish that boundary during the next sculpt-to-rig investigation. Keep the work small enough that Orla's animated likeness remains the next visible result.
+**Question.** How much of the current head reconstruction can be reused without any knowledge of a human? Establish that boundary during the next sculpt-to-rig investigation. Use existing head results as references. The next sculpting deliverable is a whole body.
 
 Start from the [known geometry controls](../proof/78-depth/controls.md), [camera](../pipeline/depth/camera.py), [visibility](../pipeline/depth/rays.py), [fusion](../pipeline/depth/fusion.py) and [evaluation](../pipeline/depth/evaluate.py) code. Use the [seven-head study](../proof/80-surface/README.md) as the current head reference. Move shared behaviour only as a real test exercises it. Identify any operation that still needs a subject-specific initial mesh or camera assumption.
 
 | Future proof | Evidence for the decision |
 | --- | --- |
 | A small, asymmetric shape made locally, with a recess, a through-opening and a thin projection | Use the same reconstruction and read-back checks as the head where applicable. Supply no human landmarks, body templates or rig data. Change scale and camera count. Withhold an oblique from fitting and calibration. Show whether the opening survives and which regions remain unknown. |
-| Orla, then Arun | Compare fixed camera and mesh records before and after the change. Preserve measured coverage, relief and geometry checks. Carry the selected sculpt through the [animation transfer experiment](playable-character.md#1-can-we-keep-the-sculpt-when-we-rig-it). Separate a transfer loss from an error already in the sculpt. |
+| Full-body test | Use [known body geometry](../proof/78-depth/controls.md#full-length-occlusion-and-sampling) to expose losses in proportions and close-up detail. The [animation transfer experiment](playable-character.md#1-can-we-keep-the-sculpt-when-we-rig-it) tests the complete character. |
 | Deliberately bad evidence | Repeat with a shifted field, conflicting view or missing scale. Show the conflict or uncertainty in the report. Measure misses and unsupported surfaces alongside error so dropping difficult pixels cannot improve the verdict silently. |
 
 Set tolerances from raster precision on clean geometry and repeat variation on generated inputs. A known starting mesh with matching topology tests fitting. Record separately whether the method can discover the opening without being given it. If that remains unsolved, report the limitation and continue humanoid work with the proven support. Keep the smallest repeatable failure under `proof/` with the exact command, output, asset keys, comparison and timings.
@@ -61,11 +61,11 @@ Start with the first reconstruction experiment. An artist needs quick feedback o
 
 ### First benchmark
 
-Use the [local timing notes](../AGENTS.md) to budget the work. The observed 26-minute offline character build and 36-second isolated groom replay did different jobs. Neither establishes the speed of the new sculpt pipeline. Begin with the small synthetic shape and saved Orla observations. Add Arun to check transfer before scheduling a larger run.
+Use the [local timing notes](../AGENTS.md) to budget the work. The observed 26-minute offline character build and 36-second isolated groom replay did different jobs. Neither establishes the speed of the new sculpt pipeline. Use a full-body workload for character timings. The small synthetic shape can isolate solver costs.
 
 | Workload | What to measure |
 | --- | --- |
-| New sculpt from approved evidence | Start with an empty derived cache in an isolated directory. Time registration, reconstruction, refinement, export and verification. Measure setup and native compilation separately. Compare the [default final solve](../proof/80-surface/heads.py) with diagnostic history as separate workloads. |
+| New sculpt from approved evidence | Start with an empty derived cache in an isolated directory. Time registration, reconstruction, refinement, export and verification. Measure setup and native compilation separately. Time the full-body solve separately from diagnostic history. |
 | Unchanged replay and one edit | Repeat unchanged, then vary a single field, haircut or export setting as each becomes available. Record time to a reviewable preview and to a checked result, stages invalidated, bytes read and work reused. Verify against a clean rebuild. |
 | Batch of distinct identities | Run the same manifest serially and with bounded parallelism. Include a difficult case, a missing input and an interrupted worker. Count each successful identity once. Report failures, retries, queue time, peak total memory, temporary storage and cost per accepted output. Test outfit and hair variants in a separate batch. |
 

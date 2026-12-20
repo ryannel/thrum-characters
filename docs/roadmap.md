@@ -2,6 +2,8 @@
 
 An animator should be able to take one of our characters into their own game, change how they look and give them a new performance. We want that quality across a whole cast at a cost that makes iteration practical.
 
+**The unit of work is a complete character.** Orla, Arun, Mara, Ivar and Ren are the five full-body development characters. Sanaa and Lev are the two full-body holdouts. Reuse existing heads and close-ups as identity references. Standalone head builds are out of scope.
+
 “Complete Phase 3” asks for the outcome of that phase. “Complete task 3.2” asks for one result in the context of its phase. “Next task” means the first ready unchecked task. Choose the most effective route. The checkboxes track results and can share work. The linked studies explain what we know and what we’ve tried.
 
 [1 Sculpting](#phase-1-sculpting-foundation) · [2 References](#phase-2-human-reference-generation) · [3 Full body](#phase-3-full-body-sculpting) · [4 Rigging](#phase-4-animation-topology-and-rigging) · [5 Skin](#phase-5-skin-textures-and-materials) · [6 Performance](#phase-6-animation-and-performance) · [7 Transformations](#phase-7-body-transformation-and-ageing) · [8 Hair](#phase-8-hair-and-grooming) · [9 Clothing](#phase-9-clothing-and-accessories) · [10 Delivery](#phase-10-portable-character-delivery) · [11 Scale](#phase-11-production-and-scale)
@@ -16,43 +18,41 @@ Script repeatable work so approved inputs replay offline without new AI calls or
 
 ## Phase 1. Sculpting foundation
 
-**Turn the head solver into a [reusable way to sculpt from references](sculpt-pipeline.md#where-the-sculpt-ends-and-the-character-begins).** Our next subject is a whole person. We want the freedom to sculpt buildings or creatures later, so one small nonhuman example is enough for now to expose assumptions about faces.
+**Make [reference-based sculpting](sculpt-pipeline.md#where-the-sculpt-ends-and-the-character-begins) work at the scale of a whole person.** The [known-body study](../proof/78-depth/controls.md#full-length-occlusion-and-sampling) gives us a way to test this before the new turnarounds exist. We want the freedom to sculpt buildings or creatures later, so one small nonhuman example is enough for now to expose assumptions about faces.
 
-The [seven heads](../proof/80-surface/HANDOFF.md) export, yet none of the 70 fitted views passed the strict depth check. The [moving pilots](playable-character.md#where-we-are) use different meshes from the refined heads. We’re ready to move on when we can judge what quality survives reuse and know which rigging or engine limits could change our next investment.
+Use the [seven saved heads](../proof/80-surface/HANDOFF.md) as a close-up benchmark. We need to know where a full-body fit loses detail and which rigging or engine limits could affect the whole character.
 
-- [ ] **1.1** What would count as a real improvement over the seven heads?
-- [ ] **1.2** Ten reference views yield a reproducible sculpt using depth and normals.
+- [ ] **1.1** How will we judge full-body accuracy and recognise a loss of facial likeness?
+- [ ] **1.2** Full-length references, depth and normals yield a reproducible whole-body test sculpt.
 - [ ] **1.3** A reviewer can revisit a defect and its fix after later builds.
 - [ ] **1.4** Which parts of reconstruction work without human anatomy?
-- [ ] **1.5** How much likeness survives the move to an animated face?
+- [ ] **1.5** How much likeness and body shape survive animation on an existing full-body sample?
 - [ ] **1.6** What survives a first import into Three.js and Godot?
 - [ ] **1.7** What can Thrum play natively, and where does it need support?
 - [ ] **1.8** Where can we save the most iteration time at equivalent quality?
 
 ## Phase 2. Human reference generation
 
-**Give the sculpting process a dependable set of views of one person.** The [first body study](../proof/65-body-study/README.md) produced consistent outlines but also garment folds and too little facial detail. Those mistakes can become part of the body if we accept the images uncritically.
+**Give the sculpting process dependable full-body references for all five development characters.** The [first body study](../proof/65-body-study/README.md) produced consistent outlines but also garment folds and too little facial detail. Those mistakes can become part of the body if we accept the images uncritically.
 
-Use our existing seven characters. Develop the new body references with **Orla, Arun, Mara, Ivar and Ren**. Reserve **Sanaa and Lev** for the [full-body transfer test](#phase-3-full-body-sculpting), including their new turnarounds.
-
-Start with one of the five, Nano Banana and [fixed panels](full-character.md#standard-panel-layout) so scripts know what to expect. Test the body sheet before spending on the set. We need one approved example that supports both geometry and later skin work, with no automatic requests for extra angles.
+Start with Nano Banana and [fixed panels](full-character.md#standard-panel-layout). A single body sheet can test the idea cheaply. The phase covers all five, including the colour evidence needed for skin. Keep Sanaa and Lev’s full-body turnarounds for task 3.5.
 
 - [ ] **2.1** Can a full-body turnaround in opaque swimwear preserve identity and natural proportions?
 - [ ] **2.2** Which camera scales earn their cost in the standard set?
-- [ ] **2.3** The complete colour references agree on the person from full length to close-up.
-- [ ] **2.4** The reference set yields aligned, reusable depth and normals.
+- [ ] **2.3** Each of the five has consistent colour references from full length to close-up.
+- [ ] **2.4** All five reference sets yield aligned, reusable depth and normals.
 
 ## Phase 3. Full-body sculpting
 
-**Produce a complete, recognisable person from the standard references without custom fixes.** The sculpt has to hold up from a wide shot to a facial close-up and under changing outfits. A garment’s pressure should disappear when it comes off.
+**Produce five complete, recognisable people with one sculpting process, then test it on two more.** The sculpt has to hold up from a wide shot to a facial close-up and under changing outfits. A garment’s pressure should disappear when it comes off.
 
-Prove the whole result on the pilot before expanding to all five development characters. Give them contrasting builds so we can see where the scripts assume a particular body shape.
+Contrasting builds across the five expose assumptions about body shape. A successful pilot alone leaves that question open.
 
 We [already know Sanaa and Lev’s faces](../proof/80-surface/holdout/README.md). The open question is whether the new process works on their bodies without tuning. Freeze the turnaround and sculpting process, acceptance criteria and budget before either full-body attempt. Preserve both first results, including failures.
 
 - [ ] **3.1** The neutral body preserves the intended build. Unseen anatomy is identified as inferred.
-- [ ] **3.2** The head looks as convincing on the body as it does alone, with a natural transition into the shoulders.
-- [ ] **3.3** The first sculpt holds up in close-up, including hands and feet.
+- [ ] **3.2** Each person stays recognisable in close-up, with a natural transition from face to shoulders.
+- [ ] **3.3** Hands and feet hold up in close-up across the five.
 - [ ] **3.4** One process produces all five development characters.
 - [ ] **3.5** How well does the frozen process work on Sanaa and Lev, from turnaround to finished sculpt?
 

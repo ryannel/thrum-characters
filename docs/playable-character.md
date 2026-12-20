@@ -48,11 +48,11 @@ The [roadmap](roadmap.md) sets the work order. These briefs support the early tr
 
 ### 1. Can we keep the sculpt when we rig it?
 
-Use Orla to measure what changes between the refined neutral, an animatable neutral and the reimported animated asset. The local refined viewer key was `68b15eace2cdd20c`. The separate motion pilot was `paint2`. The existing [detail transfer](../pipeline/clay/assemble.py) relies on matching subdivisions and protects the eye and lip margins. Find out how much it can preserve on a remeshed exterior.
+Use an existing full-body sample for the early feasibility test and the complete development characters for production. The saved head sculpts and motion pilots are comparison references. The existing [detail transfer](../pipeline/clay/assemble.py) relies on matching subdivisions and protects the eye and lip margins. Find out how much it can preserve on a remeshed exterior.
 
 The leading idea is to fit a stable animation mesh to the sculpt. Keep a consistent address on the skin for each lip corner, eyelid edge, freckle, garment attachment and hair root. Reserve geometry for silhouettes and moving folds. Bake finer relief into maps where it survives the close-up. The dense sculpt remains available for comparison. Choose the topology by the evidence.
 
-**Decision.** Compare against the current pilot at equal face size in clay and skin, front, both profiles and three-quarter views. Show where the neutral changed, then blink, open the jaw, turn the neck and return to rest. Check lid contact, lip seal, changing silhouette, UV drift and intersections after reimport. A new visible identity loss or broken contact needs a local explanation before we build more expressions. Repeat the winning approach on Arun without person-specific fixes.
+**Decision.** Compare against the current pilot at equal face size in clay and skin, front, both profiles and three-quarter views. Show where the neutral changed, then blink, open the jaw, turn the neck and return to rest. Check lid contact, lip seal, changing silhouette, UV drift and intersections after reimport. A new visible identity loss or broken contact needs a local explanation before we build more expressions. Judge transfer across the five development bodies without person-specific fixes.
 
 ### 2. Does a 3D expression target improve acting?
 
