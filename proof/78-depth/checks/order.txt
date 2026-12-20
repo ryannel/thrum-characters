@@ -1,0 +1,35 @@
+control left correct 0 of 37551
+control left nonlinear 0 of 37551
+control left reversed 30037 of 38922
+control right correct 0 of 37460
+control right nonlinear 0 of 37460
+control right reversed 30032 of 38818
+orla saved left main all 667470 of 2841868 tip 0 of 9945 maximum 0.0 lower rays 0
+orla saved left ring all 1283036 of 2841624 tip 9945 of 9945 maximum 19.268 lower rays 112867
+orla saved left full all 3229299 of 3323279 tip 15066 of 15066 maximum 83.317 lower rays 198881
+orla saved right main all 731858 of 2857862 tip 0 of 10165 maximum 0.0 lower rays 0
+orla saved right ring all 1402191 of 2857862 tip 8832 of 10165 maximum 13.113 lower rays 54997
+orla saved right full all 3222219 of 3351702 tip 16227 of 16227 maximum 73.938 lower rays 166720
+orla direct left main all 776973 of 2910491 tip 0 of 10590 maximum 0.0 lower rays 0
+orla direct left ring all 1521956 of 2909845 tip 10590 of 10590 maximum 37.388 lower rays 28521
+orla direct left full all 2953369 of 3414807 tip 15791 of 15791 maximum 65.224 lower rays 160104
+orla direct right main all 740270 of 2957074 tip 0 of 12335 maximum 0.0 lower rays 0
+orla direct right ring all 1397931 of 2957074 tip 5753 of 12335 maximum 24.742 lower rays 1578
+orla direct right full all 3015866 of 3467962 tip 18189 of 18189 maximum 46.241 lower rays 73978
+arun saved left main all 948666 of 2160702 tip 0 of 825 maximum 0.0 lower rays 0
+arun saved left ring all 1420073 of 2160702 tip 825 of 825 maximum 32.598 lower rays 1164
+arun saved left full all 2425986 of 2648235 tip 4358 of 4358 maximum 59.524 lower rays 205254
+arun saved right main all 739329 of 2130961 tip 0 of 4357 maximum 0.0 lower rays 0
+arun saved right ring all 1331307 of 2130961 tip 4357 of 4357 maximum 59.445 lower rays 179321
+arun saved right full all 2464709 of 2767244 tip 9586 of 9587 maximum 66.501 lower rays 444064
+arun direct left main all 884983 of 2477619 tip 0 of 2301 maximum 0.0 lower rays 0
+arun direct left ring all 1362359 of 2477619 tip 1956 of 2301 maximum 28.345 lower rays 71149
+arun direct left full all 2674769 of 3060351 tip 5317 of 5317 maximum 56.931 lower rays 97536
+arun direct right main all 653672 of 2389626 tip 0 of 4234 maximum 0.0 lower rays 0
+arun direct right ring all 1297504 of 2389626 tip 4234 of 4234 maximum 32.832 lower rays 92290
+arun direct right full all 2735553 of 3011991 tip 10028 of 10028 maximum 61.03 lower rays 308701
+proof/78-depth/orla/direct-order.json: OK
+proof/78-depth/orla/saved-order.json: OK
+proof/78-depth/arun/direct-order.json: OK
+proof/78-depth/arun/saved-order.json: OK
+proof/78-depth/control/order.json: OK

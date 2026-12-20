@@ -1,0 +1,22 @@
+E.E..
+======================================================================
+ERROR: test_pinned_history_never_follows_the_latest_mesh_or_measurements (tests.test_surface_metadata.FirstFitTest.test_pinned_history_never_follows_the_latest_mesh_or_measurements)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/tests/test_surface_metadata.py", line 110, in test_pinned_history_never_follows_the_latest_mesh_or_measurements
+    next_fit = viewer.routes(directory, work=True, candidate=True)
+TypeError: routes() got an unexpected keyword argument 'candidate'
+
+======================================================================
+ERROR: test_trial_needs_a_full_matched_audit_and_its_live_comparator (tests.test_surface_metadata.PreviewTests.test_trial_needs_a_full_matched_audit_and_its_live_comparator)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/tests/test_surface_metadata.py", line 133, in test_trial_needs_a_full_matched_audit_and_its_live_comparator
+    self.assertIsNone(viewer.trial_key(root, 'capture', candidate=True))
+                      ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: trial_key() got an unexpected keyword argument 'candidate'
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.128s
+
+FAILED (errors=2)

@@ -1,0 +1,62 @@
+{
+  "request": {
+    "model": "gemini-nano-banana-3",
+    "prompt": "Create one 8K colour reference sheet for reconstructing a single adult head in 3D. Use the supplied portrait as the only reference. Imagine one frozen full-colour scan of this person on an invisible two-axis turntable. Photograph it ten times with the SAME fixed orthographic camera. Only the mount rotates.\n\nThe rotation axes intersect midway between the ears. Bolt the skull, jaw and short upper neck together as one rigid object. Preserve the exact head-to-neck angle, gaze relative to the nose, eyelid opening, mouth and expression. Keep the person's asymmetries, ears, nose profile, jawline, bare scalp, eyebrows, lashes and any facial hair exactly consistent around the turn. No changes in anatomy or pose between frames.\n\nMake a contact sheet of five equal columns and two equal rows on pure white. One complete head per cell, crown through mid-neck. Use one magnification throughout. Leave a narrow white margin on every side of even the widest view. Keep the pivot in the same position in every cell. Allow the projected outline and width to change naturally. No shoulders, equipment, writing, borders or shadows.\n\nFor the first eight frames the turntable is level. Start facing the camera. Turn the whole mount exactly 45 degrees in the same direction between exposures, around its vertical axis. The first turn carries the nose toward picture left. Read across each row from left to right.\n\nTop row\n1. 0\u00b0 straight front matching the portrait.\n2. 45\u00b0 nose left, near ear exposed, far eye foreshortened.\n3. 90\u00b0 true left-facing profile. One eye, one ear, clear forehead-to-chin outline.\n4. 135\u00b0 mostly back of head, near ear and thin cheek edge on picture left.\n5. 180\u00b0 straight back, nape centred, both ears.\n\nBottom row\n6. 225\u00b0 mostly back of head, opposite ear and thin cheek edge on picture right.\n7. 270\u00b0 true right-facing profile. One eye and one ear.\n8. 315\u00b0 nose right, far eye foreshortened.\n\nFor each of the last two frames start again at frame 1. Lock the vertical axis at zero. Tilt the entire mount about the horizontal ear-to-ear axle. The camera stays fixed. The neck rotates with the head, without bending.\n9. Tip the mount FORWARD 85\u00b0 until the crown faces the lens. See the entire oval of scalp from forehead at the bottom to the back of the skull at the top. Ears on both sides, a hint of nose at the lower edge. Mouth and neck hidden.\n10. Reset to frame 1, then tip the mount BACKWARD 80\u00b0 until the underside of the jaw faces the lens. Chin point at the top, throat at the bottom. Show the broad continuous surface between both jaw borders all the way from chin to throat. Both earlobes visible. Chin hides the eyes and forehead. At most a sliver of nostrils.\n\nRender the unlit diffuse pigment of this same scan throughout. Remove the portrait lighting. Use a self-lit colour texture with equal exposure on both nose walls, cheeks, ear folds, scalp, underside of jaw and neck. Keep nostril openings and ear canals distinct. No directional shading, ambient occlusion, shine or rim darkening. Preserve sharp pores, follicles, fine creases, stable individual marks and beard distribution. No smoothing or invented texture. Return only the 5 by 2 sheet.",
+    "config": {
+      "responseModalities": [
+        "IMAGE"
+      ],
+      "imageConfig": {
+        "aspectRatio": "21:9",
+        "imageSize": "8K"
+      },
+      "seed": 137
+    },
+    "inputs": {
+      "front.png": "7216fcc05639a608720ce0d64f518836b835f1e6bf24ed7d73664ee4418a1c3a"
+    }
+  },
+  "outcome": {
+    "status": "received",
+    "role": "sheet",
+    "source": "7216fcc05639a608720ce0d64f518836b835f1e6bf24ed7d73664ee4418a1c3a",
+    "http": 200,
+    "finish": [
+      "STOP"
+    ],
+    "outputs": 1,
+    "usage": {
+      "promptTokenCount": 1860,
+      "candidatesTokenCount": 11340,
+      "totalTokenCount": 16849,
+      "promptTokensDetails": [
+        {
+          "modality": "IMAGE",
+          "tokenCount": 1120
+        },
+        {
+          "modality": "TEXT",
+          "tokenCount": 740
+        }
+      ],
+      "candidatesTokensDetails": [
+        {
+          "modality": "IMAGE",
+          "tokenCount": 11340
+        }
+      ],
+      "thoughtsTokenCount": 3649,
+      "serviceTier": "standard"
+    },
+    "sha256": "1ac62a84c91b83434791d270bd3769c9c3f721da014eb36ae6817ea231b5b24b",
+    "size": [
+      12244,
+      5248
+    ],
+    "format": "JPEG"
+  },
+  "estimatedUSD": 0.370358,
+  "priorLedger": "6177e245a53817f2c7395e67d250bb732576cd8b7eadbd14f8dbe0ee59b21cad",
+  "promptFile": "0bf047ef29b0732eb349af9f9c4c57132f6b9f624e25c9e78923f0b16fe70249",
+  "billingChanged": false
+}

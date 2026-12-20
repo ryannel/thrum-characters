@@ -1,0 +1,59 @@
+Design 1363720f81ea44ce54cee4bfe7602646f899c616ac6d9923681c75127e5e08d3 precision 7c59fb82ca29078f57467fdf82312b927280c1c98634d75555551a135ec89fea
+Update 0 positive lateral rows {}
+Update 1 positive lateral rows {}
+Update 2 positive lateral rows {}
+Update 3 positive lateral rows {'continuous': 617, 'turn': 1039}
+front conditional force -1e-05 one-step height change 1e-05
+atlasFront conditional force -1e-05 one-step height change 1e-05
+temple conditional force -5e-05 one-step height change 0.00019
+Update 4 positive lateral rows {'continuous': 662, 'turn': 1116}
+front conditional force 0.0 one-step height change -0.0
+atlasFront conditional force 0.0 one-step height change -0.0
+temple conditional force -0.00023 one-step height change 0.00031
+Update 5 positive lateral rows {'continuous': 652, 'turn': 1175}
+front conditional force -0.0 one-step height change 0.0
+atlasFront conditional force -0.0 one-step height change 0.0
+temple conditional force -4e-05 one-step height change 4e-05
+Update 6 positive lateral rows {'continuous': 568, 'other': 1, 'turn': 1189}
+front conditional force -0.0 one-step height change 0.0
+atlasFront conditional force -0.0 one-step height change 0.0
+temple conditional force -0.00073 one-step height change 0.00076
+Update 7 positive lateral rows {'continuous': 596, 'turn': 1123, 'open': 0}
+front conditional force 0.0 one-step height change -0.0
+atlasFront conditional force 0.0 one-step height change -0.0
+temple conditional force 0.00124 one-step height change -0.00136
+Update 8 positive lateral rows {'continuous': 340, 'turn': 1215, 'open': 0}
+front conditional force 0.0 one-step height change -0.0
+atlasFront conditional force 0.0 one-step height change -0.0
+temple conditional force 0.00094 one-step height change -0.00096
+Traceback (most recent call last):
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/proof/78-depth/crossing_terms.py", line 163, in <module>
+    audit(*arg.split('/'))
+    ~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/proof/78-depth/crossing_terms.py", line 154, in audit
+    np.testing.assert_allclose(sum(item['loads'].values()),term,atol=1.e-10)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/numpy/testing/_private/utils.py", line 1768, in assert_allclose
+    assert_array_compare(compare, actual, desired, err_msg=str(err_msg),
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                         verbose=verbose, header=header, equal_nan=equal_nan,
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                         strict=strict)
+                         ^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/numpy/testing/_private/utils.py", line 983, in assert_array_compare
+    raise AssertionError(msg)
+AssertionError: 
+Not equal to tolerance rtol=1e-07, atol=1e-10
+
+Mismatched elements: 5 / 5 (100%)
+Mismatch at indices:
+ [0]: -6.587483384614291e-06 (ACTUAL), -0.0004792772184959336 (DESIRED)
+ [1]: -0.00018561133781870112 (ACTUAL), -0.020616706969588276 (DESIRED)
+ [2]: -0.00017562782437012195 (ACTUAL), -0.15034052233219525 (DESIRED)
+ [3]: -0.0003513567550355123 (ACTUAL), -0.028261061781034824 (DESIRED)
+ [4]: -1.0137358696827999e-05 (ACTUAL), -0.00042924894611482285 (DESIRED)
+Max absolute difference among violations: 0.15016489
+Max relative difference among violations: 0.9988318
+ ACTUAL: array([-6.587483e-06, -1.856113e-04, -1.756278e-04, -3.513568e-04,
+       -1.013736e-05])
+ DESIRED: array([-0.000479, -0.020617, -0.150341, -0.028261, -0.000429])

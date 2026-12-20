@@ -1,0 +1,28 @@
+Design 1363720f81ea44ce54cee4bfe7602646f899c616ac6d9923681c75127e5e08d3 precision 7c59fb82ca29078f57467fdf82312b927280c1c98634d75555551a135ec89fea
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7c8daf3900, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7c8ae440c0, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7c8ae468e0, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7c8daf3900, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7c8ae440c0, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7c8ae468e0, name=CpuAccelerator
+front 3013137 0.99894 rim px 1.0 internal px 2.0 matched 29 slope 16.91
+left45 3226521 0.99829 rim px 2.0 internal px 6.082762530298219 matched 11 slope 17.79
+left 3527864 0.99896 rim px 1.4142135381698608 internal px 2.23606797749979 matched 17 slope 22.98
+left135 3227906 0.99838 rim px 1.4142135381698608 internal px 2.23606797749979 matched 12 slope 21.1
+rear 3008100 0.9987 rim px 1.0 internal px None matched 0 slope 19.72
+right135 3232324 0.99859 rim px 2.0 internal px 1.4142135623730951 matched 17 slope 20.0
+right 3560736 0.99845 rim px 2.2360680103302 internal px 2.23606797749979 matched 17 slope 19.52
+right45 3236922 0.99837 rim px 2.0 internal px 3.0 matched 11 slope 17.65
+above 2386212 0.99821 rim px 2.0 internal px 28.635642126552707 matched 3 slope 20.73
+below 2812320 0.99826 rim px 2.0 internal px 1.0 matched 9 slope 18.86
+orla fixed depth, masks, cameras, sign conventions in every view

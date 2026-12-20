@@ -1,0 +1,56 @@
+{
+  "inputs": {
+    "sheet": "a6612ddc0a8d2cfab779bdbd563fc0f585925d18b1359b6e69395eb1ac1bf7ce",
+    "normal": "5c59326f22b131d1ff38a6a67f44fa01629f85337e0cb99507de2da8a7199eda",
+    "depth": "1c998a4b04aee42f151e612e4b3c9cc15dc87737afbe0e296ec45455e8a17295",
+    "front": "7216fcc05639a608720ce0d64f518836b835f1e6bf24ed7d73664ee4418a1c3a",
+    "conditioning": "7216fcc05639a608720ce0d64f518836b835f1e6bf24ed7d73664ee4418a1c3a"
+  },
+  "fit": "2a7d3aa801edaaeb513d605f9e75db00fee2a3e3f313f44c3507a61a05a4c1ff",
+  "test": "bd3a57cae0f096f5ff82f0e462f3ad780b55a8cc1d1f95fef6c59fffeb0c4bf9",
+  "jawConfidence": 1.0,
+  "growth": {
+    "active": false,
+    "components": 0,
+    "supportMm2": {
+      "moustache": 0.0,
+      "chin": 0.0,
+      "left": 0.0,
+      "right": 0.0
+    },
+    "noise": 0.5912
+  },
+  "recipe": {
+    "faceOnly": true,
+    "name": "Orla",
+    "role": "Portrait",
+    "frame": "female",
+    "ageYears": 26,
+    "age": 0.26,
+    "height": 1.71,
+    "athletic": 0.23,
+    "macro": {
+      "african": 0.33,
+      "asian": 0.33,
+      "caucasian": 0.34
+    },
+    "pupilSpanMm": 62.5,
+    "style": "curls",
+    "dentition": {
+      "notes": "Preserve the visible spacing, wear and pigmentation of the smile.",
+      "seed": 137,
+      "archWidth": 1.09,
+      "gap": 0.1,
+      "recess": 8.6,
+      "upperEdge": -2.54,
+      "lowerEdge": 0.2,
+      "jawAngle": 0.31,
+      "jawGlide": 1.0,
+      "adjust": {}
+    },
+    "captureProfile": "photographic"
+  },
+  "outlineOnly": false,
+  "review": "c5053616a1a907a4076b7ad115e465e6e7282cb14c9a070d3fac036301207648",
+  "identity": "c65a6ef97c9232983b3b288a4e892376c50e25e73623d7cfd0ef55c382878f7a"
+}

@@ -1,0 +1,31 @@
+500 vertices 4 views 24 steps 1.0352329593792343e-12
+500 vertices 4 views 1 steps None
+500 vertices 4 views 24 steps 1.3962594666896896e-13
+500 vertices 4 views 24 steps 1.0352329593792343e-12
+500 vertices 4 views 24 steps 1.0352329593795035e-12
+500 vertices 5 views 24 steps 0.002328520785234296
+exported {'front': [44180, 44180], 'left': [55766, 55766], 'rear': [44180, 44180], 'right': [55766, 55766], 'held': [48399, 48399]}
+resection {'front': [44180, 44180], 'left': [55766, 55766], 'rear': [44180, 44180], 'right': [55766, 55766]}
+restoredRange {'front': [44180, 44180], 'left': [55766, 55766], 'rear': [44180, 44180], 'right': [55766, 55766]}
+wrongPose {'front': [0, 44180], 'left': [3, 55766], 'rear': [0, 44180], 'right': [1, 55766]}
+wrongScale {'front': [0, 44180], 'left': [3, 55766], 'rear': [1, 44180], 'right': [0, 55766]}
+conflict {'front': [31239, 44180], 'left': [51657, 55766], 'rear': [43262, 44180], 'right': [52693, 55766], 'conflict': [31239, 44180]}
+relief {'injectedPeak': 2.314045642896978, 'recoveredPeak': 2.314048451017819, 'coefficient': 3.499999765082795, 'maxError': 1.0995568027928083e-05}
+2756 controls 24 steps fixed 0.0
+  front 121618 / 121618 max 0.0008697509765625 tolerance 0.00429605479611439
+  left 142228 / 142228 max 0.0004901885986328125 tolerance 0.0013549547649489568
+  rear 121628 / 121628 max 0.00021457672119140625 tolerance 0.0019578933715820312
+  right 142223 / 142223 max 0.000370025634765625 tolerance 0.0009915672407316833
+  held 132366 / 132366 max 0.000274658203125 tolerance 0.0009174346923828125
+12909 vertices 4 views 24 steps 1.2016992379288664e-14
+12909 vertices 4 views 1 steps None
+four hidden and close in m [-2.76718127e-09  5.61078579e-09] all rays [('front', 61390, 61390), ('left', 36287, 36287), ('rear', 61390, 61390), ('right', 36287, 36287), ('extra', 59353, 59827), ('close', 190636, 190692)]
+12909 vertices 5 views 24 steps 1.0910757917248815e-14
+12909 vertices 5 views 1 steps None
+five hidden and close in m [2.00000234e-03 5.61078579e-09] all rays [('front', 61390, 61390), ('left', 36287, 36287), ('rear', 61390, 61390), ('right', 36287, 36287), ('extra', 59827, 59827), ('close', 190636, 190692)]
+12909 vertices 6 views 24 steps 1.6227675480979115e-14
+12909 vertices 6 views 1 steps None
+mixed hidden and close in m [0.00199999 0.00029999] all rays [('front', 61390, 61390), ('left', 36287, 36287), ('rear', 61390, 61390), ('right', 36287, 36287), ('extra', 59827, 59827), ('close', 190692, 190692)]
+head same clean export True
+hm same clean export True
+body {'four': False, 'five': False, 'mixed': False}

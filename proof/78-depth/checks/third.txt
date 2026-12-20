@@ -1,0 +1,21 @@
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7730e9cd80, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7730e9cc60, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7730e9d200, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7730e9cd80, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7730e9cc60, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7730e9d200, name=CpuAccelerator
+Only file in input directory single-photo.png
+Portrait f16dc64086d1ba9d9310456041f9e25dbf868b9d0d458bc628b4a077667388d2 recipe 314f0ff083b8e9b9573a85b3441fecd08abd94f128d4a4139512acd39e64c05f
+Plan [('sheet', 'chosen portrait'), ('depth', 'approved sheet'), ('normal', 'approved sheet')]
+Landmarks 478 image pixels/mm 8.1432548828125 jaw confidence 1.0 template sites 19158
+No character record, paid requests, atlas, fitted result or publication

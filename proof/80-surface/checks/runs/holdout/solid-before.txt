@@ -1,0 +1,28 @@
+EE........
+======================================================================
+ERROR: test_exposed_dent_and_previous_fill_survive (tests.test_solid_clearance.TestScaleOfHiddenSpace.test_exposed_dent_and_previous_fill_survive)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/tests/test_solid_clearance.py", line 59, in test_exposed_dent_and_previous_fill_survive
+    retry, r = solid.at_resolution(data, .49, 1, 1.75)
+               ^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'depth.shell.solid' has no attribute 'at_resolution'
+
+======================================================================
+ERROR: test_hidden_void_can_break_through_a_thin_wall (tests.test_solid_clearance.TestScaleOfHiddenSpace.test_hidden_void_can_break_through_a_thin_wall)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/tests/test_solid_clearance.py", line 41, in test_hidden_void_can_break_through_a_thin_wall
+    x, f, after = run_grid(data)
+                  ~~~~~~~~^^^^^^
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/tests/test_solid_clearance.py", line 23, in run_grid
+    return solid.remesh(*cube(), span, pitch=1., sigma=sigma, clearance=clearance, genus=genus)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/pipeline/depth/shell/solid.py", line 75, in remesh
+    raise ValueError('Unexpected topology at solid conversion '+str(info))
+ValueError: Unexpected topology at solid conversion {'vertices': 7600, 'faces': 15200, 'edges': 22800, 'badEdges': 0, 'degenerate': 0, 'minArea': 0.10885513148859287, 'components': 1, 'volume': 25948.45383319346, 'euler': 0, 'closed': True}
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.242s
+
+FAILED (errors=2)

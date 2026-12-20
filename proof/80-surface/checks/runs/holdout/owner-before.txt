@@ -1,0 +1,22 @@
+..E..E......
+======================================================================
+ERROR: test_intersect_witnesses_without_depending_on_camera_order (tests.test_surface_ray_bounds.RayBounds.test_intersect_witnesses_without_depending_on_camera_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/tests/test_surface_ray_bounds.py", line 80, in test_intersect_witnesses_without_depending_on_camera_order
+    from preserve_hits import constrain
+ImportError: cannot import name 'constrain' from 'preserve_hits' (/Users/RNEL/Documents/ChatGPT/Thrum-Characters/proof/80-surface/preserve_hits.py)
+
+======================================================================
+ERROR: test_single_witness_leaves_depth_free (tests.test_surface_ray_bounds.RayBounds.test_single_witness_leaves_depth_free)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/tests/test_surface_ray_bounds.py", line 69, in test_single_witness_leaves_depth_free
+    dx, data=protect(v,t,desired,[e],size, passes=6,directional=True)
+             ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: protect() got an unexpected keyword argument 'directional'
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.177s
+
+FAILED (errors=2)

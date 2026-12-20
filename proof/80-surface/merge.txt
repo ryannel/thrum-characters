@@ -1,0 +1,58 @@
+Orla, front and left three-quarter only
+
+The replay uses the registered private observation packs already prepared
+for this workspace. Run from the repository root.
+
+THRUM_OFFLINE=1 .venv/bin/python proof/80-surface/merge.py orla
+THRUM_OFFLINE=1 .venv/bin/python proof/80-surface/merge_detail.py orla 1570 990 500 690 pair9 stereo
+THRUM_OFFLINE=1 .venv/bin/python -m unittest tests/test_front_stamp.py tests/test_depth_epipolar.py tests/test_depth_rim.py
+
+Add --live to the merge command to update the existing private viewer.
+The diagnostic crop is x, y, width, height in the untouched oblique image.
+It can be placed anywhere. The comparison needs the saved pair9 snapshot
+for the middle panel. Omit pair9 to render the current result alone.
+
+How the script decides
+
+The camera uses five paired widths after accounting for roll and the
+relative vertical scale. The mean depth within each pair cancels when
+estimating yaw, under the assumption of a level turn and approximately
+equal depth within each pair. The anchor depths set horizontal translation.
+The fit estimates 31.0 degrees. Omitting one pair gives 30.1 to 31.4.
+Each front point keeps its two image coordinates and original normal code.
+Matching moves a point in depth along its camera ray. Screen-space residuals
+in the turned view are distributed back to the visible triangle vertices.
+The final local search bounds each move by the gaps to adjacent projections
+and rejects a move that increases the combined depth and normal cost.
+
+A steep ramp can span many oblique pixels despite little support from
+the front. The script compares the measured slopes and the depth steps,
+finds connected discontinuities and fits the two sides separately. A short
+extension of the far side preserves the subpixel footprint. New samples
+are bounded by the front occlusion volume. Camera clipping is checked again
+after triangulation. The front is allowed to change in depth. Its normal
+map and silhouette are checked independently at native and half-pixel spacing.
+
+Reading the evidence
+
+detail.jpg shows the oblique reference, the earlier live merge and the
+current export with the same camera. detail.json contains common support
+statistics in addition to independent coverage. The map uses one stored
+normal per vertex. Newly revealed vertices carry the oblique observation
+with a limited correction near the join. A small map difference on these
+vertices is expected and does not prove that the triangles have that slope.
+
+stereo.json reports normal errors and the largest connected patches over
+the entire original image. The 15, 30 and 45 degree bands describe the
+distribution. They do not constitute acceptance limits. Missing pixels,
+extra pixels and unavailable normal codes have separate counts.
+stereo-audit.json measures the actual triangles independently and keeps
+the raw range discrepancies including invalid-looking depth outliers.
+The original front stamp includes a one-sample support margin. Count
+front changes relative to the stamp separately from that margin.
+
+The turned view is still approximate. A level rotation cannot resolve
+vertical discrepancies by changing only the range along a front ray.
+There are still visible seams, differences in the far eye and mouth,
+and contour errors at the top and bottom. This is an open experimental
+surface with overlapping patches. It has not passed a rig or likeness review.

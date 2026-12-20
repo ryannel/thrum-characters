@@ -1,0 +1,69 @@
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7cb587cde0, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7cb587d5c0, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7cb587fde0, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7cb587cde0, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7cb587d5c0, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7cb587fde0, name=CpuAccelerator
+front all three pixel checks passed
+left45 all three pixel checks passed
+left all three pixel checks passed
+left135 all three pixel checks passed
+rear all three pixel checks passed
+right135 all three pixel checks passed
+right all three pixel checks passed
+right45 all three pixel checks passed
+above all three pixel checks passed
+below all three pixel checks passed
+Warp 0.48 0 1.325 [1.68]
+Warp 0.48 1 0.509 [1.41]
+Warp 0.48 2 0.251 [1.33]
+Warp 0.28 0 2.0 [1.31]
+Warp 0.28 1 0.932 [1.19]
+Warp 0.28 2 0.746 [1.14]
+Warp 0.16 0 2.198 [0.97]
+Warp 0.16 1 2.159 [0.8]
+position {'strain': {'before': 0.6324640065283439, 'after': 0.8387166262369842, 'constrained': 599}, 'contacts': {'before': 0, 'after': 0, 'affected': 0}, 'moveMm': [0.47862700216355797, 1.6892003200107657, 3.6541360998875074]} 1.4
+position {'strain': {'before': 0.7560752976933411, 'after': 0.7214052145223029, 'constrained': 1276}, 'contacts': {'before': 0, 'after': 0, 'affected': 0}, 'moveMm': [0.3565682169314177, 1.3119500251719676, 3.646473519542387]} 3.4
+Completion {'center': [-0.13957096327735463, -91.48434865294335], 'radii': [57.2000070932878, 39.71385170940539], 'levels': [-127.23233696755831, -0.7579892423237189, -11.116993643406232, -0.6605559920943962, -0.1318541061839767, -0.12117649124483054, -1.0380762271521091, 0.3469382283888264, -0.09738982081699778], 'radial': [1.1087924476234834, -0.0065126296225947325, -0.20311076821873492, -0.007449210793250445, 0.009089077294009727, 0.005762914734055206, -0.04903048004502541], 'counts': {'front': 205, 'left45': 173, 'right45': 171, 'left': 95, 'right': 89, 'left135': 25, 'right135': 34}, 'used': 735, 'heightErrorMm': [2.00888239189959, 10.364094262315305], 'start': -122.5, 'limit': -150.15199934620966, 'seamVertices': 392}
+Traceback (most recent call last):
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/proof/80-surface/checked_build.py", line 280, in <module>
+    main()
+    ~~~~^^
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/proof/80-surface/checked_build.py", line 239, in main
+    return run(args)
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/proof/80-surface/checked_build.py", line 214, in run
+    card = stage(s, recipe, f"{args.tag}-{i:02d}", cal, images, i, args)
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/proof/80-surface/checked_build.py", line 74, in stage
+    v, t, n, log, exterior = reconstruct(
+                             ~~~~~~~~~~~^
+        v, t, n, images, span, recipe["steps"], used=count, debug=True
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/pipeline/clay/sculpt.py", line 99, in reconstruct
+    v,t,info=remesh(v,t,span,images=active,**params)
+             ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/pipeline/depth/shell/solid.py", line 99, in remesh
+    raise ValueError('Unexpected topology at solid conversion '+str(info))
+ValueError: Unexpected topology at solid conversion {'vertices': 99486, 'faces': 198984, 'edges': 298476, 'badEdges': 0, 'degenerate': 0, 'minArea': 0.057731288459630214, 'components': 1, 'volume': 3107074.9985457975, 'euler': -6, 'closed': True}
+Traceback (most recent call last):
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/proof/80-surface/checked_build.py", line 280, in <module>
+    main()
+    ~~~~^^
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/proof/80-surface/checked_build.py", line 276, in main
+    subprocess.run(cmd, check=True, env=env, cwd=ROOT)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/Users/RNEL/Documents/ChatGPT/Thrum-Characters/.venv/bin/python', '-u', '/Users/RNEL/Documents/ChatGPT/Thrum-Characters/proof/80-surface/checked_build.py', 'sanaa', '--worker', '--recipe', '/Users/RNEL/Documents/ChatGPT/Thrum-Characters/proof/80-surface/recipe.json', '--tag', 'support124', '--seed', '137', '--stages', '1', '--resume', '--export-all', '--review', '92cd75bb11e5afb88034ee025ad169346c424d3b5b8aabc42a490814ad34ad7d']' returned non-zero exit status 1.

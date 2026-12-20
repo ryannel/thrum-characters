@@ -1,0 +1,23 @@
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 1.151s
+
+OK
+✔ a zoomed inspection survives a live update and a switch to an individual view (0.830625ms)
+✔ incomplete or off-image coordinates show the entire image (0.079291ms)
+✔ a pair awaiting its third export does not displace a complete three-view review (0.069708ms)
+✔ a default pair never compares a hairless capture with an older one (0.156084ms)
+✔ a third front-only portrait does not make the other two fall back to mixed captures (0.076958ms)
+✔ right ¾ is a common fourth step only after all three share its complete history (0.181833ms)
+✔ step labels describe the incoming camera on longer chains (0.483709ms)
+✔ old fit links require a saved control for that person (0.082875ms)
+✔ a joined portrait with no raw pair still has a direct route and a stage (0.121125ms)
+✔ refinement is a separate comparison with the same ten inputs (0.12275ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 156.019084

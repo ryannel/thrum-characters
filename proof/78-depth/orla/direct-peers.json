@@ -1,0 +1,912 @@
+{
+  "settings": {
+    "native": "41d0b764582feb88bc4594cec725a810fd02122e03fac2b354f74d7d66441f0e",
+    "calibration": "dc50af1500e65eb93090c237b55c7526a228a931ad479225800f4d391ff99230",
+    "tolerance": 2.8962544494201543,
+    "parallax": 22.5,
+    "rim": 1.4142135623730951,
+    "implementation": "f596016127e6c8d5ca5f5a97e6605ba1561f202ffdf31e833a7a09cbc5d6366d"
+  },
+  "peers": [
+    "front",
+    "left",
+    "rear",
+    "right",
+    "left45",
+    "left135",
+    "right135",
+    "right45",
+    "above",
+    "below"
+  ],
+  "views": {
+    "front": {
+      "valid": 3013137,
+      "raw": "b3ba1f83962fb047aacc6115f25b5c298e4c3d054ab595e0d6d740d9d0bb6794",
+      "code": "a520b2cd21cc6222b0034b0144f4e43f10159bdaf1db7cfb85538cbbec691b8c",
+      "file": "bffca579f7265afe5c59e741d3e523f6f81d87fd51726949927e6ded3be12f5b",
+      "votes": {
+        "left": {
+          "paired": 2762263,
+          "behind": 2477438,
+          "inFront": 161636,
+          "outside": 2467,
+          "agree": 109873,
+          "ambiguous": 13316,
+          "unknown": 248407
+        },
+        "right": {
+          "paired": 2762251,
+          "behind": 2356174,
+          "inFront": 181133,
+          "outside": 866,
+          "agree": 194966,
+          "ambiguous": 29978,
+          "unknown": 250020
+        },
+        "left45": {
+          "paired": 2859299,
+          "behind": 1468790,
+          "inFront": 145152,
+          "outside": 107,
+          "agree": 1024354,
+          "ambiguous": 221003,
+          "unknown": 153731
+        },
+        "left135": {
+          "paired": 2846772,
+          "behind": 2730090,
+          "inFront": 86365,
+          "outside": 13789,
+          "agree": 22412,
+          "ambiguous": 7905,
+          "unknown": 152576
+        },
+        "right135": {
+          "paired": 2799795,
+          "behind": 2648036,
+          "inFront": 114878,
+          "outside": 25098,
+          "agree": 28001,
+          "ambiguous": 8880,
+          "unknown": 188244
+        },
+        "right45": {
+          "paired": 2885404,
+          "behind": 1513997,
+          "inFront": 427447,
+          "outside": 4614,
+          "agree": 743438,
+          "ambiguous": 200522,
+          "unknown": 123119
+        },
+        "above": {
+          "paired": 2349106,
+          "behind": 1295631,
+          "inFront": 673952,
+          "outside": 443592,
+          "agree": 303698,
+          "ambiguous": 75825,
+          "unknown": 220439
+        },
+        "below": {
+          "paired": 2613063,
+          "behind": 1423613,
+          "inFront": 746939,
+          "outside": 78158,
+          "agree": 307915,
+          "ambiguous": 134596,
+          "unknown": 321916
+        }
+      },
+      "groups": {
+        "uncertain": 150668,
+        "supported": 661092,
+        "opposed": 858237,
+        "mixed": 1343140
+      },
+      "strong": 319970
+    },
+    "left": {
+      "valid": 3527864,
+      "raw": "7d89dcb8fbd3ea92fe635a53b3573f036a2cd1224de7799801a481fe72c3fab4",
+      "code": "e131814bac7b4a06aea2de3d127fb521b53a6d0c79087fac67c2fb097a417c5b",
+      "file": "42be8bb3e070d200d1ca515965ce9ae874d08e06a00de12b3af507c1ac19db5c",
+      "votes": {
+        "front": {
+          "paired": 3149143,
+          "behind": 1894521,
+          "inFront": 1115107,
+          "outside": 153357,
+          "agree": 95568,
+          "ambiguous": 43947,
+          "unknown": 225364
+        },
+        "rear": {
+          "paired": 3131493,
+          "behind": 2732103,
+          "inFront": 161864,
+          "outside": 135252,
+          "agree": 203780,
+          "ambiguous": 33746,
+          "unknown": 261119
+        },
+        "left45": {
+          "paired": 3344257,
+          "behind": 1729993,
+          "inFront": 1221996,
+          "outside": 66692,
+          "agree": 316666,
+          "ambiguous": 75602,
+          "unknown": 116915
+        },
+        "left135": {
+          "paired": 2668718,
+          "behind": 1282547,
+          "inFront": 742747,
+          "outside": 661606,
+          "agree": 508293,
+          "ambiguous": 135131,
+          "unknown": 197540
+        },
+        "right135": {
+          "paired": 3303022,
+          "behind": 3179860,
+          "inFront": 65412,
+          "outside": 61142,
+          "agree": 42787,
+          "ambiguous": 14963,
+          "unknown": 163700
+        },
+        "right45": {
+          "paired": 2529141,
+          "behind": 2468409,
+          "inFront": 45754,
+          "outside": 762107,
+          "agree": 9492,
+          "ambiguous": 5486,
+          "unknown": 236616
+        },
+        "above": {
+          "paired": 2914359,
+          "behind": 2377612,
+          "inFront": 410625,
+          "outside": 426282,
+          "agree": 102792,
+          "ambiguous": 23330,
+          "unknown": 187223
+        },
+        "below": {
+          "paired": 3076811,
+          "behind": 1917862,
+          "inFront": 1017654,
+          "outside": 292719,
+          "agree": 104394,
+          "ambiguous": 36901,
+          "unknown": 158334
+        }
+      },
+      "groups": {
+        "uncertain": 796810,
+        "supported": 471349,
+        "opposed": 1566170,
+        "mixed": 693535
+      },
+      "strong": 70055
+    },
+    "rear": {
+      "valid": 3008100,
+      "raw": "462ed43d79e19cf06b711ba2785e5833a7c5f0169a35b5287d42dfb36dc371fe",
+      "code": "1caada3c0f86fc676166b50ef2cd3b94105824fc978218d29911dca8ddca2161",
+      "file": "ef45f21f36626c87092e3e64edc738fb2664258a4de6f68e331b86d468cd2da0",
+      "votes": {
+        "left": {
+          "paired": 2626541,
+          "behind": 1988796,
+          "inFront": 404759,
+          "outside": 193131,
+          "agree": 200303,
+          "ambiguous": 32683,
+          "unknown": 188428
+        },
+        "right": {
+          "paired": 2639606,
+          "behind": 2139682,
+          "inFront": 259878,
+          "outside": 198527,
+          "agree": 202861,
+          "ambiguous": 37185,
+          "unknown": 169967
+        },
+        "left45": {
+          "paired": 2696367,
+          "behind": 2662134,
+          "inFront": 16194,
+          "outside": 151905,
+          "agree": 13390,
+          "ambiguous": 4649,
+          "unknown": 159828
+        },
+        "left135": {
+          "paired": 2674024,
+          "behind": 873535,
+          "inFront": 1167785,
+          "outside": 165587,
+          "agree": 490707,
+          "ambiguous": 141997,
+          "unknown": 168489
+        },
+        "right135": {
+          "paired": 2621694,
+          "behind": 924134,
+          "inFront": 1057621,
+          "outside": 142998,
+          "agree": 526319,
+          "ambiguous": 113620,
+          "unknown": 243408
+        },
+        "right45": {
+          "paired": 2745204,
+          "behind": 2660836,
+          "inFront": 54312,
+          "outside": 106923,
+          "agree": 21815,
+          "ambiguous": 8241,
+          "unknown": 155973
+        },
+        "above": {
+          "paired": 2322088,
+          "behind": 2310592,
+          "inFront": 2014,
+          "outside": 458345,
+          "agree": 7318,
+          "ambiguous": 2164,
+          "unknown": 227667
+        },
+        "below": {
+          "paired": 2677595,
+          "behind": 2246750,
+          "inFront": 329086,
+          "outside": 172011,
+          "agree": 80602,
+          "ambiguous": 21157,
+          "unknown": 158494
+        }
+      },
+      "groups": {
+        "uncertain": 338692,
+        "supported": 355477,
+        "opposed": 1295307,
+        "mixed": 1018624
+      },
+      "strong": 53678
+    },
+    "right": {
+      "valid": 3560736,
+      "raw": "deae084ce194aeef14c6d45649250d5b8cba4b4eef186ad29ac2431ace93bd93",
+      "code": "45f770cc4e16932aadd486a985fea563dedaa60763c7e008890d7b626e6172cd",
+      "file": "56ff786dd1ea4137ff64df6769d2fad88e0403048426cff8e4889a8f6f3ac4d2",
+      "votes": {
+        "front": {
+          "paired": 3280616,
+          "behind": 1968917,
+          "inFront": 1046738,
+          "outside": 133089,
+          "agree": 197521,
+          "ambiguous": 67440,
+          "unknown": 147031
+        },
+        "rear": {
+          "paired": 3209702,
+          "behind": 2826890,
+          "inFront": 149107,
+          "outside": 135121,
+          "agree": 196787,
+          "ambiguous": 36918,
+          "unknown": 215913
+        },
+        "left45": {
+          "paired": 2702538,
+          "behind": 2511925,
+          "inFront": 130898,
+          "outside": 509292,
+          "agree": 44654,
+          "ambiguous": 15061,
+          "unknown": 348906
+        },
+        "left135": {
+          "paired": 3267594,
+          "behind": 3143056,
+          "inFront": 80404,
+          "outside": 103100,
+          "agree": 30953,
+          "ambiguous": 13181,
+          "unknown": 190042
+        },
+        "right135": {
+          "paired": 2710315,
+          "behind": 1519008,
+          "inFront": 768462,
+          "outside": 558999,
+          "agree": 339238,
+          "ambiguous": 83607,
+          "unknown": 291422
+        },
+        "right45": {
+          "paired": 3333592,
+          "behind": 1340856,
+          "inFront": 1381238,
+          "outside": 58625,
+          "agree": 478103,
+          "ambiguous": 133395,
+          "unknown": 168519
+        },
+        "above": {
+          "paired": 2916540,
+          "behind": 2345223,
+          "inFront": 410064,
+          "outside": 451880,
+          "agree": 130527,
+          "ambiguous": 30726,
+          "unknown": 192316
+        },
+        "below": {
+          "paired": 3167109,
+          "behind": 1914730,
+          "inFront": 1053957,
+          "outside": 190244,
+          "agree": 146410,
+          "ambiguous": 52012,
+          "unknown": 203383
+        }
+      },
+      "groups": {
+        "uncertain": 745939,
+        "supported": 488335,
+        "opposed": 1425602,
+        "mixed": 900860
+      },
+      "strong": 84056
+    },
+    "left45": {
+      "valid": 3226521,
+      "raw": "54aaec31d406a328b80b43ab9a5f90cde2018eec22678aedde7f70cb1e80f46a",
+      "code": "79658d1ddd42f90e3c388b014e80b557d1d87218f34c7803a10612583329a1d6",
+      "file": "887b43a08925cc408bdd924f9db5eb1ad16a8b8a23de53ec2d0b03d512b33f22",
+      "votes": {
+        "front": {
+          "paired": 2887533,
+          "behind": 586118,
+          "inFront": 1079122,
+          "outside": 28718,
+          "agree": 963297,
+          "ambiguous": 258996,
+          "unknown": 310270
+        },
+        "left": {
+          "paired": 2829912,
+          "behind": 1838941,
+          "inFront": 612258,
+          "outside": 42425,
+          "agree": 334211,
+          "ambiguous": 44502,
+          "unknown": 354184
+        },
+        "rear": {
+          "paired": 2972924,
+          "behind": 2948984,
+          "inFront": 6500,
+          "outside": 12799,
+          "agree": 14071,
+          "ambiguous": 3369,
+          "unknown": 240798
+        },
+        "right": {
+          "paired": 2788945,
+          "behind": 2695059,
+          "inFront": 31850,
+          "outside": 8754,
+          "agree": 46958,
+          "ambiguous": 15078,
+          "unknown": 428822
+        },
+        "left135": {
+          "paired": 3123017,
+          "behind": 2682659,
+          "inFront": 272362,
+          "outside": 8534,
+          "agree": 132103,
+          "ambiguous": 35893,
+          "unknown": 94970
+        },
+        "right45": {
+          "paired": 3117187,
+          "behind": 2157583,
+          "inFront": 446074,
+          "outside": 689,
+          "agree": 389310,
+          "ambiguous": 124220,
+          "unknown": 108645
+        },
+        "above": {
+          "paired": 2510174,
+          "behind": 1659968,
+          "inFront": 581881,
+          "outside": 416690,
+          "agree": 216697,
+          "ambiguous": 51628,
+          "unknown": 299657
+        },
+        "below": {
+          "paired": 3000098,
+          "behind": 1590675,
+          "inFront": 906648,
+          "outside": 64599,
+          "agree": 357396,
+          "ambiguous": 145379,
+          "unknown": 161824
+        }
+      },
+      "groups": {
+        "uncertain": 314531,
+        "supported": 646293,
+        "opposed": 1041951,
+        "mixed": 1223746
+      },
+      "strong": 205877
+    },
+    "left135": {
+      "valid": 3227906,
+      "raw": "abe3bfafe10759d9dafbe7c978eadc1181b4f0cce5b484f0d298f266202b8b9b",
+      "code": "40ae66ef87151faa9362dc2b1d203c33da61a30373dd17a2ed233a7c110a9621",
+      "file": "f67c52a9b8910f9d2b680790cb767321da10fc130372de932aa4b32df7510ac3",
+      "votes": {
+        "front": {
+          "paired": 2597652,
+          "behind": 2346512,
+          "inFront": 222390,
+          "outside": 361489,
+          "agree": 21302,
+          "ambiguous": 7448,
+          "unknown": 268765
+        },
+        "left": {
+          "paired": 2692341,
+          "behind": 1349899,
+          "inFront": 778420,
+          "outside": 306625,
+          "agree": 488368,
+          "ambiguous": 75654,
+          "unknown": 228940
+        },
+        "rear": {
+          "paired": 2652331,
+          "behind": 1670411,
+          "inFront": 392385,
+          "outside": 294068,
+          "agree": 505361,
+          "ambiguous": 84174,
+          "unknown": 281507
+        },
+        "right": {
+          "paired": 2766907,
+          "behind": 2707972,
+          "inFront": 20579,
+          "outside": 237332,
+          "agree": 32267,
+          "ambiguous": 6089,
+          "unknown": 223667
+        },
+        "left45": {
+          "paired": 3018901,
+          "behind": 2200648,
+          "inFront": 634852,
+          "outside": 46242,
+          "agree": 141984,
+          "ambiguous": 41417,
+          "unknown": 162763
+        },
+        "right135": {
+          "paired": 3022691,
+          "behind": 2326104,
+          "inFront": 381391,
+          "outside": 54203,
+          "agree": 256550,
+          "ambiguous": 58646,
+          "unknown": 151012
+        },
+        "above": {
+          "paired": 2493525,
+          "behind": 2379025,
+          "inFront": 66195,
+          "outside": 341934,
+          "agree": 35216,
+          "ambiguous": 13089,
+          "unknown": 392447
+        },
+        "below": {
+          "paired": 2847553,
+          "behind": 2096750,
+          "inFront": 630292,
+          "outside": 213047,
+          "agree": 89558,
+          "ambiguous": 30953,
+          "unknown": 167306
+        }
+      },
+      "groups": {
+        "uncertain": 554358,
+        "supported": 633453,
+        "opposed": 1294670,
+        "mixed": 745425
+      },
+      "strong": 72645
+    },
+    "right135": {
+      "valid": 3232324,
+      "raw": "a0e9b9844d3b8c174fb56c7a3409cb831ca7d69118afe1d5d207d3502a4d1c20",
+      "code": "091750b46546baaf132a7beef15c526376a89edbd8a12802a6c5b28bc53900e0",
+      "file": "563948a5b4df8b317fc0b84eca5635f1fae02dbf695566f98dc5e904d26fed7e",
+      "votes": {
+        "front": {
+          "paired": 2600555,
+          "behind": 2349748,
+          "inFront": 216456,
+          "outside": 401073,
+          "agree": 26196,
+          "ambiguous": 8155,
+          "unknown": 230696
+        },
+        "left": {
+          "paired": 2629440,
+          "behind": 2561306,
+          "inFront": 20757,
+          "outside": 410860,
+          "agree": 41718,
+          "ambiguous": 5659,
+          "unknown": 192024
+        },
+        "rear": {
+          "paired": 2620505,
+          "behind": 1575864,
+          "inFront": 449505,
+          "outside": 406793,
+          "agree": 520584,
+          "ambiguous": 74552,
+          "unknown": 205026
+        },
+        "right": {
+          "paired": 2606166,
+          "behind": 1471737,
+          "inFront": 731666,
+          "outside": 324923,
+          "agree": 343156,
+          "ambiguous": 59607,
+          "unknown": 301235
+        },
+        "left135": {
+          "paired": 2934796,
+          "behind": 2064757,
+          "inFront": 543273,
+          "outside": 147716,
+          "agree": 250509,
+          "ambiguous": 76257,
+          "unknown": 149812
+        },
+        "right45": {
+          "paired": 2978322,
+          "behind": 2167412,
+          "inFront": 667696,
+          "outside": 126603,
+          "agree": 105916,
+          "ambiguous": 37298,
+          "unknown": 127399
+        },
+        "above": {
+          "paired": 2354655,
+          "behind": 2248751,
+          "inFront": 61384,
+          "outside": 581965,
+          "agree": 31839,
+          "ambiguous": 12681,
+          "unknown": 295704
+        },
+        "below": {
+          "paired": 2835221,
+          "behind": 2105470,
+          "inFront": 578588,
+          "outside": 202956,
+          "agree": 114030,
+          "ambiguous": 37133,
+          "unknown": 194147
+        }
+      },
+      "groups": {
+        "uncertain": 697434,
+        "supported": 460033,
+        "opposed": 1295213,
+        "mixed": 779644
+      },
+      "strong": 76763
+    },
+    "right45": {
+      "valid": 3236922,
+      "raw": "c111278a85cf065440f2fced0602934dc5c408a2c789d43af27b312a402505c3",
+      "code": "aeaa5b4b980a5350e4ca055b7f3cf0388986672ff9e5f93563bb4d3bc603f18e",
+      "file": "aa7c538864b2b21cebe87aec4f4ed1c4566fea806e9247226e503a8d327641cc",
+      "votes": {
+        "front": {
+          "paired": 2925185,
+          "behind": 1035972,
+          "inFront": 970401,
+          "outside": 41808,
+          "agree": 702169,
+          "ambiguous": 216643,
+          "unknown": 269929
+        },
+        "left": {
+          "paired": 2748580,
+          "behind": 2717355,
+          "inFront": 19207,
+          "outside": 156181,
+          "agree": 10610,
+          "ambiguous": 1408,
+          "unknown": 332161
+        },
+        "rear": {
+          "paired": 2916886,
+          "behind": 2865787,
+          "inFront": 23056,
+          "outside": 14822,
+          "agree": 23732,
+          "ambiguous": 4311,
+          "unknown": 305214
+        },
+        "right": {
+          "paired": 2740258,
+          "behind": 1688994,
+          "inFront": 470224,
+          "outside": 198213,
+          "agree": 498830,
+          "ambiguous": 82210,
+          "unknown": 298451
+        },
+        "left45": {
+          "paired": 3083045,
+          "behind": 2164974,
+          "inFront": 459490,
+          "outside": 6899,
+          "agree": 366358,
+          "ambiguous": 92223,
+          "unknown": 146978
+        },
+        "right135": {
+          "paired": 3053899,
+          "behind": 2612373,
+          "inFront": 297919,
+          "outside": 35910,
+          "agree": 113941,
+          "ambiguous": 29666,
+          "unknown": 147113
+        },
+        "above": {
+          "paired": 2491729,
+          "behind": 1675068,
+          "inFront": 580348,
+          "outside": 411046,
+          "agree": 189926,
+          "ambiguous": 46387,
+          "unknown": 334147
+        },
+        "below": {
+          "paired": 2941937,
+          "behind": 1637502,
+          "inFront": 868386,
+          "outside": 94501,
+          "agree": 328047,
+          "ambiguous": 108002,
+          "unknown": 200484
+        }
+      },
+      "groups": {
+        "uncertain": 420918,
+        "supported": 644411,
+        "opposed": 1074999,
+        "mixed": 1096594
+      },
+      "strong": 171300
+    },
+    "above": {
+      "valid": 2386212,
+      "raw": "f0a1c83cc03e4187e868b540fbf6cb6cda8ed3ac51aec7a42cb207edf4dac7f8",
+      "code": "f8119c7274c8b10f496f7e51c9f09901bd0a218484b31fc66da05e230e479c1c",
+      "file": "292e3ad5203b6e545da5ed239bdf485d6c04f9198c87fbfa05f8fcfcc776eb60",
+      "votes": {
+        "front": {
+          "paired": 1623928,
+          "behind": 919316,
+          "inFront": 338282,
+          "outside": 586846,
+          "agree": 296976,
+          "ambiguous": 69354,
+          "unknown": 175438
+        },
+        "left": {
+          "paired": 2014431,
+          "behind": 1757638,
+          "inFront": 129897,
+          "outside": 202541,
+          "agree": 110421,
+          "ambiguous": 16475,
+          "unknown": 169240
+        },
+        "rear": {
+          "paired": 1630846,
+          "behind": 1618793,
+          "inFront": 904,
+          "outside": 586651,
+          "agree": 7872,
+          "ambiguous": 3277,
+          "unknown": 168715
+        },
+        "right": {
+          "paired": 1996469,
+          "behind": 1677724,
+          "inFront": 164112,
+          "outside": 220373,
+          "agree": 130852,
+          "ambiguous": 23781,
+          "unknown": 169370
+        },
+        "left45": {
+          "paired": 1704569,
+          "behind": 1039037,
+          "inFront": 393671,
+          "outside": 326085,
+          "agree": 219020,
+          "ambiguous": 52841,
+          "unknown": 355558
+        },
+        "left135": {
+          "paired": 1781164,
+          "behind": 1609914,
+          "inFront": 124005,
+          "outside": 230697,
+          "agree": 35412,
+          "ambiguous": 11833,
+          "unknown": 374351
+        },
+        "right135": {
+          "paired": 1756945,
+          "behind": 1673923,
+          "inFront": 38179,
+          "outside": 283335,
+          "agree": 33584,
+          "ambiguous": 11259,
+          "unknown": 345932
+        },
+        "right45": {
+          "paired": 1676393,
+          "behind": 1056679,
+          "inFront": 372986,
+          "outside": 334376,
+          "agree": 194362,
+          "ambiguous": 52366,
+          "unknown": 375443
+        },
+        "below": {
+          "paired": 2046806,
+          "behind": 1784472,
+          "inFront": 120288,
+          "outside": 158093,
+          "agree": 97971,
+          "ambiguous": 44075,
+          "unknown": 181313
+        }
+      },
+      "groups": {
+        "uncertain": 814777,
+        "supported": 352837,
+        "opposed": 744395,
+        "mixed": 474203
+      },
+      "strong": 157981
+    },
+    "below": {
+      "valid": 2812320,
+      "raw": "77b1c83418f305a309bb43e3b1ea30002921a4958fbe20d57a36a39c79248dad",
+      "code": "0d47b052965c0b653e7e4ca99e3cbc7689daf88dc4231680375f3a1bda627e34",
+      "file": "019667dfdf7ae095baabc6f6ae200d1d9c75dd89bdd59fbe1cf8b1829d11efef",
+      "votes": {
+        "front": {
+          "paired": 2493159,
+          "behind": 1372497,
+          "inFront": 752086,
+          "outside": 151660,
+          "agree": 301736,
+          "ambiguous": 66840,
+          "unknown": 167501
+        },
+        "left": {
+          "paired": 2537799,
+          "behind": 2160794,
+          "inFront": 234464,
+          "outside": 165502,
+          "agree": 123913,
+          "ambiguous": 18628,
+          "unknown": 109019
+        },
+        "rear": {
+          "paired": 2509543,
+          "behind": 2215066,
+          "inFront": 190539,
+          "outside": 175694,
+          "agree": 88196,
+          "ambiguous": 15742,
+          "unknown": 127083
+        },
+        "right": {
+          "paired": 2525449,
+          "behind": 2150615,
+          "inFront": 185404,
+          "outside": 170304,
+          "agree": 162289,
+          "ambiguous": 27141,
+          "unknown": 116567
+        },
+        "left45": {
+          "paired": 2543290,
+          "behind": 1640284,
+          "inFront": 423038,
+          "outside": 125463,
+          "agree": 400176,
+          "ambiguous": 79792,
+          "unknown": 143567
+        },
+        "left135": {
+          "paired": 2529955,
+          "behind": 2055141,
+          "inFront": 344498,
+          "outside": 117452,
+          "agree": 100944,
+          "ambiguous": 29372,
+          "unknown": 164913
+        },
+        "right135": {
+          "paired": 2463612,
+          "behind": 1969955,
+          "inFront": 345678,
+          "outside": 184147,
+          "agree": 120819,
+          "ambiguous": 27160,
+          "unknown": 164561
+        },
+        "right45": {
+          "paired": 2561322,
+          "behind": 1697500,
+          "inFront": 403160,
+          "outside": 127656,
+          "agree": 363663,
+          "ambiguous": 96999,
+          "unknown": 123342
+        },
+        "above": {
+          "paired": 1940709,
+          "behind": 1773373,
+          "inFront": 48940,
+          "outside": 736577,
+          "agree": 98067,
+          "ambiguous": 20329,
+          "unknown": 135034
+        }
+      },
+      "groups": {
+        "uncertain": 683110,
+        "supported": 356251,
+        "opposed": 857554,
+        "mixed": 915405
+      },
+      "strong": 191854
+    }
+  }
+}

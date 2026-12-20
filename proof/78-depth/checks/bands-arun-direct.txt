@@ -1,0 +1,18 @@
+Design 1363720f81ea44ce54cee4bfe7602646f899c616ac6d9923681c75127e5e08d3 precision 7c59fb82ca29078f57467fdf82312b927280c1c98634d75555551a135ec89fea
+Fit arun direct direct d2898f49df45e4af5b499815afd3efa562d660a33a4291fc9af73a7bf2968311
+Step 1 0.3862016610010295 mm 1.0
+Step 2 0.20939966198696802 mm 1.0
+Step 3 0.14647110304544578 mm 1.0
+Step 4 0.11343367904799229 mm 1.0
+Step 5 0.07872726662807324 mm 1.0
+Support [{'lost': {'front': 0, 'left45': 268, 'left': 0, 'left135': 393, 'rear': 1, 'right135': 252, 'right': 0, 'right45': 254, 'above': 10, 'below': 111}, 'heldVertices': 831}, {'lost': {'front': 0, 'left45': 0, 'left': 0, 'left135': 0, 'rear': 0, 'right135': 0, 'right': 0, 'right45': 0, 'above': 0, 'below': 0}, 'heldVertices': 0}]
+Traceback (most recent call last):
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/proof/78-depth/refine.py", line 175, in <module>
+    run(name,'direct' if method.startswith('direct') else 'saved',method)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/proof/78-depth/refine.py", line 147, in run
+    state['sockets'] = sockets.verify(back,body,eyes,p,span)
+                       ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/pipeline/sculpt/sockets.py", line 316, in verify
+    raise ValueError('Eye insert intersects the outside of an eyelid')
+ValueError: Eye insert intersects the outside of an eyelid

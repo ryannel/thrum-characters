@@ -1,0 +1,6323 @@
+{
+  "design": "1363720f81ea44ce54cee4bfe7602646f899c616ac6d9923681c75127e5e08d3",
+  "protocol": "f404eaea4f50a327e8fa584ef158397aa4c1f2b462591c3f39d23a81aca2f4b2",
+  "program": "f7d42719fdcea7bdb78c42d5989287b1ee478e705c41c390f832f7651a9580f4",
+  "code": {
+    "peers.py": "f596016127e6c8d5ca5f5a97e6605ba1561f202ffdf31e833a7a09cbc5d6366d",
+    "intervals.py": "fb4fb83ae20c4a52b29bf68fd86639502729629f2d8e7dfc77df767e6dbc7d27",
+    "intervals.cpp": "833e5baafde7cf0ff7094eb606cc467b6107dbf0911a4cd2270fb2fcafb085ec"
+  },
+  "groups": {
+    "main": [
+      "front",
+      "left",
+      "rear",
+      "right"
+    ],
+    "ring": [
+      "front",
+      "left45",
+      "left",
+      "left135",
+      "rear",
+      "right135",
+      "right",
+      "right45"
+    ],
+    "all": [
+      "front",
+      "left45",
+      "left",
+      "left135",
+      "rear",
+      "right135",
+      "right",
+      "right45",
+      "above",
+      "below"
+    ]
+  },
+  "marginPixels": 2.414213562373095,
+  "block": 65536,
+  "levels": 32,
+  "budget": 4096,
+  "source": "70fbb23c9a7814623a2112e160345f7b2a5922416a2ab117cea36b7257f670b9",
+  "cameras": "81a6f5fc2e9715f909eb22f08de82b7ea39974339f0e76a907bbbd15e75b446b",
+  "tolerance": 2.8962544494201543,
+  "views": {
+    "front": {
+      "key": "atlasFront",
+      "archive": "6051d048671e577d203deeb2c4a4979e99d853ac53a43f5fd6e5008d61e01e12",
+      "domain": "2830d3cff33f0ead816bfa542580addcc53b80dc6b310efc50d3d22b202ca5f2",
+      "mask": "40dc0efa241f5d3d2b097b884b6545a11d9a4e96dc058cedea63325bd7a082ee",
+      "interior": 2603787,
+      "valid": 2593197,
+      "measures": {
+        "sampling-all": {
+          "probe": 2603787,
+          "reused": 0,
+          "hit": 2177734,
+          "impossible": 426053,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 425062,
+          "digest": "1d10b22441b50c2bdbd83e5120776b171100aef7886d10883d343988891dc024"
+        },
+        "sampling-ring": {
+          "probe": 426053,
+          "reused": 2177734,
+          "hit": 2184614,
+          "impossible": 419173,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 418811,
+          "digest": "8a7eda113a23a8c3d5a5f3e8efb92a9503207c1c75b3085db2c8057ff883c859"
+        },
+        "sampling-main": {
+          "probe": 419173,
+          "reused": 2184614,
+          "hit": 2202858,
+          "impossible": 400929,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 400878,
+          "digest": "0deee53b2171d8498712c8857cadb8f1f66ff7e2feac35e89c03e6a84d0a9466"
+        },
+        "free-all": {
+          "probe": 426053,
+          "reused": 2177734,
+          "hit": 2216964,
+          "impossible": 386823,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 386783,
+          "digest": "9bdf8b800eef78b2a0f5fe42a24f319d5f629f3ccb4e7bbff119d82b2f2bebb6"
+        },
+        "free-ring": {
+          "probe": 386823,
+          "reused": 2216964,
+          "hit": 2217229,
+          "impossible": 386558,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 386526,
+          "digest": "9fdbb77144ccfe1893fa2a6e7de9d76e35c2b96fcb05c708f0f2b335641d309f"
+        },
+        "free-main": {
+          "probe": 386558,
+          "reused": 2217229,
+          "hit": 2233032,
+          "impossible": 370755,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 370725,
+          "digest": "9cdbbc2193a7c29abd8dd63b042b786cfd9f966440ecbdb935207fce2e6d2043"
+        },
+        "bounded-all": {
+          "probe": 2593197,
+          "reused": 0,
+          "hit": 2171419,
+          "impossible": 421778,
+          "omitted": 10590,
+          "unresolved": 0,
+          "validRejected": 421778,
+          "digest": "31b07fd652991abbf502b66f16fcae5b9239b1928fbcaa2666cbd5f041dc2183"
+        },
+        "bounded-ring": {
+          "probe": 421778,
+          "reused": 2171419,
+          "hit": 2171734,
+          "impossible": 421463,
+          "omitted": 10590,
+          "unresolved": 0,
+          "validRejected": 421463,
+          "digest": "eb66de62b954b85397628bb16fadc1d84a61d425b791f33049523b01807d0345"
+        },
+        "bounded-main": {
+          "probe": 421463,
+          "reused": 2171734,
+          "hit": 2188557,
+          "impossible": 404640,
+          "omitted": 10590,
+          "unresolved": 0,
+          "validRejected": 404640,
+          "digest": "76ee13d61bc65126ecee7ad241fc01ea33a08722a899a38c33f3df11a6934ce7"
+        }
+      },
+      "groups": {
+        "main": {
+          "valid": 2593197,
+          "silhouetteAlone": 370725,
+          "rangeOnly": 33915,
+          "samplingWitness": 17504,
+          "uncertainFree": 0,
+          "boundedRejected": 404640,
+          "boundedUnknown": 0,
+          "boundedWitness": 2188557
+        },
+        "ring": {
+          "valid": 2593197,
+          "silhouetteAlone": 386526,
+          "rangeOnly": 34937,
+          "samplingWitness": 24677,
+          "uncertainFree": 0,
+          "boundedRejected": 421463,
+          "boundedUnknown": 0,
+          "boundedWitness": 2171734
+        },
+        "all": {
+          "valid": 2593197,
+          "silhouetteAlone": 386783,
+          "rangeOnly": 34995,
+          "samplingWitness": 24738,
+          "uncertainFree": 0,
+          "boundedRejected": 421778,
+          "boundedUnknown": 0,
+          "boundedWitness": 2171419
+        }
+      },
+      "regions": {
+        "bridge": {
+          "main": {
+            "valid": 42642,
+            "silhouetteAlone": 0,
+            "rangeOnly": 14026,
+            "samplingWitness": 14026,
+            "uncertainFree": 0,
+            "boundedRejected": 14026,
+            "boundedUnknown": 0,
+            "boundedWitness": 28616
+          },
+          "ring": {
+            "valid": 42642,
+            "silhouetteAlone": 0,
+            "rangeOnly": 14898,
+            "samplingWitness": 14898,
+            "uncertainFree": 0,
+            "boundedRejected": 14898,
+            "boundedUnknown": 0,
+            "boundedWitness": 27744
+          },
+          "all": {
+            "valid": 42642,
+            "silhouetteAlone": 0,
+            "rangeOnly": 14898,
+            "samplingWitness": 14898,
+            "uncertainFree": 0,
+            "boundedRejected": 14898,
+            "boundedUnknown": 0,
+            "boundedWitness": 27744
+          }
+        },
+        "tip": {
+          "main": {
+            "valid": 32378,
+            "silhouetteAlone": 0,
+            "rangeOnly": 5110,
+            "samplingWitness": 5110,
+            "uncertainFree": 0,
+            "boundedRejected": 5110,
+            "boundedUnknown": 0,
+            "boundedWitness": 27268
+          },
+          "ring": {
+            "valid": 32378,
+            "silhouetteAlone": 0,
+            "rangeOnly": 6726,
+            "samplingWitness": 6726,
+            "uncertainFree": 0,
+            "boundedRejected": 6726,
+            "boundedUnknown": 0,
+            "boundedWitness": 25652
+          },
+          "all": {
+            "valid": 32378,
+            "silhouetteAlone": 0,
+            "rangeOnly": 6726,
+            "samplingWitness": 6726,
+            "uncertainFree": 0,
+            "boundedRejected": 6726,
+            "boundedUnknown": 0,
+            "boundedWitness": 25652
+          }
+        },
+        "wings": {
+          "main": {
+            "valid": 44491,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 44491
+          },
+          "ring": {
+            "valid": 44491,
+            "silhouetteAlone": 0,
+            "rangeOnly": 51,
+            "samplingWitness": 51,
+            "uncertainFree": 0,
+            "boundedRejected": 51,
+            "boundedUnknown": 0,
+            "boundedWitness": 44440
+          },
+          "all": {
+            "valid": 44491,
+            "silhouetteAlone": 0,
+            "rangeOnly": 51,
+            "samplingWitness": 51,
+            "uncertainFree": 0,
+            "boundedRejected": 51,
+            "boundedUnknown": 0,
+            "boundedWitness": 44440
+          }
+        },
+        "nostrils": {
+          "main": {
+            "valid": 19657,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 19657
+          },
+          "ring": {
+            "valid": 19657,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 19657
+          },
+          "all": {
+            "valid": 19657,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 19657
+          }
+        },
+        "lidA": {
+          "main": {
+            "valid": 41146,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 41146
+          },
+          "ring": {
+            "valid": 41146,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 41146
+          },
+          "all": {
+            "valid": 41146,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 41146
+          }
+        },
+        "lidB": {
+          "main": {
+            "valid": 38996,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 38996
+          },
+          "ring": {
+            "valid": 38996,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 38996
+          },
+          "all": {
+            "valid": 38996,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 38996
+          }
+        },
+        "lips": {
+          "main": {
+            "valid": 91196,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 91196
+          },
+          "ring": {
+            "valid": 91196,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 91196
+          },
+          "all": {
+            "valid": 91196,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 91196
+          }
+        },
+        "earA": {
+          "main": {
+            "valid": 46753,
+            "silhouetteAlone": 0,
+            "rangeOnly": 2,
+            "samplingWitness": 2,
+            "uncertainFree": 0,
+            "boundedRejected": 2,
+            "boundedUnknown": 0,
+            "boundedWitness": 46751
+          },
+          "ring": {
+            "valid": 46753,
+            "silhouetteAlone": 0,
+            "rangeOnly": 4,
+            "samplingWitness": 4,
+            "uncertainFree": 0,
+            "boundedRejected": 4,
+            "boundedUnknown": 0,
+            "boundedWitness": 46749
+          },
+          "all": {
+            "valid": 46753,
+            "silhouetteAlone": 0,
+            "rangeOnly": 37,
+            "samplingWitness": 25,
+            "uncertainFree": 0,
+            "boundedRejected": 37,
+            "boundedUnknown": 0,
+            "boundedWitness": 46716
+          }
+        },
+        "earB": {
+          "main": {
+            "valid": 48935,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 48935
+          },
+          "ring": {
+            "valid": 48935,
+            "silhouetteAlone": 0,
+            "rangeOnly": 3,
+            "samplingWitness": 3,
+            "uncertainFree": 0,
+            "boundedRejected": 3,
+            "boundedUnknown": 0,
+            "boundedWitness": 48932
+          },
+          "all": {
+            "valid": 48935,
+            "silhouetteAlone": 0,
+            "rangeOnly": 76,
+            "samplingWitness": 33,
+            "uncertainFree": 0,
+            "boundedRejected": 76,
+            "boundedUnknown": 0,
+            "boundedWitness": 48859
+          }
+        },
+        "jaw": {
+          "main": {
+            "valid": 504587,
+            "silhouetteAlone": 0,
+            "rangeOnly": 38,
+            "samplingWitness": 35,
+            "uncertainFree": 0,
+            "boundedRejected": 38,
+            "boundedUnknown": 0,
+            "boundedWitness": 504549
+          },
+          "ring": {
+            "valid": 504587,
+            "silhouetteAlone": 1,
+            "rangeOnly": 37,
+            "samplingWitness": 35,
+            "uncertainFree": 0,
+            "boundedRejected": 38,
+            "boundedUnknown": 0,
+            "boundedWitness": 504549
+          },
+          "all": {
+            "valid": 504587,
+            "silhouetteAlone": 1,
+            "rangeOnly": 37,
+            "samplingWitness": 35,
+            "uncertainFree": 0,
+            "boundedRejected": 38,
+            "boundedUnknown": 0,
+            "boundedWitness": 504549
+          }
+        },
+        "underside": {
+          "main": {
+            "valid": 398181,
+            "silhouetteAlone": 0,
+            "rangeOnly": 35,
+            "samplingWitness": 35,
+            "uncertainFree": 0,
+            "boundedRejected": 35,
+            "boundedUnknown": 0,
+            "boundedWitness": 398146
+          },
+          "ring": {
+            "valid": 398181,
+            "silhouetteAlone": 0,
+            "rangeOnly": 35,
+            "samplingWitness": 35,
+            "uncertainFree": 0,
+            "boundedRejected": 35,
+            "boundedUnknown": 0,
+            "boundedWitness": 398146
+          },
+          "all": {
+            "valid": 398181,
+            "silhouetteAlone": 0,
+            "rangeOnly": 35,
+            "samplingWitness": 35,
+            "uncertainFree": 0,
+            "boundedRejected": 35,
+            "boundedUnknown": 0,
+            "boundedWitness": 398146
+          }
+        },
+        "crown": {
+          "main": {
+            "valid": 226115,
+            "silhouetteAlone": 0,
+            "rangeOnly": 1,
+            "samplingWitness": 1,
+            "uncertainFree": 0,
+            "boundedRejected": 1,
+            "boundedUnknown": 0,
+            "boundedWitness": 226114
+          },
+          "ring": {
+            "valid": 226115,
+            "silhouetteAlone": 0,
+            "rangeOnly": 4,
+            "samplingWitness": 4,
+            "uncertainFree": 0,
+            "boundedRejected": 4,
+            "boundedUnknown": 0,
+            "boundedWitness": 226111
+          },
+          "all": {
+            "valid": 226115,
+            "silhouetteAlone": 0,
+            "rangeOnly": 5,
+            "samplingWitness": 5,
+            "uncertainFree": 0,
+            "boundedRejected": 5,
+            "boundedUnknown": 0,
+            "boundedWitness": 226110
+          }
+        },
+        "nape": {
+          "main": {
+            "valid": 29523,
+            "silhouetteAlone": 5800,
+            "rangeOnly": 4690,
+            "samplingWitness": 888,
+            "uncertainFree": 0,
+            "boundedRejected": 10490,
+            "boundedUnknown": 0,
+            "boundedWitness": 19033
+          },
+          "ring": {
+            "valid": 29523,
+            "silhouetteAlone": 10524,
+            "rangeOnly": 1374,
+            "samplingWitness": 10,
+            "uncertainFree": 0,
+            "boundedRejected": 11898,
+            "boundedUnknown": 0,
+            "boundedWitness": 17625
+          },
+          "all": {
+            "valid": 29523,
+            "silhouetteAlone": 10781,
+            "rangeOnly": 1236,
+            "samplingWitness": 30,
+            "uncertainFree": 0,
+            "boundedRejected": 12017,
+            "boundedUnknown": 0,
+            "boundedWitness": 17506
+          }
+        },
+        "forehead": {
+          "main": {
+            "valid": 341609,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 341609
+          },
+          "ring": {
+            "valid": 341609,
+            "silhouetteAlone": 0,
+            "rangeOnly": 1471,
+            "samplingWitness": 1471,
+            "uncertainFree": 0,
+            "boundedRejected": 1471,
+            "boundedUnknown": 0,
+            "boundedWitness": 340138
+          },
+          "all": {
+            "valid": 341609,
+            "silhouetteAlone": 0,
+            "rangeOnly": 1471,
+            "samplingWitness": 1471,
+            "uncertainFree": 0,
+            "boundedRejected": 1471,
+            "boundedUnknown": 0,
+            "boundedWitness": 340138
+          }
+        },
+        "cheeks": {
+          "main": {
+            "valid": 232123,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 232123
+          },
+          "ring": {
+            "valid": 232123,
+            "silhouetteAlone": 0,
+            "rangeOnly": 4453,
+            "samplingWitness": 4453,
+            "uncertainFree": 0,
+            "boundedRejected": 4453,
+            "boundedUnknown": 0,
+            "boundedWitness": 227670
+          },
+          "all": {
+            "valid": 232123,
+            "silhouetteAlone": 0,
+            "rangeOnly": 4453,
+            "samplingWitness": 4453,
+            "uncertainFree": 0,
+            "boundedRejected": 4453,
+            "boundedUnknown": 0,
+            "boundedWitness": 227670
+          }
+        },
+        "upperNeck": {
+          "main": {
+            "valid": 228395,
+            "silhouetteAlone": 23337,
+            "rangeOnly": 17546,
+            "samplingWitness": 1135,
+            "uncertainFree": 0,
+            "boundedRejected": 40883,
+            "boundedUnknown": 0,
+            "boundedWitness": 187512
+          },
+          "ring": {
+            "valid": 228395,
+            "silhouetteAlone": 39138,
+            "rangeOnly": 10837,
+            "samplingWitness": 578,
+            "uncertainFree": 0,
+            "boundedRejected": 49975,
+            "boundedUnknown": 0,
+            "boundedWitness": 178420
+          },
+          "all": {
+            "valid": 228395,
+            "silhouetteAlone": 39395,
+            "rangeOnly": 10699,
+            "samplingWitness": 598,
+            "uncertainFree": 0,
+            "boundedRejected": 50094,
+            "boundedUnknown": 0,
+            "boundedWitness": 178301
+          }
+        }
+      }
+    },
+    "left45": {
+      "key": "left45",
+      "archive": "6ff75def1de71b5cc4ba82f8823b0f43eba2ee67cc7fbdfe205f2d6f27d03392",
+      "domain": "a69e0f25d207c9a039674486a819aa2591b6eef44c92e093b33101cc09c1e666",
+      "mask": "636f7cdec74d8c85c2dd2b6a00292b5a8c8ec6c13be9d0e78d15a50861242708",
+      "interior": 2685999,
+      "valid": 2674460,
+      "measures": {
+        "sampling-all": {
+          "probe": 2685999,
+          "reused": 0,
+          "hit": 2290582,
+          "impossible": 395417,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 395116,
+          "digest": "cf53424b0108073a1f678d3f203e7a1babc5ab1063c282ce37a1058cb91f0503"
+        },
+        "sampling-ring": {
+          "probe": 395417,
+          "reused": 2290582,
+          "hit": 2294059,
+          "impossible": 391940,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 391663,
+          "digest": "9f414cdd3ffb3c9fe1c9a283fa2641da31623237369f29137a09cc612472dcb0"
+        },
+        "sampling-main": {
+          "probe": 391940,
+          "reused": 2294059,
+          "hit": 2302757,
+          "impossible": 383242,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 382971,
+          "digest": "f809e0a64e6617b43fa476accdecaf333e91360bc7e93912851b2b948ec84f02"
+        },
+        "free-all": {
+          "probe": 395417,
+          "reused": 2290582,
+          "hit": 2323800,
+          "impossible": 362199,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 362030,
+          "digest": "62f91fc7858de0592dbda5403bd6bd64863ec276f0bcf1aad4911844468bca17"
+        },
+        "free-ring": {
+          "probe": 362199,
+          "reused": 2323800,
+          "hit": 2324662,
+          "impossible": 361337,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 361169,
+          "digest": "a2ad0accb6e319bf595f4f70c63a75228d513769d4cce651e107a191b4d6e988"
+        },
+        "free-main": {
+          "probe": 361337,
+          "reused": 2324662,
+          "hit": 2333341,
+          "impossible": 352658,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 352498,
+          "digest": "f4e4ec88f2bcfe16547682bc174628f165634be62264ef6697d5e51be2b9325c"
+        },
+        "bounded-all": {
+          "probe": 2674460,
+          "reused": 0,
+          "hit": 2194450,
+          "impossible": 480010,
+          "omitted": 11539,
+          "unresolved": 0,
+          "validRejected": 480010,
+          "digest": "2341374329047825d7b2a6996663ab0afe3e3727970f9b62785e08077b57f5c9"
+        },
+        "bounded-ring": {
+          "probe": 480010,
+          "reused": 2194450,
+          "hit": 2205854,
+          "impossible": 468606,
+          "omitted": 11539,
+          "unresolved": 0,
+          "validRejected": 468606,
+          "digest": "a7cfa465411bde684ef47e49b805a8836ef57350cd24ad6c1d77a76d991ab0ed"
+        },
+        "bounded-main": {
+          "probe": 468606,
+          "reused": 2205854,
+          "hit": 2259496,
+          "impossible": 414964,
+          "omitted": 11539,
+          "unresolved": 0,
+          "validRejected": 414964,
+          "digest": "3c8a3ffd44f993d2a8fa8971ccea13ca9a6012aa35d527be56b9a5b384740525"
+        }
+      },
+      "groups": {
+        "main": {
+          "valid": 2674460,
+          "silhouetteAlone": 352498,
+          "rangeOnly": 62466,
+          "samplingWitness": 55961,
+          "uncertainFree": 0,
+          "boundedRejected": 414964,
+          "boundedUnknown": 0,
+          "boundedWitness": 2259496
+        },
+        "ring": {
+          "valid": 2674460,
+          "silhouetteAlone": 361169,
+          "rangeOnly": 107437,
+          "samplingWitness": 97141,
+          "uncertainFree": 0,
+          "boundedRejected": 468606,
+          "boundedUnknown": 0,
+          "boundedWitness": 2205854
+        },
+        "all": {
+          "valid": 2674460,
+          "silhouetteAlone": 362030,
+          "rangeOnly": 117980,
+          "samplingWitness": 106299,
+          "uncertainFree": 0,
+          "boundedRejected": 480010,
+          "boundedUnknown": 0,
+          "boundedWitness": 2194450
+        }
+      },
+      "regions": {
+        "bridge": {
+          "main": {
+            "valid": 37821,
+            "silhouetteAlone": 0,
+            "rangeOnly": 7400,
+            "samplingWitness": 7400,
+            "uncertainFree": 0,
+            "boundedRejected": 7400,
+            "boundedUnknown": 0,
+            "boundedWitness": 30421
+          },
+          "ring": {
+            "valid": 37821,
+            "silhouetteAlone": 0,
+            "rangeOnly": 7514,
+            "samplingWitness": 7514,
+            "uncertainFree": 0,
+            "boundedRejected": 7514,
+            "boundedUnknown": 0,
+            "boundedWitness": 30307
+          },
+          "all": {
+            "valid": 37821,
+            "silhouetteAlone": 0,
+            "rangeOnly": 7514,
+            "samplingWitness": 7514,
+            "uncertainFree": 0,
+            "boundedRejected": 7514,
+            "boundedUnknown": 0,
+            "boundedWitness": 30307
+          }
+        },
+        "tip": {
+          "main": {
+            "valid": 27476,
+            "silhouetteAlone": 0,
+            "rangeOnly": 7527,
+            "samplingWitness": 7527,
+            "uncertainFree": 0,
+            "boundedRejected": 7527,
+            "boundedUnknown": 0,
+            "boundedWitness": 19949
+          },
+          "ring": {
+            "valid": 27476,
+            "silhouetteAlone": 0,
+            "rangeOnly": 9043,
+            "samplingWitness": 9043,
+            "uncertainFree": 0,
+            "boundedRejected": 9043,
+            "boundedUnknown": 0,
+            "boundedWitness": 18433
+          },
+          "all": {
+            "valid": 27476,
+            "silhouetteAlone": 0,
+            "rangeOnly": 9043,
+            "samplingWitness": 9043,
+            "uncertainFree": 0,
+            "boundedRejected": 9043,
+            "boundedUnknown": 0,
+            "boundedWitness": 18433
+          }
+        },
+        "wings": {
+          "main": {
+            "valid": 37325,
+            "silhouetteAlone": 0,
+            "rangeOnly": 670,
+            "samplingWitness": 670,
+            "uncertainFree": 0,
+            "boundedRejected": 670,
+            "boundedUnknown": 0,
+            "boundedWitness": 36655
+          },
+          "ring": {
+            "valid": 37325,
+            "silhouetteAlone": 0,
+            "rangeOnly": 2346,
+            "samplingWitness": 2346,
+            "uncertainFree": 0,
+            "boundedRejected": 2346,
+            "boundedUnknown": 0,
+            "boundedWitness": 34979
+          },
+          "all": {
+            "valid": 37325,
+            "silhouetteAlone": 0,
+            "rangeOnly": 2346,
+            "samplingWitness": 2346,
+            "uncertainFree": 0,
+            "boundedRejected": 2346,
+            "boundedUnknown": 0,
+            "boundedWitness": 34979
+          }
+        },
+        "nostrils": {
+          "main": {
+            "valid": 16856,
+            "silhouetteAlone": 0,
+            "rangeOnly": 2620,
+            "samplingWitness": 2620,
+            "uncertainFree": 0,
+            "boundedRejected": 2620,
+            "boundedUnknown": 0,
+            "boundedWitness": 14236
+          },
+          "ring": {
+            "valid": 16856,
+            "silhouetteAlone": 0,
+            "rangeOnly": 2620,
+            "samplingWitness": 2620,
+            "uncertainFree": 0,
+            "boundedRejected": 2620,
+            "boundedUnknown": 0,
+            "boundedWitness": 14236
+          },
+          "all": {
+            "valid": 16856,
+            "silhouetteAlone": 0,
+            "rangeOnly": 2620,
+            "samplingWitness": 2620,
+            "uncertainFree": 0,
+            "boundedRejected": 2620,
+            "boundedUnknown": 0,
+            "boundedWitness": 14236
+          }
+        },
+        "lidA": {
+          "main": {
+            "valid": 33425,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 33425
+          },
+          "ring": {
+            "valid": 33425,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 33425
+          },
+          "all": {
+            "valid": 33425,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 33425
+          }
+        },
+        "lidB": {
+          "main": {
+            "valid": 38754,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 38754
+          },
+          "ring": {
+            "valid": 38754,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 38754
+          },
+          "all": {
+            "valid": 38754,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 38754
+          }
+        },
+        "lips": {
+          "main": {
+            "valid": 81625,
+            "silhouetteAlone": 0,
+            "rangeOnly": 7,
+            "samplingWitness": 7,
+            "uncertainFree": 0,
+            "boundedRejected": 7,
+            "boundedUnknown": 0,
+            "boundedWitness": 81618
+          },
+          "ring": {
+            "valid": 81625,
+            "silhouetteAlone": 0,
+            "rangeOnly": 7,
+            "samplingWitness": 7,
+            "uncertainFree": 0,
+            "boundedRejected": 7,
+            "boundedUnknown": 0,
+            "boundedWitness": 81618
+          },
+          "all": {
+            "valid": 81625,
+            "silhouetteAlone": 0,
+            "rangeOnly": 7,
+            "samplingWitness": 7,
+            "uncertainFree": 0,
+            "boundedRejected": 7,
+            "boundedUnknown": 0,
+            "boundedWitness": 81618
+          }
+        },
+        "earB": {
+          "main": {
+            "valid": 114400,
+            "silhouetteAlone": 0,
+            "rangeOnly": 6226,
+            "samplingWitness": 6226,
+            "uncertainFree": 0,
+            "boundedRejected": 6226,
+            "boundedUnknown": 0,
+            "boundedWitness": 108174
+          },
+          "ring": {
+            "valid": 114400,
+            "silhouetteAlone": 0,
+            "rangeOnly": 6227,
+            "samplingWitness": 6227,
+            "uncertainFree": 0,
+            "boundedRejected": 6227,
+            "boundedUnknown": 0,
+            "boundedWitness": 108173
+          },
+          "all": {
+            "valid": 114400,
+            "silhouetteAlone": 0,
+            "rangeOnly": 12107,
+            "samplingWitness": 11894,
+            "uncertainFree": 0,
+            "boundedRejected": 12107,
+            "boundedUnknown": 0,
+            "boundedWitness": 102293
+          }
+        },
+        "jaw": {
+          "main": {
+            "valid": 478105,
+            "silhouetteAlone": 0,
+            "rangeOnly": 4043,
+            "samplingWitness": 4043,
+            "uncertainFree": 0,
+            "boundedRejected": 4043,
+            "boundedUnknown": 0,
+            "boundedWitness": 474062
+          },
+          "ring": {
+            "valid": 478105,
+            "silhouetteAlone": 0,
+            "rangeOnly": 4723,
+            "samplingWitness": 4547,
+            "uncertainFree": 0,
+            "boundedRejected": 4723,
+            "boundedUnknown": 0,
+            "boundedWitness": 473382
+          },
+          "all": {
+            "valid": 478105,
+            "silhouetteAlone": 0,
+            "rangeOnly": 4723,
+            "samplingWitness": 4547,
+            "uncertainFree": 0,
+            "boundedRejected": 4723,
+            "boundedUnknown": 0,
+            "boundedWitness": 473382
+          }
+        },
+        "underside": {
+          "main": {
+            "valid": 349195,
+            "silhouetteAlone": 0,
+            "rangeOnly": 4043,
+            "samplingWitness": 4043,
+            "uncertainFree": 0,
+            "boundedRejected": 4043,
+            "boundedUnknown": 0,
+            "boundedWitness": 345152
+          },
+          "ring": {
+            "valid": 349195,
+            "silhouetteAlone": 0,
+            "rangeOnly": 4043,
+            "samplingWitness": 4043,
+            "uncertainFree": 0,
+            "boundedRejected": 4043,
+            "boundedUnknown": 0,
+            "boundedWitness": 345152
+          },
+          "all": {
+            "valid": 349195,
+            "silhouetteAlone": 0,
+            "rangeOnly": 4043,
+            "samplingWitness": 4043,
+            "uncertainFree": 0,
+            "boundedRejected": 4043,
+            "boundedUnknown": 0,
+            "boundedWitness": 345152
+          }
+        },
+        "crown": {
+          "main": {
+            "valid": 269422,
+            "silhouetteAlone": 0,
+            "rangeOnly": 97,
+            "samplingWitness": 96,
+            "uncertainFree": 0,
+            "boundedRejected": 97,
+            "boundedUnknown": 0,
+            "boundedWitness": 269325
+          },
+          "ring": {
+            "valid": 269422,
+            "silhouetteAlone": 0,
+            "rangeOnly": 3474,
+            "samplingWitness": 3473,
+            "uncertainFree": 0,
+            "boundedRejected": 3474,
+            "boundedUnknown": 0,
+            "boundedWitness": 265948
+          },
+          "all": {
+            "valid": 269422,
+            "silhouetteAlone": 0,
+            "rangeOnly": 3474,
+            "samplingWitness": 3473,
+            "uncertainFree": 0,
+            "boundedRejected": 3474,
+            "boundedUnknown": 0,
+            "boundedWitness": 265948
+          }
+        },
+        "nape": {
+          "main": {
+            "valid": 52344,
+            "silhouetteAlone": 9342,
+            "rangeOnly": 12271,
+            "samplingWitness": 10397,
+            "uncertainFree": 0,
+            "boundedRejected": 21613,
+            "boundedUnknown": 0,
+            "boundedWitness": 30731
+          },
+          "ring": {
+            "valid": 52344,
+            "silhouetteAlone": 10306,
+            "rangeOnly": 15639,
+            "samplingWitness": 11206,
+            "uncertainFree": 0,
+            "boundedRejected": 25945,
+            "boundedUnknown": 0,
+            "boundedWitness": 26399
+          },
+          "all": {
+            "valid": 52344,
+            "silhouetteAlone": 11167,
+            "rangeOnly": 20173,
+            "samplingWitness": 14945,
+            "uncertainFree": 0,
+            "boundedRejected": 31340,
+            "boundedUnknown": 0,
+            "boundedWitness": 21004
+          }
+        },
+        "forehead": {
+          "main": {
+            "valid": 315539,
+            "silhouetteAlone": 0,
+            "rangeOnly": 17050,
+            "samplingWitness": 17050,
+            "uncertainFree": 0,
+            "boundedRejected": 17050,
+            "boundedUnknown": 0,
+            "boundedWitness": 298489
+          },
+          "ring": {
+            "valid": 315539,
+            "silhouetteAlone": 0,
+            "rangeOnly": 43242,
+            "samplingWitness": 43242,
+            "uncertainFree": 0,
+            "boundedRejected": 43242,
+            "boundedUnknown": 0,
+            "boundedWitness": 272297
+          },
+          "all": {
+            "valid": 315539,
+            "silhouetteAlone": 0,
+            "rangeOnly": 43242,
+            "samplingWitness": 43242,
+            "uncertainFree": 0,
+            "boundedRejected": 43242,
+            "boundedUnknown": 0,
+            "boundedWitness": 272297
+          }
+        },
+        "cheeks": {
+          "main": {
+            "valid": 206362,
+            "silhouetteAlone": 0,
+            "rangeOnly": 1,
+            "samplingWitness": 1,
+            "uncertainFree": 0,
+            "boundedRejected": 1,
+            "boundedUnknown": 0,
+            "boundedWitness": 206361
+          },
+          "ring": {
+            "valid": 206362,
+            "silhouetteAlone": 0,
+            "rangeOnly": 2423,
+            "samplingWitness": 2423,
+            "uncertainFree": 0,
+            "boundedRejected": 2423,
+            "boundedUnknown": 0,
+            "boundedWitness": 203939
+          },
+          "all": {
+            "valid": 206362,
+            "silhouetteAlone": 0,
+            "rangeOnly": 2423,
+            "samplingWitness": 2423,
+            "uncertainFree": 0,
+            "boundedRejected": 2423,
+            "boundedUnknown": 0,
+            "boundedWitness": 203939
+          }
+        },
+        "upperNeck": {
+          "main": {
+            "valid": 212600,
+            "silhouetteAlone": 25489,
+            "rangeOnly": 9721,
+            "samplingWitness": 3785,
+            "uncertainFree": 0,
+            "boundedRejected": 35210,
+            "boundedUnknown": 0,
+            "boundedWitness": 177390
+          },
+          "ring": {
+            "valid": 212600,
+            "silhouetteAlone": 33314,
+            "rangeOnly": 17746,
+            "samplingWitness": 7710,
+            "uncertainFree": 0,
+            "boundedRejected": 51060,
+            "boundedUnknown": 0,
+            "boundedWitness": 161540
+          },
+          "all": {
+            "valid": 212600,
+            "silhouetteAlone": 34175,
+            "rangeOnly": 19891,
+            "samplingWitness": 9060,
+            "uncertainFree": 0,
+            "boundedRejected": 54066,
+            "boundedUnknown": 0,
+            "boundedWitness": 158534
+          }
+        }
+      }
+    },
+    "left": {
+      "key": "left",
+      "archive": "ab6ebb8169aca6422ad91f2d9ee43980f8becb0cda318f131543fdbfda2d66bf",
+      "domain": "12524aa896803b85709b1e0f3f1d886ab07c4bd7f701691f6efcbbaa7c178174",
+      "mask": "4f780ef560146a68b26aeecedd6ad04d4294a7e4b625bc7e362608b88089e916",
+      "interior": 2853352,
+      "valid": 2833986,
+      "measures": {
+        "sampling-all": {
+          "probe": 2853352,
+          "reused": 0,
+          "hit": 2722746,
+          "impossible": 130606,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 130392,
+          "digest": "f7441b66f37b3e42d19fbd0821a8e3042edc32438f39f08ac2ef6e31aa6494e3"
+        },
+        "sampling-ring": {
+          "probe": 130606,
+          "reused": 2722746,
+          "hit": 2722755,
+          "impossible": 130597,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 130383,
+          "digest": "dddd3b830d18d1d5eb2ce140dc02161d994a8e0740136a8fef71754addabe71d"
+        },
+        "sampling-main": {
+          "probe": 130597,
+          "reused": 2722755,
+          "hit": 2726366,
+          "impossible": 126986,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 126804,
+          "digest": "40b52d62ee0586f190689bf77a6bd8d8cbd627b07ca4ce289953f06aa96645d9"
+        },
+        "free-all": {
+          "probe": 130606,
+          "reused": 2722746,
+          "hit": 2742639,
+          "impossible": 110713,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 110616,
+          "digest": "d39ae52843f42610d2fa6c9aab7ee63206ccfd34053fcab2aeaa38d3bf97dbf9"
+        },
+        "free-ring": {
+          "probe": 110713,
+          "reused": 2742639,
+          "hit": 2742639,
+          "impossible": 110713,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 110616,
+          "digest": "d39ae52843f42610d2fa6c9aab7ee63206ccfd34053fcab2aeaa38d3bf97dbf9"
+        },
+        "free-main": {
+          "probe": 110713,
+          "reused": 2742639,
+          "hit": 2744442,
+          "impossible": 108910,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 108813,
+          "digest": "5d0d73ad057ae12dda6b8fea99cefd3c7cfc4b31fd0723b17fce81deefc595ae"
+        },
+        "bounded-all": {
+          "probe": 2833986,
+          "reused": 0,
+          "hit": 1822995,
+          "impossible": 1010991,
+          "omitted": 19366,
+          "unresolved": 0,
+          "validRejected": 1010991,
+          "digest": "b5ba5663436d1faa8fe80f82c4dc3aba35413368a39963a779a06230d45808c2"
+        },
+        "bounded-ring": {
+          "probe": 1010991,
+          "reused": 1822995,
+          "hit": 1839845,
+          "impossible": 994141,
+          "omitted": 19366,
+          "unresolved": 0,
+          "validRejected": 994141,
+          "digest": "aeb3e4456f8d4a0a13e5966c259ca11d0c0f301df03a7cc5d7ff0de1eb3a6c36"
+        },
+        "bounded-main": {
+          "probe": 994141,
+          "reused": 1839845,
+          "hit": 2545206,
+          "impossible": 288780,
+          "omitted": 19366,
+          "unresolved": 0,
+          "validRejected": 288780,
+          "digest": "ea235a92c15148fd95fbf7a7bc3c7710696ae19ef4dda76e40cd500a7af043c2"
+        }
+      },
+      "groups": {
+        "main": {
+          "valid": 2833986,
+          "silhouetteAlone": 108813,
+          "rangeOnly": 179967,
+          "samplingWitness": 165753,
+          "uncertainFree": 0,
+          "boundedRejected": 288780,
+          "boundedUnknown": 0,
+          "boundedWitness": 2545206
+        },
+        "ring": {
+          "valid": 2833986,
+          "silhouetteAlone": 110616,
+          "rangeOnly": 883525,
+          "samplingWitness": 867131,
+          "uncertainFree": 0,
+          "boundedRejected": 994141,
+          "boundedUnknown": 0,
+          "boundedWitness": 1839845
+        },
+        "all": {
+          "valid": 2833986,
+          "silhouetteAlone": 110616,
+          "rangeOnly": 900375,
+          "samplingWitness": 883981,
+          "uncertainFree": 0,
+          "boundedRejected": 1010991,
+          "boundedUnknown": 0,
+          "boundedWitness": 1822995
+        }
+      },
+      "regions": {
+        "bridge": {
+          "main": {
+            "valid": 11735,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 11735
+          },
+          "ring": {
+            "valid": 11735,
+            "silhouetteAlone": 0,
+            "rangeOnly": 10614,
+            "samplingWitness": 10614,
+            "uncertainFree": 0,
+            "boundedRejected": 10614,
+            "boundedUnknown": 0,
+            "boundedWitness": 1121
+          },
+          "all": {
+            "valid": 11735,
+            "silhouetteAlone": 0,
+            "rangeOnly": 10614,
+            "samplingWitness": 10614,
+            "uncertainFree": 0,
+            "boundedRejected": 10614,
+            "boundedUnknown": 0,
+            "boundedWitness": 1121
+          }
+        },
+        "tip": {
+          "main": {
+            "valid": 4358,
+            "silhouetteAlone": 0,
+            "rangeOnly": 613,
+            "samplingWitness": 613,
+            "uncertainFree": 0,
+            "boundedRejected": 613,
+            "boundedUnknown": 0,
+            "boundedWitness": 3745
+          },
+          "ring": {
+            "valid": 4358,
+            "silhouetteAlone": 0,
+            "rangeOnly": 4358,
+            "samplingWitness": 4349,
+            "uncertainFree": 0,
+            "boundedRejected": 4358,
+            "boundedUnknown": 0,
+            "boundedWitness": 0
+          },
+          "all": {
+            "valid": 4358,
+            "silhouetteAlone": 0,
+            "rangeOnly": 4358,
+            "samplingWitness": 4349,
+            "uncertainFree": 0,
+            "boundedRejected": 4358,
+            "boundedUnknown": 0,
+            "boundedWitness": 0
+          }
+        },
+        "wings": {
+          "main": {
+            "valid": 19473,
+            "silhouetteAlone": 0,
+            "rangeOnly": 105,
+            "samplingWitness": 105,
+            "uncertainFree": 0,
+            "boundedRejected": 105,
+            "boundedUnknown": 0,
+            "boundedWitness": 19368
+          },
+          "ring": {
+            "valid": 19473,
+            "silhouetteAlone": 0,
+            "rangeOnly": 19471,
+            "samplingWitness": 19471,
+            "uncertainFree": 0,
+            "boundedRejected": 19471,
+            "boundedUnknown": 0,
+            "boundedWitness": 2
+          },
+          "all": {
+            "valid": 19473,
+            "silhouetteAlone": 0,
+            "rangeOnly": 19471,
+            "samplingWitness": 19471,
+            "uncertainFree": 0,
+            "boundedRejected": 19471,
+            "boundedUnknown": 0,
+            "boundedWitness": 2
+          }
+        },
+        "nostrils": {
+          "main": {
+            "valid": 4494,
+            "silhouetteAlone": 0,
+            "rangeOnly": 385,
+            "samplingWitness": 385,
+            "uncertainFree": 0,
+            "boundedRejected": 385,
+            "boundedUnknown": 0,
+            "boundedWitness": 4109
+          },
+          "ring": {
+            "valid": 4494,
+            "silhouetteAlone": 0,
+            "rangeOnly": 4492,
+            "samplingWitness": 4492,
+            "uncertainFree": 0,
+            "boundedRejected": 4492,
+            "boundedUnknown": 0,
+            "boundedWitness": 2
+          },
+          "all": {
+            "valid": 4494,
+            "silhouetteAlone": 0,
+            "rangeOnly": 4492,
+            "samplingWitness": 4492,
+            "uncertainFree": 0,
+            "boundedRejected": 4492,
+            "boundedUnknown": 0,
+            "boundedWitness": 2
+          }
+        },
+        "lidB": {
+          "main": {
+            "valid": 10259,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 10259
+          },
+          "ring": {
+            "valid": 10259,
+            "silhouetteAlone": 0,
+            "rangeOnly": 4635,
+            "samplingWitness": 4635,
+            "uncertainFree": 0,
+            "boundedRejected": 4635,
+            "boundedUnknown": 0,
+            "boundedWitness": 5624
+          },
+          "all": {
+            "valid": 10259,
+            "silhouetteAlone": 0,
+            "rangeOnly": 4635,
+            "samplingWitness": 4635,
+            "uncertainFree": 0,
+            "boundedRejected": 4635,
+            "boundedUnknown": 0,
+            "boundedWitness": 5624
+          }
+        },
+        "lips": {
+          "main": {
+            "valid": 12269,
+            "silhouetteAlone": 0,
+            "rangeOnly": 127,
+            "samplingWitness": 127,
+            "uncertainFree": 0,
+            "boundedRejected": 127,
+            "boundedUnknown": 0,
+            "boundedWitness": 12142
+          },
+          "ring": {
+            "valid": 12269,
+            "silhouetteAlone": 0,
+            "rangeOnly": 12238,
+            "samplingWitness": 12238,
+            "uncertainFree": 0,
+            "boundedRejected": 12238,
+            "boundedUnknown": 0,
+            "boundedWitness": 31
+          },
+          "all": {
+            "valid": 12269,
+            "silhouetteAlone": 0,
+            "rangeOnly": 12238,
+            "samplingWitness": 12238,
+            "uncertainFree": 0,
+            "boundedRejected": 12238,
+            "boundedUnknown": 0,
+            "boundedWitness": 31
+          }
+        },
+        "earB": {
+          "main": {
+            "valid": 273109,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 273109
+          },
+          "ring": {
+            "valid": 273109,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 273109
+          },
+          "all": {
+            "valid": 273109,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 273109
+          }
+        },
+        "jaw": {
+          "main": {
+            "valid": 393124,
+            "silhouetteAlone": 0,
+            "rangeOnly": 130,
+            "samplingWitness": 130,
+            "uncertainFree": 0,
+            "boundedRejected": 130,
+            "boundedUnknown": 0,
+            "boundedWitness": 392994
+          },
+          "ring": {
+            "valid": 393124,
+            "silhouetteAlone": 0,
+            "rangeOnly": 65586,
+            "samplingWitness": 65586,
+            "uncertainFree": 0,
+            "boundedRejected": 65586,
+            "boundedUnknown": 0,
+            "boundedWitness": 327538
+          },
+          "all": {
+            "valid": 393124,
+            "silhouetteAlone": 0,
+            "rangeOnly": 65586,
+            "samplingWitness": 65586,
+            "uncertainFree": 0,
+            "boundedRejected": 65586,
+            "boundedUnknown": 0,
+            "boundedWitness": 327538
+          }
+        },
+        "underside": {
+          "main": {
+            "valid": 243071,
+            "silhouetteAlone": 0,
+            "rangeOnly": 87,
+            "samplingWitness": 87,
+            "uncertainFree": 0,
+            "boundedRejected": 87,
+            "boundedUnknown": 0,
+            "boundedWitness": 242984
+          },
+          "ring": {
+            "valid": 243071,
+            "silhouetteAlone": 0,
+            "rangeOnly": 60821,
+            "samplingWitness": 60821,
+            "uncertainFree": 0,
+            "boundedRejected": 60821,
+            "boundedUnknown": 0,
+            "boundedWitness": 182250
+          },
+          "all": {
+            "valid": 243071,
+            "silhouetteAlone": 0,
+            "rangeOnly": 60821,
+            "samplingWitness": 60821,
+            "uncertainFree": 0,
+            "boundedRejected": 60821,
+            "boundedUnknown": 0,
+            "boundedWitness": 182250
+          }
+        },
+        "crown": {
+          "main": {
+            "valid": 303465,
+            "silhouetteAlone": 0,
+            "rangeOnly": 163141,
+            "samplingWitness": 161953,
+            "uncertainFree": 0,
+            "boundedRejected": 163141,
+            "boundedUnknown": 0,
+            "boundedWitness": 140324
+          },
+          "ring": {
+            "valid": 303465,
+            "silhouetteAlone": 0,
+            "rangeOnly": 246996,
+            "samplingWitness": 245808,
+            "uncertainFree": 0,
+            "boundedRejected": 246996,
+            "boundedUnknown": 0,
+            "boundedWitness": 56469
+          },
+          "all": {
+            "valid": 303465,
+            "silhouetteAlone": 0,
+            "rangeOnly": 261455,
+            "samplingWitness": 260267,
+            "uncertainFree": 0,
+            "boundedRejected": 261455,
+            "boundedUnknown": 0,
+            "boundedWitness": 42010
+          }
+        },
+        "nape": {
+          "main": {
+            "valid": 397878,
+            "silhouetteAlone": 4899,
+            "rangeOnly": 4687,
+            "samplingWitness": 483,
+            "uncertainFree": 0,
+            "boundedRejected": 9586,
+            "boundedUnknown": 0,
+            "boundedWitness": 388292
+          },
+          "ring": {
+            "valid": 397878,
+            "silhouetteAlone": 5459,
+            "rangeOnly": 69338,
+            "samplingWitness": 65246,
+            "uncertainFree": 0,
+            "boundedRejected": 74797,
+            "boundedUnknown": 0,
+            "boundedWitness": 323081
+          },
+          "all": {
+            "valid": 397878,
+            "silhouetteAlone": 5459,
+            "rangeOnly": 69338,
+            "samplingWitness": 65246,
+            "uncertainFree": 0,
+            "boundedRejected": 74797,
+            "boundedUnknown": 0,
+            "boundedWitness": 323081
+          }
+        },
+        "forehead": {
+          "main": {
+            "valid": 114379,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 114379
+          },
+          "ring": {
+            "valid": 114379,
+            "silhouetteAlone": 0,
+            "rangeOnly": 106921,
+            "samplingWitness": 106921,
+            "uncertainFree": 0,
+            "boundedRejected": 106921,
+            "boundedUnknown": 0,
+            "boundedWitness": 7458
+          },
+          "all": {
+            "valid": 114379,
+            "silhouetteAlone": 0,
+            "rangeOnly": 106921,
+            "samplingWitness": 106921,
+            "uncertainFree": 0,
+            "boundedRejected": 106921,
+            "boundedUnknown": 0,
+            "boundedWitness": 7458
+          }
+        },
+        "cheeks": {
+          "main": {
+            "valid": 71874,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 71874
+          },
+          "ring": {
+            "valid": 71874,
+            "silhouetteAlone": 0,
+            "rangeOnly": 71424,
+            "samplingWitness": 71424,
+            "uncertainFree": 0,
+            "boundedRejected": 71424,
+            "boundedUnknown": 0,
+            "boundedWitness": 450
+          },
+          "all": {
+            "valid": 71874,
+            "silhouetteAlone": 0,
+            "rangeOnly": 71424,
+            "samplingWitness": 71424,
+            "uncertainFree": 0,
+            "boundedRejected": 71424,
+            "boundedUnknown": 0,
+            "boundedWitness": 450
+          }
+        },
+        "upperNeck": {
+          "main": {
+            "valid": 165829,
+            "silhouetteAlone": 14060,
+            "rangeOnly": 13441,
+            "samplingWitness": 679,
+            "uncertainFree": 0,
+            "boundedRejected": 27501,
+            "boundedUnknown": 0,
+            "boundedWitness": 138328
+          },
+          "ring": {
+            "valid": 165829,
+            "silhouetteAlone": 15834,
+            "rangeOnly": 17395,
+            "samplingWitness": 3514,
+            "uncertainFree": 0,
+            "boundedRejected": 33229,
+            "boundedUnknown": 0,
+            "boundedWitness": 132600
+          },
+          "all": {
+            "valid": 165829,
+            "silhouetteAlone": 15834,
+            "rangeOnly": 17395,
+            "samplingWitness": 3514,
+            "uncertainFree": 0,
+            "boundedRejected": 33229,
+            "boundedUnknown": 0,
+            "boundedWitness": 132600
+          }
+        }
+      }
+    },
+    "left135": {
+      "key": "left135",
+      "archive": "defa98059128e6827bd4ae5932d41e210caec5d1e4280f66d0091b06995a0eae",
+      "domain": "aa7809c8ba162634bdaf6cd0388563ef9d9e1637fd4cf1a986a3889a37128910",
+      "mask": "4b25323bf1039bc5cf337c2c1bb9b7a083ebb4328a4a48ed242c579483dedc52",
+      "interior": 2518604,
+      "valid": 2500608,
+      "measures": {
+        "sampling-all": {
+          "probe": 2518604,
+          "reused": 0,
+          "hit": 2467467,
+          "impossible": 51137,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 50941,
+          "digest": "75d8a6b7b2952594cc7a35f14084503cfe8a41d739e458769a881c0cc13b3941"
+        },
+        "sampling-ring": {
+          "probe": 51137,
+          "reused": 2467467,
+          "hit": 2467641,
+          "impossible": 50963,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 50771,
+          "digest": "514e020e06391299371d096702fe7c92c88e7df0c2e78385cc95f8f7f146f7ba"
+        },
+        "sampling-main": {
+          "probe": 50963,
+          "reused": 2467641,
+          "hit": 2469704,
+          "impossible": 48900,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 48708,
+          "digest": "41531cd486021ae82a9b788d6dcdcee0d736e87eea14b5fbfd7e768a68b8c5a1"
+        },
+        "free-all": {
+          "probe": 51137,
+          "reused": 2467467,
+          "hit": 2489886,
+          "impossible": 28718,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 28663,
+          "digest": "c84d06e9a12e8bfa7a474aa9de4181d79c031fcdedc38c89270f62ba69b40f43"
+        },
+        "free-ring": {
+          "probe": 28718,
+          "reused": 2489886,
+          "hit": 2490015,
+          "impossible": 28589,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 28540,
+          "digest": "cf12162e90b971b5acef4ba0c2c01aa6eac003e16ca11142ca14b149b9957ea0"
+        },
+        "free-main": {
+          "probe": 28589,
+          "reused": 2490015,
+          "hit": 2491405,
+          "impossible": 27199,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 27150,
+          "digest": "8050e2a290be47370244feb126926740a7dbda637931d205d28c4617985511c9"
+        },
+        "bounded-all": {
+          "probe": 2500608,
+          "reused": 0,
+          "hit": 2081706,
+          "impossible": 418902,
+          "omitted": 17996,
+          "unresolved": 0,
+          "validRejected": 418902,
+          "digest": "4b0d46fd30ba7ff35eceaa48ebe54423f793b837af5f713e44e76b337b1c11a0"
+        },
+        "bounded-ring": {
+          "probe": 418902,
+          "reused": 2081706,
+          "hit": 2126311,
+          "impossible": 374297,
+          "omitted": 17996,
+          "unresolved": 0,
+          "validRejected": 374297,
+          "digest": "95951da40cc4a0768052ff46631ef1cf581279a17979941a8dda20880fabcdcc"
+        },
+        "bounded-main": {
+          "probe": 374297,
+          "reused": 2126311,
+          "hit": 2233095,
+          "impossible": 267513,
+          "omitted": 17996,
+          "unresolved": 0,
+          "validRejected": 267513,
+          "digest": "53d1b136b2540c2afc35247f462c180d5920bc050c563e1dd455f89711644e80"
+        }
+      },
+      "groups": {
+        "main": {
+          "valid": 2500608,
+          "silhouetteAlone": 27150,
+          "rangeOnly": 240363,
+          "samplingWitness": 219567,
+          "uncertainFree": 0,
+          "boundedRejected": 267513,
+          "boundedUnknown": 0,
+          "boundedWitness": 2233095
+        },
+        "ring": {
+          "valid": 2500608,
+          "silhouetteAlone": 28540,
+          "rangeOnly": 345757,
+          "samplingWitness": 324471,
+          "uncertainFree": 0,
+          "boundedRejected": 374297,
+          "boundedUnknown": 0,
+          "boundedWitness": 2126311
+        },
+        "all": {
+          "valid": 2500608,
+          "silhouetteAlone": 28663,
+          "rangeOnly": 390239,
+          "samplingWitness": 368937,
+          "uncertainFree": 0,
+          "boundedRejected": 418902,
+          "boundedUnknown": 0,
+          "boundedWitness": 2081706
+        }
+      },
+      "regions": {
+        "earA": {
+          "main": {
+            "valid": 471,
+            "silhouetteAlone": 0,
+            "rangeOnly": 8,
+            "samplingWitness": 8,
+            "uncertainFree": 0,
+            "boundedRejected": 8,
+            "boundedUnknown": 0,
+            "boundedWitness": 463
+          },
+          "ring": {
+            "valid": 471,
+            "silhouetteAlone": 0,
+            "rangeOnly": 8,
+            "samplingWitness": 8,
+            "uncertainFree": 0,
+            "boundedRejected": 8,
+            "boundedUnknown": 0,
+            "boundedWitness": 463
+          },
+          "all": {
+            "valid": 471,
+            "silhouetteAlone": 0,
+            "rangeOnly": 8,
+            "samplingWitness": 8,
+            "uncertainFree": 0,
+            "boundedRejected": 8,
+            "boundedUnknown": 0,
+            "boundedWitness": 463
+          }
+        },
+        "earB": {
+          "main": {
+            "valid": 202212,
+            "silhouetteAlone": 0,
+            "rangeOnly": 51,
+            "samplingWitness": 51,
+            "uncertainFree": 0,
+            "boundedRejected": 51,
+            "boundedUnknown": 0,
+            "boundedWitness": 202161
+          },
+          "ring": {
+            "valid": 202212,
+            "silhouetteAlone": 0,
+            "rangeOnly": 51,
+            "samplingWitness": 51,
+            "uncertainFree": 0,
+            "boundedRejected": 51,
+            "boundedUnknown": 0,
+            "boundedWitness": 202161
+          },
+          "all": {
+            "valid": 202212,
+            "silhouetteAlone": 0,
+            "rangeOnly": 1713,
+            "samplingWitness": 1713,
+            "uncertainFree": 0,
+            "boundedRejected": 1713,
+            "boundedUnknown": 0,
+            "boundedWitness": 200499
+          }
+        },
+        "jaw": {
+          "main": {
+            "valid": 135614,
+            "silhouetteAlone": 0,
+            "rangeOnly": 14492,
+            "samplingWitness": 14492,
+            "uncertainFree": 0,
+            "boundedRejected": 14492,
+            "boundedUnknown": 0,
+            "boundedWitness": 121122
+          },
+          "ring": {
+            "valid": 135614,
+            "silhouetteAlone": 0,
+            "rangeOnly": 16120,
+            "samplingWitness": 16120,
+            "uncertainFree": 0,
+            "boundedRejected": 16120,
+            "boundedUnknown": 0,
+            "boundedWitness": 119494
+          },
+          "all": {
+            "valid": 135614,
+            "silhouetteAlone": 0,
+            "rangeOnly": 21558,
+            "samplingWitness": 21558,
+            "uncertainFree": 0,
+            "boundedRejected": 21558,
+            "boundedUnknown": 0,
+            "boundedWitness": 114056
+          }
+        },
+        "underside": {
+          "main": {
+            "valid": 65296,
+            "silhouetteAlone": 0,
+            "rangeOnly": 1982,
+            "samplingWitness": 1982,
+            "uncertainFree": 0,
+            "boundedRejected": 1982,
+            "boundedUnknown": 0,
+            "boundedWitness": 63314
+          },
+          "ring": {
+            "valid": 65296,
+            "silhouetteAlone": 0,
+            "rangeOnly": 3506,
+            "samplingWitness": 3506,
+            "uncertainFree": 0,
+            "boundedRejected": 3506,
+            "boundedUnknown": 0,
+            "boundedWitness": 61790
+          },
+          "all": {
+            "valid": 65296,
+            "silhouetteAlone": 0,
+            "rangeOnly": 7512,
+            "samplingWitness": 7512,
+            "uncertainFree": 0,
+            "boundedRejected": 7512,
+            "boundedUnknown": 0,
+            "boundedWitness": 57784
+          }
+        },
+        "crown": {
+          "main": {
+            "valid": 300738,
+            "silhouetteAlone": 0,
+            "rangeOnly": 106812,
+            "samplingWitness": 105632,
+            "uncertainFree": 0,
+            "boundedRejected": 106812,
+            "boundedUnknown": 0,
+            "boundedWitness": 193926
+          },
+          "ring": {
+            "valid": 300738,
+            "silhouetteAlone": 0,
+            "rangeOnly": 124883,
+            "samplingWitness": 123703,
+            "uncertainFree": 0,
+            "boundedRejected": 124883,
+            "boundedUnknown": 0,
+            "boundedWitness": 175855
+          },
+          "all": {
+            "valid": 300738,
+            "silhouetteAlone": 0,
+            "rangeOnly": 130710,
+            "samplingWitness": 129530,
+            "uncertainFree": 0,
+            "boundedRejected": 130710,
+            "boundedUnknown": 0,
+            "boundedWitness": 170028
+          }
+        },
+        "nape": {
+          "main": {
+            "valid": 747743,
+            "silhouetteAlone": 21506,
+            "rangeOnly": 42746,
+            "samplingWitness": 28188,
+            "uncertainFree": 0,
+            "boundedRejected": 64252,
+            "boundedUnknown": 0,
+            "boundedWitness": 683491
+          },
+          "ring": {
+            "valid": 747743,
+            "silhouetteAlone": 22149,
+            "rangeOnly": 42104,
+            "samplingWitness": 27399,
+            "uncertainFree": 0,
+            "boundedRejected": 64253,
+            "boundedUnknown": 0,
+            "boundedWitness": 683490
+          },
+          "all": {
+            "valid": 747743,
+            "silhouetteAlone": 22272,
+            "rangeOnly": 41981,
+            "samplingWitness": 27260,
+            "uncertainFree": 0,
+            "boundedRejected": 64253,
+            "boundedUnknown": 0,
+            "boundedWitness": 683490
+          }
+        },
+        "forehead": {
+          "main": {
+            "valid": 18859,
+            "silhouetteAlone": 0,
+            "rangeOnly": 17,
+            "samplingWitness": 17,
+            "uncertainFree": 0,
+            "boundedRejected": 17,
+            "boundedUnknown": 0,
+            "boundedWitness": 18842
+          },
+          "ring": {
+            "valid": 18859,
+            "silhouetteAlone": 0,
+            "rangeOnly": 18488,
+            "samplingWitness": 18488,
+            "uncertainFree": 0,
+            "boundedRejected": 18488,
+            "boundedUnknown": 0,
+            "boundedWitness": 371
+          },
+          "all": {
+            "valid": 18859,
+            "silhouetteAlone": 0,
+            "rangeOnly": 18488,
+            "samplingWitness": 18488,
+            "uncertainFree": 0,
+            "boundedRejected": 18488,
+            "boundedUnknown": 0,
+            "boundedWitness": 371
+          }
+        },
+        "cheeks": {
+          "main": {
+            "valid": 1144,
+            "silhouetteAlone": 0,
+            "rangeOnly": 30,
+            "samplingWitness": 30,
+            "uncertainFree": 0,
+            "boundedRejected": 30,
+            "boundedUnknown": 0,
+            "boundedWitness": 1114
+          },
+          "ring": {
+            "valid": 1144,
+            "silhouetteAlone": 0,
+            "rangeOnly": 1096,
+            "samplingWitness": 1096,
+            "uncertainFree": 0,
+            "boundedRejected": 1096,
+            "boundedUnknown": 0,
+            "boundedWitness": 48
+          },
+          "all": {
+            "valid": 1144,
+            "silhouetteAlone": 0,
+            "rangeOnly": 1096,
+            "samplingWitness": 1096,
+            "uncertainFree": 0,
+            "boundedRejected": 1096,
+            "boundedUnknown": 0,
+            "boundedWitness": 48
+          }
+        },
+        "upperNeck": {
+          "main": {
+            "valid": 154526,
+            "silhouetteAlone": 21521,
+            "rangeOnly": 43747,
+            "samplingWitness": 28775,
+            "uncertainFree": 0,
+            "boundedRejected": 65268,
+            "boundedUnknown": 0,
+            "boundedWitness": 89258
+          },
+          "ring": {
+            "valid": 154526,
+            "silhouetteAlone": 22198,
+            "rangeOnly": 43070,
+            "samplingWitness": 27712,
+            "uncertainFree": 0,
+            "boundedRejected": 65268,
+            "boundedUnknown": 0,
+            "boundedWitness": 89258
+          },
+          "all": {
+            "valid": 154526,
+            "silhouetteAlone": 22321,
+            "rangeOnly": 42947,
+            "samplingWitness": 27573,
+            "uncertainFree": 0,
+            "boundedRejected": 65268,
+            "boundedUnknown": 0,
+            "boundedWitness": 89258
+          }
+        }
+      }
+    },
+    "rear": {
+      "key": "rear",
+      "archive": "78696b093c394867e50d0c3b9bc03ff584825fbca2cf2a6e0e4eb916f2fb6ce7",
+      "domain": "a4edd98712b99b89da1381171b2d41aa54aa56ef09acd090470cbec2cab5393c",
+      "mask": "bf5784919ca66ddeb4974b5ebc73e6efb6b06c9350099c5023619d202ce2e731",
+      "interior": 2225338,
+      "valid": 2215658,
+      "measures": {
+        "sampling-all": {
+          "probe": 2225338,
+          "reused": 0,
+          "hit": 2209175,
+          "impossible": 16163,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 15970,
+          "digest": "be186c0a8c556ad6888a76b8761cdb809e9a075a54d21111120ad0275b78ad80"
+        },
+        "sampling-ring": {
+          "probe": 16163,
+          "reused": 2209175,
+          "hit": 2219827,
+          "impossible": 5511,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 5423,
+          "digest": "333ca1a0b41c08382792651e89049141b03e5929d4cdaa8ab0c777ef1634d574"
+        },
+        "sampling-main": {
+          "probe": 5511,
+          "reused": 2219827,
+          "hit": 2225134,
+          "impossible": 204,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 188,
+          "digest": "dc3c69d6a9680d3e9717304cc240c25f5243e1abe48f97fbdcc6b6c84d32f2a5"
+        },
+        "free-all": {
+          "probe": 16163,
+          "reused": 2209175,
+          "hit": 2224627,
+          "impossible": 711,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 697,
+          "digest": "8397a8300aa535e0ee50aca810a2169988006d8374d51e465f9c50e0bee3bedd"
+        },
+        "free-ring": {
+          "probe": 711,
+          "reused": 2224627,
+          "hit": 2225294,
+          "impossible": 44,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 38,
+          "digest": "57df5e244a1760e6387d23770dc44cc1bad462b3222ffbe446bf2bf0a0f0ff04"
+        },
+        "free-main": {
+          "probe": 44,
+          "reused": 2225294,
+          "hit": 2225338,
+          "impossible": 0,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 0,
+          "digest": "c03cfbce6e20889f418daba925c1e8713726e7bb4ddc0c09916d4b1fb7ec2752"
+        },
+        "bounded-all": {
+          "probe": 2215658,
+          "reused": 0,
+          "hit": 2152301,
+          "impossible": 63357,
+          "omitted": 9680,
+          "unresolved": 0,
+          "validRejected": 63357,
+          "digest": "c205828e932826f3d3a93a510eed2febc567cdfdac08114ea33443f95012e903"
+        },
+        "bounded-ring": {
+          "probe": 63357,
+          "reused": 2152301,
+          "hit": 2165686,
+          "impossible": 49972,
+          "omitted": 9680,
+          "unresolved": 0,
+          "validRejected": 49972,
+          "digest": "2e3492ac8e3820ef64f41f840260cdecff8f164e6cb88342e4bbb98c78af0826"
+        },
+        "bounded-main": {
+          "probe": 49972,
+          "reused": 2165686,
+          "hit": 2198972,
+          "impossible": 16686,
+          "omitted": 9680,
+          "unresolved": 0,
+          "validRejected": 16686,
+          "digest": "c170aa72cc383619a63ced457b67b019e623605b0c45df51fbd353b3d68cf647"
+        }
+      },
+      "groups": {
+        "main": {
+          "valid": 2215658,
+          "silhouetteAlone": 0,
+          "rangeOnly": 16686,
+          "samplingWitness": 16635,
+          "uncertainFree": 0,
+          "boundedRejected": 16686,
+          "boundedUnknown": 0,
+          "boundedWitness": 2198972
+        },
+        "ring": {
+          "valid": 2215658,
+          "silhouetteAlone": 38,
+          "rangeOnly": 49934,
+          "samplingWitness": 48424,
+          "uncertainFree": 0,
+          "boundedRejected": 49972,
+          "boundedUnknown": 0,
+          "boundedWitness": 2165686
+        },
+        "all": {
+          "valid": 2215658,
+          "silhouetteAlone": 697,
+          "rangeOnly": 62660,
+          "samplingWitness": 56045,
+          "uncertainFree": 0,
+          "boundedRejected": 63357,
+          "boundedUnknown": 0,
+          "boundedWitness": 2152301
+        }
+      },
+      "regions": {
+        "earA": {
+          "main": {
+            "valid": 64163,
+            "silhouetteAlone": 0,
+            "rangeOnly": 41,
+            "samplingWitness": 41,
+            "uncertainFree": 0,
+            "boundedRejected": 41,
+            "boundedUnknown": 0,
+            "boundedWitness": 64122
+          },
+          "ring": {
+            "valid": 64163,
+            "silhouetteAlone": 0,
+            "rangeOnly": 14532,
+            "samplingWitness": 14532,
+            "uncertainFree": 0,
+            "boundedRejected": 14532,
+            "boundedUnknown": 0,
+            "boundedWitness": 49631
+          },
+          "all": {
+            "valid": 64163,
+            "silhouetteAlone": 0,
+            "rangeOnly": 18234,
+            "samplingWitness": 17978,
+            "uncertainFree": 0,
+            "boundedRejected": 18234,
+            "boundedUnknown": 0,
+            "boundedWitness": 45929
+          }
+        },
+        "earB": {
+          "main": {
+            "valid": 78290,
+            "silhouetteAlone": 0,
+            "rangeOnly": 9,
+            "samplingWitness": 9,
+            "uncertainFree": 0,
+            "boundedRejected": 9,
+            "boundedUnknown": 0,
+            "boundedWitness": 78281
+          },
+          "ring": {
+            "valid": 78290,
+            "silhouetteAlone": 0,
+            "rangeOnly": 10115,
+            "samplingWitness": 10115,
+            "uncertainFree": 0,
+            "boundedRejected": 10115,
+            "boundedUnknown": 0,
+            "boundedWitness": 68175
+          },
+          "all": {
+            "valid": 78290,
+            "silhouetteAlone": 0,
+            "rangeOnly": 15208,
+            "samplingWitness": 14378,
+            "uncertainFree": 0,
+            "boundedRejected": 15208,
+            "boundedUnknown": 0,
+            "boundedWitness": 63082
+          }
+        },
+        "jaw": {
+          "main": {
+            "valid": 16,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 16
+          },
+          "ring": {
+            "valid": 16,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 16
+          },
+          "all": {
+            "valid": 16,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 16
+          }
+        },
+        "underside": {
+          "main": {
+            "valid": 0,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 0
+          },
+          "ring": {
+            "valid": 0,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 0
+          },
+          "all": {
+            "valid": 0,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 0
+          }
+        },
+        "crown": {
+          "main": {
+            "valid": 294516,
+            "silhouetteAlone": 0,
+            "rangeOnly": 7615,
+            "samplingWitness": 7615,
+            "uncertainFree": 0,
+            "boundedRejected": 7615,
+            "boundedUnknown": 0,
+            "boundedWitness": 286901
+          },
+          "ring": {
+            "valid": 294516,
+            "silhouetteAlone": 0,
+            "rangeOnly": 12491,
+            "samplingWitness": 12491,
+            "uncertainFree": 0,
+            "boundedRejected": 12491,
+            "boundedUnknown": 0,
+            "boundedWitness": 282025
+          },
+          "all": {
+            "valid": 294516,
+            "silhouetteAlone": 0,
+            "rangeOnly": 12491,
+            "samplingWitness": 12406,
+            "uncertainFree": 0,
+            "boundedRejected": 12491,
+            "boundedUnknown": 0,
+            "boundedWitness": 282025
+          }
+        },
+        "nape": {
+          "main": {
+            "valid": 894566,
+            "silhouetteAlone": 0,
+            "rangeOnly": 7166,
+            "samplingWitness": 7146,
+            "uncertainFree": 0,
+            "boundedRejected": 7166,
+            "boundedUnknown": 0,
+            "boundedWitness": 887400
+          },
+          "ring": {
+            "valid": 894566,
+            "silhouetteAlone": 0,
+            "rangeOnly": 12490,
+            "samplingWitness": 11911,
+            "uncertainFree": 0,
+            "boundedRejected": 12490,
+            "boundedUnknown": 0,
+            "boundedWitness": 882076
+          },
+          "all": {
+            "valid": 894566,
+            "silhouetteAlone": 395,
+            "rangeOnly": 14846,
+            "samplingWitness": 12641,
+            "uncertainFree": 0,
+            "boundedRejected": 15241,
+            "boundedUnknown": 0,
+            "boundedWitness": 879325
+          }
+        },
+        "upperNeck": {
+          "main": {
+            "valid": 98035,
+            "silhouetteAlone": 0,
+            "rangeOnly": 7165,
+            "samplingWitness": 7145,
+            "uncertainFree": 0,
+            "boundedRejected": 7165,
+            "boundedUnknown": 0,
+            "boundedWitness": 90870
+          },
+          "ring": {
+            "valid": 98035,
+            "silhouetteAlone": 0,
+            "rangeOnly": 7466,
+            "samplingWitness": 6889,
+            "uncertainFree": 0,
+            "boundedRejected": 7466,
+            "boundedUnknown": 0,
+            "boundedWitness": 90569
+          },
+          "all": {
+            "valid": 98035,
+            "silhouetteAlone": 395,
+            "rangeOnly": 9811,
+            "samplingWitness": 7619,
+            "uncertainFree": 0,
+            "boundedRejected": 10206,
+            "boundedUnknown": 0,
+            "boundedWitness": 87829
+          }
+        }
+      }
+    },
+    "right135": {
+      "key": "right135",
+      "archive": "83be9f411f2d83caa764dae6cbf81f5f1c60cc3792f7f57db04dcb6a0147725a",
+      "domain": "ae5f3155ce1d3fe1ab097fb6e21fd3991533aee094be8ffe8a3cb0fbf008a93e",
+      "mask": "3103bc4583ab48e3ff7198f1b4adf39a735d894f8c2ae5a5f5a38cedde612a43",
+      "interior": 2539798,
+      "valid": 2526382,
+      "measures": {
+        "sampling-all": {
+          "probe": 2539798,
+          "reused": 0,
+          "hit": 2506273,
+          "impossible": 33525,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 33369,
+          "digest": "fc4f9f3c045e9e9acb2f75a036495785ef33db50680de6276a47069787ed5b36"
+        },
+        "sampling-ring": {
+          "probe": 33525,
+          "reused": 2506273,
+          "hit": 2506730,
+          "impossible": 33068,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 32920,
+          "digest": "409d3b4681c1ee0a6c5ea9dd033dae3642adfa1714a52fa266fc58fee45331e5"
+        },
+        "sampling-main": {
+          "probe": 33068,
+          "reused": 2506730,
+          "hit": 2508364,
+          "impossible": 31434,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 31286,
+          "digest": "220ecbabedca7829e2bd330e5e52149118dea0fffe09915225420f7ddce0bf9b"
+        },
+        "free-all": {
+          "probe": 33525,
+          "reused": 2506273,
+          "hit": 2525915,
+          "impossible": 13883,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 13858,
+          "digest": "45885bbddb4545ff1530a5c0b9b673c75e5011391254f09f51d0c64ecaf43e0d"
+        },
+        "free-ring": {
+          "probe": 13883,
+          "reused": 2525915,
+          "hit": 2526252,
+          "impossible": 13546,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 13522,
+          "digest": "01aa90419f23f513d06c807675f4a3aeeb6c83daf2ebda19e2f12db868083af5"
+        },
+        "free-main": {
+          "probe": 13546,
+          "reused": 2526252,
+          "hit": 2526471,
+          "impossible": 13327,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 13303,
+          "digest": "e2c0bff405b1122c66cb38ea1ed91a1cceb92f46fe3947645ecca1a152107f68"
+        },
+        "bounded-all": {
+          "probe": 2526382,
+          "reused": 0,
+          "hit": 2221506,
+          "impossible": 304876,
+          "omitted": 13416,
+          "unresolved": 0,
+          "validRejected": 304876,
+          "digest": "c1323d159f88e61a1e146012e6b3c36c0a9f21109d56882abd84ed1a97adab61"
+        },
+        "bounded-ring": {
+          "probe": 304876,
+          "reused": 2221506,
+          "hit": 2302768,
+          "impossible": 223614,
+          "omitted": 13416,
+          "unresolved": 0,
+          "validRejected": 223614,
+          "digest": "1d00927f57c49633b1b49c47731a287cb9537a7efd6e334665d4eaf66ffdf972"
+        },
+        "bounded-main": {
+          "probe": 223614,
+          "reused": 2302768,
+          "hit": 2311946,
+          "impossible": 214436,
+          "omitted": 13416,
+          "unresolved": 0,
+          "validRejected": 214436,
+          "digest": "1d592fe32d4c3dab2892333907db20eed17937806e280a1d26830954c58a7567"
+        }
+      },
+      "groups": {
+        "main": {
+          "valid": 2526382,
+          "silhouetteAlone": 13303,
+          "rangeOnly": 201133,
+          "samplingWitness": 185326,
+          "uncertainFree": 0,
+          "boundedRejected": 214436,
+          "boundedUnknown": 0,
+          "boundedWitness": 2311946
+        },
+        "ring": {
+          "valid": 2526382,
+          "silhouetteAlone": 13522,
+          "rangeOnly": 210092,
+          "samplingWitness": 194382,
+          "uncertainFree": 0,
+          "boundedRejected": 223614,
+          "boundedUnknown": 0,
+          "boundedWitness": 2302768
+        },
+        "all": {
+          "valid": 2526382,
+          "silhouetteAlone": 13858,
+          "rangeOnly": 291018,
+          "samplingWitness": 275311,
+          "uncertainFree": 0,
+          "boundedRejected": 304876,
+          "boundedUnknown": 0,
+          "boundedWitness": 2221506
+        }
+      },
+      "regions": {
+        "wings": {
+          "main": {
+            "valid": 37,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 37
+          },
+          "ring": {
+            "valid": 37,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 37
+          },
+          "all": {
+            "valid": 37,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 37
+          }
+        },
+        "nostrils": {
+          "main": {
+            "valid": 25,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 25
+          },
+          "ring": {
+            "valid": 25,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 25
+          },
+          "all": {
+            "valid": 25,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 25
+          }
+        },
+        "lidA": {
+          "main": {
+            "valid": 113,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 113
+          },
+          "ring": {
+            "valid": 113,
+            "silhouetteAlone": 0,
+            "rangeOnly": 1,
+            "samplingWitness": 1,
+            "uncertainFree": 0,
+            "boundedRejected": 1,
+            "boundedUnknown": 0,
+            "boundedWitness": 112
+          },
+          "all": {
+            "valid": 113,
+            "silhouetteAlone": 0,
+            "rangeOnly": 1,
+            "samplingWitness": 1,
+            "uncertainFree": 0,
+            "boundedRejected": 1,
+            "boundedUnknown": 0,
+            "boundedWitness": 112
+          }
+        },
+        "earA": {
+          "main": {
+            "valid": 219142,
+            "silhouetteAlone": 0,
+            "rangeOnly": 7965,
+            "samplingWitness": 7965,
+            "uncertainFree": 0,
+            "boundedRejected": 7965,
+            "boundedUnknown": 0,
+            "boundedWitness": 211177
+          },
+          "ring": {
+            "valid": 219142,
+            "silhouetteAlone": 0,
+            "rangeOnly": 7965,
+            "samplingWitness": 7965,
+            "uncertainFree": 0,
+            "boundedRejected": 7965,
+            "boundedUnknown": 0,
+            "boundedWitness": 211177
+          },
+          "all": {
+            "valid": 219142,
+            "silhouetteAlone": 0,
+            "rangeOnly": 11336,
+            "samplingWitness": 11336,
+            "uncertainFree": 0,
+            "boundedRejected": 11336,
+            "boundedUnknown": 0,
+            "boundedWitness": 207806
+          }
+        },
+        "jaw": {
+          "main": {
+            "valid": 156873,
+            "silhouetteAlone": 0,
+            "rangeOnly": 12,
+            "samplingWitness": 12,
+            "uncertainFree": 0,
+            "boundedRejected": 12,
+            "boundedUnknown": 0,
+            "boundedWitness": 156861
+          },
+          "ring": {
+            "valid": 156873,
+            "silhouetteAlone": 0,
+            "rangeOnly": 12,
+            "samplingWitness": 12,
+            "uncertainFree": 0,
+            "boundedRejected": 12,
+            "boundedUnknown": 0,
+            "boundedWitness": 156861
+          },
+          "all": {
+            "valid": 156873,
+            "silhouetteAlone": 0,
+            "rangeOnly": 681,
+            "samplingWitness": 681,
+            "uncertainFree": 0,
+            "boundedRejected": 681,
+            "boundedUnknown": 0,
+            "boundedWitness": 156192
+          }
+        },
+        "underside": {
+          "main": {
+            "valid": 118361,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 118361
+          },
+          "ring": {
+            "valid": 118361,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 118361
+          },
+          "all": {
+            "valid": 118361,
+            "silhouetteAlone": 0,
+            "rangeOnly": 487,
+            "samplingWitness": 487,
+            "uncertainFree": 0,
+            "boundedRejected": 487,
+            "boundedUnknown": 0,
+            "boundedWitness": 117874
+          }
+        },
+        "crown": {
+          "main": {
+            "valid": 310945,
+            "silhouetteAlone": 0,
+            "rangeOnly": 103687,
+            "samplingWitness": 102799,
+            "uncertainFree": 0,
+            "boundedRejected": 103687,
+            "boundedUnknown": 0,
+            "boundedWitness": 207258
+          },
+          "ring": {
+            "valid": 310945,
+            "silhouetteAlone": 0,
+            "rangeOnly": 104460,
+            "samplingWitness": 103572,
+            "uncertainFree": 0,
+            "boundedRejected": 104460,
+            "boundedUnknown": 0,
+            "boundedWitness": 206485
+          },
+          "all": {
+            "valid": 310945,
+            "silhouetteAlone": 0,
+            "rangeOnly": 120684,
+            "samplingWitness": 119796,
+            "uncertainFree": 0,
+            "boundedRejected": 120684,
+            "boundedUnknown": 0,
+            "boundedWitness": 190261
+          }
+        },
+        "nape": {
+          "main": {
+            "valid": 701596,
+            "silhouetteAlone": 6358,
+            "rangeOnly": 33920,
+            "samplingWitness": 23225,
+            "uncertainFree": 0,
+            "boundedRejected": 40278,
+            "boundedUnknown": 0,
+            "boundedWitness": 661318
+          },
+          "ring": {
+            "valid": 701596,
+            "silhouetteAlone": 6358,
+            "rangeOnly": 33920,
+            "samplingWitness": 23225,
+            "uncertainFree": 0,
+            "boundedRejected": 40278,
+            "boundedUnknown": 0,
+            "boundedWitness": 661318
+          },
+          "all": {
+            "valid": 701596,
+            "silhouetteAlone": 6694,
+            "rangeOnly": 33584,
+            "samplingWitness": 22892,
+            "uncertainFree": 0,
+            "boundedRejected": 40278,
+            "boundedUnknown": 0,
+            "boundedWitness": 661318
+          }
+        },
+        "forehead": {
+          "main": {
+            "valid": 27386,
+            "silhouetteAlone": 0,
+            "rangeOnly": 1,
+            "samplingWitness": 1,
+            "uncertainFree": 0,
+            "boundedRejected": 1,
+            "boundedUnknown": 0,
+            "boundedWitness": 27385
+          },
+          "ring": {
+            "valid": 27386,
+            "silhouetteAlone": 0,
+            "rangeOnly": 19,
+            "samplingWitness": 19,
+            "uncertainFree": 0,
+            "boundedRejected": 19,
+            "boundedUnknown": 0,
+            "boundedWitness": 27367
+          },
+          "all": {
+            "valid": 27386,
+            "silhouetteAlone": 0,
+            "rangeOnly": 19,
+            "samplingWitness": 19,
+            "uncertainFree": 0,
+            "boundedRejected": 19,
+            "boundedUnknown": 0,
+            "boundedWitness": 27367
+          }
+        },
+        "cheeks": {
+          "main": {
+            "valid": 5341,
+            "silhouetteAlone": 0,
+            "rangeOnly": 3,
+            "samplingWitness": 3,
+            "uncertainFree": 0,
+            "boundedRejected": 3,
+            "boundedUnknown": 0,
+            "boundedWitness": 5338
+          },
+          "ring": {
+            "valid": 5341,
+            "silhouetteAlone": 0,
+            "rangeOnly": 48,
+            "samplingWitness": 48,
+            "uncertainFree": 0,
+            "boundedRejected": 48,
+            "boundedUnknown": 0,
+            "boundedWitness": 5293
+          },
+          "all": {
+            "valid": 5341,
+            "silhouetteAlone": 0,
+            "rangeOnly": 48,
+            "samplingWitness": 48,
+            "uncertainFree": 0,
+            "boundedRejected": 48,
+            "boundedUnknown": 0,
+            "boundedWitness": 5293
+          }
+        },
+        "upperNeck": {
+          "main": {
+            "valid": 135854,
+            "silhouetteAlone": 7301,
+            "rangeOnly": 36499,
+            "samplingWitness": 24039,
+            "uncertainFree": 0,
+            "boundedRejected": 43800,
+            "boundedUnknown": 0,
+            "boundedWitness": 92054
+          },
+          "ring": {
+            "valid": 135854,
+            "silhouetteAlone": 7312,
+            "rangeOnly": 36488,
+            "samplingWitness": 23967,
+            "uncertainFree": 0,
+            "boundedRejected": 43800,
+            "boundedUnknown": 0,
+            "boundedWitness": 92054
+          },
+          "all": {
+            "valid": 135854,
+            "silhouetteAlone": 7648,
+            "rangeOnly": 36152,
+            "samplingWitness": 23634,
+            "uncertainFree": 0,
+            "boundedRejected": 43800,
+            "boundedUnknown": 0,
+            "boundedWitness": 92054
+          }
+        }
+      }
+    },
+    "right": {
+      "key": "right",
+      "archive": "ee82b1008ab3b93a854c8d2c2cdd4b875cf928a3edaaa598f463e290ca3654d5",
+      "domain": "85e98339c4a2b8d4222b5ab7a13a75e63ce21914afd33cdcb49b624ef077ea4b",
+      "mask": "4bc0b5bd72bca83e6e6631899b6f7754b8eca0b1265b022006c35c45afa2ce64",
+      "interior": 2900601,
+      "valid": 2887179,
+      "measures": {
+        "sampling-all": {
+          "probe": 2900601,
+          "reused": 0,
+          "hit": 2785442,
+          "impossible": 115159,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 115038,
+          "digest": "722fabff9b6de7c487ad00602ed139dc01079c362fb41f518a5d130accf1b5a5"
+        },
+        "sampling-ring": {
+          "probe": 115159,
+          "reused": 2785442,
+          "hit": 2785442,
+          "impossible": 115159,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 115038,
+          "digest": "722fabff9b6de7c487ad00602ed139dc01079c362fb41f518a5d130accf1b5a5"
+        },
+        "sampling-main": {
+          "probe": 115159,
+          "reused": 2785442,
+          "hit": 2788057,
+          "impossible": 112544,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 112425,
+          "digest": "7296e2c9e57f43da30d341c54020ba994b6f4cfc76fc2f26788035705abd4339"
+        },
+        "free-all": {
+          "probe": 115159,
+          "reused": 2785442,
+          "hit": 2800843,
+          "impossible": 99758,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 99699,
+          "digest": "23731e0e0f46a32226a2a3812c9799a1b4acb53484fda21d3e21a9347740142d"
+        },
+        "free-ring": {
+          "probe": 99758,
+          "reused": 2800843,
+          "hit": 2800843,
+          "impossible": 99758,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 99699,
+          "digest": "23731e0e0f46a32226a2a3812c9799a1b4acb53484fda21d3e21a9347740142d"
+        },
+        "free-main": {
+          "probe": 99758,
+          "reused": 2800843,
+          "hit": 2803241,
+          "impossible": 97360,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 97301,
+          "digest": "68d20e39534e8eea86f47b5348a1c4641a9011fae69da6dec03748df17e7ab91"
+        },
+        "bounded-all": {
+          "probe": 2887179,
+          "reused": 0,
+          "hit": 2068989,
+          "impossible": 818190,
+          "omitted": 13422,
+          "unresolved": 0,
+          "validRejected": 818190,
+          "digest": "d4f7b4c52d3a4a9e071540973fcc6ee3cc456a49b06b5d83d0bb6e41a81ec38c"
+        },
+        "bounded-ring": {
+          "probe": 818190,
+          "reused": 2068989,
+          "hit": 2094827,
+          "impossible": 792352,
+          "omitted": 13422,
+          "unresolved": 0,
+          "validRejected": 792352,
+          "digest": "fda49f00254eab92414646167c41fcde6a040007d07ae607a700637302f64008"
+        },
+        "bounded-main": {
+          "probe": 792352,
+          "reused": 2094827,
+          "hit": 2653269,
+          "impossible": 233910,
+          "omitted": 13422,
+          "unresolved": 0,
+          "validRejected": 233910,
+          "digest": "f658a6b9af5189b29a392652fba0004a4b53bad471721c0efaca0fa89dafdbeb"
+        }
+      },
+      "groups": {
+        "main": {
+          "valid": 2887179,
+          "silhouetteAlone": 97301,
+          "rangeOnly": 136609,
+          "samplingWitness": 122726,
+          "uncertainFree": 0,
+          "boundedRejected": 233910,
+          "boundedUnknown": 0,
+          "boundedWitness": 2653269
+        },
+        "ring": {
+          "valid": 2887179,
+          "silhouetteAlone": 99699,
+          "rangeOnly": 692653,
+          "samplingWitness": 679018,
+          "uncertainFree": 0,
+          "boundedRejected": 792352,
+          "boundedUnknown": 0,
+          "boundedWitness": 2094827
+        },
+        "all": {
+          "valid": 2887179,
+          "silhouetteAlone": 99699,
+          "rangeOnly": 718491,
+          "samplingWitness": 704856,
+          "uncertainFree": 0,
+          "boundedRejected": 818190,
+          "boundedUnknown": 0,
+          "boundedWitness": 2068989
+        }
+      },
+      "regions": {
+        "bridge": {
+          "main": {
+            "valid": 17356,
+            "silhouetteAlone": 0,
+            "rangeOnly": 5,
+            "samplingWitness": 5,
+            "uncertainFree": 0,
+            "boundedRejected": 5,
+            "boundedUnknown": 0,
+            "boundedWitness": 17351
+          },
+          "ring": {
+            "valid": 17356,
+            "silhouetteAlone": 0,
+            "rangeOnly": 15275,
+            "samplingWitness": 15275,
+            "uncertainFree": 0,
+            "boundedRejected": 15275,
+            "boundedUnknown": 0,
+            "boundedWitness": 2081
+          },
+          "all": {
+            "valid": 17356,
+            "silhouetteAlone": 0,
+            "rangeOnly": 15275,
+            "samplingWitness": 15275,
+            "uncertainFree": 0,
+            "boundedRejected": 15275,
+            "boundedUnknown": 0,
+            "boundedWitness": 2081
+          }
+        },
+        "tip": {
+          "main": {
+            "valid": 9587,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 9587
+          },
+          "ring": {
+            "valid": 9587,
+            "silhouetteAlone": 0,
+            "rangeOnly": 9587,
+            "samplingWitness": 9587,
+            "uncertainFree": 0,
+            "boundedRejected": 9587,
+            "boundedUnknown": 0,
+            "boundedWitness": 0
+          },
+          "all": {
+            "valid": 9587,
+            "silhouetteAlone": 0,
+            "rangeOnly": 9587,
+            "samplingWitness": 9587,
+            "uncertainFree": 0,
+            "boundedRejected": 9587,
+            "boundedUnknown": 0,
+            "boundedWitness": 0
+          }
+        },
+        "wings": {
+          "main": {
+            "valid": 29809,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 29809
+          },
+          "ring": {
+            "valid": 29809,
+            "silhouetteAlone": 0,
+            "rangeOnly": 29807,
+            "samplingWitness": 29807,
+            "uncertainFree": 0,
+            "boundedRejected": 29807,
+            "boundedUnknown": 0,
+            "boundedWitness": 2
+          },
+          "all": {
+            "valid": 29809,
+            "silhouetteAlone": 0,
+            "rangeOnly": 29807,
+            "samplingWitness": 29807,
+            "uncertainFree": 0,
+            "boundedRejected": 29807,
+            "boundedUnknown": 0,
+            "boundedWitness": 2
+          }
+        },
+        "nostrils": {
+          "main": {
+            "valid": 6295,
+            "silhouetteAlone": 0,
+            "rangeOnly": 3,
+            "samplingWitness": 3,
+            "uncertainFree": 0,
+            "boundedRejected": 3,
+            "boundedUnknown": 0,
+            "boundedWitness": 6292
+          },
+          "ring": {
+            "valid": 6295,
+            "silhouetteAlone": 0,
+            "rangeOnly": 6282,
+            "samplingWitness": 6282,
+            "uncertainFree": 0,
+            "boundedRejected": 6282,
+            "boundedUnknown": 0,
+            "boundedWitness": 13
+          },
+          "all": {
+            "valid": 6295,
+            "silhouetteAlone": 0,
+            "rangeOnly": 6282,
+            "samplingWitness": 6282,
+            "uncertainFree": 0,
+            "boundedRejected": 6282,
+            "boundedUnknown": 0,
+            "boundedWitness": 13
+          }
+        },
+        "lidA": {
+          "main": {
+            "valid": 15642,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 15642
+          },
+          "ring": {
+            "valid": 15642,
+            "silhouetteAlone": 0,
+            "rangeOnly": 9,
+            "samplingWitness": 9,
+            "uncertainFree": 0,
+            "boundedRejected": 9,
+            "boundedUnknown": 0,
+            "boundedWitness": 15633
+          },
+          "all": {
+            "valid": 15642,
+            "silhouetteAlone": 0,
+            "rangeOnly": 9,
+            "samplingWitness": 9,
+            "uncertainFree": 0,
+            "boundedRejected": 9,
+            "boundedUnknown": 0,
+            "boundedWitness": 15633
+          }
+        },
+        "lidB": {
+          "main": {
+            "valid": 18,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 18
+          },
+          "ring": {
+            "valid": 18,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 18
+          },
+          "all": {
+            "valid": 18,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 18
+          }
+        },
+        "lips": {
+          "main": {
+            "valid": 16434,
+            "silhouetteAlone": 0,
+            "rangeOnly": 5,
+            "samplingWitness": 5,
+            "uncertainFree": 0,
+            "boundedRejected": 5,
+            "boundedUnknown": 0,
+            "boundedWitness": 16429
+          },
+          "ring": {
+            "valid": 16434,
+            "silhouetteAlone": 0,
+            "rangeOnly": 16395,
+            "samplingWitness": 16395,
+            "uncertainFree": 0,
+            "boundedRejected": 16395,
+            "boundedUnknown": 0,
+            "boundedWitness": 39
+          },
+          "all": {
+            "valid": 16434,
+            "silhouetteAlone": 0,
+            "rangeOnly": 16395,
+            "samplingWitness": 16395,
+            "uncertainFree": 0,
+            "boundedRejected": 16395,
+            "boundedUnknown": 0,
+            "boundedWitness": 39
+          }
+        },
+        "earA": {
+          "main": {
+            "valid": 274974,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 274974
+          },
+          "ring": {
+            "valid": 274974,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 274974
+          },
+          "all": {
+            "valid": 274974,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 274974
+          }
+        },
+        "jaw": {
+          "main": {
+            "valid": 421639,
+            "silhouetteAlone": 0,
+            "rangeOnly": 32,
+            "samplingWitness": 32,
+            "uncertainFree": 0,
+            "boundedRejected": 32,
+            "boundedUnknown": 0,
+            "boundedWitness": 421607
+          },
+          "ring": {
+            "valid": 421639,
+            "silhouetteAlone": 0,
+            "rangeOnly": 109001,
+            "samplingWitness": 109001,
+            "uncertainFree": 0,
+            "boundedRejected": 109001,
+            "boundedUnknown": 0,
+            "boundedWitness": 312638
+          },
+          "all": {
+            "valid": 421639,
+            "silhouetteAlone": 0,
+            "rangeOnly": 109001,
+            "samplingWitness": 109001,
+            "uncertainFree": 0,
+            "boundedRejected": 109001,
+            "boundedUnknown": 0,
+            "boundedWitness": 312638
+          }
+        },
+        "underside": {
+          "main": {
+            "valid": 332944,
+            "silhouetteAlone": 0,
+            "rangeOnly": 11,
+            "samplingWitness": 11,
+            "uncertainFree": 0,
+            "boundedRejected": 11,
+            "boundedUnknown": 0,
+            "boundedWitness": 332933
+          },
+          "ring": {
+            "valid": 332944,
+            "silhouetteAlone": 0,
+            "rangeOnly": 104650,
+            "samplingWitness": 104650,
+            "uncertainFree": 0,
+            "boundedRejected": 104650,
+            "boundedUnknown": 0,
+            "boundedWitness": 228294
+          },
+          "all": {
+            "valid": 332944,
+            "silhouetteAlone": 0,
+            "rangeOnly": 104650,
+            "samplingWitness": 104650,
+            "uncertainFree": 0,
+            "boundedRejected": 104650,
+            "boundedUnknown": 0,
+            "boundedWitness": 228294
+          }
+        },
+        "crown": {
+          "main": {
+            "valid": 315595,
+            "silhouetteAlone": 0,
+            "rangeOnly": 115486,
+            "samplingWitness": 114277,
+            "uncertainFree": 0,
+            "boundedRejected": 115486,
+            "boundedUnknown": 0,
+            "boundedWitness": 200109
+          },
+          "ring": {
+            "valid": 315595,
+            "silhouetteAlone": 0,
+            "rangeOnly": 190821,
+            "samplingWitness": 189612,
+            "uncertainFree": 0,
+            "boundedRejected": 190821,
+            "boundedUnknown": 0,
+            "boundedWitness": 124774
+          },
+          "all": {
+            "valid": 315595,
+            "silhouetteAlone": 0,
+            "rangeOnly": 212410,
+            "samplingWitness": 211201,
+            "uncertainFree": 0,
+            "boundedRejected": 212410,
+            "boundedUnknown": 0,
+            "boundedWitness": 103185
+          }
+        },
+        "nape": {
+          "main": {
+            "valid": 362055,
+            "silhouetteAlone": 2902,
+            "rangeOnly": 5571,
+            "samplingWitness": 3263,
+            "uncertainFree": 0,
+            "boundedRejected": 8473,
+            "boundedUnknown": 0,
+            "boundedWitness": 353582
+          },
+          "ring": {
+            "valid": 362055,
+            "silhouetteAlone": 2902,
+            "rangeOnly": 48683,
+            "samplingWitness": 46375,
+            "uncertainFree": 0,
+            "boundedRejected": 51585,
+            "boundedUnknown": 0,
+            "boundedWitness": 310470
+          },
+          "all": {
+            "valid": 362055,
+            "silhouetteAlone": 2902,
+            "rangeOnly": 48683,
+            "samplingWitness": 46375,
+            "uncertainFree": 0,
+            "boundedRejected": 51585,
+            "boundedUnknown": 0,
+            "boundedWitness": 310470
+          }
+        },
+        "forehead": {
+          "main": {
+            "valid": 131660,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 131660
+          },
+          "ring": {
+            "valid": 131660,
+            "silhouetteAlone": 0,
+            "rangeOnly": 95706,
+            "samplingWitness": 95706,
+            "uncertainFree": 0,
+            "boundedRejected": 95706,
+            "boundedUnknown": 0,
+            "boundedWitness": 35954
+          },
+          "all": {
+            "valid": 131660,
+            "silhouetteAlone": 0,
+            "rangeOnly": 96347,
+            "samplingWitness": 96347,
+            "uncertainFree": 0,
+            "boundedRejected": 96347,
+            "boundedUnknown": 0,
+            "boundedWitness": 35313
+          }
+        },
+        "cheeks": {
+          "main": {
+            "valid": 85023,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 85023
+          },
+          "ring": {
+            "valid": 85023,
+            "silhouetteAlone": 0,
+            "rangeOnly": 72722,
+            "samplingWitness": 72722,
+            "uncertainFree": 0,
+            "boundedRejected": 72722,
+            "boundedUnknown": 0,
+            "boundedWitness": 12301
+          },
+          "all": {
+            "valid": 85023,
+            "silhouetteAlone": 0,
+            "rangeOnly": 72722,
+            "samplingWitness": 72722,
+            "uncertainFree": 0,
+            "boundedRejected": 72722,
+            "boundedUnknown": 0,
+            "boundedWitness": 12301
+          }
+        },
+        "upperNeck": {
+          "main": {
+            "valid": 159134,
+            "silhouetteAlone": 12402,
+            "rangeOnly": 19932,
+            "samplingWitness": 7332,
+            "uncertainFree": 0,
+            "boundedRejected": 32334,
+            "boundedUnknown": 0,
+            "boundedWitness": 126800
+          },
+          "ring": {
+            "valid": 159134,
+            "silhouetteAlone": 14798,
+            "rangeOnly": 27491,
+            "samplingWitness": 15141,
+            "uncertainFree": 0,
+            "boundedRejected": 42289,
+            "boundedUnknown": 0,
+            "boundedWitness": 116845
+          },
+          "all": {
+            "valid": 159134,
+            "silhouetteAlone": 14798,
+            "rangeOnly": 27491,
+            "samplingWitness": 15141,
+            "uncertainFree": 0,
+            "boundedRejected": 42289,
+            "boundedUnknown": 0,
+            "boundedWitness": 116845
+          }
+        }
+      }
+    },
+    "right45": {
+      "key": "right45",
+      "archive": "d810c719bca65576e39b7e6546f7d1ddfcf8eadb2f7ef1506bbac09d643aefcd",
+      "domain": "b7c3a4cbf77a47e5a3cdebeb6f5fc0be12395e08c3986e07611e58524451dbea",
+      "mask": "4415dcf23f63baa4b4ccec4916958261e4b09333ac7e4a78409736a77ea5c78e",
+      "interior": 2719046,
+      "valid": 2708250,
+      "measures": {
+        "sampling-all": {
+          "probe": 2719046,
+          "reused": 0,
+          "hit": 2306963,
+          "impossible": 412083,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 411679,
+          "digest": "18546b402c6a9c4a30682cd06ac5f20deda73738b083a58d9efa67a72e7e8a4e"
+        },
+        "sampling-ring": {
+          "probe": 412083,
+          "reused": 2306963,
+          "hit": 2312548,
+          "impossible": 406498,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 406182,
+          "digest": "e431df21c8abd9b7272ae943006d239244c5079e21feadec7ef4070230466f07"
+        },
+        "sampling-main": {
+          "probe": 406498,
+          "reused": 2312548,
+          "hit": 2322571,
+          "impossible": 396475,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 396191,
+          "digest": "9faba9aa01e44242c98ddac68e57f0726206b517640c4af966068cba425fab7a"
+        },
+        "free-all": {
+          "probe": 412083,
+          "reused": 2306963,
+          "hit": 2350027,
+          "impossible": 369019,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 368886,
+          "digest": "ad917dc1984e28579f5022e12793cfceab0d8d1c4377bae1e75a7a6b8ea1e235"
+        },
+        "free-ring": {
+          "probe": 369019,
+          "reused": 2350027,
+          "hit": 2351715,
+          "impossible": 367331,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 367215,
+          "digest": "3013201966239ee64dda6b758f5d506e7f9964b4977390083cb271c6e0eb6d32"
+        },
+        "free-main": {
+          "probe": 367331,
+          "reused": 2351715,
+          "hit": 2358609,
+          "impossible": 360437,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 360337,
+          "digest": "875f9a939a4167c1cb5dabb3eebdb7f837638ded3e008f7d22521ec5a817281b"
+        },
+        "bounded-all": {
+          "probe": 2708250,
+          "reused": 0,
+          "hit": 2207090,
+          "impossible": 501160,
+          "omitted": 10796,
+          "unresolved": 0,
+          "validRejected": 501160,
+          "digest": "2a5d2744aa1cc6d6f303489238b940b74614f19fbf7fe9337235b6b474a5b8f1"
+        },
+        "bounded-ring": {
+          "probe": 501160,
+          "reused": 2207090,
+          "hit": 2216905,
+          "impossible": 491345,
+          "omitted": 10796,
+          "unresolved": 0,
+          "validRejected": 491345,
+          "digest": "c23510187b04d22b9cca3b7f47908317d6cef6e218bd5fd426146aed575e595a"
+        },
+        "bounded-main": {
+          "probe": 491345,
+          "reused": 2216905,
+          "hit": 2225321,
+          "impossible": 482929,
+          "omitted": 10796,
+          "unresolved": 0,
+          "validRejected": 482929,
+          "digest": "47ab4f9af23807032b6dec2932904a79a7e0f0532ee3358321e45db61f27122a"
+        }
+      },
+      "groups": {
+        "main": {
+          "valid": 2708250,
+          "silhouetteAlone": 360337,
+          "rangeOnly": 122592,
+          "samplingWitness": 113200,
+          "uncertainFree": 0,
+          "boundedRejected": 482929,
+          "boundedUnknown": 0,
+          "boundedWitness": 2225321
+        },
+        "ring": {
+          "valid": 2708250,
+          "silhouetteAlone": 367215,
+          "rangeOnly": 124130,
+          "samplingWitness": 116241,
+          "uncertainFree": 0,
+          "boundedRejected": 491345,
+          "boundedUnknown": 0,
+          "boundedWitness": 2216905
+        },
+        "all": {
+          "valid": 2708250,
+          "silhouetteAlone": 368886,
+          "rangeOnly": 132274,
+          "samplingWitness": 121272,
+          "uncertainFree": 0,
+          "boundedRejected": 501160,
+          "boundedUnknown": 0,
+          "boundedWitness": 2207090
+        }
+      },
+      "regions": {
+        "bridge": {
+          "main": {
+            "valid": 40053,
+            "silhouetteAlone": 0,
+            "rangeOnly": 16715,
+            "samplingWitness": 16715,
+            "uncertainFree": 0,
+            "boundedRejected": 16715,
+            "boundedUnknown": 0,
+            "boundedWitness": 23338
+          },
+          "ring": {
+            "valid": 40053,
+            "silhouetteAlone": 0,
+            "rangeOnly": 17183,
+            "samplingWitness": 17183,
+            "uncertainFree": 0,
+            "boundedRejected": 17183,
+            "boundedUnknown": 0,
+            "boundedWitness": 22870
+          },
+          "all": {
+            "valid": 40053,
+            "silhouetteAlone": 0,
+            "rangeOnly": 17183,
+            "samplingWitness": 17183,
+            "uncertainFree": 0,
+            "boundedRejected": 17183,
+            "boundedUnknown": 0,
+            "boundedWitness": 22870
+          }
+        },
+        "tip": {
+          "main": {
+            "valid": 30517,
+            "silhouetteAlone": 0,
+            "rangeOnly": 19253,
+            "samplingWitness": 19253,
+            "uncertainFree": 0,
+            "boundedRejected": 19253,
+            "boundedUnknown": 0,
+            "boundedWitness": 11264
+          },
+          "ring": {
+            "valid": 30517,
+            "silhouetteAlone": 0,
+            "rangeOnly": 22974,
+            "samplingWitness": 22974,
+            "uncertainFree": 0,
+            "boundedRejected": 22974,
+            "boundedUnknown": 0,
+            "boundedWitness": 7543
+          },
+          "all": {
+            "valid": 30517,
+            "silhouetteAlone": 0,
+            "rangeOnly": 22974,
+            "samplingWitness": 22974,
+            "uncertainFree": 0,
+            "boundedRejected": 22974,
+            "boundedUnknown": 0,
+            "boundedWitness": 7543
+          }
+        },
+        "wings": {
+          "main": {
+            "valid": 42669,
+            "silhouetteAlone": 0,
+            "rangeOnly": 7094,
+            "samplingWitness": 7094,
+            "uncertainFree": 0,
+            "boundedRejected": 7094,
+            "boundedUnknown": 0,
+            "boundedWitness": 35575
+          },
+          "ring": {
+            "valid": 42669,
+            "silhouetteAlone": 0,
+            "rangeOnly": 9183,
+            "samplingWitness": 9183,
+            "uncertainFree": 0,
+            "boundedRejected": 9183,
+            "boundedUnknown": 0,
+            "boundedWitness": 33486
+          },
+          "all": {
+            "valid": 42669,
+            "silhouetteAlone": 0,
+            "rangeOnly": 9183,
+            "samplingWitness": 9183,
+            "uncertainFree": 0,
+            "boundedRejected": 9183,
+            "boundedUnknown": 0,
+            "boundedWitness": 33486
+          }
+        },
+        "nostrils": {
+          "main": {
+            "valid": 17478,
+            "silhouetteAlone": 0,
+            "rangeOnly": 4312,
+            "samplingWitness": 4312,
+            "uncertainFree": 0,
+            "boundedRejected": 4312,
+            "boundedUnknown": 0,
+            "boundedWitness": 13166
+          },
+          "ring": {
+            "valid": 17478,
+            "silhouetteAlone": 0,
+            "rangeOnly": 4354,
+            "samplingWitness": 4354,
+            "uncertainFree": 0,
+            "boundedRejected": 4354,
+            "boundedUnknown": 0,
+            "boundedWitness": 13124
+          },
+          "all": {
+            "valid": 17478,
+            "silhouetteAlone": 0,
+            "rangeOnly": 4354,
+            "samplingWitness": 4354,
+            "uncertainFree": 0,
+            "boundedRejected": 4354,
+            "boundedUnknown": 0,
+            "boundedWitness": 13124
+          }
+        },
+        "lidA": {
+          "main": {
+            "valid": 41709,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 41709
+          },
+          "ring": {
+            "valid": 41709,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 41709
+          },
+          "all": {
+            "valid": 41709,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 41709
+          }
+        },
+        "lidB": {
+          "main": {
+            "valid": 30129,
+            "silhouetteAlone": 0,
+            "rangeOnly": 1703,
+            "samplingWitness": 1703,
+            "uncertainFree": 0,
+            "boundedRejected": 1703,
+            "boundedUnknown": 0,
+            "boundedWitness": 28426
+          },
+          "ring": {
+            "valid": 30129,
+            "silhouetteAlone": 0,
+            "rangeOnly": 1703,
+            "samplingWitness": 1703,
+            "uncertainFree": 0,
+            "boundedRejected": 1703,
+            "boundedUnknown": 0,
+            "boundedWitness": 28426
+          },
+          "all": {
+            "valid": 30129,
+            "silhouetteAlone": 0,
+            "rangeOnly": 1703,
+            "samplingWitness": 1703,
+            "uncertainFree": 0,
+            "boundedRejected": 1703,
+            "boundedUnknown": 0,
+            "boundedWitness": 28426
+          }
+        },
+        "lips": {
+          "main": {
+            "valid": 80448,
+            "silhouetteAlone": 0,
+            "rangeOnly": 26661,
+            "samplingWitness": 26661,
+            "uncertainFree": 0,
+            "boundedRejected": 26661,
+            "boundedUnknown": 0,
+            "boundedWitness": 53787
+          },
+          "ring": {
+            "valid": 80448,
+            "silhouetteAlone": 0,
+            "rangeOnly": 26661,
+            "samplingWitness": 26661,
+            "uncertainFree": 0,
+            "boundedRejected": 26661,
+            "boundedUnknown": 0,
+            "boundedWitness": 53787
+          },
+          "all": {
+            "valid": 80448,
+            "silhouetteAlone": 0,
+            "rangeOnly": 26661,
+            "samplingWitness": 26661,
+            "uncertainFree": 0,
+            "boundedRejected": 26661,
+            "boundedUnknown": 0,
+            "boundedWitness": 53787
+          }
+        },
+        "earA": {
+          "main": {
+            "valid": 116734,
+            "silhouetteAlone": 0,
+            "rangeOnly": 2520,
+            "samplingWitness": 2520,
+            "uncertainFree": 0,
+            "boundedRejected": 2520,
+            "boundedUnknown": 0,
+            "boundedWitness": 114214
+          },
+          "ring": {
+            "valid": 116734,
+            "silhouetteAlone": 0,
+            "rangeOnly": 2520,
+            "samplingWitness": 2421,
+            "uncertainFree": 0,
+            "boundedRejected": 2520,
+            "boundedUnknown": 0,
+            "boundedWitness": 114214
+          },
+          "all": {
+            "valid": 116734,
+            "silhouetteAlone": 0,
+            "rangeOnly": 5364,
+            "samplingWitness": 4091,
+            "uncertainFree": 0,
+            "boundedRejected": 5364,
+            "boundedUnknown": 0,
+            "boundedWitness": 111370
+          }
+        },
+        "jaw": {
+          "main": {
+            "valid": 482952,
+            "silhouetteAlone": 0,
+            "rangeOnly": 31050,
+            "samplingWitness": 30970,
+            "uncertainFree": 0,
+            "boundedRejected": 31050,
+            "boundedUnknown": 0,
+            "boundedWitness": 451902
+          },
+          "ring": {
+            "valid": 482952,
+            "silhouetteAlone": 69,
+            "rangeOnly": 30981,
+            "samplingWitness": 30970,
+            "uncertainFree": 0,
+            "boundedRejected": 31050,
+            "boundedUnknown": 0,
+            "boundedWitness": 451902
+          },
+          "all": {
+            "valid": 482952,
+            "silhouetteAlone": 69,
+            "rangeOnly": 30981,
+            "samplingWitness": 30970,
+            "uncertainFree": 0,
+            "boundedRejected": 31050,
+            "boundedUnknown": 0,
+            "boundedWitness": 451902
+          }
+        },
+        "underside": {
+          "main": {
+            "valid": 386041,
+            "silhouetteAlone": 0,
+            "rangeOnly": 28267,
+            "samplingWitness": 28267,
+            "uncertainFree": 0,
+            "boundedRejected": 28267,
+            "boundedUnknown": 0,
+            "boundedWitness": 357774
+          },
+          "ring": {
+            "valid": 386041,
+            "silhouetteAlone": 0,
+            "rangeOnly": 28267,
+            "samplingWitness": 28267,
+            "uncertainFree": 0,
+            "boundedRejected": 28267,
+            "boundedUnknown": 0,
+            "boundedWitness": 357774
+          },
+          "all": {
+            "valid": 386041,
+            "silhouetteAlone": 0,
+            "rangeOnly": 28267,
+            "samplingWitness": 28267,
+            "uncertainFree": 0,
+            "boundedRejected": 28267,
+            "boundedUnknown": 0,
+            "boundedWitness": 357774
+          }
+        },
+        "crown": {
+          "main": {
+            "valid": 279205,
+            "silhouetteAlone": 0,
+            "rangeOnly": 157,
+            "samplingWitness": 157,
+            "uncertainFree": 0,
+            "boundedRejected": 157,
+            "boundedUnknown": 0,
+            "boundedWitness": 279048
+          },
+          "ring": {
+            "valid": 279205,
+            "silhouetteAlone": 0,
+            "rangeOnly": 159,
+            "samplingWitness": 159,
+            "uncertainFree": 0,
+            "boundedRejected": 159,
+            "boundedUnknown": 0,
+            "boundedWitness": 279046
+          },
+          "all": {
+            "valid": 279205,
+            "silhouetteAlone": 0,
+            "rangeOnly": 161,
+            "samplingWitness": 152,
+            "uncertainFree": 0,
+            "boundedRejected": 161,
+            "boundedUnknown": 0,
+            "boundedWitness": 279044
+          }
+        },
+        "nape": {
+          "main": {
+            "valid": 57167,
+            "silhouetteAlone": 9120,
+            "rangeOnly": 1474,
+            "samplingWitness": 90,
+            "uncertainFree": 0,
+            "boundedRejected": 10594,
+            "boundedUnknown": 0,
+            "boundedWitness": 46573
+          },
+          "ring": {
+            "valid": 57167,
+            "silhouetteAlone": 9612,
+            "rangeOnly": 1900,
+            "samplingWitness": 35,
+            "uncertainFree": 0,
+            "boundedRejected": 11512,
+            "boundedUnknown": 0,
+            "boundedWitness": 45655
+          },
+          "all": {
+            "valid": 57167,
+            "silhouetteAlone": 11283,
+            "rangeOnly": 6986,
+            "samplingWitness": 3553,
+            "uncertainFree": 0,
+            "boundedRejected": 18269,
+            "boundedUnknown": 0,
+            "boundedWitness": 38898
+          }
+        },
+        "forehead": {
+          "main": {
+            "valid": 299643,
+            "silhouetteAlone": 0,
+            "rangeOnly": 410,
+            "samplingWitness": 410,
+            "uncertainFree": 0,
+            "boundedRejected": 410,
+            "boundedUnknown": 0,
+            "boundedWitness": 299233
+          },
+          "ring": {
+            "valid": 299643,
+            "silhouetteAlone": 0,
+            "rangeOnly": 410,
+            "samplingWitness": 410,
+            "uncertainFree": 0,
+            "boundedRejected": 410,
+            "boundedUnknown": 0,
+            "boundedWitness": 299233
+          },
+          "all": {
+            "valid": 299643,
+            "silhouetteAlone": 0,
+            "rangeOnly": 410,
+            "samplingWitness": 410,
+            "uncertainFree": 0,
+            "boundedRejected": 410,
+            "boundedUnknown": 0,
+            "boundedWitness": 299233
+          }
+        },
+        "cheeks": {
+          "main": {
+            "valid": 203474,
+            "silhouetteAlone": 0,
+            "rangeOnly": 1056,
+            "samplingWitness": 1056,
+            "uncertainFree": 0,
+            "boundedRejected": 1056,
+            "boundedUnknown": 0,
+            "boundedWitness": 202418
+          },
+          "ring": {
+            "valid": 203474,
+            "silhouetteAlone": 0,
+            "rangeOnly": 1067,
+            "samplingWitness": 1067,
+            "uncertainFree": 0,
+            "boundedRejected": 1067,
+            "boundedUnknown": 0,
+            "boundedWitness": 202407
+          },
+          "all": {
+            "valid": 203474,
+            "silhouetteAlone": 0,
+            "rangeOnly": 1069,
+            "samplingWitness": 1069,
+            "uncertainFree": 0,
+            "boundedRejected": 1069,
+            "boundedUnknown": 0,
+            "boundedWitness": 202405
+          }
+        },
+        "upperNeck": {
+          "main": {
+            "valid": 206603,
+            "silhouetteAlone": 26963,
+            "rangeOnly": 8868,
+            "samplingWitness": 718,
+            "uncertainFree": 0,
+            "boundedRejected": 35831,
+            "boundedUnknown": 0,
+            "boundedWitness": 170772
+          },
+          "ring": {
+            "valid": 206603,
+            "silhouetteAlone": 33148,
+            "rangeOnly": 7152,
+            "samplingWitness": 202,
+            "uncertainFree": 0,
+            "boundedRejected": 40300,
+            "boundedUnknown": 0,
+            "boundedWitness": 166303
+          },
+          "all": {
+            "valid": 206603,
+            "silhouetteAlone": 34819,
+            "rangeOnly": 11880,
+            "samplingWitness": 3362,
+            "uncertainFree": 0,
+            "boundedRejected": 46699,
+            "boundedUnknown": 0,
+            "boundedWitness": 159904
+          }
+        }
+      }
+    },
+    "above": {
+      "key": "above",
+      "archive": "d9c18ad0f8ba776003cfb2007c76f23a58443cd9ba7f64c089fe6e4d15cd73ea",
+      "domain": "64836bc052b03723d3a677793bcb61a21b84c6fd83eab82b7052d0caec9c0cd5",
+      "mask": "4d31b32ea7a26226b7d2fcae2be2dfa2980f7b881820d1885c642d68f83d4f08",
+      "interior": 2736063,
+      "valid": 2726753,
+      "measures": {
+        "sampling-all": {
+          "probe": 2736063,
+          "reused": 0,
+          "hit": 2351574,
+          "impossible": 384489,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 384262,
+          "digest": "8186a9306120305a573db64e692051162aaf5f1260b3a2d2065d8e1f5a584050"
+        },
+        "sampling-ring": {
+          "probe": 384489,
+          "reused": 2351574,
+          "hit": 2354210,
+          "impossible": 381853,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 381626,
+          "digest": "58d90bc610d19027e8c17455cf41ca29f330bf83ee157d0f64846ccb4313e94f"
+        },
+        "sampling-main": {
+          "probe": 381853,
+          "reused": 2354210,
+          "hit": 2429176,
+          "impossible": 306887,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 306791,
+          "digest": "78e65b744e9ce104453d522979bffb2a239ede62af0906a656b140243547a0fd"
+        },
+        "free-all": {
+          "probe": 384489,
+          "reused": 2351574,
+          "hit": 2404732,
+          "impossible": 331331,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 331214,
+          "digest": "985e126fa50c6d81800a31ba2edb90555d01b3b21da503a2a01a3b16025b560d"
+        },
+        "free-ring": {
+          "probe": 331331,
+          "reused": 2404732,
+          "hit": 2405210,
+          "impossible": 330853,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 330757,
+          "digest": "9f49430ec5df656c549e25194b08cd4e3c76794dd0a3b019a87440cb43bdde3e"
+        },
+        "free-main": {
+          "probe": 330853,
+          "reused": 2405210,
+          "hit": 2466773,
+          "impossible": 269290,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 269241,
+          "digest": "5ca185c3ffda2433c6ee1a0397493e28a76d0ac7d9857af628c7c4490b249ebd"
+        },
+        "bounded-all": {
+          "probe": 2726753,
+          "reused": 0,
+          "hit": 2166976,
+          "impossible": 559777,
+          "omitted": 9310,
+          "unresolved": 0,
+          "validRejected": 559777,
+          "digest": "370263489a4736195c41da1592b55726e1c860fe3aedc3b5f45291604815d132"
+        },
+        "bounded-ring": {
+          "probe": 559777,
+          "reused": 2166976,
+          "hit": 2181779,
+          "impossible": 544974,
+          "omitted": 9310,
+          "unresolved": 0,
+          "validRejected": 544974,
+          "digest": "c3081bb4ad2af25a659d8a56355956a2130923a914cd9df863e2df4cda6e0a6a"
+        },
+        "bounded-main": {
+          "probe": 544974,
+          "reused": 2181779,
+          "hit": 2262067,
+          "impossible": 464686,
+          "omitted": 9310,
+          "unresolved": 0,
+          "validRejected": 464686,
+          "digest": "d6f53b20e20a7834e8ee21cd9c2652488c24f09e015c9fc44624eb26babca78a"
+        }
+      },
+      "groups": {
+        "main": {
+          "valid": 2726753,
+          "silhouetteAlone": 269241,
+          "rangeOnly": 195445,
+          "samplingWitness": 165130,
+          "uncertainFree": 0,
+          "boundedRejected": 464686,
+          "boundedUnknown": 0,
+          "boundedWitness": 2262067
+        },
+        "ring": {
+          "valid": 2726753,
+          "silhouetteAlone": 330757,
+          "rangeOnly": 214217,
+          "samplingWitness": 173404,
+          "uncertainFree": 0,
+          "boundedRejected": 544974,
+          "boundedUnknown": 0,
+          "boundedWitness": 2181779
+        },
+        "all": {
+          "valid": 2726753,
+          "silhouetteAlone": 331214,
+          "rangeOnly": 228563,
+          "samplingWitness": 188092,
+          "uncertainFree": 0,
+          "boundedRejected": 559777,
+          "boundedUnknown": 0,
+          "boundedWitness": 2166976
+        }
+      },
+      "regions": {
+        "bridge": {
+          "main": {
+            "valid": 54867,
+            "silhouetteAlone": 0,
+            "rangeOnly": 9554,
+            "samplingWitness": 9554,
+            "uncertainFree": 0,
+            "boundedRejected": 9554,
+            "boundedUnknown": 0,
+            "boundedWitness": 45313
+          },
+          "ring": {
+            "valid": 54867,
+            "silhouetteAlone": 0,
+            "rangeOnly": 10087,
+            "samplingWitness": 10087,
+            "uncertainFree": 0,
+            "boundedRejected": 10087,
+            "boundedUnknown": 0,
+            "boundedWitness": 44780
+          },
+          "all": {
+            "valid": 54867,
+            "silhouetteAlone": 0,
+            "rangeOnly": 10087,
+            "samplingWitness": 10087,
+            "uncertainFree": 0,
+            "boundedRejected": 10087,
+            "boundedUnknown": 0,
+            "boundedWitness": 44780
+          }
+        },
+        "tip": {
+          "main": {
+            "valid": 32255,
+            "silhouetteAlone": 0,
+            "rangeOnly": 15850,
+            "samplingWitness": 15850,
+            "uncertainFree": 0,
+            "boundedRejected": 15850,
+            "boundedUnknown": 0,
+            "boundedWitness": 16405
+          },
+          "ring": {
+            "valid": 32255,
+            "silhouetteAlone": 0,
+            "rangeOnly": 20115,
+            "samplingWitness": 20115,
+            "uncertainFree": 0,
+            "boundedRejected": 20115,
+            "boundedUnknown": 0,
+            "boundedWitness": 12140
+          },
+          "all": {
+            "valid": 32255,
+            "silhouetteAlone": 0,
+            "rangeOnly": 20115,
+            "samplingWitness": 20115,
+            "uncertainFree": 0,
+            "boundedRejected": 20115,
+            "boundedUnknown": 0,
+            "boundedWitness": 12140
+          }
+        },
+        "wings": {
+          "main": {
+            "valid": 40979,
+            "silhouetteAlone": 0,
+            "rangeOnly": 1307,
+            "samplingWitness": 1307,
+            "uncertainFree": 0,
+            "boundedRejected": 1307,
+            "boundedUnknown": 0,
+            "boundedWitness": 39672
+          },
+          "ring": {
+            "valid": 40979,
+            "silhouetteAlone": 0,
+            "rangeOnly": 3619,
+            "samplingWitness": 3619,
+            "uncertainFree": 0,
+            "boundedRejected": 3619,
+            "boundedUnknown": 0,
+            "boundedWitness": 37360
+          },
+          "all": {
+            "valid": 40979,
+            "silhouetteAlone": 0,
+            "rangeOnly": 3619,
+            "samplingWitness": 3619,
+            "uncertainFree": 0,
+            "boundedRejected": 3619,
+            "boundedUnknown": 0,
+            "boundedWitness": 37360
+          }
+        },
+        "nostrils": {
+          "main": {
+            "valid": 11570,
+            "silhouetteAlone": 0,
+            "rangeOnly": 2848,
+            "samplingWitness": 2848,
+            "uncertainFree": 0,
+            "boundedRejected": 2848,
+            "boundedUnknown": 0,
+            "boundedWitness": 8722
+          },
+          "ring": {
+            "valid": 11570,
+            "silhouetteAlone": 0,
+            "rangeOnly": 3128,
+            "samplingWitness": 3128,
+            "uncertainFree": 0,
+            "boundedRejected": 3128,
+            "boundedUnknown": 0,
+            "boundedWitness": 8442
+          },
+          "all": {
+            "valid": 11570,
+            "silhouetteAlone": 0,
+            "rangeOnly": 3128,
+            "samplingWitness": 3128,
+            "uncertainFree": 0,
+            "boundedRejected": 3128,
+            "boundedUnknown": 0,
+            "boundedWitness": 8442
+          }
+        },
+        "lidA": {
+          "main": {
+            "valid": 30813,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 30813
+          },
+          "ring": {
+            "valid": 30813,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 30813
+          },
+          "all": {
+            "valid": 30813,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 30813
+          }
+        },
+        "lidB": {
+          "main": {
+            "valid": 27941,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 27941
+          },
+          "ring": {
+            "valid": 27941,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 27941
+          },
+          "all": {
+            "valid": 27941,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 27941
+          }
+        },
+        "lips": {
+          "main": {
+            "valid": 80860,
+            "silhouetteAlone": 0,
+            "rangeOnly": 26227,
+            "samplingWitness": 26227,
+            "uncertainFree": 0,
+            "boundedRejected": 26227,
+            "boundedUnknown": 0,
+            "boundedWitness": 54633
+          },
+          "ring": {
+            "valid": 80860,
+            "silhouetteAlone": 0,
+            "rangeOnly": 26227,
+            "samplingWitness": 26227,
+            "uncertainFree": 0,
+            "boundedRejected": 26227,
+            "boundedUnknown": 0,
+            "boundedWitness": 54633
+          },
+          "all": {
+            "valid": 80860,
+            "silhouetteAlone": 0,
+            "rangeOnly": 26227,
+            "samplingWitness": 26227,
+            "uncertainFree": 0,
+            "boundedRejected": 26227,
+            "boundedUnknown": 0,
+            "boundedWitness": 54633
+          }
+        },
+        "earA": {
+          "main": {
+            "valid": 42255,
+            "silhouetteAlone": 0,
+            "rangeOnly": 27,
+            "samplingWitness": 27,
+            "uncertainFree": 0,
+            "boundedRejected": 27,
+            "boundedUnknown": 0,
+            "boundedWitness": 42228
+          },
+          "ring": {
+            "valid": 42255,
+            "silhouetteAlone": 0,
+            "rangeOnly": 28,
+            "samplingWitness": 28,
+            "uncertainFree": 0,
+            "boundedRejected": 28,
+            "boundedUnknown": 0,
+            "boundedWitness": 42227
+          },
+          "all": {
+            "valid": 42255,
+            "silhouetteAlone": 0,
+            "rangeOnly": 29,
+            "samplingWitness": 29,
+            "uncertainFree": 0,
+            "boundedRejected": 29,
+            "boundedUnknown": 0,
+            "boundedWitness": 42226
+          }
+        },
+        "earB": {
+          "main": {
+            "valid": 43249,
+            "silhouetteAlone": 0,
+            "rangeOnly": 7,
+            "samplingWitness": 7,
+            "uncertainFree": 0,
+            "boundedRejected": 7,
+            "boundedUnknown": 0,
+            "boundedWitness": 43242
+          },
+          "ring": {
+            "valid": 43249,
+            "silhouetteAlone": 0,
+            "rangeOnly": 10,
+            "samplingWitness": 10,
+            "uncertainFree": 0,
+            "boundedRejected": 10,
+            "boundedUnknown": 0,
+            "boundedWitness": 43239
+          },
+          "all": {
+            "valid": 43249,
+            "silhouetteAlone": 0,
+            "rangeOnly": 18,
+            "samplingWitness": 18,
+            "uncertainFree": 0,
+            "boundedRejected": 18,
+            "boundedUnknown": 0,
+            "boundedWitness": 43231
+          }
+        },
+        "jaw": {
+          "main": {
+            "valid": 262648,
+            "silhouetteAlone": 0,
+            "rangeOnly": 73456,
+            "samplingWitness": 73456,
+            "uncertainFree": 0,
+            "boundedRejected": 73456,
+            "boundedUnknown": 0,
+            "boundedWitness": 189192
+          },
+          "ring": {
+            "valid": 262648,
+            "silhouetteAlone": 0,
+            "rangeOnly": 75221,
+            "samplingWitness": 74829,
+            "uncertainFree": 0,
+            "boundedRejected": 75221,
+            "boundedUnknown": 0,
+            "boundedWitness": 187427
+          },
+          "all": {
+            "valid": 262648,
+            "silhouetteAlone": 0,
+            "rangeOnly": 75221,
+            "samplingWitness": 74829,
+            "uncertainFree": 0,
+            "boundedRejected": 75221,
+            "boundedUnknown": 0,
+            "boundedWitness": 187427
+          }
+        },
+        "underside": {
+          "main": {
+            "valid": 178398,
+            "silhouetteAlone": 0,
+            "rangeOnly": 51945,
+            "samplingWitness": 51945,
+            "uncertainFree": 0,
+            "boundedRejected": 51945,
+            "boundedUnknown": 0,
+            "boundedWitness": 126453
+          },
+          "ring": {
+            "valid": 178398,
+            "silhouetteAlone": 0,
+            "rangeOnly": 51945,
+            "samplingWitness": 51945,
+            "uncertainFree": 0,
+            "boundedRejected": 51945,
+            "boundedUnknown": 0,
+            "boundedWitness": 126453
+          },
+          "all": {
+            "valid": 178398,
+            "silhouetteAlone": 0,
+            "rangeOnly": 51945,
+            "samplingWitness": 51945,
+            "uncertainFree": 0,
+            "boundedRejected": 51945,
+            "boundedUnknown": 0,
+            "boundedWitness": 126453
+          }
+        },
+        "crown": {
+          "main": {
+            "valid": 585196,
+            "silhouetteAlone": 0,
+            "rangeOnly": 19063,
+            "samplingWitness": 19063,
+            "uncertainFree": 0,
+            "boundedRejected": 19063,
+            "boundedUnknown": 0,
+            "boundedWitness": 566133
+          },
+          "ring": {
+            "valid": 585196,
+            "silhouetteAlone": 0,
+            "rangeOnly": 19515,
+            "samplingWitness": 19515,
+            "uncertainFree": 0,
+            "boundedRejected": 19515,
+            "boundedUnknown": 0,
+            "boundedWitness": 565681
+          },
+          "all": {
+            "valid": 585196,
+            "silhouetteAlone": 0,
+            "rangeOnly": 33709,
+            "samplingWitness": 33709,
+            "uncertainFree": 0,
+            "boundedRejected": 33709,
+            "boundedUnknown": 0,
+            "boundedWitness": 551487
+          }
+        },
+        "nape": {
+          "main": {
+            "valid": 15094,
+            "silhouetteAlone": 0,
+            "rangeOnly": 18,
+            "samplingWitness": 18,
+            "uncertainFree": 0,
+            "boundedRejected": 18,
+            "boundedUnknown": 0,
+            "boundedWitness": 15076
+          },
+          "ring": {
+            "valid": 15094,
+            "silhouetteAlone": 1944,
+            "rangeOnly": 1048,
+            "samplingWitness": 1,
+            "uncertainFree": 0,
+            "boundedRejected": 2992,
+            "boundedUnknown": 0,
+            "boundedWitness": 12102
+          },
+          "all": {
+            "valid": 15094,
+            "silhouetteAlone": 2401,
+            "rangeOnly": 706,
+            "samplingWitness": 1,
+            "uncertainFree": 0,
+            "boundedRejected": 3107,
+            "boundedUnknown": 0,
+            "boundedWitness": 11987
+          }
+        },
+        "forehead": {
+          "main": {
+            "valid": 404159,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 404159
+          },
+          "ring": {
+            "valid": 404159,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 404159
+          },
+          "all": {
+            "valid": 404159,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 404159
+          }
+        },
+        "cheeks": {
+          "main": {
+            "valid": 245661,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 245661
+          },
+          "ring": {
+            "valid": 245661,
+            "silhouetteAlone": 0,
+            "rangeOnly": 71,
+            "samplingWitness": 71,
+            "uncertainFree": 0,
+            "boundedRejected": 71,
+            "boundedUnknown": 0,
+            "boundedWitness": 245590
+          },
+          "all": {
+            "valid": 245661,
+            "silhouetteAlone": 0,
+            "rangeOnly": 71,
+            "samplingWitness": 71,
+            "uncertainFree": 0,
+            "boundedRejected": 71,
+            "boundedUnknown": 0,
+            "boundedWitness": 245590
+          }
+        },
+        "upperNeck": {
+          "main": {
+            "valid": 180212,
+            "silhouetteAlone": 44,
+            "rangeOnly": 39399,
+            "samplingWitness": 33323,
+            "uncertainFree": 0,
+            "boundedRejected": 39443,
+            "boundedUnknown": 0,
+            "boundedWitness": 140769
+          },
+          "ring": {
+            "valid": 180212,
+            "silhouetteAlone": 14211,
+            "rangeOnly": 70474,
+            "samplingWitness": 46248,
+            "uncertainFree": 0,
+            "boundedRejected": 84685,
+            "boundedUnknown": 0,
+            "boundedWitness": 95527
+          },
+          "all": {
+            "valid": 180212,
+            "silhouetteAlone": 14668,
+            "rangeOnly": 70132,
+            "samplingWitness": 46248,
+            "uncertainFree": 0,
+            "boundedRejected": 84800,
+            "boundedUnknown": 0,
+            "boundedWitness": 95412
+          }
+        }
+      }
+    },
+    "below": {
+      "key": "below",
+      "archive": "8cb52058cff5d00f4255db040e0ec6a0ffcf857f95b03c4a3f7055245c56b1c9",
+      "domain": "762127fde8780415dc19327718ce09b83e39a4a48dc36241b17c8972b7f8ee4d",
+      "mask": "2e24ca4c1a51e4c3c7cf302a62d056686aea1f64cc4aa52326e3c839676126ce",
+      "interior": 2682080,
+      "valid": 2676265,
+      "measures": {
+        "sampling-all": {
+          "probe": 2682080,
+          "reused": 0,
+          "hit": 2348781,
+          "impossible": 333299,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 332885,
+          "digest": "a164ff8278b6406105405b23f1ff59b92f46d80224200f2642c4e0237fe29872"
+        },
+        "sampling-ring": {
+          "probe": 333299,
+          "reused": 2348781,
+          "hit": 2357425,
+          "impossible": 324655,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 324297,
+          "digest": "8a256940fbd8b75af23c5136d5763fd3f488c2b50e86e064975f2ddfd5986a05"
+        },
+        "sampling-main": {
+          "probe": 324655,
+          "reused": 2357425,
+          "hit": 2392341,
+          "impossible": 289739,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 289634,
+          "digest": "1cb35aacb17561b54de4c902ee45ba9b39c36ddb13ec0a3bbcab3b47d5c99ff7"
+        },
+        "free-all": {
+          "probe": 333299,
+          "reused": 2348781,
+          "hit": 2405967,
+          "impossible": 276113,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 276041,
+          "digest": "9400cbd45df96e479ff3d3bffc2455bebe9a556a88ab87a5238c826b7327a0a1"
+        },
+        "free-ring": {
+          "probe": 276113,
+          "reused": 2405967,
+          "hit": 2415613,
+          "impossible": 266467,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 266416,
+          "digest": "1f9bce9661d91efefa4ba598f2afd91fd4767479bc1ef63e89e1f0f23c56ed1e"
+        },
+        "free-main": {
+          "probe": 266467,
+          "reused": 2415613,
+          "hit": 2446243,
+          "impossible": 235837,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 235789,
+          "digest": "9a10a8c54ec53dfef6920b77ee3239fab88b8749f6b32b1f70b68cb0a098298c"
+        },
+        "bounded-all": {
+          "probe": 2676265,
+          "reused": 0,
+          "hit": 2208709,
+          "impossible": 467556,
+          "omitted": 5815,
+          "unresolved": 0,
+          "validRejected": 467556,
+          "digest": "e85461f498683b33741af4acc49380330e565b93c4dfa459842caa95cb3c29c2"
+        },
+        "bounded-ring": {
+          "probe": 467556,
+          "reused": 2208709,
+          "hit": 2215899,
+          "impossible": 460366,
+          "omitted": 5815,
+          "unresolved": 0,
+          "validRejected": 460366,
+          "digest": "1722c24f307818f255327f397f4330b0ad785f52fc898e252f4ac845cfbd57be"
+        },
+        "bounded-main": {
+          "probe": 460366,
+          "reused": 2215899,
+          "hit": 2241717,
+          "impossible": 434548,
+          "omitted": 5815,
+          "unresolved": 0,
+          "validRejected": 434548,
+          "digest": "9051771bbc6b892e8117a1783d29480612392b4bee8817431ac7e3af38d33f12"
+        }
+      },
+      "groups": {
+        "main": {
+          "valid": 2676265,
+          "silhouetteAlone": 235789,
+          "rangeOnly": 198759,
+          "samplingWitness": 148813,
+          "uncertainFree": 0,
+          "boundedRejected": 434548,
+          "boundedUnknown": 0,
+          "boundedWitness": 2241717
+        },
+        "ring": {
+          "valid": 2676265,
+          "silhouetteAlone": 266416,
+          "rangeOnly": 193950,
+          "samplingWitness": 142740,
+          "uncertainFree": 0,
+          "boundedRejected": 460366,
+          "boundedUnknown": 0,
+          "boundedWitness": 2215899
+        },
+        "all": {
+          "valid": 2676265,
+          "silhouetteAlone": 276041,
+          "rangeOnly": 191515,
+          "samplingWitness": 140005,
+          "uncertainFree": 0,
+          "boundedRejected": 467556,
+          "boundedUnknown": 0,
+          "boundedWitness": 2208709
+        }
+      },
+      "regions": {
+        "bridge": {
+          "main": {
+            "valid": 29311,
+            "silhouetteAlone": 0,
+            "rangeOnly": 16755,
+            "samplingWitness": 16755,
+            "uncertainFree": 0,
+            "boundedRejected": 16755,
+            "boundedUnknown": 0,
+            "boundedWitness": 12556
+          },
+          "ring": {
+            "valid": 29311,
+            "silhouetteAlone": 0,
+            "rangeOnly": 17810,
+            "samplingWitness": 17810,
+            "uncertainFree": 0,
+            "boundedRejected": 17810,
+            "boundedUnknown": 0,
+            "boundedWitness": 11501
+          },
+          "all": {
+            "valid": 29311,
+            "silhouetteAlone": 0,
+            "rangeOnly": 17810,
+            "samplingWitness": 17810,
+            "uncertainFree": 0,
+            "boundedRejected": 17810,
+            "boundedUnknown": 0,
+            "boundedWitness": 11501
+          }
+        },
+        "tip": {
+          "main": {
+            "valid": 31833,
+            "silhouetteAlone": 0,
+            "rangeOnly": 13159,
+            "samplingWitness": 13159,
+            "uncertainFree": 0,
+            "boundedRejected": 13159,
+            "boundedUnknown": 0,
+            "boundedWitness": 18674
+          },
+          "ring": {
+            "valid": 31833,
+            "silhouetteAlone": 0,
+            "rangeOnly": 14571,
+            "samplingWitness": 14571,
+            "uncertainFree": 0,
+            "boundedRejected": 14571,
+            "boundedUnknown": 0,
+            "boundedWitness": 17262
+          },
+          "all": {
+            "valid": 31833,
+            "silhouetteAlone": 0,
+            "rangeOnly": 14571,
+            "samplingWitness": 14571,
+            "uncertainFree": 0,
+            "boundedRejected": 14571,
+            "boundedUnknown": 0,
+            "boundedWitness": 17262
+          }
+        },
+        "wings": {
+          "main": {
+            "valid": 45755,
+            "silhouetteAlone": 0,
+            "rangeOnly": 1026,
+            "samplingWitness": 1026,
+            "uncertainFree": 0,
+            "boundedRejected": 1026,
+            "boundedUnknown": 0,
+            "boundedWitness": 44729
+          },
+          "ring": {
+            "valid": 45755,
+            "silhouetteAlone": 0,
+            "rangeOnly": 2054,
+            "samplingWitness": 2054,
+            "uncertainFree": 0,
+            "boundedRejected": 2054,
+            "boundedUnknown": 0,
+            "boundedWitness": 43701
+          },
+          "all": {
+            "valid": 45755,
+            "silhouetteAlone": 0,
+            "rangeOnly": 2054,
+            "samplingWitness": 2054,
+            "uncertainFree": 0,
+            "boundedRejected": 2054,
+            "boundedUnknown": 0,
+            "boundedWitness": 43701
+          }
+        },
+        "nostrils": {
+          "main": {
+            "valid": 26356,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 26356
+          },
+          "ring": {
+            "valid": 26356,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 26356
+          },
+          "all": {
+            "valid": 26356,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 26356
+          }
+        },
+        "lidA": {
+          "main": {
+            "valid": 46095,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 46095
+          },
+          "ring": {
+            "valid": 46095,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 46095
+          },
+          "all": {
+            "valid": 46095,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 46095
+          }
+        },
+        "lidB": {
+          "main": {
+            "valid": 42403,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 42403
+          },
+          "ring": {
+            "valid": 42403,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 42403
+          },
+          "all": {
+            "valid": 42403,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 42403
+          }
+        },
+        "lips": {
+          "main": {
+            "valid": 98507,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 98507
+          },
+          "ring": {
+            "valid": 98507,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 98507
+          },
+          "all": {
+            "valid": 98507,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 98507
+          }
+        },
+        "earA": {
+          "main": {
+            "valid": 46334,
+            "silhouetteAlone": 0,
+            "rangeOnly": 1,
+            "samplingWitness": 1,
+            "uncertainFree": 0,
+            "boundedRejected": 1,
+            "boundedUnknown": 0,
+            "boundedWitness": 46333
+          },
+          "ring": {
+            "valid": 46334,
+            "silhouetteAlone": 0,
+            "rangeOnly": 5,
+            "samplingWitness": 4,
+            "uncertainFree": 0,
+            "boundedRejected": 5,
+            "boundedUnknown": 0,
+            "boundedWitness": 46329
+          },
+          "all": {
+            "valid": 46334,
+            "silhouetteAlone": 0,
+            "rangeOnly": 15,
+            "samplingWitness": 10,
+            "uncertainFree": 0,
+            "boundedRejected": 15,
+            "boundedUnknown": 0,
+            "boundedWitness": 46319
+          }
+        },
+        "earB": {
+          "main": {
+            "valid": 52287,
+            "silhouetteAlone": 0,
+            "rangeOnly": 12,
+            "samplingWitness": 12,
+            "uncertainFree": 0,
+            "boundedRejected": 12,
+            "boundedUnknown": 0,
+            "boundedWitness": 52275
+          },
+          "ring": {
+            "valid": 52287,
+            "silhouetteAlone": 0,
+            "rangeOnly": 15,
+            "samplingWitness": 15,
+            "uncertainFree": 0,
+            "boundedRejected": 15,
+            "boundedUnknown": 0,
+            "boundedWitness": 52272
+          },
+          "all": {
+            "valid": 52287,
+            "silhouetteAlone": 0,
+            "rangeOnly": 23,
+            "samplingWitness": 22,
+            "uncertainFree": 0,
+            "boundedRejected": 23,
+            "boundedUnknown": 0,
+            "boundedWitness": 52264
+          }
+        },
+        "jaw": {
+          "main": {
+            "valid": 723860,
+            "silhouetteAlone": 0,
+            "rangeOnly": 2,
+            "samplingWitness": 2,
+            "uncertainFree": 0,
+            "boundedRejected": 2,
+            "boundedUnknown": 0,
+            "boundedWitness": 723858
+          },
+          "ring": {
+            "valid": 723860,
+            "silhouetteAlone": 0,
+            "rangeOnly": 4,
+            "samplingWitness": 4,
+            "uncertainFree": 0,
+            "boundedRejected": 4,
+            "boundedUnknown": 0,
+            "boundedWitness": 723856
+          },
+          "all": {
+            "valid": 723860,
+            "silhouetteAlone": 0,
+            "rangeOnly": 4,
+            "samplingWitness": 4,
+            "uncertainFree": 0,
+            "boundedRejected": 4,
+            "boundedUnknown": 0,
+            "boundedWitness": 723856
+          }
+        },
+        "underside": {
+          "main": {
+            "valid": 599257,
+            "silhouetteAlone": 0,
+            "rangeOnly": 1,
+            "samplingWitness": 1,
+            "uncertainFree": 0,
+            "boundedRejected": 1,
+            "boundedUnknown": 0,
+            "boundedWitness": 599256
+          },
+          "ring": {
+            "valid": 599257,
+            "silhouetteAlone": 0,
+            "rangeOnly": 3,
+            "samplingWitness": 3,
+            "uncertainFree": 0,
+            "boundedRejected": 3,
+            "boundedUnknown": 0,
+            "boundedWitness": 599254
+          },
+          "all": {
+            "valid": 599257,
+            "silhouetteAlone": 0,
+            "rangeOnly": 3,
+            "samplingWitness": 3,
+            "uncertainFree": 0,
+            "boundedRejected": 3,
+            "boundedUnknown": 0,
+            "boundedWitness": 599254
+          }
+        },
+        "crown": {
+          "main": {
+            "valid": 72038,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 72038
+          },
+          "ring": {
+            "valid": 72038,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 72038
+          },
+          "all": {
+            "valid": 72038,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 72038
+          }
+        },
+        "nape": {
+          "main": {
+            "valid": 383691,
+            "silhouetteAlone": 134958,
+            "rangeOnly": 145832,
+            "samplingWitness": 97265,
+            "uncertainFree": 0,
+            "boundedRejected": 280790,
+            "boundedUnknown": 0,
+            "boundedWitness": 102901
+          },
+          "ring": {
+            "valid": 383691,
+            "silhouetteAlone": 165450,
+            "rangeOnly": 123514,
+            "samplingWitness": 76700,
+            "uncertainFree": 0,
+            "boundedRejected": 288964,
+            "boundedUnknown": 0,
+            "boundedWitness": 94727
+          },
+          "all": {
+            "valid": 383691,
+            "silhouetteAlone": 172266,
+            "rangeOnly": 121088,
+            "samplingWitness": 74328,
+            "uncertainFree": 0,
+            "boundedRejected": 293354,
+            "boundedUnknown": 0,
+            "boundedWitness": 90337
+          }
+        },
+        "forehead": {
+          "main": {
+            "valid": 268253,
+            "silhouetteAlone": 0,
+            "rangeOnly": 20679,
+            "samplingWitness": 20679,
+            "uncertainFree": 0,
+            "boundedRejected": 20679,
+            "boundedUnknown": 0,
+            "boundedWitness": 247574
+          },
+          "ring": {
+            "valid": 268253,
+            "silhouetteAlone": 0,
+            "rangeOnly": 32219,
+            "samplingWitness": 32219,
+            "uncertainFree": 0,
+            "boundedRejected": 32219,
+            "boundedUnknown": 0,
+            "boundedWitness": 236034
+          },
+          "all": {
+            "valid": 268253,
+            "silhouetteAlone": 0,
+            "rangeOnly": 32219,
+            "samplingWitness": 32219,
+            "uncertainFree": 0,
+            "boundedRejected": 32219,
+            "boundedUnknown": 0,
+            "boundedWitness": 236034
+          }
+        },
+        "cheeks": {
+          "main": {
+            "valid": 218966,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 218966
+          },
+          "ring": {
+            "valid": 218966,
+            "silhouetteAlone": 0,
+            "rangeOnly": 847,
+            "samplingWitness": 847,
+            "uncertainFree": 0,
+            "boundedRejected": 847,
+            "boundedUnknown": 0,
+            "boundedWitness": 218119
+          },
+          "all": {
+            "valid": 218966,
+            "silhouetteAlone": 0,
+            "rangeOnly": 847,
+            "samplingWitness": 847,
+            "uncertainFree": 0,
+            "boundedRejected": 847,
+            "boundedUnknown": 0,
+            "boundedWitness": 218119
+          }
+        },
+        "upperNeck": {
+          "main": {
+            "valid": 505460,
+            "silhouetteAlone": 134958,
+            "rangeOnly": 128200,
+            "samplingWitness": 79627,
+            "uncertainFree": 0,
+            "boundedRejected": 263158,
+            "boundedUnknown": 0,
+            "boundedWitness": 242302
+          },
+          "ring": {
+            "valid": 505460,
+            "silhouetteAlone": 165450,
+            "rangeOnly": 98830,
+            "samplingWitness": 52011,
+            "uncertainFree": 0,
+            "boundedRejected": 264280,
+            "boundedUnknown": 0,
+            "boundedWitness": 241180
+          },
+          "all": {
+            "valid": 505460,
+            "silhouetteAlone": 173655,
+            "rangeOnly": 97759,
+            "samplingWitness": 49637,
+            "uncertainFree": 0,
+            "boundedRejected": 271414,
+            "boundedUnknown": 0,
+            "boundedWitness": 234046
+          }
+        }
+      }
+    },
+    "portrait": {
+      "key": "front",
+      "archive": "116add5db31683d55bd3b5d2b7884f592c8a539e8c6c13c2725bc82d08a06fa7",
+      "domain": "a85f5189946cd223f18fbd63b12e70f8ec6f776a35250692f2fa9f7ea142ff16",
+      "mask": "a2cf9de029417c4385565380d95e65c45bb44c1bae138f2e47268306993130fc",
+      "interior": 1582121,
+      "valid": 1580812,
+      "measures": {
+        "sampling-all": {
+          "probe": 1582121,
+          "reused": 0,
+          "hit": 1312576,
+          "impossible": 269545,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 269031,
+          "digest": "d2f0605631b513295df73c13b0a39f4904b52c6e12b3ac17c0961f10aa3d2cfc"
+        },
+        "sampling-ring": {
+          "probe": 269545,
+          "reused": 1312576,
+          "hit": 1318385,
+          "impossible": 263736,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 263358,
+          "digest": "b6bd1bab7bab72efd76aff25a93fe73be92002f4947792174cb5283c71de0691"
+        },
+        "sampling-main": {
+          "probe": 263736,
+          "reused": 1318385,
+          "hit": 1329606,
+          "impossible": 252515,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 252318,
+          "digest": "de09c993818cf79a66396b9a3eaf8f06a08f9ee1fe6da7632d63ed559442643f"
+        },
+        "free-all": {
+          "probe": 269545,
+          "reused": 1312576,
+          "hit": 1339752,
+          "impossible": 242369,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 242369,
+          "digest": "e40d420bfdeb376b242eaf323706818de97ec12e193a218ec837d74e88871e68"
+        },
+        "free-ring": {
+          "probe": 242369,
+          "reused": 1339752,
+          "hit": 1339833,
+          "impossible": 242288,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 242288,
+          "digest": "d206503038b1ddfe5db37350e417f92de806c72d586f8a2854db1d12c62b8d0d"
+        },
+        "free-main": {
+          "probe": 242288,
+          "reused": 1339833,
+          "hit": 1349347,
+          "impossible": 232774,
+          "omitted": 0,
+          "unresolved": 0,
+          "validRejected": 232774,
+          "digest": "0b5303ab638190fc768b764583e91cc1c4bef24fa451838d8af1a4ea6e57713c"
+        },
+        "bounded-all": {
+          "probe": 1580812,
+          "reused": 0,
+          "hit": 1266149,
+          "impossible": 314663,
+          "omitted": 1309,
+          "unresolved": 0,
+          "validRejected": 314663,
+          "digest": "d812daf73f0d38791991b434060a32b79ca0d20d12b1472183f20095bbd9f6ee"
+        },
+        "bounded-ring": {
+          "probe": 314663,
+          "reused": 1266149,
+          "hit": 1266817,
+          "impossible": 313995,
+          "omitted": 1309,
+          "unresolved": 0,
+          "validRejected": 313995,
+          "digest": "08989e353eccd56a438e98d93cd7ba4da2376265d6471a6b917c4bc1feb9d550"
+        },
+        "bounded-main": {
+          "probe": 313995,
+          "reused": 1266817,
+          "hit": 1319082,
+          "impossible": 261730,
+          "omitted": 1309,
+          "unresolved": 0,
+          "validRejected": 261730,
+          "digest": "8ab59a21997de086c4ed850d4d5f9d039cf9c4233895266849e792bed48d3577"
+        }
+      },
+      "groups": {
+        "main": {
+          "valid": 1580812,
+          "silhouetteAlone": 232774,
+          "rangeOnly": 28956,
+          "samplingWitness": 18079,
+          "uncertainFree": 0,
+          "boundedRejected": 261730,
+          "boundedUnknown": 0,
+          "boundedWitness": 1319082
+        },
+        "ring": {
+          "valid": 1580812,
+          "silhouetteAlone": 242288,
+          "rangeOnly": 71707,
+          "samplingWitness": 65157,
+          "uncertainFree": 0,
+          "boundedRejected": 313995,
+          "boundedUnknown": 0,
+          "boundedWitness": 1266817
+        },
+        "all": {
+          "valid": 1580812,
+          "silhouetteAlone": 242369,
+          "rangeOnly": 72294,
+          "samplingWitness": 65198,
+          "uncertainFree": 0,
+          "boundedRejected": 314663,
+          "boundedUnknown": 0,
+          "boundedWitness": 1266149
+        }
+      },
+      "regions": {
+        "bridge": {
+          "main": {
+            "valid": 25588,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 25588
+          },
+          "ring": {
+            "valid": 25588,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 25588
+          },
+          "all": {
+            "valid": 25588,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 25588
+          }
+        },
+        "tip": {
+          "main": {
+            "valid": 19401,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 19401
+          },
+          "ring": {
+            "valid": 19401,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 19401
+          },
+          "all": {
+            "valid": 19401,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 19401
+          }
+        },
+        "wings": {
+          "main": {
+            "valid": 26707,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 26707
+          },
+          "ring": {
+            "valid": 26707,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 26707
+          },
+          "all": {
+            "valid": 26707,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 26707
+          }
+        },
+        "nostrils": {
+          "main": {
+            "valid": 11784,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 11784
+          },
+          "ring": {
+            "valid": 11784,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 11784
+          },
+          "all": {
+            "valid": 11784,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 11784
+          }
+        },
+        "lidA": {
+          "main": {
+            "valid": 24475,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 24475
+          },
+          "ring": {
+            "valid": 24475,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 24475
+          },
+          "all": {
+            "valid": 24475,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 24475
+          }
+        },
+        "lidB": {
+          "main": {
+            "valid": 23177,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 23177
+          },
+          "ring": {
+            "valid": 23177,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 23177
+          },
+          "all": {
+            "valid": 23177,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 23177
+          }
+        },
+        "lips": {
+          "main": {
+            "valid": 54270,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 54270
+          },
+          "ring": {
+            "valid": 54270,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 54270
+          },
+          "all": {
+            "valid": 54270,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 54270
+          }
+        },
+        "earA": {
+          "main": {
+            "valid": 28312,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 28312
+          },
+          "ring": {
+            "valid": 28312,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 28312
+          },
+          "all": {
+            "valid": 28312,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 28312
+          }
+        },
+        "earB": {
+          "main": {
+            "valid": 29584,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 29584
+          },
+          "ring": {
+            "valid": 29584,
+            "silhouetteAlone": 0,
+            "rangeOnly": 3,
+            "samplingWitness": 3,
+            "uncertainFree": 0,
+            "boundedRejected": 3,
+            "boundedUnknown": 0,
+            "boundedWitness": 29581
+          },
+          "all": {
+            "valid": 29584,
+            "silhouetteAlone": 0,
+            "rangeOnly": 3,
+            "samplingWitness": 3,
+            "uncertainFree": 0,
+            "boundedRejected": 3,
+            "boundedUnknown": 0,
+            "boundedWitness": 29581
+          }
+        },
+        "jaw": {
+          "main": {
+            "valid": 304898,
+            "silhouetteAlone": 0,
+            "rangeOnly": 808,
+            "samplingWitness": 803,
+            "uncertainFree": 0,
+            "boundedRejected": 808,
+            "boundedUnknown": 0,
+            "boundedWitness": 304090
+          },
+          "ring": {
+            "valid": 304898,
+            "silhouetteAlone": 1,
+            "rangeOnly": 847,
+            "samplingWitness": 842,
+            "uncertainFree": 0,
+            "boundedRejected": 848,
+            "boundedUnknown": 0,
+            "boundedWitness": 304050
+          },
+          "all": {
+            "valid": 304898,
+            "silhouetteAlone": 1,
+            "rangeOnly": 847,
+            "samplingWitness": 842,
+            "uncertainFree": 0,
+            "boundedRejected": 848,
+            "boundedUnknown": 0,
+            "boundedWitness": 304050
+          }
+        },
+        "underside": {
+          "main": {
+            "valid": 239828,
+            "silhouetteAlone": 0,
+            "rangeOnly": 799,
+            "samplingWitness": 799,
+            "uncertainFree": 0,
+            "boundedRejected": 799,
+            "boundedUnknown": 0,
+            "boundedWitness": 239029
+          },
+          "ring": {
+            "valid": 239828,
+            "silhouetteAlone": 0,
+            "rangeOnly": 799,
+            "samplingWitness": 799,
+            "uncertainFree": 0,
+            "boundedRejected": 799,
+            "boundedUnknown": 0,
+            "boundedWitness": 239029
+          },
+          "all": {
+            "valid": 239828,
+            "silhouetteAlone": 0,
+            "rangeOnly": 799,
+            "samplingWitness": 799,
+            "uncertainFree": 0,
+            "boundedRejected": 799,
+            "boundedUnknown": 0,
+            "boundedWitness": 239029
+          }
+        },
+        "crown": {
+          "main": {
+            "valid": 139755,
+            "silhouetteAlone": 0,
+            "rangeOnly": 15763,
+            "samplingWitness": 15751,
+            "uncertainFree": 0,
+            "boundedRejected": 15763,
+            "boundedUnknown": 0,
+            "boundedWitness": 123992
+          },
+          "ring": {
+            "valid": 139755,
+            "silhouetteAlone": 0,
+            "rangeOnly": 20977,
+            "samplingWitness": 20963,
+            "uncertainFree": 0,
+            "boundedRejected": 20977,
+            "boundedUnknown": 0,
+            "boundedWitness": 118778
+          },
+          "all": {
+            "valid": 139755,
+            "silhouetteAlone": 0,
+            "rangeOnly": 20977,
+            "samplingWitness": 20963,
+            "uncertainFree": 0,
+            "boundedRejected": 20977,
+            "boundedUnknown": 0,
+            "boundedWitness": 118778
+          }
+        },
+        "nape": {
+          "main": {
+            "valid": 17785,
+            "silhouetteAlone": 3646,
+            "rangeOnly": 3395,
+            "samplingWitness": 1032,
+            "uncertainFree": 0,
+            "boundedRejected": 7041,
+            "boundedUnknown": 0,
+            "boundedWitness": 10744
+          },
+          "ring": {
+            "valid": 17785,
+            "silhouetteAlone": 6484,
+            "rangeOnly": 574,
+            "samplingWitness": 11,
+            "uncertainFree": 0,
+            "boundedRejected": 7058,
+            "boundedUnknown": 0,
+            "boundedWitness": 10727
+          },
+          "all": {
+            "valid": 17785,
+            "silhouetteAlone": 6565,
+            "rangeOnly": 1101,
+            "samplingWitness": 105,
+            "uncertainFree": 0,
+            "boundedRejected": 7666,
+            "boundedUnknown": 0,
+            "boundedWitness": 10119
+          }
+        },
+        "forehead": {
+          "main": {
+            "valid": 204935,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 204935
+          },
+          "ring": {
+            "valid": 204935,
+            "silhouetteAlone": 0,
+            "rangeOnly": 13167,
+            "samplingWitness": 13167,
+            "uncertainFree": 0,
+            "boundedRejected": 13167,
+            "boundedUnknown": 0,
+            "boundedWitness": 191768
+          },
+          "all": {
+            "valid": 204935,
+            "silhouetteAlone": 0,
+            "rangeOnly": 13167,
+            "samplingWitness": 13167,
+            "uncertainFree": 0,
+            "boundedRejected": 13167,
+            "boundedUnknown": 0,
+            "boundedWitness": 191768
+          }
+        },
+        "cheeks": {
+          "main": {
+            "valid": 139266,
+            "silhouetteAlone": 0,
+            "rangeOnly": 0,
+            "samplingWitness": 0,
+            "uncertainFree": 0,
+            "boundedRejected": 0,
+            "boundedUnknown": 0,
+            "boundedWitness": 139266
+          },
+          "ring": {
+            "valid": 139266,
+            "silhouetteAlone": 0,
+            "rangeOnly": 19464,
+            "samplingWitness": 19464,
+            "uncertainFree": 0,
+            "boundedRejected": 19464,
+            "boundedUnknown": 0,
+            "boundedWitness": 119802
+          },
+          "all": {
+            "valid": 139266,
+            "silhouetteAlone": 0,
+            "rangeOnly": 19464,
+            "samplingWitness": 19464,
+            "uncertainFree": 0,
+            "boundedRejected": 19464,
+            "boundedUnknown": 0,
+            "boundedWitness": 119802
+          }
+        },
+        "upperNeck": {
+          "main": {
+            "valid": 136722,
+            "silhouetteAlone": 14212,
+            "rangeOnly": 12883,
+            "samplingWitness": 2038,
+            "uncertainFree": 0,
+            "boundedRejected": 27095,
+            "boundedUnknown": 0,
+            "boundedWitness": 109627
+          },
+          "ring": {
+            "valid": 136722,
+            "silhouetteAlone": 23726,
+            "rangeOnly": 7100,
+            "samplingWitness": 799,
+            "uncertainFree": 0,
+            "boundedRejected": 30826,
+            "boundedUnknown": 0,
+            "boundedWitness": 105896
+          },
+          "all": {
+            "valid": 136722,
+            "silhouetteAlone": 23807,
+            "rangeOnly": 7627,
+            "samplingWitness": 895,
+            "uncertainFree": 0,
+            "boundedRejected": 31434,
+            "boundedUnknown": 0,
+            "boundedWitness": 105288
+          }
+        }
+      }
+    }
+  }
+}

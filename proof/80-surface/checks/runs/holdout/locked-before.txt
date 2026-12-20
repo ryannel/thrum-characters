@@ -1,0 +1,21 @@
+..E.....E.................
+======================================================================
+ERROR: test_exact_pins_inside_a_coupled_solve (tests.test_surface_ray_bounds.RayBounds.test_exact_pins_inside_a_coupled_solve)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/tests/test_surface_ray_bounds.py", line 117, in test_exact_pins_inside_a_coupled_solve
+    from preserve_hits import fixed_solve
+ImportError: cannot import name 'fixed_solve' from 'preserve_hits' (/Users/RNEL/Documents/ChatGPT/Thrum-Characters/proof/80-surface/preserve_hits.py)
+
+======================================================================
+ERROR: test_visibility_solve_reprojects_on_every_pass (tests.test_surface_ray_bounds.RayBounds.test_visibility_solve_reprojects_on_every_pass)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/tests/test_surface_ray_bounds.py", line 131, in test_visibility_solve_reprojects_on_every_pass
+    from preserve_hits import constrained
+ImportError: cannot import name 'constrained' from 'preserve_hits' (/Users/RNEL/Documents/ChatGPT/Thrum-Characters/proof/80-surface/preserve_hits.py). Did you mean: 'constrain'?
+
+----------------------------------------------------------------------
+Ran 26 tests in 2.366s
+
+FAILED (errors=2)

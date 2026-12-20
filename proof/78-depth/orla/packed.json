@@ -1,0 +1,64 @@
+{
+  "inputs": {
+    "sheet": "67a0a243eab9c8722bd5311744bba2dafc1dfcbc6c18b7e0719a9b0f906c48b0",
+    "normal": "c4798a1249b537d253ac5ab410d14c755ed9d80d1a927912d81d713dff622865",
+    "depth": "266cf1cb2091a7bd5e99af934683b4e6c7c83db4d3d3021ea188dae07abad82f",
+    "front": "7216fcc05639a608720ce0d64f518836b835f1e6bf24ed7d73664ee4418a1c3a",
+    "landmarks": "5563e05fa6bb2b313977664ff30868965ca31208f6ae3e5da353372311e4c92c",
+    "recipe": "cc3be65498ad9abdaf0cda6423c5bf4890b4586f11fa540a9c1dc252a431c3d5"
+  },
+  "fit": "43f3687f4806b625f1e4c86cac31718c9bf8f5cf46440aced7d50d89d9263393",
+  "test": "711b4fdc0751e88750beb488c8bef6716d6d61fc9e01fb1529f37d7e5f96e10a",
+  "jawConfidence": 1.0,
+  "growth": {
+    "active": false,
+    "components": 0,
+    "supportMm2": {
+      "moustache": 0.0,
+      "chin": 0.0,
+      "left": 0.0,
+      "right": 0.0
+    },
+    "noise": 0.5912
+  },
+  "recipe": {
+    "faceOnly": true,
+    "name": "Orla",
+    "role": "Portrait",
+    "frame": "female",
+    "ageYears": 26,
+    "age": 0.26,
+    "height": 1.71,
+    "athletic": 0.23,
+    "macro": {
+      "african": 0.33,
+      "asian": 0.33,
+      "caucasian": 0.34
+    },
+    "pupilSpanMm": 62.5,
+    "style": "curls",
+    "dentition": {
+      "notes": "Preserve the visible spacing, wear and pigmentation of the smile.",
+      "seed": 137,
+      "archWidth": 1.09,
+      "gap": 0.1,
+      "recess": 8.6,
+      "upperEdge": -2.54,
+      "lowerEdge": 0.2,
+      "jawAngle": 0.31,
+      "jawGlide": 1.0,
+      "adjust": {}
+    },
+    "captureProfile": "photographic"
+  },
+  "portrait": {
+    "sha256": "ccf3a5dd777c354c30abd349c2983e2beb5373da1d6de796c06321e6f4fa8dba",
+    "inputs": {
+      "depth": "b3517cd7c6506fe05637d99ed7f38620b7cde00cf49becd9860dc8079ac22ae0",
+      "normal": "785120220cdb0aeea8c253129e1b3484bfb1a35e9be52598429096007a5754b9",
+      "mask": "9f2fbbe8751849d6ef10d241998addad687a04cab39c9c0b827e6d105c5ff973"
+    }
+  },
+  "outlineOnly": false,
+  "review": "0fe735811668e78828588390da32a1ce0e2939e93bb7c89fc0c705973416591d"
+}

@@ -1,0 +1,31 @@
+test_exposed_dent_and_previous_fill_survive (tests.test_solid_clearance.TestScaleOfHiddenSpace.test_exposed_dent_and_previous_fill_survive) ... ok
+test_hidden_void_can_break_through_a_thin_wall (tests.test_solid_clearance.TestScaleOfHiddenSpace.test_hidden_void_can_break_through_a_thin_wall) ... ok
+test_preexisting_correct_result_is_identical (tests.test_solid_clearance.TestScaleOfHiddenSpace.test_preexisting_correct_result_is_identical) ... ok
+test_real_tunnel_must_not_be_sealed (tests.test_solid_clearance.TestScaleOfHiddenSpace.test_real_tunnel_must_not_be_sealed) ... ok
+test_isolated_centres_behind_a_short_channel (tests.test_surface_probe.TestProbePath.test_isolated_centres_behind_a_short_channel) ... ok
+test_keep_a_resolvable_passage_and_reject_wrong_topology (tests.test_surface_probe.TestProbePath.test_keep_a_resolvable_passage_and_reject_wrong_topology) ... ok
+test_no_change_to_first_voxel_along_a_direct_ray (tests.test_surface_probe.TestProbePath.test_no_change_to_first_voxel_along_a_direct_ray) ... ok
+test_open_air_and_flat_ground_make_no_cavity (tests.test_surface_probe.TestProbePath.test_open_air_and_flat_ground_make_no_cavity) ... ok
+test_concavity_in_a_barrel_can_turn_the_closure_inside_out (tests.test_surface_contraction.TestContraction.test_concavity_in_a_barrel_can_turn_the_closure_inside_out) ... ok
+test_exact_legacy_output_when_no_retry_is_needed (tests.test_surface_contraction.TestContraction.test_exact_legacy_output_when_no_retry_is_needed) ... ok
+test_invalid_rate_fails (tests.test_surface_contraction.TestContraction.test_invalid_rate_fails) ... ok
+test_clean_curvature_and_widths_are_a_fixed_point (tests.test_surface_finish.TestFinalPass.test_clean_curvature_and_widths_are_a_fixed_point) ... ok
+test_equal_shapes_and_new_branch_at_the_extremity (tests.test_surface_finish.TestFinalPass.test_equal_shapes_and_new_branch_at_the_extremity) ... ok
+test_inferred_closure_never_changes_the_original_open_surface (tests.test_surface_finish.TestFinalPass.test_inferred_closure_never_changes_the_original_open_surface) ... ok
+test_internal_break_survives_sensor_blur_and_rejects_a_linear_slope (tests.test_surface_finish.TestFinalPass.test_internal_break_survives_sensor_blur_and_rejects_a_linear_slope) ... ok
+test_local_width_change_is_recovered_along_primary_rays (tests.test_surface_finish.TestFinalPass.test_local_width_change_is_recovered_along_primary_rays) ... ok
+test_opposing_width_votes_do_not_build_a_second_surface (tests.test_surface_finish.TestFinalPass.test_opposing_width_votes_do_not_build_a_second_surface) ... ok
+test_optional_refinement_cannot_mix_sheets_or_cameras (tests.test_surface_finish.TestFinalPass.test_optional_refinement_cannot_mix_sheets_or_cameras) ... ok
+test_relief_reacts_to_a_small_observed_feature (tests.test_surface_finish.TestFinalPass.test_relief_reacts_to_a_small_observed_feature) ... ok
+test_round_end_is_removable_without_moving_the_rim (tests.test_surface_finish.TestFinalPass.test_round_end_is_removable_without_moving_the_rim) ... ok
+test_surface_relief_and_layer_solve_preserve_an_exact_input (tests.test_surface_finish.TestFinalPass.test_surface_relief_and_layer_solve_preserve_an_exact_input) ... ok
+test_a_real_nearby_fold_survives (tests.test_surface_relief_support.TestReliefSupport.test_a_real_nearby_fold_survives) ... ok
+test_exact_input_stays_exact_at_every_working_scale (tests.test_surface_relief_support.TestReliefSupport.test_exact_input_stays_exact_at_every_working_scale) ... ok
+test_flat_evidence_rejects_a_spurious_ridge_across_units (tests.test_surface_relief_support.TestReliefSupport.test_flat_evidence_rejects_a_spurious_ridge_across_units) ... ok
+test_no_invented_support_when_depth_is_missing (tests.test_surface_relief_support.TestReliefSupport.test_no_invented_support_when_depth_is_missing) ... ok
+test_range_alone_cannot_flatten_a_confirmed_bend (tests.test_surface_relief_support.TestReliefSupport.test_range_alone_cannot_flatten_a_confirmed_bend) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 3.605s
+
+OK

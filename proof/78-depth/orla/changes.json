@@ -1,0 +1,557 @@
+{
+  "program": "ade4ec050f779db6263f3498782db3dacecfb895fbb9a4137ad4971c9f739cdf",
+  "examples": [
+    {
+      "sheet": "saved",
+      "view": "atlasFront",
+      "region": "tip",
+      "tolerance": 2.8962544494201543,
+      "valid": 41733,
+      "omitted": 0,
+      "box": [
+        1105.4287162162163,
+        1380.04,
+        282.14256756756754,
+        216.92
+      ],
+      "methods": {
+        "reserve": {
+          "asset": "25df97a6dadb117059ca636cc1590e11886d30cb72bb8e25e53cbf4a0541d2b7",
+          "within": 0.9498238803824312,
+          "agreeing": 39639
+        },
+        "hull": {
+          "asset": "969208b4f326696e22e086c3e111076a9ffee3bbeeb65f783070d1024aa00ee5",
+          "within": 0.5956197733208731,
+          "agreeing": 24857
+        }
+      },
+      "all": {
+        "valid": 41733,
+        "gained": {
+          "pixels": 151,
+          "count": 45,
+          "largest": 43,
+          "box": [
+            1172,
+            1551,
+            16,
+            14
+          ]
+        },
+        "lost": {
+          "pixels": 14933,
+          "count": 339,
+          "largest": 13512,
+          "box": [
+            1175,
+            1395,
+            190,
+            149
+          ]
+        },
+        "near": {
+          "pixels": 198,
+          "count": 8,
+          "largest": 113,
+          "box": [
+            1318,
+            1556,
+            39,
+            13
+          ]
+        },
+        "far": {
+          "pixels": 14735,
+          "count": 331,
+          "largest": 13512,
+          "box": [
+            1175,
+            1395,
+            190,
+            149
+          ]
+        },
+        "witness": {
+          "x": 1155,
+          "y": 1552,
+          "group": "uncertain",
+          "source": 89.10411071777344,
+          "reserve": 91.78404998779297,
+          "hull": 98.60379028320312
+        }
+      },
+      "uncertain": {
+        "valid": 1031,
+        "gained": {
+          "pixels": 7,
+          "count": 4,
+          "largest": 4,
+          "box": [
+            1312,
+            1574,
+            3,
+            4
+          ]
+        },
+        "lost": {
+          "pixels": 24,
+          "count": 9,
+          "largest": 7,
+          "box": [
+            1149,
+            1551,
+            4,
+            3
+          ]
+        },
+        "near": {
+          "pixels": 24,
+          "count": 9,
+          "largest": 7,
+          "box": [
+            1149,
+            1551,
+            4,
+            3
+          ]
+        },
+        "far": {
+          "pixels": 0,
+          "count": 0,
+          "largest": 0,
+          "box": null
+        },
+        "witness": {
+          "x": 1155,
+          "y": 1552,
+          "group": "uncertain",
+          "source": 89.10411071777344,
+          "reserve": 91.78404998779297,
+          "hull": 98.60379028320312
+        }
+      },
+      "supported": {
+        "valid": 8996,
+        "gained": {
+          "pixels": 47,
+          "count": 12,
+          "largest": 12,
+          "box": [
+            1167,
+            1564,
+            4,
+            7
+          ]
+        },
+        "lost": {
+          "pixels": 537,
+          "count": 53,
+          "largest": 238,
+          "box": [
+            1297,
+            1405,
+            27,
+            40
+          ]
+        },
+        "near": {
+          "pixels": 151,
+          "count": 11,
+          "largest": 113,
+          "box": [
+            1318,
+            1556,
+            39,
+            13
+          ]
+        },
+        "far": {
+          "pixels": 386,
+          "count": 42,
+          "largest": 238,
+          "box": [
+            1297,
+            1405,
+            27,
+            40
+          ]
+        },
+        "witness": {
+          "x": 1154,
+          "y": 1552,
+          "group": "supported",
+          "source": 89.10411071777344,
+          "reserve": 91.69808197021484,
+          "hull": 98.45240783691406
+        }
+      },
+      "opposed": {
+        "valid": 17380,
+        "gained": {
+          "pixels": 97,
+          "count": 31,
+          "largest": 43,
+          "box": [
+            1172,
+            1551,
+            16,
+            14
+          ]
+        },
+        "lost": {
+          "pixels": 10574,
+          "count": 285,
+          "largest": 9552,
+          "box": [
+            1175,
+            1399,
+            190,
+            145
+          ]
+        },
+        "near": {
+          "pixels": 23,
+          "count": 8,
+          "largest": 11,
+          "box": [
+            1147,
+            1551,
+            7,
+            4
+          ]
+        },
+        "far": {
+          "pixels": 10551,
+          "count": 277,
+          "largest": 9552,
+          "box": [
+            1175,
+            1399,
+            190,
+            145
+          ]
+        },
+        "witness": {
+          "x": 1156,
+          "y": 1552,
+          "group": "opposed",
+          "source": 89.94844055175781,
+          "reserve": 91.8712387084961,
+          "hull": 98.73601531982422
+        }
+      },
+      "mixed": {
+        "valid": 14326,
+        "gained": {
+          "pixels": 0,
+          "count": 0,
+          "largest": 0,
+          "box": null
+        },
+        "lost": {
+          "pixels": 3798,
+          "count": 287,
+          "largest": 1488,
+          "box": [
+            1279,
+            1395,
+            59,
+            95
+          ]
+        },
+        "near": {
+          "pixels": 0,
+          "count": 0,
+          "largest": 0,
+          "box": null
+        },
+        "far": {
+          "pixels": 3798,
+          "count": 287,
+          "largest": 1488,
+          "box": [
+            1279,
+            1395,
+            59,
+            95
+          ]
+        },
+        "witness": {
+          "x": 1297,
+          "y": 1435,
+          "group": "mixed",
+          "source": 109.08662414550781,
+          "reserve": 106.98140716552734,
+          "hull": 104.57797241210938
+        }
+      }
+    },
+    {
+      "sheet": "direct",
+      "view": "rear",
+      "region": "crown",
+      "tolerance": 2.8962544494201543,
+      "valid": 427834,
+      "omitted": 265,
+      "box": [
+        432.7600000000001,
+        -202.03646753246744,
+        1511.4799999999998,
+        1162.0729350649349
+      ],
+      "methods": {
+        "reserve": {
+          "asset": "67901960dc044008e2070fce3740fe4f52670bb1991815a9d2954bbd45ef2f73",
+          "within": 0.6325662989168394,
+          "agreeing": 270801
+        },
+        "hull": {
+          "asset": "78fc0e46e04af52471bdb63438f5368fbc1a2f0222fca0159b8ed3716ad28ea3",
+          "within": 0.29681919369117893,
+          "agreeing": 127068
+        }
+      },
+      "all": {
+        "valid": 427834,
+        "gained": {
+          "pixels": 361,
+          "count": 24,
+          "largest": 326,
+          "box": [
+            1680,
+            352,
+            44,
+            41
+          ]
+        },
+        "lost": {
+          "pixels": 144094,
+          "count": 2127,
+          "largest": 133050,
+          "box": [
+            661,
+            258,
+            1128,
+            349
+          ]
+        },
+        "near": {
+          "pixels": 0,
+          "count": 0,
+          "largest": 0,
+          "box": null
+        },
+        "far": {
+          "pixels": 144094,
+          "count": 2127,
+          "largest": 133050,
+          "box": [
+            661,
+            258,
+            1128,
+            349
+          ]
+        },
+        "witness": {
+          "x": 1612,
+          "y": 290,
+          "group": "opposed",
+          "source": 48.26329040527344,
+          "reserve": 45.40873718261719,
+          "hull": 39.701385498046875
+        }
+      },
+      "uncertain": {
+        "valid": 8633,
+        "gained": {
+          "pixels": 96,
+          "count": 18,
+          "largest": 64,
+          "box": [
+            1681,
+            354,
+            21,
+            17
+          ]
+        },
+        "lost": {
+          "pixels": 5,
+          "count": 5,
+          "largest": 1,
+          "box": [
+            1022,
+            162,
+            1,
+            1
+          ]
+        },
+        "near": {
+          "pixels": 0,
+          "count": 0,
+          "largest": 0,
+          "box": null
+        },
+        "far": {
+          "pixels": 5,
+          "count": 5,
+          "largest": 1,
+          "box": [
+            1022,
+            162,
+            1,
+            1
+          ]
+        },
+        "witness": {
+          "x": 1022,
+          "y": 162,
+          "group": "uncertain",
+          "source": 40.03236389160156,
+          "reserve": 37.518516540527344,
+          "hull": 36.28566360473633
+        }
+      },
+      "supported": {
+        "valid": 9062,
+        "gained": {
+          "pixels": 265,
+          "count": 21,
+          "largest": 213,
+          "box": [
+            1689,
+            365,
+            35,
+            28
+          ]
+        },
+        "lost": {
+          "pixels": 158,
+          "count": 15,
+          "largest": 123,
+          "box": [
+            1647,
+            318,
+            35,
+            34
+          ]
+        },
+        "near": {
+          "pixels": 0,
+          "count": 0,
+          "largest": 0,
+          "box": null
+        },
+        "far": {
+          "pixels": 158,
+          "count": 15,
+          "largest": 123,
+          "box": [
+            1647,
+            318,
+            35,
+            34
+          ]
+        },
+        "witness": {
+          "x": 1648,
+          "y": 319,
+          "group": "supported",
+          "source": 44.46440124511719,
+          "reserve": 45.76991653442383,
+          "hull": 39.76345443725586
+        }
+      },
+      "opposed": {
+        "valid": 143331,
+        "gained": {
+          "pixels": 0,
+          "count": 0,
+          "largest": 0,
+          "box": null
+        },
+        "lost": {
+          "pixels": 32642,
+          "count": 1590,
+          "largest": 7452,
+          "box": [
+            802,
+            269,
+            182,
+            118
+          ]
+        },
+        "near": {
+          "pixels": 0,
+          "count": 0,
+          "largest": 0,
+          "box": null
+        },
+        "far": {
+          "pixels": 32642,
+          "count": 1590,
+          "largest": 7452,
+          "box": [
+            802,
+            269,
+            182,
+            118
+          ]
+        },
+        "witness": {
+          "x": 1612,
+          "y": 290,
+          "group": "opposed",
+          "source": 48.26329040527344,
+          "reserve": 45.40873718261719,
+          "hull": 39.701385498046875
+        }
+      },
+      "mixed": {
+        "valid": 266808,
+        "gained": {
+          "pixels": 0,
+          "count": 0,
+          "largest": 0,
+          "box": null
+        },
+        "lost": {
+          "pixels": 111289,
+          "count": 2143,
+          "largest": 98151,
+          "box": [
+            836,
+            293,
+            953,
+            297
+          ]
+        },
+        "near": {
+          "pixels": 0,
+          "count": 0,
+          "largest": 0,
+          "box": null
+        },
+        "far": {
+          "pixels": 111289,
+          "count": 2143,
+          "largest": 98151,
+          "box": [
+            836,
+            293,
+            953,
+            297
+          ]
+        },
+        "witness": {
+          "x": 1614,
+          "y": 290,
+          "group": "mixed",
+          "source": 47.208038330078125,
+          "reserve": 45.04138946533203,
+          "hull": 39.15623474121094
+        }
+      }
+    }
+  ]
+}

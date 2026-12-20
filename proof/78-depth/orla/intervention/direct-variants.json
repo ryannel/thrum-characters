@@ -1,0 +1,136 @@
+{
+  "calibration": "dc50af1500e65eb93090c237b55c7526a228a931ad479225800f4d391ff99230",
+  "native": "41d0b764582feb88bc4594cec725a810fd02122e03fac2b354f74d7d66441f0e",
+  "perturbations": {
+    "front": {
+      "digest": "1a275a8f223d22ebec64c630c882b979b627195c57260f3e58e52df3a39e9a65",
+      "affected": 14907,
+      "peakPositive": 3.0031356811523438,
+      "peakNegative": -1.8141937255859375
+    },
+    "left45": {
+      "digest": "26f785da3991eeec15225e04cf62b6f79579317fb2ee1fe5cc9f8c2842fb2ebb",
+      "affected": 10293,
+      "peakPositive": 4.719188690185547,
+      "peakNegative": -1.6175460815429688
+    },
+    "left": {
+      "digest": "841f36ec0c3e184dee8a6b5a32743adb8d2fab09167d44a6406f327c9ab859a7",
+      "affected": 1443,
+      "peakPositive": 0.00431060791015625,
+      "peakNegative": -3.4872493743896484
+    },
+    "left135": {
+      "digest": "7a3175be44b5d5cbd9a10132ef5c43106cc63425c45dfa04ebe8b231b907dd69",
+      "affected": 0,
+      "peakPositive": 0.0,
+      "peakNegative": 0.0
+    },
+    "rear": {
+      "digest": "d30c688cf51a1bdac6c971d2b3e4820d5aecc3b90498e6b5464caf480163acb5",
+      "affected": 0,
+      "peakPositive": 0.0,
+      "peakNegative": 0.0
+    },
+    "right135": {
+      "digest": "a2c0c13055b7ddc51de6abab7d86432b53ff1b894966109746245cb0997af30b",
+      "affected": 0,
+      "peakPositive": 0.0,
+      "peakNegative": 0.0
+    },
+    "right": {
+      "digest": "b9915454ab0a642c79f88374c9062d90659bff4e5719e689749650742887e70b",
+      "affected": 7327,
+      "peakPositive": 6.928974151611328,
+      "peakNegative": -3.814697265625e-06
+    },
+    "right45": {
+      "digest": "9f9404556d4c1bf70a1d900c20d872540b98fd8a9fdad8b46493f5593badfe04",
+      "affected": 14499,
+      "peakPositive": 2.9408798217773438,
+      "peakNegative": -2.8052406311035156
+    },
+    "above": {
+      "digest": "9e294873d72454a985f90d217e875c474defcb270b56f231d03db42065cb9d6d",
+      "affected": 12597,
+      "peakPositive": 3.8357772827148438,
+      "peakNegative": -2.2867507934570312
+    },
+    "below": {
+      "digest": "4e19bc33aa961d58bf93c088c25a2722191342a7e1531e51388bfae5018f7ae0",
+      "affected": 2992,
+      "peakPositive": 12.49818229675293,
+      "peakNegative": -7.082489013671875
+    }
+  },
+  "placement": {
+    "raised": [
+      -0.38,
+      0.68,
+      0.1,
+      0.05
+    ],
+    "recessed": [
+      0.38,
+      0.68,
+      0.045,
+      -0.035
+    ]
+  },
+  "program": "724eabb53e6eb8706da44b50cf44499baa8c61b5fb42b1a92a5f872adaec0514",
+  "adapter": "031312a49eba97ef4e481b6862fa8a3d0a3d0f2bb0185a8bef2dda0138101b17",
+  "source": "direct",
+  "method": "direct",
+  "raw": {
+    "base": "930add821e7f7162274848631a8c3f9d327d19d5c70a5696ebe5822d3e24ac32",
+    "edited": "ce8ee1d46a670678b745d227f6c8f5214fe888585f66ed55a46264a1cb1cb460",
+    "front": {
+      "raised": {
+        "sigmaMm": 6.25,
+        "count": 2971,
+        "sourceCoreMm": 2.764350652694702,
+        "outputCoreMm": 2.2638797760009766,
+        "coefficient": 0.8921265602111816,
+        "residualRms": 0.1993521749973297,
+        "haloP95Mm": 0.04413719102740288
+      },
+      "recessed": {
+        "sigmaMm": 2.8125,
+        "count": 600,
+        "sourceCoreMm": -1.5121207237243652,
+        "outputCoreMm": -0.7852679491043091,
+        "coefficient": 0.623806357383728,
+        "residualRms": 0.3811793923377991,
+        "haloP95Mm": 0.19053955376148224
+      },
+      "remoteP95Mm": 0.0024934769608080387,
+      "changedVisibility": 0
+    }
+  },
+  "checked": {
+    "base": "8eae4842841e5a79372516642d3cab04ebf79ce947d0665092752b4036b285d9",
+    "edited": "54b52f52ef2a9becfb6eefe6457444564f4420983f44970ffdbd6a8f87a6cce6",
+    "front": {
+      "raised": {
+        "sigmaMm": 6.25,
+        "count": 2971,
+        "sourceCoreMm": 2.764350652694702,
+        "outputCoreMm": 2.2638797760009766,
+        "coefficient": 0.8921265602111816,
+        "residualRms": 0.1993521749973297,
+        "haloP95Mm": 0.04413719102740288
+      },
+      "recessed": {
+        "sigmaMm": 2.8125,
+        "count": 600,
+        "sourceCoreMm": -1.5121207237243652,
+        "outputCoreMm": -0.7852679491043091,
+        "coefficient": 0.623806357383728,
+        "residualRms": 0.3811793923377991,
+        "haloP95Mm": 0.19053955376148224
+      },
+      "remoteP95Mm": 0.002490997314453125,
+      "changedVisibility": 0
+    }
+  }
+}

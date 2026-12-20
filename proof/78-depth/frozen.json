@@ -1,0 +1,268 @@
+{
+  "utc": "2026-12-18T23:11:13.163016+00:00",
+  "design": {
+    "development": "orla/saved",
+    "reserved": "arun solver response and independent synthetic camera",
+    "protocol": "fd26caf48e283d76f34c95deb5e930eeaa67de097c29fd11ddf1b075ffbc947b",
+    "tolerances": "7c59fb82ca29078f57467fdf82312b927280c1c98634d75555551a135ec89fea",
+    "recipe": {
+      "anchor_iterations": 3,
+      "iterations": 4,
+      "fine_iterations": 2,
+      "use_depth": true,
+      "rejection": 0.07,
+      "power": 1.0,
+      "detail": 0.155,
+      "emphasis": 0.1,
+      "slopes": 0.065,
+      "fine_slopes": 0.02,
+      "incidence": 0.0,
+      "stiffness": 0.025,
+      "bending": 0.04,
+      "screen": 0.04,
+      "fine_stiffness": 0.012,
+      "fine_screen": 0.12,
+      "fine_bending": 0.04,
+      "edge": 0.006,
+      "protect": 0.8,
+      "spread": 3,
+      "transitions": 0.018,
+      "step": 0.87,
+      "supplemental": 0.4,
+      "gaps": true
+    },
+    "methods": {
+      "off": 10,
+      "four": 4,
+      "ring": 8,
+      "poles": 6,
+      "ten": 10,
+      "directFour": 4,
+      "directOff": 10
+    },
+    "code": {
+      "pipeline/base.py": "c4f6ac8edddc99042e95f82c9785b78794a97c291ee9919bc6b0bcc68241e7e0",
+      "pipeline/clay/__init__.py": "54891ede22567044f7cc3a5ffd4fd0b1f54de988bd9da62dea1d70fbb8d1d19e",
+      "pipeline/clay/actor.py": "caa4d5a776fbbbb8e2bb19e96afced0f7e560038f77d79c224214cd26380833e",
+      "pipeline/clay/anchors.py": "af90cf374469949544d9fc95d686a2d5a2431adceb56b3670ff0a665d930a0b7",
+      "pipeline/clay/assemble.py": "927367390fcf62fd3c144aea2bf7cb707ff3cb2bf9824f193dbec03dd5e7e8c3",
+      "pipeline/clay/bundle.py": "bc0f95af44cef4fd8a7058c9f7ad2b8cc4c53166b29c26437ccdeb0a8d5c28d4",
+      "pipeline/clay/camera_fit.py": "c71cba0987586497b231e90a93566ef3209ca0388a950af9e86d2ee22c76f18e",
+      "pipeline/clay/curves.py": "baf9526def7643198ca7b3186fb6950d08850555d88375b515a11aa79bff7ee1",
+      "pipeline/clay/depth_fit.py": "58a961d0e9d45976bc0b143a0f5cf3d3d4855db2f02269389a59903ba00fe62e",
+      "pipeline/clay/detail.py": "40abeac8759b00d9c59271333f4d0560459d766aedfeecf7703a22b409cff395",
+      "pipeline/clay/ear.py": "d87ca976e57e40a8a4b97ceb37f0ea26467f71e239302bb823094740ef4a63db",
+      "pipeline/clay/ear_colour.py": "a50fe764b1b1b93578bd99d4c80b88adb01a92bd794817c36df28df79203f3b4",
+      "pipeline/clay/envelope.py": "ce1d1b8723a34b0818307765451a3907241c71a1e78f2514fcb94d78a07fec30",
+      "pipeline/clay/fit.py": "b8d399a4d2cabe8055dd7845de75e38d70e1e10b0953d28de61360ddfa0b2478",
+      "pipeline/clay/frame.py": "3465253d1527444058bc7a278a867f727ddbb580a85a3e4fea1816c853c74532",
+      "pipeline/clay/lips.py": "bb407b70471f9d71a5784db9467f6814880a05c233de4e7eb0b6a93ffaa574b3",
+      "pipeline/clay/margins.py": "053c7e040528eabd8cd7772cb2644643139a35d91e86963e365af3d94ce4a82a",
+      "pipeline/clay/metrics.py": "a3f2bdee57ba731b2cffb0963542f945333196efc1e53665adab59cc55bccd94",
+      "pipeline/clay/nasal_fit.py": "755246a2cecc6bac2a06a5b8233f977644ab9b8ef816c33e3c549ee23cb4ce35",
+      "pipeline/clay/observations.py": "dd40a4e122e0defaad8b4b1002625a82f72a87734715cdcdf306010c5376ec7b",
+      "pipeline/clay/pigment.py": "28b41f15e607e5e8fea6ad1899de5f389403ad061218b8153fd385b297017a75",
+      "pipeline/clay/poles.py": "f3d3cd1d304e912ce200750b731b6c2ad5e4e40b80d79d270cc2e36e003de524",
+      "pipeline/clay/project.py": "dee0b85a6d1fa5524357184b01eef7189c8c4876e7735cb304ebd4935f670256",
+      "pipeline/clay/projection.py": "c15ce5ea8f98120a8169718e7009be3032c02b9078a1cc775b3799685fac0708",
+      "pipeline/clay/reference.py": "9f421eb22a4c46a18e3bac0b26f8dff45727cb6e76f5e80c40d38bde94dcfbce",
+      "pipeline/clay/registration.py": "8f9bbf52a21ce708257cfa812c2096c9068db4e03476cb1bb7c7d9761478c6fc",
+      "pipeline/clay/relief.py": "6b33289eadba7607c80d43d337fd37bf259e05e2714d5394f9fc18849fe0e099",
+      "pipeline/clay/rig.py": "fb907b00c7fc621c221e4cc6595ad109bc85cbe11d61afe695a900810051f5e9",
+      "pipeline/clay/score.py": "4aa8c65f9e5c2f398321455c1b0d943e8076516741ffb63874e665cf1f9e2692",
+      "pipeline/clay/strain.py": "87d09a3fb7b4fa04871489562d1a2d62a2bd6d2b03aadc3613c2c93c4592da9a",
+      "pipeline/clay/texture.py": "34f97075babf0d846dd9642682bf99e128cc029bdf9734783c9fdf6aabff9bb4",
+      "pipeline/clay/verify.py": "1e4c89ea39408ff3c262d434a53ae12d1a732966508788a05737615266db7c4d",
+      "pipeline/clay/volume.py": "f8796de7bafe4ec2f2cc16d715114ac869adc90188cf6fbf954f333331235950",
+      "pipeline/clay/weights.py": "9198977ea05626cc923551750e8eff9115f89e0a632ad749d317af73ceda652f",
+      "pipeline/conform.py": "7cd490b769f9db13c70dfc720a20fea010604acfa2c24a6ce845cef4045b7234",
+      "pipeline/depth/__init__.py": "021fdaad6fcdb9a03f3bca7c2d35a85adb73765324a2708fc026f0edea547664",
+      "pipeline/depth/camera.py": "685393742593b1865cc918ff8708c61e5d95eb70f3078bba883cb35e4798e98c",
+      "pipeline/depth/consistency.py": "99f54e7fecc8742421b47b480e8789d5b79bad4f82f121242d4b79580a40e5e0",
+      "pipeline/depth/evaluate.py": "e10a89f7db264c5cd6294363f578d69bbae6e8b7c8deb4e6ab5c422c8361a850",
+      "pipeline/depth/fusion.py": "7291ca7598efb33c4c8cb2fdfb047c1e21ab09d4d9ae366b60bc816199de9f1e",
+      "pipeline/depth/occlusion.py": "2c260b8b8271278c4d45532db43c53f0e92a0f2e517b40a2bd7a61260caef985",
+      "pipeline/depth/rays.py": "b7b587e2f19d6bd5ed58eaff876e70fe37caa1c178de63e487ec5405a4a97ec2",
+      "pipeline/multifit.py": "84ba6f569191b9edd1386daf83925a3f7fcf7ee8463195bf725f12a620ee77e9",
+      "pipeline/raster.cpp": "cadc014ded92840c8b09b65ac52735dd136507a7b5b0fd7c7f4c43728057dad9",
+      "pipeline/raster.py": "8cacfe7141fd425c490cd71566d46ea8f291923aeec53d0b08c5fcdba5f50f71",
+      "pipeline/turnaround/fields.py": "514bdc9c7445a62163c3c7f33b0ac7da0cce0365b5e31a10d081b49876ae8acd",
+      "pipeline/turnaround/sampling.py": "3bf7b71c7e73eb625edb31a876b064157ceab83bbd207ebe4d3c8c6f14175728"
+    },
+    "sources": {
+      "orla": {
+        "saved": {
+          "packed": "4bb6ff2d5c2789c9839e17eb5430c58847a87ae6245d9db0d3551aba1a0dc9a7",
+          "calibration": "92fd0c3e2cfcd52c89b6e848acd6d0b79eb14272da3b7e10c711e6a87614e23f",
+          "reference": "08d9777608ce2e4614ef926b9bb12b560ae48cbb1d28c1130c527050e8e21835",
+          "native": "0a133b04ec7e0f0a8479842eb00a21d6a8331f4f80aedb96b03b4029e4991c09",
+          "support": "e7c58fec3df44b797edcbc30ac8638e7425fee49ce94fb4665848d0a26584fde",
+          "inputs": {
+            "sheet": "67a0a243eab9c8722bd5311744bba2dafc1dfcbc6c18b7e0719a9b0f906c48b0",
+            "normal": "c4798a1249b537d253ac5ab410d14c755ed9d80d1a927912d81d713dff622865",
+            "depth": "266cf1cb2091a7bd5e99af934683b4e6c7c83db4d3d3021ea188dae07abad82f",
+            "front": "7216fcc05639a608720ce0d64f518836b835f1e6bf24ed7d73664ee4418a1c3a",
+            "landmarks": "5563e05fa6bb2b313977664ff30868965ca31208f6ae3e5da353372311e4c92c",
+            "recipe": "cc3be65498ad9abdaf0cda6423c5bf4890b4586f11fa540a9c1dc252a431c3d5"
+          },
+          "review": "0fe735811668e78828588390da32a1ce0e2939e93bb7c89fc0c705973416591d",
+          "outlineOnly": false
+        },
+        "alternative": {
+          "packed": "b56ee5cea31dbde7b975cb496d392c29dd17432ee4c667dcd2a673e21b72a916",
+          "calibration": "e061dd086ed2cb1e82d0b85e73217212121885473b56931b332fe7f4c233c6ec",
+          "reference": "792748c68cdd45e8369a1b82c40b1964fc68a2f45a9eb6e16f8d3f2d7c6c4c20",
+          "native": "f773db4d24bcdb3a4ea1a8c8d234553ca828d00cec4d4bbe5db15f1cab12680f",
+          "support": "6fd8670cceed5437e5fa326c851e8c5ba1b21ff651a1a526061abdbf2332640c",
+          "inputs": {
+            "sheet": "a6612ddc0a8d2cfab779bdbd563fc0f585925d18b1359b6e69395eb1ac1bf7ce",
+            "normal": "5c59326f22b131d1ff38a6a67f44fa01629f85337e0cb99507de2da8a7199eda",
+            "depth": "1c998a4b04aee42f151e612e4b3c9cc15dc87737afbe0e296ec45455e8a17295",
+            "front": "7216fcc05639a608720ce0d64f518836b835f1e6bf24ed7d73664ee4418a1c3a",
+            "conditioning": "7216fcc05639a608720ce0d64f518836b835f1e6bf24ed7d73664ee4418a1c3a"
+          },
+          "review": "c5053616a1a907a4076b7ad115e465e6e7282cb14c9a070d3fac036301207648",
+          "outlineOnly": false
+        },
+        "solo": {
+          "packed": "e1378d675d00a4807ecb303715264a60300192d05e5dbcc01cfd80a29864ae08",
+          "calibration": "69dbdae3a445c3b931724d0cb17fc675c296392440798599e6950ef1d1c84489",
+          "reference": "1e11815eac1aac8acf2043f33539ee84dec70fdad6b06758049f9b853145ad3c",
+          "native": "a03df17a67c9447d8d28b2e40bd9ce3e674b71ab63b511c68a8832c96b80d0e2",
+          "support": "d8b3faa0365936ad53d39952f5987c3d308665df829966df1826aa993fd802dd",
+          "inputs": {
+            "sheet": "67a0a243eab9c8722bd5311744bba2dafc1dfcbc6c18b7e0719a9b0f906c48b0",
+            "normal": "c4798a1249b537d253ac5ab410d14c755ed9d80d1a927912d81d713dff622865",
+            "depth": "266cf1cb2091a7bd5e99af934683b4e6c7c83db4d3d3021ea188dae07abad82f",
+            "front": "7216fcc05639a608720ce0d64f518836b835f1e6bf24ed7d73664ee4418a1c3a",
+            "landmarks": "5563e05fa6bb2b313977664ff30868965ca31208f6ae3e5da353372311e4c92c",
+            "recipe": "cc3be65498ad9abdaf0cda6423c5bf4890b4586f11fa540a9c1dc252a431c3d5"
+          },
+          "review": "0fe735811668e78828588390da32a1ce0e2939e93bb7c89fc0c705973416591d",
+          "outlineOnly": false
+        },
+        "direct": {
+          "packed": "319fa1651656b40308360688ef170fded77dc09fce08bd14cc0be21ae192d35a",
+          "calibration": "dc50af1500e65eb93090c237b55c7526a228a931ad479225800f4d391ff99230",
+          "reference": "9c365a5417a44e44bd0d68ff42478d5854b1d8de0d0f86c89ec21298336b06be",
+          "native": "41d0b764582feb88bc4594cec725a810fd02122e03fac2b354f74d7d66441f0e",
+          "support": "52380b4455e1bfd8e837c0b0e2bf52be35258b6e001f21c4e1fceb0b35c7bded",
+          "inputs": {
+            "sheet": "a6612ddc0a8d2cfab779bdbd563fc0f585925d18b1359b6e69395eb1ac1bf7ce",
+            "normal": "5c59326f22b131d1ff38a6a67f44fa01629f85337e0cb99507de2da8a7199eda",
+            "depth": "1c998a4b04aee42f151e612e4b3c9cc15dc87737afbe0e296ec45455e8a17295",
+            "front": "7216fcc05639a608720ce0d64f518836b835f1e6bf24ed7d73664ee4418a1c3a",
+            "conditioning": "7216fcc05639a608720ce0d64f518836b835f1e6bf24ed7d73664ee4418a1c3a"
+          },
+          "review": "c5053616a1a907a4076b7ad115e465e6e7282cb14c9a070d3fac036301207648",
+          "outlineOnly": false
+        },
+        "same": {
+          "packed": "55fc12e62331cded4ac81e3ca457ff4e2cd35c74d31ce36af56d3756cc7bba2b",
+          "calibration": "459cd6301f405aef1130a82b81044b26abf59bcd1089a1bf25af4f0f0ec0458c",
+          "reference": "08d9777608ce2e4614ef926b9bb12b560ae48cbb1d28c1130c527050e8e21835",
+          "native": "eef265ce03a73c773c8e1ee1b74a4447a9fa2dce160c6917f38f80cf284fa147",
+          "support": "239ae1718771efe71688e87eb55c4f7b72493a70b1c6516d28b4af968da55dec",
+          "inputs": {
+            "sheet": "67a0a243eab9c8722bd5311744bba2dafc1dfcbc6c18b7e0719a9b0f906c48b0",
+            "normal": "c4798a1249b537d253ac5ab410d14c755ed9d80d1a927912d81d713dff622865",
+            "depth": "c5b28bd51b6dc74649cdbd654c4ce0977906fdd359719ffae69bf5e817e997df",
+            "front": "7216fcc05639a608720ce0d64f518836b835f1e6bf24ed7d73664ee4418a1c3a",
+            "landmarks": "5563e05fa6bb2b313977664ff30868965ca31208f6ae3e5da353372311e4c92c",
+            "recipe": "cc3be65498ad9abdaf0cda6423c5bf4890b4586f11fa540a9c1dc252a431c3d5"
+          },
+          "review": "0fe735811668e78828588390da32a1ce0e2939e93bb7c89fc0c705973416591d",
+          "outlineOnly": false
+        },
+        "repeat": {
+          "packed": "af33559681a5bcb5507c2170a54a1770b0c7a0d938e6d339cc33fea99f2a9c58",
+          "calibration": "e258c78a9a63bf777b41738bdd18e5915d4b13dadfb21f3a9ad89e573c4c7991",
+          "reference": "792748c68cdd45e8369a1b82c40b1964fc68a2f45a9eb6e16f8d3f2d7c6c4c20",
+          "native": "76c968527445f3f1cfcf12a891d80ab52d9b9b4d4325efa5f7293750f02c6d93",
+          "support": "39da16416483146f3139ee65639c05ba962d94ca06397d388811790ccf31a48e",
+          "inputs": {
+            "sheet": "a6612ddc0a8d2cfab779bdbd563fc0f585925d18b1359b6e69395eb1ac1bf7ce",
+            "normal": "5c59326f22b131d1ff38a6a67f44fa01629f85337e0cb99507de2da8a7199eda",
+            "depth": "d24bdae91d058e65546ac9529cf6a235016a9c7d1079ecb8295a4752cca92a4f",
+            "front": "7216fcc05639a608720ce0d64f518836b835f1e6bf24ed7d73664ee4418a1c3a",
+            "conditioning": "7216fcc05639a608720ce0d64f518836b835f1e6bf24ed7d73664ee4418a1c3a"
+          },
+          "review": "c5053616a1a907a4076b7ad115e465e6e7282cb14c9a070d3fac036301207648",
+          "outlineOnly": false
+        }
+      },
+      "arun": {
+        "saved": {
+          "packed": "879f1d37b8526ad8fe7458e234ebda708e58c19c967be6982d42e606bc7c0371",
+          "calibration": "81a6f5fc2e9715f909eb22f08de82b7ea39974339f0e76a907bbbd15e75b446b",
+          "reference": "732dfdd502be4df897898c331707f0651bc277ca2cda0778b960ea6987e644cb",
+          "native": "70fbb23c9a7814623a2112e160345f7b2a5922416a2ab117cea36b7257f670b9",
+          "support": "addd6aed18883371e7b0ca4c72beed38c3a71f408be88a4c7e5419aa0e0e5f53",
+          "inputs": {
+            "sheet": "ef7850bba6dff2fcb87c31dd041e63c38ab5c832877f2cd3b4f57d4eebdcb726",
+            "normal": "42b806b50be178ad231102e1294f43e20fc8707a3dcd3fc20ba577f33475892c",
+            "depth": "d83506054fa903b07e611f590f6f557bd596c1c9bfe522bd13a0a8d7bf893c82",
+            "front": "cc71c557311621e94b4e3959c7dab2d60f181dc3c65b4e12f2dbc617316e99c9",
+            "landmarks": "17973e9c9469d73a6a031ff16c17e4b85754d95b365f1c5772f1adbe0a4f0af3",
+            "recipe": "50fdf2f0f48d7502d1a798f9f88b11bea02c7e49e18f52d6f95a06c0d6ed27a8"
+          },
+          "review": "393b03d07dbec9ce0094842f2a8a9b78fc47d2a13c1d56740caacc5fa4f3f994",
+          "outlineOnly": true
+        },
+        "alternative": {
+          "packed": "e6cc11cb777182dfb62c2a21431a829be415b70245c1d3d43f67a4bfc80df02b",
+          "calibration": "9e7aef6214613031a4c925061accc4ce8237045c8f76dadfe511ad2fedfc0d67",
+          "reference": "643052bfd817f6dd34235e21ef44b6726e665577b2e9ad2e402b8f7cc46c163d",
+          "native": "92490a6c19385b1e11739f02d83fb4609f063f2206f6dd3b58476e0a7ac4a6fa",
+          "support": "12b918f87582d1e0eff6775114af67f1f7bb4fd6dde854054fc7336881b0e457",
+          "inputs": {
+            "sheet": "a735781f1ca6129e7f201b2fcd15912ae172400075f12b29a5d417eeb0d43b88",
+            "normal": "edb8a98a0dc8976147fc3dc37c794f34e9cde8485760d9fec8fada4eb9ad55bb",
+            "depth": "86ff4b8ac241aec69398b6519a9073ab6eada588cb485a9b7cfaf8cafeb065a0",
+            "front": "cc71c557311621e94b4e3959c7dab2d60f181dc3c65b4e12f2dbc617316e99c9",
+            "conditioning": "f3732e85b16724cf4ac86277488035c0599e343695278f904c539d61a6fe5ce7"
+          },
+          "review": "fe46e1541a25bbe88ce82307ce3d5805677f76eef059cbb0d4f37ac519ba5ed5",
+          "outlineOnly": false
+        },
+        "solo": {
+          "packed": "e5585504b87b8c47702d307027d2eceae51270ac5609b72c710f82215a75cc29",
+          "calibration": "9f2bad9172f54e1c24ff74bdb349b12873b06ce98f779478b2ac5a447273ebe7",
+          "reference": "793bbaae8689d8afa1a868ffea2d4ab75e022984260b642ddded91efce42201d",
+          "native": "e7c9e143068cb27e200fccdab209d0d84d057fba1cf4aff380b89e1f146cbbe7",
+          "support": "d0188a0d136e1620fbc81367242bd88d16ad3e6593bd17863761775ec562e99b",
+          "inputs": {
+            "sheet": "ef7850bba6dff2fcb87c31dd041e63c38ab5c832877f2cd3b4f57d4eebdcb726",
+            "normal": "42b806b50be178ad231102e1294f43e20fc8707a3dcd3fc20ba577f33475892c",
+            "depth": "d83506054fa903b07e611f590f6f557bd596c1c9bfe522bd13a0a8d7bf893c82",
+            "front": "cc71c557311621e94b4e3959c7dab2d60f181dc3c65b4e12f2dbc617316e99c9",
+            "landmarks": "17973e9c9469d73a6a031ff16c17e4b85754d95b365f1c5772f1adbe0a4f0af3",
+            "recipe": "50fdf2f0f48d7502d1a798f9f88b11bea02c7e49e18f52d6f95a06c0d6ed27a8"
+          },
+          "review": "393b03d07dbec9ce0094842f2a8a9b78fc47d2a13c1d56740caacc5fa4f3f994",
+          "outlineOnly": true
+        },
+        "direct": {
+          "packed": "3f813c4b677891005f8dc75094cde897cadda38e7a815fdfe5c49da52123a3b6",
+          "calibration": "ca9817a00251436ab41d370310c2808928e00f8eaaacfcc159f4d2dbde707255",
+          "reference": "5b640ab9ffd4d9ef50d4998fb304e48b5ac53790f56806b5b277cb9ff93ce218",
+          "native": "048b278536a4db9f2a72e892259fc39cd6a3b94335bc85475e70c76408989407",
+          "support": "8481ca9899f35ed911241e4becc7eaa9436ae21da6459c213d5d147b36bb7309",
+          "inputs": {
+            "sheet": "a735781f1ca6129e7f201b2fcd15912ae172400075f12b29a5d417eeb0d43b88",
+            "normal": "edb8a98a0dc8976147fc3dc37c794f34e9cde8485760d9fec8fada4eb9ad55bb",
+            "depth": "86ff4b8ac241aec69398b6519a9073ab6eada588cb485a9b7cfaf8cafeb065a0",
+            "front": "cc71c557311621e94b4e3959c7dab2d60f181dc3c65b4e12f2dbc617316e99c9",
+            "conditioning": "f3732e85b16724cf4ac86277488035c0599e343695278f904c539d61a6fe5ce7"
+          },
+          "review": "fe46e1541a25bbe88ce82307ce3d5805677f76eef059cbb0d4f37ac519ba5ed5",
+          "outlineOnly": false
+        }
+      }
+    },
+    "historical": {
+      "orla": "15a418e9c3c758929b6bb405dccc7b00c969050ead7027d2ba27e5ed44171b83",
+      "arun": "f27b23870092ec21814834a45ac630bfcf83b3f0b3b20b21d7fb9939f43f7739"
+    }
+  }
+}

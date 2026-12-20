@@ -1,0 +1,16 @@
+test_adjacent_centres_on_one_face_and_diagonal_are_continuous (tests.test_depth_crossings.ProjectedEdgeWalk.test_adjacent_centres_on_one_face_and_diagonal_are_continuous) ... ok
+test_cold_starts_keep_the_original_bounds_and_holdout (tests.test_depth_crossings.ProjectedEdgeWalk.test_cold_starts_keep_the_original_bounds_and_holdout) ... ok
+test_equal_step_still_moves_real_near_limb_and_respects_fixed_occluder (tests.test_depth_crossings.ProjectedEdgeWalk.test_equal_step_still_moves_real_near_limb_and_respects_fixed_occluder) ... ok
+test_gradient_and_interpolation_recover_tilted_boundary_velocity (tests.test_depth_crossings.ProjectedEdgeWalk.test_gradient_and_interpolation_recover_tilted_boundary_velocity) ... ok
+test_reject_invalid_geometry_or_segment (tests.test_depth_crossings.ProjectedEdgeWalk.test_reject_invalid_geometry_or_segment) ... ok
+test_steep_depth_change_produces_no_subpixel_switch (tests.test_depth_crossings.ProjectedEdgeWalk.test_steep_depth_change_produces_no_subpixel_switch) ... ok
+test_steep_tessellation_is_invariant_to_scale_and_winding (tests.test_depth_crossings.ProjectedEdgeWalk.test_steep_tessellation_is_invariant_to_scale_and_winding) ... ok
+test_subpixel_hit_and_edge_not_an_interior_sample (tests.test_depth_crossings.ProjectedEdgeWalk.test_subpixel_hit_and_edge_not_an_interior_sample) ... ok
+test_tiny_detector_case_replays_both_folds_and_the_missed_pixel (tests.test_depth_crossings.ProjectedEdgeWalk.test_tiny_detector_case_replays_both_folds_and_the_missed_pixel) ... ok
+test_turn_and_detached_limb_stay_active (tests.test_depth_crossings.ProjectedEdgeWalk.test_turn_and_detached_limb_stay_active) ... ok
+test_vertices_and_nonmanifold_ties_have_no_continuity_certificate (tests.test_depth_crossings.ProjectedEdgeWalk.test_vertices_and_nonmanifold_ties_have_no_continuity_certificate) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.057s
+
+OK

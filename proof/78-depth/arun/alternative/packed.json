@@ -1,0 +1,63 @@
+{
+  "inputs": {
+    "sheet": "a735781f1ca6129e7f201b2fcd15912ae172400075f12b29a5d417eeb0d43b88",
+    "normal": "edb8a98a0dc8976147fc3dc37c794f34e9cde8485760d9fec8fada4eb9ad55bb",
+    "depth": "86ff4b8ac241aec69398b6519a9073ab6eada588cb485a9b7cfaf8cafeb065a0",
+    "front": "cc71c557311621e94b4e3959c7dab2d60f181dc3c65b4e12f2dbc617316e99c9",
+    "conditioning": "f3732e85b16724cf4ac86277488035c0599e343695278f904c539d61a6fe5ce7"
+  },
+  "fit": "66e50ac8685d45ee9f0e22c1ebffef1ac86c15d51647e5cec17fc366fd0e3f5c",
+  "test": "8464dd603eb24b16247c1ba00aa367a7d235f57837cc72601f7a8e0c0a6ff213",
+  "jawConfidence": 0.039970947351742746,
+  "growth": {
+    "active": true,
+    "components": 1,
+    "supportMm2": {
+      "moustache": 445.82,
+      "chin": 1479.09,
+      "left": 891.26,
+      "right": 914.36
+    },
+    "noise": 1.1701
+  },
+  "recipe": {
+    "faceOnly": true,
+    "name": "Arun",
+    "role": "Sound recordist",
+    "frame": "male",
+    "ageYears": 38,
+    "age": 0.43,
+    "height": 1.71,
+    "athletic": 0.23,
+    "macro": {
+      "african": 0.33,
+      "asian": 0.33,
+      "caucasian": 0.34
+    },
+    "pupilSpanMm": 62.5,
+    "style": "curls",
+    "dentition": {
+      "notes": "Preserve the visible spacing, wear and pigmentation of the smile.",
+      "seed": 137,
+      "archWidth": 1.09,
+      "gap": 0.1,
+      "recess": 8.6,
+      "upperEdge": -2.54,
+      "lowerEdge": 0.2,
+      "jawAngle": 0.31,
+      "jawGlide": 1,
+      "adjust": {}
+    },
+    "captureProfile": "photographic"
+  },
+  "outlineOnly": false,
+  "review": "fe46e1541a25bbe88ce82307ce3d5805677f76eef059cbb0d4f37ac519ba5ed5",
+  "portrait": {
+    "sha256": "03dba7c5c4f257969582d267c36d0c1db31bd2b024d6ee8854631034f4527e33",
+    "inputs": {
+      "depth": "48af45757e1c5f75ee1d4055c0c9f813a98b4ae501e1c2665c2f50aecf255f5f",
+      "normal": "c69473f996bdde732d1cd49d7dd8d20cf381a738dab54902755ee75ca602a508",
+      "mask": "22be93ebb3e14098828c12cabdfa234e3970aae5a0cbf0029fdbd68cfe377147"
+    }
+  }
+}

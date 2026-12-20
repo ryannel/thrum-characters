@@ -1,0 +1,2195 @@
+{
+  "comparison": "3a40885bfe77139753ee17d659f806f8a810a83bd3bc6ff3c1577e341f90d144",
+  "maps": [
+    "saved",
+    "same"
+  ],
+  "toleranceMm": 2.8962544494201543,
+  "depth": "c5b28bd51b6dc74649cdbd654c4ce0977906fdd359719ffae69bf5e817e997df",
+  "views": {
+    "front": {
+      "total": 2978245,
+      "atLeast": 19236,
+      "secondLevels": 221,
+      "multiple": 191,
+      "witness": {
+        "value": -0.790340006351471,
+        "massAtEitherEnd": 354,
+        "total": 13056,
+        "minimumFailures": 708,
+        "points": [
+          {
+            "x": 1278,
+            "y": 224,
+            "z": 35.93806457519531,
+            "otherZ": 45.69708251953125,
+            "possibleOtherZ": [
+              30.145555676355002,
+              41.73057347403562
+            ]
+          },
+          {
+            "x": 772,
+            "y": 1955,
+            "z": 48.482421875,
+            "otherZ": 45.69708251953125,
+            "possibleOtherZ": [
+              42.68991297615969,
+              54.27493077384031
+            ]
+          }
+        ]
+      },
+      "disjoint": 824600,
+      "commonMask": "c73cec4b6fb7c39893a8c55e5f09696ee9ba8de356250a34c95e62fafc1fdaa8",
+      "regions": {
+        "bridge": {
+          "count": 56382,
+          "disjoint": 8191,
+          "mask": "8d41a821745f75df175addfe4bf35a72d9a46155b543875a1aed79d7688f430f",
+          "medianMm": 3.4967498779296875,
+          "signedMm": -3.4967498779296875,
+          "witness": {
+            "x": 1262,
+            "y": 1413,
+            "firstZ": 109.08662414550781,
+            "secondZ": 101.49857330322266,
+            "radiusPx": 18.248287200927734
+          }
+        },
+        "tip": {
+          "count": 41733,
+          "disjoint": 32754,
+          "mask": "88a5148771b28c2036404c5ce4bed75fcdc9ed77ef6d8f056e81348475904178",
+          "medianMm": 6.699920654296875,
+          "signedMm": -6.699920654296875,
+          "witness": {
+            "x": 1237,
+            "y": 1492,
+            "firstZ": 114.15260314941406,
+            "secondZ": 105.13215637207031,
+            "radiusPx": 51.15662384033203
+          }
+        },
+        "wings": {
+          "count": 60416,
+          "disjoint": 9771,
+          "mask": "db4c6986703d9f0c9f1b685991252d6723b36725ed6867bddce871a5dde14f35",
+          "medianMm": 3.4967498779296875,
+          "signedMm": -3.4967498779296875,
+          "witness": {
+            "x": 1331,
+            "y": 1563,
+            "firstZ": 90.51133728027344,
+            "secondZ": 82.5520248413086,
+            "radiusPx": 11.401754379272461
+          }
+        },
+        "nostrils": {
+          "count": 27688,
+          "disjoint": 6401,
+          "mask": "ffcaceeb3f6cc603cb1a9ddbc50d7a54ba1493beb6046c2a73acf2c337ef9f23",
+          "medianMm": 4.8010101318359375,
+          "signedMm": -4.8010101318359375,
+          "witness": {
+            "x": 1307,
+            "y": 1542,
+            "firstZ": 105.9907455444336,
+            "secondZ": 98.90315246582031,
+            "radiusPx": 11.661903381347656
+          }
+        },
+        "lidA": {
+          "count": 48206,
+          "disjoint": 169,
+          "mask": "5af0f66c87c22a42ed800180c13143324a0b7b3ec09fde9bcf8f076dfd07a20a",
+          "medianMm": 1.5200653076171875,
+          "signedMm": -1.47955322265625,
+          "witness": {
+            "x": 816,
+            "y": 1138,
+            "firstZ": 77.28347778320312,
+            "secondZ": 68.79629516601562,
+            "radiusPx": 2.0
+          }
+        },
+        "lidB": {
+          "count": 48626,
+          "disjoint": 260,
+          "mask": "cc97e6f70aa27af843eab45f76a44a85dbeafaaab2ee850cc842ec0ea06ddcf4",
+          "medianMm": 0.9066925048828125,
+          "signedMm": 0.1685943603515625,
+          "witness": {
+            "x": 1705,
+            "y": 1203,
+            "firstZ": 64.05563354492188,
+            "secondZ": 71.65126037597656,
+            "radiusPx": 2.0
+          }
+        },
+        "lips": {
+          "count": 140141,
+          "disjoint": 319,
+          "mask": "135e392d9e4cd5cb99b8ef0b80d6a5aae8149b1ed957118e0675055752d1a964",
+          "medianMm": 2.4990997314453125,
+          "signedMm": -2.4990997314453125,
+          "witness": {
+            "x": 1160,
+            "y": 1738,
+            "firstZ": 94.17010498046875,
+            "secondZ": 88.00239562988281,
+            "radiusPx": 2.0
+          }
+        },
+        "earA": {
+          "count": 54549,
+          "disjoint": 29242,
+          "mask": "4419f41e87c5681557535273aadd60eefaaf681d713be5ae1bfcc2f41b04c193",
+          "medianMm": 5.975494384765625,
+          "signedMm": -5.90789794921875,
+          "witness": {
+            "x": 470,
+            "y": 1166,
+            "firstZ": -11.987777709960938,
+            "secondZ": -20.461349487304688,
+            "radiusPx": 26.0
+          }
+        },
+        "earB": {
+          "count": 64455,
+          "disjoint": 31482,
+          "mask": "492d11419f3fdf5b47b780c51ee6f0b898d2bd1e4e8574142c774c110ab90869",
+          "medianMm": 5.77520751953125,
+          "signedMm": -5.7076568603515625,
+          "witness": {
+            "x": 1918,
+            "y": 1372,
+            "firstZ": -9.414566040039062,
+            "secondZ": -18.978256225585938,
+            "radiusPx": 45.694637298583984
+          }
+        },
+        "jaw": {
+          "count": 479746,
+          "disjoint": 253963,
+          "mask": "2b344a869334e591de6b9c55c8282a124a46cb6d04b0f607433ad3e7dfd0ce8a",
+          "medianMm": 6.5699462890625,
+          "signedMm": -6.519866943359375,
+          "witness": {
+            "x": 927,
+            "y": 2294,
+            "firstZ": 6.6679229736328125,
+            "secondZ": -2.664215087890625,
+            "radiusPx": 146.21900939941406
+          }
+        },
+        "underside": {
+          "count": 287155,
+          "disjoint": 111221,
+          "mask": "8430b0490cc8e614a250ac5fdea062fea3fac7c1b1881986fb142fcaf570bdb7",
+          "medianMm": 3.2777252197265625,
+          "signedMm": -2.927276611328125,
+          "witness": {
+            "x": 986,
+            "y": 2214,
+            "firstZ": 10.849365234375,
+            "secondZ": 2.0817108154296875,
+            "radiusPx": 60.74536895751953
+          }
+        },
+        "crown": {
+          "count": 418580,
+          "disjoint": 117655,
+          "mask": "d4c4ea2fd0208954618f3c7960745fda9c42566e797dbdf4d20720cfe2462b98",
+          "medianMm": 4.78118896484375,
+          "signedMm": 4.7792205810546875,
+          "witness": {
+            "x": 1232,
+            "y": 251,
+            "firstZ": 40.7628173828125,
+            "secondZ": 48.552032470703125,
+            "radiusPx": 23.53720474243164
+          }
+        },
+        "nape": {
+          "count": 59490,
+          "disjoint": 59488,
+          "mask": "50e0867581a124fe7f8e829cc1b2a3489cfc308e4de41d599d6f12342567bcb0",
+          "medianMm": 14.645050048828125,
+          "signedMm": -14.645050048828125,
+          "witness": {
+            "x": 2002,
+            "y": 2582,
+            "firstZ": -16.169235229492188,
+            "secondZ": -32.62275695800781,
+            "radiusPx": 41.88078308105469
+          }
+        },
+        "forehead": {
+          "count": 466064,
+          "disjoint": 1023,
+          "mask": "207ff0229ca6888de47e5a80650ba03812c4b6a0814284346499e8816958936a",
+          "medianMm": 1.5002517700195312,
+          "signedMm": 1.373199462890625,
+          "witness": {
+            "x": 1767,
+            "y": 844,
+            "firstZ": 46.87416076660156,
+            "secondZ": 53.223785400390625,
+            "radiusPx": 2.0
+          }
+        },
+        "cheeks": {
+          "count": 317580,
+          "disjoint": 2225,
+          "mask": "8e97a4aec9b6a4965252a5ed2d39af5780ca28c9fae2a9d8c9b78400b1d24d85",
+          "medianMm": 1.115875244140625,
+          "signedMm": 0.4872894287109375,
+          "witness": {
+            "x": 1789,
+            "y": 1553,
+            "firstZ": 41.72776794433594,
+            "secondZ": 55.30012512207031,
+            "radiusPx": 7.8102498054504395
+          }
+        },
+        "upperNeck": {
+          "count": 435266,
+          "disjoint": 428051,
+          "mask": "9bc68ea598cbb7eee93c57fd870e5d385bce815e071771306bc45f8a8f64b639",
+          "medianMm": 10.740142822265625,
+          "signedMm": -10.740142822265625,
+          "witness": {
+            "x": 1581,
+            "y": 2462,
+            "firstZ": 0.5565643310546875,
+            "secondZ": -9.486434936523438,
+            "radiusPx": 161.0279541015625
+          }
+        }
+      }
+    },
+    "left45": {
+      "total": 3135557,
+      "atLeast": 39916,
+      "secondLevels": 251,
+      "multiple": 205,
+      "witness": {
+        "value": -0.8105599880218506,
+        "massAtEitherEnd": 658,
+        "total": 22773,
+        "minimumFailures": 1316,
+        "points": [
+          {
+            "x": 912,
+            "y": 296,
+            "z": 41.59822082519531,
+            "otherZ": 47.7344970703125,
+            "possibleOtherZ": [
+              35.805711926355,
+              47.39072972403562
+            ]
+          },
+          {
+            "x": 460,
+            "y": 1593,
+            "z": 53.503326416015625,
+            "otherZ": 47.7344970703125,
+            "possibleOtherZ": [
+              47.710817517175315,
+              59.295835314855935
+            ]
+          }
+        ]
+      },
+      "disjoint": 155922,
+      "commonMask": "12ad968bf27c4cdaf33295ee38a8529fd3b8c8273b2a67629d310ab968595acc",
+      "regions": {
+        "bridge": {
+          "count": 48321,
+          "disjoint": 6,
+          "mask": "f177dbabeedcda6d0489097d24fd9291f2e9d4db0d3ad1cd42b7880326f4ab7a",
+          "medianMm": 1.8262786865234375,
+          "signedMm": -1.7762908935546875,
+          "witness": {
+            "x": 656,
+            "y": 1346,
+            "firstZ": 88.52969360351562,
+            "secondZ": 82.71900939941406,
+            "radiusPx": 1.0
+          }
+        },
+        "tip": {
+          "count": 34012,
+          "disjoint": 44,
+          "mask": "c3f8cd43a21c8240569a226c8052e505975da5c3d50429f4251905208434c6f8",
+          "medianMm": 2.4853248596191406,
+          "signedMm": -2.4572601318359375,
+          "witness": {
+            "x": 546,
+            "y": 1455,
+            "firstZ": 88.52969360351562,
+            "secondZ": 82.71900939941406,
+            "radiusPx": 1.0
+          }
+        },
+        "wings": {
+          "count": 50321,
+          "disjoint": 66,
+          "mask": "dd088362e98a853fb83193ddc39a560df31ac917c12725872372790985b40872",
+          "medianMm": 2.0141448974609375,
+          "signedMm": -2.0141448974609375,
+          "witness": {
+            "x": 544,
+            "y": 1457,
+            "firstZ": 88.52969360351562,
+            "secondZ": 82.71900939941406,
+            "radiusPx": 1.0
+          }
+        },
+        "nostrils": {
+          "count": 21928,
+          "disjoint": 45,
+          "mask": "fee36872fae6f0d9bdb274a2ce9d7fa31b3d99c4759c8c032b987359e121ac35",
+          "medianMm": 2.20123291015625,
+          "signedMm": -2.20123291015625,
+          "witness": {
+            "x": 525,
+            "y": 1526,
+            "firstZ": 55.253265380859375,
+            "secondZ": 61.27610778808594,
+            "radiusPx": 1.0
+          }
+        },
+        "lidA": {
+          "count": 38549,
+          "disjoint": 7026,
+          "mask": "bc79591a91e6671e90e725a08ceb6434c257cf00f007b3e468e9da0586818656",
+          "medianMm": 3.142303466796875,
+          "signedMm": 2.7891693115234375,
+          "witness": {
+            "x": 436,
+            "y": 1110,
+            "firstZ": 50.19635009765625,
+            "secondZ": 58.468109130859375,
+            "radiusPx": 6.4031243324279785
+          }
+        },
+        "lidB": {
+          "count": 54793,
+          "disjoint": 33,
+          "mask": "b41846da653aa12d6b1c07208eb6b75f0d16941301a6b81e0cfffe4929d54cfc",
+          "medianMm": 0.737762451171875,
+          "signedMm": -0.0567779541015625,
+          "witness": {
+            "x": 894,
+            "y": 1111,
+            "firstZ": 75.50848388671875,
+            "secondZ": 82.71900939941406,
+            "radiusPx": 1.0
+          }
+        },
+        "lips": {
+          "count": 112728,
+          "disjoint": 3181,
+          "mask": "5ad91ffe58aa8075bb649c5c2b76aea4f244cb731c3779f36784f6b35a08519d",
+          "medianMm": 1.1627197265625,
+          "signedMm": -1.1627197265625,
+          "witness": {
+            "x": 500,
+            "y": 1921,
+            "firstZ": 44.243804931640625,
+            "secondZ": 36.06488037109375,
+            "radiusPx": 8.5440034866333
+          }
+        },
+        "earB": {
+          "count": 169032,
+          "disjoint": 3622,
+          "mask": "9cd8c2d23fdd3cf8c3253213b03c2a1460d38306ed4f9766b2e5cc18ce0f3962",
+          "medianMm": 1.1165313720703125,
+          "signedMm": -0.1815643310546875,
+          "witness": {
+            "x": 1827,
+            "y": 1359,
+            "firstZ": 28.701019287109375,
+            "secondZ": 20.894378662109375,
+            "radiusPx": 16.124515533447266
+          }
+        },
+        "jaw": {
+          "count": 442776,
+          "disjoint": 12493,
+          "mask": "44fc55b0f6c15a70afc692e2ae7260e1de1ef44fe6b41d9c1b9847f92139d830",
+          "medianMm": 1.6194610595703125,
+          "signedMm": -1.4246826171875,
+          "witness": {
+            "x": 854,
+            "y": 2252,
+            "firstZ": -5.0301055908203125,
+            "secondZ": -13.239227294921875,
+            "radiusPx": 15.29705810546875
+          }
+        },
+        "underside": {
+          "count": 268557,
+          "disjoint": 10845,
+          "mask": "b37e23b94ae3238da958b9996f5475aa8272f5213254a2f2334fdea0008cf976",
+          "medianMm": 1.3482818603515625,
+          "signedMm": -0.86199951171875,
+          "witness": {
+            "x": 854,
+            "y": 2252,
+            "firstZ": -5.0301055908203125,
+            "secondZ": -13.239227294921875,
+            "radiusPx": 15.29705810546875
+          }
+        },
+        "crown": {
+          "count": 480175,
+          "disjoint": 22189,
+          "mask": "757f884605d7b2685404546fe04d460e98807eee58af740db51071cba125d60e",
+          "medianMm": 2.4990081787109375,
+          "signedMm": 2.4134063720703125,
+          "witness": {
+            "x": 745,
+            "y": 337,
+            "firstZ": 35.64567565917969,
+            "secondZ": 44.52534484863281,
+            "radiusPx": 20.59126091003418
+          }
+        },
+        "nape": {
+          "count": 98793,
+          "disjoint": 33442,
+          "mask": "90cc7561a2f0a258774d2d621ad787e98aed287f9c162d074006c32409b299a9",
+          "medianMm": 4.3593597412109375,
+          "signedMm": -4.3593597412109375,
+          "witness": {
+            "x": 1966,
+            "y": 2519,
+            "firstZ": 4.56011962890625,
+            "secondZ": -5.65399169921875,
+            "radiusPx": 53.600372314453125
+          }
+        },
+        "forehead": {
+          "count": 392211,
+          "disjoint": 539,
+          "mask": "ae034e2985e1fc98170fc56e0c96dc0eed9c1d0e8e1c71d3ec68d4a108c9f67f",
+          "medianMm": 1.2044525146484375,
+          "signedMm": 1.0673370361328125,
+          "witness": {
+            "x": 373,
+            "y": 950,
+            "firstZ": 47.55078125,
+            "secondZ": 39.857513427734375,
+            "radiusPx": 4.4721360206604
+          }
+        },
+        "cheeks": {
+          "count": 266736,
+          "disjoint": 5895,
+          "mask": "fd697073e92c7424a063513216c394bf5dfc5d10f747b7e7e566d76aefde0faa",
+          "medianMm": 1.6407089233398438,
+          "signedMm": -1.6058349609375,
+          "witness": {
+            "x": 362,
+            "y": 1481,
+            "firstZ": 43.251708984375,
+            "secondZ": 36.94010925292969,
+            "radiusPx": 7.6157732009887695
+          }
+        },
+        "upperNeck": {
+          "count": 380824,
+          "disjoint": 60374,
+          "mask": "d3ae323ddceec13c72825469e92d59d9cb7f4b83d60a3ff8da044450fdb8d53e",
+          "medianMm": 3.095458984375,
+          "signedMm": -3.095458984375,
+          "witness": {
+            "x": 789,
+            "y": 2509,
+            "firstZ": -32.47801208496094,
+            "secondZ": -44.4554443359375,
+            "radiusPx": 56.718605041503906
+          }
+        }
+      }
+    },
+    "left": {
+      "total": 3435119,
+      "atLeast": 10888,
+      "secondLevels": 127,
+      "multiple": 90,
+      "witness": {
+        "value": -0.8379200100898743,
+        "massAtEitherEnd": 393,
+        "total": 35681,
+        "minimumFailures": 785,
+        "points": [
+          {
+            "x": 1173,
+            "y": 296,
+            "z": 44.68247985839844,
+            "otherZ": 47.03392028808594,
+            "possibleOtherZ": [
+              38.88997095955813,
+              50.47498875723875
+            ]
+          },
+          {
+            "x": 1894,
+            "y": 2601,
+            "z": 58.054283142089844,
+            "otherZ": 47.03392028808594,
+            "possibleOtherZ": [
+              52.26177424324953,
+              63.846792040930154
+            ]
+          }
+        ]
+      },
+      "disjoint": 69702,
+      "commonMask": "5b766c6e79bf2b95b677a2b787f186e406fb7ca86f76db0a2f6ae19021b4208b",
+      "regions": {
+        "bridge": {
+          "count": 26411,
+          "disjoint": 13903,
+          "mask": "114793ba11543e0ba495076638fbdeb2a840232a6562658a3e74087e17d5ec74",
+          "medianMm": 5.9081573486328125,
+          "signedMm": -5.9081573486328125,
+          "witness": {
+            "x": 314,
+            "y": 1303,
+            "firstZ": 43.26976013183594,
+            "secondZ": 34.1934814453125,
+            "radiusPx": 21.40093421936035
+          }
+        },
+        "tip": {
+          "count": 15066,
+          "disjoint": 9290,
+          "mask": "46e63622c381d49d51b6b6edd6d768ecde07102076e5ee0e9dbfbc1b5b011789",
+          "medianMm": 5.99530029296875,
+          "signedMm": -5.99530029296875,
+          "witness": {
+            "x": 228,
+            "y": 1450,
+            "firstZ": 48.21427917480469,
+            "secondZ": 41.4697265625,
+            "radiusPx": 21.931713104248047
+          }
+        },
+        "wings": {
+          "count": 34365,
+          "disjoint": 10735,
+          "mask": "920a7698fd7f385f031441ee867e5d9c89a998c2765a63a9fcd61ab3e2a7c0c9",
+          "medianMm": 5.2889251708984375,
+          "signedMm": -5.2889251708984375,
+          "witness": {
+            "x": 238,
+            "y": 1455,
+            "firstZ": 47.743377685546875,
+            "secondZ": 41.041717529296875,
+            "radiusPx": 16.278820037841797
+          }
+        },
+        "nostrils": {
+          "count": 9197,
+          "disjoint": 1228,
+          "mask": "ebda1d11e86acdae435e6a1e63432710b8e951e775576bc4b44d081108ff656b",
+          "medianMm": 4.2604217529296875,
+          "signedMm": -4.2604217529296875,
+          "witness": {
+            "x": 254,
+            "y": 1504,
+            "firstZ": 39.737945556640625,
+            "secondZ": 33.123443603515625,
+            "radiusPx": 3.605551242828369
+          }
+        },
+        "lidB": {
+          "count": 20040,
+          "disjoint": 2944,
+          "mask": "77ab8f3aec48b1bdcb4241ecdc99acec1a98219e195aca876393e84a9de910a5",
+          "medianMm": 2.0391006469726562,
+          "signedMm": -1.9828109741210938,
+          "witness": {
+            "x": 536,
+            "y": 1197,
+            "firstZ": 57.024169921875,
+            "secondZ": 48.74598693847656,
+            "radiusPx": 15.524174690246582
+          }
+        },
+        "lips": {
+          "count": 25630,
+          "disjoint": 903,
+          "mask": "0498c2ba4b99a05d39a15b569210ec9a93ddc57979022b6ea4a3ec5a561c5cb6",
+          "medianMm": 3.2976226806640625,
+          "signedMm": -3.2976226806640625,
+          "witness": {
+            "x": 355,
+            "y": 1777,
+            "firstZ": 45.15339660644531,
+            "secondZ": 38.68763732910156,
+            "radiusPx": 4.123105525970459
+          }
+        },
+        "earB": {
+          "count": 293109,
+          "disjoint": 967,
+          "mask": "3b176ff9b09cd6dea3ec1a675d66e595f66d86120daaafe2ff13a46b4f30f20f",
+          "medianMm": 0.8627700805664062,
+          "signedMm": 0.6950759887695312,
+          "witness": {
+            "x": 1264,
+            "y": 1325,
+            "firstZ": 52.69770812988281,
+            "secondZ": 45.321868896484375,
+            "radiusPx": 3.605551242828369
+          }
+        },
+        "jaw": {
+          "count": 360509,
+          "disjoint": 6789,
+          "mask": "ae3dd9dbc414b6c8712416c2365d6a1e10ba5301ab36c0a43a31f2a040a83fa6",
+          "medianMm": 0.878753662109375,
+          "signedMm": -0.7719879150390625,
+          "witness": {
+            "x": 411,
+            "y": 2051,
+            "firstZ": 40.2088623046875,
+            "secondZ": 33.123443603515625,
+            "radiusPx": 23.0
+          }
+        },
+        "underside": {
+          "count": 222852,
+          "disjoint": 6148,
+          "mask": "ea6baa64713f1584c6ba2362fc2d758a564f92270ab41053b6dc3555bec7d80a",
+          "medianMm": 1.1995391845703125,
+          "signedMm": -1.07086181640625,
+          "witness": {
+            "x": 423,
+            "y": 2052,
+            "firstZ": 40.2088623046875,
+            "secondZ": 33.76545715332031,
+            "radiusPx": 16.970561981201172
+          }
+        },
+        "crown": {
+          "count": 501401,
+          "disjoint": 524,
+          "mask": "4898e6faa083860a3c4c08045565c90d34b54f2808d31545fde0939ca1b68868",
+          "medianMm": 1.2009506225585938,
+          "signedMm": 0.832855224609375,
+          "witness": {
+            "x": 458,
+            "y": 591,
+            "firstZ": 37.85432434082031,
+            "secondZ": 30.341339111328125,
+            "radiusPx": 4.242640495300293
+          }
+        },
+        "nape": {
+          "count": 397933,
+          "disjoint": 6262,
+          "mask": "fff206c2f876002aa6f8b67b334e0a7ddcd2f954b3171fa6119e72ac7453a195",
+          "medianMm": 0.878753662109375,
+          "signedMm": -0.7491607666015625,
+          "witness": {
+            "x": 1930,
+            "y": 2587,
+            "firstZ": 53.72782897949219,
+            "secondZ": 45.96388244628906,
+            "radiusPx": 13.601470947265625
+          }
+        },
+        "forehead": {
+          "count": 184005,
+          "disjoint": 2849,
+          "mask": "1b54565a49ee140298a5584f2d348cbd190cf998310fb21799fc707e7245efee",
+          "medianMm": 0.567535400390625,
+          "signedMm": -0.48474884033203125,
+          "witness": {
+            "x": 380,
+            "y": 927,
+            "firstZ": 45.8597412109375,
+            "secondZ": 37.61759948730469,
+            "radiusPx": 13.34166431427002
+          }
+        },
+        "cheeks": {
+          "count": 128427,
+          "disjoint": 472,
+          "mask": "1680f1acf42d348b9b9ecfa9fd7d7a7fafa4847b79fd5906dd3a61203a768c40",
+          "medianMm": 1.1456756591796875,
+          "signedMm": -1.1297149658203125,
+          "witness": {
+            "x": 492,
+            "y": 1318,
+            "firstZ": 51.04954528808594,
+            "secondZ": 43.82380676269531,
+            "radiusPx": 3.0
+          }
+        },
+        "upperNeck": {
+          "count": 307879,
+          "disjoint": 6226,
+          "mask": "b47d8f346fe63a611348726faf7f6102ee768be9daf49a876673828d8cd086e0",
+          "medianMm": 1.1575469970703125,
+          "signedMm": -1.07086181640625,
+          "witness": {
+            "x": 1930,
+            "y": 2587,
+            "firstZ": 53.72782897949219,
+            "secondZ": 45.96388244628906,
+            "radiusPx": 13.601470947265625
+          }
+        }
+      }
+    },
+    "left135": {
+      "total": 3136527,
+      "atLeast": 69250,
+      "secondLevels": 203,
+      "multiple": 156,
+      "witness": {
+        "value": -0.7739599943161011,
+        "massAtEitherEnd": 1490,
+        "total": 37934,
+        "minimumFailures": 2980,
+        "points": [
+          {
+            "x": 1267,
+            "y": 389,
+            "z": 68.27278137207031,
+            "otherZ": 71.369140625,
+            "possibleOtherZ": [
+              62.48027247323,
+              74.06529027091062
+            ]
+          },
+          {
+            "x": 1122,
+            "y": 2541,
+            "z": 80.22703552246094,
+            "otherZ": 71.369140625,
+            "possibleOtherZ": [
+              74.43452662362063,
+              86.01954442130125
+            ]
+          }
+        ]
+      },
+      "disjoint": 151137,
+      "commonMask": "be01d37878f931999fdee8d543f10e5d3f1ee7594cf9236c54bdd129e64cc107",
+      "regions": {
+        "lidB": {
+          "count": 20,
+          "disjoint": 0,
+          "mask": "4062b55218aedf83b99e219684aa3bec44e1ce791bee20723099ffe96bb88772",
+          "medianMm": 0.837158203125,
+          "signedMm": 0.39990234375
+        },
+        "earB": {
+          "count": 204144,
+          "disjoint": 10350,
+          "mask": "6fb6ceed580fc33e3fd069fd2aaeed5f2a5ded5909cc14c1e24fc60b62a28981",
+          "medianMm": 1.7970123291015625,
+          "signedMm": 1.5089111328125,
+          "witness": {
+            "x": 784,
+            "y": 1488,
+            "firstZ": 55.87382507324219,
+            "secondZ": 70.72099304199219,
+            "radiusPx": 8.5440034866333
+          }
+        },
+        "jaw": {
+          "count": 128020,
+          "disjoint": 2513,
+          "mask": "0bf54a754f27d42f4af3a36af032ae105cf8302c63722860d059c5aae4f239d5",
+          "medianMm": 2.3214569091796875,
+          "signedMm": 2.300628662109375,
+          "witness": {
+            "x": 603,
+            "y": 1886,
+            "firstZ": 6.77606201171875,
+            "secondZ": 12.69805908203125,
+            "radiusPx": 2.8284270763397217
+          }
+        },
+        "underside": {
+          "count": 87871,
+          "disjoint": 2497,
+          "mask": "a98084e6f4c634baafd08ad099dab6421fed10e384e240ccdc2530cd70c09f79",
+          "medianMm": 3.108001708984375,
+          "signedMm": 3.102783203125,
+          "witness": {
+            "x": 603,
+            "y": 1886,
+            "firstZ": 6.77606201171875,
+            "secondZ": 12.69805908203125,
+            "radiusPx": 2.8284270763397217
+          }
+        },
+        "crown": {
+          "count": 450414,
+          "disjoint": 2243,
+          "mask": "38635f2919e80c7978ba512e128b071df652d207c4727be778130fae444fe30a",
+          "medianMm": 1.395416259765625,
+          "signedMm": 1.0125579833984375,
+          "witness": {
+            "x": 1127,
+            "y": 182,
+            "firstZ": 28.976776123046875,
+            "secondZ": 22.327377319335938,
+            "radiusPx": 5.656854152679443
+          }
+        },
+        "nape": {
+          "count": 824464,
+          "disjoint": 78215,
+          "mask": "07d9d7b3551ec16147a903a3388a7d94b1f2ff2e7be12efb427b57de2946e6bd",
+          "medianMm": 2.4466552734375,
+          "signedMm": -1.9013824462890625,
+          "witness": {
+            "x": 1985,
+            "y": 2543,
+            "firstZ": -18.84014892578125,
+            "secondZ": -6.560638427734375,
+            "radiusPx": 34.058773040771484
+          }
+        },
+        "forehead": {
+          "count": 34707,
+          "disjoint": 12,
+          "mask": "90a413053b21ce5f56f7f27dd6fbdfc2cd5ce63fc934ad48ffea63e6bf7f6281",
+          "medianMm": 1.935516357421875,
+          "signedMm": 1.8636474609375,
+          "witness": {
+            "x": 488,
+            "y": 604,
+            "firstZ": -7.73980712890625,
+            "secondZ": -1.7459716796875,
+            "radiusPx": 1.0
+          }
+        },
+        "cheeks": {
+          "count": 19893,
+          "disjoint": 24,
+          "mask": "b00ff0d13e222f5669e608bd208b9b8e1fe2d661f68ba6f84664771e62ee8638",
+          "medianMm": 1.230865478515625,
+          "signedMm": 1.225677490234375,
+          "witness": {
+            "x": 384,
+            "y": 1224,
+            "firstZ": -12.0091552734375,
+            "secondZ": -23.226806640625,
+            "radiusPx": 2.0
+          }
+        },
+        "upperNeck": {
+          "count": 329674,
+          "disjoint": 80822,
+          "mask": "81c8244b0c90b3c64a56af2f07d0c3ee9145034b1740887072afdb6a36a69b38",
+          "medianMm": 3.47027587890625,
+          "signedMm": -1.7830047607421875,
+          "witness": {
+            "x": 1181,
+            "y": 2527,
+            "firstZ": 77.98561096191406,
+            "secondZ": 68.776611328125,
+            "radiusPx": 35.735137939453125
+          }
+        }
+      }
+    },
+    "rear": {
+      "total": 2912438,
+      "atLeast": 16946,
+      "secondLevels": 167,
+      "multiple": 109,
+      "witness": {
+        "value": -0.8263999819755554,
+        "massAtEitherEnd": 718,
+        "total": 44789,
+        "minimumFailures": 1435,
+        "points": [
+          {
+            "x": 1494,
+            "y": 319,
+            "z": 59.27244567871094,
+            "otherZ": 62.065521240234375,
+            "possibleOtherZ": [
+              53.47993677987063,
+              65.06495457755125
+            ]
+          },
+          {
+            "x": 1818,
+            "y": 2612,
+            "z": 70.92350769042969,
+            "otherZ": 62.065521240234375,
+            "possibleOtherZ": [
+              65.13099879158938,
+              76.71601658927
+            ]
+          }
+        ]
+      },
+      "disjoint": 56474,
+      "commonMask": "9b917788ff717c0ffad2b368f92d62c6af5577e42b12964d67abe57f6c04ed5c",
+      "regions": {
+        "earA": {
+          "count": 84528,
+          "disjoint": 4633,
+          "mask": "6ece8dbee58edb70cfd0c68018dd86b809d520347f84921c304161425742a09d",
+          "medianMm": 1.6652984619140625,
+          "signedMm": 1.130767822265625,
+          "witness": {
+            "x": 1770,
+            "y": 1592,
+            "firstZ": 4.908599853515625,
+            "secondZ": -3.435333251953125,
+            "radiusPx": 7.071067810058594
+          }
+        },
+        "earB": {
+          "count": 80190,
+          "disjoint": 1856,
+          "mask": "baf63743b49e424494e17668851cbffb571c54db9350308d8a35760c73d2858d",
+          "medianMm": 1.0741729736328125,
+          "signedMm": -0.4853668212890625,
+          "witness": {
+            "x": 671,
+            "y": 1611,
+            "firstZ": 7.138916015625,
+            "secondZ": -0.0563201904296875,
+            "radiusPx": 7.6157732009887695
+          }
+        },
+        "jaw": {
+          "count": 1641,
+          "disjoint": 11,
+          "mask": "ed617f243dbf22c79c5b39d247624a4924f0fbeff0ead2a0886d009f84ff15a6",
+          "medianMm": 0.703369140625,
+          "signedMm": -0.6320953369140625,
+          "witness": {
+            "x": 1675,
+            "y": 1892,
+            "firstZ": 22.193527221679688,
+            "secondZ": 28.275405883789062,
+            "radiusPx": 1.0
+          }
+        },
+        "underside": {
+          "count": 1584,
+          "disjoint": 11,
+          "mask": "021c66d2c3f2eae75208df5ae8ae44f312d590ad2d5c70d749166ad471e891b5",
+          "medianMm": 0.7599639892578125,
+          "signedMm": -0.703369140625,
+          "witness": {
+            "x": 1675,
+            "y": 1892,
+            "firstZ": 22.193527221679688,
+            "secondZ": 28.275405883789062,
+            "radiusPx": 1.0
+          }
+        },
+        "crown": {
+          "count": 405554,
+          "disjoint": 32,
+          "mask": "3e7fe39a031d527c577e20dc3ddb783b80f6116f7e0bde3d5b7cf326fdd008e5",
+          "medianMm": 1.0741729736328125,
+          "signedMm": 0.8698883056640625,
+          "witness": {
+            "x": 1400,
+            "y": 194,
+            "firstZ": 49.79362487792969,
+            "secondZ": 43.09107971191406,
+            "radiusPx": 1.0
+          }
+        },
+        "nape": {
+          "count": 1086659,
+          "disjoint": 17513,
+          "mask": "0862f1e8cac5031aca2baf1024eb2e71982ad638156418c4330073f5796429d8",
+          "medianMm": 1.095458984375,
+          "signedMm": 0.3950347900390625,
+          "witness": {
+            "x": 437,
+            "y": 2555,
+            "firstZ": 65.31288146972656,
+            "secondZ": 54.00787353515625,
+            "radiusPx": 32.24903106689453
+          }
+        },
+        "upperNeck": {
+          "count": 415071,
+          "disjoint": 17709,
+          "mask": "c2ca2441e9d7eaf625ff99169180b82b21bc619bb686880323e1a9b40575e980",
+          "medianMm": 1.8272857666015625,
+          "signedMm": 1.42193603515625,
+          "witness": {
+            "x": 437,
+            "y": 2555,
+            "firstZ": 65.31288146972656,
+            "secondZ": 54.00787353515625,
+            "radiusPx": 32.24903106689453
+          }
+        }
+      }
+    },
+    "right135": {
+      "total": 3116714,
+      "atLeast": 9624,
+      "secondLevels": 230,
+      "multiple": 174,
+      "witness": {
+        "value": -0.7739599943161011,
+        "massAtEitherEnd": 194,
+        "total": 38423,
+        "minimumFailures": 387,
+        "points": [
+          {
+            "x": 1560,
+            "y": 1421,
+            "z": 54.47627258300781,
+            "otherZ": 64.32357788085938,
+            "possibleOtherZ": [
+              48.6837636841675,
+              60.26878148184812
+            ]
+          },
+          {
+            "x": 731,
+            "y": 2507,
+            "z": 66.90852355957031,
+            "otherZ": 64.32357788085938,
+            "possibleOtherZ": [
+              61.11601466073,
+              72.70103245841062
+            ]
+          }
+        ]
+      },
+      "disjoint": 34232,
+      "commonMask": "4d6adbca68a1d963db6d3c1f2169f709617ae3a5ad2acb041dd9ddae07cda831",
+      "regions": {
+        "earA": {
+          "count": 220125,
+          "disjoint": 3812,
+          "mask": "0e64c82df72019608e1a89723dc742b9d95e2b2deccc991b38da8cd5eae27e23",
+          "medianMm": 1.4160614013671875,
+          "signedMm": 0.7357330322265625,
+          "witness": {
+            "x": 1573,
+            "y": 1422,
+            "firstZ": 54.47627258300781,
+            "secondZ": 64.32357788085938,
+            "radiusPx": 6.4031243324279785
+          }
+        },
+        "jaw": {
+          "count": 119786,
+          "disjoint": 9171,
+          "mask": "185603beb161b964c58a87414169642d906d3508e7e9ca911ad40818a0217cc4",
+          "medianMm": 2.785430908203125,
+          "signedMm": -2.7399139404296875,
+          "witness": {
+            "x": 1526,
+            "y": 2024,
+            "firstZ": 6.034393310546875,
+            "secondZ": -3.9405517578125,
+            "radiusPx": 11.704699516296387
+          }
+        },
+        "underside": {
+          "count": 78237,
+          "disjoint": 9171,
+          "mask": "114fa8d9f9cfcbbb8b369743614d0bef45a19029a00a540fe72abe78161b47da",
+          "medianMm": 3.5289154052734375,
+          "signedMm": -3.5289154052734375,
+          "witness": {
+            "x": 1526,
+            "y": 2024,
+            "firstZ": 6.034393310546875,
+            "secondZ": -3.9405517578125,
+            "radiusPx": 11.704699516296387
+          }
+        },
+        "crown": {
+          "count": 432896,
+          "disjoint": 4341,
+          "mask": "5fa518a8bb81aa977762aacaf09d2770ffdb9f75594985e16a212b109998cd0a",
+          "medianMm": 1.0709075927734375,
+          "signedMm": 0.4691619873046875,
+          "witness": {
+            "x": 1863,
+            "y": 491,
+            "firstZ": 16.214202880859375,
+            "secondZ": 7.7303314208984375,
+            "radiusPx": 10.29563045501709
+          }
+        },
+        "nape": {
+          "count": 798018,
+          "disjoint": 441,
+          "mask": "74e9103e4e93d27411446d912ede27cca7db41ae2e4ed5051f2e863db2458aa5",
+          "medianMm": 0.7752838134765625,
+          "signedMm": 0.2322998046875,
+          "witness": {
+            "x": 1305,
+            "y": 1380,
+            "firstZ": 56.231414794921875,
+            "secondZ": 62.115570068359375,
+            "radiusPx": 1.4142135381698608
+          }
+        },
+        "forehead": {
+          "count": 26756,
+          "disjoint": 5708,
+          "mask": "a055b052054a2a617185ee1bfe5b95613555f94f51ef0d723a0e414c811b3909",
+          "medianMm": 3.614990234375,
+          "signedMm": -3.614990234375,
+          "witness": {
+            "x": 1918,
+            "y": 602,
+            "firstZ": 7.7895355224609375,
+            "secondZ": 1.1063385009765625,
+            "radiusPx": 10.816654205322266
+          }
+        },
+        "cheeks": {
+          "count": 3104,
+          "disjoint": 563,
+          "mask": "41778b45a2006dd99ddefcf0e35a8813d42d52a9948e9acfd4db1f9792b24922",
+          "medianMm": 4.8668060302734375,
+          "signedMm": -4.8668060302734375,
+          "witness": {
+            "x": 1958,
+            "y": 1590,
+            "firstZ": 13.405975341796875,
+            "secondZ": 6.1531829833984375,
+            "radiusPx": 3.0
+          }
+        },
+        "upperNeck": {
+          "count": 337028,
+          "disjoint": 120,
+          "mask": "1c95b9e541f42daec8ebb93f16f0834de887fd9d62beb298c601fe7011bdb7ce",
+          "medianMm": 0.8631591796875,
+          "signedMm": -0.251220703125,
+          "witness": {
+            "x": 1404,
+            "y": 2452,
+            "firstZ": 49.91291809082031,
+            "secondZ": 43.68925476074219,
+            "radiusPx": 1.4142135381698608
+          }
+        }
+      }
+    },
+    "right": {
+      "total": 3461675,
+      "atLeast": 12919,
+      "secondLevels": 166,
+      "multiple": 113,
+      "witness": {
+        "value": -0.8292800188064575,
+        "massAtEitherEnd": 385,
+        "total": 64754,
+        "minimumFailures": 770,
+        "points": [
+          {
+            "x": 1724,
+            "y": 295,
+            "z": 36.001312255859375,
+            "otherZ": 40.96150207519531,
+            "possibleOtherZ": [
+              30.208803357019065,
+              41.793821154699685
+            ]
+          },
+          {
+            "x": 2151,
+            "y": 1220,
+            "z": 48.476959228515625,
+            "otherZ": 40.96150207519531,
+            "possibleOtherZ": [
+              42.684450329675315,
+              54.269468127355935
+            ]
+          }
+        ]
+      },
+      "disjoint": 26520,
+      "commonMask": "7101b3a0965c597b42d909ec37998bf7845686c1a3e9e78de9abfeb9a3f26b97",
+      "regions": {
+        "bridge": {
+          "count": 26204,
+          "disjoint": 1585,
+          "mask": "2b4d6a1c8a90bd198ec14de867a27513399b0133a71f4e274063cb8ec076279d",
+          "medianMm": 2.5597381591796875,
+          "signedMm": -2.5597381591796875,
+          "witness": {
+            "x": 2096,
+            "y": 1171,
+            "firstZ": 50.735504150390625,
+            "secondZ": 40.96150207519531,
+            "radiusPx": 4.4721360206604
+          }
+        },
+        "tip": {
+          "count": 16227,
+          "disjoint": 75,
+          "mask": "805e194d5c4fcc16a4e9b8a1f9fe34959868fb513833728770a8c6a8cedb8630",
+          "medianMm": 2.3744354248046875,
+          "signedMm": -2.3744354248046875,
+          "witness": {
+            "x": 2216,
+            "y": 1420,
+            "firstZ": 48.476959228515625,
+            "secondZ": 42.44696044921875,
+            "radiusPx": 1.0
+          }
+        },
+        "wings": {
+          "count": 36161,
+          "disjoint": 992,
+          "mask": "e1b51c256dec7f4b0ce10255810ada505ebac000691211be4d0d1e339c69fcdf",
+          "medianMm": 2.911102294921875,
+          "signedMm": -2.911102294921875,
+          "witness": {
+            "x": 2013,
+            "y": 1435,
+            "firstZ": 46.00335693359375,
+            "secondZ": 39.178955078125,
+            "radiusPx": 4.0
+          }
+        },
+        "nostrils": {
+          "count": 9572,
+          "disjoint": 136,
+          "mask": "61ac5bec84ce32729a52819d0ce77a74f7f14fbb71af98ddd820934446e1fb00",
+          "medianMm": 2.8152923583984375,
+          "signedMm": -2.8152923583984375,
+          "witness": {
+            "x": 2150,
+            "y": 1429,
+            "firstZ": 36.64662170410156,
+            "secondZ": 29.969131469726562,
+            "radiusPx": 1.4142135381698608
+          }
+        },
+        "lidA": {
+          "count": 24995,
+          "disjoint": 253,
+          "mask": "84ecec7110b256583d3b014c13de30b2c5b5eccd1c3cdab8e4b16f86c2b51964",
+          "medianMm": 0.9099578857421875,
+          "signedMm": -0.5996551513671875,
+          "witness": {
+            "x": 1978,
+            "y": 1149,
+            "firstZ": 46.97129821777344,
+            "secondZ": 36.20805358886719,
+            "radiusPx": 1.4142135381698608
+          }
+        },
+        "lips": {
+          "count": 32065,
+          "disjoint": 1768,
+          "mask": "c1330c3e120152c13072c395acf98fc02d0b7584535493c40b0d638de453a77a",
+          "medianMm": 1.401519775390625,
+          "signedMm": -1.3074188232421875,
+          "witness": {
+            "x": 2128,
+            "y": 1613,
+            "firstZ": 46.00335693359375,
+            "secondZ": 38.58477783203125,
+            "radiusPx": 6.082762718200684
+          }
+        },
+        "earA": {
+          "count": 298182,
+          "disjoint": 342,
+          "mask": "1515d0191ce9850a30e0257dafeedb888f5b42d72e28540cfb0556be7a2c78fc",
+          "medianMm": 0.8482513427734375,
+          "signedMm": 0.60504150390625,
+          "witness": {
+            "x": 1158,
+            "y": 1337,
+            "firstZ": 52.147064208984375,
+            "secondZ": 59.91343688964844,
+            "radiusPx": 2.0
+          }
+        },
+        "jaw": {
+          "count": 387257,
+          "disjoint": 4152,
+          "mask": "fb4209cc4df17e7113a28225dbdf7d58e0aa4618d3b69fdd6b07f2f83074c1eb",
+          "medianMm": 1.202056884765625,
+          "signedMm": -0.6845245361328125,
+          "witness": {
+            "x": 2058,
+            "y": 1960,
+            "firstZ": 38.582489013671875,
+            "secondZ": 30.86041259765625,
+            "radiusPx": 7.8102498054504395
+          }
+        },
+        "underside": {
+          "count": 238148,
+          "disjoint": 2860,
+          "mask": "0b833b01ec49339b150f552ec1f648e2f3ff49765c4c65feba736facdf820c07",
+          "medianMm": 1.4256439208984375,
+          "signedMm": -0.5567626953125,
+          "witness": {
+            "x": 1923,
+            "y": 2067,
+            "firstZ": 28.2578125,
+            "secondZ": 21.353500366210938,
+            "radiusPx": 6.082762718200684
+          }
+        },
+        "crown": {
+          "count": 515598,
+          "disjoint": 6138,
+          "mask": "b9a809bcb513e2eadb4696fb8a08d49a0dc39be4e497f77b0c2ffa599af684a3",
+          "medianMm": 1.027130126953125,
+          "signedMm": 0.811920166015625,
+          "witness": {
+            "x": 1954,
+            "y": 480,
+            "firstZ": 30.838973999023438,
+            "secondZ": 41.555694580078125,
+            "radiusPx": 23.25940704345703
+          }
+        },
+        "nape": {
+          "count": 355489,
+          "disjoint": 2888,
+          "mask": "0762f755372c68309e99d70750d92c645273fcb3b29fa05454903b752c90158d",
+          "medianMm": 1.1733551025390625,
+          "signedMm": -0.88897705078125,
+          "witness": {
+            "x": 655,
+            "y": 1717,
+            "firstZ": 15.029312133789062,
+            "secondZ": 8.281494140625,
+            "radiusPx": 6.7082037925720215
+          }
+        },
+        "forehead": {
+          "count": 209840,
+          "disjoint": 3436,
+          "mask": "86fd183db44c488a66866d126adbffe9ba4b4edf8fc986a274b664ee6c4365a1",
+          "medianMm": 0.828643798828125,
+          "signedMm": 0.0320587158203125,
+          "witness": {
+            "x": 2027,
+            "y": 581,
+            "firstZ": 39.227783203125,
+            "secondZ": 31.45458984375,
+            "radiusPx": 11.401754379272461
+          }
+        },
+        "cheeks": {
+          "count": 111827,
+          "disjoint": 43,
+          "mask": "45a0397b4639e9ffc9c8136e0ddd0c438f768dc18ef7e7d1c7071a68a8cb4f71",
+          "medianMm": 1.55841064453125,
+          "signedMm": -1.55841064453125,
+          "witness": {
+            "x": 1944,
+            "y": 1187,
+            "firstZ": 44.39012145996094,
+            "secondZ": 51.074981689453125,
+            "radiusPx": 1.0
+          }
+        },
+        "upperNeck": {
+          "count": 311310,
+          "disjoint": 1208,
+          "mask": "9acb3108a004adb3dcfed27a92452c431a5cb2e7715b363c1024acd35de98f2d",
+          "medianMm": 0.8424530029296875,
+          "signedMm": -0.438568115234375,
+          "witness": {
+            "x": 1415,
+            "y": 2355,
+            "firstZ": 15.029312133789062,
+            "secondZ": 8.281494140625,
+            "radiusPx": 2.8284270763397217
+          }
+        }
+      }
+    },
+    "right45": {
+      "total": 3149950,
+      "atLeast": 56256,
+      "secondLevels": 276,
+      "multiple": 235,
+      "witness": {
+        "value": -0.7575799822807312,
+        "massAtEitherEnd": 1037,
+        "total": 23111,
+        "minimumFailures": 2074,
+        "points": [
+          {
+            "x": 1962,
+            "y": 1076,
+            "z": 45.68890380859375,
+            "otherZ": 58.64373779296875,
+            "possibleOtherZ": [
+              39.89639490975344,
+              51.48141270743406
+            ]
+          },
+          {
+            "x": 1028,
+            "y": 1801,
+            "z": 58.42498779296875,
+            "otherZ": 58.64373779296875,
+            "possibleOtherZ": [
+              52.63247889412844,
+              64.21749669180906
+            ]
+          }
+        ]
+      },
+      "disjoint": 505454,
+      "commonMask": "104927a9c733111e8e9e450a1c3ca0473e833010d80c6bbbca11f6e0c00793a8",
+      "regions": {
+        "bridge": {
+          "count": 48073,
+          "disjoint": 0,
+          "mask": "01d7f613503c53d245939c48e1c4bbe6724ea8bf3c5c3e1c9759e29f601743e4",
+          "medianMm": 1.3241806030273438,
+          "signedMm": -1.133392333984375
+        },
+        "tip": {
+          "count": 36777,
+          "disjoint": 101,
+          "mask": "0ca3a39460283f75e2c71ffa662b514519aacebad5167f962df020d9f7bca2f8",
+          "medianMm": 3.051422119140625,
+          "signedMm": -3.051422119140625,
+          "witness": {
+            "x": 1694,
+            "y": 1443,
+            "firstZ": 77.57052612304688,
+            "secondZ": 70.60894775390625,
+            "radiusPx": 1.0
+          }
+        },
+        "wings": {
+          "count": 52899,
+          "disjoint": 152,
+          "mask": "854a94807cff5f12a8915f859a1641d409f987864d0a64f09385687f4f6a75e3",
+          "medianMm": 2.5838165283203125,
+          "signedMm": -2.5838165283203125,
+          "witness": {
+            "x": 1886,
+            "y": 1433,
+            "firstZ": 88.30364990234375,
+            "secondZ": 64.6263427734375,
+            "radiusPx": 1.4142135381698608
+          }
+        },
+        "nostrils": {
+          "count": 24718,
+          "disjoint": 140,
+          "mask": "62ef51f35f48cbe56b7e823362e8140d06ebeeef638126879826d10287cd38f4",
+          "medianMm": 2.0852737426757812,
+          "signedMm": -2.0852737426757812,
+          "witness": {
+            "x": 1885,
+            "y": 1436,
+            "firstZ": 80.47137451171875,
+            "secondZ": 63.878509521484375,
+            "radiusPx": 1.0
+          }
+        },
+        "lidA": {
+          "count": 58938,
+          "disjoint": 254,
+          "mask": "781070c79d3b805a948e55aae8c5d5f1923ccf4bec8a721b3e7dd40cc98c308d",
+          "medianMm": 1.1376190185546875,
+          "signedMm": -0.09107208251953125,
+          "witness": {
+            "x": 1449,
+            "y": 1015,
+            "firstZ": 79.02096557617188,
+            "secondZ": 85.56543731689453,
+            "radiusPx": 2.0
+          }
+        },
+        "lidB": {
+          "count": 41092,
+          "disjoint": 32059,
+          "mask": "3f282ce37c0ca0f0a47be670906a9ead7916c956edad0929665a432409e2f196",
+          "medianMm": 6.9359130859375,
+          "signedMm": 6.9359130859375,
+          "witness": {
+            "x": 1936,
+            "y": 1125,
+            "firstZ": 53.78363037109375,
+            "secondZ": 62.13359069824219,
+            "radiusPx": 47.26520919799805
+          }
+        },
+        "lips": {
+          "count": 124715,
+          "disjoint": 5210,
+          "mask": "95eb823bb52590f8c906d5d1a665a99f69ed4b9d341e137df955ee39b0e2a21c",
+          "medianMm": 1.2964324951171875,
+          "signedMm": -0.308380126953125,
+          "witness": {
+            "x": 1932,
+            "y": 1666,
+            "firstZ": 46.6834716796875,
+            "secondZ": 55.403167724609375,
+            "radiusPx": 13.03840446472168
+          }
+        },
+        "earA": {
+          "count": 154892,
+          "disjoint": 255,
+          "mask": "14871c54f1c867213b60ae0e03ccc5d6f4d098065a07032ad4ead3cf8bb1e84e",
+          "medianMm": 1.1282958984375,
+          "signedMm": 0.5219879150390625,
+          "witness": {
+            "x": 544,
+            "y": 972,
+            "firstZ": 9.552719116210938,
+            "secondZ": 3.4352569580078125,
+            "radiusPx": 1.0
+          }
+        },
+        "jaw": {
+          "count": 493980,
+          "disjoint": 63938,
+          "mask": "751529ba0f55c8cf4bffbad87353d05fb6e552a4bb1fbdf7275a3ebdfd4b57c8",
+          "medianMm": 2.634307861328125,
+          "signedMm": -1.777313232421875,
+          "witness": {
+            "x": 833,
+            "y": 2316,
+            "firstZ": 12.867965698242188,
+            "secondZ": 4.85968017578125,
+            "radiusPx": 30.0
+          }
+        },
+        "underside": {
+          "count": 305775,
+          "disjoint": 6555,
+          "mask": "da9939813705312a3554f23a0ce1df2c783b74cbda9207665d3b1453114f08ab",
+          "medianMm": 1.8402252197265625,
+          "signedMm": -0.5301055908203125,
+          "witness": {
+            "x": 1863,
+            "y": 1918,
+            "firstZ": 39.721466064453125,
+            "secondZ": 55.403167724609375,
+            "radiusPx": 8.062257766723633
+          }
+        },
+        "crown": {
+          "count": 440848,
+          "disjoint": 85818,
+          "mask": "ee3d47fdd30ffd5f66c3b3b45decdcedda182ef5525ad6675777dc6d09ec655d",
+          "medianMm": 3.0369415283203125,
+          "signedMm": 2.8693084716796875,
+          "witness": {
+            "x": 1875,
+            "y": 479,
+            "firstZ": 52.333221435546875,
+            "secondZ": 60.637939453125,
+            "radiusPx": 44.384681701660156
+          }
+        },
+        "nape": {
+          "count": 80170,
+          "disjoint": 75530,
+          "mask": "8d873ef75834fbd667ab2d51d25f572e7193d435a4dd7378ff021e68775f9f8e",
+          "medianMm": 9.42645263671875,
+          "signedMm": -9.42645263671875,
+          "witness": {
+            "x": 564,
+            "y": 2410,
+            "firstZ": 2.5906982421875,
+            "secondZ": -5.3961944580078125,
+            "radiusPx": 70.45565795898438
+          }
+        },
+        "forehead": {
+          "count": 421459,
+          "disjoint": 34209,
+          "mask": "e2ae67adbebff571e1932e471d8d8e00cb689fc7e3fae6f8616552956652c97d",
+          "medianMm": 1.165374755859375,
+          "signedMm": 0.4394378662109375,
+          "witness": {
+            "x": 1997,
+            "y": 879,
+            "firstZ": 56.10430908203125,
+            "secondZ": 65.87271118164062,
+            "radiusPx": 40.79215621948242
+          }
+        },
+        "cheeks": {
+          "count": 259731,
+          "disjoint": 24596,
+          "mask": "3ea916e7c0c2e0ecbbd71a9e19649697ee0203690b3c099c47ca3f53cab1f554",
+          "medianMm": 2.4117507934570312,
+          "signedMm": -1.71356201171875,
+          "witness": {
+            "x": 1921,
+            "y": 1202,
+            "firstZ": 51.75303649902344,
+            "secondZ": 59.39155578613281,
+            "radiusPx": 26.172504425048828
+          }
+        },
+        "upperNeck": {
+          "count": 396746,
+          "disjoint": 201314,
+          "mask": "50d0e4ee9f27ae6286cc8bca523913e09a1570e0539d92b08bd749ee42e6d8f5",
+          "medianMm": 5.8539581298828125,
+          "signedMm": -5.8539581298828125,
+          "witness": {
+            "x": 704,
+            "y": 2326,
+            "firstZ": 6.237457275390625,
+            "secondZ": -3.971771240234375,
+            "radiusPx": 96.87621307373047
+          }
+        }
+      }
+    },
+    "above": {
+      "total": 3034852,
+      "atLeast": 41195,
+      "secondLevels": 257,
+      "multiple": 240,
+      "witness": {
+        "value": -1.1187199354171753,
+        "massAtEitherEnd": 601,
+        "total": 6720,
+        "minimumFailures": 1202,
+        "points": [
+          {
+            "x": 644,
+            "y": 1112,
+            "z": -28.69287109375,
+            "otherZ": -29.960647583007812,
+            "possibleOtherZ": [
+              -34.48537999259031,
+              -22.90036219490969
+            ]
+          },
+          {
+            "x": 1823,
+            "y": 2462,
+            "z": -15.441925048828125,
+            "otherZ": -29.960647583007812,
+            "possibleOtherZ": [
+              -21.234433947668435,
+              -9.649416149987816
+            ]
+          }
+        ]
+      },
+      "disjoint": 834005,
+      "commonMask": "538131905d3cf9b2d600130caa492fa044001897fcf08325c2115a5c1fcf1d1f",
+      "regions": {
+        "bridge": {
+          "count": 59960,
+          "disjoint": 11793,
+          "mask": "c74bbb732534d7ceaf7835183ecae5372c463917d2285d3ca4eba6219b5905c5",
+          "medianMm": 3.2581710815429688,
+          "signedMm": -3.2581710815429688,
+          "witness": {
+            "x": 1443,
+            "y": 1475,
+            "firstZ": 103.02366638183594,
+            "secondZ": 95.16578674316406,
+            "radiusPx": 27.80287742614746
+          }
+        },
+        "tip": {
+          "count": 39514,
+          "disjoint": 13954,
+          "mask": "d2d884a27b4457f551ac8d2adf099f5143f97a417c0e04d132e00897c1193f80",
+          "medianMm": 4.939430236816406,
+          "signedMm": -4.838165283203125,
+          "witness": {
+            "x": 1486,
+            "y": 1495,
+            "firstZ": 99.15882873535156,
+            "secondZ": 91.94227600097656,
+            "radiusPx": 27.018512725830078
+          }
+        },
+        "wings": {
+          "count": 57747,
+          "disjoint": 2838,
+          "mask": "d5fca22ac2e29742871fc0bce8683166022a83b9546d75742f69d2ca5e643897",
+          "medianMm": 2.2689056396484375,
+          "signedMm": -2.2260284423828125,
+          "witness": {
+            "x": 1511,
+            "y": 1516,
+            "firstZ": 96.78044128417969,
+            "secondZ": 89.46265411376953,
+            "radiusPx": 5.656854152679443
+          }
+        },
+        "nostrils": {
+          "count": 22930,
+          "disjoint": 142,
+          "mask": "2d4eca09e30768d3935ff026867e93291a4eba68919332545c93e08af29a776a",
+          "medianMm": 2.1209030151367188,
+          "signedMm": -2.1209030151367188,
+          "witness": {
+            "x": 1477,
+            "y": 1612,
+            "firstZ": 83.402099609375,
+            "secondZ": 95.90967559814453,
+            "radiusPx": 2.2360680103302
+          }
+        },
+        "lidA": {
+          "count": 46344,
+          "disjoint": 232,
+          "mask": "3e5118b02d47fd0232763445e85d109b16db9502d8a2ec541f010ef6b5dd0f99",
+          "medianMm": 1.2886810302734375,
+          "signedMm": -0.2993927001953125,
+          "witness": {
+            "x": 970,
+            "y": 1145,
+            "firstZ": 70.02375793457031,
+            "secondZ": 75.82473754882812,
+            "radiusPx": 1.4142135381698608
+          }
+        },
+        "lidB": {
+          "count": 47544,
+          "disjoint": 841,
+          "mask": "710606a6f581d5ae711390f2212e28ea184ea264f735afef3dd333c7e39f3492",
+          "medianMm": 1.2886810302734375,
+          "signedMm": 0.04979705810546875,
+          "witness": {
+            "x": 1857,
+            "y": 1219,
+            "firstZ": 66.15890502929688,
+            "secondZ": 73.84103393554688,
+            "radiusPx": 5.0
+          }
+        },
+        "lips": {
+          "count": 130789,
+          "disjoint": 0,
+          "mask": "6908455d87b46780f29e6a6be943088ffd04ba285cadb677477826ae0bdc0350",
+          "medianMm": 1.78460693359375,
+          "signedMm": -1.78460693359375
+        },
+        "earA": {
+          "count": 48769,
+          "disjoint": 4639,
+          "mask": "1a11762ed0a473ff016bbfebb2f22ee741ee7f2501bcdf9acb55c25718be3910",
+          "medianMm": 3.069061279296875,
+          "signedMm": -2.902862548828125,
+          "witness": {
+            "x": 673,
+            "y": 1016,
+            "firstZ": -0.1523895263671875,
+            "secondZ": -7.856597900390625,
+            "radiusPx": 9.433980941772461
+          }
+        },
+        "earB": {
+          "count": 61343,
+          "disjoint": 17509,
+          "mask": "40376b21743e00dc29858210c22e5046a6af7b29e1ff8aee33801bfc1dcb5288",
+          "medianMm": 4.0072479248046875,
+          "signedMm": -3.35540771484375,
+          "witness": {
+            "x": 2017,
+            "y": 1433,
+            "firstZ": -5.58868408203125,
+            "secondZ": -15.224624633789062,
+            "radiusPx": 26.925823211669922
+          }
+        },
+        "jaw": {
+          "count": 375183,
+          "disjoint": 218237,
+          "mask": "29d2e854386b17fc2aa52aa09df4cce864225eca9f588312dbe4ef6bba21b71b",
+          "medianMm": 10.704254150390625,
+          "signedMm": -10.702789306640625,
+          "witness": {
+            "x": 1702,
+            "y": 2231,
+            "firstZ": -7.2875213623046875,
+            "secondZ": -17.491683959960938,
+            "radiusPx": 126.0634765625
+          }
+        },
+        "underside": {
+          "count": 196844,
+          "disjoint": 88324,
+          "mask": "7e487c1f3bfce71a8dbc52f16f67946f07ced69ca8ff7b8a6fff06d2912e5f52",
+          "medianMm": 2.5383758544921875,
+          "signedMm": -1.78460693359375,
+          "witness": {
+            "x": 1382,
+            "y": 2299,
+            "firstZ": 3.245269775390625,
+            "secondZ": -7.856597900390625,
+            "radiusPx": 76.16429901123047
+          }
+        },
+        "crown": {
+          "count": 556520,
+          "disjoint": 97589,
+          "mask": "183deb543c8cab086d171208a95e972ea083585af00c0d31116acbd667b73c77",
+          "medianMm": 3.7992401123046875,
+          "signedMm": 3.75634765625,
+          "witness": {
+            "x": 908,
+            "y": 370,
+            "firstZ": 19.21435546875,
+            "secondZ": 35.40690612792969,
+            "radiusPx": 33.0151481628418
+          }
+        },
+        "nape": {
+          "count": 78227,
+          "disjoint": 78226,
+          "mask": "d5c168c6e0e744a076e21e1e9e3a98908e9367940b3c316e9c2f6540dbb9ee72",
+          "medianMm": 16.858413696289062,
+          "signedMm": -16.858413696289062,
+          "witness": {
+            "x": 2125,
+            "y": 2393,
+            "firstZ": -33.78936767578125,
+            "secondZ": -52.06471252441406,
+            "radiusPx": 56.35601043701172
+          }
+        },
+        "forehead": {
+          "count": 472733,
+          "disjoint": 2478,
+          "mask": "d73ba8144ce8f208288b25845b85056032586e2727e502e98a9a713655f361cc",
+          "medianMm": 1.1303482055664062,
+          "signedMm": 0.5937652587890625,
+          "witness": {
+            "x": 783,
+            "y": 1008,
+            "firstZ": 30.766448974609375,
+            "secondZ": 37.88652038574219,
+            "radiusPx": 9.848857879638672
+          }
+        },
+        "cheeks": {
+          "count": 308623,
+          "disjoint": 552,
+          "mask": "99c75815ff9bbca9e38dc180f8b1ec15c3d8b46667c0d22e9f4259aa8a24f0f4",
+          "medianMm": 1.1883697509765625,
+          "signedMm": -0.8939971923828125,
+          "witness": {
+            "x": 1947,
+            "y": 1628,
+            "firstZ": 41.29924011230469,
+            "secondZ": 52.26832580566406,
+            "radiusPx": 4.123105525970459
+          }
+        },
+        "upperNeck": {
+          "count": 450771,
+          "disjoint": 450770,
+          "mask": "c2f278445a270701bf3f4717f77100ab1c0237743d07e599878929638e253f8e",
+          "medianMm": 13.05279541015625,
+          "signedMm": -13.05279541015625,
+          "witness": {
+            "x": 1535,
+            "y": 2384,
+            "firstZ": -0.1523895263671875,
+            "secondZ": -12.957534790039062,
+            "radiusPx": 158.1455078125
+          }
+        }
+      }
+    },
+    "below": {
+      "total": 2812304,
+      "atLeast": 45088,
+      "secondLevels": 209,
+      "multiple": 190,
+      "witness": {
+        "value": -0.8940799832344055,
+        "massAtEitherEnd": 575,
+        "total": 30196,
+        "minimumFailures": 1150,
+        "points": [
+          {
+            "x": 425,
+            "y": 1014,
+            "z": 13.44805908203125,
+            "otherZ": 19.982009887695312,
+            "possibleOtherZ": [
+              7.655550183190941,
+              19.24056798087156
+            ]
+          },
+          {
+            "x": 1049,
+            "y": 2539,
+            "z": 25.6201171875,
+            "otherZ": 19.982009887695312,
+            "possibleOtherZ": [
+              19.82760828865969,
+              31.41262608634031
+            ]
+          }
+        ]
+      },
+      "disjoint": 628706,
+      "commonMask": "17208971c310bcbc98760f8b93aad9fb210ef74f344ea94035927b2372a15112",
+      "regions": {
+        "bridge": {
+          "count": 42552,
+          "disjoint": 18227,
+          "mask": "5f4ced7f5738eed5d7b151c061aa4022cc39efc30368c8da3fa4d92d19888bca",
+          "medianMm": 4.9737701416015625,
+          "signedMm": -4.9737701416015625,
+          "witness": {
+            "x": 1055,
+            "y": 1000,
+            "firstZ": 113.71260070800781,
+            "secondZ": 105.3789291381836,
+            "radiusPx": 41.0
+          }
+        },
+        "tip": {
+          "count": 40098,
+          "disjoint": 36426,
+          "mask": "2d1b681e3636def8dc2beb2d8fbd2aeb8a4b22640aa9be4d55e9c98afe242cf5",
+          "medianMm": 7.611640930175781,
+          "signedMm": -7.611640930175781,
+          "witness": {
+            "x": 1072,
+            "y": 1079,
+            "firstZ": 118.44617462158203,
+            "secondZ": 109.13460540771484,
+            "radiusPx": 61.98386764526367
+          }
+        },
+        "wings": {
+          "count": 57136,
+          "disjoint": 17419,
+          "mask": "3853202a44fca1eb2c4425b82e447f0c156448ed73918c4c61bc8921214ffcf2",
+          "medianMm": 4.753105163574219,
+          "signedMm": -4.753105163574219,
+          "witness": {
+            "x": 1153,
+            "y": 1089,
+            "firstZ": 113.12090301513672,
+            "secondZ": 105.3789291381836,
+            "radiusPx": 19.235383987426758
+          }
+        },
+        "nostrils": {
+          "count": 32444,
+          "disjoint": 19653,
+          "mask": "f336596a1dda02aeea33b5e4da9b00a8f07c0359621e2aee6a5e700b1ca905d1",
+          "medianMm": 6.224723815917969,
+          "signedMm": -6.224723815917969,
+          "witness": {
+            "x": 979,
+            "y": 1161,
+            "firstZ": 95.07414245605469,
+            "secondZ": 87.13706970214844,
+            "radiusPx": 20.248456954956055
+          }
+        },
+        "lidA": {
+          "count": 53335,
+          "disjoint": 715,
+          "mask": "3c60effbe0fe78554a1dfc589dceba886587c3a7b18a196cf4a7134d57f143e4",
+          "medianMm": 1.3673858642578125,
+          "signedMm": 1.3549957275390625,
+          "witness": {
+            "x": 652,
+            "y": 816,
+            "firstZ": 68.15190124511719,
+            "secondZ": 77.21134948730469,
+            "radiusPx": 3.605551242828369
+          }
+        },
+        "lidB": {
+          "count": 51862,
+          "disjoint": 776,
+          "mask": "5775b8ac1ee4b39b0a02369ec88755896ea02266bbc73fb4509188ca735ccd4b",
+          "medianMm": 2.530792236328125,
+          "signedMm": 2.530792236328125,
+          "witness": {
+            "x": 1513,
+            "y": 911,
+            "firstZ": 65.78511047363281,
+            "secondZ": 73.72393798828125,
+            "radiusPx": 3.605551242828369
+          }
+        },
+        "lips": {
+          "count": 138710,
+          "disjoint": 40225,
+          "mask": "3c77c6726c89bac789873fe9e07220ac0f2df353e689b5bf5c5bdb3c1c9e1d28",
+          "medianMm": 5.028953552246094,
+          "signedMm": -5.028953552246094,
+          "witness": {
+            "x": 1080,
+            "y": 1470,
+            "firstZ": 106.90807342529297,
+            "secondZ": 99.2088851928711,
+            "radiusPx": 27.018512725830078
+          }
+        },
+        "earA": {
+          "count": 57148,
+          "disjoint": 3288,
+          "mask": "1645757e820675b302e04b6ee722f44a1e7e526f843c4f34e514880987460cdb",
+          "medianMm": 1.6838836669921875,
+          "signedMm": -0.5741424560546875,
+          "witness": {
+            "x": 342,
+            "y": 1086,
+            "firstZ": -25.434921264648438,
+            "secondZ": -32.75074768066406,
+            "radiusPx": 5.385164737701416
+          }
+        },
+        "earB": {
+          "count": 72508,
+          "disjoint": 7092,
+          "mask": "bc768bf86f1861dae94a045e224bfd7dc8362f64a83a60206f2322d0013cab02",
+          "medianMm": 3.8922119140625,
+          "signedMm": -3.5888671875,
+          "witness": {
+            "x": 1763,
+            "y": 1349,
+            "firstZ": -7.514923095703125,
+            "secondZ": -14.3555908203125,
+            "radiusPx": 8.062257766723633
+          }
+        },
+        "jaw": {
+          "count": 607290,
+          "disjoint": 26022,
+          "mask": "c5b416e8c1a633880730883a6c5bafef19404194378d17e934bd69813d091e18",
+          "medianMm": 2.8701629638671875,
+          "signedMm": -2.7373123168945312,
+          "witness": {
+            "x": 623,
+            "y": 1806,
+            "firstZ": 5.6714630126953125,
+            "secondZ": -2.39874267578125,
+            "radiusPx": 18.439088821411133
+          }
+        },
+        "underside": {
+          "count": 418836,
+          "disjoint": 14864,
+          "mask": "da3b1aa9a6b084216153a9cb161e89fbb587927c001cd244de0f6606bbf47126",
+          "medianMm": 2.062347412109375,
+          "signedMm": -1.578704833984375,
+          "witness": {
+            "x": 631,
+            "y": 1803,
+            "firstZ": 9.052597045898438,
+            "secondZ": 1.5868682861328125,
+            "radiusPx": 12.041594505310059
+          }
+        },
+        "crown": {
+          "count": 187731,
+          "disjoint": 153651,
+          "mask": "c538ebca3a5027f313b339e961d0445e30eb668cfebd32605b756ad16068cc8a",
+          "medianMm": 7.530670166015625,
+          "signedMm": 7.530670166015625,
+          "witness": {
+            "x": 1259,
+            "y": 271,
+            "firstZ": 53.95115661621094,
+            "secondZ": 62.4569091796875,
+            "radiusPx": 76.55716705322266
+          }
+        },
+        "nape": {
+          "count": 173755,
+          "disjoint": 81541,
+          "mask": "2ca82ecc2d1664369ff7b9c6c3234118157fd010cf210d3e171f2a3936028c11",
+          "medianMm": 5.7240142822265625,
+          "signedMm": -5.7240142822265625,
+          "witness": {
+            "x": 1467,
+            "y": 2496,
+            "firstZ": 12.433731079101562,
+            "secondZ": 3.4263763427734375,
+            "radiusPx": 47.0
+          }
+        },
+        "forehead": {
+          "count": 392344,
+          "disjoint": 111578,
+          "mask": "ffec13bb845f264a11beb8755a1efc674942511ae47c3ad0799148625e7730f4",
+          "medianMm": 4.6768951416015625,
+          "signedMm": 4.6768951416015625,
+          "witness": {
+            "x": 1482,
+            "y": 439,
+            "firstZ": 46.25909423828125,
+            "secondZ": 54.140777587890625,
+            "radiusPx": 34.71310806274414
+          }
+        },
+        "cheeks": {
+          "count": 291848,
+          "disjoint": 48,
+          "mask": "033908dfd3b7de389752baa216b1bb3c8e25757f92f44224604abc825cfee92a",
+          "medianMm": 0.9994049072265625,
+          "signedMm": 0.01849365234375,
+          "witness": {
+            "x": 520,
+            "y": 1031,
+            "firstZ": 57.79719543457031,
+            "secondZ": 64.06649780273438,
+            "radiusPx": 1.4142135381698608
+          }
+        },
+        "upperNeck": {
+          "count": 509180,
+          "disjoint": 147938,
+          "mask": "79043d855fe19bcd1dad324f339af10a0ee144f27e7f807d42f0047fc769b798",
+          "medianMm": 4.7096710205078125,
+          "signedMm": -4.7096710205078125,
+          "witness": {
+            "x": 1593,
+            "y": 2454,
+            "firstZ": -4.1338043212890625,
+            "secondZ": -11.902923583984375,
+            "radiusPx": 88.45903015136719
+          }
+        }
+      }
+    }
+  },
+  "totals": {
+    "total": 31173381,
+    "disjoint": 3286752,
+    "atLeast": 321318
+  }
+}

@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/proof/78-depth/inspect_viewer.py", line 218, in <module>
+    run(**vars(args.parse_args()))
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/proof/78-depth/inspect_viewer.py", line 189, in run
+    assert state==read(CACHE/'index.json')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

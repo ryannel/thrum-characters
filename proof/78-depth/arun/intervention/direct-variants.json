@@ -1,0 +1,136 @@
+{
+  "calibration": "ca9817a00251436ab41d370310c2808928e00f8eaaacfcc159f4d2dbde707255",
+  "native": "048b278536a4db9f2a72e892259fc39cd6a3b94335bc85475e70c76408989407",
+  "perturbations": {
+    "front": {
+      "digest": "75101d49b98f7b288ec3cd6ce486a98bd9f5d9a6a1deaa230948994b654cdfba",
+      "affected": 12194,
+      "peakPositive": 3.0746002197265625,
+      "peakNegative": -2.0779953002929688
+    },
+    "left45": {
+      "digest": "135c663e4b1fb6020b2042200d154c965b5a43c24f202d5f348b833e0cca0d2e",
+      "affected": 9355,
+      "peakPositive": 4.266635894775391,
+      "peakNegative": -1.9872970581054688
+    },
+    "left": {
+      "digest": "9aff50353c70eb762dfa7402656f6bd288bae0d2a33cc9eee143483d19ee768e",
+      "affected": 675,
+      "peakPositive": 0.03450584411621094,
+      "peakNegative": -5.974119186401367
+    },
+    "left135": {
+      "digest": "d702e8153af77c566a3190fad98b7e1779cecec7141d92056241a1570b647417",
+      "affected": 0,
+      "peakPositive": 0.0,
+      "peakNegative": 0.0
+    },
+    "rear": {
+      "digest": "c70c5b30f3782ce41ea43f589a4dbe352776d84df9762ae3c4eaa9ba2dc5979d",
+      "affected": 0,
+      "peakPositive": 0.0,
+      "peakNegative": 0.0
+    },
+    "right135": {
+      "digest": "33a4af1e1d2ff85038291a016e92d2b949d59355e8311f610c3289f0c705aab2",
+      "affected": 64,
+      "peakPositive": 0.010751724243164062,
+      "peakNegative": 0.0
+    },
+    "right": {
+      "digest": "1690cca3082229609912e4dd4aae594a30d38cfaded3249cef9212a904cae495",
+      "affected": 4397,
+      "peakPositive": 16.76418685913086,
+      "peakNegative": 0.0
+    },
+    "right45": {
+      "digest": "a147037f1120e523805160023c0afbeadeb053e178e886ecc296b931e01293a4",
+      "affected": 11655,
+      "peakPositive": 3.2411727905273438,
+      "peakNegative": -2.7432518005371094
+    },
+    "above": {
+      "digest": "1c01a4d2bbd1005479fd708eb9ea0fac7841ac6c351505f5c5af2ad09ccad9f6",
+      "affected": 14589,
+      "peakPositive": 3.383087158203125,
+      "peakNegative": -2.2504959106445312
+    },
+    "below": {
+      "digest": "c264201515104a76d6bad7fb027dcdf8f73e1ac249fa202937fcb13ef112ee46",
+      "affected": 1188,
+      "peakPositive": 6.772480487823486,
+      "peakNegative": -10.293586730957031
+    }
+  },
+  "placement": {
+    "raised": [
+      -0.38,
+      0.68,
+      0.1,
+      0.05
+    ],
+    "recessed": [
+      0.38,
+      0.68,
+      0.045,
+      -0.035
+    ]
+  },
+  "program": "724eabb53e6eb8706da44b50cf44499baa8c61b5fb42b1a92a5f872adaec0514",
+  "adapter": "031312a49eba97ef4e481b6862fa8a3d0a3d0f2bb0185a8bef2dda0138101b17",
+  "source": "direct",
+  "method": "direct",
+  "raw": {
+    "base": "c972c3657402ea41f37fe4f8fd169bebf42058fa01f369a8ad072594d324c46c",
+    "edited": "c33eff8f25976e3018e5c0d1bdc80aa13030fab37cb705d38105a7e873887431",
+    "front": {
+      "raised": {
+        "sigmaMm": 6.25,
+        "count": 2388,
+        "sourceCoreMm": 2.7745630741119385,
+        "outputCoreMm": 2.310107946395874,
+        "coefficient": 0.9021170139312744,
+        "residualRms": 0.18953773379325867,
+        "haloP95Mm": 0.0406036376953125
+      },
+      "recessed": {
+        "sigmaMm": 2.8125,
+        "count": 486,
+        "sourceCoreMm": -1.799451470375061,
+        "outputCoreMm": -0.8097394108772278,
+        "coefficient": 0.5996890664100647,
+        "residualRms": 0.42816758155822754,
+        "haloP95Mm": 0.2149299681186676
+      },
+      "remoteP95Mm": 0.00305938720703125,
+      "changedVisibility": 0
+    }
+  },
+  "checked": {
+    "base": "d2898f49df45e4af5b499815afd3efa562d660a33a4291fc9af73a7bf2968311",
+    "edited": "4f9c764bb4f8d2f65f34fe28f2e0a4489e4d5cfb5d01f119200926e3fa2f0608",
+    "front": {
+      "raised": {
+        "sigmaMm": 6.25,
+        "count": 2388,
+        "sourceCoreMm": 2.7745630741119385,
+        "outputCoreMm": 2.310107946395874,
+        "coefficient": 0.9021170139312744,
+        "residualRms": 0.18953773379325867,
+        "haloP95Mm": 0.0406036376953125
+      },
+      "recessed": {
+        "sigmaMm": 2.8125,
+        "count": 486,
+        "sourceCoreMm": -1.799451470375061,
+        "outputCoreMm": -0.8097394108772278,
+        "coefficient": 0.5996890664100647,
+        "residualRms": 0.42816758155822754,
+        "haloP95Mm": 0.2149299681186676
+      },
+      "remoteP95Mm": 0.00305938720703125,
+      "changedVisibility": 0
+    }
+  }
+}

@@ -1,0 +1,4535 @@
+{
+  "surface": "15a418e9c3c758929b6bb405dccc7b00c969050ead7027d2ba27e5ed44171b83",
+  "portrait": "7216fcc05639a608720ce0d64f518836b835f1e6bf24ed7d73664ee4418a1c3a",
+  "coverage": "f462375267c642b9d2b3bd89b34aca9bc1cff494708248b7d5517cfbb1ceb4c2",
+  "sourceCode": "84ac7fe12216c543811d85e8d9c65454a1a800a5884f4af23229358191ffc0ac",
+  "sigmaMm": [
+    0.15,
+    0.4,
+    1.5
+  ],
+  "sensitivityOffsetMm": 0.4,
+  "attempts": {
+    "early": {
+      "source": "67a0a243eab9c8722bd5311744bba2dafc1dfcbc6c18b7e0719a9b0f906c48b0",
+      "pairs": [
+        {
+          "first": "portrait",
+          "second": "front",
+          "region": "head",
+          "samples": 101542,
+          "mask": "83f3f1bd58f1e7aa563ec792681ba18e3a2d0feedde570eecd38890cefe704ce",
+          "area": 25688.544541249088,
+          "mutual": 53945.091578506064,
+          "facing": 27985.56790048707,
+          "channels": {
+            "broad": {
+              "paired": 0.5776946259539836,
+              "same": 1.0,
+              "selfX": 0.9994628593517065,
+              "selfY": 0.9988233482529782
+            },
+            "mid": {
+              "paired": 0.7319546616700277,
+              "same": 1.0,
+              "selfX": 0.9498292838287528,
+              "selfY": 0.8980313352057547
+            },
+            "fine": {
+              "paired": 0.1647789132848568,
+              "same": 1.0,
+              "selfX": 0.4046011709781903,
+              "selfY": 0.17138876717540968
+            }
+          }
+        },
+        {
+          "first": "portrait",
+          "second": "front",
+          "region": "crown",
+          "samples": 2964,
+          "mask": "7a38b99ddc1e79e70ee8301d0f28922b0695edf3bd25242eddec2b3c0a5c7803",
+          "area": 3238.9930312930865,
+          "mutual": 10276.951095202421,
+          "facing": 3238.9930312930865,
+          "channels": {
+            "broad": {
+              "paired": 0.7287330954871811,
+              "same": 1.0,
+              "selfX": 0.9999225424755289,
+              "selfY": 0.9999079554796132
+            },
+            "mid": {
+              "paired": 0.022111115089415045,
+              "same": 1.0,
+              "selfX": 0.854973834120342,
+              "selfY": 0.8079698739721751
+            },
+            "fine": {
+              "paired": -0.11496625587665821,
+              "same": 1.0,
+              "selfX": 0.35478841450436266,
+              "selfY": 0.11834672233431096
+            }
+          }
+        },
+        {
+          "first": "front",
+          "second": "left45",
+          "region": "head",
+          "samples": 92899,
+          "mask": "1cd602666ff87eedb520e8d902c88712ad080a4165ff412bb0c1ed66b9f4cd8b",
+          "area": 17960.125191249746,
+          "mutual": 40930.93321835523,
+          "facing": 18450.284579702035,
+          "channels": {
+            "broad": {
+              "paired": 0.9275735092746822,
+              "same": 1.0,
+              "selfX": 0.9989887955532357,
+              "selfY": 0.9961105976630983
+            },
+            "mid": {
+              "paired": 0.34180166735365713,
+              "same": 1.0,
+              "selfX": 0.9529497108772521,
+              "selfY": 0.9004254504955771
+            },
+            "fine": {
+              "paired": 0.021316027930294083,
+              "same": 1.0,
+              "selfX": 0.4955224558914127,
+              "selfY": 0.29190060083321756
+            }
+          }
+        },
+        {
+          "first": "front",
+          "second": "left45",
+          "region": "crown",
+          "samples": 1989,
+          "mask": "deab2a23c3974c1a9947a73e7b2babf1d37e6a664d062576fd2804f9cffe66bd",
+          "area": 2021.2679123702994,
+          "mutual": 8867.726589270038,
+          "facing": 2021.2679123702994,
+          "channels": {
+            "broad": {
+              "paired": 0.891630396694558,
+              "same": 1.0,
+              "selfX": 0.9977468082055089,
+              "selfY": 0.9960004011756662
+            },
+            "mid": {
+              "paired": 0.26749335613337866,
+              "same": 1.0,
+              "selfX": 0.8787350463153758,
+              "selfY": 0.8259409301550728
+            },
+            "fine": {
+              "paired": -0.03250209243152159,
+              "same": 1.0,
+              "selfX": 0.6015232930080807,
+              "selfY": 0.3845984232434405
+            }
+          }
+        },
+        {
+          "first": "left45",
+          "second": "left",
+          "region": "head",
+          "samples": 56768,
+          "mask": "bc042e8f68dd2d24cee4b25d20157343e80d0c13adc099a71c63fc8fb39a6035",
+          "area": 19653.106320906078,
+          "mutual": 37913.93720901315,
+          "facing": 20319.467433536764,
+          "channels": {
+            "broad": {
+              "paired": 0.8825712102364789,
+              "same": 1.0,
+              "selfX": 0.9985390412748679,
+              "selfY": 0.9953460929425093
+            },
+            "mid": {
+              "paired": 0.3049773751820336,
+              "same": 1.0,
+              "selfX": 0.9524910067462687,
+              "selfY": 0.9095258944816392
+            },
+            "fine": {
+              "paired": 0.05692983386963731,
+              "same": 1.0,
+              "selfX": 0.5729178649995875,
+              "selfY": 0.2091317108590853
+            }
+          }
+        },
+        {
+          "first": "left45",
+          "second": "left",
+          "region": "crown",
+          "samples": 1257,
+          "mask": "f98912c8cfafeea7adfb7a9d76440826d57731433cd80c640957578c95efef8c",
+          "area": 2541.0122105274995,
+          "mutual": 7379.071547121988,
+          "facing": 2541.0122105274995,
+          "channels": {
+            "broad": {
+              "paired": 0.7388067704021558,
+              "same": 1.0,
+              "selfX": 0.9984901338171578,
+              "selfY": 0.9988559771026062
+            },
+            "mid": {
+              "paired": -0.08937017539502884,
+              "same": 1.0,
+              "selfX": 0.878255971707887,
+              "selfY": 0.8054955738981557
+            },
+            "fine": {
+              "paired": -0.056935332470548966,
+              "same": 1.0,
+              "selfX": 0.4585031692805504,
+              "selfY": 0.04383124270835931
+            }
+          }
+        },
+        {
+          "first": "left",
+          "second": "left135",
+          "region": "head",
+          "samples": 26138,
+          "mask": "c7f55b123af666bbd7807269ef95ebc7b9432313604e6aa4684d382e492855c3",
+          "area": 20075.985048899922,
+          "mutual": 41223.29453435313,
+          "facing": 20081.28370543704,
+          "channels": {
+            "broad": {
+              "paired": 0.6634656277582861,
+              "same": 1.0,
+              "selfX": 0.9980430698455497,
+              "selfY": 0.9989043060717895
+            },
+            "mid": {
+              "paired": -0.0170375252690995,
+              "same": 1.0,
+              "selfX": 0.8677940630422623,
+              "selfY": 0.8951120380237719
+            },
+            "fine": {
+              "paired": -0.01312850271006359,
+              "same": 1.0,
+              "selfX": 0.21292896063144698,
+              "selfY": 0.3584999372108106
+            }
+          }
+        },
+        {
+          "first": "left",
+          "second": "left135",
+          "region": "crown",
+          "samples": 729,
+          "mask": "b88cd95b7649d1c2a3f9bc640da864fa0de47de646a89cbfc455c9b95878adb8",
+          "area": 2223.2832804601167,
+          "mutual": 8309.497376528901,
+          "facing": 2223.2832804601167,
+          "channels": {
+            "broad": {
+              "paired": 0.977897430984395,
+              "same": 1.0,
+              "selfX": 0.999869598699907,
+              "selfY": 0.9997589124127704
+            },
+            "mid": {
+              "paired": 0.06679073019709923,
+              "same": 1.0,
+              "selfX": 0.8029064630494047,
+              "selfY": 0.726807667764576
+            },
+            "fine": {
+              "paired": 0.022645106384314488,
+              "same": 1.0,
+              "selfX": 0.20628964781060516,
+              "selfY": 0.18321826291618798
+            }
+          }
+        },
+        {
+          "first": "left135",
+          "second": "rear",
+          "region": "head",
+          "samples": 13392,
+          "mask": "415c55cc8cd2488270a55b057a9150b0b9c995c03a5fd187db2449a49e2504db",
+          "area": 16976.88963571549,
+          "mutual": 36203.713497846926,
+          "facing": 17709.24840862842,
+          "channels": {
+            "broad": {
+              "paired": 0.7161610468531681,
+              "same": 1.0,
+              "selfX": 0.9984062785883572,
+              "selfY": 0.9995260930914732
+            },
+            "mid": {
+              "paired": 0.08951846465130774,
+              "same": 1.0,
+              "selfX": 0.8480059503629352,
+              "selfY": 0.8786136580682501
+            },
+            "fine": {
+              "paired": -0.01094865581999222,
+              "same": 1.0,
+              "selfX": 0.19617475587816302,
+              "selfY": 0.30118055834371144
+            }
+          }
+        },
+        {
+          "first": "left135",
+          "second": "rear",
+          "region": "crown",
+          "samples": 885,
+          "mask": "e8620bc1646b44145443d29d95cb9eb023013050921ce0a5b43ec2c430c027a7",
+          "area": 2841.2851974712376,
+          "mutual": 8097.291300437202,
+          "facing": 2841.2851974712376,
+          "channels": {
+            "broad": {
+              "paired": 0.6689408097417451,
+              "same": 1.0,
+              "selfX": 0.9995982398664095,
+              "selfY": 0.999521516444112
+            },
+            "mid": {
+              "paired": 0.018331680942360956,
+              "same": 1.0,
+              "selfX": 0.8267647388520711,
+              "selfY": 0.786319936585634
+            },
+            "fine": {
+              "paired": 0.01709776938874983,
+              "same": 1.0,
+              "selfX": 0.19790634943456148,
+              "selfY": 0.21772535608986368
+            }
+          }
+        },
+        {
+          "first": "rear",
+          "second": "right135",
+          "region": "head",
+          "samples": 14589,
+          "mask": "b39770d02cb98c805b7336c71f9ea15c06cccb07b0f43fae37df0f0725fb8797",
+          "area": 18183.027848356884,
+          "mutual": 37614.58378539079,
+          "facing": 18998.374383055267,
+          "channels": {
+            "broad": {
+              "paired": 0.576749450318395,
+              "same": 1.0,
+              "selfX": 0.9991614052405426,
+              "selfY": 0.9995878573435732
+            },
+            "mid": {
+              "paired": -0.05885506895717876,
+              "same": 1.0,
+              "selfX": 0.873011991858409,
+              "selfY": 0.9038709364003261
+            },
+            "fine": {
+              "paired": 0.0005483172276450908,
+              "same": 1.0,
+              "selfX": 0.18732478713497425,
+              "selfY": 0.2705065801734523
+            }
+          }
+        },
+        {
+          "first": "rear",
+          "second": "right135",
+          "region": "crown",
+          "samples": 921,
+          "mask": "7c01a35118cc9ccb2de13179cc6d1c61a6ece26042db51d39517fddb428d7f05",
+          "area": 2921.5118661580973,
+          "mutual": 8413.683639079496,
+          "facing": 2921.5118661580973,
+          "channels": {
+            "broad": {
+              "paired": 0.16795488106054354,
+              "same": 1.0,
+              "selfX": 0.9990397351249117,
+              "selfY": 0.9991743605285467
+            },
+            "mid": {
+              "paired": -0.06625482964375,
+              "same": 1.0,
+              "selfX": 0.8070168682386054,
+              "selfY": 0.7686494268369478
+            },
+            "fine": {
+              "paired": -0.05814508162022466,
+              "same": 1.0,
+              "selfX": 0.31031791731735636,
+              "selfY": 0.08346882451445696
+            }
+          }
+        },
+        {
+          "first": "right135",
+          "second": "right",
+          "region": "head",
+          "samples": 24899,
+          "mask": "08b9bd60ad15be6a9887c659034fc84d89a19ec3fa77e846121650bec8fe8445",
+          "area": 19948.766664063885,
+          "mutual": 41315.95851380986,
+          "facing": 20003.215893091685,
+          "channels": {
+            "broad": {
+              "paired": 0.5921058831590618,
+              "same": 1.0,
+              "selfX": 0.9968163761671558,
+              "selfY": 0.9991033286719359
+            },
+            "mid": {
+              "paired": 0.013351235207305202,
+              "same": 1.0,
+              "selfX": 0.9202228084752863,
+              "selfY": 0.9472469378918124
+            },
+            "fine": {
+              "paired": 0.008013607738430486,
+              "same": 1.0,
+              "selfX": 0.21418549540504764,
+              "selfY": 0.3884499122169801
+            }
+          }
+        },
+        {
+          "first": "right135",
+          "second": "right",
+          "region": "crown",
+          "samples": 762,
+          "mask": "4b58017c4e95cc9dccfa8f04c9f255d46245c971dd7c0ba69c2137507d9037d6",
+          "area": 2355.945339757779,
+          "mutual": 8390.266439867599,
+          "facing": 2355.945339757779,
+          "channels": {
+            "broad": {
+              "paired": 0.9518784872155943,
+              "same": 1.0,
+              "selfX": 0.9997859040635223,
+              "selfY": 0.9997750670991065
+            },
+            "mid": {
+              "paired": 0.03962028071178153,
+              "same": 1.0,
+              "selfX": 0.7834832200350953,
+              "selfY": 0.7146227044132446
+            },
+            "fine": {
+              "paired": 0.028912919986775955,
+              "same": 1.0,
+              "selfX": 0.17824320749270883,
+              "selfY": 0.17372404373786873
+            }
+          }
+        },
+        {
+          "first": "right",
+          "second": "right45",
+          "region": "head",
+          "samples": 46524,
+          "mask": "8caaa50a9b42e5ee8163295f28614d4b39eb348b0675f9e919ee843bdd8c5c3f",
+          "area": 17454.367340467652,
+          "mutual": 36576.102495069936,
+          "facing": 18031.65302671809,
+          "channels": {
+            "broad": {
+              "paired": 0.6980758913582144,
+              "same": 1.0,
+              "selfX": 0.9980196207279175,
+              "selfY": 0.996130162498118
+            },
+            "mid": {
+              "paired": 0.054635122441677834,
+              "same": 1.0,
+              "selfX": 0.9503267686495077,
+              "selfY": 0.9323282198049605
+            },
+            "fine": {
+              "paired": -0.0035394401864777365,
+              "same": 1.0,
+              "selfX": 0.5733645427693026,
+              "selfY": 0.3536458425630211
+            }
+          }
+        },
+        {
+          "first": "right",
+          "second": "right45",
+          "region": "crown",
+          "samples": 1197,
+          "mask": "8db4ac99afb3d3cd64d587e9f32afff2b70b5ba8fd328c9cabdb6fccdefe0118",
+          "area": 2311.268236196126,
+          "mutual": 7366.695445984511,
+          "facing": 2311.268236196126,
+          "channels": {
+            "broad": {
+              "paired": 0.5000602927462897,
+              "same": 1.0,
+              "selfX": 0.9981923250342739,
+              "selfY": 0.9987600422466507
+            },
+            "mid": {
+              "paired": 0.02857037895278193,
+              "same": 1.0,
+              "selfX": 0.8221250378596624,
+              "selfY": 0.8394388224550187
+            },
+            "fine": {
+              "paired": -0.023268535007211422,
+              "same": 1.0,
+              "selfX": 0.293740182480509,
+              "selfY": 0.22546204780909926
+            }
+          }
+        },
+        {
+          "first": "right45",
+          "second": "front",
+          "region": "head",
+          "samples": 97335,
+          "mask": "3a359bb0c63e5a5122d131a807562577f215beeb9bf475d46ef1e9e1a397f9b6",
+          "area": 19008.253490837607,
+          "mutual": 42714.29609389925,
+          "facing": 19475.98062258793,
+          "channels": {
+            "broad": {
+              "paired": 0.9007022426366905,
+              "same": 1.0,
+              "selfX": 0.9990096794924316,
+              "selfY": 0.9960834553144947
+            },
+            "mid": {
+              "paired": 0.3841920366938845,
+              "same": 1.0,
+              "selfX": 0.955908026307215,
+              "selfY": 0.9043874330487988
+            },
+            "fine": {
+              "paired": 0.09247747407336068,
+              "same": 1.0,
+              "selfX": 0.5431322639512363,
+              "selfY": 0.34014813974676883
+            }
+          }
+        },
+        {
+          "first": "right45",
+          "second": "front",
+          "region": "crown",
+          "samples": 2037,
+          "mask": "41e250524f6a725f45e96db30403aa998ea129453ebb19408d291102dd067df8",
+          "area": 2025.0388784815536,
+          "mutual": 9410.801285191572,
+          "facing": 2025.0388784815536,
+          "channels": {
+            "broad": {
+              "paired": 0.7400206421901474,
+              "same": 1.0,
+              "selfX": 0.9954584531372185,
+              "selfY": 0.9948578008899462
+            },
+            "mid": {
+              "paired": 0.15642181041073344,
+              "same": 1.0,
+              "selfX": 0.8690237266506396,
+              "selfY": 0.8549829600791278
+            },
+            "fine": {
+              "paired": -0.018110040792357923,
+              "same": 1.0,
+              "selfX": 0.5665752037489645,
+              "selfY": 0.4299165728144511
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "front",
+          "region": "head",
+          "samples": 131139,
+          "mask": "de85a75d77f179b46166e09416b48a07cad1c898c200f530eb3ccffb321a39b5",
+          "area": 25907.709138095714,
+          "mutual": 54944.498803590366,
+          "facing": 26383.68952130132,
+          "channels": {
+            "broad": {
+              "paired": 0.8786641383959446,
+              "same": 1.0,
+              "selfX": 0.9989212021772194,
+              "selfY": 0.9959119998412163
+            },
+            "mid": {
+              "paired": 0.037460636324714254,
+              "same": 1.0,
+              "selfX": 0.9460797803947183,
+              "selfY": 0.9061370805520269
+            },
+            "fine": {
+              "paired": -0.004300195209206964,
+              "same": 1.0,
+              "selfX": 0.561763510332668,
+              "selfY": 0.3349279270109435
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "front",
+          "region": "crown",
+          "samples": 2964,
+          "mask": "7a38b99ddc1e79e70ee8301d0f28922b0695edf3bd25242eddec2b3c0a5c7803",
+          "area": 3238.9930312930865,
+          "mutual": 12740.83157023685,
+          "facing": 3238.9930312930865,
+          "channels": {
+            "broad": {
+              "paired": 0.7950888085076965,
+              "same": 1.0,
+              "selfX": 0.9978492652699171,
+              "selfY": 0.9970695074101227
+            },
+            "mid": {
+              "paired": -0.07892292735103822,
+              "same": 1.0,
+              "selfX": 0.8447503690416006,
+              "selfY": 0.8400399599948745
+            },
+            "fine": {
+              "paired": -0.02394867527102311,
+              "same": 1.0,
+              "selfX": 0.521324697752558,
+              "selfY": 0.4897467550913347
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "left45",
+          "region": "head",
+          "samples": 89313,
+          "mask": "09bb4d9a746bd07a802b8930f5fab142d8025dbe331fd54317c068cc56ba5c47",
+          "area": 17958.3182161828,
+          "mutual": 40305.19115625699,
+          "facing": 18420.59553018598,
+          "channels": {
+            "broad": {
+              "paired": 0.9583948385940702,
+              "same": 1.0,
+              "selfX": 0.9990419339278241,
+              "selfY": 0.996087810166327
+            },
+            "mid": {
+              "paired": 0.41555243879497167,
+              "same": 1.0,
+              "selfX": 0.9437598682388407,
+              "selfY": 0.9040683262919352
+            },
+            "fine": {
+              "paired": 0.08371892106117734,
+              "same": 1.0,
+              "selfX": 0.5162647137611479,
+              "selfY": 0.35356007328623956
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "left45",
+          "region": "crown",
+          "samples": 2271,
+          "mask": "d21826600848e0a2bea5c668c9ca647dd41cc2d7b99fb741b9fa38f9aaed7213",
+          "area": 2493.553785351981,
+          "mutual": 9796.229445377887,
+          "facing": 2493.553785351981,
+          "channels": {
+            "broad": {
+              "paired": 0.7641765709132943,
+              "same": 1.0,
+              "selfX": 0.9982133474048763,
+              "selfY": 0.9973527048828804
+            },
+            "mid": {
+              "paired": 0.03842830879659781,
+              "same": 1.0,
+              "selfX": 0.8379251506741552,
+              "selfY": 0.8354244413059352
+            },
+            "fine": {
+              "paired": -0.03940011486581755,
+              "same": 1.0,
+              "selfX": 0.47429725453688537,
+              "selfY": 0.45797964046384476
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "left",
+          "region": "head",
+          "samples": 25015,
+          "mask": "6b65cce7089e03e9d6e8acd4616b180ba7f014f4ae9917ccb6d35a0a6c37f738",
+          "area": 5738.180320349332,
+          "mutual": 26405.31483373244,
+          "facing": 6241.074235754406,
+          "channels": {
+            "broad": {
+              "paired": 0.8331384297980148,
+              "same": 1.0,
+              "selfX": 0.9987132323597347,
+              "selfY": 0.9943082915042473
+            },
+            "mid": {
+              "paired": 0.14075565751174426,
+              "same": 1.0,
+              "selfX": 0.9621589528156095,
+              "selfY": 0.9123449566495909
+            },
+            "fine": {
+              "paired": 0.03409497502431685,
+              "same": 1.0,
+              "selfX": 0.6666873038580862,
+              "selfY": 0.2368270367773236
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "left",
+          "region": "crown",
+          "samples": 345,
+          "mask": "6ae13860304ee9dd70b9f607b58a2c66ad09b19c231fe72f3506b7c52cda2078",
+          "area": 490.3806746559917,
+          "mutual": 6247.376773044323,
+          "facing": 490.3806746559917,
+          "channels": {
+            "broad": {
+              "paired": 0.8838505057337935,
+              "same": 1.0,
+              "selfX": 0.9978888038982158,
+              "selfY": 0.9979156594800945
+            },
+            "mid": {
+              "paired": -0.18408982595440934,
+              "same": 1.0,
+              "selfX": 0.8477987968812771,
+              "selfY": 0.8074151043236769
+            },
+            "fine": {
+              "paired": 0.029133824391056225,
+              "same": 1.0,
+              "selfX": 0.3977985047896579,
+              "selfY": 0.4175276081597466
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "left135",
+          "region": "head",
+          "samples": 0,
+          "mask": "12e9a421e36321de08e98c6cc38e96e169fb4de40d0b0ebdf29436c6a11b08cb",
+          "area": 0.0,
+          "mutual": 12577.240544364151,
+          "facing": 0.0,
+          "channels": {
+            "broad": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "mid": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "fine": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "left135",
+          "region": "crown",
+          "samples": 0,
+          "mask": "12e9a421e36321de08e98c6cc38e96e169fb4de40d0b0ebdf29436c6a11b08cb",
+          "area": 0.0,
+          "mutual": 3655.07261566178,
+          "facing": 0.0,
+          "channels": {
+            "broad": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "mid": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "fine": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "rear",
+          "region": "head",
+          "samples": 0,
+          "mask": "12e9a421e36321de08e98c6cc38e96e169fb4de40d0b0ebdf29436c6a11b08cb",
+          "area": 0.0,
+          "mutual": 1913.0324958379456,
+          "facing": 0.0,
+          "channels": {
+            "broad": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "mid": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "fine": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "rear",
+          "region": "crown",
+          "samples": 0,
+          "mask": "12e9a421e36321de08e98c6cc38e96e169fb4de40d0b0ebdf29436c6a11b08cb",
+          "area": 0.0,
+          "mutual": 1306.2815136916183,
+          "facing": 0.0,
+          "channels": {
+            "broad": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "mid": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "fine": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "right135",
+          "region": "head",
+          "samples": 0,
+          "mask": "12e9a421e36321de08e98c6cc38e96e169fb4de40d0b0ebdf29436c6a11b08cb",
+          "area": 0.0,
+          "mutual": 12520.041731443944,
+          "facing": 0.0,
+          "channels": {
+            "broad": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "mid": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "fine": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "right135",
+          "region": "crown",
+          "samples": 0,
+          "mask": "12e9a421e36321de08e98c6cc38e96e169fb4de40d0b0ebdf29436c6a11b08cb",
+          "area": 0.0,
+          "mutual": 3590.0228010163273,
+          "facing": 0.0,
+          "channels": {
+            "broad": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "mid": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "fine": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "right",
+          "region": "head",
+          "samples": 20321,
+          "mask": "2f59416232c046483acc2722c9aa1ab3258292bc5bfb056532a39cc9b60bb2c4",
+          "area": 5423.531799045859,
+          "mutual": 26095.228055545194,
+          "facing": 5883.375303889678,
+          "channels": {
+            "broad": {
+              "paired": 0.7349932228548568,
+              "same": 1.0,
+              "selfX": 0.9985617562670445,
+              "selfY": 0.9948066655694412
+            },
+            "mid": {
+              "paired": 0.2503220051759117,
+              "same": 1.0,
+              "selfX": 0.9617563830299855,
+              "selfY": 0.9145502973259404
+            },
+            "fine": {
+              "paired": 0.0691707485746513,
+              "same": 1.0,
+              "selfX": 0.6752140610330192,
+              "selfY": 0.07620313787984496
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "right",
+          "region": "crown",
+          "samples": 402,
+          "mask": "0909af547fc97668439dda0f19e3a967b769a4b4b66ea4cba8ff60b6c0f44545",
+          "area": 543.7049825355853,
+          "mutual": 6506.80349006967,
+          "facing": 543.7049825355853,
+          "channels": {
+            "broad": {
+              "paired": -0.1288913982480273,
+              "same": 1.0,
+              "selfX": 0.9954230067841513,
+              "selfY": 0.9976626595811389
+            },
+            "mid": {
+              "paired": -0.04567321367655234,
+              "same": 1.0,
+              "selfX": 0.8802887804027131,
+              "selfY": 0.8473205340856585
+            },
+            "fine": {
+              "paired": -0.07368482618157395,
+              "same": 1.0,
+              "selfX": 0.5766751022373694,
+              "selfY": 0.4665511323220275
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "right45",
+          "region": "head",
+          "samples": 92776,
+          "mask": "3a6e1e8deeca12ffe3e6666d1d21a79e160b1d9f399fe888efe8f69258cb3815",
+          "area": 18925.482014528745,
+          "mutual": 41160.480623821204,
+          "facing": 19390.527675312667,
+          "channels": {
+            "broad": {
+              "paired": 0.9248600650233181,
+              "same": 1.0,
+              "selfX": 0.9989782037983683,
+              "selfY": 0.996038187025541
+            },
+            "mid": {
+              "paired": 0.2825250291548116,
+              "same": 1.0,
+              "selfX": 0.9450990256250172,
+              "selfY": 0.9038007364478725
+            },
+            "fine": {
+              "paired": 0.06932628830876664,
+              "same": 1.0,
+              "selfX": 0.5273130914115383,
+              "selfY": 0.3181889752181234
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "right45",
+          "region": "crown",
+          "samples": 2301,
+          "mask": "b48dee2f9a52154efeec25f6c7186bd1c5b21d815a700a0e8fce6fae5f28ecff",
+          "area": 2466.2266237522817,
+          "mutual": 9614.833279407114,
+          "facing": 2466.2266237522817,
+          "channels": {
+            "broad": {
+              "paired": 0.7997267973315025,
+              "same": 1.0,
+              "selfX": 0.9988513543643576,
+              "selfY": 0.9984796540273664
+            },
+            "mid": {
+              "paired": 0.24470555576208242,
+              "same": 1.0,
+              "selfX": 0.8498169511634494,
+              "selfY": 0.8445837385030248
+            },
+            "fine": {
+              "paired": -0.011462082569029535,
+              "same": 1.0,
+              "selfX": 0.5400932771319928,
+              "selfY": 0.4912988470052065
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "front",
+          "region": "head",
+          "samples": 128982,
+          "mask": "dca3930667ae12c0984c4d0bc1be60a3991967ee3825c6a42d71a8f5a846e145",
+          "area": 23209.619032048908,
+          "mutual": 49835.927186578745,
+          "facing": 23609.479243853795,
+          "channels": {
+            "broad": {
+              "paired": 0.7988578868212397,
+              "same": 1.0,
+              "selfX": 0.9988012728981832,
+              "selfY": 0.9958133365966658
+            },
+            "mid": {
+              "paired": 0.18621822156557902,
+              "same": 1.0,
+              "selfX": 0.9616448034080173,
+              "selfY": 0.9292660588560252
+            },
+            "fine": {
+              "paired": 0.07819361546541735,
+              "same": 1.0,
+              "selfX": 0.5682545933367894,
+              "selfY": 0.3710566290486439
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "front",
+          "region": "crown",
+          "samples": 1329,
+          "mask": "b1f1c28dccf697668c7dd84432b50677a790d7f1a94cd1b21b058bb41a1d78e6",
+          "area": 1044.5495637155918,
+          "mutual": 6531.220163693256,
+          "facing": 1044.5495637155918,
+          "channels": {
+            "broad": {
+              "paired": 0.6951868537741409,
+              "same": 1.0,
+              "selfX": 0.9962565002669012,
+              "selfY": 0.9950682528450624
+            },
+            "mid": {
+              "paired": -0.15472095730579108,
+              "same": 1.0,
+              "selfX": 0.8757545221393964,
+              "selfY": 0.8261175985473415
+            },
+            "fine": {
+              "paired": -0.023959394556136413,
+              "same": 1.0,
+              "selfX": 0.6583194735850545,
+              "selfY": 0.44939595497985974
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "left45",
+          "region": "head",
+          "samples": 92551,
+          "mask": "0624da831acc147158dd666cc666095f7a0682b66483e86500dcbc26dd691ae1",
+          "area": 16765.286112395122,
+          "mutual": 40270.40528446912,
+          "facing": 17183.28234097777,
+          "channels": {
+            "broad": {
+              "paired": 0.889643498881797,
+              "same": 1.0,
+              "selfX": 0.9989650813669307,
+              "selfY": 0.9961827507258291
+            },
+            "mid": {
+              "paired": 0.27236599721811605,
+              "same": 1.0,
+              "selfX": 0.9558276200826306,
+              "selfY": 0.9210983691813452
+            },
+            "fine": {
+              "paired": 0.04015734440165935,
+              "same": 1.0,
+              "selfX": 0.4923320992805334,
+              "selfY": 0.33772554994727755
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "left45",
+          "region": "crown",
+          "samples": 1134,
+          "mask": "9f93d7731d9852f22e8156d203b1fccfd556c93fd22b55575acb486ef43f8730",
+          "area": 871.1606381159444,
+          "mutual": 5542.230450897061,
+          "facing": 871.1606381159444,
+          "channels": {
+            "broad": {
+              "paired": 0.7795064550401417,
+              "same": 1.0,
+              "selfX": 0.99669899398488,
+              "selfY": 0.9955110050494862
+            },
+            "mid": {
+              "paired": -0.05308449712733384,
+              "same": 1.0,
+              "selfX": 0.881972274331156,
+              "selfY": 0.8226272665636454
+            },
+            "fine": {
+              "paired": -0.06599059899481369,
+              "same": 1.0,
+              "selfX": 0.6870220345439759,
+              "selfY": 0.4379036966246241
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "left",
+          "region": "head",
+          "samples": 26133,
+          "mask": "74ecfb62d00bdacf915d0444e22bfd4a35ebd165c377428c2bd0cfd3111fd9ea",
+          "area": 5371.576142365702,
+          "mutual": 26396.691614232175,
+          "facing": 5717.366151126824,
+          "channels": {
+            "broad": {
+              "paired": 0.7000996460866488,
+              "same": 1.0,
+              "selfX": 0.9984253523271559,
+              "selfY": 0.9941230449196113
+            },
+            "mid": {
+              "paired": 0.17538168135673715,
+              "same": 1.0,
+              "selfX": 0.9579703050323966,
+              "selfY": 0.9261340190319471
+            },
+            "fine": {
+              "paired": 0.04737649186455629,
+              "same": 1.0,
+              "selfX": 0.6819703398315752,
+              "selfY": 0.31797121518705757
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "left",
+          "region": "crown",
+          "samples": 21,
+          "mask": "0c1fed4a135913415054fdcb382c48dbfeb61aa1f24fea1714215697980dbb7e",
+          "area": 19.40575574343798,
+          "mutual": 2681.8563876012877,
+          "facing": 19.40575574343798,
+          "channels": {
+            "broad": {
+              "paired": 0.8611519669900474,
+              "same": 1.0,
+              "selfX": 0.983250851242993,
+              "selfY": 0.99491735108996
+            },
+            "mid": {
+              "paired": 0.009890086402220373,
+              "same": 1.0,
+              "selfX": 0.8240389232711814,
+              "selfY": 0.8021616140267603
+            },
+            "fine": {
+              "paired": 0.1351298895964572,
+              "same": 1.0,
+              "selfX": 0.7380527532281257,
+              "selfY": 0.4533776942367943
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "left135",
+          "region": "head",
+          "samples": 0,
+          "mask": "12e9a421e36321de08e98c6cc38e96e169fb4de40d0b0ebdf29436c6a11b08cb",
+          "area": 0.0,
+          "mutual": 11831.683856729369,
+          "facing": 0.0,
+          "channels": {
+            "broad": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "mid": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "fine": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "left135",
+          "region": "crown",
+          "samples": 0,
+          "mask": "12e9a421e36321de08e98c6cc38e96e169fb4de40d0b0ebdf29436c6a11b08cb",
+          "area": 0.0,
+          "mutual": 579.2610578457325,
+          "facing": 0.0,
+          "channels": {
+            "broad": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "mid": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "fine": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "rear",
+          "region": "head",
+          "samples": 0,
+          "mask": "12e9a421e36321de08e98c6cc38e96e169fb4de40d0b0ebdf29436c6a11b08cb",
+          "area": 0.0,
+          "mutual": 155.412364166827,
+          "facing": 0.0,
+          "channels": {
+            "broad": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "mid": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "fine": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "rear",
+          "region": "crown",
+          "samples": 0,
+          "mask": "12e9a421e36321de08e98c6cc38e96e169fb4de40d0b0ebdf29436c6a11b08cb",
+          "area": 0.0,
+          "mutual": 0.0,
+          "facing": 0.0,
+          "channels": {
+            "broad": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "mid": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "fine": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "right135",
+          "region": "head",
+          "samples": 0,
+          "mask": "12e9a421e36321de08e98c6cc38e96e169fb4de40d0b0ebdf29436c6a11b08cb",
+          "area": 0.0,
+          "mutual": 10628.77723365166,
+          "facing": 0.0,
+          "channels": {
+            "broad": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "mid": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "fine": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "right135",
+          "region": "crown",
+          "samples": 0,
+          "mask": "12e9a421e36321de08e98c6cc38e96e169fb4de40d0b0ebdf29436c6a11b08cb",
+          "area": 0.0,
+          "mutual": 656.2031842907229,
+          "facing": 0.0,
+          "channels": {
+            "broad": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "mid": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "fine": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "right",
+          "region": "head",
+          "samples": 19602,
+          "mask": "adb8b10e30c16133b98450fef2bb69d255340abc1862d84506b1134810809e97",
+          "area": 4631.99352991414,
+          "mutual": 25001.314283964115,
+          "facing": 4947.25554510391,
+          "channels": {
+            "broad": {
+              "paired": 0.6588072108854824,
+              "same": 1.0,
+              "selfX": 0.9988106321421718,
+              "selfY": 0.995067330043408
+            },
+            "mid": {
+              "paired": 0.041403989146646426,
+              "same": 1.0,
+              "selfX": 0.9576680397175791,
+              "selfY": 0.932007185199638
+            },
+            "fine": {
+              "paired": 0.04280004975325363,
+              "same": 1.0,
+              "selfX": 0.6416044600425552,
+              "selfY": 0.27702245187478736
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "right",
+          "region": "crown",
+          "samples": 30,
+          "mask": "540cb2b44ed6d6375e28904ce52310a0daf8cbb7159f2f4ddade6b8514c6be56",
+          "area": 24.521096305013934,
+          "mutual": 3009.232583357809,
+          "facing": 24.521096305013934,
+          "channels": {
+            "broad": {
+              "paired": -0.5250085372351418,
+              "same": 1.0,
+              "selfX": 0.9895969244196923,
+              "selfY": 0.9938502240490668
+            },
+            "mid": {
+              "paired": 0.00910434629926564,
+              "same": 1.0,
+              "selfX": 0.8622558758611119,
+              "selfY": 0.9503771473724377
+            },
+            "fine": {
+              "paired": -0.23111665306185977,
+              "same": 1.0,
+              "selfX": 0.6491109848527872,
+              "selfY": 0.5193865517137686
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "right45",
+          "region": "head",
+          "samples": 95052,
+          "mask": "24b36fe2aed470c1d9cfb106db630d397855a08076678d4e9d269ed5c1913728",
+          "area": 17457.01756631959,
+          "mutual": 40103.95942070537,
+          "facing": 17904.435368336723,
+          "channels": {
+            "broad": {
+              "paired": 0.9099825473793622,
+              "same": 1.0,
+              "selfX": 0.9989820081764453,
+              "selfY": 0.9960918357743164
+            },
+            "mid": {
+              "paired": 0.31291423653126826,
+              "same": 1.0,
+              "selfX": 0.9581285508686653,
+              "selfY": 0.9247375682544952
+            },
+            "fine": {
+              "paired": 0.08298167223627825,
+              "same": 1.0,
+              "selfX": 0.5160036130085917,
+              "selfY": 0.3570696998519495
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "right45",
+          "region": "crown",
+          "samples": 1161,
+          "mask": "d459d7e84dd56db8440d457e709ee4fbcce8f913f5fac3b6bf425dedc996f92c",
+          "area": 878.1943241279023,
+          "mutual": 5605.7815444320295,
+          "facing": 878.1943241279023,
+          "channels": {
+            "broad": {
+              "paired": 0.7752393725400141,
+              "same": 1.0,
+              "selfX": 0.9968109722959613,
+              "selfY": 0.9955784783306132
+            },
+            "mid": {
+              "paired": -0.02925848195133112,
+              "same": 1.0,
+              "selfX": 0.8749535564473315,
+              "selfY": 0.8257472081553574
+            },
+            "fine": {
+              "paired": -0.07826648286141108,
+              "same": 1.0,
+              "selfX": 0.6611915980341017,
+              "selfY": 0.46332577382342843
+            }
+          }
+        }
+      ]
+    },
+    "steeper": {
+      "excluded": "colour review"
+    },
+    "diffuse": {
+      "source": "8b8debf8c59629a162a43d1d69fd5fcbb5b08f693bcfa677a5e0319a8ceb2ad4",
+      "pairs": [
+        {
+          "first": "portrait",
+          "second": "front",
+          "region": "head",
+          "samples": 101049,
+          "mask": "a494056c2ed9bb095442709093c3cf2894f35f4409deaed0c74d0460002e783a",
+          "area": 25297.52333421827,
+          "mutual": 53952.780401870565,
+          "facing": 27991.64312495881,
+          "channels": {
+            "broad": {
+              "paired": 0.6082901555574907,
+              "same": 1.0,
+              "selfX": 0.9994577319978493,
+              "selfY": 0.9988100956587985
+            },
+            "mid": {
+              "paired": 0.8249604625058419,
+              "same": 1.0,
+              "selfX": 0.9498541426390749,
+              "selfY": 0.8979283686404393
+            },
+            "fine": {
+              "paired": 0.2824603581489032,
+              "same": 1.0,
+              "selfX": 0.40470922096127143,
+              "selfY": 0.17163354138890766
+            }
+          }
+        },
+        {
+          "first": "portrait",
+          "second": "front",
+          "region": "crown",
+          "samples": 2964,
+          "mask": "7a38b99ddc1e79e70ee8301d0f28922b0695edf3bd25242eddec2b3c0a5c7803",
+          "area": 3238.9930312930865,
+          "mutual": 10276.951095202421,
+          "facing": 3238.9930312930865,
+          "channels": {
+            "broad": {
+              "paired": 0.7028036244077827,
+              "same": 1.0,
+              "selfX": 0.9999225424755289,
+              "selfY": 0.9999079554796132
+            },
+            "mid": {
+              "paired": 0.5536146741895709,
+              "same": 1.0,
+              "selfX": 0.854973834120342,
+              "selfY": 0.8079698739721751
+            },
+            "fine": {
+              "paired": 0.09533146872327836,
+              "same": 1.0,
+              "selfX": 0.35478841450436266,
+              "selfY": 0.11834672233431096
+            }
+          }
+        },
+        {
+          "first": "front",
+          "second": "left45",
+          "region": "head",
+          "samples": 90193,
+          "mask": "d57106eb3dd2e93e685d803fd10f5931e8e732acce99bf4dfd85d041032ec186",
+          "area": 17252.853368944197,
+          "mutual": 39686.99354922064,
+          "facing": 18060.455741700825,
+          "channels": {
+            "broad": {
+              "paired": 0.922406529747801,
+              "same": 1.0,
+              "selfX": 0.9989734494123067,
+              "selfY": 0.9958238821673393
+            },
+            "mid": {
+              "paired": 0.28573710951200715,
+              "same": 1.0,
+              "selfX": 0.9520553945153749,
+              "selfY": 0.8982751823682237
+            },
+            "fine": {
+              "paired": 0.031194028873365514,
+              "same": 1.0,
+              "selfX": 0.40835124425555486,
+              "selfY": 0.2692350162755502
+            }
+          }
+        },
+        {
+          "first": "front",
+          "second": "left45",
+          "region": "crown",
+          "samples": 1920,
+          "mask": "5f8e5d892ae3c10c5ebce510794bb5b1098643cf40f289b2232873daa1cdd996",
+          "area": 1950.535766775559,
+          "mutual": 8167.905212293347,
+          "facing": 1950.535766775559,
+          "channels": {
+            "broad": {
+              "paired": 0.8150112895253325,
+              "same": 1.0,
+              "selfX": 0.997607045521583,
+              "selfY": 0.9965640481905572
+            },
+            "mid": {
+              "paired": 0.0754942184060131,
+              "same": 1.0,
+              "selfX": 0.8653286126331109,
+              "selfY": 0.8224155266337472
+            },
+            "fine": {
+              "paired": 0.02072819399127324,
+              "same": 1.0,
+              "selfX": 0.47972381154375526,
+              "selfY": 0.3291687781165854
+            }
+          }
+        },
+        {
+          "first": "left45",
+          "second": "left",
+          "region": "head",
+          "samples": 57043,
+          "mask": "ab69cfb756113fe285d662534cfeeb387271df26b3f468b9b1e18a79d63ff6f6",
+          "area": 20201.3716081671,
+          "mutual": 38804.46310298724,
+          "facing": 20858.240771660312,
+          "channels": {
+            "broad": {
+              "paired": 0.7491545800940802,
+              "same": 1.0,
+              "selfX": 0.9983275278253204,
+              "selfY": 0.994852029742853
+            },
+            "mid": {
+              "paired": 0.10969283821654052,
+              "same": 1.0,
+              "selfX": 0.9450805220039047,
+              "selfY": 0.9117804468045914
+            },
+            "fine": {
+              "paired": 0.04085792192150922,
+              "same": 1.0,
+              "selfX": 0.5045476092818415,
+              "selfY": 0.2434780952961829
+            }
+          }
+        },
+        {
+          "first": "left45",
+          "second": "left",
+          "region": "crown",
+          "samples": 1308,
+          "mask": "2fa7db86b1c9f5e61b2df59349adcdf97177371f5c649b2796c3c1004c46e6cf",
+          "area": 2680.827724636956,
+          "mutual": 7870.218674935479,
+          "facing": 2680.827724636956,
+          "channels": {
+            "broad": {
+              "paired": 0.6045778173072757,
+              "same": 1.0,
+              "selfX": 0.9988960159744636,
+              "selfY": 0.9992351831334031
+            },
+            "mid": {
+              "paired": -0.058325451933202765,
+              "same": 1.0,
+              "selfX": 0.8711613203515188,
+              "selfY": 0.8122572197226856
+            },
+            "fine": {
+              "paired": 0.04758160512827361,
+              "same": 1.0,
+              "selfX": 0.34664937042098226,
+              "selfY": 0.146662477068556
+            }
+          }
+        },
+        {
+          "first": "left",
+          "second": "left135",
+          "region": "head",
+          "samples": 24087,
+          "mask": "98e3b550f2772b529e571a37963f655cc01b55f76eb50e66ea6178b521d9d3c2",
+          "area": 19202.348294119256,
+          "mutual": 39593.45955350724,
+          "facing": 19202.348294119256,
+          "channels": {
+            "broad": {
+              "paired": 0.5250632082654917,
+              "same": 1.0,
+              "selfX": 0.9988394420696943,
+              "selfY": 0.9990131988596309
+            },
+            "mid": {
+              "paired": 0.03891027784857831,
+              "same": 1.0,
+              "selfX": 0.8860050883191426,
+              "selfY": 0.9051576324222798
+            },
+            "fine": {
+              "paired": -0.0030331854440100105,
+              "same": 1.0,
+              "selfX": 0.20015443839367414,
+              "selfY": 0.40871759548168196
+            }
+          }
+        },
+        {
+          "first": "left",
+          "second": "left135",
+          "region": "crown",
+          "samples": 747,
+          "mask": "2975abf036efd48a4248c96710de85d56f04cd89f521747269f1d66ad7f9185a",
+          "area": 2289.524834404153,
+          "mutual": 8306.850487388103,
+          "facing": 2289.524834404153,
+          "channels": {
+            "broad": {
+              "paired": 0.7490179775067051,
+              "same": 1.0,
+              "selfX": 0.9998050382795699,
+              "selfY": 0.9997793538808287
+            },
+            "mid": {
+              "paired": -0.010534162079292876,
+              "same": 1.0,
+              "selfX": 0.7621077884810191,
+              "selfY": 0.7345441870655579
+            },
+            "fine": {
+              "paired": -0.0410279757140679,
+              "same": 1.0,
+              "selfX": 0.13478337363453274,
+              "selfY": 0.250995285497362
+            }
+          }
+        },
+        {
+          "first": "left135",
+          "second": "rear",
+          "region": "head",
+          "samples": 12969,
+          "mask": "fe694b51cb8e87a047ffeb5375b454eeea34c846cbf1ec463ad5fa57e20beac0",
+          "area": 16541.054299235784,
+          "mutual": 35276.077966500336,
+          "facing": 17174.016194632997,
+          "channels": {
+            "broad": {
+              "paired": 0.6335847388185634,
+              "same": 1.0,
+              "selfX": 0.9985229750024128,
+              "selfY": 0.9995409118081102
+            },
+            "mid": {
+              "paired": 0.044806395357878906,
+              "same": 1.0,
+              "selfX": 0.8542864425719617,
+              "selfY": 0.8799555360378417
+            },
+            "fine": {
+              "paired": 0.0023228810849085695,
+              "same": 1.0,
+              "selfX": 0.2024921985572009,
+              "selfY": 0.3356675702907846
+            }
+          }
+        },
+        {
+          "first": "left135",
+          "second": "rear",
+          "region": "crown",
+          "samples": 963,
+          "mask": "606c67173e4c04d827ef5c1de56be9957ff73e4b2729ce336783e48a469868e6",
+          "area": 3113.426356711293,
+          "mutual": 8310.248839092086,
+          "facing": 3113.426356711293,
+          "channels": {
+            "broad": {
+              "paired": 0.024455880174403796,
+              "same": 1.0,
+              "selfX": 0.9994058334945919,
+              "selfY": 0.9995568530302862
+            },
+            "mid": {
+              "paired": -0.03049029006881994,
+              "same": 1.0,
+              "selfX": 0.8050633363019699,
+              "selfY": 0.7602420242000144
+            },
+            "fine": {
+              "paired": 0.009424849858994522,
+              "same": 1.0,
+              "selfX": 0.3281324219188201,
+              "selfY": 0.1449096371974411
+            }
+          }
+        },
+        {
+          "first": "rear",
+          "second": "right135",
+          "region": "head",
+          "samples": 15573,
+          "mask": "741d01ae0a23c04646f6e7c6c48367c89efeff081a110ef649eae66e680342fb",
+          "area": 18965.322398741526,
+          "mutual": 38309.91454265991,
+          "facing": 19873.595967164118,
+          "channels": {
+            "broad": {
+              "paired": 0.8288657121460788,
+              "same": 1.0,
+              "selfX": 0.9991481782832161,
+              "selfY": 0.9995902823134877
+            },
+            "mid": {
+              "paired": 0.030887905630242442,
+              "same": 1.0,
+              "selfX": 0.8506617051188022,
+              "selfY": 0.8895400223709493
+            },
+            "fine": {
+              "paired": -0.012482257366960776,
+              "same": 1.0,
+              "selfX": 0.20629233133838806,
+              "selfY": 0.28700887860634255
+            }
+          }
+        },
+        {
+          "first": "rear",
+          "second": "right135",
+          "region": "crown",
+          "samples": 1008,
+          "mask": "eabef50a0430413904a5099aff41f1fba7885c64eda9b0118c3497d893656919",
+          "area": 3198.3353664159818,
+          "mutual": 8622.225426960616,
+          "facing": 3198.3353664159818,
+          "channels": {
+            "broad": {
+              "paired": 0.0895566122260475,
+              "same": 1.0,
+              "selfX": 0.9991395566153539,
+              "selfY": 0.998922127351753
+            },
+            "mid": {
+              "paired": 0.030738795252827605,
+              "same": 1.0,
+              "selfX": 0.8193294910330107,
+              "selfY": 0.7340413449661687
+            },
+            "fine": {
+              "paired": -0.019672780102428174,
+              "same": 1.0,
+              "selfX": 0.3949978801947117,
+              "selfY": -0.024181149025477456
+            }
+          }
+        },
+        {
+          "first": "right135",
+          "second": "right",
+          "region": "head",
+          "samples": 20566,
+          "mask": "d1a53db54a0ab9dfc840cf1cbb838b5689460826715ac54011417c9eb19005b4",
+          "area": 18431.234879621734,
+          "mutual": 40016.44926522911,
+          "facing": 18496.846219099418,
+          "channels": {
+            "broad": {
+              "paired": 0.5804142308160029,
+              "same": 1.0,
+              "selfX": 0.9979857151052823,
+              "selfY": 0.9989675950318339
+            },
+            "mid": {
+              "paired": -0.002220058875237121,
+              "same": 1.0,
+              "selfX": 0.7924227151441317,
+              "selfY": 0.8727270499905246
+            },
+            "fine": {
+              "paired": 0.008133319233852361,
+              "same": 1.0,
+              "selfX": 0.12617179781434415,
+              "selfY": 0.4235054418437732
+            }
+          }
+        },
+        {
+          "first": "right135",
+          "second": "right",
+          "region": "crown",
+          "samples": 717,
+          "mask": "d8266d9740998545af42562fb6f3ad8c686a4872eaaf5f3133ea2437cb82c05d",
+          "area": 2222.4249577023684,
+          "mutual": 8617.325248865309,
+          "facing": 2222.4249577023684,
+          "channels": {
+            "broad": {
+              "paired": 0.7607395273264441,
+              "same": 1.0,
+              "selfX": 0.9996677025059674,
+              "selfY": 0.9996058301567572
+            },
+            "mid": {
+              "paired": 0.057074591144530104,
+              "same": 1.0,
+              "selfX": 0.76016957179065,
+              "selfY": 0.708784458782595
+            },
+            "fine": {
+              "paired": 0.036395391269290825,
+              "same": 1.0,
+              "selfX": 0.2688618703708823,
+              "selfY": 0.08237762015575516
+            }
+          }
+        },
+        {
+          "first": "right",
+          "second": "right45",
+          "region": "head",
+          "samples": 47822,
+          "mask": "703da75df68579b8d4374353c6886b4deffa7a56c5c3c47f40a7d28dc9e2b4d2",
+          "area": 18982.492363177364,
+          "mutual": 37357.0687171061,
+          "facing": 19453.930265138315,
+          "channels": {
+            "broad": {
+              "paired": 0.49564404429782777,
+              "same": 1.0,
+              "selfX": 0.9983113321838911,
+              "selfY": 0.9959492451579269
+            },
+            "mid": {
+              "paired": 0.06127640711925829,
+              "same": 1.0,
+              "selfX": 0.9511142534445238,
+              "selfY": 0.925433696027027
+            },
+            "fine": {
+              "paired": 0.02291296810014076,
+              "same": 1.0,
+              "selfX": 0.46611857632512393,
+              "selfY": 0.2714273908086411
+            }
+          }
+        },
+        {
+          "first": "right",
+          "second": "right45",
+          "region": "crown",
+          "samples": 1377,
+          "mask": "2027c4f4a44668976cb9481c2f8932bc9aa12e3223d975d8cbf2755f4c876117",
+          "area": 2812.3451555236397,
+          "mutual": 7969.715251598069,
+          "facing": 2812.3451555236397,
+          "channels": {
+            "broad": {
+              "paired": 0.5652949925976609,
+              "same": 1.0,
+              "selfX": 0.9993142781679548,
+              "selfY": 0.9993734792105008
+            },
+            "mid": {
+              "paired": 0.010197131176731211,
+              "same": 1.0,
+              "selfX": 0.8156719204884021,
+              "selfY": 0.8227155425964815
+            },
+            "fine": {
+              "paired": 0.0030078249256755263,
+              "same": 1.0,
+              "selfX": 0.28233640680611677,
+              "selfY": 0.2886592157081198
+            }
+          }
+        },
+        {
+          "first": "right45",
+          "second": "front",
+          "region": "head",
+          "samples": 88552,
+          "mask": "29c3cfb7aa0a2a83547a10193d09b63990f34e5b4395b390ccf070074660238c",
+          "area": 17429.482863520745,
+          "mutual": 40746.54452518394,
+          "facing": 18136.183662458952,
+          "channels": {
+            "broad": {
+              "paired": 0.8668174691732716,
+              "same": 1.0,
+              "selfX": 0.998791523811247,
+              "selfY": 0.9955583163189863
+            },
+            "mid": {
+              "paired": 0.16479363356743904,
+              "same": 1.0,
+              "selfX": 0.9569352186307589,
+              "selfY": 0.9012709959948084
+            },
+            "fine": {
+              "paired": 0.03624844308324398,
+              "same": 1.0,
+              "selfX": 0.5201785734723793,
+              "selfY": 0.3053734453684225
+            }
+          }
+        },
+        {
+          "first": "right45",
+          "second": "front",
+          "region": "crown",
+          "samples": 1926,
+          "mask": "73d10bf291d427b05db63749ea45b0914d77c67f988a4a554cfd65a2546883b3",
+          "area": 1914.6144459189954,
+          "mutual": 8879.307705950529,
+          "facing": 1914.6144459189954,
+          "channels": {
+            "broad": {
+              "paired": 0.5255728604772618,
+              "same": 1.0,
+              "selfX": 0.9960581463170457,
+              "selfY": 0.9958870601979628
+            },
+            "mid": {
+              "paired": -0.04356411165945506,
+              "same": 1.0,
+              "selfX": 0.8596468603545878,
+              "selfY": 0.844556904879876
+            },
+            "fine": {
+              "paired": -0.018744048454607865,
+              "same": 1.0,
+              "selfX": 0.5862139353283708,
+              "selfY": 0.43734605883711897
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "front",
+          "region": "head",
+          "samples": 9992,
+          "mask": "e7c97986868a46f466a118245283ca0e2b2ab3fe950a090e34c2ddb73749962c",
+          "area": 5331.120200178584,
+          "mutual": 27455.582707630463,
+          "facing": 5861.775596667819,
+          "channels": {
+            "broad": {
+              "paired": 0.49243373094920073,
+              "same": 1.0,
+              "selfX": 0.9979586570192478,
+              "selfY": 0.9953395432365102
+            },
+            "mid": {
+              "paired": -0.02388123016778245,
+              "same": 1.0,
+              "selfX": 0.9670474280670494,
+              "selfY": 0.9303479676438959
+            },
+            "fine": {
+              "paired": -0.013649845269997097,
+              "same": 1.0,
+              "selfX": 0.4444965859359831,
+              "selfY": 0.31878592291327934
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "front",
+          "region": "crown",
+          "samples": 2946,
+          "mask": "d2bb50a0a380e041f2ef6bd373486a15d2e3c889d2ee8397537f0a43e7a0bf20",
+          "area": 3219.720941953885,
+          "mutual": 11907.217151824843,
+          "facing": 3219.720941953885,
+          "channels": {
+            "broad": {
+              "paired": -0.005605472769463812,
+              "same": 1.0,
+              "selfX": 0.9986290385803263,
+              "selfY": 0.9984570581736175
+            },
+            "mid": {
+              "paired": -0.046958475120893586,
+              "same": 1.0,
+              "selfX": 0.8771244611290494,
+              "selfY": 0.8290228480635534
+            },
+            "fine": {
+              "paired": 0.0015664392329659423,
+              "same": 1.0,
+              "selfX": 0.500509729263323,
+              "selfY": 0.34164241193771455
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "left45",
+          "region": "head",
+          "samples": 8143,
+          "mask": "ae067802b530c05cd9709db46756b4e599c78c2bb33b03367cfbcb5bb472e50e",
+          "area": 5694.715173577728,
+          "mutual": 24291.05099575722,
+          "facing": 6177.207815211735,
+          "channels": {
+            "broad": {
+              "paired": 0.6259133745765287,
+              "same": 1.0,
+              "selfX": 0.9980759790101786,
+              "selfY": 0.9946941893174411
+            },
+            "mid": {
+              "paired": 0.4610881290234333,
+              "same": 1.0,
+              "selfX": 0.9629691342584483,
+              "selfY": 0.9301748482276286
+            },
+            "fine": {
+              "paired": 0.04898247636060817,
+              "same": 1.0,
+              "selfX": 0.37305923905604105,
+              "selfY": 0.34874859317747803
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "left45",
+          "region": "crown",
+          "samples": 2886,
+          "mask": "989da96b94693950aaedd2ee512791a61cc967accdce2eb0198141814022cf62",
+          "area": 4033.501440842874,
+          "mutual": 11154.898501105192,
+          "facing": 4033.501440842874,
+          "channels": {
+            "broad": {
+              "paired": -0.14156034409997909,
+              "same": 1.0,
+              "selfX": 0.9991765270328409,
+              "selfY": 0.998802146882229
+            },
+            "mid": {
+              "paired": 0.034873250309397176,
+              "same": 1.0,
+              "selfX": 0.875486230881556,
+              "selfY": 0.8259295980159087
+            },
+            "fine": {
+              "paired": 0.038417346384463154,
+              "same": 1.0,
+              "selfX": 0.40869156143071933,
+              "selfY": 0.2618042675804228
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "left",
+          "region": "head",
+          "samples": 2998,
+          "mask": "4f8e312c1551259703721cbb97204ffa3f16fda040066624b1fcf47e95e3fd66",
+          "area": 4281.974940895641,
+          "mutual": 21135.359515373173,
+          "facing": 4576.387651813158,
+          "channels": {
+            "broad": {
+              "paired": 0.8440345165718147,
+              "same": 1.0,
+              "selfX": 0.9975571485929143,
+              "selfY": 0.9957506347460086
+            },
+            "mid": {
+              "paired": 0.5575148343812263,
+              "same": 1.0,
+              "selfX": 0.9696809712161836,
+              "selfY": 0.9387272440294478
+            },
+            "fine": {
+              "paired": 0.03297339320893293,
+              "same": 1.0,
+              "selfX": 0.4373882370853428,
+              "selfY": 0.16635931690966604
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "left",
+          "region": "crown",
+          "samples": 1530,
+          "mask": "c7608f51d93a0d7deea6a3d8da0064ba22659b3d728abef2ecd302a018ed3bb8",
+          "area": 3803.283185626484,
+          "mutual": 11041.83245875288,
+          "facing": 3803.283185626484,
+          "channels": {
+            "broad": {
+              "paired": 0.5345898284256764,
+              "same": 1.0,
+              "selfX": 0.9996633914546802,
+              "selfY": 0.9997532235636964
+            },
+            "mid": {
+              "paired": -0.04110156952545914,
+              "same": 1.0,
+              "selfX": 0.8594059049902147,
+              "selfY": 0.7888401572582405
+            },
+            "fine": {
+              "paired": 0.006824972232965681,
+              "same": 1.0,
+              "selfX": 0.3364661388803202,
+              "selfY": 0.10079970729941386
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "left135",
+          "region": "head",
+          "samples": 588,
+          "mask": "2a2d298940dc086a7fdb9b84871c38fa01955403c6507d0ed07f681165768cf2",
+          "area": 2094.2582220526006,
+          "mutual": 17612.43778585921,
+          "facing": 2112.40942662115,
+          "channels": {
+            "broad": {
+              "paired": 0.14948113302000984,
+              "same": 1.0,
+              "selfX": 0.9997179872257341,
+              "selfY": 0.9998365205102404
+            },
+            "mid": {
+              "paired": -0.03896008362354596,
+              "same": 1.0,
+              "selfX": 0.8153893133851848,
+              "selfY": 0.7514659666318214
+            },
+            "fine": {
+              "paired": 0.0079857010124753,
+              "same": 1.0,
+              "selfX": 0.26974694037688157,
+              "selfY": 0.1501013176945528
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "left135",
+          "region": "crown",
+          "samples": 588,
+          "mask": "2a2d298940dc086a7fdb9b84871c38fa01955403c6507d0ed07f681165768cf2",
+          "area": 2094.2582220526006,
+          "mutual": 11484.280836060077,
+          "facing": 2094.2582220526006,
+          "channels": {
+            "broad": {
+              "paired": 0.14948113302000984,
+              "same": 1.0,
+              "selfX": 0.9997179872257341,
+              "selfY": 0.9998365205102404
+            },
+            "mid": {
+              "paired": -0.03896008362354596,
+              "same": 1.0,
+              "selfX": 0.8153893133851848,
+              "selfY": 0.7514659666318214
+            },
+            "fine": {
+              "paired": 0.0079857010124753,
+              "same": 1.0,
+              "selfX": 0.26974694037688157,
+              "selfY": 0.1501013176945528
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "rear",
+          "region": "head",
+          "samples": 495,
+          "mask": "0b820f80cffcb88b639a4ec78e26dce231676006a25423ebdc90beff66ef66b1",
+          "area": 1831.5385514205495,
+          "mutual": 14073.176079277713,
+          "facing": 1902.2368008871929,
+          "channels": {
+            "broad": {
+              "paired": -0.703172225062591,
+              "same": 1.0,
+              "selfX": 0.9994013019776113,
+              "selfY": 0.9995040762819977
+            },
+            "mid": {
+              "paired": 0.07211342607161553,
+              "same": 1.0,
+              "selfX": 0.8277393440859948,
+              "selfY": 0.7813427022013046
+            },
+            "fine": {
+              "paired": 0.002634206357297644,
+              "same": 1.0,
+              "selfX": 0.21168728191973757,
+              "selfY": 0.21716100498776916
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "rear",
+          "region": "crown",
+          "samples": 495,
+          "mask": "0b820f80cffcb88b639a4ec78e26dce231676006a25423ebdc90beff66ef66b1",
+          "area": 1831.5385514205495,
+          "mutual": 11914.172195906933,
+          "facing": 1831.5385514205495,
+          "channels": {
+            "broad": {
+              "paired": -0.703172225062591,
+              "same": 1.0,
+              "selfX": 0.9994013019776113,
+              "selfY": 0.9995040762819977
+            },
+            "mid": {
+              "paired": 0.07211342607161553,
+              "same": 1.0,
+              "selfX": 0.8277393440859948,
+              "selfY": 0.7813427022013046
+            },
+            "fine": {
+              "paired": 0.002634206357297644,
+              "same": 1.0,
+              "selfX": 0.21168728191973757,
+              "selfY": 0.21716100498776916
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "right135",
+          "region": "head",
+          "samples": 342,
+          "mask": "e7a8cc26c070e83efcbf5c2b381e06a5a7681ae811c28e0537537d7881aacebd",
+          "area": 1230.3773102564446,
+          "mutual": 15058.363167622236,
+          "facing": 1237.363648150462,
+          "channels": {
+            "broad": {
+              "paired": 0.17426172620995733,
+              "same": 1.0,
+              "selfX": 0.999545600475641,
+              "selfY": 0.9995181812715621
+            },
+            "mid": {
+              "paired": 0.028309405335640525,
+              "same": 1.0,
+              "selfX": 0.8712488832329532,
+              "selfY": 0.7369448045376197
+            },
+            "fine": {
+              "paired": -0.017635282132379006,
+              "same": 1.0,
+              "selfX": 0.40188734017149824,
+              "selfY": -0.09188818366661236
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "right135",
+          "region": "crown",
+          "samples": 342,
+          "mask": "e7a8cc26c070e83efcbf5c2b381e06a5a7681ae811c28e0537537d7881aacebd",
+          "area": 1230.3773102564446,
+          "mutual": 11053.614305006618,
+          "facing": 1230.3773102564446,
+          "channels": {
+            "broad": {
+              "paired": 0.17426172620995733,
+              "same": 1.0,
+              "selfX": 0.999545600475641,
+              "selfY": 0.9995181812715621
+            },
+            "mid": {
+              "paired": 0.028309405335640525,
+              "same": 1.0,
+              "selfX": 0.8712488832329532,
+              "selfY": 0.7369448045376197
+            },
+            "fine": {
+              "paired": -0.017635282132379006,
+              "same": 1.0,
+              "selfX": 0.40188734017149824,
+              "selfY": -0.09188818366661236
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "right",
+          "region": "head",
+          "samples": 2442,
+          "mask": "0d2bb642a4558453a77747155b38176d133abdd1e34ca6e805be201028a417d5",
+          "area": 4056.7529573867077,
+          "mutual": 18872.116969827788,
+          "facing": 4228.684278612298,
+          "channels": {
+            "broad": {
+              "paired": 0.5211333886797811,
+              "same": 1.0,
+              "selfX": 0.9979876222783942,
+              "selfY": 0.9976808204038454
+            },
+            "mid": {
+              "paired": 0.0062578172847774,
+              "same": 1.0,
+              "selfX": 0.9682285222015684,
+              "selfY": 0.9541403615768617
+            },
+            "fine": {
+              "paired": -0.03543712942054296,
+              "same": 1.0,
+              "selfX": 0.23403545913685725,
+              "selfY": -0.057384264818766205
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "right",
+          "region": "crown",
+          "samples": 1491,
+          "mask": "76063d974c305553e997af5f16326c36bb1d4608c0939f9386d330a5781ffe23",
+          "area": 3819.983665690778,
+          "mutual": 11938.57819930187,
+          "facing": 3819.983665690778,
+          "channels": {
+            "broad": {
+              "paired": 0.5371545258696292,
+              "same": 1.0,
+              "selfX": 0.9995737031554127,
+              "selfY": 0.9997376756132269
+            },
+            "mid": {
+              "paired": -0.03672418571149449,
+              "same": 1.0,
+              "selfX": 0.8491851867321355,
+              "selfY": 0.7696028260624184
+            },
+            "fine": {
+              "paired": 0.0034779619943681598,
+              "same": 1.0,
+              "selfX": 0.3769879716602425,
+              "selfY": 0.024999297091492415
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "right45",
+          "region": "head",
+          "samples": 7473,
+          "mask": "f8cad7448af8b2f7e757f76bab33028b20c7b75f7ecc2709cae66527f29304ee",
+          "area": 5036.22246187394,
+          "mutual": 21439.8141118316,
+          "facing": 5405.578154104062,
+          "channels": {
+            "broad": {
+              "paired": 0.24346151006301994,
+              "same": 1.0,
+              "selfX": 0.9983986741135354,
+              "selfY": 0.9961371335032091
+            },
+            "mid": {
+              "paired": -0.005686379158658835,
+              "same": 1.0,
+              "selfX": 0.9600901552365104,
+              "selfY": 0.9243000701085367
+            },
+            "fine": {
+              "paired": 0.03252486995770989,
+              "same": 1.0,
+              "selfX": 0.36749936324689503,
+              "selfY": 0.32855883554886983
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "right45",
+          "region": "crown",
+          "samples": 2706,
+          "mask": "3f6bd78b4c791a60c67613ea628a7f513c9c0dfd0c34f8cfb30c57b7bea79ab7",
+          "area": 3640.2738190937093,
+          "mutual": 10948.564395508067,
+          "facing": 3640.2738190937093,
+          "channels": {
+            "broad": {
+              "paired": 0.3808725600063908,
+              "same": 1.0,
+              "selfX": 0.9989294493306647,
+              "selfY": 0.9988247485624776
+            },
+            "mid": {
+              "paired": 0.017745334181669733,
+              "same": 1.0,
+              "selfX": 0.8780079653691834,
+              "selfY": 0.8186064561899236
+            },
+            "fine": {
+              "paired": 0.0519155984394199,
+              "same": 1.0,
+              "selfX": 0.43131352852563565,
+              "selfY": 0.2669682198819273
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "front",
+          "region": "head",
+          "samples": 60961,
+          "mask": "29eff1f1bd55b3e7ba3416bdbe1dc700a397469a9f6a0f4f2509de384548dbab",
+          "area": 9252.088834893248,
+          "mutual": 33068.01124955325,
+          "facing": 9695.664927253085,
+          "channels": {
+            "broad": {
+              "paired": 0.87891810115446,
+              "same": 1.0,
+              "selfX": 0.9983138877726254,
+              "selfY": 0.9969126685259901
+            },
+            "mid": {
+              "paired": 0.27500270262886223,
+              "same": 1.0,
+              "selfX": 0.9396172673984365,
+              "selfY": 0.9359545176180064
+            },
+            "fine": {
+              "paired": 0.10568958422772394,
+              "same": 1.0,
+              "selfX": 0.35408692004691733,
+              "selfY": 0.4602904612158821
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "front",
+          "region": "crown",
+          "samples": 0,
+          "mask": "12e9a421e36321de08e98c6cc38e96e169fb4de40d0b0ebdf29436c6a11b08cb",
+          "area": 0.0,
+          "mutual": 73.27648786812578,
+          "facing": 0.0,
+          "channels": {
+            "broad": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "mid": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "fine": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "left45",
+          "region": "head",
+          "samples": 45288,
+          "mask": "db292f2e2b996a1cce8f7fa501572573395d8974a27fe7453014a0cf22626c62",
+          "area": 7285.668717904165,
+          "mutual": 30257.94823881716,
+          "facing": 7781.19678303466,
+          "channels": {
+            "broad": {
+              "paired": 0.9150738512127297,
+              "same": 1.0,
+              "selfX": 0.9987572221444554,
+              "selfY": 0.9971270508265285
+            },
+            "mid": {
+              "paired": 0.20559950213408773,
+              "same": 1.0,
+              "selfX": 0.942475893808088,
+              "selfY": 0.9244846877624593
+            },
+            "fine": {
+              "paired": 0.03775972324445367,
+              "same": 1.0,
+              "selfX": 0.26313119661953405,
+              "selfY": 0.43088847516294393
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "left45",
+          "region": "crown",
+          "samples": 0,
+          "mask": "12e9a421e36321de08e98c6cc38e96e169fb4de40d0b0ebdf29436c6a11b08cb",
+          "area": 0.0,
+          "mutual": 73.27648786812578,
+          "facing": 0.0,
+          "channels": {
+            "broad": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "mid": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "fine": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "left",
+          "region": "head",
+          "samples": 12293,
+          "mask": "4bf8744bd2caadc52d81826a18aa06d6bc14f90dc65e6be87e2ebba34b0676a6",
+          "area": 3201.5871000464417,
+          "mutual": 22016.483796223423,
+          "facing": 3427.9393370094117,
+          "channels": {
+            "broad": {
+              "paired": 0.6171445360949143,
+              "same": 1.0,
+              "selfX": 0.995778758203691,
+              "selfY": 0.9973488888111561
+            },
+            "mid": {
+              "paired": -0.06677465139149702,
+              "same": 1.0,
+              "selfX": 0.9149161330487959,
+              "selfY": 0.9118164194928724
+            },
+            "fine": {
+              "paired": -0.0064090688568266135,
+              "same": 1.0,
+              "selfX": 0.4707193108004528,
+              "selfY": 0.2688918920808565
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "left",
+          "region": "crown",
+          "samples": 0,
+          "mask": "12e9a421e36321de08e98c6cc38e96e169fb4de40d0b0ebdf29436c6a11b08cb",
+          "area": 0.0,
+          "mutual": 20.69768407538914,
+          "facing": 0.0,
+          "channels": {
+            "broad": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "mid": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "fine": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "left135",
+          "region": "head",
+          "samples": 157,
+          "mask": "0dc6a79a28afc9f8c161e02b8bb7b69c9b91fdae42aa2dfa9176266f71edacac",
+          "area": 87.28070270362444,
+          "mutual": 11734.249785471626,
+          "facing": 95.81667736552753,
+          "channels": {
+            "broad": {
+              "paired": -0.4274824464267361,
+              "same": 1.0,
+              "selfX": 0.9956595269274467,
+              "selfY": 0.9968998493582019
+            },
+            "mid": {
+              "paired": -0.14968076847402886,
+              "same": 1.0,
+              "selfX": 0.9691785134456559,
+              "selfY": 0.9199811560740853
+            },
+            "fine": {
+              "paired": -0.12231769742261062,
+              "same": 1.0,
+              "selfX": 0.31723958399298857,
+              "selfY": 0.31815152536062574
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "left135",
+          "region": "crown",
+          "samples": 0,
+          "mask": "12e9a421e36321de08e98c6cc38e96e169fb4de40d0b0ebdf29436c6a11b08cb",
+          "area": 0.0,
+          "mutual": 0.0,
+          "facing": 0.0,
+          "channels": {
+            "broad": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "mid": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "fine": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "rear",
+          "region": "head",
+          "samples": 0,
+          "mask": "12e9a421e36321de08e98c6cc38e96e169fb4de40d0b0ebdf29436c6a11b08cb",
+          "area": 0.0,
+          "mutual": 6325.182182503757,
+          "facing": 0.0,
+          "channels": {
+            "broad": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "mid": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "fine": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "rear",
+          "region": "crown",
+          "samples": 0,
+          "mask": "12e9a421e36321de08e98c6cc38e96e169fb4de40d0b0ebdf29436c6a11b08cb",
+          "area": 0.0,
+          "mutual": 0.0,
+          "facing": 0.0,
+          "channels": {
+            "broad": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "mid": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "fine": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "right135",
+          "region": "head",
+          "samples": 107,
+          "mask": "b7cd2fc8a5587b7f238b1915a7bb79a8d879d4fc67fc96f287e18b421a709601",
+          "area": 55.89778887120638,
+          "mutual": 11718.812966634232,
+          "facing": 61.55535364478853,
+          "channels": {
+            "broad": {
+              "paired": 0.7903220606589678,
+              "same": 1.0,
+              "selfX": 0.9978737683794598,
+              "selfY": 0.9987964583375557
+            },
+            "mid": {
+              "paired": -0.046585938974383956,
+              "same": 1.0,
+              "selfX": 0.9405937211375683,
+              "selfY": 0.932822761735362
+            },
+            "fine": {
+              "paired": 0.19900021115070873,
+              "same": 1.0,
+              "selfX": 0.5041045604671616,
+              "selfY": 0.5319241873231825
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "right135",
+          "region": "crown",
+          "samples": 0,
+          "mask": "12e9a421e36321de08e98c6cc38e96e169fb4de40d0b0ebdf29436c6a11b08cb",
+          "area": 0.0,
+          "mutual": 0.0,
+          "facing": 0.0,
+          "channels": {
+            "broad": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "mid": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "fine": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "right",
+          "region": "head",
+          "samples": 8064,
+          "mask": "eab2546e96b058db3e30d674d36c8744669d458a9fc3d1736fa959d644b65117",
+          "area": 2764.5785143925973,
+          "mutual": 21177.07938558949,
+          "facing": 2951.1608185264968,
+          "channels": {
+            "broad": {
+              "paired": 0.6271280693198996,
+              "same": 1.0,
+              "selfX": 0.9970991513372256,
+              "selfY": 0.9982087253084392
+            },
+            "mid": {
+              "paired": -0.032169761580625594,
+              "same": 1.0,
+              "selfX": 0.8998824910326202,
+              "selfY": 0.9078497059173618
+            },
+            "fine": {
+              "paired": -0.026452588552660167,
+              "same": 1.0,
+              "selfX": 0.5134833324396391,
+              "selfY": 0.26650118059139477
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "right",
+          "region": "crown",
+          "samples": 0,
+          "mask": "12e9a421e36321de08e98c6cc38e96e169fb4de40d0b0ebdf29436c6a11b08cb",
+          "area": 0.0,
+          "mutual": 2.2438605329930814,
+          "facing": 0.0,
+          "channels": {
+            "broad": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "mid": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "fine": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "right45",
+          "region": "head",
+          "samples": 44607,
+          "mask": "d40e7342cbb4bba984e6ff288ef4a49bcb0ba11289b49afe0e02b0fd15e68443",
+          "area": 7747.051346261669,
+          "mutual": 30607.892463987606,
+          "facing": 8075.422958941535,
+          "channels": {
+            "broad": {
+              "paired": 0.9040269441692123,
+              "same": 1.0,
+              "selfX": 0.9986266779220522,
+              "selfY": 0.9970771689255995
+            },
+            "mid": {
+              "paired": 0.3308155468981822,
+              "same": 1.0,
+              "selfX": 0.9423815175698083,
+              "selfY": 0.9389083484826523
+            },
+            "fine": {
+              "paired": 0.045036834924943,
+              "same": 1.0,
+              "selfX": 0.33440427224338387,
+              "selfY": 0.4865873496218566
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "right45",
+          "region": "crown",
+          "samples": 0,
+          "mask": "12e9a421e36321de08e98c6cc38e96e169fb4de40d0b0ebdf29436c6a11b08cb",
+          "area": 0.0,
+          "mutual": 73.27648786812578,
+          "facing": 0.0,
+          "channels": {
+            "broad": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "mid": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "fine": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            }
+          }
+        }
+      ]
+    },
+    "balanced": {
+      "excluded": "colour review"
+    },
+    "orbit": {
+      "source": "a6612ddc0a8d2cfab779bdbd563fc0f585925d18b1359b6e69395eb1ac1bf7ce",
+      "pairs": [
+        {
+          "first": "portrait",
+          "second": "front",
+          "region": "head",
+          "samples": 101422,
+          "mask": "df4dd631f8286cfc1d1f4f1bf649f19adee9463b44ebc2d26dcbe89d1609dd57",
+          "area": 25656.550893098552,
+          "mutual": 53666.3312905407,
+          "facing": 27985.918329965134,
+          "channels": {
+            "broad": {
+              "paired": 0.6452792669078815,
+              "same": 1.0,
+              "selfX": 0.9994625220016232,
+              "selfY": 0.9988200301769455
+            },
+            "mid": {
+              "paired": 0.7631540456506173,
+              "same": 1.0,
+              "selfX": 0.949952670406756,
+              "selfY": 0.897940621972127
+            },
+            "fine": {
+              "paired": 0.18373860309468554,
+              "same": 1.0,
+              "selfX": 0.4045646315279337,
+              "selfY": 0.17148480709278152
+            }
+          }
+        },
+        {
+          "first": "portrait",
+          "second": "front",
+          "region": "crown",
+          "samples": 2964,
+          "mask": "7a38b99ddc1e79e70ee8301d0f28922b0695edf3bd25242eddec2b3c0a5c7803",
+          "area": 3238.9930312930865,
+          "mutual": 10276.951095202421,
+          "facing": 3238.9930312930865,
+          "channels": {
+            "broad": {
+              "paired": 0.6388458025911498,
+              "same": 1.0,
+              "selfX": 0.9999225424755289,
+              "selfY": 0.9999079554796132
+            },
+            "mid": {
+              "paired": 0.465459233033007,
+              "same": 1.0,
+              "selfX": 0.854973834120342,
+              "selfY": 0.8079698739721751
+            },
+            "fine": {
+              "paired": 0.08255117729658118,
+              "same": 1.0,
+              "selfX": 0.35478841450436266,
+              "selfY": 0.11834672233431096
+            }
+          }
+        },
+        {
+          "first": "front",
+          "second": "left45",
+          "region": "head",
+          "samples": 95053,
+          "mask": "e32f4fa5d84da7d56aacf944acf60b866be4801faa6628040e9e867a6f40e89d",
+          "area": 18095.437585401953,
+          "mutual": 42776.952628272986,
+          "facing": 18519.42366221312,
+          "channels": {
+            "broad": {
+              "paired": 0.9478007941323716,
+              "same": 1.0,
+              "selfX": 0.9989659383029483,
+              "selfY": 0.9958540199828626
+            },
+            "mid": {
+              "paired": 0.5778090429522971,
+              "same": 1.0,
+              "selfX": 0.956411858606194,
+              "selfY": 0.9032470264950807
+            },
+            "fine": {
+              "paired": 0.16778297310377513,
+              "same": 1.0,
+              "selfX": 0.44544631544448476,
+              "selfY": 0.2764133799143052
+            }
+          }
+        },
+        {
+          "first": "front",
+          "second": "left45",
+          "region": "crown",
+          "samples": 1950,
+          "mask": "3b67d76ce3c7ca31d896987d6bb5172e4c8fcf14c9628f4c6a5d86d1bfaf9285",
+          "area": 1976.4001189956725,
+          "mutual": 9515.725996076013,
+          "facing": 1976.4001189956725,
+          "channels": {
+            "broad": {
+              "paired": 0.6865484148665087,
+              "same": 1.0,
+              "selfX": 0.9977709983492754,
+              "selfY": 0.9967077330151194
+            },
+            "mid": {
+              "paired": 0.3991811760230356,
+              "same": 1.0,
+              "selfX": 0.8735719176640809,
+              "selfY": 0.8378061807504028
+            },
+            "fine": {
+              "paired": 0.0978127322585434,
+              "same": 1.0,
+              "selfX": 0.5005390433409587,
+              "selfY": 0.42535991606484774
+            }
+          }
+        },
+        {
+          "first": "left45",
+          "second": "left",
+          "region": "head",
+          "samples": 53060,
+          "mask": "12ab6e1eba0ef87a647887cd8d5599516cbb10a9a67b74c8dae61bdafab7c48e",
+          "area": 18963.18741444742,
+          "mutual": 37382.52837086037,
+          "facing": 19760.52981468785,
+          "channels": {
+            "broad": {
+              "paired": 0.5772897104654932,
+              "same": 1.0,
+              "selfX": 0.9978932118412442,
+              "selfY": 0.9943644333262041
+            },
+            "mid": {
+              "paired": 0.02108426197569544,
+              "same": 1.0,
+              "selfX": 0.9520690519666782,
+              "selfY": 0.9189594763566352
+            },
+            "fine": {
+              "paired": 0.005388006415558909,
+              "same": 1.0,
+              "selfX": 0.5110300863350047,
+              "selfY": 0.24861854155848068
+            }
+          }
+        },
+        {
+          "first": "left45",
+          "second": "left",
+          "region": "crown",
+          "samples": 1242,
+          "mask": "6e414bd55baa32478fc5f815a6450f8724ff83664be8361ad36e0b45220c4494",
+          "area": 2497.4302654554285,
+          "mutual": 7715.297618161998,
+          "facing": 2497.4302654554285,
+          "channels": {
+            "broad": {
+              "paired": 0.24859859910929083,
+              "same": 1.0,
+              "selfX": 0.9987844428498783,
+              "selfY": 0.9990886799535665
+            },
+            "mid": {
+              "paired": 0.048319703364931695,
+              "same": 1.0,
+              "selfX": 0.8765949957918605,
+              "selfY": 0.8166630999553015
+            },
+            "fine": {
+              "paired": 0.029691782070794835,
+              "same": 1.0,
+              "selfX": 0.3419969944571597,
+              "selfY": 0.12675558055629052
+            }
+          }
+        },
+        {
+          "first": "left",
+          "second": "left135",
+          "region": "head",
+          "samples": 22392,
+          "mask": "d9910273f7fb774076b09e2fead9fcc5ca44b192bbfa3b4a7c57bf750e9b064b",
+          "area": 18464.757673615095,
+          "mutual": 40218.879914764686,
+          "facing": 18464.757673615095,
+          "channels": {
+            "broad": {
+              "paired": 0.337545325601035,
+              "same": 1.0,
+              "selfX": 0.998139439020996,
+              "selfY": 0.9985024018093325
+            },
+            "mid": {
+              "paired": 0.04620528463741586,
+              "same": 1.0,
+              "selfX": 0.8979873587779977,
+              "selfY": 0.9162273195921329
+            },
+            "fine": {
+              "paired": 0.009859742042947548,
+              "same": 1.0,
+              "selfX": 0.264788186233268,
+              "selfY": 0.41186680978616985
+            }
+          }
+        },
+        {
+          "first": "left",
+          "second": "left135",
+          "region": "crown",
+          "samples": 672,
+          "mask": "753255b8c36f6be90301fc8448092332f1de25a5eed21dffc209935b77b9029c",
+          "area": 2068.677922646125,
+          "mutual": 8020.352974277768,
+          "facing": 2068.677922646125,
+          "channels": {
+            "broad": {
+              "paired": 0.5271651262829002,
+              "same": 1.0,
+              "selfX": 0.9997735342965548,
+              "selfY": 0.9996846011113459
+            },
+            "mid": {
+              "paired": -0.03592156012345036,
+              "same": 1.0,
+              "selfX": 0.8080439386326084,
+              "selfY": 0.7802263795964405
+            },
+            "fine": {
+              "paired": 0.01194682456978782,
+              "same": 1.0,
+              "selfX": 0.20936756903835346,
+              "selfY": 0.2563120464180838
+            }
+          }
+        },
+        {
+          "first": "left135",
+          "second": "rear",
+          "region": "head",
+          "samples": 13858,
+          "mask": "315d62ba2c40aae19b22b54ae024023610e1bcf5757f4cdd3ef11d0a1679f957",
+          "area": 17411.596259918075,
+          "mutual": 36686.7590864202,
+          "facing": 18253.216609220275,
+          "channels": {
+            "broad": {
+              "paired": 0.6634838834151677,
+              "same": 1.0,
+              "selfX": 0.9983234189174301,
+              "selfY": 0.9995007301806446
+            },
+            "mid": {
+              "paired": 0.15343231764264104,
+              "same": 1.0,
+              "selfX": 0.8815653772460096,
+              "selfY": 0.9152813617881503
+            },
+            "fine": {
+              "paired": 0.00018740860887338817,
+              "same": 1.0,
+              "selfX": 0.22449385272264447,
+              "selfY": 0.37236082079352323
+            }
+          }
+        },
+        {
+          "first": "left135",
+          "second": "rear",
+          "region": "crown",
+          "samples": 927,
+          "mask": "768363f94162ba967f918e85f742190b2e559dd69df45a826ebe7cf5b4dc06fe",
+          "area": 2965.4293642679195,
+          "mutual": 8285.244160783037,
+          "facing": 2965.4293642679195,
+          "channels": {
+            "broad": {
+              "paired": -0.1464892627355774,
+              "same": 1.0,
+              "selfX": 0.99949904199248,
+              "selfY": 0.9994604617169148
+            },
+            "mid": {
+              "paired": -0.01371481318845924,
+              "same": 1.0,
+              "selfX": 0.8376314571984068,
+              "selfY": 0.8100967615554264
+            },
+            "fine": {
+              "paired": 0.034598228026753,
+              "same": 1.0,
+              "selfX": 0.3082763636589305,
+              "selfY": 0.17780312464859022
+            }
+          }
+        },
+        {
+          "first": "rear",
+          "second": "right135",
+          "region": "head",
+          "samples": 15169,
+          "mask": "1cbcafff4bd05f15a097f1deee29ff5c9e050599508bd1a61f02f3e4328eb583",
+          "area": 18696.54478233222,
+          "mutual": 37839.36443610376,
+          "facing": 19572.150845570613,
+          "channels": {
+            "broad": {
+              "paired": 0.5712904410609384,
+              "same": 1.0,
+              "selfX": 0.9990356766414374,
+              "selfY": 0.9996187167641293
+            },
+            "mid": {
+              "paired": -0.011028946500247935,
+              "same": 1.0,
+              "selfX": 0.8781579450612319,
+              "selfY": 0.9075016446116607
+            },
+            "fine": {
+              "paired": 0.011065036348177851,
+              "same": 1.0,
+              "selfX": 0.19578959047286168,
+              "selfY": 0.3193933220220687
+            }
+          }
+        },
+        {
+          "first": "rear",
+          "second": "right135",
+          "region": "crown",
+          "samples": 975,
+          "mask": "150a658fad78df1227c805e1b01210146fdd79f04d6dfa616ffef4a3b7f1b2de",
+          "area": 3096.17776307297,
+          "mutual": 8487.727999487775,
+          "facing": 3096.17776307297,
+          "channels": {
+            "broad": {
+              "paired": -0.34137568479292696,
+              "same": 1.0,
+              "selfX": 0.9992710379072076,
+              "selfY": 0.9992933048213857
+            },
+            "mid": {
+              "paired": 0.008196676277394677,
+              "same": 1.0,
+              "selfX": 0.8393350137903308,
+              "selfY": 0.8064820853150917
+            },
+            "fine": {
+              "paired": 0.02572430872748251,
+              "same": 1.0,
+              "selfX": 0.3878070510056618,
+              "selfY": 0.18307675878402987
+            }
+          }
+        },
+        {
+          "first": "right135",
+          "second": "right",
+          "region": "head",
+          "samples": 22626,
+          "mask": "0e6d31ce177026ee91f235c1560ccc201199da706fd04dc871122d3010be7534",
+          "area": 19653.81159521304,
+          "mutual": 40904.45302264068,
+          "facing": 19750.82885436537,
+          "channels": {
+            "broad": {
+              "paired": 0.48476634561326387,
+              "same": 1.0,
+              "selfX": 0.9969841279535827,
+              "selfY": 0.999195918315864
+            },
+            "mid": {
+              "paired": 0.13771823926267987,
+              "same": 1.0,
+              "selfX": 0.8966084374904691,
+              "selfY": 0.9585837749835802
+            },
+            "fine": {
+              "paired": 0.060112290707008416,
+              "same": 1.0,
+              "selfX": 0.2467936200411789,
+              "selfY": 0.5493024041493842
+            }
+          }
+        },
+        {
+          "first": "right135",
+          "second": "right",
+          "region": "crown",
+          "samples": 819,
+          "mask": "ef4b21dce4853574ec76f62b9a39c789cfbe931f385f50cbb6be88279e3d612f",
+          "area": 2536.526106985782,
+          "mutual": 8867.070482447663,
+          "facing": 2536.526106985782,
+          "channels": {
+            "broad": {
+              "paired": 0.8007765406629407,
+              "same": 1.0,
+              "selfX": 0.9996052501730632,
+              "selfY": 0.9996365972061959
+            },
+            "mid": {
+              "paired": -0.055304233710123295,
+              "same": 1.0,
+              "selfX": 0.7793365185919449,
+              "selfY": 0.7757046253920047
+            },
+            "fine": {
+              "paired": 0.00899072927142903,
+              "same": 1.0,
+              "selfX": 0.20417380930101212,
+              "selfY": 0.1889890437355594
+            }
+          }
+        },
+        {
+          "first": "right",
+          "second": "right45",
+          "region": "head",
+          "samples": 43602,
+          "mask": "fa0ca74c497c2c36e512bdd6a2ad92cbbed28ea58814fcaa664c587b499017ba",
+          "area": 17406.104072098475,
+          "mutual": 36490.283389063756,
+          "facing": 17963.68218796548,
+          "channels": {
+            "broad": {
+              "paired": 0.2611471617215903,
+              "same": 1.0,
+              "selfX": 0.998383486778373,
+              "selfY": 0.9963570992559776
+            },
+            "mid": {
+              "paired": -0.004919245382965978,
+              "same": 1.0,
+              "selfX": 0.9511284937164165,
+              "selfY": 0.9141249644429265
+            },
+            "fine": {
+              "paired": 0.0025885952885733414,
+              "same": 1.0,
+              "selfX": 0.4345569030395913,
+              "selfY": 0.29265179687860166
+            }
+          }
+        },
+        {
+          "first": "right",
+          "second": "right45",
+          "region": "crown",
+          "samples": 1245,
+          "mask": "6f7c4e2ebbbab54105b141b5584153c4db27ac8d1a7149f5815c829e7e799416",
+          "area": 2437.928138494114,
+          "mutual": 7930.731831724584,
+          "facing": 2437.928138494114,
+          "channels": {
+            "broad": {
+              "paired": 0.07325109704670596,
+              "same": 1.0,
+              "selfX": 0.9989608372118872,
+              "selfY": 0.9991248778082021
+            },
+            "mid": {
+              "paired": 0.030509938272636147,
+              "same": 1.0,
+              "selfX": 0.8605938357549263,
+              "selfY": 0.8550550545705647
+            },
+            "fine": {
+              "paired": -0.01232951939877768,
+              "same": 1.0,
+              "selfX": 0.3600074977771077,
+              "selfY": 0.3074122729180678
+            }
+          }
+        },
+        {
+          "first": "right45",
+          "second": "front",
+          "region": "head",
+          "samples": 94138,
+          "mask": "74fceaa6d0076ef8e20c8e1dad9c11c965731156e01fe4d24ec208b7608198a7",
+          "area": 18432.261522879333,
+          "mutual": 41341.857819051555,
+          "facing": 18936.947229776077,
+          "channels": {
+            "broad": {
+              "paired": 0.8909979922153229,
+              "same": 1.0,
+              "selfX": 0.9989788268276432,
+              "selfY": 0.9957104273189362
+            },
+            "mid": {
+              "paired": 0.23245390296957577,
+              "same": 1.0,
+              "selfX": 0.9555218613527597,
+              "selfY": 0.8924202875486181
+            },
+            "fine": {
+              "paired": 0.04697459723192056,
+              "same": 1.0,
+              "selfX": 0.5510327558319661,
+              "selfY": 0.33615675941907847
+            }
+          }
+        },
+        {
+          "first": "right45",
+          "second": "front",
+          "region": "crown",
+          "samples": 1968,
+          "mask": "8d0c8fdf144f6ab60009ecf713ec5efd10f1bcebf068497c4756f1d9599e03de",
+          "area": 1949.6894053725366,
+          "mutual": 8973.56623027325,
+          "facing": 1949.6894053725366,
+          "channels": {
+            "broad": {
+              "paired": 0.4520224814233435,
+              "same": 1.0,
+              "selfX": 0.9968892749909661,
+              "selfY": 0.9971120791675375
+            },
+            "mid": {
+              "paired": -0.09116300468215759,
+              "same": 1.0,
+              "selfX": 0.8748295086950537,
+              "selfY": 0.8373127966336659
+            },
+            "fine": {
+              "paired": 0.013208429201986881,
+              "same": 1.0,
+              "selfX": 0.6028190176487218,
+              "selfY": 0.40118477223855464
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "front",
+          "region": "head",
+          "samples": 12663,
+          "mask": "4a5e6e1c7c42d74c829d20961d9c1be14b7efac5a7ed9a000d409e4e0ab33a9f",
+          "area": 6366.096317648572,
+          "mutual": 29553.15754095896,
+          "facing": 7002.212553893944,
+          "channels": {
+            "broad": {
+              "paired": 0.2943487795993956,
+              "same": 1.0,
+              "selfX": 0.9974811278162946,
+              "selfY": 0.9945919083780194
+            },
+            "mid": {
+              "paired": -0.19839601787300748,
+              "same": 1.0,
+              "selfX": 0.9693680989873941,
+              "selfY": 0.9075234788105176
+            },
+            "fine": {
+              "paired": -0.014557750711844413,
+              "same": 1.0,
+              "selfX": 0.6970622016514294,
+              "selfY": 0.32719140792735374
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "front",
+          "region": "crown",
+          "samples": 2964,
+          "mask": "7a38b99ddc1e79e70ee8301d0f28922b0695edf3bd25242eddec2b3c0a5c7803",
+          "area": 3238.9930312930865,
+          "mutual": 13325.533367571923,
+          "facing": 3238.9930312930865,
+          "channels": {
+            "broad": {
+              "paired": -0.0506128416522369,
+              "same": 1.0,
+              "selfX": 0.9983991724633613,
+              "selfY": 0.9987189951194396
+            },
+            "mid": {
+              "paired": -0.023996409681789028,
+              "same": 1.0,
+              "selfX": 0.8604866428047842,
+              "selfY": 0.8515652756023872
+            },
+            "fine": {
+              "paired": -0.0065371304039517665,
+              "same": 1.0,
+              "selfX": 0.47605172186425654,
+              "selfY": 0.4360235732912674
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "left45",
+          "region": "head",
+          "samples": 10134,
+          "mask": "16f0898edc5b5c2dde9312ccdc5dd06d549e32da935075775ccddbae78c3d4f5",
+          "area": 6185.885887728755,
+          "mutual": 23806.501046864476,
+          "facing": 6713.9134859834085,
+          "channels": {
+            "broad": {
+              "paired": 0.11260867069622654,
+              "same": 1.0,
+              "selfX": 0.9975755546579479,
+              "selfY": 0.9940789638469179
+            },
+            "mid": {
+              "paired": -0.1680793841310718,
+              "same": 1.0,
+              "selfX": 0.9696607534677749,
+              "selfY": 0.9056607431382698
+            },
+            "fine": {
+              "paired": -0.026777429719620202,
+              "same": 1.0,
+              "selfX": 0.6851543565003023,
+              "selfY": 0.34938467041228155
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "left45",
+          "region": "crown",
+          "samples": 2808,
+          "mask": "caeb24a2a3435f5432da16ad01f4564c2501b6a45bcc1d7072877a3d1f6e0bef",
+          "area": 3782.9734646213365,
+          "mutual": 10974.484195610718,
+          "facing": 3782.9734646213365,
+          "channels": {
+            "broad": {
+              "paired": -0.10680620181568672,
+              "same": 1.0,
+              "selfX": 0.9985767897057666,
+              "selfY": 0.9982622441695109
+            },
+            "mid": {
+              "paired": 0.02020158124219109,
+              "same": 1.0,
+              "selfX": 0.8574744487604626,
+              "selfY": 0.8479101907359571
+            },
+            "fine": {
+              "paired": 0.018975967218745938,
+              "same": 1.0,
+              "selfX": 0.43069368268833136,
+              "selfY": 0.3558346275482026
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "left",
+          "region": "head",
+          "samples": 3070,
+          "mask": "82d10f2422bcb816b88d2dbf261e0460c035d53b747f94718a20a06df67fbec6",
+          "area": 4085.809911125933,
+          "mutual": 19955.96291706234,
+          "facing": 4315.736112517523,
+          "channels": {
+            "broad": {
+              "paired": 0.5161550841225235,
+              "same": 1.0,
+              "selfX": 0.9970589461069302,
+              "selfY": 0.9949221901239703
+            },
+            "mid": {
+              "paired": -0.16476918821776393,
+              "same": 1.0,
+              "selfX": 0.9666170463788294,
+              "selfY": 0.9444500429149414
+            },
+            "fine": {
+              "paired": -0.04141422993282023,
+              "same": 1.0,
+              "selfX": 0.357061464454595,
+              "selfY": -0.0004356386933471824
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "left",
+          "region": "crown",
+          "samples": 1446,
+          "mask": "abfcbad3a888192c4b51f4aee222050703c4e082bc78587175f0c28248cb5528",
+          "area": 3557.8560134082036,
+          "mutual": 10963.003051024412,
+          "facing": 3557.8560134082036,
+          "channels": {
+            "broad": {
+              "paired": 0.5484142327482294,
+              "same": 1.0,
+              "selfX": 0.9997052331830956,
+              "selfY": 0.999745441382403
+            },
+            "mid": {
+              "paired": -0.04462891297801972,
+              "same": 1.0,
+              "selfX": 0.8269801172602069,
+              "selfY": 0.808901376063892
+            },
+            "fine": {
+              "paired": -0.022954465495567147,
+              "same": 1.0,
+              "selfX": 0.3184691119295988,
+              "selfY": 0.11722986315461971
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "left135",
+          "region": "head",
+          "samples": 342,
+          "mask": "8b54f5032185f5a6de741fc9c13db1543bdc51c789f77e6732864fcef50ca629",
+          "area": 1216.1054158205334,
+          "mutual": 15776.191884156131,
+          "facing": 1224.7115140081914,
+          "channels": {
+            "broad": {
+              "paired": -0.04317001584682683,
+              "same": 1.0,
+              "selfX": 0.9997258777701359,
+              "selfY": 0.9998691711782698
+            },
+            "mid": {
+              "paired": 0.029702188722624916,
+              "same": 1.0,
+              "selfX": 0.7723948834627797,
+              "selfY": 0.7089453031596923
+            },
+            "fine": {
+              "paired": 0.10037695907028546,
+              "same": 1.0,
+              "selfX": 0.29908965195977405,
+              "selfY": 0.09879496523411492
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "left135",
+          "region": "crown",
+          "samples": 342,
+          "mask": "8b54f5032185f5a6de741fc9c13db1543bdc51c789f77e6732864fcef50ca629",
+          "area": 1216.1054158205334,
+          "mutual": 10743.756812172114,
+          "facing": 1216.1054158205334,
+          "channels": {
+            "broad": {
+              "paired": -0.04317001584682683,
+              "same": 1.0,
+              "selfX": 0.9997258777701359,
+              "selfY": 0.9998691711782698
+            },
+            "mid": {
+              "paired": 0.029702188722624916,
+              "same": 1.0,
+              "selfX": 0.7723948834627797,
+              "selfY": 0.7089453031596923
+            },
+            "fine": {
+              "paired": 0.10037695907028546,
+              "same": 1.0,
+              "selfX": 0.29908965195977405,
+              "selfY": 0.09879496523411492
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "rear",
+          "region": "head",
+          "samples": 369,
+          "mask": "62f58b99d644a8193ba8daff109a29e162165de2df4dd6426347ca01ee9afaed",
+          "area": 1387.524879260704,
+          "mutual": 12596.674980326723,
+          "facing": 1434.8118373967716,
+          "channels": {
+            "broad": {
+              "paired": -0.6610578405320884,
+              "same": 1.0,
+              "selfX": 0.9996907276539332,
+              "selfY": 0.999641251880473
+            },
+            "mid": {
+              "paired": -0.07946516491332753,
+              "same": 1.0,
+              "selfX": 0.8415631014029609,
+              "selfY": 0.757698658631102
+            },
+            "fine": {
+              "paired": -0.018900922216798084,
+              "same": 1.0,
+              "selfX": 0.38421036686577825,
+              "selfY": 0.23933971219363298
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "rear",
+          "region": "crown",
+          "samples": 369,
+          "mask": "62f58b99d644a8193ba8daff109a29e162165de2df4dd6426347ca01ee9afaed",
+          "area": 1387.524879260704,
+          "mutual": 11369.14633908477,
+          "facing": 1387.524879260704,
+          "channels": {
+            "broad": {
+              "paired": -0.6610578405320884,
+              "same": 1.0,
+              "selfX": 0.9996907276539332,
+              "selfY": 0.999641251880473
+            },
+            "mid": {
+              "paired": -0.07946516491332753,
+              "same": 1.0,
+              "selfX": 0.8415631014029609,
+              "selfY": 0.757698658631102
+            },
+            "fine": {
+              "paired": -0.018900922216798084,
+              "same": 1.0,
+              "selfX": 0.38421036686577825,
+              "selfY": 0.23933971219363298
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "right135",
+          "region": "head",
+          "samples": 336,
+          "mask": "87465ef8aadfc6a6fcd6f45b823dd38085b0c9394447bda11ae20c8bebdcdf43",
+          "area": 1199.7991544691488,
+          "mutual": 15081.005813457026,
+          "facing": 1207.65840441302,
+          "channels": {
+            "broad": {
+              "paired": 0.16194664761515642,
+              "same": 1.0,
+              "selfX": 0.9995928390684118,
+              "selfY": 0.999707704023768
+            },
+            "mid": {
+              "paired": -0.0005690562200482156,
+              "same": 1.0,
+              "selfX": 0.8485239478654509,
+              "selfY": 0.7494452140875596
+            },
+            "fine": {
+              "paired": -0.06268517398558719,
+              "same": 1.0,
+              "selfX": 0.4675648474313707,
+              "selfY": 0.04357168092127775
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "right135",
+          "region": "crown",
+          "samples": 336,
+          "mask": "87465ef8aadfc6a6fcd6f45b823dd38085b0c9394447bda11ae20c8bebdcdf43",
+          "area": 1199.7991544691488,
+          "mutual": 10875.318169190177,
+          "facing": 1199.7991544691488,
+          "channels": {
+            "broad": {
+              "paired": 0.16194664761515642,
+              "same": 1.0,
+              "selfX": 0.9995928390684118,
+              "selfY": 0.999707704023768
+            },
+            "mid": {
+              "paired": -0.0005690562200482156,
+              "same": 1.0,
+              "selfX": 0.8485239478654509,
+              "selfY": 0.7494452140875596
+            },
+            "fine": {
+              "paired": -0.06268517398558719,
+              "same": 1.0,
+              "selfX": 0.4675648474313707,
+              "selfY": 0.04357168092127775
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "right",
+          "region": "head",
+          "samples": 3011,
+          "mask": "53ec7a20652ee86234b5d3a9ea6c2e146ca9046e4c189011a33c9914b9c19241",
+          "area": 4684.764712316957,
+          "mutual": 19372.516863456003,
+          "facing": 4852.616970486451,
+          "channels": {
+            "broad": {
+              "paired": 0.5151123683570347,
+              "same": 1.0,
+              "selfX": 0.9974168936510132,
+              "selfY": 0.9967012934539645
+            },
+            "mid": {
+              "paired": 0.1329467942726238,
+              "same": 1.0,
+              "selfX": 0.9614950365029981,
+              "selfY": 0.9445418468056759
+            },
+            "fine": {
+              "paired": 0.03133043718326707,
+              "same": 1.0,
+              "selfX": 0.3580009032609927,
+              "selfY": 0.03843783941741354
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "right",
+          "region": "crown",
+          "samples": 1683,
+          "mask": "f135ec7bf4b613b2ef0f457d125c2d9db98738f309690186c2fe343257b4ca61",
+          "area": 4277.483066406114,
+          "mutual": 12175.219037178533,
+          "facing": 4277.483066406114,
+          "channels": {
+            "broad": {
+              "paired": 0.4146340396834176,
+              "same": 1.0,
+              "selfX": 0.9996722773353741,
+              "selfY": 0.9997736683502425
+            },
+            "mid": {
+              "paired": 0.04737285451621914,
+              "same": 1.0,
+              "selfX": 0.8463265480947089,
+              "selfY": 0.7945362483836996
+            },
+            "fine": {
+              "paired": 0.04467781325841451,
+              "same": 1.0,
+              "selfX": 0.3740031892716936,
+              "selfY": 0.09696669230372645
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "right45",
+          "region": "head",
+          "samples": 10098,
+          "mask": "2169f3637402414bce4a50172ecb27c3cada6c06a54b6c8a5368b212a36fde4b",
+          "area": 5983.835108228357,
+          "mutual": 21931.349942029232,
+          "facing": 6481.088904864788,
+          "channels": {
+            "broad": {
+              "paired": 0.11959397673957618,
+              "same": 1.0,
+              "selfX": 0.9977867155597934,
+              "selfY": 0.9949037060364218
+            },
+            "mid": {
+              "paired": -0.04878562316417194,
+              "same": 1.0,
+              "selfX": 0.9683986761954403,
+              "selfY": 0.89761668080487
+            },
+            "fine": {
+              "paired": 0.00839602181028344,
+              "same": 1.0,
+              "selfX": 0.7333864786511819,
+              "selfY": 0.355237281005955
+            }
+          }
+        },
+        {
+          "first": "above",
+          "second": "right45",
+          "region": "crown",
+          "samples": 2748,
+          "mask": "2cfa69f98ecabf1634ecf003a848265f2f8ed29a6244d9b0dcbe77e21f5dcef9",
+          "area": 3602.042250203069,
+          "mutual": 10680.362928747347,
+          "facing": 3602.042250203069,
+          "channels": {
+            "broad": {
+              "paired": 0.42521534027820096,
+              "same": 1.0,
+              "selfX": 0.9993287591347458,
+              "selfY": 0.9994342498103964
+            },
+            "mid": {
+              "paired": -0.005206149760834661,
+              "same": 1.0,
+              "selfX": 0.861888206939856,
+              "selfY": 0.8467263975716898
+            },
+            "fine": {
+              "paired": 0.009744870206761623,
+              "same": 1.0,
+              "selfX": 0.4220855813585233,
+              "selfY": 0.34674616648532
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "front",
+          "region": "head",
+          "samples": 67110,
+          "mask": "dcd7e430f8e169634c1d62fa10c184f1e077f78874b0f333571683c844be734d",
+          "area": 10141.026922184006,
+          "mutual": 34664.22722609817,
+          "facing": 10422.2387466417,
+          "channels": {
+            "broad": {
+              "paired": 0.8660445899553525,
+              "same": 1.0,
+              "selfX": 0.9979521239787803,
+              "selfY": 0.9964358845450284
+            },
+            "mid": {
+              "paired": 0.2665953365077008,
+              "same": 1.0,
+              "selfX": 0.9452220431517712,
+              "selfY": 0.9457031541604937
+            },
+            "fine": {
+              "paired": 0.10656473364357325,
+              "same": 1.0,
+              "selfX": 0.39402258291970976,
+              "selfY": 0.4398712489413905
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "front",
+          "region": "crown",
+          "samples": 0,
+          "mask": "12e9a421e36321de08e98c6cc38e96e169fb4de40d0b0ebdf29436c6a11b08cb",
+          "area": 0.0,
+          "mutual": 145.37192819842917,
+          "facing": 0.0,
+          "channels": {
+            "broad": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "mid": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "fine": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "left45",
+          "region": "head",
+          "samples": 52121,
+          "mask": "81c3846ff60e3d1e75c51d2bec8300ae97f9b3d087d79116d0b655f1ad48f798",
+          "area": 8223.656018851421,
+          "mutual": 31772.342949619528,
+          "facing": 8584.26009590803,
+          "channels": {
+            "broad": {
+              "paired": 0.902296648649307,
+              "same": 1.0,
+              "selfX": 0.9984922951018983,
+              "selfY": 0.9966653915639726
+            },
+            "mid": {
+              "paired": 0.28958065082197104,
+              "same": 1.0,
+              "selfX": 0.9434846393447869,
+              "selfY": 0.9311213529708517
+            },
+            "fine": {
+              "paired": 0.09032995747709238,
+              "same": 1.0,
+              "selfX": 0.30223094457419813,
+              "selfY": 0.3941668317433058
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "left45",
+          "region": "crown",
+          "samples": 0,
+          "mask": "12e9a421e36321de08e98c6cc38e96e169fb4de40d0b0ebdf29436c6a11b08cb",
+          "area": 0.0,
+          "mutual": 145.37192819842917,
+          "facing": 0.0,
+          "channels": {
+            "broad": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "mid": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "fine": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "left",
+          "region": "head",
+          "samples": 12661,
+          "mask": "c6a4a41437bf642ff4afb9c27bccbf94a4fc5625e169d9b87b4a009344b75cbd",
+          "area": 3233.368100351567,
+          "mutual": 22224.553206776996,
+          "facing": 3501.148765741844,
+          "channels": {
+            "broad": {
+              "paired": 0.6258029955823791,
+              "same": 1.0,
+              "selfX": 0.9967208116855115,
+              "selfY": 0.998015577069823
+            },
+            "mid": {
+              "paired": 0.017303814563940482,
+              "same": 1.0,
+              "selfX": 0.9050506819678629,
+              "selfY": 0.8913931624490714
+            },
+            "fine": {
+              "paired": 0.0236828038007202,
+              "same": 1.0,
+              "selfX": 0.5458143987522673,
+              "selfY": 0.12050585255132577
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "left",
+          "region": "crown",
+          "samples": 0,
+          "mask": "12e9a421e36321de08e98c6cc38e96e169fb4de40d0b0ebdf29436c6a11b08cb",
+          "area": 0.0,
+          "mutual": 32.654005434549845,
+          "facing": 0.0,
+          "channels": {
+            "broad": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "mid": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "fine": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "left135",
+          "region": "head",
+          "samples": 180,
+          "mask": "49678c0245c7628d9d81ac1e773abce8b363f36c8876670597743ca59a399798",
+          "area": 99.32618652984405,
+          "mutual": 12244.374859539968,
+          "facing": 106.61832156279164,
+          "channels": {
+            "broad": {
+              "paired": -0.30879127169851767,
+              "same": 1.0,
+              "selfX": 0.9926526666035146,
+              "selfY": 0.9969594519629569
+            },
+            "mid": {
+              "paired": -0.3874653470345139,
+              "same": 1.0,
+              "selfX": 0.9056886750292918,
+              "selfY": 0.8569664096301377
+            },
+            "fine": {
+              "paired": -0.23715624000961402,
+              "same": 1.0,
+              "selfX": 0.41656997437672,
+              "selfY": 0.34144341126536254
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "left135",
+          "region": "crown",
+          "samples": 0,
+          "mask": "12e9a421e36321de08e98c6cc38e96e169fb4de40d0b0ebdf29436c6a11b08cb",
+          "area": 0.0,
+          "mutual": 0.0,
+          "facing": 0.0,
+          "channels": {
+            "broad": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "mid": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "fine": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "rear",
+          "region": "head",
+          "samples": 0,
+          "mask": "12e9a421e36321de08e98c6cc38e96e169fb4de40d0b0ebdf29436c6a11b08cb",
+          "area": 0.0,
+          "mutual": 6194.20633426144,
+          "facing": 0.0,
+          "channels": {
+            "broad": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "mid": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "fine": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "rear",
+          "region": "crown",
+          "samples": 0,
+          "mask": "12e9a421e36321de08e98c6cc38e96e169fb4de40d0b0ebdf29436c6a11b08cb",
+          "area": 0.0,
+          "mutual": 0.0,
+          "facing": 0.0,
+          "channels": {
+            "broad": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "mid": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "fine": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "right135",
+          "region": "head",
+          "samples": 72,
+          "mask": "95f31fea8d251b7196553d0f68a83b9d4565a8d2e2dbc722864d002ddd1d9e0b",
+          "area": 41.82350847160292,
+          "mutual": 11402.883408043679,
+          "facing": 44.797368651877996,
+          "channels": {
+            "broad": {
+              "paired": 0.5890047619216819,
+              "same": 1.0,
+              "selfX": 0.9891499696757526,
+              "selfY": 0.9960684891754866
+            },
+            "mid": {
+              "paired": -0.7405616097528104,
+              "same": 1.0,
+              "selfX": 0.9426185248251261,
+              "selfY": 0.8448279199374348
+            },
+            "fine": {
+              "paired": 0.10271148190338042,
+              "same": 1.0,
+              "selfX": 0.5461664360909775,
+              "selfY": 0.6436868756715348
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "right135",
+          "region": "crown",
+          "samples": 0,
+          "mask": "12e9a421e36321de08e98c6cc38e96e169fb4de40d0b0ebdf29436c6a11b08cb",
+          "area": 0.0,
+          "mutual": 0.0,
+          "facing": 0.0,
+          "channels": {
+            "broad": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "mid": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "fine": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "right",
+          "region": "head",
+          "samples": 7194,
+          "mask": "3b3fde39a5c6fa1a34f9605ad64fcbec0d84f05de839fc537c5d85753933cffe",
+          "area": 2573.7827074584357,
+          "mutual": 21046.163979321318,
+          "facing": 2689.3408952755904,
+          "channels": {
+            "broad": {
+              "paired": 0.4102916059334415,
+              "same": 1.0,
+              "selfX": 0.9975637612495227,
+              "selfY": 0.9985334753279326
+            },
+            "mid": {
+              "paired": 0.0015149754287974825,
+              "same": 1.0,
+              "selfX": 0.8961511476233737,
+              "selfY": 0.9006797280032639
+            },
+            "fine": {
+              "paired": 0.033238101612476305,
+              "same": 1.0,
+              "selfX": 0.5254530054758239,
+              "selfY": 0.24281685560958638
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "right",
+          "region": "crown",
+          "samples": 0,
+          "mask": "12e9a421e36321de08e98c6cc38e96e169fb4de40d0b0ebdf29436c6a11b08cb",
+          "area": 0.0,
+          "mutual": 10.73922465157706,
+          "facing": 0.0,
+          "channels": {
+            "broad": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "mid": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "fine": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "right45",
+          "region": "head",
+          "samples": 51439,
+          "mask": "31bcf8d6fb2e1aef129bd2878103e0f663b4a9520ebef57aab60a2bcdc7e5098",
+          "area": 8577.078749842152,
+          "mutual": 31493.75996445804,
+          "facing": 8911.699260635747,
+          "channels": {
+            "broad": {
+              "paired": 0.8902148975891545,
+              "same": 1.0,
+              "selfX": 0.9983103058385812,
+              "selfY": 0.9964442486025784
+            },
+            "mid": {
+              "paired": 0.33687993868021116,
+              "same": 1.0,
+              "selfX": 0.9449633213420537,
+              "selfY": 0.9412960720259379
+            },
+            "fine": {
+              "paired": 0.05376735703022492,
+              "same": 1.0,
+              "selfX": 0.35517690145089326,
+              "selfY": 0.45565303065251306
+            }
+          }
+        },
+        {
+          "first": "below",
+          "second": "right45",
+          "region": "crown",
+          "samples": 0,
+          "mask": "12e9a421e36321de08e98c6cc38e96e169fb4de40d0b0ebdf29436c6a11b08cb",
+          "area": 0.0,
+          "mutual": 145.37192819842917,
+          "facing": 0.0,
+          "channels": {
+            "broad": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "mid": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            },
+            "fine": {
+              "paired": null,
+              "same": null,
+              "selfX": null,
+              "selfY": null
+            }
+          }
+        }
+      ]
+    }
+  }
+}

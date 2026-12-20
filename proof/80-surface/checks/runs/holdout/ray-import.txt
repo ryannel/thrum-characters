@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/proof/80-surface/trial_refine.py", line 209, in <module>
+    run(parsed.case, parsed.seed, parsed.base, parsed.tag, parsed.steps)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/proof/80-surface/trial_refine.py", line 157, in run
+    from ray_bounds import protect as hold
+ImportError: cannot import name 'protect' from 'ray_bounds' (/Users/RNEL/Documents/ChatGPT/Thrum-Characters/proof/78-depth/ray_bounds.py)

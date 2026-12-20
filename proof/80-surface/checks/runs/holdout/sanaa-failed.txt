@@ -1,0 +1,30 @@
+Source adjustment 0.035 3 10030.7 0.0477
+Source adjustment 0.035 4 9985.9 0.0362
+Source adjustment 0.035 5 9963.9 0.0283
+Source adjustment 0.017 0 24094.2 0.0153
+Source adjustment 0.017 1 24059.6 0.0131
+Source adjustment 0.017 2 24016.9 0.0107
+Source adjustment 0.017 3 24023.4 0.0094
+Source adjustment 0.017 4 24006.8 0.008
+Source adjustment 0.017 5 23976.0 0.0056
+Traceback (most recent call last):
+  File "proof/80-surface/checked_build.py", line 280, in <module>
+    main()
+    ~~~~^^
+  File "proof/80-surface/checked_build.py", line 239, in main
+    return run(args)
+  File "proof/80-surface/checked_build.py", line 214, in run
+    card = stage(s, recipe, f"{args.tag}-{i:02d}", cal, images, i, args)
+  File "proof/80-surface/checked_build.py", line 71, in stage
+    v, t, n, initial = neutral(
+                       ~~~~~~~^
+        ROOT / "sources" / s.name, s.path, s.cal, images[:count], debug=True
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "pipeline/clay/neutral.py", line 15, in neutral
+    body,p,_,panels,report=registration.load(folder,calibration)
+                           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "pipeline/clay/registration.py", line 278, in load
+    raise ValueError('Different observation cut')
+ValueError: Different observation cut

@@ -1,0 +1,373 @@
+{
+  "cameras": "80c70dc41d937a1bd578a1d9095ce5b4a48728737a72c9206cb05f72763eecb1",
+  "marginPx": 2.414213562373095,
+  "results": {
+    "front": {
+      "peers": [
+        "left",
+        "right"
+      ],
+      "total": 2884288,
+      "touchCropped": 10178,
+      "noPeerStrip": 39031,
+      "emptyIntersection": 39031,
+      "rowLimitPx": 1922.3930188834668,
+      "interior": {
+        "pixels": 2835079,
+        "uniqueLevels": 955,
+        "originalFailures": 75347,
+        "minimaxFailures": 0,
+        "scale": 7.333527307029917e-06,
+        "bias": 8.880421797357817,
+        "radiusMm": 0.07465818344115958,
+        "dualBoundMm": 0.07465818344117414,
+        "toleranceMm": 2.8962544494201543,
+        "contradiction": false,
+        "feasibleSlope": [
+          0.0,
+          0.01644545892137022
+        ],
+        "witness": [
+          {
+            "z": -301.2660782500701,
+            "low": -37.466166552506905,
+            "high": 8.803554270905263,
+            "sense": "upper",
+            "weight": 0.16304208902649184,
+            "x": 1188,
+            "y": 161,
+            "depthInsetPx": 1.0,
+            "raw": -6.673449993133545
+          },
+          {
+            "z": 146.3480846215444,
+            "low": -37.46288396182094,
+            "high": 8.806836861591226,
+            "sense": "upper",
+            "weight": 0.33695791097350813,
+            "x": 1191,
+            "y": 161,
+            "depthInsetPx": 1.0,
+            "raw": -0.02393999882042408
+          },
+          {
+            "z": 0.38818823667961055,
+            "low": 8.955082827588011,
+            "high": 20.114063600847988,
+            "sense": "lower",
+            "weight": 0.4999999999999914,
+            "x": 787,
+            "y": 2576,
+            "depthInsetPx": 1.0,
+            "raw": -2.192239999771118
+          }
+        ],
+        "rawScale": 0.0004936590349123019,
+        "rawBias": 8.881506863229435
+      },
+      "inset": {
+        "pixels": 2613215,
+        "uniqueLevels": 502,
+        "originalFailures": 67403,
+        "minimaxFailures": 0,
+        "scale": 0.32805315712838734,
+        "bias": 7.644893015826094,
+        "radiusMm": 0.0,
+        "dualBoundMm": 0.0,
+        "toleranceMm": 2.8962544494201543,
+        "contradiction": false,
+        "feasibleSlope": [
+          0.0,
+          0.41192286152732804
+        ],
+        "witness": [],
+        "rawScale": 22.08301655776091,
+        "rawBias": 56.18351160596032
+      },
+      "upper": {
+        "pixels": 1952011,
+        "uniqueLevels": 475,
+        "originalFailures": 15231,
+        "minimaxFailures": 0,
+        "scale": 0.0,
+        "bias": 0.0,
+        "radiusMm": 0.0,
+        "dualBoundMm": 0.0,
+        "toleranceMm": 2.8962544494201543,
+        "contradiction": false,
+        "feasibleSlope": [
+          0.0,
+          1.3079684636123348
+        ],
+        "witness": [],
+        "rawScale": 0.0,
+        "rawBias": 0.0
+      },
+      "float32MaxDeltaMm": 0.00020216108759996132
+    },
+    "left": {
+      "peers": [
+        "rear",
+        "front"
+      ],
+      "total": 3212534,
+      "touchCropped": 0,
+      "noPeerStrip": 133545,
+      "emptyIntersection": 133545,
+      "rowLimitPx": 1954.6221537173055,
+      "interior": {
+        "pixels": 3078989,
+        "uniqueLevels": 1059,
+        "originalFailures": 187390,
+        "minimaxFailures": 0,
+        "scale": 2.2345502339857374e-05,
+        "bias": 2.3998375434039962,
+        "radiusMm": 1.5812957115029582,
+        "dualBoundMm": 1.5812957115029578,
+        "toleranceMm": 2.8962544494201543,
+        "contradiction": false,
+        "feasibleSlope": [
+          0.0,
+          0.020545675459046404
+        ],
+        "witness": [
+          {
+            "z": -34.151638459608705,
+            "low": 0.1570506483832885,
+            "high": 0.8177786963839286,
+            "sense": "upper",
+            "weight": 0.17022314739307795,
+            "x": 1628,
+            "y": 171,
+            "depthInsetPx": 1.0,
+            "raw": -3.756889820098877
+          },
+          {
+            "z": 112.02762837248547,
+            "low": 0.16031709753232495,
+            "high": 0.821045145532965,
+            "sense": "upper",
+            "weight": 0.329776852606922,
+            "x": 1625,
+            "y": 170,
+            "depthInsetPx": 1.0,
+            "raw": -0.1390800029039383
+          },
+          {
+            "z": 62.26143860494218,
+            "low": 3.982524518028984,
+            "high": 5.306916436442005,
+            "sense": "lower",
+            "weight": 0.5,
+            "x": 1724,
+            "y": 2293,
+            "depthInsetPx": 1.0,
+            "raw": -1.3707499504089355
+          }
+        ],
+        "rawScale": 0.0009028802822940622,
+        "rawBias": 2.4024664296282054
+      },
+      "inset": {
+        "pixels": 2880470,
+        "uniqueLevels": 304,
+        "originalFailures": 171208,
+        "minimaxFailures": 0,
+        "scale": 0.0,
+        "bias": 3.8994859286555625,
+        "radiusMm": 0.0,
+        "dualBoundMm": 0.0,
+        "toleranceMm": 2.8962544494201543,
+        "contradiction": false,
+        "feasibleSlope": [
+          0.0,
+          0.2701358674537695
+        ],
+        "witness": [],
+        "rawScale": 0.0,
+        "rawBias": 3.8994859286555625
+      },
+      "upper": {
+        "pixels": 2531035,
+        "uniqueLevels": 304,
+        "originalFailures": 152970,
+        "minimaxFailures": 0,
+        "scale": 0.0,
+        "bias": 0.0,
+        "radiusMm": 0.0,
+        "dualBoundMm": 0.0,
+        "toleranceMm": 2.8962544494201543,
+        "contradiction": false,
+        "feasibleSlope": [
+          0.0,
+          1.8692835452942824
+        ],
+        "witness": [],
+        "rawScale": 0.0,
+        "rawBias": 0.0
+      },
+      "float32MaxDeltaMm": 0.00011861940993185272
+    },
+    "rear": {
+      "peers": [
+        "right",
+        "left"
+      ],
+      "total": 2504106,
+      "touchCropped": 0,
+      "noPeerStrip": 0,
+      "emptyIntersection": 0,
+      "rowLimitPx": 1945.4118339048623,
+      "interior": {
+        "pixels": 2504106,
+        "uniqueLevels": 1043,
+        "originalFailures": 77454,
+        "minimaxFailures": 0,
+        "scale": 0.0,
+        "bias": 1.0246131723126077,
+        "radiusMm": 0.0,
+        "dualBoundMm": 0.0,
+        "toleranceMm": 2.8962544494201543,
+        "contradiction": false,
+        "feasibleSlope": [
+          0.0,
+          0.017762977651545688
+        ],
+        "witness": [],
+        "rawScale": 0.0,
+        "rawBias": 1.0246131723126077
+      },
+      "inset": {
+        "pixels": 2330832,
+        "uniqueLevels": 492,
+        "originalFailures": 51240,
+        "minimaxFailures": 0,
+        "scale": 0.0,
+        "bias": 0.0,
+        "radiusMm": 0.0,
+        "dualBoundMm": 0.0,
+        "toleranceMm": 2.8962544494201543,
+        "contradiction": false,
+        "feasibleSlope": [
+          0.0,
+          1.7161420408174108
+        ],
+        "witness": [],
+        "rawScale": 0.0,
+        "rawBias": 0.0
+      },
+      "upper": {
+        "pixels": 2028812,
+        "uniqueLevels": 492,
+        "originalFailures": 28845,
+        "minimaxFailures": 0,
+        "scale": 0.0,
+        "bias": 0.0,
+        "radiusMm": 0.0,
+        "dualBoundMm": 0.0,
+        "toleranceMm": 2.8962544494201543,
+        "contradiction": false,
+        "feasibleSlope": [
+          0.0,
+          1.9655681407685524
+        ],
+        "witness": [],
+        "rawScale": 0.0,
+        "rawBias": 0.0
+      },
+      "float32MaxDeltaMm": 8.868325971889135e-05
+    },
+    "right": {
+      "peers": [
+        "front",
+        "rear"
+      ],
+      "total": 3154047,
+      "touchCropped": 0,
+      "noPeerStrip": 108274,
+      "emptyIntersection": 108274,
+      "rowLimitPx": 1883.3424132063121,
+      "interior": {
+        "pixels": 3045773,
+        "uniqueLevels": 1097,
+        "originalFailures": 93199,
+        "minimaxFailures": 0,
+        "scale": 0.0,
+        "bias": -4.102583396335877,
+        "radiusMm": 1.9543063179060354,
+        "dualBoundMm": 1.9543063179060354,
+        "toleranceMm": 2.8962544494201543,
+        "contradiction": false,
+        "feasibleSlope": [
+          0.0,
+          0.0019303792229435597
+        ],
+        "witness": [
+          {
+            "z": 49.32168947722464,
+            "low": -16.504519111886513,
+            "high": -6.056889714241913,
+            "sense": "upper",
+            "weight": 0.5,
+            "x": 894,
+            "y": 2213,
+            "depthInsetPx": 1.0,
+            "raw": -1.5918500423431396
+          },
+          {
+            "z": -0.8668255542533956,
+            "low": -2.148277078429842,
+            "high": 2.154394043691222,
+            "sense": "lower",
+            "weight": 0.5,
+            "x": 1268,
+            "y": 86,
+            "depthInsetPx": 1.0,
+            "raw": -2.6075599193573
+          }
+        ],
+        "rawScale": 0.0,
+        "rawBias": -4.102583396335877
+      },
+      "inset": {
+        "pixels": 2838246,
+        "uniqueLevels": 291,
+        "originalFailures": 80090,
+        "minimaxFailures": 0,
+        "scale": 0.0,
+        "bias": -5.472145531033563,
+        "radiusMm": 0.0,
+        "dualBoundMm": 0.0,
+        "toleranceMm": 2.8962544494201543,
+        "contradiction": false,
+        "feasibleSlope": [
+          0.0,
+          0.2874106019880843
+        ],
+        "witness": [],
+        "rawScale": 0.0,
+        "rawBias": -5.472145531033563
+      },
+      "upper": {
+        "pixels": 2506152,
+        "uniqueLevels": 291,
+        "originalFailures": 55965,
+        "minimaxFailures": 0,
+        "scale": 0.0,
+        "bias": 0.0,
+        "radiusMm": 0.0,
+        "dualBoundMm": 0.0,
+        "toleranceMm": 2.8962544494201543,
+        "contradiction": false,
+        "feasibleSlope": [
+          0.0,
+          1.421944370268929
+        ],
+        "witness": [],
+        "rawScale": 0.0,
+        "rawBias": 0.0
+      },
+      "float32MaxDeltaMm": 0.00018362532182436553
+    }
+  }
+}

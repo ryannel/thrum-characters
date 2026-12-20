@@ -1,0 +1,595 @@
+{
+  "design": "1363720f81ea44ce54cee4bfe7602646f899c616ac6d9923681c75127e5e08d3",
+  "calibration": "ca9817a00251436ab41d370310c2808928e00f8eaaacfcc159f4d2dbde707255",
+  "limitMm": 2.8962544494201543,
+  "views": {
+    "front": {
+      "valid": 2884798,
+      "impossible": 96756,
+      "checked": 2884075,
+      "fraction": 0.03353995669714136,
+      "peers": {
+        "left": {
+          "checked": 2884075,
+          "clipped": 723,
+          "impossible": 31652,
+          "components": {
+            "count": 1113,
+            "largest": 13439,
+            "box": [
+              816,
+              2582,
+              899,
+              42
+            ]
+          },
+          "excessMm": {
+            "n": 31652,
+            "median": 0.7355790138244629,
+            "p95": 1.874788761138916
+          },
+          "example": {
+            "x": 730,
+            "y": 1797,
+            "z": -123.65159606933594,
+            "peerSegment": [
+              [
+                2408.611319857193,
+                1867.802177894277
+              ],
+              [
+                2356.6784317946676,
+                1865.8003173964792
+              ]
+            ],
+            "clearanceMm": 40.02956771850586
+          }
+        },
+        "right": {
+          "checked": 2811791,
+          "clipped": 73007,
+          "impossible": 83012,
+          "components": {
+            "count": 1851,
+            "largest": 25676,
+            "box": [
+              1125,
+              1930,
+              335,
+              319
+            ]
+          },
+          "excessMm": {
+            "n": 83012,
+            "median": 0.8605219125747681,
+            "p95": 3.4179344177246094
+          },
+          "example": {
+            "x": 730,
+            "y": 1797,
+            "z": -123.65159606933594,
+            "peerSegment": [
+              [
+                108.00632765645673,
+                1762.146017147545
+              ],
+              [
+                159.85808041670384,
+                1761.4774068505499
+              ]
+            ],
+            "clearanceMm": 44.841835021972656
+          }
+        }
+      },
+      "regions": {
+        "bridge": {
+          "valid": 47953,
+          "checked": 47953,
+          "impossible": 17202
+        },
+        "tip": {
+          "valid": 36311,
+          "checked": 36311,
+          "impossible": 1234
+        },
+        "wings": {
+          "valid": 49955,
+          "checked": 49955,
+          "impossible": 958
+        },
+        "nostrils": {
+          "valid": 22058,
+          "checked": 22058,
+          "impossible": 700
+        },
+        "lidA": {
+          "valid": 46593,
+          "checked": 46593,
+          "impossible": 0
+        },
+        "lidB": {
+          "valid": 42610,
+          "checked": 42610,
+          "impossible": 0
+        },
+        "lips": {
+          "valid": 102450,
+          "checked": 102450,
+          "impossible": 7456
+        },
+        "earA": {
+          "valid": 55056,
+          "checked": 55055,
+          "impossible": 0
+        },
+        "earB": {
+          "valid": 56341,
+          "checked": 56303,
+          "impossible": 1
+        },
+        "jaw": {
+          "valid": 565872,
+          "checked": 565761,
+          "impossible": 34632
+        },
+        "underside": {
+          "valid": 444926,
+          "checked": 444908,
+          "impossible": 33198
+        },
+        "crown": {
+          "valid": 257719,
+          "checked": 257716,
+          "impossible": 1188
+        },
+        "nape": {
+          "valid": 32387,
+          "checked": 32387,
+          "impossible": 1
+        },
+        "forehead": {
+          "valid": 381296,
+          "checked": 381296,
+          "impossible": 11745
+        },
+        "cheeks": {
+          "valid": 260913,
+          "checked": 260913,
+          "impossible": 4
+        },
+        "upperNeck": {
+          "valid": 254169,
+          "checked": 254169,
+          "impossible": 4538
+        }
+      }
+    },
+    "left": {
+      "valid": 3213035,
+      "impossible": 296436,
+      "checked": 3212316,
+      "fraction": 0.09226043289288788,
+      "peers": {
+        "front": {
+          "checked": 3212316,
+          "clipped": 719,
+          "impossible": 155493,
+          "components": {
+            "count": 394,
+            "largest": 154692,
+            "box": [
+              1088,
+              158,
+              732,
+              288
+            ]
+          },
+          "excessMm": {
+            "n": 155493,
+            "median": 2.552267074584961,
+            "p95": 4.631354331970215
+          },
+          "example": {
+            "x": 1650,
+            "y": 175,
+            "z": 44.390380859375,
+            "peerSegment": [
+              [
+                1576.436054913815,
+                157.56298204210543
+              ],
+              [
+                1627.53197864154,
+                157.25768058405026
+              ]
+            ],
+            "clearanceMm": 10.264457702636719
+          }
+        },
+        "rear": {
+          "checked": 3212316,
+          "clipped": 719,
+          "impossible": 239805,
+          "components": {
+            "count": 601,
+            "largest": 137492,
+            "box": [
+              1061,
+              2272,
+              674,
+              352
+            ]
+          },
+          "excessMm": {
+            "n": 239805,
+            "median": 3.3426756858825684,
+            "p95": 29.59351921081543
+          },
+          "example": {
+            "x": 1284,
+            "y": 2621,
+            "z": 57.272315979003906,
+            "peerSegment": [
+              [
+                767.1536878645181,
+                2612.1025993807807
+              ],
+              [
+                715.4213702572783,
+                2612.4462325694776
+              ]
+            ],
+            "clearanceMm": 37.21915054321289
+          }
+        }
+      },
+      "regions": {
+        "bridge": {
+          "valid": 14698,
+          "checked": 14698,
+          "impossible": 0
+        },
+        "tip": {
+          "valid": 5317,
+          "checked": 5317,
+          "impossible": 0
+        },
+        "wings": {
+          "valid": 22094,
+          "checked": 22084,
+          "impossible": 0
+        },
+        "nostrils": {
+          "valid": 5084,
+          "checked": 5074,
+          "impossible": 0
+        },
+        "lidB": {
+          "valid": 12266,
+          "checked": 12266,
+          "impossible": 0
+        },
+        "lips": {
+          "valid": 17190,
+          "checked": 17162,
+          "impossible": 0
+        },
+        "earB": {
+          "valid": 301816,
+          "checked": 301816,
+          "impossible": 0
+        },
+        "jaw": {
+          "valid": 436350,
+          "checked": 436297,
+          "impossible": 0
+        },
+        "underside": {
+          "valid": 278089,
+          "checked": 278059,
+          "impossible": 0
+        },
+        "crown": {
+          "valid": 359508,
+          "checked": 359508,
+          "impossible": 158178
+        },
+        "nape": {
+          "valid": 444894,
+          "checked": 444871,
+          "impossible": 11292
+        },
+        "forehead": {
+          "valid": 130946,
+          "checked": 130946,
+          "impossible": 0
+        },
+        "cheeks": {
+          "valid": 86033,
+          "checked": 86033,
+          "impossible": 0
+        },
+        "upperNeck": {
+          "valid": 182486,
+          "checked": 182473,
+          "impossible": 29591
+        }
+      }
+    },
+    "rear": {
+      "valid": 2504265,
+      "impossible": 48914,
+      "checked": 2503624,
+      "fraction": 0.01953227793384486,
+      "peers": {
+        "left": {
+          "checked": 2503624,
+          "clipped": 641,
+          "impossible": 27253,
+          "components": {
+            "count": 564,
+            "largest": 10979,
+            "box": [
+              1172,
+              172,
+              198,
+              84
+            ]
+          },
+          "excessMm": {
+            "n": 27253,
+            "median": 0.42395704984664917,
+            "p95": 1.4705636501312256
+          },
+          "example": {
+            "x": 1345,
+            "y": 168,
+            "z": 69.79986572265625,
+            "peerSegment": [
+              [
+                1899.1075678039704,
+                159.70352575348852
+              ],
+              [
+                1951.069662044184,
+                158.8846990824561
+              ]
+            ],
+            "clearanceMm": 9.927908897399902
+          }
+        },
+        "right": {
+          "checked": 2503624,
+          "clipped": 641,
+          "impossible": 37521,
+          "components": {
+            "count": 328,
+            "largest": 30431,
+            "box": [
+              707,
+              2224,
+              977,
+              62
+            ]
+          },
+          "excessMm": {
+            "n": 37521,
+            "median": 1.3074263334274292,
+            "p95": 3.6642422676086426
+          },
+          "example": {
+            "x": 1345,
+            "y": 168,
+            "z": 69.79986572265625,
+            "peerSegment": [
+              [
+                696.6114974892218,
+                70.71927047455881
+              ],
+              [
+                644.9145416576471,
+                68.57853244823104
+              ]
+            ],
+            "clearanceMm": 9.58895206451416
+          }
+        }
+      },
+      "regions": {
+        "earA": {
+          "valid": 73555,
+          "checked": 73419,
+          "impossible": 2
+        },
+        "earB": {
+          "valid": 88446,
+          "checked": 88312,
+          "impossible": 1
+        },
+        "jaw": {
+          "valid": 1369,
+          "checked": 1231,
+          "impossible": 0
+        },
+        "underside": {
+          "valid": 36,
+          "checked": 29,
+          "impossible": 0
+        },
+        "crown": {
+          "valid": 314800,
+          "checked": 314796,
+          "impossible": 18339
+        },
+        "nape": {
+          "valid": 1032384,
+          "checked": 1032226,
+          "impossible": 30506
+        },
+        "upperNeck": {
+          "valid": 137910,
+          "checked": 137910,
+          "impossible": 30505
+        }
+      }
+    },
+    "right": {
+      "valid": 3154349,
+      "impossible": 266035,
+      "checked": 3153511,
+      "fraction": 0.08433911402955095,
+      "peers": {
+        "front": {
+          "checked": 3153511,
+          "clipped": 838,
+          "impossible": 142897,
+          "components": {
+            "count": 726,
+            "largest": 138254,
+            "box": [
+              784,
+              78,
+              698,
+              311
+            ]
+          },
+          "excessMm": {
+            "n": 142897,
+            "median": 1.5864135026931763,
+            "p95": 3.332040786743164
+          },
+          "example": {
+            "x": 978,
+            "y": 86,
+            "z": 37.704193115234375,
+            "peerSegment": [
+              [
+                870.127869745336,
+                158.7653545755278
+              ],
+              [
+                819.1921249340817,
+                159.66657505175704
+              ]
+            ],
+            "clearanceMm": 8.650996208190918
+          }
+        },
+        "rear": {
+          "checked": 3153511,
+          "clipped": 838,
+          "impossible": 200350,
+          "components": {
+            "count": 1139,
+            "largest": 121149,
+            "box": [
+              755,
+              2139,
+              745,
+              407
+            ]
+          },
+          "excessMm": {
+            "n": 200350,
+            "median": 3.476849317550659,
+            "p95": 26.853097915649414
+          },
+          "example": {
+            "x": 1341,
+            "y": 2538,
+            "z": 42.99421691894531,
+            "peerSegment": [
+              [
+                1584.5792742945775,
+                2593.6610036433785
+              ],
+              [
+                1636.0463986272364,
+                2593.676745484583
+              ]
+            ],
+            "clearanceMm": 34.767669677734375
+          }
+        }
+      },
+      "regions": {
+        "bridge": {
+          "valid": 19486,
+          "checked": 19486,
+          "impossible": 0
+        },
+        "tip": {
+          "valid": 10041,
+          "checked": 10041,
+          "impossible": 0
+        },
+        "wings": {
+          "valid": 31961,
+          "checked": 31956,
+          "impossible": 0
+        },
+        "nostrils": {
+          "valid": 6663,
+          "checked": 6649,
+          "impossible": 0
+        },
+        "lidA": {
+          "valid": 17156,
+          "checked": 17156,
+          "impossible": 0
+        },
+        "lidB": {
+          "valid": 8,
+          "checked": 8,
+          "impossible": 0
+        },
+        "lips": {
+          "valid": 16693,
+          "checked": 16596,
+          "impossible": 0
+        },
+        "earA": {
+          "valid": 300068,
+          "checked": 300068,
+          "impossible": 2862
+        },
+        "jaw": {
+          "valid": 461357,
+          "checked": 461133,
+          "impossible": 1863
+        },
+        "underside": {
+          "valid": 364430,
+          "checked": 364230,
+          "impossible": 1582
+        },
+        "crown": {
+          "valid": 346332,
+          "checked": 346332,
+          "impossible": 139502
+        },
+        "nape": {
+          "valid": 400189,
+          "checked": 400187,
+          "impossible": 12506
+        },
+        "forehead": {
+          "valid": 143367,
+          "checked": 143363,
+          "impossible": 0
+        },
+        "cheeks": {
+          "valid": 92394,
+          "checked": 92394,
+          "impossible": 0
+        },
+        "upperNeck": {
+          "valid": 180731,
+          "checked": 180725,
+          "impossible": 37799
+        }
+      }
+    }
+  }
+}

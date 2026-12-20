@@ -1,0 +1,683 @@
+{
+  "control": {
+    "control": {
+      "search": "b3b456a10d720635a800c11dd8757908233e3e1e62f15a792d3bf9339ed1d4e6",
+      "adapter": "53476d46dd347af35e6877c84dde5dd9d6a06010efecb2325bd2a2811b904d5f",
+      "protocol": "bdc9f2ae797f6f7c4dfecac7cfdd758a0f2b892074f898414e16a059bbc959a5",
+      "program": "5e4ab5850933c715a4a5ba3ae43df27dde29bb939a4146985d10ea67110d8eed",
+      "scores": "7c59fb82ca29078f57467fdf82312b927280c1c98634d75555551a135ec89fea",
+      "recipe": {
+        "anchor_iterations": 3,
+        "iterations": 4,
+        "fine_iterations": 2,
+        "use_depth": true,
+        "rejection": 0.07,
+        "power": 1.0,
+        "detail": 0.155,
+        "emphasis": 0.1,
+        "slopes": 0.065,
+        "fine_slopes": 0.02,
+        "incidence": 0.0,
+        "stiffness": 0.025,
+        "bending": 0.04,
+        "screen": 0.04,
+        "fine_stiffness": 0.012,
+        "fine_screen": 0.12,
+        "fine_bending": 0.04,
+        "edge": 0.006,
+        "protect": 0.8,
+        "spread": 3,
+        "transitions": 0.018,
+        "step": 0.87,
+        "supplemental": 0.4,
+        "gaps": true
+      }
+    },
+    "direction": "bb944f1eea6d92630f15ce70750e9389a7ada2e5bba0cb53f5f29a0b5a1781b2",
+    "study": "10d3a36041f78acef022a73ca2374c12fb0dae8d35236a052698f004ad29318e"
+  },
+  "study": {
+    "previous": {
+      "control": {
+        "search": "b3b456a10d720635a800c11dd8757908233e3e1e62f15a792d3bf9339ed1d4e6",
+        "adapter": "53476d46dd347af35e6877c84dde5dd9d6a06010efecb2325bd2a2811b904d5f",
+        "protocol": "bdc9f2ae797f6f7c4dfecac7cfdd758a0f2b892074f898414e16a059bbc959a5",
+        "program": "5e4ab5850933c715a4a5ba3ae43df27dde29bb939a4146985d10ea67110d8eed",
+        "scores": "7c59fb82ca29078f57467fdf82312b927280c1c98634d75555551a135ec89fea",
+        "recipe": {
+          "anchor_iterations": 3,
+          "iterations": 4,
+          "fine_iterations": 2,
+          "use_depth": true,
+          "rejection": 0.07,
+          "power": 1.0,
+          "detail": 0.155,
+          "emphasis": 0.1,
+          "slopes": 0.065,
+          "fine_slopes": 0.02,
+          "incidence": 0.0,
+          "stiffness": 0.025,
+          "bending": 0.04,
+          "screen": 0.04,
+          "fine_stiffness": 0.012,
+          "fine_screen": 0.12,
+          "fine_bending": 0.04,
+          "edge": 0.006,
+          "protect": 0.8,
+          "spread": 3,
+          "transitions": 0.018,
+          "step": 0.87,
+          "supplemental": 0.4,
+          "gaps": true
+        }
+      },
+      "fit": "115578fc666a98ae4a7d7aa08eb61041157c5e64f0588ca224061b79b15cefef",
+      "package": "a3a43a5fb43f53e7c4fa621f669c1dbd552fa4cec42e7ebcb416f95a74d54644",
+      "restore": "4cbda546feedaa3b6263654d52c3e37c042fc492bca4047102064e415fde524e"
+    },
+    "direction": "bb944f1eea6d92630f15ce70750e9389a7ada2e5bba0cb53f5f29a0b5a1781b2",
+    "study": "988498d3077b3222008b09a641b080228af453c4ae0e28f1e0263f7f0eaddaab",
+    "rule": "If a channel would rise, maximise the minimum cosine in the quadratic metric."
+  },
+  "controls": {
+    "continuation/head": {
+      "glb": "700f85a662a0e2b66da2de45bf94ff5095c8257810e7335c2a4b4b1249cc9ba5",
+      "measure": "ff44d48d0761065b0de52700b6f16d261c81462378b3b36fa8ae5f1fc9dd0f5d"
+    },
+    "continuation/hm": {
+      "glb": "151be265da8368844ea7cda83ac1b25e18101ec6b6e92b0e1d513061840518c8",
+      "measure": "cb4339ca26258ae6e1a18db0c712bf82c9bddbdb6edd0e5bbd7b211173f091c7"
+    },
+    "continuation/body/four": {
+      "glb": "96e2eecd32f23cbfe66ae59bba81cfc3729340b0b09402908f77717b225c1a1b",
+      "measure": "2a93dd0e3dd07da1841c72a81fe90f63473b5f2070567f98aa6a8974507d5027"
+    },
+    "continuation/body/five": {
+      "glb": "3a897d2269f87078de81808ea9e3ca01cb12b3c4d431fe32183a892cb23a2f98",
+      "measure": "7a26b5ffb8873abfd89ebaccac85936bc3def5a7327c30174e6be5f8858973ce"
+    },
+    "continuation/body/mixed": {
+      "glb": "fe07471ac520da9cba53187411df2707d389e7e5f658eaa4c768aea50248f3a7",
+      "measure": "04e1482275187adca67ac1274d926729ff6202ae063cbb311cff8c25488f1260"
+    },
+    "mutual/head": {
+      "glb": "700f85a662a0e2b66da2de45bf94ff5095c8257810e7335c2a4b4b1249cc9ba5",
+      "measure": "ff44d48d0761065b0de52700b6f16d261c81462378b3b36fa8ae5f1fc9dd0f5d"
+    },
+    "mutual/hm": {
+      "glb": "151be265da8368844ea7cda83ac1b25e18101ec6b6e92b0e1d513061840518c8",
+      "measure": "cb4339ca26258ae6e1a18db0c712bf82c9bddbdb6edd0e5bbd7b211173f091c7"
+    },
+    "mutual/body/four": {
+      "glb": "406d6d8718d5de37408354b2a1dc24bd541dc6c72896b699074183fcec0883fb",
+      "measure": "48a593a1b27fe21c4597c2774cb3b33f1b21a84883b28079963f4a070c875af0"
+    },
+    "mutual/body/five": {
+      "glb": "b8d1cd67ccf9c59ebeea252b335470eaf4239c33fef69ca244137cbdca7fde7a",
+      "measure": "1b377bb70572e05979d36c3aa01bfbd9d71d47accb7493ea376d40e9a828a4c4"
+    },
+    "mutual/body/mixed": {
+      "glb": "04db2de8fe1718cc8cd8025fbd043c5be3aeceef55421500d59050423fe98f7a",
+      "measure": "04e1482275187adca67ac1274d926729ff6202ae063cbb311cff8c25488f1260"
+    }
+  },
+  "results": {
+    "orla/saved/continuation": {
+      "glb": "cc28b1463f9735b9f09820a92f2d88fb346537e6aa722d50d1e1abb3a1c2c0ab",
+      "skin": "602e6b11b8a63f88774588f1ce1d067c6d00f06f5d2fdaa77241d96865456908",
+      "triangles": "938791b5e76e289e4571b066c9a608e3ede92b14bb449c14f6a613204c905f38",
+      "parent": "6430d42eba2fdc768b74864cafa3ee1a2d4a30fac6968b450ddfe6b74cf30894",
+      "calibrated": "92fd0c3e2cfcd52c89b6e848acd6d0b79eb14272da3b7e10c711e6a87614e23f",
+      "native": "0a133b04ec7e0f0a8479842eb00a21d6a8331f4f80aedb96b03b4029e4991c09",
+      "scores": "e4e9228f5536941794f2727f37e9f0c2b756940b044bb924b813d259dccec82e",
+      "sections": [
+        {
+          "below": 5,
+          "halfChord": 14,
+          "width": 16.6,
+          "height": 16.90422821044922,
+          "area": 272.860107421875
+        },
+        {
+          "below": 12,
+          "halfChord": 17,
+          "width": 18.4,
+          "height": 19.81573486328125,
+          "area": 368.79400634765625
+        },
+        {
+          "below": 19,
+          "halfChord": 21,
+          "width": 20.200000000000003,
+          "height": 23.415451049804688,
+          "area": 489.8038635253906
+        },
+        {
+          "below": 26,
+          "halfChord": 24,
+          "width": 22.6,
+          "height": 28.541946411132812,
+          "area": 656.9064331054688
+        },
+        {
+          "below": 31,
+          "halfChord": 25,
+          "width": 26.2,
+          "height": 30.69073486328125,
+          "area": 775.86328125
+        },
+        {
+          "below": 35,
+          "halfChord": 25,
+          "width": 28.2,
+          "height": 29.917144775390625,
+          "area": 798.5396118164062
+        },
+        {
+          "below": 37,
+          "halfChord": 25,
+          "width": 28.4,
+          "height": 28.477798461914062,
+          "area": 758.3737182617188
+        }
+      ],
+      "coverage": {
+        "atlasFront": {
+          "gained": 0,
+          "lost": 0
+        },
+        "left45": {
+          "gained": 0,
+          "lost": 0
+        },
+        "left": {
+          "gained": 0,
+          "lost": 0
+        },
+        "left135": {
+          "gained": 0,
+          "lost": 0
+        },
+        "rear": {
+          "gained": 0,
+          "lost": 0
+        },
+        "right135": {
+          "gained": 0,
+          "lost": 0
+        },
+        "right": {
+          "gained": 0,
+          "lost": 0
+        },
+        "right45": {
+          "gained": 0,
+          "lost": 0
+        },
+        "above": {
+          "gained": 0,
+          "lost": 0
+        },
+        "below": {
+          "gained": 0,
+          "lost": 0
+        },
+        "front": {
+          "gained": 0,
+          "lost": 0
+        }
+      },
+      "directions": "12dcba7ad8209f4fce28199f76724ab0e7607cb6a0b628f1b07e9dbc376d4bae",
+      "checks": {
+        "ok": true,
+        "minSignedRatio": 1.0,
+        "intersections": 0
+      },
+      "proposal": "602e6b11b8a63f88774588f1ce1d067c6d00f06f5d2fdaa77241d96865456908"
+    },
+    "orla/saved/mutual": {
+      "glb": "e02bb110507edb1b5264ac787a38e78d66c0ed92c36aaeb283cdba67b14b12d4",
+      "skin": "defacbfc3635934d1476384a2fbec16bbfdfe7732ce9abaea5bd5415b94005a4",
+      "triangles": "938791b5e76e289e4571b066c9a608e3ede92b14bb449c14f6a613204c905f38",
+      "parent": "6430d42eba2fdc768b74864cafa3ee1a2d4a30fac6968b450ddfe6b74cf30894",
+      "calibrated": "92fd0c3e2cfcd52c89b6e848acd6d0b79eb14272da3b7e10c711e6a87614e23f",
+      "native": "0a133b04ec7e0f0a8479842eb00a21d6a8331f4f80aedb96b03b4029e4991c09",
+      "scores": "b36eb6e4f01d95874d29a25424b5c90771511ef7668411e04ceb353b1d3ba9e3",
+      "sections": [
+        {
+          "below": 5,
+          "halfChord": 14,
+          "width": 15.399999999999999,
+          "height": 17.622711181640625,
+          "area": 266.9434509277344
+        },
+        {
+          "below": 12,
+          "halfChord": 17,
+          "width": 17.6,
+          "height": 20.918495178222656,
+          "area": 372.4599609375
+        },
+        {
+          "below": 19,
+          "halfChord": 21,
+          "width": 18.8,
+          "height": 23.75982666015625,
+          "area": 478.43597412109375
+        },
+        {
+          "below": 26,
+          "halfChord": 24,
+          "width": 21.4,
+          "height": 29.988914489746094,
+          "area": 664.2018432617188
+        },
+        {
+          "below": 31,
+          "halfChord": 25,
+          "width": 25.6,
+          "height": 32.18211364746094,
+          "area": 794.9152221679688
+        },
+        {
+          "below": 35,
+          "halfChord": 25,
+          "width": 29.0,
+          "height": 30.637161254882812,
+          "area": 828.0963134765625
+        },
+        {
+          "below": 37,
+          "halfChord": 25,
+          "width": 29.4,
+          "height": 28.815017700195312,
+          "area": 783.0455932617188
+        }
+      ],
+      "coverage": {
+        "atlasFront": {
+          "gained": 268,
+          "lost": 0
+        },
+        "left45": {
+          "gained": 8178,
+          "lost": 0
+        },
+        "left": {
+          "gained": 305,
+          "lost": 0
+        },
+        "left135": {
+          "gained": 4559,
+          "lost": 0
+        },
+        "rear": {
+          "gained": 694,
+          "lost": 0
+        },
+        "right135": {
+          "gained": 7472,
+          "lost": 0
+        },
+        "right": {
+          "gained": 31,
+          "lost": 0
+        },
+        "right45": {
+          "gained": 4921,
+          "lost": 0
+        },
+        "above": {
+          "gained": 6,
+          "lost": 0
+        },
+        "below": {
+          "gained": 1555,
+          "lost": 0
+        },
+        "front": {
+          "gained": 1,
+          "lost": 0
+        }
+      },
+      "directions": "bcb2ed2dc3f1caac0ab0b77369d9d743efefad369196562ed66fd761d216ac78",
+      "checks": {
+        "ok": true,
+        "minSignedRatio": 0.4778622596955194,
+        "intersections": 0
+      },
+      "proposal": "5f712f36c417f4e306871752353c352882611ca2fc55868be4c57ebe5d0db655"
+    },
+    "orla/direct/mutual": {
+      "glb": "349f0331f18283d83f25d1363bc805358192b4cfbe04c69b1a22163c2757a8dd",
+      "skin": "4bc81aacea7d680e7fd931a520a97c8860026224499adcc86d5c0b5c1ec733b1",
+      "triangles": "938791b5e76e289e4571b066c9a608e3ede92b14bb449c14f6a613204c905f38",
+      "parent": "8eae4842841e5a79372516642d3cab04ebf79ce947d0665092752b4036b285d9",
+      "calibrated": "dc50af1500e65eb93090c237b55c7526a228a931ad479225800f4d391ff99230",
+      "native": "41d0b764582feb88bc4594cec725a810fd02122e03fac2b354f74d7d66441f0e",
+      "scores": "d7dc318a9997f9aafa83cadac8f03dcca397553e7909cd6ad8401d42e10fa0fd",
+      "sections": [
+        {
+          "below": 5,
+          "halfChord": 14,
+          "width": 15.2,
+          "height": 15.647972106933594,
+          "area": 239.0206298828125
+        },
+        {
+          "below": 12,
+          "halfChord": 17,
+          "width": 16.6,
+          "height": 18.06463623046875,
+          "area": 306.52783203125
+        },
+        {
+          "below": 19,
+          "halfChord": 21,
+          "width": 18.6,
+          "height": 18.756370544433594,
+          "area": 367.248291015625
+        },
+        {
+          "below": 26,
+          "halfChord": 24,
+          "width": 21.0,
+          "height": 23.9912109375,
+          "area": 517.237060546875
+        },
+        {
+          "below": 31,
+          "halfChord": 25,
+          "width": 26.0,
+          "height": 25.14966583251953,
+          "area": 630.4130859375
+        },
+        {
+          "below": 35,
+          "halfChord": 25,
+          "width": 29.0,
+          "height": 24.229995727539062,
+          "area": 648.6021118164062
+        },
+        {
+          "below": 37,
+          "halfChord": 25,
+          "width": 28.799999999999997,
+          "height": 23.23430633544922,
+          "area": 607.9444580078125
+        }
+      ],
+      "coverage": {
+        "front": {
+          "gained": 104,
+          "lost": 0
+        },
+        "left45": {
+          "gained": 3719,
+          "lost": 0
+        },
+        "left": {
+          "gained": 1824,
+          "lost": 0
+        },
+        "left135": {
+          "gained": 9614,
+          "lost": 0
+        },
+        "rear": {
+          "gained": 656,
+          "lost": 0
+        },
+        "right135": {
+          "gained": 4606,
+          "lost": 0
+        },
+        "right": {
+          "gained": 3116,
+          "lost": 0
+        },
+        "right45": {
+          "gained": 4509,
+          "lost": 0
+        },
+        "above": {
+          "gained": 469,
+          "lost": 0
+        },
+        "below": {
+          "gained": 1672,
+          "lost": 0
+        }
+      },
+      "directions": "773a04a673ca6d1556634a49b4a7e964038f556c72dc15f2f4ffe7403e176e5a",
+      "checks": {
+        "ok": true,
+        "minSignedRatio": 0.11235388469520458,
+        "intersections": 0
+      },
+      "proposal": "f2a5df532a552a25ecdbac5eece8e037d80a5db30bbc965884a03b26b8b4def2"
+    },
+    "arun/saved/mutual": {
+      "glb": "fc29eedf26330ce6c0b6104d188a06e427990268e01488477cc00eaa61fd422a",
+      "skin": "03325d818cafe3b3f1ffb31bcd057fe0f7c91d04b1fadcb25a48c703565c3206",
+      "triangles": "938791b5e76e289e4571b066c9a608e3ede92b14bb449c14f6a613204c905f38",
+      "parent": "c2056c73a0afe90b36fca1a8bdf8e58547bc8771d06a4e2b021b0cc70d083ced",
+      "calibrated": "81a6f5fc2e9715f909eb22f08de82b7ea39974339f0e76a907bbbd15e75b446b",
+      "native": "70fbb23c9a7814623a2112e160345f7b2a5922416a2ab117cea36b7257f670b9",
+      "scores": "171800a7cd85d87f44729232eb8bca775a0fc40e8a1797d4dabf5292c985266f",
+      "sections": [
+        {
+          "below": 5,
+          "halfChord": 14,
+          "width": 16.2,
+          "height": 15.944496154785156,
+          "area": 249.0349884033203
+        },
+        {
+          "below": 12,
+          "halfChord": 17,
+          "width": 19.4,
+          "height": 20.432937622070312,
+          "area": 399.50634765625
+        },
+        {
+          "below": 19,
+          "halfChord": 21,
+          "width": 20.8,
+          "height": 21.362449645996094,
+          "area": 466.044921875
+        },
+        {
+          "below": 26,
+          "halfChord": 24,
+          "width": 26.0,
+          "height": 23.72515869140625,
+          "area": 621.4978637695312
+        },
+        {
+          "below": 31,
+          "halfChord": 25,
+          "width": 32.2,
+          "height": 26.17705535888672,
+          "area": 804.0367431640625
+        },
+        {
+          "below": 35,
+          "halfChord": 25,
+          "width": 34.8,
+          "height": 27.46814727783203,
+          "area": 896.8704833984375
+        },
+        {
+          "below": 37,
+          "halfChord": 25,
+          "width": 35.2,
+          "height": 27.587265014648438,
+          "area": 900.5939331054688
+        }
+      ],
+      "coverage": {
+        "atlasFront": {
+          "gained": 562,
+          "lost": 0
+        },
+        "left45": {
+          "gained": 11510,
+          "lost": 0
+        },
+        "left": {
+          "gained": 252,
+          "lost": 0
+        },
+        "left135": {
+          "gained": 19968,
+          "lost": 0
+        },
+        "rear": {
+          "gained": 493,
+          "lost": 0
+        },
+        "right135": {
+          "gained": 16892,
+          "lost": 0
+        },
+        "right": {
+          "gained": 4,
+          "lost": 0
+        },
+        "right45": {
+          "gained": 16099,
+          "lost": 0
+        },
+        "above": {
+          "gained": 710,
+          "lost": 0
+        },
+        "below": {
+          "gained": 850,
+          "lost": 0
+        },
+        "front": {
+          "gained": 559,
+          "lost": 0
+        }
+      },
+      "directions": "63910fabe4febeb22a508b0ccd0fa974f5de2b70e8571c742a3815d39f71ab8d",
+      "checks": {
+        "ok": true,
+        "minSignedRatio": 0.5236582531248319,
+        "intersections": 0
+      },
+      "proposal": "e61099188074727f172ea0d75b1f9ccdb2364dd23df47a66ce736b9959c77a8d"
+    },
+    "arun/direct/mutual": {
+      "glb": "82af58ea2f3c2ea8eadab7ad298f24a87817ea5e6205733a9a57c46aa1de28d1",
+      "skin": "7def89e37984df55169b1a6db9d61607936893e009aeca954a95e5516524ff73",
+      "triangles": "938791b5e76e289e4571b066c9a608e3ede92b14bb449c14f6a613204c905f38",
+      "parent": "d2898f49df45e4af5b499815afd3efa562d660a33a4291fc9af73a7bf2968311",
+      "calibrated": "ca9817a00251436ab41d370310c2808928e00f8eaaacfcc159f4d2dbde707255",
+      "native": "048b278536a4db9f2a72e892259fc39cd6a3b94335bc85475e70c76408989407",
+      "scores": "79f94ccc91412aabcc77f38ce33b49d3296c0516782a5150c39985466f99a124",
+      "sections": [
+        {
+          "below": 5,
+          "halfChord": 14,
+          "width": 16.0,
+          "height": 18.08013916015625,
+          "area": 279.010986328125
+        },
+        {
+          "below": 12,
+          "halfChord": 17,
+          "width": 20.8,
+          "height": 23.32036590576172,
+          "area": 471.22247314453125
+        },
+        {
+          "below": 19,
+          "halfChord": 21,
+          "width": 22.200000000000003,
+          "height": 25.040435791015625,
+          "area": 571.14892578125
+        },
+        {
+          "below": 26,
+          "halfChord": 24,
+          "width": 26.799999999999997,
+          "height": 25.843994140625,
+          "area": 693.1815185546875
+        },
+        {
+          "below": 31,
+          "halfChord": 25,
+          "width": 33.4,
+          "height": 25.611846923828125,
+          "area": 798.0187377929688
+        },
+        {
+          "below": 35,
+          "halfChord": 25,
+          "width": 36.4,
+          "height": 25.757530212402344,
+          "area": 831.1904296875
+        },
+        {
+          "below": 37,
+          "halfChord": 25,
+          "width": 36.2,
+          "height": 25.214698791503906,
+          "area": 801.7572021484375
+        }
+      ],
+      "coverage": {
+        "front": {
+          "gained": 17,
+          "lost": 0
+        },
+        "left45": {
+          "gained": 418,
+          "lost": 0
+        },
+        "left": {
+          "gained": 108,
+          "lost": 0
+        },
+        "left135": {
+          "gained": 495,
+          "lost": 0
+        },
+        "rear": {
+          "gained": 16,
+          "lost": 0
+        },
+        "right135": {
+          "gained": 167,
+          "lost": 0
+        },
+        "right": {
+          "gained": 53,
+          "lost": 0
+        },
+        "right45": {
+          "gained": 293,
+          "lost": 0
+        },
+        "above": {
+          "gained": 56,
+          "lost": 0
+        },
+        "below": {
+          "gained": 57,
+          "lost": 0
+        }
+      },
+      "directions": "6b376f88ce05ffb01a2c79f47d3e6f9bc14025b4671a2f269e1d809e65a76602",
+      "checks": {
+        "ok": true,
+        "minSignedRatio": 0.990877130290622,
+        "intersections": 0
+      },
+      "proposal": "e5c943727ba257672560f48dd158bc709db4193da1b935875a61117272b760eb"
+    }
+  }
+}

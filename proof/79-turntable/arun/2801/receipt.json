@@ -1,0 +1,62 @@
+{
+  "request": {
+    "model": "gemini-nano-banana-3",
+    "prompt": "Deliver the UNLIT SKIN PIGMENT pass of one rigid turntable scan. One 8K atlas, five equal columns by two rows, pure white background. Use the supplied front image as the sole reference for this adult.\n\nFirst separate the skin colour from the photograph's lighting. Discard the entire lighting layer. Render the same diffuse colour texture on a self-illuminated surface throughout the rotation. Both temples, both walls of the nose, the nostril rims and adjacent cheeks receive identical exposure. Restore the pigment beside the nose and behind each ear. Both edges of the scalp are as bright as its centre. Exposure under the jaw matches the forehead. Leave true openings distinct. No shadows, shading gradients, ambient occlusion, rim light, reflections or shine. Keep the individual pores and follicles sharply resolved. Preserve real skin marks and subtle colour changes without smoothing or inventing speckles.\n\nOne fixed orthographic camera. Rotate one frozen head and short upper neck together on an invisible two-axis turntable. The pivot stays midway between the ears. Preserve the precise skull shape, facial proportions, asymmetry, expression, gaze relative to the nose, eyebrows, lashes and any facial hair. Keep the scalp bare. The neck never bends. One constant magnification for all ten cells. Leave white space on every side of each head including below the short neck. Omit shoulders, props, machine parts, labels and borders.\n\nFor the first eight cells advance the vertical spindle exactly one eighth of a revolution at each stop. Keep the ears level. Read from left to right.\nTop row \u2014 front matching the portrait, 45\u00b0 nose left with far cheek almost hidden, true 90\u00b0 left-facing profile with one eye, 135\u00b0 mostly back with one ear and a sliver of cheek on the left, 180\u00b0 straight back with both ears.\nBottom row \u2014 225\u00b0 mostly back with the other ear and a sliver of cheek on the right, true 270\u00b0 right-facing profile with one eye, 315\u00b0 nose right with far cheek almost hidden, TOP PLAN, BOTTOM PLAN.\n\nFor the final two cells the spindle itself lies horizontal. Rotate the whole assembly through a full quarter turn around the ear-to-ear axle from the front position each time. The camera remains fixed. These are two opposite anatomical surfaces.\n\nBOTTOM FOURTH \u2014 tip the turntable 90\u00b0 forward. The top of the skull faces squarely into the lens. One oval of bare scalp, occiput at top, forehead at bottom, ears flanking it. Only a hint of nose at the lower edge. The scalp conceals the face and neck.\n\nBOTTOM RIGHT \u2014 from front tip the turntable 90\u00b0 backward. The underside of the jaw faces squarely into the lens. Show the complete floor of the jaw between both jawbones. Chin tip at the TOP of the picture, throat at the BOTTOM, earlobes flanking the broad expanse of skin between them. The chin occludes the lips, eyes, forehead and crown. At most a tiny sliver of nostrils beyond the chin. Keep existing beard growth and individual follicles sharply defined across this whole underside.\n\nOutput only the full-resolution shadow-free colour atlas.",
+    "config": {
+      "responseModalities": [
+        "IMAGE"
+      ],
+      "imageConfig": {
+        "aspectRatio": "21:9",
+        "imageSize": "8K"
+      },
+      "seed": 2801
+    },
+    "inputs": {
+      "front.png": "cc71c557311621e94b4e3959c7dab2d60f181dc3c65b4e12f2dbc617316e99c9"
+    }
+  },
+  "outcome": {
+    "status": "received",
+    "role": "sheet",
+    "source": "cc71c557311621e94b4e3959c7dab2d60f181dc3c65b4e12f2dbc617316e99c9",
+    "http": 200,
+    "finish": [
+      "STOP"
+    ],
+    "outputs": 1,
+    "usage": {
+      "promptTokenCount": 1785,
+      "candidatesTokenCount": 11340,
+      "totalTokenCount": 16620,
+      "promptTokensDetails": [
+        {
+          "modality": "IMAGE",
+          "tokenCount": 1120
+        },
+        {
+          "modality": "TEXT",
+          "tokenCount": 665
+        }
+      ],
+      "candidatesTokensDetails": [
+        {
+          "modality": "IMAGE",
+          "tokenCount": 11340
+        }
+      ],
+      "thoughtsTokenCount": 3495,
+      "serviceTier": "standard"
+    },
+    "sha256": "6042e8ee728702ed47d2d5f20532c3499f366eda00522d71dc0cdf6fee233a8f",
+    "size": [
+      12244,
+      5248
+    ],
+    "format": "JPEG"
+  },
+  "estimatedUSD": 0.36909,
+  "priorLedger": "6177e245a53817f2c7395e67d250bb732576cd8b7eadbd14f8dbe0ee59b21cad",
+  "promptFile": "e635c60549ab8d30f54be68e5ae6fa84746793b8f3caa1b1a6d3cfbe2e9289f8",
+  "billingChanged": false
+}

@@ -1,0 +1,4782 @@
+{
+  "person": "arun",
+  "source": "direct",
+  "calibration": "ca9817a00251436ab41d370310c2808928e00f8eaaacfcc159f4d2dbde707255",
+  "evidence": "048b278536a4db9f2a72e892259fc39cd6a3b94335bc85475e70c76408989407",
+  "toleranceMm": 2.8962544494201543,
+  "models": {
+    "checked": "d2898f49df45e4af5b499815afd3efa562d660a33a4291fc9af73a7bf2968311",
+    "directional": "4c89c7855ac9fbc6f5f7316888bae642607f529815699a66c107dab61d186e72"
+  },
+  "pairs": {
+    "front": {
+      "left": {
+        "transform": [
+          [
+            0.009575964924331402,
+            0.0064508698151271365,
+            0.11335077307359039
+          ],
+          [
+            -0.039235694505389496,
+            1.0163417120960438,
+            -0.0006772782203813331
+          ],
+          [
+            -8.965525814370775,
+            -0.3455947211749302,
+            0.009652293697392693
+          ]
+        ],
+        "offset": [
+          1337.5593879095743,
+          -7.007282822672778,
+          -136.76262788588636
+        ],
+        "radius": [
+          28,
+          3
+        ],
+        "all": {
+          "valid": 2884798,
+          "tested": 2229560,
+          "unknown": 655238,
+          "challenged": 113202,
+          "models": {
+            "checked": {
+              "sourceMiss": 28316,
+              "sourceError": 52202,
+              "peerMiss": 91,
+              "peerError": 32593,
+              "bothFit": 0
+            },
+            "directional": {
+              "sourceMiss": 27895,
+              "sourceError": 52150,
+              "peerMiss": 91,
+              "peerError": 33066,
+              "bothFit": 0
+            }
+          },
+          "minMm": 2.0149504656785666e-05,
+          "medianMm": 4.551093066479115,
+          "maxMm": 33.27588497208265,
+          "patches": {
+            "count": 418,
+            "largest": 61637,
+            "box": [
+              1666,
+              1803,
+              208,
+              749
+            ]
+          }
+        },
+        "challenged": "2bcd22f186c1de617dd5efe8382a563f40ee51eeafb4512b8c797f1c834dde19",
+        "known": "b09eed1103295969acea88a1501ad46a803911f7c5e2721568dd46052b10f512",
+        "regions": {
+          "bridge": {
+            "valid": 47953,
+            "tested": 13530,
+            "unknown": 34423,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "9cd79713d782b0ee958376f70e097bf1536430ac901710fd7751e7ceda2810aa"
+          },
+          "tip": {
+            "valid": 36311,
+            "tested": 21669,
+            "unknown": 14642,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "e87969867caad1c28386f4a0b5d0475a5b6092f406e70568d87e0b3ed69417b2"
+          },
+          "wings": {
+            "valid": 49955,
+            "tested": 43901,
+            "unknown": 6054,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "37419d2aa70121d46213dcb44d21aca6ff857e611254a1a1fc96ecdfa8a882f9"
+          },
+          "nostrils": {
+            "valid": 22058,
+            "tested": 16242,
+            "unknown": 5816,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "caff68b1f27aa041813bb52c03ad6d7f285e8366d4862939a18f27eadbbcb163"
+          },
+          "lidA": {
+            "valid": 46593,
+            "tested": 46593,
+            "unknown": 0,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "b42704b8f6e164c2221f67ca1eb7cb1b4b09e950bcc3cf8df5705701950207af"
+          },
+          "lidB": {
+            "valid": 42610,
+            "tested": 41808,
+            "unknown": 802,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "54f8baff5a986d5ae8025c998936d767e6c33affe23b2f658efc5f5d6d467e30"
+          },
+          "lips": {
+            "valid": 102450,
+            "tested": 60930,
+            "unknown": 41520,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "66294ec46aa572b5c24231022fb378fe3f30c51e5028b5a102c56bc6572b7337"
+          },
+          "earA": {
+            "valid": 55056,
+            "tested": 55055,
+            "unknown": 1,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "a54e677f48504441adb0c2c51bd2a56487cae58bc33cc7782869e046b8b27218"
+          },
+          "earB": {
+            "valid": 56341,
+            "tested": 56302,
+            "unknown": 39,
+            "challenged": 47364,
+            "models": {
+              "checked": {
+                "sourceMiss": 1,
+                "sourceError": 29879,
+                "peerMiss": 0,
+                "peerError": 17484,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 1,
+                "sourceError": 29262,
+                "peerMiss": 0,
+                "peerError": 18101,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.00021082667078076156,
+            "medianMm": 4.784252354340907,
+            "maxMm": 33.27588497208265,
+            "patches": {
+              "count": 103,
+              "largest": 45615,
+              "box": [
+                1851,
+                990,
+                143,
+                471
+              ]
+            },
+            "mask": "88213f52b7c4aaf941d802915e3821a69dab91fa2a82f7fd20ab992b42b92ac6"
+          },
+          "jaw": {
+            "valid": 565872,
+            "tested": 395570,
+            "unknown": 170302,
+            "challenged": 43,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 43,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 43,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.032014229706966546,
+            "medianMm": 0.31729088909143144,
+            "maxMm": 8.934842459893481,
+            "patches": {
+              "count": 9,
+              "largest": 25,
+              "box": [
+                1716,
+                2218,
+                6,
+                10
+              ]
+            },
+            "mask": "a60938111f1c595d8b3b55efeb6d9f6971d60740bf8066f31ed98c79bdd66fe4"
+          },
+          "underside": {
+            "valid": 444926,
+            "tested": 304258,
+            "unknown": 140668,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "b51de490a6eb3fa33f3a68bc3ee692efa97ad1225548a132640f0636129ac05f"
+          },
+          "crown": {
+            "valid": 257719,
+            "tested": 143976,
+            "unknown": 113743,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "20ae85ed4ecb04107b4b19cb71ef1ba84d3921d5d92a1b9568be4c8dcfa3301f"
+          },
+          "nape": {
+            "valid": 32387,
+            "tested": 32383,
+            "unknown": 4,
+            "challenged": 16095,
+            "models": {
+              "checked": {
+                "sourceMiss": 419,
+                "sourceError": 8527,
+                "peerMiss": 1,
+                "peerError": 7148,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 219,
+                "sourceError": 8710,
+                "peerMiss": 1,
+                "peerError": 7165,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.04521170217868331,
+            "medianMm": 7.577929093248152,
+            "maxMm": 19.88758073341367,
+            "patches": {
+              "count": 7,
+              "largest": 14902,
+              "box": [
+                1745,
+                1805,
+                129,
+                485
+              ]
+            },
+            "mask": "cdaf2c8d61abd4e8384b81392dccbaedbeae789b92219b7442900339d45b081d"
+          },
+          "forehead": {
+            "valid": 381296,
+            "tested": 194420,
+            "unknown": 186876,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "1358ac9eba05dc057fe7dee522f89a0f3e18f58517787339c6102cae5ee9dae5"
+          },
+          "cheeks": {
+            "valid": 260913,
+            "tested": 259316,
+            "unknown": 1597,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "6c4eb937ef8a1e75346ddf8405a4a035b1e23b6222a6b4c57b7503c61224be11"
+          },
+          "upperNeck": {
+            "valid": 254169,
+            "tested": 242193,
+            "unknown": 11976,
+            "challenged": 26632,
+            "models": {
+              "checked": {
+                "sourceMiss": 1,
+                "sourceError": 12035,
+                "peerMiss": 91,
+                "peerError": 14505,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 12110,
+                "peerMiss": 91,
+                "peerError": 14431,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.00039312697550286657,
+            "medianMm": 5.541469334990246,
+            "maxMm": 15.590441947054302,
+            "patches": {
+              "count": 14,
+              "largest": 26592,
+              "box": [
+                1707,
+                2070,
+                167,
+                229
+              ]
+            },
+            "mask": "1150a9ee1aba8e4c7565eb142fa1d6c4a1f7841ad273e285d075cb9f25398016"
+          }
+        },
+        "witness": {
+          "earB": {
+            "pixel": [
+              1851,
+              993
+            ],
+            "z": -13.723831176757812,
+            "projected": [
+              1439.3648170279487,
+              1018.9034809254824,
+              72.24464935131928
+            ],
+            "endpoints": [
+              [
+                1465.3312610592113,
+                1019.9044111743814,
+                72.21669385275109
+              ],
+              [
+                1413.398372996686,
+                1017.9025506765835,
+                72.27260484988747
+              ]
+            ],
+            "peerRectInclusive": [
+              1411,
+              1016,
+              1467,
+              1022
+            ],
+            "peakPixel": [
+              1411,
+              1016
+            ],
+            "peakZ": 69.32022857666016,
+            "lowestProjectionMm": 72.21669385275109,
+            "highestOccluderMm": 72.21648302608031,
+            "gapMm": 0.00021082667078164974
+          },
+          "jaw": {
+            "pixel": [
+              1710,
+              2221
+            ],
+            "z": -9.409957885742188,
+            "projected": [
+              1351.1570307704744,
+              2264.570678898299,
+              55.47213146529296
+            ],
+            "endpoints": [
+              [
+                1377.123474801737,
+                2265.5716091471977,
+                55.44417596672478
+              ],
+              [
+                1325.1905867392118,
+                2263.5697486494,
+                55.50008696386114
+              ]
+            ],
+            "peerRectInclusive": [
+              1323,
+              2262,
+              1379,
+              2268
+            ],
+            "peakPixel": [
+              1371,
+              2262
+            ],
+            "peakZ": 52.515907287597656,
+            "lowestProjectionMm": 55.44417596672478,
+            "highestOccluderMm": 55.41216173701781,
+            "gapMm": 0.032014229706967434
+          }
+        }
+      },
+      "right": {
+        "transform": [
+          [
+            0.07956378983046947,
+            0.01698288019089773,
+            -0.11299543349486428
+          ],
+          [
+            0.011718799492292572,
+            1.017683114931503,
+            0.001999260023846314
+          ],
+          [
+            8.951518878223558,
+            -0.1154267190041186,
+            0.07795454266804892
+          ]
+        ],
+        "offset": [
+          1161.6615513098222,
+          -93.63504610612506,
+          135.02952254656284
+        ],
+        "radius": [
+          28,
+          2
+        ],
+        "all": {
+          "valid": 2884798,
+          "tested": 2108190,
+          "unknown": 776608,
+          "challenged": 65852,
+          "models": {
+            "checked": {
+              "sourceMiss": 8224,
+              "sourceError": 41069,
+              "peerMiss": 0,
+              "peerError": 16559,
+              "bothFit": 0
+            },
+            "directional": {
+              "sourceMiss": 7952,
+              "sourceError": 41243,
+              "peerMiss": 0,
+              "peerError": 16657,
+              "bothFit": 0
+            }
+          },
+          "minMm": 0.00011865687770296063,
+          "medianMm": 2.346370080854797,
+          "maxMm": 34.83386769684522,
+          "patches": {
+            "count": 382,
+            "largest": 39125,
+            "box": [
+              452,
+              1068,
+              195,
+              487
+            ]
+          }
+        },
+        "challenged": "813b475f635e87b082399ce1e978782bb7ad9faacd431057f0dafc51543fc26d",
+        "known": "fd5b29aea0f63f18f4174b8b215b153726f83c9ec7150d9dd2a1fe92f88baeb5",
+        "regions": {
+          "bridge": {
+            "valid": 47953,
+            "tested": 11515,
+            "unknown": 36438,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "9cd79713d782b0ee958376f70e097bf1536430ac901710fd7751e7ceda2810aa"
+          },
+          "tip": {
+            "valid": 36311,
+            "tested": 10568,
+            "unknown": 25743,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "e87969867caad1c28386f4a0b5d0475a5b6092f406e70568d87e0b3ed69417b2"
+          },
+          "wings": {
+            "valid": 49955,
+            "tested": 37955,
+            "unknown": 12000,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "37419d2aa70121d46213dcb44d21aca6ff857e611254a1a1fc96ecdfa8a882f9"
+          },
+          "nostrils": {
+            "valid": 22058,
+            "tested": 12185,
+            "unknown": 9873,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "caff68b1f27aa041813bb52c03ad6d7f285e8366d4862939a18f27eadbbcb163"
+          },
+          "lidA": {
+            "valid": 46593,
+            "tested": 46593,
+            "unknown": 0,
+            "challenged": 4,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 4,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 4,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.04748413920530936,
+            "medianMm": 0.1039818559527319,
+            "maxMm": 0.16247883272400543,
+            "patches": {
+              "count": 1,
+              "largest": 4,
+              "box": [
+                896,
+                1033,
+                2,
+                3
+              ]
+            },
+            "mask": "b42704b8f6e164c2221f67ca1eb7cb1b4b09e950bcc3cf8df5705701950207af"
+          },
+          "lidB": {
+            "valid": 42610,
+            "tested": 36166,
+            "unknown": 6444,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "54f8baff5a986d5ae8025c998936d767e6c33affe23b2f658efc5f5d6d467e30"
+          },
+          "lips": {
+            "valid": 102450,
+            "tested": 44878,
+            "unknown": 57572,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "66294ec46aa572b5c24231022fb378fe3f30c51e5028b5a102c56bc6572b7337"
+          },
+          "earA": {
+            "valid": 55056,
+            "tested": 55055,
+            "unknown": 1,
+            "challenged": 35103,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 27170,
+                "peerMiss": 0,
+                "peerError": 7933,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 27414,
+                "peerMiss": 0,
+                "peerError": 7689,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.0004930321811684735,
+            "medianMm": 3.0157517231152156,
+            "maxMm": 16.047152398686165,
+            "patches": {
+              "count": 98,
+              "largest": 33712,
+              "box": [
+                461,
+                1068,
+                142,
+                426
+              ]
+            },
+            "mask": "a54e677f48504441adb0c2c51bd2a56487cae58bc33cc7782869e046b8b27218"
+          },
+          "earB": {
+            "valid": 56341,
+            "tested": 56282,
+            "unknown": 59,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "88213f52b7c4aaf941d802915e3821a69dab91fa2a82f7fd20ab992b42b92ac6"
+          },
+          "jaw": {
+            "valid": 565872,
+            "tested": 394404,
+            "unknown": 171468,
+            "challenged": 211,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 159,
+                "peerMiss": 0,
+                "peerError": 52,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 159,
+                "peerMiss": 0,
+                "peerError": 52,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.03102953168121303,
+            "medianMm": 1.2903527023691623,
+            "maxMm": 19.613864305039172,
+            "patches": {
+              "count": 78,
+              "largest": 28,
+              "box": [
+                776,
+                2187,
+                7,
+                7
+              ]
+            },
+            "mask": "a60938111f1c595d8b3b55efeb6d9f6971d60740bf8066f31ed98c79bdd66fe4"
+          },
+          "underside": {
+            "valid": 444926,
+            "tested": 303417,
+            "unknown": 141509,
+            "challenged": 78,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 78,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 78,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.03102953168121303,
+            "medianMm": 1.086503297463807,
+            "maxMm": 10.114649041419739,
+            "patches": {
+              "count": 39,
+              "largest": 6,
+              "box": [
+                707,
+                1729,
+                3,
+                5
+              ]
+            },
+            "mask": "b51de490a6eb3fa33f3a68bc3ee692efa97ad1225548a132640f0636129ac05f"
+          },
+          "crown": {
+            "valid": 257719,
+            "tested": 145304,
+            "unknown": 112415,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "20ae85ed4ecb04107b4b19cb71ef1ba84d3921d5d92a1b9568be4c8dcfa3301f"
+          },
+          "nape": {
+            "valid": 32387,
+            "tested": 32380,
+            "unknown": 7,
+            "challenged": 8038,
+            "models": {
+              "checked": {
+                "sourceMiss": 603,
+                "sourceError": 3487,
+                "peerMiss": 0,
+                "peerError": 3948,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 496,
+                "sourceError": 3338,
+                "peerMiss": 0,
+                "peerError": 4204,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.000402415007144441,
+            "medianMm": 1.3038721925398136,
+            "maxMm": 11.928540076603312,
+            "patches": {
+              "count": 35,
+              "largest": 3059,
+              "box": [
+                633,
+                2166,
+                68,
+                110
+              ]
+            },
+            "mask": "cdaf2c8d61abd4e8384b81392dccbaedbeae789b92219b7442900339d45b081d"
+          },
+          "forehead": {
+            "valid": 381296,
+            "tested": 201519,
+            "unknown": 179777,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "1358ac9eba05dc057fe7dee522f89a0f3e18f58517787339c6102cae5ee9dae5"
+          },
+          "cheeks": {
+            "valid": 260913,
+            "tested": 255734,
+            "unknown": 5179,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "6c4eb937ef8a1e75346ddf8405a4a035b1e23b6222a6b4c57b7503c61224be11"
+          },
+          "upperNeck": {
+            "valid": 254169,
+            "tested": 242078,
+            "unknown": 12091,
+            "challenged": 14313,
+            "models": {
+              "checked": {
+                "sourceMiss": 3,
+                "sourceError": 6577,
+                "peerMiss": 0,
+                "peerError": 7733,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 3,
+                "sourceError": 6336,
+                "peerMiss": 0,
+                "peerError": 7974,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.000402415007144441,
+            "medianMm": 1.0505607450296566,
+            "maxMm": 13.503013236491086,
+            "patches": {
+              "count": 74,
+              "largest": 13860,
+              "box": [
+                633,
+                2067,
+                131,
+                236
+              ]
+            },
+            "mask": "1150a9ee1aba8e4c7565eb142fa1d6c4a1f7841ad273e285d075cb9f25398016"
+          }
+        },
+        "witness": {
+          "earA": {
+            "pixel": [
+              547,
+              1325
+            ],
+            "z": -26.665451049804688,
+            "projected": [
+              982.0140652057039,
+              1267.1626221679812,
+              73.79134691484367
+            ],
+            "endpoints": [
+              [
+                956.0881888255805,
+                1267.4969273164788,
+                73.56557072378882
+              ],
+              [
+                1007.9399415858273,
+                1266.8283170194836,
+                74.01712310589852
+              ]
+            ],
+            "peerRectInclusive": [
+              954,
+              1265,
+              1010,
+              1269
+            ],
+            "peakPixel": [
+              954,
+              1265
+            ],
+            "peakZ": 70.6688232421875,
+            "lowestProjectionMm": 73.56557072378882,
+            "highestOccluderMm": 73.56507769160766,
+            "gapMm": 0.0004930321811693616
+          },
+          "jaw": {
+            "pixel": [
+              738,
+              1711
+            ],
+            "z": 65.84782409667969,
+            "projected": [
+              1829.8685346273937,
+              1652.5535308335193,
+              60.19276354129684
+            ],
+            "endpoints": [
+              [
+                1803.9426582472702,
+                1652.887835982017,
+                59.96698735024199
+              ],
+              [
+                1855.7944110075173,
+                1652.2192256850217,
+                60.41853973235169
+              ]
+            ],
+            "peerRectInclusive": [
+              1802,
+              1651,
+              1858,
+              1655
+            ],
+            "peakPixel": [
+              1845,
+              1651
+            ],
+            "peakZ": 57.039703369140625,
+            "lowestProjectionMm": 59.96698735024199,
+            "highestOccluderMm": 59.93595781856078,
+            "gapMm": 0.031029531681213918
+          }
+        }
+      }
+    },
+    "rear": {
+      "left": {
+        "transform": [
+          [
+            0.014492402619643222,
+            0.006445017105655046,
+            -0.11194288427186926
+          ],
+          [
+            0.015731879763965142,
+            1.0043988346495896,
+            0.000743583354727988
+          ],
+          [
+            8.970567874417322,
+            -0.14135958793198422,
+            0.014324279844515312
+          ]
+        ],
+        "offset": [
+          1276.808944510008,
+          -8.246559554002374,
+          138.38303054337706
+        ],
+        "radius": [
+          28,
+          2
+        ],
+        "all": {
+          "valid": 2504265,
+          "tested": 1678194,
+          "unknown": 826071,
+          "challenged": 183478,
+          "models": {
+            "checked": {
+              "sourceMiss": 6235,
+              "sourceError": 168216,
+              "peerMiss": 0,
+              "peerError": 9027,
+              "bothFit": 0
+            },
+            "directional": {
+              "sourceMiss": 4863,
+              "sourceError": 168948,
+              "peerMiss": 0,
+              "peerError": 9667,
+              "bothFit": 0
+            }
+          },
+          "minMm": 2.0433019301435706e-05,
+          "medianMm": 2.8569168590497895,
+          "maxMm": 38.25839393197194,
+          "patches": {
+            "count": 452,
+            "largest": 181899,
+            "box": [
+              442,
+              662,
+              375,
+              1558
+            ]
+          }
+        },
+        "challenged": "a01b641a28f2542cfb65dacff2c3bc44d588c9b7756403dbe713d65f14aef938",
+        "known": "c5818f880ca6303d232d05592d7989b567d9ebf1497686c5902978d31fa05d85",
+        "regions": {
+          "earA": {
+            "valid": 73555,
+            "tested": 73395,
+            "unknown": 160,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "027a41dd040333f2bb5296a853d150535b91af0e4f5f2a947bb3de983481ebdb"
+          },
+          "earB": {
+            "valid": 88446,
+            "tested": 88311,
+            "unknown": 135,
+            "challenged": 56132,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 56130,
+                "peerMiss": 0,
+                "peerError": 2,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 56130,
+                "peerMiss": 0,
+                "peerError": 2,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.006886145623710149,
+            "medianMm": 15.633026796857152,
+            "maxMm": 28.282980551396918,
+            "patches": {
+              "count": 123,
+              "largest": 53518,
+              "box": [
+                461,
+                1018,
+                255,
+                614
+              ]
+            },
+            "mask": "b979ae63ab0524a696fcd3b62cf4da91625b6633753839b804a91221f06890fc"
+          },
+          "jaw": {
+            "valid": 1369,
+            "tested": 1213,
+            "unknown": 156,
+            "challenged": 27,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 27,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 27,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.03220466686150303,
+            "medianMm": 1.699960133998104,
+            "maxMm": 8.878317849939634,
+            "patches": {
+              "count": 20,
+              "largest": 4,
+              "box": [
+                665,
+                1700,
+                3,
+                3
+              ]
+            },
+            "mask": "5fdea142548b0c6cfaa8b0e8648780c69f54f64347a93838461a06d6eba4f1a6"
+          },
+          "underside": {
+            "valid": 36,
+            "tested": 29,
+            "unknown": 7,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "d029a75714b3f1649a4c3f2ded8f53a99ae309db484c10cc86f6fabe6074e4ef"
+          },
+          "crown": {
+            "valid": 314800,
+            "tested": 136954,
+            "unknown": 177846,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "19758dbae71f7965bfe0b30ce6e00cee53fabd2bb6e65f1d430699e400aaa206"
+          },
+          "nape": {
+            "valid": 1032384,
+            "tested": 718305,
+            "unknown": 314079,
+            "challenged": 89607,
+            "models": {
+              "checked": {
+                "sourceMiss": 706,
+                "sourceError": 79876,
+                "peerMiss": 0,
+                "peerError": 9025,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 485,
+                "sourceError": 79663,
+                "peerMiss": 0,
+                "peerError": 9459,
+                "bothFit": 0
+              }
+            },
+            "minMm": 3.1786358164254125e-05,
+            "medianMm": 2.443538514950248,
+            "maxMm": 24.306394915451918,
+            "patches": {
+              "count": 122,
+              "largest": 89254,
+              "box": [
+                489,
+                1325,
+                328,
+                895
+              ]
+            },
+            "mask": "2e2ca4b43f7da0191a44f4f4ac9311e54a5dbd40f3696bb4c5b295548c26ff0d"
+          },
+          "upperNeck": {
+            "valid": 137910,
+            "tested": 79472,
+            "unknown": 58438,
+            "challenged": 7767,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 6680,
+                "peerMiss": 0,
+                "peerError": 1087,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 6690,
+                "peerMiss": 0,
+                "peerError": 1077,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.0005209493689193323,
+            "medianMm": 5.674731344704142,
+            "maxMm": 15.997807594497289,
+            "patches": {
+              "count": 10,
+              "largest": 7751,
+              "box": [
+                606,
+                2130,
+                164,
+                90
+              ]
+            },
+            "mask": "bc1493aa6becfec7ad0b2e38bf4675523187ec0b3012bb289c52b2c5c99e037c"
+          }
+        },
+        "witness": {
+          "earB": {
+            "pixel": [
+              552,
+              1226
+            ],
+            "z": 45.97996520996094,
+            "projected": [
+              1716.562434125974,
+              1220.2043522335089,
+              78.16082150711031
+            ],
+            "endpoints": [
+              [
+                1690.5813870058673,
+                1220.6137655690252,
+                78.1193347478759
+              ],
+              [
+                1742.5434812460808,
+                1219.7949388979926,
+                78.20230826634473
+              ]
+            ],
+            "peerRectInclusive": [
+              1689,
+              1218,
+              1745,
+              1222
+            ],
+            "peakPixel": [
+              1689,
+              1219
+            ],
+            "peakZ": 75.21619415283203,
+            "lowestProjectionMm": 78.1193347478759,
+            "highestOccluderMm": 78.11244860225219,
+            "gapMm": 0.0068861456237110374
+          },
+          "jaw": {
+            "pixel": [
+              675,
+              1712
+            ],
+            "z": 3.160858154296875,
+            "projected": [
+              1341.878987048701,
+              1715.1878143062095,
+              64.1398753799106
+            ],
+            "endpoints": [
+              [
+                1315.8979399285943,
+                1715.5972276417258,
+                64.09838862067619
+              ],
+              [
+                1367.8600341688077,
+                1714.7784009706932,
+                64.18136213914502
+              ]
+            ],
+            "peerRectInclusive": [
+              1314,
+              1713,
+              1370,
+              1717
+            ],
+            "peakPixel": [
+              1320,
+              1713
+            ],
+            "peakZ": 61.16992950439453,
+            "lowestProjectionMm": 64.09838862067619,
+            "highestOccluderMm": 64.06618395381469,
+            "gapMm": 0.03220466686150392
+          }
+        }
+      },
+      "right": {
+        "transform": [
+          [
+            -0.10278142953931227,
+            -0.004563868271153729,
+            0.11136903601957433
+          ],
+          [
+            -0.041625717835392914,
+            1.004464202307884,
+            3.406356393179244e-05
+          ],
+          [
+            -8.924795237159602,
+            -0.36957008849073686,
+            -0.10233716460722696
+          ]
+        ],
+        "offset": [
+          1438.9466720560974,
+          -67.1667391498645,
+          -138.44581997749552
+        ],
+        "radius": [
+          28,
+          3
+        ],
+        "all": {
+          "valid": 2504265,
+          "tested": 1728440,
+          "unknown": 775825,
+          "challenged": 68259,
+          "models": {
+            "checked": {
+              "sourceMiss": 7,
+              "sourceError": 68084,
+              "peerMiss": 0,
+              "peerError": 168,
+              "bothFit": 0
+            },
+            "directional": {
+              "sourceMiss": 6,
+              "sourceError": 68122,
+              "peerMiss": 0,
+              "peerError": 131,
+              "bothFit": 0
+            }
+          },
+          "minMm": 0.0004011808455715027,
+          "medianMm": 10.22151123694114,
+          "maxMm": 36.99317439931734,
+          "patches": {
+            "count": 277,
+            "largest": 66731,
+            "box": [
+              1790,
+              839,
+              228,
+              710
+            ]
+          }
+        },
+        "challenged": "febc021b79daf480bbe7a9f4213d4ebd7456ebe63b86e4dd29e78733b80c1f5a",
+        "known": "fe6ecb47dddfb7b208a6339f13137f0eb5c4de345765990a271b5dc3d52b9464",
+        "regions": {
+          "earA": {
+            "valid": 73555,
+            "tested": 73412,
+            "unknown": 143,
+            "challenged": 52046,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 52009,
+                "peerMiss": 0,
+                "peerError": 37,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 52023,
+                "peerMiss": 0,
+                "peerError": 23,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.0012228915994541012,
+            "medianMm": 13.001452689084502,
+            "maxMm": 28.484126411058114,
+            "patches": {
+              "count": 85,
+              "largest": 51415,
+              "box": [
+                1797,
+                1070,
+                218,
+                461
+              ]
+            },
+            "mask": "027a41dd040333f2bb5296a853d150535b91af0e4f5f2a947bb3de983481ebdb"
+          },
+          "earB": {
+            "valid": 88446,
+            "tested": 88306,
+            "unknown": 140,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "b979ae63ab0524a696fcd3b62cf4da91625b6633753839b804a91221f06890fc"
+          },
+          "jaw": {
+            "valid": 1369,
+            "tested": 895,
+            "unknown": 474,
+            "challenged": 2,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 2,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 2,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.1582238668396343,
+            "medianMm": 8.798132494470039,
+            "maxMm": 17.438041122100444,
+            "patches": {
+              "count": 2,
+              "largest": 1,
+              "box": [
+                1770,
+                1691,
+                1,
+                1
+              ]
+            },
+            "mask": "5fdea142548b0c6cfaa8b0e8648780c69f54f64347a93838461a06d6eba4f1a6"
+          },
+          "underside": {
+            "valid": 36,
+            "tested": 26,
+            "unknown": 10,
+            "challenged": 2,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 2,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 2,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.1582238668396343,
+            "medianMm": 8.798132494470039,
+            "maxMm": 17.438041122100444,
+            "patches": {
+              "count": 2,
+              "largest": 1,
+              "box": [
+                1770,
+                1691,
+                1,
+                1
+              ]
+            },
+            "mask": "d029a75714b3f1649a4c3f2ded8f53a99ae309db484c10cc86f6fabe6074e4ef"
+          },
+          "crown": {
+            "valid": 314800,
+            "tested": 152745,
+            "unknown": 162055,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "19758dbae71f7965bfe0b30ce6e00cee53fabd2bb6e65f1d430699e400aaa206"
+          },
+          "nape": {
+            "valid": 1032384,
+            "tested": 711692,
+            "unknown": 320692,
+            "challenged": 19038,
+            "models": {
+              "checked": {
+                "sourceMiss": 6,
+                "sourceError": 19031,
+                "peerMiss": 0,
+                "peerError": 1,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 6,
+                "sourceError": 19031,
+                "peerMiss": 0,
+                "peerError": 1,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.0009905457627183978,
+            "medianMm": 9.289869227152522,
+            "maxMm": 26.796635569849386,
+            "patches": {
+              "count": 105,
+              "largest": 18676,
+              "box": [
+                1797,
+                1309,
+                188,
+                146
+              ]
+            },
+            "mask": "2e2ca4b43f7da0191a44f4f4ac9311e54a5dbd40f3696bb4c5b295548c26ff0d"
+          },
+          "upperNeck": {
+            "valid": 137910,
+            "tested": 59877,
+            "unknown": 78033,
+            "challenged": 4,
+            "models": {
+              "checked": {
+                "sourceMiss": 1,
+                "sourceError": 3,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 1,
+                "sourceError": 3,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "minMm": 3.0843442114036037,
+            "medianMm": 6.674246272404744,
+            "maxMm": 10.321149444701021,
+            "patches": {
+              "count": 4,
+              "largest": 1,
+              "box": [
+                1801,
+                2165,
+                1,
+                1
+              ]
+            },
+            "mask": "bc1493aa6becfec7ad0b2e38bf4675523187ec0b3012bb289c52b2c5c99e037c"
+          }
+        },
+        "witness": {
+          "earA": {
+            "pixel": [
+              1789,
+              1413
+            ],
+            "z": 38.60713195800781,
+            "projected": [
+              851.6928078896373,
+              1329.708377199987,
+              56.89057285915902
+            ],
+            "endpoints": [
+              [
+                877.5412858054245,
+                1330.7787462131507,
+                57.18696732749375
+              ],
+              [
+                825.84432997385,
+                1328.638008186823,
+                56.5941783908243
+              ]
+            ],
+            "peerRectInclusive": [
+              824,
+              1327,
+              880,
+              1333
+            ],
+            "peakPixel": [
+              848,
+              1327
+            ],
+            "peakZ": 53.69670104980469,
+            "lowestProjectionMm": 56.5941783908243,
+            "highestOccluderMm": 56.59295549922484,
+            "gapMm": 0.0012228915994549894
+          },
+          "jaw": {
+            "pixel": [
+              1770,
+              1691
+            ],
+            "z": 16.4886474609375,
+            "projected": [
+              1039.4766505852865,
+              1617.210469211594,
+              57.0475738343992
+            ],
+            "endpoints": [
+              [
+                1065.3251285010738,
+                1618.2808382247579,
+                57.34396830273393
+              ],
+              [
+                1013.6281726694992,
+                1616.1401001984302,
+                56.75117936606448
+              ]
+            ],
+            "peerRectInclusive": [
+              1011,
+              1614,
+              1067,
+              1620
+            ],
+            "peakPixel": [
+              1064,
+              1614
+            ],
+            "peakZ": 53.69670104980469,
+            "lowestProjectionMm": 56.75117936606448,
+            "highestOccluderMm": 56.59295549922484,
+            "gapMm": 0.15822386683963519
+          }
+        }
+      }
+    },
+    "left": {
+      "front": {
+        "transform": [
+          [
+            0.009256371618359646,
+            -0.03792622173495214,
+            -0.11136249232141572
+          ],
+          [
+            0.006235575082230667,
+            0.982421787541971,
+            -0.00429269741452036
+          ],
+          [
+            8.82103499883353,
+            -0.05270625619864767,
+            0.009652293697392693
+          ]
+        ],
+        "offset": [
+          1194.0506747958968,
+          50.404435142233865,
+          150.2439399718436
+        ],
+        "radius": [
+          28,
+          2
+        ],
+        "all": {
+          "valid": 3213035,
+          "tested": 2558535,
+          "unknown": 654500,
+          "challenged": 727664,
+          "models": {
+            "checked": {
+              "sourceMiss": 65297,
+              "sourceError": 661106,
+              "peerMiss": 0,
+              "peerError": 1261,
+              "bothFit": 0
+            },
+            "directional": {
+              "sourceMiss": 59066,
+              "sourceError": 667347,
+              "peerMiss": 0,
+              "peerError": 1251,
+              "bothFit": 0
+            }
+          },
+          "minMm": 1.0233494897704531e-05,
+          "medianMm": 9.543052371955962,
+          "maxMm": 88.58277988237705,
+          "patches": {
+            "count": 1727,
+            "largest": 721028,
+            "box": [
+              348,
+              221,
+              942,
+              2403
+            ]
+          }
+        },
+        "challenged": "b25f2f1435b9bd4b87dc195911cfe869907ddf34f4ed92b9bc49c2127deaa6b0",
+        "known": "c1aaa784d424f323470a7b1ae800018e0cbd50f12457ccced134bdea2e5a2d01",
+        "regions": {
+          "bridge": {
+            "valid": 14698,
+            "tested": 14698,
+            "unknown": 0,
+            "challenged": 14494,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 14494,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 14494,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.003217305189338049,
+            "medianMm": 15.353829122483887,
+            "maxMm": 23.264536950359258,
+            "patches": {
+              "count": 5,
+              "largest": 14486,
+              "box": [
+                388,
+                982,
+                246,
+                232
+              ]
+            },
+            "mask": "c2aa0a0b738963141b225b9eaa579ea77e14c5b14939e7ae2743a6c57dee023a"
+          },
+          "tip": {
+            "valid": 5317,
+            "tested": 5317,
+            "unknown": 0,
+            "challenged": 5317,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 5317,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 5317,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "minMm": 12.824439359869928,
+            "medianMm": 19.661502917200238,
+            "maxMm": 24.43468118026692,
+            "patches": {
+              "count": 1,
+              "largest": 5317,
+              "box": [
+                364,
+                1177,
+                106,
+                184
+              ]
+            },
+            "mask": "4f3ad5ef861f238c3749a7bf773051a7d8447137c223e233302d4ce8926f18a2"
+          },
+          "wings": {
+            "valid": 22094,
+            "tested": 22084,
+            "unknown": 10,
+            "challenged": 21984,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 21984,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 21984,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.010035370110273334,
+            "medianMm": 13.75593297788184,
+            "maxMm": 31.341489213993356,
+            "patches": {
+              "count": 2,
+              "largest": 21983,
+              "box": [
+                370,
+                1224,
+                196,
+                196
+              ]
+            },
+            "mask": "e81f0d99bcc9aa82f671783a01ac80312d3db5444684d2e8e9e25583df772058"
+          },
+          "nostrils": {
+            "valid": 5084,
+            "tested": 5074,
+            "unknown": 10,
+            "challenged": 5063,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 5063,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 5063,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.4198723247837677,
+            "medianMm": 16.39493172880583,
+            "maxMm": 32.70836910907775,
+            "patches": {
+              "count": 2,
+              "largest": 5062,
+              "box": [
+                369,
+                1309,
+                126,
+                110
+              ]
+            },
+            "mask": "231465619eb9d34d07aeb24af9b164ee5228d70208715da8d557e1cd2b2b8282"
+          },
+          "lidB": {
+            "valid": 12266,
+            "tested": 12266,
+            "unknown": 0,
+            "challenged": 9384,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 9384,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 9384,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.0025509119215030296,
+            "medianMm": 3.9749121383234183,
+            "maxMm": 21.152630058498772,
+            "patches": {
+              "count": 17,
+              "largest": 9297,
+              "box": [
+                585,
+                905,
+                137,
+                149
+              ]
+            },
+            "mask": "a5a4ec48571539d93fd63bcb4a9cc1be88821a3cedf38f227b1f07717eafeb2a"
+          },
+          "lips": {
+            "valid": 17190,
+            "tested": 17161,
+            "unknown": 29,
+            "challenged": 13519,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 13513,
+                "peerMiss": 0,
+                "peerError": 6,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 13516,
+                "peerMiss": 0,
+                "peerError": 3,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.00036816610287360163,
+            "medianMm": 4.30965906823414,
+            "maxMm": 23.449323775361734,
+            "patches": {
+              "count": 7,
+              "largest": 13507,
+              "box": [
+                442,
+                1481,
+                153,
+                210
+              ]
+            },
+            "mask": "82f396e388cc19aba3f312ba81f9095c7c6369de84372daa6710effc413990fa"
+          },
+          "earB": {
+            "valid": 301816,
+            "tested": 290326,
+            "unknown": 11490,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "f17f174d3778785d913b6dcc7fdd5ab07afd20a53cc1163593cfa66fc44f0059"
+          },
+          "jaw": {
+            "valid": 436350,
+            "tested": 347665,
+            "unknown": 88685,
+            "challenged": 151803,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 151776,
+                "peerMiss": 0,
+                "peerError": 27,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 151761,
+                "peerMiss": 0,
+                "peerError": 42,
+                "bothFit": 0
+              }
+            },
+            "minMm": 1.0233494897704531e-05,
+            "medianMm": 9.869264913524837,
+            "maxMm": 73.30208007391428,
+            "patches": {
+              "count": 348,
+              "largest": 150661,
+              "box": [
+                490,
+                1638,
+                783,
+                643
+              ]
+            },
+            "mask": "d05e1b424a42b275a0ae15bb0f791bb9c161365733eee5d0e5dc7cac6eaf9466"
+          },
+          "underside": {
+            "valid": 278089,
+            "tested": 241850,
+            "unknown": 36239,
+            "challenged": 133315,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 133288,
+                "peerMiss": 0,
+                "peerError": 27,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 133273,
+                "peerMiss": 0,
+                "peerError": 42,
+                "bothFit": 0
+              }
+            },
+            "minMm": 1.0233494897704531e-05,
+            "medianMm": 11.592194181809823,
+            "maxMm": 73.30208007391428,
+            "patches": {
+              "count": 320,
+              "largest": 132290,
+              "box": [
+                490,
+                1638,
+                783,
+                634
+              ]
+            },
+            "mask": "d1889f78ea34317ad3b25a00111ba60cd09e0486fd02f17f8e6ab4802247d4dd"
+          },
+          "crown": {
+            "valid": 359508,
+            "tested": 68001,
+            "unknown": 291507,
+            "challenged": 37174,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 37174,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 37174,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.8448750209464393,
+            "medianMm": 13.999979774199225,
+            "maxMm": 23.873932909987225,
+            "patches": {
+              "count": 84,
+              "largest": 36990,
+              "box": [
+                715,
+                221,
+                332,
+                281
+              ]
+            },
+            "mask": "7aade447033f972e46333090e05cefb38147fcef7427f3687c7ca8e522309354"
+          },
+          "nape": {
+            "valid": 444894,
+            "tested": 439900,
+            "unknown": 4994,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "45c3aa01fbb7efd23f7f984fc90d2c159fa71bcc88ab9c72d47375cb1d329bc2"
+          },
+          "forehead": {
+            "valid": 130946,
+            "tested": 130946,
+            "unknown": 0,
+            "challenged": 130901,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 130901,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 130901,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.026782712670097908,
+            "medianMm": 14.109011308570409,
+            "maxMm": 35.50402237194663,
+            "patches": {
+              "count": 3,
+              "largest": 130899,
+              "box": [
+                561,
+                468,
+                446,
+                389
+              ]
+            },
+            "mask": "a984648ac449dd9569b8ee791942c87fe76ac76b4ec8af23e4cf492f32ca4d25"
+          },
+          "cheeks": {
+            "valid": 86033,
+            "tested": 85741,
+            "unknown": 292,
+            "challenged": 50596,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 50596,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 50596,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.0002034068230898356,
+            "medianMm": 4.822579424094084,
+            "maxMm": 19.79172834747672,
+            "patches": {
+              "count": 88,
+              "largest": 44550,
+              "box": [
+                463,
+                1225,
+                289,
+                283
+              ]
+            },
+            "mask": "27df63c0954cf03f4a26c8414c1a33b20be2b1232ef88a336b1e9d6812db36d2"
+          },
+          "upperNeck": {
+            "valid": 182486,
+            "tested": 182473,
+            "unknown": 13,
+            "challenged": 49137,
+            "models": {
+              "checked": {
+                "sourceMiss": 6,
+                "sourceError": 49131,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 6,
+                "sourceError": 49131,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.0009483149066298324,
+            "medianMm": 8.642146050731618,
+            "maxMm": 35.402416739445194,
+            "patches": {
+              "count": 47,
+              "largest": 48981,
+              "box": [
+                986,
+                2098,
+                290,
+                248
+              ]
+            },
+            "mask": "8c6508dec3063ce4085dcd7efcd050b09ff73153079d5ec41ecdab4288b47072"
+          }
+        },
+        "witness": {
+          "bridge": {
+            "pixel": [
+              624,
+              995
+            ],
+            "z": 43.79582214355469,
+            "projected": [
+              1592.3555278235572,
+              1001.9398375615563,
+              76.9052409738808
+            ],
+            "endpoints": [
+              [
+                1566.8075659596946,
+                1002.0924882905839,
+                76.8772854753126
+              ],
+              [
+                1617.9034896874198,
+                1001.7871868325286,
+                76.93319647244898
+              ]
+            ],
+            "peerRectInclusive": [
+              1564,
+              1000,
+              1620,
+              1004
+            ],
+            "peakPixel": [
+              1583,
+              1000
+            ],
+            "peakZ": 73.97781372070312,
+            "lowestProjectionMm": 76.8772854753126,
+            "highestOccluderMm": 76.87406817012328,
+            "gapMm": 0.003217305189324726
+          },
+          "tip": {
+            "pixel": [
+              459,
+              1344
+            ],
+            "z": 44.7867431640625,
+            "projected": [
+              1601.7453912132055,
+              1351.0106402627916,
+              93.79146546996763
+            ],
+            "endpoints": [
+              [
+                1576.1974293493429,
+                1351.1632909918192,
+                93.76350997139944
+              ],
+              [
+                1627.293353077068,
+                1350.857989533764,
+                93.81942096853582
+              ]
+            ],
+            "peerRectInclusive": [
+              1574,
+              1349,
+              1630,
+              1353
+            ],
+            "peakPixel": [
+              1575,
+              1349
+            ],
+            "peakZ": 78.04281616210938,
+            "lowestProjectionMm": 93.76350997139944,
+            "highestOccluderMm": 80.93907061152953,
+            "gapMm": 12.824439359869913
+          },
+          "wings": {
+            "pixel": [
+              565,
+              1254
+            ],
+            "z": 50.53407287597656,
+            "projected": [
+              1652.8627613859808,
+              1258.2695796478552,
+              82.42885896555954
+            ],
+            "endpoints": [
+              [
+                1627.3147995221182,
+                1258.4222303768827,
+                82.40090346699135
+              ],
+              [
+                1678.4107232498434,
+                1258.1169289188276,
+                82.45681446412773
+              ]
+            ],
+            "peerRectInclusive": [
+              1625,
+              1256,
+              1681,
+              1260
+            ],
+            "peakPixel": [
+              1629,
+              1256
+            ],
+            "peakZ": 79.49461364746094,
+            "lowestProjectionMm": 82.40090346699135,
+            "highestOccluderMm": 82.39086809688109,
+            "gapMm": 0.010035370110260011
+          },
+          "nostrils": {
+            "pixel": [
+              465,
+              1408
+            ],
+            "z": 30.517532348632812,
+            "projected": [
+              1476.3307982395393,
+              1414.4101540160586,
+              92.7108272678893
+            ],
+            "endpoints": [
+              [
+                1450.7828363756767,
+                1414.5628047450862,
+                92.68287176932111
+              ],
+              [
+                1501.8787601034019,
+                1414.257503287031,
+                92.73878276645749
+              ]
+            ],
+            "peerRectInclusive": [
+              1448,
+              1412,
+              1504,
+              1416
+            ],
+            "peakPixel": [
+              1458,
+              1414
+            ],
+            "peakZ": 89.36674499511719,
+            "lowestProjectionMm": 92.68287176932111,
+            "highestOccluderMm": 92.26299944453734,
+            "gapMm": 0.41987232478376857
+          },
+          "lips": {
+            "pixel": [
+              570,
+              1669
+            ],
+            "z": 51.12861633300781,
+            "projected": [
+              1660.7412955459984,
+              1665.7536542093308,
+              80.09631578498964
+            ],
+            "endpoints": [
+              [
+                1635.1933336821357,
+                1665.9063049383583,
+                80.06836028642145
+              ],
+              [
+                1686.289257409861,
+                1665.6010034803032,
+                80.12427128355783
+              ]
+            ],
+            "peerRectInclusive": [
+              1633,
+              1664,
+              1689,
+              1668
+            ],
+            "peakPixel": [
+              1638,
+              1665
+            ],
+            "peakZ": 77.17173767089844,
+            "lowestProjectionMm": 80.06836028642145,
+            "highestOccluderMm": 80.06799212031859,
+            "gapMm": 0.00036816610286027895
+          },
+          "jaw": {
+            "pixel": [
+              1242,
+              2009
+            ],
+            "z": 51.12861633300781,
+            "projected": [
+              1669.0816728014945,
+              1974.290640967713,
+              3.8012038240613606
+            ],
+            "endpoints": [
+              [
+                1643.533710937632,
+                1974.4432916967405,
+                3.773248325493177
+              ],
+              [
+                1694.6296346653571,
+                1974.1379902386855,
+                3.829159322629544
+              ]
+            ],
+            "peerRectInclusive": [
+              1641,
+              1972,
+              1697,
+              1976
+            ],
+            "peakPixel": [
+              1668,
+              1972
+            ],
+            "peakZ": 0.876983642578125,
+            "lowestProjectionMm": 3.773248325493177,
+            "highestOccluderMm": 3.7732380919982793,
+            "gapMm": 1.0233494897704531e-05
+          },
+          "crown": {
+            "pixel": [
+              823,
+              340
+            ],
+            "z": 29.9229736328125,
+            "projected": [
+              1467.7403618499773,
+              351.637434504122,
+              57.42191700018478
+            ],
+            "endpoints": [
+              [
+                1442.1923999861147,
+                351.79008523314957,
+                57.393961501616594
+              ],
+              [
+                1493.2883237138399,
+                351.4847837750944,
+                57.44987249875296
+              ]
+            ],
+            "peerRectInclusive": [
+              1440,
+              350,
+              1496,
+              354
+            ],
+            "peakPixel": [
+              1440,
+              352
+            ],
+            "peakZ": 53.65283203125,
+            "lowestProjectionMm": 57.393961501616594,
+            "highestOccluderMm": 56.549086480670155,
+            "gapMm": 0.8448750209464402
+          }
+        }
+      },
+      "rear": {
+        "transform": [
+          [
+            0.014361582604127822,
+            0.015589871236544109,
+            0.11142512070315745
+          ],
+          [
+            0.00638683922722542,
+            0.9953323275574937,
+            -0.0017558541854177806
+          ],
+          [
+            -8.930899979730183,
+            0.05932372218978736,
+            0.014324279844515312
+          ]
+        ],
+        "offset": [
+          1217.6006769986268,
+          -19.906616183088317,
+          -144.26530776824234
+        ],
+        "radius": [
+          28,
+          2
+        ],
+        "all": {
+          "valid": 3213035,
+          "tested": 2346588,
+          "unknown": 866447,
+          "challenged": 38867,
+          "models": {
+            "checked": {
+              "sourceMiss": 4736,
+              "sourceError": 34123,
+              "peerMiss": 0,
+              "peerError": 8,
+              "bothFit": 0
+            },
+            "directional": {
+              "sourceMiss": 4169,
+              "sourceError": 34689,
+              "peerMiss": 0,
+              "peerError": 9,
+              "bothFit": 0
+            }
+          },
+          "minMm": 5.201267514109986e-05,
+          "medianMm": 0.856788344790985,
+          "maxMm": 7.748398533201552,
+          "patches": {
+            "count": 522,
+            "largest": 16951,
+            "box": [
+              2118,
+              740,
+              89,
+              499
+            ]
+          }
+        },
+        "challenged": "25536c0cff0cf60e5f3e82bfcad48a4adccef81530dabdffb2165ad29a4f3517",
+        "known": "4fcedb621744f483de5084aa0e7ad0af3ed5b3f847744cef95183a887f22ac19",
+        "regions": {
+          "bridge": {
+            "valid": 14698,
+            "tested": 14698,
+            "unknown": 0,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "c2aa0a0b738963141b225b9eaa579ea77e14c5b14939e7ae2743a6c57dee023a"
+          },
+          "tip": {
+            "valid": 5317,
+            "tested": 5317,
+            "unknown": 0,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "4f3ad5ef861f238c3749a7bf773051a7d8447137c223e233302d4ce8926f18a2"
+          },
+          "wings": {
+            "valid": 22094,
+            "tested": 22084,
+            "unknown": 10,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "e81f0d99bcc9aa82f671783a01ac80312d3db5444684d2e8e9e25583df772058"
+          },
+          "nostrils": {
+            "valid": 5084,
+            "tested": 5074,
+            "unknown": 10,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "231465619eb9d34d07aeb24af9b164ee5228d70208715da8d557e1cd2b2b8282"
+          },
+          "lidB": {
+            "valid": 12266,
+            "tested": 12266,
+            "unknown": 0,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "a5a4ec48571539d93fd63bcb4a9cc1be88821a3cedf38f227b1f07717eafeb2a"
+          },
+          "lips": {
+            "valid": 17190,
+            "tested": 17160,
+            "unknown": 30,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "82f396e388cc19aba3f312ba81f9095c7c6369de84372daa6710effc413990fa"
+          },
+          "earB": {
+            "valid": 301816,
+            "tested": 285033,
+            "unknown": 16783,
+            "challenged": 13,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 13,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 13,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.143639363501606,
+            "medianMm": 1.0231309033505198,
+            "maxMm": 1.9839810537402371,
+            "patches": {
+              "count": 12,
+              "largest": 2,
+              "box": [
+                1580,
+                1449,
+                2,
+                2
+              ]
+            },
+            "mask": "f17f174d3778785d913b6dcc7fdd5ab07afd20a53cc1163593cfa66fc44f0059"
+          },
+          "jaw": {
+            "valid": 436350,
+            "tested": 310881,
+            "unknown": 125469,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "d05e1b424a42b275a0ae15bb0f791bb9c161365733eee5d0e5dc7cac6eaf9466"
+          },
+          "underside": {
+            "valid": 278089,
+            "tested": 216435,
+            "unknown": 61654,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "d1889f78ea34317ad3b25a00111ba60cd09e0486fd02f17f8e6ab4802247d4dd"
+          },
+          "crown": {
+            "valid": 359508,
+            "tested": 84809,
+            "unknown": 274699,
+            "challenged": 11239,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 11231,
+                "peerMiss": 0,
+                "peerError": 8,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 11230,
+                "peerMiss": 0,
+                "peerError": 9,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.00024640833281353025,
+            "medianMm": 1.710319614449034,
+            "maxMm": 6.59025032130738,
+            "patches": {
+              "count": 127,
+              "largest": 10886,
+              "box": [
+                1802,
+                234,
+                157,
+                177
+              ]
+            },
+            "mask": "7aade447033f972e46333090e05cefb38147fcef7427f3687c7ca8e522309354"
+          },
+          "nape": {
+            "valid": 444894,
+            "tested": 422413,
+            "unknown": 22481,
+            "challenged": 4539,
+            "models": {
+              "checked": {
+                "sourceMiss": 545,
+                "sourceError": 3994,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 545,
+                "sourceError": 3994,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.0002467669969092867,
+            "medianMm": 0.443375195779268,
+            "maxMm": 6.614060552419957,
+            "patches": {
+              "count": 156,
+              "largest": 3150,
+              "box": [
+                1960,
+                1730,
+                37,
+                205
+              ]
+            },
+            "mask": "45c3aa01fbb7efd23f7f984fc90d2c159fa71bcc88ab9c72d47375cb1d329bc2"
+          },
+          "forehead": {
+            "valid": 130946,
+            "tested": 130923,
+            "unknown": 23,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "a984648ac449dd9569b8ee791942c87fe76ac76b4ec8af23e4cf492f32ca4d25"
+          },
+          "cheeks": {
+            "valid": 86033,
+            "tested": 85674,
+            "unknown": 359,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "27df63c0954cf03f4a26c8414c1a33b20be2b1232ef88a336b1e9d6812db36d2"
+          },
+          "upperNeck": {
+            "valid": 182486,
+            "tested": 123909,
+            "unknown": 58577,
+            "challenged": 4,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 4,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 4,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.05805175208904245,
+            "medianMm": 0.2759228948924175,
+            "maxMm": 0.38647008850286113,
+            "patches": {
+              "count": 2,
+              "largest": 3,
+              "box": [
+                2045,
+                2137,
+                2,
+                2
+              ]
+            },
+            "mask": "8c6508dec3063ce4085dcd7efcd050b09ff73153079d5ec41ecdab4288b47072"
+          }
+        },
+        "witness": {
+          "earB": {
+            "pixel": [
+              1546,
+              1471
+            ],
+            "z": 67.06588745117188,
+            "projected": [
+              650.2399913295993,
+              1472.3077766612469,
+              26.375737871960865
+            ],
+            "endpoints": [
+              [
+                676.1061501332192,
+                1472.1359600668986,
+                26.33425111272645
+              ],
+              [
+                624.3738325259794,
+                1472.479593255595,
+                26.417224631195282
+              ]
+            ],
+            "peerRectInclusive": [
+              622,
+              1470,
+              678,
+              1474
+            ],
+            "peakPixel": [
+              622,
+              1470
+            ],
+            "peakZ": 23.294357299804688,
+            "lowestProjectionMm": 26.33425111272645,
+            "highestOccluderMm": 26.190611749224843,
+            "gapMm": 0.1436393635016069
+          },
+          "crown": {
+            "pixel": [
+              1840,
+              388
+            ],
+            "z": 52.515907287597656,
+            "projected": [
+              777.4897672800673,
+              398.08312907893446,
+              60.82789545390145
+            ],
+            "endpoints": [
+              [
+                803.3559260836872,
+                397.9113124845861,
+                60.78640869466703
+              ],
+              [
+                751.6236084764474,
+                398.2549456732828,
+                60.869382213135864
+              ]
+            ],
+            "peerRectInclusive": [
+              749,
+              396,
+              805,
+              400
+            ],
+            "peakPixel": [
+              805,
+              397
+            ],
+            "peakZ": 57.88990783691406,
+            "lowestProjectionMm": 60.78640869466703,
+            "highestOccluderMm": 60.78616228633422,
+            "gapMm": 0.00024640833281441843
+          }
+        }
+      }
+    },
+    "right": {
+      "front": {
+        "transform": [
+          [
+            0.07678875583699685,
+            0.011310070005888092,
+            0.1110155570965865
+          ],
+          [
+            0.016390549559875345,
+            0.9821882592372797,
+            -0.0014315069529983904
+          ],
+          [
+            -8.793382228804528,
+            0.15558378795235586,
+            0.07795454266804892
+          ]
+        ],
+        "offset": [
+          1099.6983885598927,
+          57.82036486692243,
+          -139.62270817269243
+        ],
+        "radius": [
+          27,
+          2
+        ],
+        "all": {
+          "valid": 3154349,
+          "tested": 2561235,
+          "unknown": 593114,
+          "challenged": 623049,
+          "models": {
+            "checked": {
+              "sourceMiss": 56943,
+              "sourceError": 548865,
+              "peerMiss": 97,
+              "peerError": 17144,
+              "bothFit": 0
+            },
+            "directional": {
+              "sourceMiss": 56658,
+              "sourceError": 549656,
+              "peerMiss": 96,
+              "peerError": 16639,
+              "bothFit": 0
+            }
+          },
+          "minMm": 7.791593105821448e-06,
+          "medianMm": 5.227960612486925,
+          "maxMm": 104.5329772277507,
+          "patches": {
+            "count": 2103,
+            "largest": 485998,
+            "box": [
+              1450,
+              137,
+              751,
+              1865
+            ]
+          }
+        },
+        "challenged": "5b239077663f947da74119b5c778f97b3bc4e5465f7cf17267d28897b21dabe0",
+        "known": "1429764fb7a5ccbe9112271e494ce96a31e2ddd1faa07d0475730b4695bb8163",
+        "regions": {
+          "bridge": {
+            "valid": 19486,
+            "tested": 19486,
+            "unknown": 0,
+            "challenged": 19398,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 19398,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 19398,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.004960888355668658,
+            "medianMm": 16.08646355593072,
+            "maxMm": 29.358136333938944,
+            "patches": {
+              "count": 1,
+              "largest": 19398,
+              "box": [
+                1935,
+                924,
+                245,
+                239
+              ]
+            },
+            "mask": "e553d805cdddc97faac150c5b08e532c1cfbb9b8fef257f3daf2c82a205ec0aa"
+          },
+          "tip": {
+            "valid": 10041,
+            "tested": 10041,
+            "unknown": 0,
+            "challenged": 10030,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 10030,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 10030,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "minMm": 1.0035353472531767,
+            "medianMm": 21.000906290405837,
+            "maxMm": 27.15199221840058,
+            "patches": {
+              "count": 1,
+              "largest": 10030,
+              "box": [
+                2072,
+                1129,
+                129,
+                179
+              ]
+            },
+            "mask": "600c0e5f78c9e8a5cc714de62762a8c2649f971840ff900c22fe6a78357c5c54"
+          },
+          "wings": {
+            "valid": 31961,
+            "tested": 31956,
+            "unknown": 5,
+            "challenged": 31793,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 31793,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 31793,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.0029825994435555003,
+            "medianMm": 10.133216561768563,
+            "maxMm": 24.839300397283154,
+            "patches": {
+              "count": 9,
+              "largest": 31761,
+              "box": [
+                1966,
+                1172,
+                218,
+                198
+              ]
+            },
+            "mask": "078557a6c873e9a8f31f9d33c51f02073c1fb12f8991193cd2114ec7e916cdcc"
+          },
+          "nostrils": {
+            "valid": 6663,
+            "tested": 6649,
+            "unknown": 14,
+            "challenged": 6610,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 6610,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 6610,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.08188361032469516,
+            "medianMm": 15.637926348130208,
+            "maxMm": 24.03207362294708,
+            "patches": {
+              "count": 3,
+              "largest": 6596,
+              "box": [
+                2030,
+                1257,
+                165,
+                111
+              ]
+            },
+            "mask": "3b6fb095905913a046ccc5c7b619bdcab20eb04a7eec074f5f591e6aa02ca203"
+          },
+          "lidA": {
+            "valid": 17156,
+            "tested": 17156,
+            "unknown": 0,
+            "challenged": 8159,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 8156,
+                "peerMiss": 0,
+                "peerError": 3,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 8156,
+                "peerMiss": 0,
+                "peerError": 3,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.00025948911323325774,
+            "medianMm": 3.1462002771452546,
+            "maxMm": 9.722092208219635,
+            "patches": {
+              "count": 43,
+              "largest": 5602,
+              "box": [
+                1816,
+                847,
+                139,
+                160
+              ]
+            },
+            "mask": "bcc3ec7b154669cf3ca25311d86adbed36d3a2d4f2c1679a87a40052f8d0d9af"
+          },
+          "lidB": {
+            "valid": 8,
+            "tested": 8,
+            "unknown": 0,
+            "challenged": 8,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 8,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 8,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "minMm": 6.609622694025859,
+            "medianMm": 7.043134535533667,
+            "maxMm": 7.767005874111788,
+            "patches": {
+              "count": 2,
+              "largest": 7,
+              "box": [
+                2004,
+                855,
+                4,
+                6
+              ]
+            },
+            "mask": "36715df12cf396f93e26cd8f994bfd114ac19f86ffb8f1ee8d8b67522895c34a"
+          },
+          "lips": {
+            "valid": 16693,
+            "tested": 16596,
+            "unknown": 97,
+            "challenged": 14075,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 14074,
+                "peerMiss": 0,
+                "peerError": 1,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 14074,
+                "peerMiss": 0,
+                "peerError": 1,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.0005005404127018664,
+            "medianMm": 5.043176088167968,
+            "maxMm": 36.35727152737965,
+            "patches": {
+              "count": 38,
+              "largest": 8487,
+              "box": [
+                1948,
+                1509,
+                110,
+                121
+              ]
+            },
+            "mask": "c8dc000cb2a2520568ff0b07d6605afbfadc5eaa6f062010c67ad646e585f665"
+          },
+          "earA": {
+            "valid": 300068,
+            "tested": 287622,
+            "unknown": 12446,
+            "challenged": 102,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 63,
+                "peerMiss": 0,
+                "peerError": 39,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 56,
+                "peerMiss": 0,
+                "peerError": 46,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.0006909930848433277,
+            "medianMm": 0.4461844398865349,
+            "maxMm": 2.081346231202785,
+            "patches": {
+              "count": 13,
+              "largest": 57,
+              "box": [
+                1147,
+                1459,
+                15,
+                13
+              ]
+            },
+            "mask": "33f2ed94bade86b09105320ce5d292816ec79434f223b9846c0af9e3551beb01"
+          },
+          "jaw": {
+            "valid": 461357,
+            "tested": 332463,
+            "unknown": 128894,
+            "challenged": 137628,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 133755,
+                "peerMiss": 0,
+                "peerError": 3873,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 134095,
+                "peerMiss": 0,
+                "peerError": 3533,
+                "bothFit": 0
+              }
+            },
+            "minMm": 7.908586948701668e-05,
+            "medianMm": 8.05005311779496,
+            "maxMm": 67.84104516432325,
+            "patches": {
+              "count": 472,
+              "largest": 79695,
+              "box": [
+                1514,
+                1584,
+                544,
+                404
+              ]
+            },
+            "mask": "67de1c77cb51501329b266106b673a058f9184bf2dbcddb371478dcd2362aa0a"
+          },
+          "underside": {
+            "valid": 364430,
+            "tested": 258087,
+            "unknown": 106343,
+            "challenged": 114472,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 114090,
+                "peerMiss": 0,
+                "peerError": 382,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 114088,
+                "peerMiss": 0,
+                "peerError": 384,
+                "bothFit": 0
+              }
+            },
+            "minMm": 7.908586948701668e-05,
+            "medianMm": 9.112570131801192,
+            "maxMm": 67.84104516432325,
+            "patches": {
+              "count": 431,
+              "largest": 73992,
+              "box": [
+                1514,
+                1584,
+                544,
+                404
+              ]
+            },
+            "mask": "2a8fb3e42bb1da0bd739751fa8df347a3ce05978998549f7f90986d4ff474b7d"
+          },
+          "crown": {
+            "valid": 346332,
+            "tested": 85795,
+            "unknown": 260537,
+            "challenged": 44284,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 44284,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 44284,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "minMm": 8.738506241456889e-05,
+            "medianMm": 6.729494950356283,
+            "maxMm": 17.776290506220477,
+            "patches": {
+              "count": 172,
+              "largest": 43938,
+              "box": [
+                1450,
+                152,
+                371,
+                277
+              ]
+            },
+            "mask": "8a3416e243321489de982d284bf0b362a5652d0af23fb3cbb8e2504e7f25d54e"
+          },
+          "nape": {
+            "valid": 400189,
+            "tested": 374679,
+            "unknown": 25510,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "5d7afe447a752932fb744e345b2a18715702b4440cbc12257fbb56cd8ca8b04e"
+          },
+          "forehead": {
+            "valid": 143367,
+            "tested": 143363,
+            "unknown": 4,
+            "challenged": 108132,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 108132,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 108132,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "minMm": 2.183594929761057e-05,
+            "medianMm": 3.766581649775347,
+            "maxMm": 17.612654765750108,
+            "patches": {
+              "count": 223,
+              "largest": 107538,
+              "box": [
+                1555,
+                398,
+                456,
+                386
+              ]
+            },
+            "mask": "967e008d2114ef3d51ad3297d1f27da9f25d3c936138342e821c42360681e999"
+          },
+          "cheeks": {
+            "valid": 92394,
+            "tested": 92394,
+            "unknown": 0,
+            "challenged": 52341,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 52341,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 52341,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "minMm": 7.791593105821448e-06,
+            "medianMm": 2.895058827230116,
+            "maxMm": 14.222538106251932,
+            "patches": {
+              "count": 153,
+              "largest": 42008,
+              "box": [
+                1718,
+                1121,
+                291,
+                331
+              ]
+            },
+            "mask": "9bf447bb29b486a455680ffc5cb2cb6ab7f816aa5ca17066ae98383e0758715c"
+          },
+          "upperNeck": {
+            "valid": 180731,
+            "tested": 163337,
+            "unknown": 17394,
+            "challenged": 58123,
+            "models": {
+              "checked": {
+                "sourceMiss": 6,
+                "sourceError": 42703,
+                "peerMiss": 97,
+                "peerError": 15317,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 6,
+                "sourceError": 43165,
+                "peerMiss": 96,
+                "peerError": 14856,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.000560997462257351,
+            "medianMm": 7.52248343987989,
+            "maxMm": 35.5349881667737,
+            "patches": {
+              "count": 66,
+              "largest": 57696,
+              "box": [
+                1246,
+                2024,
+                323,
+                259
+              ]
+            },
+            "mask": "1083423a20e95b58cdfbe53f217465e4f85db66ea5c9916a9fb6d6cb0f1636d3"
+          }
+        },
+        "witness": {
+          "bridge": {
+            "pixel": [
+              1940,
+              929
+            ],
+            "z": 34.471405029296875,
+            "projected": [
+              960.7751550382486,
+              997.577985280276,
+              77.1048052495338
+            ],
+            "endpoints": [
+              [
+                986.2430274438758,
+                997.1273750421614,
+                76.87902905847895
+              ],
+              [
+                935.3072826326214,
+                998.0285955183907,
+                77.33058144058865
+              ]
+            ],
+            "peerRectInclusive": [
+              934,
+              996,
+              988,
+              1000
+            ],
+            "peakPixel": [
+              934,
+              996
+            ],
+            "peakZ": 73.97781372070312,
+            "lowestProjectionMm": 76.87902905847895,
+            "highestOccluderMm": 76.87406817012328,
+            "gapMm": 0.004960888355669546
+          },
+          "tip": {
+            "pixel": [
+              2197,
+              1203
+            ],
+            "z": 21.540252685546875,
+            "projected": [
+              1098.7094410852578,
+              1267.5923786385742,
+              104.23552845110709
+            ],
+            "endpoints": [
+              [
+                1124.1773134908851,
+                1267.1417684004596,
+                104.00975226005224
+              ],
+              [
+                1073.2415686796305,
+                1268.042988876689,
+                104.46130464216193
+              ]
+            ],
+            "peerRectInclusive": [
+              1072,
+              1266,
+              1126,
+              1270
+            ],
+            "peakPixel": [
+              1126,
+              1266
+            ],
+            "peakZ": 100.1099624633789,
+            "lowestProjectionMm": 104.00975226005224,
+            "highestOccluderMm": 103.00621691279906,
+            "gapMm": 1.0035353472531776
+          },
+          "wings": {
+            "pixel": [
+              1971,
+              1215
+            ],
+            "z": 47.69645690917969,
+            "projected": [
+              851.5503674677404,
+              1280.8920432596592,
+              81.16782940202793
+            ],
+            "endpoints": [
+              [
+                877.0182398733676,
+                1280.4414330215445,
+                80.94205321097309
+              ],
+              [
+                826.0824950621133,
+                1281.3426534977739,
+                81.39360559308278
+              ]
+            ],
+            "peerRectInclusive": [
+              825,
+              1279,
+              879,
+              1283
+            ],
+            "peakPixel": [
+              879,
+              1283
+            ],
+            "peakZ": 78.04281616210938,
+            "lowestProjectionMm": 80.94205321097309,
+            "highestOccluderMm": 80.93907061152953,
+            "gapMm": 0.0029825994435563885
+          },
+          "nostrils": {
+            "pixel": [
+              2088,
+              1347
+            ],
+            "z": 18.601364135742188,
+            "projected": [
+              1118.542476181937,
+              1407.3374469251526,
+              91.69959601349501
+            ],
+            "endpoints": [
+              [
+                1144.0103485875643,
+                1406.8868366870379,
+                91.47381982244016
+              ],
+              [
+                1093.0746037763097,
+                1407.7880571632672,
+                91.92537220454986
+              ]
+            ],
+            "peerRectInclusive": [
+              1092,
+              1405,
+              1146,
+              1409
+            ],
+            "peakPixel": [
+              1142,
+              1406
+            ],
+            "peakZ": 88.49568176269531,
+            "lowestProjectionMm": 91.47381982244016,
+            "highestOccluderMm": 91.39193621211547,
+            "gapMm": 0.08188361032469604
+          },
+          "lips": {
+            "pixel": [
+              2013,
+              1581
+            ],
+            "z": 42.99421691894531,
+            "projected": [
+              902.1230299175095,
+              1640.1163767712092,
+              84.93999028733302
+            ],
+            "endpoints": [
+              [
+                927.5909023231367,
+                1639.6657665330945,
+                84.71421409627817
+              ],
+              [
+                876.6551575118823,
+                1640.5669870093238,
+                85.16576647838787
+              ]
+            ],
+            "peerRectInclusive": [
+              875,
+              1638,
+              929,
+              1642
+            ],
+            "peakPixel": [
+              927,
+              1639
+            ],
+            "peakZ": 81.81745910644531,
+            "lowestProjectionMm": 84.71421409627817,
+            "highestOccluderMm": 84.71371355586547,
+            "gapMm": 0.0005005404127027546
+          },
+          "earA": {
+            "pixel": [
+              1139,
+              1474
+            ],
+            "z": 68.61160278320312,
+            "projected": [
+              607.9924029058747,
+              1529.1228817778724,
+              -9.937443771713589
+            ],
+            "endpoints": [
+              [
+                633.4602753115018,
+                1528.6722715397577,
+                -10.163219962768439
+              ],
+              [
+                582.5245305002475,
+                1529.573492015987,
+                -9.71166758065874
+              ]
+            ],
+            "peerRectInclusive": [
+              581,
+              1527,
+              635,
+              1531
+            ],
+            "peakPixel": [
+              585,
+              1527
+            ],
+            "peakZ": -13.060165405273438,
+            "lowestProjectionMm": -10.163219962768439,
+            "highestOccluderMm": -10.163910955853282,
+            "gapMm": 0.0006909930848442158
+          },
+          "jaw": {
+            "pixel": [
+              1824,
+              1796
+            ],
+            "z": 51.63946533203125,
+            "projected": [
+              815.11294946046,
+              1850.4943097720084,
+              64.3242123874773
+            ],
+            "endpoints": [
+              [
+                840.5808218660871,
+                1850.0436995338937,
+                64.09843619642245
+              ],
+              [
+                789.6450770548328,
+                1850.944920010123,
+                64.54998857853215
+              ]
+            ],
+            "peerRectInclusive": [
+              788,
+              1848,
+              842,
+              1852
+            ],
+            "peakPixel": [
+              834,
+              1850
+            ],
+            "peakZ": 61.20210266113281,
+            "lowestProjectionMm": 64.09843619642245,
+            "highestOccluderMm": 64.09835711055297,
+            "gapMm": 7.908586948790486e-05
+          },
+          "crown": {
+            "pixel": [
+              1623,
+              180
+            ],
+            "z": 23.891372680664062,
+            "projected": [
+              1017.1908662522187,
+              256.68760541022834,
+              42.160310774560855
+            ],
+            "endpoints": [
+              [
+                1042.658738657846,
+                256.23699517211367,
+                41.93453458350601
+              ],
+              [
+                991.7229938465915,
+                257.138215648343,
+                42.3860869656157
+              ]
+            ],
+            "peerRectInclusive": [
+              990,
+              255,
+              1044,
+              259
+            ],
+            "peakPixel": [
+              1043,
+              256
+            ],
+            "peakZ": 39.03819274902344,
+            "lowestProjectionMm": 41.93453458350601,
+            "highestOccluderMm": 41.93444719844359,
+            "gapMm": 8.738506241545707e-05
+          }
+        }
+      },
+      "rear": {
+        "transform": [
+          [
+            -0.10169521001829586,
+            -0.04118580697317017,
+            -0.11068413402294683
+          ],
+          [
+            -0.004515636184582308,
+            0.9938487766458804,
+            -0.00458335951900221
+          ],
+          [
+            8.885117870593687,
+            0.002717620547360068,
+            -0.10233716460722696
+          ]
+        ],
+        "offset": [
+          1376.1381126532092,
+          126.39400462044068,
+          144.79256432026807
+        ],
+        "radius": [
+          28,
+          2
+        ],
+        "all": {
+          "valid": 3154349,
+          "tested": 2362292,
+          "unknown": 792057,
+          "challenged": 7831,
+          "models": {
+            "checked": {
+              "sourceMiss": 1725,
+              "sourceError": 6043,
+              "peerMiss": 0,
+              "peerError": 63,
+              "bothFit": 0
+            },
+            "directional": {
+              "sourceMiss": 1637,
+              "sourceError": 6122,
+              "peerMiss": 0,
+              "peerError": 72,
+              "bothFit": 0
+            }
+          },
+          "minMm": 4.781585471391736e-05,
+          "medianMm": 0.4869566586246066,
+          "maxMm": 13.115949248515605,
+          "patches": {
+            "count": 397,
+            "largest": 2585,
+            "box": [
+              641,
+              264,
+              95,
+              69
+            ]
+          }
+        },
+        "challenged": "9875f82d541bd7d0b3d6a9b6c66a507efb44838b145ef4f3ca5eb24d605f6a49",
+        "known": "c8eb6594277cae28c363c99ad3496db76af358b2f873e216b3632b4e3ea4384b",
+        "regions": {
+          "bridge": {
+            "valid": 19486,
+            "tested": 19486,
+            "unknown": 0,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "e553d805cdddc97faac150c5b08e532c1cfbb9b8fef257f3daf2c82a205ec0aa"
+          },
+          "tip": {
+            "valid": 10041,
+            "tested": 10041,
+            "unknown": 0,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "600c0e5f78c9e8a5cc714de62762a8c2649f971840ff900c22fe6a78357c5c54"
+          },
+          "wings": {
+            "valid": 31961,
+            "tested": 31956,
+            "unknown": 5,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "078557a6c873e9a8f31f9d33c51f02073c1fb12f8991193cd2114ec7e916cdcc"
+          },
+          "nostrils": {
+            "valid": 6663,
+            "tested": 6649,
+            "unknown": 14,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "3b6fb095905913a046ccc5c7b619bdcab20eb04a7eec074f5f591e6aa02ca203"
+          },
+          "lidA": {
+            "valid": 17156,
+            "tested": 17156,
+            "unknown": 0,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "bcc3ec7b154669cf3ca25311d86adbed36d3a2d4f2c1679a87a40052f8d0d9af"
+          },
+          "lidB": {
+            "valid": 8,
+            "tested": 8,
+            "unknown": 0,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "36715df12cf396f93e26cd8f994bfd114ac19f86ffb8f1ee8d8b67522895c34a"
+          },
+          "lips": {
+            "valid": 16693,
+            "tested": 16595,
+            "unknown": 98,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "c8dc000cb2a2520568ff0b07d6605afbfadc5eaa6f062010c67ad646e585f665"
+          },
+          "earA": {
+            "valid": 300068,
+            "tested": 272101,
+            "unknown": 27967,
+            "challenged": 2,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 2,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 2,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.3580642188834311,
+            "medianMm": 0.6012853302359566,
+            "maxMm": 0.8445064415884822,
+            "patches": {
+              "count": 2,
+              "largest": 1,
+              "box": [
+                948,
+                1380,
+                1,
+                1
+              ]
+            },
+            "mask": "33f2ed94bade86b09105320ce5d292816ec79434f223b9846c0af9e3551beb01"
+          },
+          "jaw": {
+            "valid": 461357,
+            "tested": 325850,
+            "unknown": 135507,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "67de1c77cb51501329b266106b673a058f9184bf2dbcddb371478dcd2362aa0a"
+          },
+          "underside": {
+            "valid": 364430,
+            "tested": 259357,
+            "unknown": 105073,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "2a8fb3e42bb1da0bd739751fa8df347a3ce05978998549f7f90986d4ff474b7d"
+          },
+          "crown": {
+            "valid": 346332,
+            "tested": 105499,
+            "unknown": 240833,
+            "challenged": 3104,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 3041,
+                "peerMiss": 0,
+                "peerError": 63,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 3032,
+                "peerMiss": 0,
+                "peerError": 72,
+                "bothFit": 0
+              }
+            },
+            "minMm": 4.781585471391736e-05,
+            "medianMm": 0.6770561018460768,
+            "maxMm": 4.662211863806519,
+            "patches": {
+              "count": 139,
+              "largest": 2585,
+              "box": [
+                641,
+                264,
+                95,
+                69
+              ]
+            },
+            "mask": "8a3416e243321489de982d284bf0b362a5652d0af23fb3cbb8e2504e7f25d54e"
+          },
+          "nape": {
+            "valid": 400189,
+            "tested": 358960,
+            "unknown": 41229,
+            "challenged": 1616,
+            "models": {
+              "checked": {
+                "sourceMiss": 72,
+                "sourceError": 1544,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 72,
+                "sourceError": 1544,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.00013036540227062687,
+            "medianMm": 0.3799838380301992,
+            "maxMm": 4.918616130477574,
+            "patches": {
+              "count": 105,
+              "largest": 1029,
+              "box": [
+                501,
+                2014,
+                85,
+                49
+              ]
+            },
+            "mask": "5d7afe447a752932fb744e345b2a18715702b4440cbc12257fbb56cd8ca8b04e"
+          },
+          "forehead": {
+            "valid": 143367,
+            "tested": 143363,
+            "unknown": 4,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "967e008d2114ef3d51ad3297d1f27da9f25d3c936138342e821c42360681e999"
+          },
+          "cheeks": {
+            "valid": 92394,
+            "tested": 92394,
+            "unknown": 0,
+            "challenged": 0,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 0,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "mask": "9bf447bb29b486a455680ffc5cb2cb6ab7f816aa5ca17066ae98383e0758715c"
+          },
+          "upperNeck": {
+            "valid": 180731,
+            "tested": 106958,
+            "unknown": 73773,
+            "challenged": 464,
+            "models": {
+              "checked": {
+                "sourceMiss": 0,
+                "sourceError": 464,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              },
+              "directional": {
+                "sourceMiss": 0,
+                "sourceError": 464,
+                "peerMiss": 0,
+                "peerError": 0,
+                "bothFit": 0
+              }
+            },
+            "minMm": 0.0015707989312687687,
+            "medianMm": 0.4583507805323208,
+            "maxMm": 4.918616130477574,
+            "patches": {
+              "count": 30,
+              "largest": 188,
+              "box": [
+                484,
+                2096,
+                32,
+                16
+              ]
+            },
+            "mask": "1083423a20e95b58cdfbe53f217465e4f85db66ea5c9916a9fb6d6cb0f1636d3"
+          }
+        },
+        "witness": {
+          "earA": {
+            "pixel": [
+              948,
+              1380
+            ],
+            "z": 59.868377685546875,
+            "projected": [
+              1805.437068078446,
+              1459.0238709145258,
+              27.412209108317995
+            ],
+            "endpoints": [
+              [
+                1779.7035059121165,
+                1459.0159999939237,
+                27.70860357665272
+              ],
+              [
+                1831.1706302447753,
+                1459.0317418351278,
+                27.11581463998327
+              ]
+            ],
+            "peerRectInclusive": [
+              1777,
+              1457,
+              1833,
+              1461
+            ],
+            "peakPixel": [
+              1833,
+              1458
+            ],
+            "peakZ": 23.861495971679688,
+            "lowestProjectionMm": 27.11581463998327,
+            "highestOccluderMm": 26.757750421099843,
+            "gapMm": 0.35806421888342843
+          },
+          "crown": {
+            "pixel": [
+              687,
+              271
+            ],
+            "z": 40.643096923828125,
+            "projected": [
+              1666.1684727587947,
+              367.5428262162149,
+              63.35117451681272
+            ],
+            "endpoints": [
+              [
+                1640.4349105924653,
+                367.5349552956128,
+                63.647568985147444
+              ],
+              [
+                1691.902034925124,
+                367.550697136817,
+                63.054780048477994
+              ]
+            ],
+            "peerRectInclusive": [
+              1638,
+              366,
+              1694,
+              370
+            ],
+            "peakPixel": [
+              1639,
+              367
+            ],
+            "peakZ": 60.158477783203125,
+            "lowestProjectionMm": 63.054780048477994,
+            "highestOccluderMm": 63.05473223262328,
+            "gapMm": 4.781585471480554e-05
+          }
+        }
+      }
+    }
+  },
+  "cameras": {
+    "front": {
+      "R": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          -0.0
+        ],
+        [
+          -0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "scale": 8.821603408813477,
+      "offset": [
+        1212.4294289946556,
+        985.0976566970348,
+        80.0
+      ]
+    },
+    "rear": {
+      "R": [
+        [
+          -0.9996344004259476,
+          -0.011828386002205388,
+          -0.024313674540038042
+        ],
+        [
+          -0.013130102501135929,
+          0.9984494447109085,
+          0.05409534882767829
+        ],
+        [
+          0.023636114176525006,
+          0.054394812630078636,
+          -0.9982397199398413
+        ]
+      ],
+      "scale": 8.932013411762263,
+      "offset": [
+        1225.447867829598,
+        959.2024963484703,
+        -79.8591775951873
+      ]
+    },
+    "left": {
+      "R": [
+        [
+          0.009414812262811652,
+          0.038575402133176076,
+          -0.9992113388369449
+        ],
+        [
+          -0.0063423089705501355,
+          0.9992378303241239,
+          0.03851666608183407
+        ],
+        [
+          0.9999355661376278,
+          0.005974679857631093,
+          0.009652293697392693
+        ]
+      ],
+      "scale": 8.972602157223722,
+      "offset": [
+        593.2765137290523,
+        974.3622028790714,
+        0.7721834957914154
+      ]
+    },
+    "right": {
+      "R": [
+        [
+          0.07816395864308597,
+          -0.011512621015337681,
+          0.9968740417558275
+        ],
+        [
+          -0.01668408641305644,
+          0.9997781789525843,
+          0.012854343655597015
+        ],
+        [
+          -0.9968009012986513,
+          -0.017636679041467155,
+          0.07795454266804892
+        ]
+      ],
+      "scale": 8.979588697541917,
+      "offset": [
+        1985.7927037596737,
+        920.2386118852431,
+        6.236363413443914
+      ]
+    }
+  }
+}

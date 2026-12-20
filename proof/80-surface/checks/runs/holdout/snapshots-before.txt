@@ -1,0 +1,23 @@
+FF
+======================================================================
+FAIL: test_existing_reader_finishes_old_record (tests.test_study_snapshots.StudySnapshots.test_existing_reader_finishes_old_record)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/tests/test_study_snapshots.py", line 26, in test_existing_reader_finishes_old_record
+    self.assertEqual(reader.read(), before)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'{\n  "stage": 2,\n  "a": [\n    3,\n    5\n  ]\n}\n' != b'{\n  "stage": 1\n}\n'
+
+======================================================================
+FAIL: test_failure_leaves_readable_record_and_no_intermediate (tests.test_study_snapshots.StudySnapshots.test_failure_leaves_readable_record_and_no_intermediate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/tests/test_study_snapshots.py", line 39, in test_failure_leaves_readable_record_and_no_intermediate
+    with self.assertRaisesRegex(OSError, "interruption"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: OSError not raised
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.017s
+
+FAILED (failures=2)

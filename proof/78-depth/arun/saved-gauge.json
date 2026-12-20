@@ -1,0 +1,404 @@
+{
+  "cameras": "81a6f5fc2e9715f909eb22f08de82b7ea39974339f0e76a907bbbd15e75b446b",
+  "marginPx": 2.414213562373095,
+  "results": {
+    "atlasFront": {
+      "peers": [
+        "left",
+        "right"
+      ],
+      "total": 2593197,
+      "touchCropped": 7008,
+      "noPeerStrip": 35238,
+      "emptyIntersection": 35238,
+      "rowLimitPx": 1917.3427590638398,
+      "interior": {
+        "pixels": 2550951,
+        "uniqueLevels": 216,
+        "originalFailures": 92645,
+        "minimaxFailures": 5547,
+        "scale": 0.0,
+        "bias": 13.75173694786021,
+        "radiusMm": 4.8842258444709925,
+        "dualBoundMm": 4.8842258444709925,
+        "toleranceMm": 2.8962544494201543,
+        "contradiction": true,
+        "feasibleSlope": null,
+        "witness": [
+          {
+            "z": 8.794325924761978,
+            "low": -37.2348194522156,
+            "high": 8.867511103389218,
+            "sense": "upper",
+            "weight": 0.5,
+            "x": 1237,
+            "y": 259,
+            "depthInsetPx": 1.0,
+            "raw": -0.9387199878692627
+          },
+          {
+            "z": 0.3679328109883784,
+            "low": 18.635962792331203,
+            "high": 23.192442657507478,
+            "sense": "lower",
+            "weight": 0.5,
+            "x": 844,
+            "y": 2569,
+            "depthInsetPx": 1.0,
+            "raw": -0.9761599898338318
+          }
+        ],
+        "rawScale": 0.0,
+        "rawBias": 13.75173694786021
+      },
+      "inset": {
+        "pixels": 2388289,
+        "uniqueLevels": 183,
+        "originalFailures": 90887,
+        "minimaxFailures": 13077,
+        "scale": 0.28315704383387585,
+        "bias": 15.189503734620509,
+        "radiusMm": 3.5907296564225417,
+        "dualBoundMm": 3.5907296564225435,
+        "toleranceMm": 2.8962544494201543,
+        "contradiction": true,
+        "feasibleSlope": null,
+        "witness": [
+          {
+            "z": -3.845270453325554,
+            "low": -20.12852576868158,
+            "high": 10.509958663892558,
+            "sense": "upper",
+            "weight": 0.26190466804508983,
+            "x": 1747,
+            "y": 2417,
+            "depthInsetPx": 25.05992889404297,
+            "raw": -0.9948800206184387
+          },
+          {
+            "z": 2.9606619303048944,
+            "low": -18.433627921772604,
+            "high": 12.437106358174598,
+            "sense": "upper",
+            "weight": 0.23809533195491026,
+            "x": 1516,
+            "y": 2418,
+            "depthInsetPx": 206.0,
+            "raw": -0.9646400213241577
+          },
+          {
+            "z": -0.6043489930392241,
+            "low": 18.609107716730087,
+            "high": 23.165587581906365,
+            "sense": "lower",
+            "weight": 0.5000000000000001,
+            "x": 880,
+            "y": 2570,
+            "depthInsetPx": 24.75883674621582,
+            "raw": -0.9804800152778625
+          }
+        ],
+        "rawScale": 63.72843053096588,
+        "rawBias": 77.50283060094318
+      },
+      "upper": {
+        "pixels": 1755068,
+        "uniqueLevels": 178,
+        "originalFailures": 62636,
+        "minimaxFailures": 0,
+        "scale": 0.0,
+        "bias": 0.0,
+        "radiusMm": 0.0,
+        "dualBoundMm": 0.0,
+        "toleranceMm": 2.8962544494201543,
+        "contradiction": false,
+        "feasibleSlope": [
+          0.0,
+          1.3328582947349819
+        ],
+        "witness": [],
+        "rawScale": 0.0,
+        "rawBias": 0.0
+      },
+      "float32MaxDeltaMm": 0.0006172474313643761
+    },
+    "left": {
+      "peers": [
+        "rear",
+        "atlasFront"
+      ],
+      "total": 2833986,
+      "touchCropped": 0,
+      "noPeerStrip": 125104,
+      "emptyIntersection": 125104,
+      "rowLimitPx": 1958.8754862415922,
+      "interior": {
+        "pixels": 2708882,
+        "uniqueLevels": 273,
+        "originalFailures": 237710,
+        "minimaxFailures": 350,
+        "scale": 0.0010844487784383084,
+        "bias": -6.24511488392898,
+        "radiusMm": 3.096095548174301,
+        "dualBoundMm": 3.096095548174301,
+        "toleranceMm": 2.8962544494201543,
+        "contradiction": true,
+        "feasibleSlope": null,
+        "witness": [
+          {
+            "z": 39.842847729251105,
+            "low": -14.988931786552104,
+            "high": -9.29800290455379,
+            "sense": "upper",
+            "weight": 0.5,
+            "x": 1099,
+            "y": 2287,
+            "depthInsetPx": 1.0,
+            "raw": -0.9804800152778625
+          },
+          {
+            "z": 38.83630559727678,
+            "low": -3.106903351590655,
+            "high": 3.8428450140457504,
+            "sense": "lower",
+            "weight": 0.37500018478632,
+            "x": 1598,
+            "y": 264,
+            "depthInsetPx": 2.0,
+            "raw": -0.990559995174408
+          },
+          {
+            "z": 42.862480077029815,
+            "low": -3.1025371715943066,
+            "high": 3.847211194042099,
+            "sense": "lower",
+            "weight": 0.12499981521367999,
+            "x": 1604,
+            "y": 264,
+            "depthInsetPx": 1.0,
+            "raw": -0.9502400159835815
+          }
+        ],
+        "rawScale": 0.10828825024148506,
+        "rawBias": -6.095732891128305
+      },
+      "inset": {
+        "pixels": 2548740,
+        "uniqueLevels": 92,
+        "originalFailures": 211949,
+        "minimaxFailures": 0,
+        "scale": 0.0,
+        "bias": -9.232638493394372,
+        "radiusMm": 0.0,
+        "dualBoundMm": 0.0,
+        "toleranceMm": 2.8962544494201543,
+        "contradiction": false,
+        "feasibleSlope": [
+          0.0,
+          0.9601874638108859
+        ],
+        "witness": [],
+        "rawScale": 0.0,
+        "rawBias": -9.232638493394372
+      },
+      "upper": {
+        "pixels": 2255426,
+        "uniqueLevels": 92,
+        "originalFailures": 198367,
+        "minimaxFailures": 0,
+        "scale": 0.0,
+        "bias": 0.0,
+        "radiusMm": 0.0,
+        "dualBoundMm": 0.0,
+        "toleranceMm": 2.8962544494201543,
+        "contradiction": false,
+        "feasibleSlope": [
+          0.0,
+          3.729791592785602
+        ],
+        "witness": [],
+        "rawScale": 0.0,
+        "rawBias": 0.0
+      },
+      "float32MaxDeltaMm": 0.00036769141024706187
+    },
+    "rear": {
+      "peers": [
+        "right",
+        "left"
+      ],
+      "total": 2215658,
+      "touchCropped": 0,
+      "noPeerStrip": 0,
+      "emptyIntersection": 0,
+      "rowLimitPx": 1927.6562936512128,
+      "interior": {
+        "pixels": 2215658,
+        "uniqueLevels": 196,
+        "originalFailures": 100988,
+        "minimaxFailures": 0,
+        "scale": 0.0,
+        "bias": 0.0,
+        "radiusMm": 0.0,
+        "dualBoundMm": 0.0,
+        "toleranceMm": 2.8962544494201543,
+        "contradiction": false,
+        "feasibleSlope": [
+          0.0,
+          0.009152230370765898
+        ],
+        "witness": [],
+        "rawScale": 0.0,
+        "rawBias": 0.0
+      },
+      "inset": {
+        "pixels": 2063158,
+        "uniqueLevels": 140,
+        "originalFailures": 75131,
+        "minimaxFailures": 0,
+        "scale": 0.0,
+        "bias": 0.0,
+        "radiusMm": 0.0,
+        "dualBoundMm": 0.0,
+        "toleranceMm": 2.8962544494201543,
+        "contradiction": false,
+        "feasibleSlope": [
+          0.0,
+          2.6193412893612864
+        ],
+        "witness": [],
+        "rawScale": 0.0,
+        "rawBias": 0.0
+      },
+      "upper": {
+        "pixels": 1801196,
+        "uniqueLevels": 140,
+        "originalFailures": 60607,
+        "minimaxFailures": 0,
+        "scale": 0.0,
+        "bias": 0.0,
+        "radiusMm": 0.0,
+        "dualBoundMm": 0.0,
+        "toleranceMm": 2.8962544494201543,
+        "contradiction": false,
+        "feasibleSlope": [
+          0.0,
+          2.6193412893612864
+        ],
+        "witness": [],
+        "rawScale": 0.0,
+        "rawBias": 0.0
+      },
+      "float32MaxDeltaMm": 0.00040271858324558707
+    },
+    "right": {
+      "peers": [
+        "atlasFront",
+        "rear"
+      ],
+      "total": 2887179,
+      "touchCropped": 0,
+      "noPeerStrip": 112069,
+      "emptyIntersection": 112069,
+      "rowLimitPx": 1849.9356974288626,
+      "interior": {
+        "pixels": 2775110,
+        "uniqueLevels": 203,
+        "originalFailures": 199428,
+        "minimaxFailures": 4464,
+        "scale": 0.0,
+        "bias": -13.150995170138827,
+        "radiusMm": 13.000684032735048,
+        "dualBoundMm": 13.000684032735048,
+        "toleranceMm": 2.8962544494201543,
+        "contradiction": true,
+        "feasibleSlope": null,
+        "witness": [
+          {
+            "z": 52.81360673762826,
+            "low": -28.877213222510964,
+            "high": -26.151679202873876,
+            "sense": "upper",
+            "weight": 0.5,
+            "x": 862,
+            "y": 2145,
+            "depthInsetPx": 1.0,
+            "raw": -0.7802600264549255
+          },
+          {
+            "z": 28.10148154897692,
+            "low": -0.15031113740377966,
+            "high": 0.5516877330369618,
+            "sense": "lower",
+            "weight": 0.5,
+            "x": 1266,
+            "y": 124,
+            "depthInsetPx": 1.0,
+            "raw": -0.9646400213241577
+          }
+        ],
+        "rawScale": 0.0,
+        "rawBias": -13.150995170138827
+      },
+      "inset": {
+        "pixels": 2560944,
+        "uniqueLevels": 93,
+        "originalFailures": 178890,
+        "minimaxFailures": 562,
+        "scale": 0.0,
+        "bias": -21.38277305837842,
+        "radiusMm": 4.274573424250866,
+        "dualBoundMm": 4.274573424250866,
+        "toleranceMm": 2.8962544494201543,
+        "contradiction": true,
+        "feasibleSlope": null,
+        "witness": [
+          {
+            "z": 53.32023445078693,
+            "low": -28.382880502266374,
+            "high": -25.657346482629283,
+            "sense": "upper",
+            "weight": 0.5,
+            "x": 910,
+            "y": 2148,
+            "depthInsetPx": 25.612497329711914,
+            "raw": -0.7764800190925598
+          },
+          {
+            "z": 36.014509850593384,
+            "low": -17.10819963412755,
+            "high": 13.707405860239321,
+            "sense": "lower",
+            "weight": 0.5,
+            "x": 1116,
+            "y": 143,
+            "depthInsetPx": 25.01999282836914,
+            "raw": -0.9056000113487244
+          }
+        ],
+        "rawScale": 0.0,
+        "rawBias": -21.38277305837842
+      },
+      "upper": {
+        "pixels": 2266753,
+        "uniqueLevels": 90,
+        "originalFailures": 159201,
+        "minimaxFailures": 0,
+        "scale": 0.0,
+        "bias": 0.0,
+        "radiusMm": 0.0,
+        "dualBoundMm": 0.0,
+        "toleranceMm": 2.8962544494201543,
+        "contradiction": false,
+        "feasibleSlope": [
+          0.0,
+          2.3785405164097218
+        ],
+        "witness": [],
+        "rawScale": 0.0,
+        "rawBias": 0.0
+      },
+      "float32MaxDeltaMm": 0.0006524658865600941
+    }
+  }
+}

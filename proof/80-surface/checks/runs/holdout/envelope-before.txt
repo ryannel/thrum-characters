@@ -1,0 +1,17 @@
+E......
+======================================================================
+ERROR: test_surface_terminal_envelope (unittest.loader._FailedTest.test_surface_terminal_envelope)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_surface_terminal_envelope
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/loader.py", line 141, in loadTestsFromName
+    module = __import__(module_name)
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/tests/test_surface_terminal_envelope.py", line 9, in <module>
+    from terminal_envelope import envelope, row_terms, move, fit
+ModuleNotFoundError: No module named 'terminal_envelope'
+
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.046s
+
+FAILED (errors=1)

@@ -1,0 +1,47 @@
+{
+  "programs": {
+    "original": {
+      "pipeline/clay/balance.py": "a3a43a5fb43f53e7c4fa621f669c1dbd552fa4cec42e7ebcb416f95a74d54644",
+      "proof/78-depth/visibility.py": "45f0f289b631f49d52e108f6c38a44ac2200cb04ddbb902b1c0068844a96d704",
+      "proof/78-depth/paired_balance.py": "690f021ec8ae872bf02aedce9cd35866dbf2ca64234a4b7458c12cd390180762"
+    },
+    "change": {
+      "pipeline/clay/balance.py": "f2eddb4ec82c70a337392826def1be6fe1d017a12c335561987365437fc142a2",
+      "pipeline/turnaround/support.py": "09d1580465df1fb5269a92e45647f5d7a68b7a52a1138c87298bb41832d4efc5",
+      "pipeline/turnaround/workflow.py": "839290f383e9505a69e6288483b88ed0dd8ab7b5bcaf0030d90e64ac2dee45f1",
+      "pipeline/turnaround/diagnostic.py": "664d98b19dd4fa958aa67b7cf8bb8555aba895116d365fceed46a9a0f869e3ea",
+      "proof/78-depth/revisions/__init__.py": "e22aaeffba3d1e236628322cf0f978f640faf602d97a3c25d375aa0cca224bd6",
+      "proof/78-depth/visibility.py": "5087c04aaa91973c32bb87231d3e9112fee4df0533a64367f3d21cb7fd0e5cea",
+      "proof/78-depth/paired_balance.py": "370e2616ecaaa78e7e4c5015759e835322b970958bf6b61da944a528cbcdc68b",
+      "proof/78-depth/replay_adapter.py": "bbdc39039e72fc2865bddeb19299ab13f48305f316ba52b161a2071b72be59a1",
+      "pipeline/depth/chords.py": "9901dbcafd208f097ea0af92cea0dd1955a0f8dcb5bd63f7094c27331079c06f",
+      "proof/78-depth/chord_fit.py": "b24c7c027b7701412a9250310302a3a7d3111833060242ede354cf704b9af099"
+    },
+    "historical": [
+      "1363720f81ea44ce54cee4bfe7602646f899c616ac6d9923681c75127e5e08d3",
+      "5e54ea4d3572dc43208881a4a76ad8fe5a98c9994b7d078a3a3bc5d339a1a792",
+      "20bd898502315b7949f0d6981e155e4cca283d28b46460e9e3e2be00c02f6b67",
+      "23eec6590b5fac436a0d4b693581f828c3ccc794143bf1f3706a1adfec1cd15d"
+    ]
+  },
+  "verified": {
+    "direct-checked": {
+      "relative": ".cache/depth/visibility/7216fcc05639a608720ce0d64f518836b835f1e6bf24ed7d73664ee4418a1c3a/experiments/f76c0be29a3d00d39670c7eda0a8e8b28e4342fe617908e6e4a8840ea7b9829d/10/checked/clay.glb",
+      "comparison": "identical GLB",
+      "glb": "8eae4842841e5a79372516642d3cab04ebf79ce947d0665092752b4036b285d9",
+      "reference": "8eae4842841e5a79372516642d3cab04ebf79ce947d0665092752b4036b285d9"
+    },
+    "balanced": {
+      "relative": ".cache/depth/visibility/7216fcc05639a608720ce0d64f518836b835f1e6bf24ed7d73664ee4418a1c3a/experiments/f76c0be29a3d00d39670c7eda0a8e8b28e4342fe617908e6e4a8840ea7b9829d/10/balanced/clay.glb",
+      "comparison": "identical GLB",
+      "glb": "e2ec655083ce42365f5a1f8a49759fbb3890910d3da371b6dfe742fa33d49794",
+      "reference": "e2ec655083ce42365f5a1f8a49759fbb3890910d3da371b6dfe742fa33d49794"
+    },
+    "visibility": {
+      "relative": ".cache/depth/visibility/7216fcc05639a608720ce0d64f518836b835f1e6bf24ed7d73664ee4418a1c3a/experiments/f76c0be29a3d00d39670c7eda0a8e8b28e4342fe617908e6e4a8840ea7b9829d/10/visibility/clay.glb",
+      "comparison": "identical GLB",
+      "glb": "b8fdab3bf9f85292c4935f4910703490768d4251ee788afaf0b3183d1d0d1815",
+      "reference": "b8fdab3bf9f85292c4935f4910703490768d4251ee788afaf0b3183d1d0d1815"
+    }
+  }
+}

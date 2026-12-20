@@ -1,0 +1,11 @@
+# Can a rigid surface fit these outlines at any depths?
+
+[Study](README.md) · [Range scale](scale.md) · [Other contradictions](bounds.md)
+
+Use the original recovered cameras. Keep the four criteria and source masks fixed. No observed range values, normal, GLB or adjusted camera enters the feasibility test. In the results distinguish the entire interior from the subset with source depth, without discarding either. Fixed anatomical windows are descriptive and enter only after the test.
+
+For each source ray, permit any real distance. Require its projection in each witness to lie in the convex hull of that witness’s foreground centres. This fills concavities, gaps between limbs and small segmentation holes. Expand the supporting planes by 1 + √2 witness pixels for the rim and sampling. Discard constraints in a direction that would limit an extension out of a touched image edge. Test both the remaining supports and a more generous case permitting unlimited continuation vertically down in the world. The latter is the main diagnostic for a cut at the neck. These assumptions can still fail if a view omits or changes part of the subject.
+
+Compare the four main witnesses, then the level ring, then all ten. Never use a camera to test itself. Repeat with zero added slack, the existing absolute tolerance T and 2T. Use T as a physical measure of mismatch here, not as an independently established tolerance for outlines. A failure at 2T also rules out allowing each witness T and moving the source ray by T in its own detector plane. Direction vectors have unit length, so a physical translation of this size cannot change any single support by more than T.
+
+Verify all clean views, including occluded limbs and tilted cameras. Check a deliberately misplaced camera on a correct object. On a synthetic box require a conflict created only by a pair of obliques. Check the calculation by explicit interval intersection on all rays of a small scene and by an independent linear programme. For each tested source, save a pixel and the combination of one or two supporting lines that cancels the unknown ray depth. These checks are conditional on fixed rigid cameras and complete common framing. They cannot identify which view is wrong, or establish success from a lack of contradictions.

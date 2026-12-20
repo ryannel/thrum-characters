@@ -1,0 +1,16 @@
+Design 1363720f81ea44ce54cee4bfe7602646f899c616ac6d9923681c75127e5e08d3 precision 7c59fb82ca29078f57467fdf82312b927280c1c98634d75555551a135ec89fea
+orla 2388 band checks 28656 regions 7164 patches 8340 evidence groups 966 common ROI masks
+Traceback (most recent call last):
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/proof/78-depth/report.py", line 407, in <module>
+    report(name)
+    ~~~~~~^^^^^^
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/proof/78-depth/report.py", line 394, in report
+    sections(lines,name)
+    ~~~~~~~~^^^^^^^^^^^^
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/proof/78-depth/report.py", line 288, in sections
+    table(lines,cols,rows)
+    ~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/proof/78-depth/report.py", line 41, in table
+    lines.extend(['','| '+' | '.join(cols)+' |',
+                          ~~~~~~~~~~^^^^^^
+TypeError: sequence item 1: expected str instance, int found

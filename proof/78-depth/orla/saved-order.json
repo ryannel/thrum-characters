@@ -1,0 +1,3358 @@
+{
+  "calibration": "92fd0c3e2cfcd52c89b6e848acd6d0b79eb14272da3b7e10c711e6a87614e23f",
+  "reference": "0a133b04ec7e0f0a8479842eb00a21d6a8331f4f80aedb96b03b4029e4991c09",
+  "raw": "266cf1cb2091a7bd5e99af934683b4e6c7c83db4d3d3021ea188dae07abad82f",
+  "span": 62.5,
+  "marginPx": 2.414213562373095,
+  "toleranceMm": 2.8962544494201543,
+  "profiles": {
+    "left": {
+      "main": {
+        "frontValid": 2978448,
+        "profileValid": 3435471,
+        "frontSelected": 2280602,
+        "frontWithCompleteStrip": 1498533,
+        "peers": [
+          "atlasFront",
+          "rear"
+        ],
+        "transform": [
+          [
+            0.0365304092469945,
+            -0.012881011449836261,
+            0.10247727703430627
+          ],
+          [
+            -0.011035896070686323,
+            0.9890860011815482,
+            0.0013785000351978537
+          ],
+          [
+            -9.638649191920448,
+            -0.11231388024895408,
+            0.03677696834821679
+          ]
+        ],
+        "offset": [
+          1174.6219722848386,
+          6.112494354971204,
+          -128.81197735975798
+        ],
+        "radius": [
+          30,
+          2
+        ],
+        "all": {
+          "valid": 2857827,
+          "clipped": 0,
+          "empty": 0,
+          "noLowerBound": 15959,
+          "tested": 2841868,
+          "conflicts": 667470,
+          "minMm": 2.5200231448252453e-06,
+          "medianMm": 3.8580126020448233,
+          "maxMm": 15.761027278600075,
+          "witness": {
+            "frontPixel": [
+              1938,
+              1364
+            ],
+            "frontDepthMm": -11.022811889648438,
+            "inProfile": [
+              1336.609960077949,
+              1331.500414551401,
+              71.2638739767635
+            ],
+            "profileRectInclusive": [
+              1307,
+              1330,
+              1367,
+              1334
+            ],
+            "maximumCode": -0.7638800144195557,
+            "frontLowerMm": 68.26110406912865,
+            "profilePixel": [
+              843,
+              1866
+            ],
+            "profileCode": -0.7638800144195557,
+            "limitingPeer": "rear",
+            "profileCeilingMm": 49.60382234110842,
+            "upperMm": 52.500076790528574,
+            "marginMm": 15.761027278600075,
+            "lowerWitnesses": 845,
+            "raysNoNearer": 849568
+          }
+        },
+        "regions": {
+          "bridge": {
+            "valid": 18924,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 18924,
+            "conflicts": 0
+          },
+          "tip": {
+            "valid": 9945,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 9945,
+            "conflicts": 0
+          },
+          "wings": {
+            "valid": 32767,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 32767,
+            "conflicts": 0
+          },
+          "nostrils": {
+            "valid": 4405,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 4405,
+            "conflicts": 0
+          },
+          "lidB": {
+            "valid": 20040,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 20040,
+            "conflicts": 0
+          },
+          "lips": {
+            "valid": 17828,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 17828,
+            "conflicts": 0
+          },
+          "earB": {
+            "valid": 293109,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 293109,
+            "conflicts": 38273,
+            "minMm": 7.260523901209126e-06,
+            "medianMm": 2.2296771020512836,
+            "maxMm": 9.398203686319619,
+            "witness": {
+              "frontPixel": [
+                1955,
+                1287
+              ],
+              "frontDepthMm": -12.631072998046875,
+              "inProfile": [
+                1353.5822056654524,
+                1255.3024453113123,
+                72.84069621575722
+              ],
+              "profileRectInclusive": [
+                1324,
+                1253,
+                1384,
+                1257
+              ],
+              "maximumCode": -0.7538000345230103,
+              "frontLowerMm": 69.83792630812236,
+              "profilePixel": [
+                1104,
+                1619
+              ],
+              "profileCode": -0.7538000345230103,
+              "limitingPeer": "rear",
+              "profileCeilingMm": 57.54346817238259,
+              "upperMm": 60.439722621802744,
+              "marginMm": 9.398203686319619,
+              "lowerWitnesses": 6067,
+              "raysNoNearer": 1007430
+            }
+          },
+          "jaw": {
+            "valid": 248061,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 2395,
+            "tested": 245666,
+            "conflicts": 19,
+            "minMm": 15.196278113060174,
+            "medianMm": 15.338569164681289,
+            "maxMm": 15.452191928516434,
+            "witness": {
+              "frontPixel": [
+                1933,
+                1385
+              ],
+              "frontDepthMm": -9.414566040039062,
+              "inProfile": [
+                1320.6942366554827,
+                1352.1549973016988,
+                70.83958249903836
+              ],
+              "profileRectInclusive": [
+                1291,
+                1350,
+                1351,
+                1354
+              ],
+              "maximumCode": -0.7701799869537354,
+              "frontLowerMm": 67.8368125914035,
+              "profilePixel": [
+                855,
+                1873
+              ],
+              "profileCode": -0.7701799869537354,
+              "limitingPeer": "rear",
+              "profileCeilingMm": 49.48836621346691,
+              "upperMm": 52.384620662887066,
+              "marginMm": 15.452191928516434,
+              "lowerWitnesses": 360,
+              "raysNoNearer": 760024
+            }
+          },
+          "underside": {
+            "valid": 186829,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 2395,
+            "tested": 184434,
+            "conflicts": 19,
+            "minMm": 15.196278113060174,
+            "medianMm": 15.338569164681289,
+            "maxMm": 15.452191928516434,
+            "witness": {
+              "frontPixel": [
+                1933,
+                1385
+              ],
+              "frontDepthMm": -9.414566040039062,
+              "inProfile": [
+                1320.6942366554827,
+                1352.1549973016988,
+                70.83958249903836
+              ],
+              "profileRectInclusive": [
+                1291,
+                1350,
+                1351,
+                1354
+              ],
+              "maximumCode": -0.7701799869537354,
+              "frontLowerMm": 67.8368125914035,
+              "profilePixel": [
+                855,
+                1873
+              ],
+              "profileCode": -0.7701799869537354,
+              "limitingPeer": "rear",
+              "profileCeilingMm": 49.48836621346691,
+              "upperMm": 52.384620662887066,
+              "marginMm": 15.452191928516434,
+              "lowerWitnesses": 360,
+              "raysNoNearer": 760024
+            }
+          },
+          "crown": {
+            "valid": 452819,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 452819,
+            "conflicts": 160676,
+            "minMm": 0.00017730206872101917,
+            "medianMm": 5.641008017561301,
+            "maxMm": 14.095021473411002,
+            "witness": {
+              "frontPixel": [
+                1933,
+                1385
+              ],
+              "frontDepthMm": -9.414566040039062,
+              "inProfile": [
+                1320.6942366554827,
+                1352.1549973016988,
+                70.83958249903836
+              ],
+              "profileRectInclusive": [
+                1291,
+                1350,
+                1351,
+                1354
+              ],
+              "maximumCode": -0.7701799869537354,
+              "frontLowerMm": 67.8368125914035,
+              "profilePixel": [
+                1392,
+                395
+              ],
+              "profileCode": -0.7701799869537354,
+              "limitingPeer": "atlasFront",
+              "profileCeilingMm": 50.84553666857234,
+              "upperMm": 53.7417911179925,
+              "marginMm": 14.095021473411002,
+              "lowerWitnesses": 360,
+              "raysNoNearer": 760024
+            }
+          },
+          "nape": {
+            "valid": 203214,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 13564,
+            "tested": 189650,
+            "conflicts": 0
+          },
+          "forehead": {
+            "valid": 173161,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 173161,
+            "conflicts": 5418,
+            "minMm": 2.5200231448252453e-06,
+            "medianMm": 0.425925632842592,
+            "maxMm": 1.728290927710475,
+            "witness": {
+              "frontPixel": [
+                1955,
+                1287
+              ],
+              "frontDepthMm": -12.631072998046875,
+              "inProfile": [
+                1353.5822056654524,
+                1255.3024453113123,
+                72.84069621575722
+              ],
+              "profileRectInclusive": [
+                1324,
+                1253,
+                1384,
+                1257
+              ],
+              "maximumCode": -0.7538000345230103,
+              "frontLowerMm": 69.83792630812236,
+              "profilePixel": [
+                848,
+                598
+              ],
+              "profileCode": -0.7538000345230103,
+              "limitingPeer": "atlasFront",
+              "profileCeilingMm": 65.21338093099173,
+              "upperMm": 68.10963538041189,
+              "marginMm": 1.728290927710475,
+              "lowerWitnesses": 604,
+              "raysNoNearer": 1007430
+            }
+          },
+          "cheeks": {
+            "valid": 128427,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 128427,
+            "conflicts": 60813,
+            "minMm": 0.000353503263966104,
+            "medianMm": 10.003992251960739,
+            "maxMm": 12.425477140993408,
+            "witness": {
+              "frontPixel": [
+                1982,
+                1177
+              ],
+              "frontDepthMm": -16.169235229492188,
+              "inProfile": [
+                1389.8855798159004,
+                1146.5525826013604,
+                75.32582481141503
+              ],
+              "profileRectInclusive": [
+                1360,
+                1145,
+                1420,
+                1149
+              ],
+              "maximumCode": -0.7273399829864502,
+              "frontLowerMm": 72.32305490378018,
+              "profilePixel": [
+                825,
+                1682
+              ],
+              "profileCode": -0.7273399829864502,
+              "limitingPeer": "rear",
+              "profileCeilingMm": 57.00132331336661,
+              "upperMm": 59.89757776278677,
+              "marginMm": 12.425477140993408,
+              "lowerWitnesses": 29406,
+              "raysNoNearer": 1335480
+            }
+          },
+          "upperNeck": {
+            "valid": 0,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 0,
+            "conflicts": 0
+          }
+        }
+      },
+      "ring": {
+        "frontValid": 2978448,
+        "profileValid": 3435471,
+        "frontSelected": 2280602,
+        "frontWithCompleteStrip": 1498533,
+        "peers": [
+          "atlasFront",
+          "left45",
+          "left135",
+          "rear",
+          "right135",
+          "right45"
+        ],
+        "transform": [
+          [
+            0.0365304092469945,
+            -0.012881011449836261,
+            0.10247727703430627
+          ],
+          [
+            -0.011035896070686323,
+            0.9890860011815482,
+            0.0013785000351978537
+          ],
+          [
+            -9.638649191920448,
+            -0.11231388024895408,
+            0.03677696834821679
+          ]
+        ],
+        "offset": [
+          1174.6219722848386,
+          6.112494354971204,
+          -128.81197735975798
+        ],
+        "radius": [
+          30,
+          2
+        ],
+        "all": {
+          "valid": 2857827,
+          "clipped": 0,
+          "empty": 244,
+          "noLowerBound": 15959,
+          "tested": 2841624,
+          "conflicts": 1283036,
+          "minMm": 1.941843038366642e-06,
+          "medianMm": 6.3208429570923474,
+          "maxMm": 23.7196982156337,
+          "witness": {
+            "frontPixel": [
+              1933,
+              1385
+            ],
+            "frontDepthMm": -9.414566040039062,
+            "inProfile": [
+              1320.6942366554827,
+              1352.1549973016988,
+              70.83958249903836
+            ],
+            "profileRectInclusive": [
+              1291,
+              1350,
+              1351,
+              1354
+            ],
+            "maximumCode": -0.7701799869537354,
+            "frontLowerMm": 67.8368125914035,
+            "profilePixel": [
+              483,
+              885
+            ],
+            "profileCode": -0.7701799869537354,
+            "limitingPeer": "left135",
+            "profileCeilingMm": 41.22085992634965,
+            "upperMm": 44.1171143757698,
+            "marginMm": 23.7196982156337,
+            "lowerWitnesses": 7758,
+            "raysNoNearer": 760024
+          }
+        },
+        "regions": {
+          "bridge": {
+            "valid": 18924,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 18924,
+            "conflicts": 10442,
+            "minMm": 0.0001388637586003938,
+            "medianMm": 6.960128426436722,
+            "maxMm": 12.828446676779318,
+            "witness": {
+              "frontPixel": [
+                1631,
+                2208
+              ],
+              "frontDepthMm": -4.2681884765625,
+              "inProfile": [
+                1250.9753826531946,
+                2169.484832098583,
+                41.21521852840564
+              ],
+              "profileRectInclusive": [
+                1221,
+                2167,
+                1281,
+                2171
+              ],
+              "maximumCode": -0.8638399839401245,
+              "frontLowerMm": 38.21244862077078,
+              "profilePixel": [
+                248,
+                1392
+              ],
+              "profileCode": -0.8494399785995483,
+              "limitingPeer": "left135",
+              "profileCeilingMm": 22.487747494571305,
+              "upperMm": 25.38400194399146,
+              "marginMm": 12.828446676779318,
+              "lowerWitnesses": 23703,
+              "raysNoNearer": 87434
+            }
+          },
+          "tip": {
+            "valid": 9945,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 9945,
+            "conflicts": 9945,
+            "minMm": 0.8233573460627497,
+            "medianMm": 10.948233084715174,
+            "maxMm": 19.268434313973373,
+            "witness": {
+              "frontPixel": [
+                1692,
+                449
+              ],
+              "frontDepthMm": 31.756622314453125,
+              "inProfile": [
+                925.3853653856887,
+                424.85072803662666,
+                46.36643419179697
+              ],
+              "profileRectInclusive": [
+                895,
+                423,
+                955,
+                427
+              ],
+              "maximumCode": -0.7928600311279297,
+              "frontLowerMm": 43.363664284162105,
+              "profilePixel": [
+                222,
+                1453
+              ],
+              "profileCode": -0.7928600311279297,
+              "limitingPeer": "left135",
+              "profileCeilingMm": 21.198975520768577,
+              "upperMm": 24.095229970188733,
+              "marginMm": 19.268434313973373,
+              "lowerWitnesses": 112867,
+              "raysNoNearer": 487869
+            }
+          },
+          "wings": {
+            "valid": 32767,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 32767,
+            "conflicts": 19371,
+            "minMm": 0.00685756944103133,
+            "medianMm": 5.383570625401376,
+            "maxMm": 19.268434313973373,
+            "witness": {
+              "frontPixel": [
+                1692,
+                449
+              ],
+              "frontDepthMm": 31.756622314453125,
+              "inProfile": [
+                925.3853653856887,
+                424.85072803662666,
+                46.36643419179697
+              ],
+              "profileRectInclusive": [
+                895,
+                423,
+                955,
+                427
+              ],
+              "maximumCode": -0.7928600311279297,
+              "frontLowerMm": 43.363664284162105,
+              "profilePixel": [
+                222,
+                1453
+              ],
+              "profileCode": -0.7928600311279297,
+              "limitingPeer": "left135",
+              "profileCeilingMm": 21.198975520768577,
+              "upperMm": 24.095229970188733,
+              "marginMm": 19.268434313973373,
+              "lowerWitnesses": 112867,
+              "raysNoNearer": 487869
+            }
+          },
+          "nostrils": {
+            "valid": 4405,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 4405,
+            "conflicts": 3830,
+            "minMm": 0.007114088291686471,
+            "medianMm": 2.950744883619791,
+            "maxMm": 12.96014989618513,
+            "witness": {
+              "frontPixel": [
+                1631,
+                2208
+              ],
+              "frontDepthMm": -4.2681884765625,
+              "inProfile": [
+                1250.9753826531946,
+                2169.484832098583,
+                41.21521852840564
+              ],
+              "profileRectInclusive": [
+                1221,
+                2167,
+                1281,
+                2171
+              ],
+              "maximumCode": -0.8638399839401245,
+              "frontLowerMm": 38.21244862077078,
+              "profilePixel": [
+                230,
+                1491
+              ],
+              "profileCode": -0.8451200127601624,
+              "limitingPeer": "left135",
+              "profileCeilingMm": 22.356044275165495,
+              "upperMm": 25.25229872458565,
+              "marginMm": 12.96014989618513,
+              "lowerWitnesses": 25713,
+              "raysNoNearer": 95194
+            }
+          },
+          "lidB": {
+            "valid": 20040,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 20040,
+            "conflicts": 14007,
+            "minMm": 0.00014156739713655497,
+            "medianMm": 16.049238405708913,
+            "maxMm": 20.457967654003845,
+            "witness": {
+              "frontPixel": [
+                1933,
+                1385
+              ],
+              "frontDepthMm": -9.414566040039062,
+              "inProfile": [
+                1320.6942366554827,
+                1352.1549973016988,
+                70.83958249903836
+              ],
+              "profileRectInclusive": [
+                1291,
+                1350,
+                1351,
+                1354
+              ],
+              "maximumCode": -0.7701799869537354,
+              "frontLowerMm": 67.8368125914035,
+              "profilePixel": [
+                499,
+                1208
+              ],
+              "profileCode": -0.7701799869537354,
+              "limitingPeer": "left135",
+              "profileCeilingMm": 44.4825904879795,
+              "upperMm": 47.378844937399656,
+              "marginMm": 20.457967654003845,
+              "lowerWitnesses": 1018,
+              "raysNoNearer": 760024
+            }
+          },
+          "lips": {
+            "valid": 17828,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 17828,
+            "conflicts": 17744,
+            "minMm": 0.001850228113980279,
+            "medianMm": 5.787549993957473,
+            "maxMm": 12.337573523677857,
+            "witness": {
+              "frontPixel": [
+                1631,
+                2208
+              ],
+              "frontDepthMm": -4.2681884765625,
+              "inProfile": [
+                1250.9753826531946,
+                2169.484832098583,
+                41.21521852840564
+              ],
+              "profileRectInclusive": [
+                1221,
+                2167,
+                1281,
+                2171
+              ],
+              "maximumCode": -0.8638399839401245,
+              "frontLowerMm": 38.21244862077078,
+              "profilePixel": [
+                415,
+                1919
+              ],
+              "profileCode": -0.8523200154304504,
+              "limitingPeer": "left135",
+              "profileCeilingMm": 22.978620647672766,
+              "upperMm": 25.87487509709292,
+              "marginMm": 12.337573523677857,
+              "lowerWitnesses": 20830,
+              "raysNoNearer": 80518
+            }
+          },
+          "earB": {
+            "valid": 293109,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 293109,
+            "conflicts": 38273,
+            "minMm": 7.260523901209126e-06,
+            "medianMm": 2.2296771020512836,
+            "maxMm": 9.398203686319619,
+            "witness": {
+              "frontPixel": [
+                1955,
+                1287
+              ],
+              "frontDepthMm": -12.631072998046875,
+              "inProfile": [
+                1353.5822056654524,
+                1255.3024453113123,
+                72.84069621575722
+              ],
+              "profileRectInclusive": [
+                1324,
+                1253,
+                1384,
+                1257
+              ],
+              "maximumCode": -0.7538000345230103,
+              "frontLowerMm": 69.83792630812236,
+              "profilePixel": [
+                1104,
+                1619
+              ],
+              "profileCode": -0.7538000345230103,
+              "limitingPeer": "rear",
+              "profileCeilingMm": 57.54346817238259,
+              "upperMm": 60.439722621802744,
+              "marginMm": 9.398203686319619,
+              "lowerWitnesses": 6067,
+              "raysNoNearer": 1007430
+            }
+          },
+          "jaw": {
+            "valid": 248061,
+            "clipped": 0,
+            "empty": 244,
+            "noLowerBound": 2395,
+            "tested": 245422,
+            "conflicts": 53413,
+            "minMm": 0.00024956533662390257,
+            "medianMm": 6.578642703809042,
+            "maxMm": 16.718819947647543,
+            "witness": {
+              "frontPixel": [
+                1631,
+                2208
+              ],
+              "frontDepthMm": -4.2681884765625,
+              "inProfile": [
+                1250.9753826531946,
+                2169.484832098583,
+                41.21521852840564
+              ],
+              "profileRectInclusive": [
+                1221,
+                2167,
+                1281,
+                2171
+              ],
+              "maximumCode": -0.8638399839401245,
+              "frontLowerMm": 38.21244862077078,
+              "profilePixel": [
+                418,
+                2073
+              ],
+              "profileCode": -0.8638399839401245,
+              "limitingPeer": "left135",
+              "profileCeilingMm": 18.59737422370308,
+              "upperMm": 21.493628673123236,
+              "marginMm": 16.718819947647543,
+              "lowerWitnesses": 18185,
+              "raysNoNearer": 56904
+            }
+          },
+          "underside": {
+            "valid": 186829,
+            "clipped": 0,
+            "empty": 244,
+            "noLowerBound": 2395,
+            "tested": 184190,
+            "conflicts": 49300,
+            "minMm": 0.00024956533662390257,
+            "medianMm": 6.095247310922266,
+            "maxMm": 16.718819947647543,
+            "witness": {
+              "frontPixel": [
+                1631,
+                2208
+              ],
+              "frontDepthMm": -4.2681884765625,
+              "inProfile": [
+                1250.9753826531946,
+                2169.484832098583,
+                41.21521852840564
+              ],
+              "profileRectInclusive": [
+                1221,
+                2167,
+                1281,
+                2171
+              ],
+              "maximumCode": -0.8638399839401245,
+              "frontLowerMm": 38.21244862077078,
+              "profilePixel": [
+                418,
+                2073
+              ],
+              "profileCode": -0.8638399839401245,
+              "limitingPeer": "left135",
+              "profileCeilingMm": 18.59737422370308,
+              "upperMm": 21.493628673123236,
+              "marginMm": 16.718819947647543,
+              "lowerWitnesses": 18185,
+              "raysNoNearer": 56904
+            }
+          },
+          "crown": {
+            "valid": 452819,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 452819,
+            "conflicts": 231605,
+            "minMm": 1.941843038366642e-06,
+            "medianMm": 6.249496582866982,
+            "maxMm": 16.33342532204918,
+            "witness": {
+              "frontPixel": [
+                1933,
+                1385
+              ],
+              "frontDepthMm": -9.414566040039062,
+              "inProfile": [
+                1320.6942366554827,
+                1352.1549973016988,
+                70.83958249903836
+              ],
+              "profileRectInclusive": [
+                1291,
+                1350,
+                1351,
+                1354
+              ],
+              "maximumCode": -0.7701799869537354,
+              "frontLowerMm": 67.8368125914035,
+              "profilePixel": [
+                738,
+                590
+              ],
+              "profileCode": -0.7701799869537354,
+              "limitingPeer": "right45",
+              "profileCeilingMm": 48.607132819934165,
+              "upperMm": 51.50338726935432,
+              "marginMm": 16.33342532204918,
+              "lowerWitnesses": 360,
+              "raysNoNearer": 760024
+            }
+          },
+          "nape": {
+            "valid": 203214,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 13564,
+            "tested": 189650,
+            "conflicts": 0
+          },
+          "forehead": {
+            "valid": 173161,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 173161,
+            "conflicts": 156467,
+            "minMm": 7.044548021895025e-05,
+            "medianMm": 9.559886790532225,
+            "maxMm": 23.7196982156337,
+            "witness": {
+              "frontPixel": [
+                1933,
+                1385
+              ],
+              "frontDepthMm": -9.414566040039062,
+              "inProfile": [
+                1320.6942366554827,
+                1352.1549973016988,
+                70.83958249903836
+              ],
+              "profileRectInclusive": [
+                1291,
+                1350,
+                1351,
+                1354
+              ],
+              "maximumCode": -0.7701799869537354,
+              "frontLowerMm": 67.8368125914035,
+              "profilePixel": [
+                483,
+                885
+              ],
+              "profileCode": -0.7701799869537354,
+              "limitingPeer": "left135",
+              "profileCeilingMm": 41.22085992634965,
+              "upperMm": 44.1171143757698,
+              "marginMm": 23.7196982156337,
+              "lowerWitnesses": 7758,
+              "raysNoNearer": 760024
+            }
+          },
+          "cheeks": {
+            "valid": 128427,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 128427,
+            "conflicts": 106089,
+            "minMm": 0.00040656366754632245,
+            "medianMm": 15.417343017496776,
+            "maxMm": 22.00827421257094,
+            "witness": {
+              "frontPixel": [
+                1933,
+                1385
+              ],
+              "frontDepthMm": -9.414566040039062,
+              "inProfile": [
+                1320.6942366554827,
+                1352.1549973016988,
+                70.83958249903836
+              ],
+              "profileRectInclusive": [
+                1291,
+                1350,
+                1351,
+                1354
+              ],
+              "maximumCode": -0.7701799869537354,
+              "frontLowerMm": 67.8368125914035,
+              "profilePixel": [
+                529,
+                1694
+              ],
+              "profileCode": -0.7701799869537354,
+              "limitingPeer": "right45",
+              "profileCeilingMm": 42.93228392941241,
+              "upperMm": 45.82853837883256,
+              "marginMm": 22.00827421257094,
+              "lowerWitnesses": 3540,
+              "raysNoNearer": 760024
+            }
+          },
+          "upperNeck": {
+            "valid": 0,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 0,
+            "conflicts": 0
+          }
+        }
+      },
+      "full": {
+        "frontValid": 2978448,
+        "profileValid": 3435471,
+        "frontSelected": 2978448,
+        "frontWithCompleteStrip": 2394639,
+        "peers": [
+          "atlasFront",
+          "left45",
+          "left135",
+          "rear",
+          "right135",
+          "right45"
+        ],
+        "transform": [
+          [
+            0.0365304092469945,
+            -0.012881011449836261,
+            0.10247727703430627
+          ],
+          [
+            -0.011035896070686323,
+            0.9890860011815482,
+            0.0013785000351978537
+          ],
+          [
+            -9.638649191920448,
+            -0.11231388024895408,
+            0.03677696834821679
+          ]
+        ],
+        "offset": [
+          1174.6219722848386,
+          6.112494354971204,
+          -128.81197735975798
+        ],
+        "radius": [
+          30,
+          2
+        ],
+        "all": {
+          "valid": 3435471,
+          "clipped": 43831,
+          "empty": 27116,
+          "noLowerBound": 41245,
+          "tested": 3323279,
+          "conflicts": 3229299,
+          "minMm": 0.016836220095740373,
+          "medianMm": 50.51395686615186,
+          "maxMm": 99.63415417497042,
+          "witness": {
+            "frontPixel": [
+              2274,
+              2621
+            ],
+            "frontDepthMm": 4.7380218505859375,
+            "inProfile": [
+              1183.0989088297838,
+              2568.683337796138,
+              108.00864928814019
+            ],
+            "profileRectInclusive": [
+              1153,
+              2567,
+              1213,
+              2571
+            ],
+            "maximumCode": -0.8897600173950195,
+            "frontLowerMm": 105.00587938050533,
+            "profilePixel": [
+              710,
+              2130
+            ],
+            "profileCode": -0.8825600147247314,
+            "limitingPeer": "left135",
+            "profileCeilingMm": 2.4754707561147575,
+            "upperMm": 5.371725205534911,
+            "marginMm": 99.63415417497042,
+            "lowerWitnesses": 141265,
+            "raysNoNearer": 377343
+          }
+        },
+        "regions": {
+          "bridge": {
+            "valid": 26412,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 26412,
+            "conflicts": 26412,
+            "minMm": 51.39458948918647,
+            "medianMm": 70.8166668083908,
+            "maxMm": 82.02855998950061,
+            "witness": {
+              "frontPixel": [
+                2274,
+                2621
+              ],
+              "frontDepthMm": 4.7380218505859375,
+              "inProfile": [
+                1183.0989088297838,
+                2568.683337796138,
+                108.00864928814019
+              ],
+              "profileRectInclusive": [
+                1153,
+                2567,
+                1213,
+                2571
+              ],
+              "maximumCode": -0.8897600173950195,
+              "frontLowerMm": 105.00587938050533,
+              "profilePixel": [
+                222,
+                1392
+              ],
+              "profileCode": -0.8407999873161316,
+              "limitingPeer": "left135",
+              "profileCeilingMm": 20.081064941584568,
+              "upperMm": 22.977319391004723,
+              "marginMm": 82.02855998950061,
+              "lowerWitnesses": 187800,
+              "raysNoNearer": 746193
+            }
+          },
+          "tip": {
+            "valid": 15066,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 15066,
+            "conflicts": 15066,
+            "minMm": 70.0412229041404,
+            "medianMm": 78.09066736693417,
+            "maxMm": 83.31747816327714,
+            "witness": {
+              "frontPixel": [
+                2274,
+                2621
+              ],
+              "frontDepthMm": 4.7380218505859375,
+              "inProfile": [
+                1183.0989088297838,
+                2568.683337796138,
+                108.00864928814019
+              ],
+              "profileRectInclusive": [
+                1153,
+                2567,
+                1213,
+                2571
+              ],
+              "maximumCode": -0.8897600173950195,
+              "frontLowerMm": 105.00587938050533,
+              "profilePixel": [
+                196,
+                1454
+              ],
+              "profileCode": -0.8407999873161316,
+              "limitingPeer": "left135",
+              "profileCeilingMm": 18.79214676780804,
+              "upperMm": 21.688401217228193,
+              "marginMm": 83.31747816327714,
+              "lowerWitnesses": 198881,
+              "raysNoNearer": 746193
+            }
+          },
+          "wings": {
+            "valid": 34365,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 34365,
+            "conflicts": 34365,
+            "minMm": 59.57322307147309,
+            "medianMm": 68.41600328094941,
+            "maxMm": 80.95685783055777,
+            "witness": {
+              "frontPixel": [
+                2274,
+                2621
+              ],
+              "frontDepthMm": 4.7380218505859375,
+              "inProfile": [
+                1183.0989088297838,
+                2568.683337796138,
+                108.00864928814019
+              ],
+              "profileRectInclusive": [
+                1153,
+                2567,
+                1213,
+                2571
+              ],
+              "maximumCode": -0.8897600173950195,
+              "frontLowerMm": 105.00587938050533,
+              "profilePixel": [
+                220,
+                1464
+              ],
+              "profileCode": -0.8105599880218506,
+              "limitingPeer": "left135",
+              "profileCeilingMm": 21.152767100527406,
+              "upperMm": 24.04902154994756,
+              "marginMm": 80.95685783055777,
+              "lowerWitnesses": 230688,
+              "raysNoNearer": 1034833
+            }
+          },
+          "nostrils": {
+            "valid": 9197,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 9197,
+            "conflicts": 9197,
+            "minMm": 65.28342636297172,
+            "medianMm": 72.48776150351945,
+            "maxMm": 82.0675522953562,
+            "witness": {
+              "frontPixel": [
+                2274,
+                2621
+              ],
+              "frontDepthMm": 4.7380218505859375,
+              "inProfile": [
+                1183.0989088297838,
+                2568.683337796138,
+                108.00864928814019
+              ],
+              "profileRectInclusive": [
+                1153,
+                2567,
+                1213,
+                2571
+              ],
+              "maximumCode": -0.8897600173950195,
+              "frontLowerMm": 105.00587938050533,
+              "profilePixel": [
+                205,
+                1490
+              ],
+              "profileCode": -0.8681600093841553,
+              "limitingPeer": "left135",
+              "profileCeilingMm": 20.04207263572898,
+              "upperMm": 22.938327085149137,
+              "marginMm": 82.0675522953562,
+              "lowerWitnesses": 91906,
+              "raysNoNearer": 480106
+            }
+          },
+          "lidB": {
+            "valid": 20040,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 20040,
+            "conflicts": 20040,
+            "minMm": 45.35468594566444,
+            "medianMm": 52.63791413491924,
+            "maxMm": 60.90478551038177,
+            "witness": {
+              "frontPixel": [
+                2274,
+                2621
+              ],
+              "frontDepthMm": 4.7380218505859375,
+              "inProfile": [
+                1183.0989088297838,
+                2568.683337796138,
+                108.00864928814019
+              ],
+              "profileRectInclusive": [
+                1153,
+                2567,
+                1213,
+                2571
+              ],
+              "maximumCode": -0.8897600173950195,
+              "frontLowerMm": 105.00587938050533,
+              "profilePixel": [
+                433,
+                1079
+              ],
+              "profileCode": -0.8451200127601624,
+              "limitingPeer": "left135",
+              "profileCeilingMm": 41.20483942070341,
+              "upperMm": 44.10109387012356,
+              "marginMm": 60.90478551038177,
+              "lowerWitnesses": 50303,
+              "raysNoNearer": 704236
+            }
+          },
+          "lips": {
+            "valid": 25630,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 25630,
+            "conflicts": 25260,
+            "minMm": 0.03620378535718416,
+            "medianMm": 74.51888356531634,
+            "maxMm": 82.67534701051457,
+            "witness": {
+              "frontPixel": [
+                2273,
+                2621
+              ],
+              "frontDepthMm": 7.31121826171875,
+              "inProfile": [
+                1158.260240911719,
+                2568.4072131340104,
+                108.00080637407189
+              ],
+              "profileRectInclusive": [
+                1128,
+                2566,
+                1188,
+                2570
+              ],
+              "maximumCode": -0.8940799832344055,
+              "frontLowerMm": 104.99803646643703,
+              "profilePixel": [
+                334,
+                1842
+              ],
+              "profileCode": -0.8940799832344055,
+              "limitingPeer": "left135",
+              "profileCeilingMm": 19.4264350065023,
+              "upperMm": 22.322689455922454,
+              "marginMm": 82.67534701051457,
+              "lowerWitnesses": 21188,
+              "raysNoNearer": 303473
+            }
+          },
+          "earB": {
+            "valid": 293109,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 293109,
+            "conflicts": 293109,
+            "minMm": 22.361639751377552,
+            "medianMm": 27.905360641684894,
+            "maxMm": 45.1865475106974,
+            "witness": {
+              "frontPixel": [
+                2274,
+                2621
+              ],
+              "frontDepthMm": 4.7380218505859375,
+              "inProfile": [
+                1183.0989088297838,
+                2568.683337796138,
+                108.00864928814019
+              ],
+              "profileRectInclusive": [
+                1153,
+                2567,
+                1213,
+                2571
+              ],
+              "maximumCode": -0.8897600173950195,
+              "frontLowerMm": 105.00587938050533,
+              "profilePixel": [
+                1176,
+                1653
+              ],
+              "profileCode": -0.7802600264549255,
+              "limitingPeer": "rear",
+              "profileCeilingMm": 56.92307742038778,
+              "upperMm": 59.81933186980793,
+              "marginMm": 45.1865475106974,
+              "lowerWitnesses": 41230,
+              "raysNoNearer": 1427101
+            }
+          },
+          "jaw": {
+            "valid": 360514,
+            "clipped": 0,
+            "empty": 5467,
+            "noLowerBound": 13997,
+            "tested": 341050,
+            "conflicts": 314965,
+            "minMm": 0.016836220095740373,
+            "medianMm": 59.04108364758304,
+            "maxMm": 99.63415417497042,
+            "witness": {
+              "frontPixel": [
+                2274,
+                2621
+              ],
+              "frontDepthMm": 4.7380218505859375,
+              "inProfile": [
+                1183.0989088297838,
+                2568.683337796138,
+                108.00864928814019
+              ],
+              "profileRectInclusive": [
+                1153,
+                2567,
+                1213,
+                2571
+              ],
+              "maximumCode": -0.8897600173950195,
+              "frontLowerMm": 105.00587938050533,
+              "profilePixel": [
+                710,
+                2130
+              ],
+              "profileCode": -0.8825600147247314,
+              "limitingPeer": "left135",
+              "profileCeilingMm": 2.4754707561147575,
+              "upperMm": 5.371725205534911,
+              "marginMm": 99.63415417497042,
+              "lowerWitnesses": 141265,
+              "raysNoNearer": 377343
+            }
+          },
+          "underside": {
+            "valid": 222857,
+            "clipped": 0,
+            "empty": 5467,
+            "noLowerBound": 12094,
+            "tested": 205296,
+            "conflicts": 186690,
+            "minMm": 0.016836220095740373,
+            "medianMm": 58.797509478414746,
+            "maxMm": 99.63415417497042,
+            "witness": {
+              "frontPixel": [
+                2274,
+                2621
+              ],
+              "frontDepthMm": 4.7380218505859375,
+              "inProfile": [
+                1183.0989088297838,
+                2568.683337796138,
+                108.00864928814019
+              ],
+              "profileRectInclusive": [
+                1153,
+                2567,
+                1213,
+                2571
+              ],
+              "maximumCode": -0.8897600173950195,
+              "frontLowerMm": 105.00587938050533,
+              "profilePixel": [
+                710,
+                2130
+              ],
+              "profileCode": -0.8825600147247314,
+              "limitingPeer": "left135",
+              "profileCeilingMm": 2.4754707561147575,
+              "upperMm": 5.371725205534911,
+              "marginMm": 99.63415417497042,
+              "lowerWitnesses": 141265,
+              "raysNoNearer": 377343
+            }
+          },
+          "crown": {
+            "valid": 501412,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 110,
+            "tested": 501302,
+            "conflicts": 497991,
+            "minMm": 0.036239445221326605,
+            "medianMm": 57.72504371200272,
+            "maxMm": 97.71308174557909,
+            "witness": {
+              "frontPixel": [
+                2273,
+                2621
+              ],
+              "frontDepthMm": 7.31121826171875,
+              "inProfile": [
+                1158.260240911719,
+                2568.4072131340104,
+                108.00080637407189
+              ],
+              "profileRectInclusive": [
+                1128,
+                2566,
+                1188,
+                2570
+              ],
+              "maximumCode": -0.8940799832344055,
+              "frontLowerMm": 104.99803646643703,
+              "profilePixel": [
+                1083,
+                188
+              ],
+              "profileCode": -0.8940799832344055,
+              "limitingPeer": "left135",
+              "profileCeilingMm": 4.3887002714377825,
+              "upperMm": 7.284954720857937,
+              "marginMm": 97.71308174557909,
+              "lowerWitnesses": 91976,
+              "raysNoNearer": 303473
+            }
+          },
+          "nape": {
+            "valid": 398050,
+            "clipped": 20108,
+            "empty": 1296,
+            "noLowerBound": 17181,
+            "tested": 359465,
+            "conflicts": 318209,
+            "minMm": 0.02287023910306729,
+            "medianMm": 59.45651356128935,
+            "maxMm": 82.53801336074362,
+            "witness": {
+              "frontPixel": [
+                2274,
+                2621
+              ],
+              "frontDepthMm": 4.7380218505859375,
+              "inProfile": [
+                1183.0989088297838,
+                2568.683337796138,
+                108.00864928814019
+              ],
+              "profileRectInclusive": [
+                1153,
+                2567,
+                1213,
+                2571
+              ],
+              "maximumCode": -0.8897600173950195,
+              "frontLowerMm": 105.00587938050533,
+              "profilePixel": [
+                1794,
+                1965
+              ],
+              "profileCode": -0.8825600147247314,
+              "limitingPeer": "right135",
+              "profileCeilingMm": 19.571611570341563,
+              "upperMm": 22.46786601976172,
+              "marginMm": 82.53801336074362,
+              "lowerWitnesses": 55109,
+              "raysNoNearer": 377343
+            }
+          },
+          "forehead": {
+            "valid": 184005,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 184005,
+            "conflicts": 184002,
+            "minMm": 32.45499706444784,
+            "medianMm": 52.27349380358412,
+            "maxMm": 77.33888651363594,
+            "witness": {
+              "frontPixel": [
+                2273,
+                2621
+              ],
+              "frontDepthMm": 7.31121826171875,
+              "inProfile": [
+                1158.260240911719,
+                2568.4072131340104,
+                108.00080637407189
+              ],
+              "profileRectInclusive": [
+                1128,
+                2566,
+                1188,
+                2570
+              ],
+              "maximumCode": -0.8940799832344055,
+              "frontLowerMm": 104.99803646643703,
+              "profilePixel": [
+                449,
+                597
+              ],
+              "profileCode": -0.8940799832344055,
+              "limitingPeer": "left135",
+              "profileCeilingMm": 24.762895503380925,
+              "upperMm": 27.65914995280108,
+              "marginMm": 77.33888651363594,
+              "lowerWitnesses": 4040,
+              "raysNoNearer": 303473
+            }
+          },
+          "cheeks": {
+            "valid": 128427,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 128427,
+            "conflicts": 128427,
+            "minMm": 43.11746101329171,
+            "medianMm": 51.496542145438305,
+            "maxMm": 71.75930166931647,
+            "witness": {
+              "frontPixel": [
+                2274,
+                2621
+              ],
+              "frontDepthMm": 4.7380218505859375,
+              "inProfile": [
+                1183.0989088297838,
+                2568.683337796138,
+                108.00864928814019
+              ],
+              "profileRectInclusive": [
+                1153,
+                2567,
+                1213,
+                2571
+              ],
+              "maximumCode": -0.8897600173950195,
+              "frontLowerMm": 105.00587938050533,
+              "profilePixel": [
+                385,
+                1703
+              ],
+              "profileCode": -0.8076800107955933,
+              "limitingPeer": "left135",
+              "profileCeilingMm": 30.350323261768715,
+              "upperMm": 33.24657771118887,
+              "marginMm": 71.75930166931647,
+              "lowerWitnesses": 144533,
+              "raysNoNearer": 1071274
+            }
+          },
+          "upperNeck": {
+            "valid": 307883,
+            "clipped": 32351,
+            "empty": 1399,
+            "noLowerBound": 12760,
+            "tested": 261373,
+            "conflicts": 239673,
+            "minMm": 18.894869746739246,
+            "medianMm": 54.232553618235976,
+            "maxMm": 77.67899191820916,
+            "witness": {
+              "frontPixel": [
+                2239,
+                2610
+              ],
+              "frontDepthMm": 13.100921630859375,
+              "inProfile": [
+                1101.3346821536722,
+                2557.3149574594295,
+                104.71434319207074
+              ],
+              "profileRectInclusive": [
+                1071,
+                2555,
+                1131,
+                2559
+              ],
+              "maximumCode": -0.9315199851989746,
+              "frontLowerMm": 101.71157328443591,
+              "profilePixel": [
+                1003,
+                2338
+              ],
+              "profileCode": -0.9272000193595886,
+              "limitingPeer": "left135",
+              "profileCeilingMm": 21.136326916806592,
+              "upperMm": 24.032581366226747,
+              "marginMm": 77.67899191820916,
+              "lowerWitnesses": 4,
+              "raysNoNearer": 99186
+            }
+          }
+        }
+      }
+    },
+    "right": {
+      "main": {
+        "frontValid": 2978448,
+        "profileValid": 3462035,
+        "frontSelected": 2280602,
+        "frontWithCompleteStrip": 1484554,
+        "peers": [
+          "atlasFront",
+          "rear"
+        ],
+        "transform": [
+          [
+            0.13149411579773632,
+            0.002597743702574334,
+            -0.10165868625913761
+          ],
+          [
+            0.00206151592518486,
+            0.9964397339459782,
+            0.0002979686107317649
+          ],
+          [
+            9.631131563936231,
+            -0.023650768489853546,
+            0.13195687017659136
+          ]
+        ],
+        "offset": [
+          1085.6238968137977,
+          -97.81352126768502,
+          125.83089589512461
+        ],
+        "radius": [
+          30,
+          2
+        ],
+        "all": {
+          "valid": 2885258,
+          "clipped": 0,
+          "empty": 0,
+          "noLowerBound": 27396,
+          "tested": 2857862,
+          "conflicts": 731858,
+          "minMm": 1.0569115218572733e-06,
+          "medianMm": 4.944757534052634,
+          "maxMm": 16.268068400482754,
+          "witness": {
+            "frontPixel": [
+              524,
+              1405
+            ],
+            "frontDepthMm": -5.2331390380859375,
+            "inProfile": [
+              1107.0221927985199,
+              1303.6692903864282,
+              72.28984154474988
+            ],
+            "profileRectInclusive": [
+              1077,
+              1302,
+              1137,
+              1306
+            ],
+            "maximumCode": -0.7701799869537354,
+            "frontLowerMm": 69.01140642294921,
+            "profilePixel": [
+              981,
+              298
+            ],
+            "profileCode": -0.7701799869537354,
+            "limitingPeer": "rear",
+            "profileCeilingMm": 49.8470835730463,
+            "upperMm": 52.74333802246645,
+            "marginMm": 16.268068400482754,
+            "lowerWitnesses": 38,
+            "raysNoNearer": 554909
+          }
+        },
+        "regions": {
+          "bridge": {
+            "valid": 18494,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 18494,
+            "conflicts": 0
+          },
+          "tip": {
+            "valid": 10165,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 10165,
+            "conflicts": 0
+          },
+          "wings": {
+            "valid": 34007,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 34007,
+            "conflicts": 0
+          },
+          "nostrils": {
+            "valid": 4562,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 4562,
+            "conflicts": 0
+          },
+          "lidA": {
+            "valid": 24995,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 24995,
+            "conflicts": 0
+          },
+          "lips": {
+            "valid": 23691,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 23691,
+            "conflicts": 0
+          },
+          "earA": {
+            "valid": 298182,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 298182,
+            "conflicts": 58573,
+            "minMm": 4.461257685761666e-05,
+            "medianMm": 1.6044828852557629,
+            "maxMm": 12.983299049947078,
+            "witness": {
+              "frontPixel": [
+                472,
+                1185
+              ],
+              "frontDepthMm": -11.022811889648438,
+              "inProfile": [
+                1043.9698643279487,
+                1084.4543964580234,
+                76.74655302702547
+              ],
+              "profileRectInclusive": [
+                1014,
+                1082,
+                1074,
+                1086
+              ],
+              "maximumCode": -0.7374200224876404,
+              "frontLowerMm": 73.4681179052248,
+              "profilePixel": [
+                1041,
+                1490
+              ],
+              "profileCode": -0.7374200224876404,
+              "limitingPeer": "rear",
+              "profileCeilingMm": 57.58856440585757,
+              "upperMm": 60.48481885527772,
+              "marginMm": 12.983299049947078,
+              "lowerWitnesses": 17393,
+              "raysNoNearer": 967772
+            }
+          },
+          "jaw": {
+            "valid": 257948,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 3891,
+            "tested": 254057,
+            "conflicts": 18561,
+            "minMm": 7.188121390428655,
+            "medianMm": 11.3365555735285,
+            "maxMm": 14.0709884842774,
+            "witness": {
+              "frontPixel": [
+                509,
+                1343
+              ],
+              "frontDepthMm": -9.414566040039062,
+              "inProfile": [
+                1064.6500934933865,
+                1241.9499546882196,
+                73.24447976472194
+              ],
+              "profileRectInclusive": [
+                1035,
+                1240,
+                1095,
+                1244
+              ],
+              "maximumCode": -0.7601000070571899,
+              "frontLowerMm": 69.96604464292128,
+              "profilePixel": [
+                1460,
+                1816
+              ],
+              "profileCode": -0.7601000070571899,
+              "limitingPeer": "rear",
+              "profileCeilingMm": 52.99880170922372,
+              "upperMm": 55.895056158643875,
+              "marginMm": 14.0709884842774,
+              "lowerWitnesses": 1815,
+              "raysNoNearer": 657627
+            }
+          },
+          "underside": {
+            "valid": 190408,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 3891,
+            "tested": 186517,
+            "conflicts": 18561,
+            "minMm": 7.188121390428655,
+            "medianMm": 11.3365555735285,
+            "maxMm": 14.0709884842774,
+            "witness": {
+              "frontPixel": [
+                509,
+                1343
+              ],
+              "frontDepthMm": -9.414566040039062,
+              "inProfile": [
+                1064.6500934933865,
+                1241.9499546882196,
+                73.24447976472194
+              ],
+              "profileRectInclusive": [
+                1035,
+                1240,
+                1095,
+                1244
+              ],
+              "maximumCode": -0.7601000070571899,
+              "frontLowerMm": 69.96604464292128,
+              "profilePixel": [
+                1460,
+                1816
+              ],
+              "profileCode": -0.7601000070571899,
+              "limitingPeer": "rear",
+              "profileCeilingMm": 52.99880170922372,
+              "upperMm": 55.895056158643875,
+              "marginMm": 14.0709884842774,
+              "lowerWitnesses": 1815,
+              "raysNoNearer": 657627
+            }
+          },
+          "crown": {
+            "valid": 468984,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 1983,
+            "tested": 467001,
+            "conflicts": 183370,
+            "minMm": 1.0569115218572733e-06,
+            "medianMm": 6.0159868605695355,
+            "maxMm": 16.268068400482754,
+            "witness": {
+              "frontPixel": [
+                524,
+                1405
+              ],
+              "frontDepthMm": -5.2331390380859375,
+              "inProfile": [
+                1107.0221927985199,
+                1303.6692903864282,
+                72.28984154474988
+              ],
+              "profileRectInclusive": [
+                1077,
+                1302,
+                1137,
+                1306
+              ],
+              "maximumCode": -0.7701799869537354,
+              "frontLowerMm": 69.01140642294921,
+              "profilePixel": [
+                981,
+                298
+              ],
+              "profileCode": -0.7701799869537354,
+              "limitingPeer": "rear",
+              "profileCeilingMm": 49.8470835730463,
+              "upperMm": 52.74333802246645,
+              "marginMm": 16.268068400482754,
+              "lowerWitnesses": 38,
+              "raysNoNearer": 554909
+            }
+          },
+          "nape": {
+            "valid": 178142,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 20687,
+            "tested": 157455,
+            "conflicts": 0
+          },
+          "forehead": {
+            "valid": 198688,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 198688,
+            "conflicts": 0
+          },
+          "cheeks": {
+            "valid": 111827,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 111827,
+            "conflicts": 37057,
+            "minMm": 0.00018775643025037425,
+            "medianMm": 3.5143634610757317,
+            "maxMm": 7.666148643961975,
+            "witness": {
+              "frontPixel": [
+                473,
+                1100
+              ],
+              "frontDepthMm": 1.5215301513671875,
+              "inProfile": [
+                1164.7423381701435,
+                999.4629334868484,
+                78.2748791230112
+              ],
+              "profileRectInclusive": [
+                1135,
+                997,
+                1195,
+                1001
+              ],
+              "maximumCode": -0.7273399829864502,
+              "frontLowerMm": 74.99644400121053,
+              "profilePixel": [
+                1684,
+                1644
+              ],
+              "profileCode": -0.7172600030899048,
+              "limitingPeer": "rear",
+              "profileCeilingMm": 64.4340409078284,
+              "upperMm": 67.33029535724856,
+              "marginMm": 7.666148643961975,
+              "lowerWitnesses": 15647,
+              "raysNoNearer": 1259926
+            }
+          },
+          "upperNeck": {
+            "valid": 0,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 0,
+            "conflicts": 0
+          }
+        }
+      },
+      "ring": {
+        "frontValid": 2978448,
+        "profileValid": 3462035,
+        "frontSelected": 2280602,
+        "frontWithCompleteStrip": 1484554,
+        "peers": [
+          "atlasFront",
+          "left45",
+          "left135",
+          "rear",
+          "right135",
+          "right45"
+        ],
+        "transform": [
+          [
+            0.13149411579773632,
+            0.002597743702574334,
+            -0.10165868625913761
+          ],
+          [
+            0.00206151592518486,
+            0.9964397339459782,
+            0.0002979686107317649
+          ],
+          [
+            9.631131563936231,
+            -0.023650768489853546,
+            0.13195687017659136
+          ]
+        ],
+        "offset": [
+          1085.6238968137977,
+          -97.81352126768502,
+          125.83089589512461
+        ],
+        "radius": [
+          30,
+          2
+        ],
+        "all": {
+          "valid": 2885258,
+          "clipped": 0,
+          "empty": 0,
+          "noLowerBound": 27396,
+          "tested": 2857862,
+          "conflicts": 1402191,
+          "minMm": 1.0569115218572733e-06,
+          "medianMm": 6.4613139440158704,
+          "maxMm": 22.379236618888687,
+          "witness": {
+            "frontPixel": [
+              840,
+              2045
+            ],
+            "frontDepthMm": 8.919464111328125,
+            "inProfile": [
+              1286.199286486908,
+              1941.8768871812522,
+              42.223929814178774
+            ],
+            "profileRectInclusive": [
+              1256,
+              1940,
+              1316,
+              1944
+            ],
+            "maximumCode": -0.8451200127601624,
+            "frontLowerMm": 38.945494692378105,
+            "profilePixel": [
+              1949,
+              2046
+            ],
+            "profileCode": -0.8451200127601624,
+            "limitingPeer": "right135",
+            "profileCeilingMm": 13.670003624069263,
+            "upperMm": 16.56625807348942,
+            "marginMm": 22.379236618888687,
+            "lowerWitnesses": 18901,
+            "raysNoNearer": 52285
+          }
+        },
+        "regions": {
+          "bridge": {
+            "valid": 18494,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 18494,
+            "conflicts": 6036,
+            "minMm": 0.00013266979042469984,
+            "medianMm": 1.9116301424302016,
+            "maxMm": 10.495275941613741,
+            "witness": {
+              "frontPixel": [
+                762,
+                436
+              ],
+              "frontDepthMm": 31.756622314453125,
+              "inProfile": [
+                1492.5734415317845,
+                337.8626149117443,
+                52.68739576793614
+              ],
+              "profileRectInclusive": [
+                1463,
+                336,
+                1523,
+                340
+              ],
+              "maximumCode": -0.7739599943161011,
+              "frontLowerMm": 49.40896064613547,
+              "profilePixel": [
+                2110,
+                1199
+              ],
+              "profileCode": -0.7739599943161011,
+              "limitingPeer": "right135",
+              "profileCeilingMm": 36.01743025510157,
+              "upperMm": 38.91368470452173,
+              "marginMm": 10.495275941613741,
+              "lowerWitnesses": 36359,
+              "raysNoNearer": 525099
+            }
+          },
+          "tip": {
+            "valid": 10165,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 10165,
+            "conflicts": 8832,
+            "minMm": 0.020940254371609512,
+            "medianMm": 6.773737073974782,
+            "maxMm": 13.11312067741023,
+            "witness": {
+              "frontPixel": [
+                799,
+                2009
+              ],
+              "frontDepthMm": 40.11952209472656,
+              "inProfile": [
+                1581.2256764064434,
+                1905.1606439191562,
+                50.4982710816345
+              ],
+              "profileRectInclusive": [
+                1551,
+                1903,
+                1611,
+                1907
+              ],
+              "maximumCode": -0.7840400338172913,
+              "frontLowerMm": 47.21983595983383,
+              "profilePixel": [
+                2238,
+                1370
+              ],
+              "profileCode": -0.7840400338172913,
+              "limitingPeer": "right135",
+              "profileCeilingMm": 31.210460833003445,
+              "upperMm": 34.1067152824236,
+              "marginMm": 13.11312067741023,
+              "lowerWitnesses": 54997,
+              "raysNoNearer": 449983
+            }
+          },
+          "wings": {
+            "valid": 34007,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 34007,
+            "conflicts": 10705,
+            "minMm": 0.0011625889303701342,
+            "medianMm": 4.670379213704699,
+            "maxMm": 17.504895628451365,
+            "witness": {
+              "frontPixel": [
+                524,
+                1405
+              ],
+              "frontDepthMm": -5.2331390380859375,
+              "inProfile": [
+                1107.0221927985199,
+                1303.6692903864282,
+                72.28984154474988
+              ],
+              "profileRectInclusive": [
+                1077,
+                1302,
+                1137,
+                1306
+              ],
+              "maximumCode": -0.7701799869537354,
+              "frontLowerMm": 69.01140642294921,
+              "profilePixel": [
+                1997,
+                1462
+              ],
+              "profileCode": -0.7701799869537354,
+              "limitingPeer": "right135",
+              "profileCeilingMm": 48.61025634507769,
+              "upperMm": 51.50651079449784,
+              "marginMm": 17.504895628451365,
+              "lowerWitnesses": 38,
+              "raysNoNearer": 554909
+            }
+          },
+          "nostrils": {
+            "valid": 4562,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 4562,
+            "conflicts": 446,
+            "minMm": 0.0011725131196271832,
+            "medianMm": 1.7318336085142967,
+            "maxMm": 8.04204514297367,
+            "witness": {
+              "frontPixel": [
+                805,
+                2015
+              ],
+              "frontDepthMm": 22.428756713867188,
+              "inProfile": [
+                1411.644921346996,
+                1911.5732689814783,
+                47.555688745057466
+              ],
+              "profileRectInclusive": [
+                1382,
+                1910,
+                1442,
+                1914
+              ],
+              "maximumCode": -0.8105599880218506,
+              "frontLowerMm": 44.2772536232568,
+              "profilePixel": [
+                2207,
+                1431
+              ],
+              "profileCode": -0.8105599880218506,
+              "limitingPeer": "right135",
+              "profileCeilingMm": 33.33895403086297,
+              "upperMm": 36.23520848028313,
+              "marginMm": 8.04204514297367,
+              "lowerWitnesses": 12877,
+              "raysNoNearer": 189330
+            }
+          },
+          "lidA": {
+            "valid": 24995,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 24995,
+            "conflicts": 21616,
+            "minMm": 6.79868810802931,
+            "medianMm": 12.987733202121035,
+            "maxMm": 19.256679495242324,
+            "witness": {
+              "frontPixel": [
+                524,
+                1405
+              ],
+              "frontDepthMm": -5.2331390380859375,
+              "inProfile": [
+                1107.0221927985199,
+                1303.6692903864282,
+                72.28984154474988
+              ],
+              "profileRectInclusive": [
+                1077,
+                1302,
+                1137,
+                1306
+              ],
+              "maximumCode": -0.7701799869537354,
+              "frontLowerMm": 69.01140642294921,
+              "profilePixel": [
+                1952,
+                1113
+              ],
+              "profileCode": -0.7701799869537354,
+              "limitingPeer": "right135",
+              "profileCeilingMm": 46.85847247828673,
+              "upperMm": 49.75472692770688,
+              "marginMm": 19.256679495242324,
+              "lowerWitnesses": 67,
+              "raysNoNearer": 554909
+            }
+          },
+          "lips": {
+            "valid": 23691,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 23691,
+            "conflicts": 22251,
+            "minMm": 0.0001351966361085033,
+            "medianMm": 3.7774366254402594,
+            "maxMm": 9.361366442348555,
+            "witness": {
+              "frontPixel": [
+                798,
+                2009
+              ],
+              "frontDepthMm": 10.849365234375,
+              "inProfile": [
+                1299.1894506715491,
+                1905.8503078790193,
+                46.73753147902376
+              ],
+              "profileRectInclusive": [
+                1269,
+                1904,
+                1329,
+                1908
+              ],
+              "maximumCode": -0.8292800188064575,
+              "frontLowerMm": 43.45909635722309,
+              "profilePixel": [
+                2027,
+                1854
+              ],
+              "profileCode": -0.8220800161361694,
+              "limitingPeer": "right135",
+              "profileCeilingMm": 31.201475465454383,
+              "upperMm": 34.097729914874535,
+              "marginMm": 9.361366442348555,
+              "lowerWitnesses": 15556,
+              "raysNoNearer": 127868
+            }
+          },
+          "earA": {
+            "valid": 298182,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 298182,
+            "conflicts": 60285,
+            "minMm": 4.461257685761666e-05,
+            "medianMm": 1.6830502510323697,
+            "maxMm": 12.983299049947078,
+            "witness": {
+              "frontPixel": [
+                472,
+                1185
+              ],
+              "frontDepthMm": -11.022811889648438,
+              "inProfile": [
+                1043.9698643279487,
+                1084.4543964580234,
+                76.74655302702547
+              ],
+              "profileRectInclusive": [
+                1014,
+                1082,
+                1074,
+                1086
+              ],
+              "maximumCode": -0.7374200224876404,
+              "frontLowerMm": 73.4681179052248,
+              "profilePixel": [
+                1041,
+                1490
+              ],
+              "profileCode": -0.7374200224876404,
+              "limitingPeer": "rear",
+              "profileCeilingMm": 57.58856440585757,
+              "upperMm": 60.48481885527772,
+              "marginMm": 12.983299049947078,
+              "lowerWitnesses": 17393,
+              "raysNoNearer": 967772
+            }
+          },
+          "jaw": {
+            "valid": 257948,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 3891,
+            "tested": 254057,
+            "conflicts": 70794,
+            "minMm": 0.00047985116641768855,
+            "medianMm": 6.8882090452643965,
+            "maxMm": 22.379236618888687,
+            "witness": {
+              "frontPixel": [
+                840,
+                2045
+              ],
+              "frontDepthMm": 8.919464111328125,
+              "inProfile": [
+                1286.199286486908,
+                1941.8768871812522,
+                42.223929814178774
+              ],
+              "profileRectInclusive": [
+                1256,
+                1940,
+                1316,
+                1944
+              ],
+              "maximumCode": -0.8451200127601624,
+              "frontLowerMm": 38.945494692378105,
+              "profilePixel": [
+                1949,
+                2046
+              ],
+              "profileCode": -0.8451200127601624,
+              "limitingPeer": "right135",
+              "profileCeilingMm": 13.670003624069263,
+              "upperMm": 16.56625807348942,
+              "marginMm": 22.379236618888687,
+              "lowerWitnesses": 18901,
+              "raysNoNearer": 52285
+            }
+          },
+          "underside": {
+            "valid": 190408,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 3891,
+            "tested": 186517,
+            "conflicts": 63689,
+            "minMm": 0.00047985116641768855,
+            "medianMm": 6.262423539744304,
+            "maxMm": 22.379236618888687,
+            "witness": {
+              "frontPixel": [
+                840,
+                2045
+              ],
+              "frontDepthMm": 8.919464111328125,
+              "inProfile": [
+                1286.199286486908,
+                1941.8768871812522,
+                42.223929814178774
+              ],
+              "profileRectInclusive": [
+                1256,
+                1940,
+                1316,
+                1944
+              ],
+              "maximumCode": -0.8451200127601624,
+              "frontLowerMm": 38.945494692378105,
+              "profilePixel": [
+                1949,
+                2046
+              ],
+              "profileCode": -0.8451200127601624,
+              "limitingPeer": "right135",
+              "profileCeilingMm": 13.670003624069263,
+              "upperMm": 16.56625807348942,
+              "marginMm": 22.379236618888687,
+              "lowerWitnesses": 18901,
+              "raysNoNearer": 52285
+            }
+          },
+          "crown": {
+            "valid": 468984,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 1983,
+            "tested": 467001,
+            "conflicts": 301400,
+            "minMm": 1.0569115218572733e-06,
+            "medianMm": 5.585126331534099,
+            "maxMm": 17.769003189749988,
+            "witness": {
+              "frontPixel": [
+                524,
+                1405
+              ],
+              "frontDepthMm": -5.2331390380859375,
+              "inProfile": [
+                1107.0221927985199,
+                1303.6692903864282,
+                72.28984154474988
+              ],
+              "profileRectInclusive": [
+                1077,
+                1302,
+                1137,
+                1306
+              ],
+              "maximumCode": -0.7701799869537354,
+              "frontLowerMm": 69.01140642294921,
+              "profilePixel": [
+                1789,
+                481
+              ],
+              "profileCode": -0.7701799869537354,
+              "limitingPeer": "right135",
+              "profileCeilingMm": 48.346148783779064,
+              "upperMm": 51.24240323319922,
+              "marginMm": 17.769003189749988,
+              "lowerWitnesses": 38,
+              "raysNoNearer": 554909
+            }
+          },
+          "nape": {
+            "valid": 178142,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 20687,
+            "tested": 157455,
+            "conflicts": 5895,
+            "minMm": 3.5845746310769755e-05,
+            "medianMm": 0.8176297409142101,
+            "maxMm": 3.3974278868183703,
+            "witness": {
+              "frontPixel": [
+                973,
+                2132
+              ],
+              "frontDepthMm": 36.58137512207031,
+              "inProfile": [
+                1570.2828600278522,
+                2028.258418493693,
+                32.37942701092807
+              ],
+              "profileRectInclusive": [
+                1540,
+                2026,
+                1600,
+                2030
+              ],
+              "maximumCode": -0.8868799805641174,
+              "frontLowerMm": 29.100991889127403,
+              "profilePixel": [
+                682,
+                2093
+              ],
+              "profileCode": -0.8868799805641174,
+              "limitingPeer": "left135",
+              "profileCeilingMm": 22.807309552888878,
+              "upperMm": 25.703564002309033,
+              "marginMm": 3.3974278868183703,
+              "lowerWitnesses": 9,
+              "raysNoNearer": 921
+            }
+          },
+          "forehead": {
+            "valid": 198688,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 198688,
+            "conflicts": 173110,
+            "minMm": 1.5601698997613767e-05,
+            "medianMm": 9.167189679965361,
+            "maxMm": 21.63763056359675,
+            "witness": {
+              "frontPixel": [
+                524,
+                1405
+              ],
+              "frontDepthMm": -5.2331390380859375,
+              "inProfile": [
+                1107.0221927985199,
+                1303.6692903864282,
+                72.28984154474988
+              ],
+              "profileRectInclusive": [
+                1077,
+                1302,
+                1137,
+                1306
+              ],
+              "maximumCode": -0.7701799869537354,
+              "frontLowerMm": 69.01140642294921,
+              "profilePixel": [
+                2011,
+                806
+              ],
+              "profileCode": -0.7701799869537354,
+              "limitingPeer": "right135",
+              "profileCeilingMm": 44.4775214099323,
+              "upperMm": 47.373775859352456,
+              "marginMm": 21.63763056359675,
+              "lowerWitnesses": 2125,
+              "raysNoNearer": 554909
+            }
+          },
+          "cheeks": {
+            "valid": 111827,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 111827,
+            "conflicts": 104154,
+            "minMm": 0.0009066348823552062,
+            "medianMm": 15.135138167221637,
+            "maxMm": 21.02176418499529,
+            "witness": {
+              "frontPixel": [
+                524,
+                1405
+              ],
+              "frontDepthMm": -5.2331390380859375,
+              "inProfile": [
+                1107.0221927985199,
+                1303.6692903864282,
+                72.28984154474988
+              ],
+              "profileRectInclusive": [
+                1077,
+                1302,
+                1137,
+                1306
+              ],
+              "maximumCode": -0.7701799869537354,
+              "frontLowerMm": 69.01140642294921,
+              "profilePixel": [
+                1967,
+                1639
+              ],
+              "profileCode": -0.7701799869537354,
+              "limitingPeer": "right135",
+              "profileCeilingMm": 45.09338778853376,
+              "upperMm": 47.989642237953916,
+              "marginMm": 21.02176418499529,
+              "lowerWitnesses": 1124,
+              "raysNoNearer": 554909
+            }
+          },
+          "upperNeck": {
+            "valid": 0,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 0,
+            "conflicts": 0
+          }
+        }
+      },
+      "full": {
+        "frontValid": 2978448,
+        "profileValid": 3462035,
+        "frontSelected": 2978448,
+        "frontWithCompleteStrip": 2384569,
+        "peers": [
+          "atlasFront",
+          "left45",
+          "left135",
+          "rear",
+          "right135",
+          "right45"
+        ],
+        "transform": [
+          [
+            0.13149411579773632,
+            0.002597743702574334,
+            -0.10165868625913761
+          ],
+          [
+            0.00206151592518486,
+            0.9964397339459782,
+            0.0002979686107317649
+          ],
+          [
+            9.631131563936231,
+            -0.023650768489853546,
+            0.13195687017659136
+          ]
+        ],
+        "offset": [
+          1085.6238968137977,
+          -97.81352126768502,
+          125.83089589512461
+        ],
+        "radius": [
+          30,
+          2
+        ],
+        "all": {
+          "valid": 3462035,
+          "clipped": 9796,
+          "empty": 30982,
+          "noLowerBound": 69555,
+          "tested": 3351702,
+          "conflicts": 3222219,
+          "minMm": 4.67547308602434e-06,
+          "medianMm": 44.71132638008565,
+          "maxMm": 111.21187678707678,
+          "witness": {
+            "frontPixel": [
+              179,
+              2619
+            ],
+            "frontDepthMm": 9.884414672851562,
+            "inProfile": [
+              1209.7585518963867,
+              2512.093364056507,
+              109.71868727000253
+            ],
+            "profileRectInclusive": [
+              1180,
+              2510,
+              1240,
+              2514
+            ],
+            "maximumCode": -0.8566399812698364,
+            "frontLowerMm": 106.44025214820186,
+            "profilePixel": [
+              1968,
+              2047
+            ],
+            "profileCode": -0.8494399785995483,
+            "limitingPeer": "right135",
+            "profileCeilingMm": -7.667879088295059,
+            "upperMm": -4.771624638874905,
+            "marginMm": 111.21187678707678,
+            "lowerWitnesses": 228673,
+            "raysNoNearer": 483584
+          }
+        },
+        "regions": {
+          "bridge": {
+            "valid": 26208,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 3,
+            "tested": 26205,
+            "conflicts": 24015,
+            "minMm": 0.006811645618547857,
+            "medianMm": 64.30414370569814,
+            "maxMm": 72.3151267223021,
+            "witness": {
+              "frontPixel": [
+                179,
+                2619
+              ],
+              "frontDepthMm": 9.884414672851562,
+              "inProfile": [
+                1209.7585518963867,
+                2512.093364056507,
+                109.71868727000253
+              ],
+              "profileRectInclusive": [
+                1180,
+                2510,
+                1240,
+                2514
+              ],
+              "maximumCode": -0.8566399812698364,
+              "frontLowerMm": 106.44025214820186,
+              "profilePixel": [
+                2235,
+                1328
+              ],
+              "profileCode": -0.8076800107955933,
+              "limitingPeer": "right135",
+              "profileCeilingMm": 31.22887097647962,
+              "upperMm": 34.125125425899775,
+              "marginMm": 72.3151267223021,
+              "lowerWitnesses": 143333,
+              "raysNoNearer": 892883
+            }
+          },
+          "tip": {
+            "valid": 16227,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 16227,
+            "conflicts": 16227,
+            "minMm": 3.072119525998211,
+            "medianMm": 69.37137854889109,
+            "maxMm": 73.93828855603336,
+            "witness": {
+              "frontPixel": [
+                179,
+                2619
+              ],
+              "frontDepthMm": 9.884414672851562,
+              "inProfile": [
+                1209.7585518963867,
+                2512.093364056507,
+                109.71868727000253
+              ],
+              "profileRectInclusive": [
+                1180,
+                2510,
+                1240,
+                2514
+              ],
+              "maximumCode": -0.8566399812698364,
+              "frontLowerMm": 106.44025214820186,
+              "profilePixel": [
+                2259,
+                1413
+              ],
+              "profileCode": -0.8004800081253052,
+              "limitingPeer": "right135",
+              "profileCeilingMm": 29.605709142748353,
+              "upperMm": 32.50196359216851,
+              "marginMm": 73.93828855603336,
+              "lowerWitnesses": 166720,
+              "raysNoNearer": 928485
+            }
+          },
+          "wings": {
+            "valid": 36161,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 36161,
+            "conflicts": 36161,
+            "minMm": 3.0687947525646493,
+            "medianMm": 61.38039123420204,
+            "maxMm": 71.61436507816632,
+            "witness": {
+              "frontPixel": [
+                179,
+                2619
+              ],
+              "frontDepthMm": 9.884414672851562,
+              "inProfile": [
+                1209.7585518963867,
+                2512.093364056507,
+                109.71868727000253
+              ],
+              "profileRectInclusive": [
+                1180,
+                2510,
+                1240,
+                2514
+              ],
+              "maximumCode": -0.8566399812698364,
+              "frontLowerMm": 106.44025214820186,
+              "profilePixel": [
+                2229,
+                1402
+              ],
+              "profileCode": -0.7928600311279297,
+              "limitingPeer": "right135",
+              "profileCeilingMm": 31.929632620615404,
+              "upperMm": 34.825887070035556,
+              "marginMm": 71.61436507816632,
+              "lowerWitnesses": 166235,
+              "raysNoNearer": 1073330
+            }
+          },
+          "nostrils": {
+            "valid": 9573,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 5,
+            "tested": 9568,
+            "conflicts": 9565,
+            "minMm": 3.0687947525646493,
+            "medianMm": 64.62826442681293,
+            "maxMm": 72.86288576820837,
+            "witness": {
+              "frontPixel": [
+                179,
+                2619
+              ],
+              "frontDepthMm": 9.884414672851562,
+              "inProfile": [
+                1209.7585518963867,
+                2512.093364056507,
+                109.71868727000253
+              ],
+              "profileRectInclusive": [
+                1180,
+                2510,
+                1240,
+                2514
+              ],
+              "maximumCode": -0.8566399812698364,
+              "frontLowerMm": 106.44025214820186,
+              "profilePixel": [
+                2243,
+                1429
+              ],
+              "profileCode": -0.8033599853515625,
+              "limitingPeer": "right135",
+              "profileCeilingMm": 30.681111930573334,
+              "upperMm": 33.577366379993485,
+              "marginMm": 72.86288576820837,
+              "lowerWitnesses": 154325,
+              "raysNoNearer": 914247
+            }
+          },
+          "lidA": {
+            "valid": 24995,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 24995,
+            "conflicts": 24972,
+            "minMm": 39.11036278896698,
+            "medianMm": 47.09212489148149,
+            "maxMm": 57.495671926272266,
+            "witness": {
+              "frontPixel": [
+                179,
+                2619
+              ],
+              "frontDepthMm": 9.884414672851562,
+              "inProfile": [
+                1209.7585518963867,
+                2512.093364056507,
+                109.71868727000253
+              ],
+              "profileRectInclusive": [
+                1180,
+                2510,
+                1240,
+                2514
+              ],
+              "maximumCode": -0.8566399812698364,
+              "frontLowerMm": 106.44025214820186,
+              "profilePixel": [
+                1963,
+                1113
+              ],
+              "profileCode": -0.8407999873161316,
+              "limitingPeer": "right135",
+              "profileCeilingMm": 46.04832577250944,
+              "upperMm": 48.9445802219296,
+              "marginMm": 57.495671926272266,
+              "lowerWitnesses": 2473,
+              "raysNoNearer": 570777
+            }
+          },
+          "lips": {
+            "valid": 32087,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 4,
+            "tested": 32083,
+            "conflicts": 32074,
+            "minMm": 0.6993724887566017,
+            "medianMm": 67.09852333925583,
+            "maxMm": 74.73507175854513,
+            "witness": {
+              "frontPixel": [
+                179,
+                2619
+              ],
+              "frontDepthMm": 9.884414672851562,
+              "inProfile": [
+                1209.7585518963867,
+                2512.093364056507,
+                109.71868727000253
+              ],
+              "profileRectInclusive": [
+                1180,
+                2510,
+                1240,
+                2514
+              ],
+              "maximumCode": -0.8566399812698364,
+              "frontLowerMm": 106.44025214820186,
+              "profilePixel": [
+                2111,
+                1776
+              ],
+              "profileCode": -0.8076800107955933,
+              "limitingPeer": "right135",
+              "profileCeilingMm": 28.808925940236577,
+              "upperMm": 31.705180389656732,
+              "marginMm": 74.73507175854513,
+              "lowerWitnesses": 164370,
+              "raysNoNearer": 892883
+            }
+          },
+          "earA": {
+            "valid": 298182,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 298182,
+            "conflicts": 298182,
+            "minMm": 20.043051930464358,
+            "medianMm": 29.52267819763513,
+            "maxMm": 53.30512818155337,
+            "witness": {
+              "frontPixel": [
+                179,
+                2619
+              ],
+              "frontDepthMm": 9.884414672851562,
+              "inProfile": [
+                1209.7585518963867,
+                2512.093364056507,
+                109.71868727000253
+              ],
+              "profileRectInclusive": [
+                1180,
+                2510,
+                1240,
+                2514
+              ],
+              "maximumCode": -0.8566399812698364,
+              "frontLowerMm": 106.44025214820186,
+              "profilePixel": [
+                908,
+                1477
+              ],
+              "profileCode": -0.8105599880218506,
+              "limitingPeer": "right45",
+              "profileCeilingMm": 50.23886951722834,
+              "upperMm": 53.13512396664849,
+              "marginMm": 53.30512818155337,
+              "lowerWitnesses": 33246,
+              "raysNoNearer": 843741
+            }
+          },
+          "jaw": {
+            "valid": 387273,
+            "clipped": 0,
+            "empty": 3486,
+            "noLowerBound": 18308,
+            "tested": 365479,
+            "conflicts": 307862,
+            "minMm": 0.00032789480966499696,
+            "medianMm": 56.97825712638772,
+            "maxMm": 111.21187678707678,
+            "witness": {
+              "frontPixel": [
+                179,
+                2619
+              ],
+              "frontDepthMm": 9.884414672851562,
+              "inProfile": [
+                1209.7585518963867,
+                2512.093364056507,
+                109.71868727000253
+              ],
+              "profileRectInclusive": [
+                1180,
+                2510,
+                1240,
+                2514
+              ],
+              "maximumCode": -0.8566399812698364,
+              "frontLowerMm": 106.44025214820186,
+              "profilePixel": [
+                1968,
+                2047
+              ],
+              "profileCode": -0.8494399785995483,
+              "limitingPeer": "right135",
+              "profileCeilingMm": -7.667879088295059,
+              "upperMm": -4.771624638874905,
+              "marginMm": 111.21187678707678,
+              "lowerWitnesses": 228673,
+              "raysNoNearer": 483584
+            }
+          },
+          "underside": {
+            "valid": 238153,
+            "clipped": 0,
+            "empty": 3486,
+            "noLowerBound": 17170,
+            "tested": 217497,
+            "conflicts": 168456,
+            "minMm": 0.0008990355968165886,
+            "medianMm": 54.51615643398554,
+            "maxMm": 111.21187678707678,
+            "witness": {
+              "frontPixel": [
+                179,
+                2619
+              ],
+              "frontDepthMm": 9.884414672851562,
+              "inProfile": [
+                1209.7585518963867,
+                2512.093364056507,
+                109.71868727000253
+              ],
+              "profileRectInclusive": [
+                1180,
+                2510,
+                1240,
+                2514
+              ],
+              "maximumCode": -0.8566399812698364,
+              "frontLowerMm": 106.44025214820186,
+              "profilePixel": [
+                1968,
+                2047
+              ],
+              "profileCode": -0.8494399785995483,
+              "limitingPeer": "right135",
+              "profileCeilingMm": -7.667879088295059,
+              "upperMm": -4.771624638874905,
+              "marginMm": 111.21187678707678,
+              "lowerWitnesses": 228673,
+              "raysNoNearer": 483584
+            }
+          },
+          "crown": {
+            "valid": 515602,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 7947,
+            "tested": 507655,
+            "conflicts": 492812,
+            "minMm": 0.00020812670715741888,
+            "medianMm": 50.50733839580083,
+            "maxMm": 103.47601503561484,
+            "witness": {
+              "frontPixel": [
+                179,
+                2619
+              ],
+              "frontDepthMm": 9.884414672851562,
+              "inProfile": [
+                1209.7585518963867,
+                2512.093364056507,
+                109.71868727000253
+              ],
+              "profileRectInclusive": [
+                1180,
+                2510,
+                1240,
+                2514
+              ],
+              "maximumCode": -0.8566399812698364,
+              "frontLowerMm": 106.44025214820186,
+              "profilePixel": [
+                1069,
+                83
+              ],
+              "profileCode": -0.8407999873161316,
+              "limitingPeer": "right45",
+              "profileCeilingMm": 0.06798266316686817,
+              "upperMm": 2.9642371125870226,
+              "marginMm": 103.47601503561484,
+              "lowerWitnesses": 234592,
+              "raysNoNearer": 570777
+            }
+          },
+          "nape": {
+            "valid": 355490,
+            "clipped": 4712,
+            "empty": 3441,
+            "noLowerBound": 20277,
+            "tested": 327060,
+            "conflicts": 314668,
+            "minMm": 0.00021992371579315773,
+            "medianMm": 38.45273849082318,
+            "maxMm": 89.21293883155472,
+            "witness": {
+              "frontPixel": [
+                179,
+                2619
+              ],
+              "frontDepthMm": 9.884414672851562,
+              "inProfile": [
+                1209.7585518963867,
+                2512.093364056507,
+                109.71868727000253
+              ],
+              "profileRectInclusive": [
+                1180,
+                2510,
+                1240,
+                2514
+              ],
+              "maximumCode": -0.8566399812698364,
+              "frontLowerMm": 106.44025214820186,
+              "profilePixel": [
+                651,
+                1744
+              ],
+              "profileCode": -0.8494399785995483,
+              "limitingPeer": "left135",
+              "profileCeilingMm": 14.331058867226982,
+              "upperMm": 17.227313316647137,
+              "marginMm": 89.21293883155472,
+              "lowerWitnesses": 135713,
+              "raysNoNearer": 483584
+            }
+          },
+          "forehead": {
+            "valid": 209898,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 66,
+            "tested": 209832,
+            "conflicts": 209197,
+            "minMm": 0.23465586983829212,
+            "medianMm": 45.53342226434391,
+            "maxMm": 68.2297151965125,
+            "witness": {
+              "frontPixel": [
+                179,
+                2619
+              ],
+              "frontDepthMm": 9.884414672851562,
+              "inProfile": [
+                1209.7585518963867,
+                2512.093364056507,
+                109.71868727000253
+              ],
+              "profileRectInclusive": [
+                1180,
+                2510,
+                1240,
+                2514
+              ],
+              "maximumCode": -0.8566399812698364,
+              "frontLowerMm": 106.44025214820186,
+              "profilePixel": [
+                2013,
+                522
+              ],
+              "profileCode": -0.8451200127601624,
+              "limitingPeer": "right135",
+              "profileCeilingMm": 35.314282502269215,
+              "upperMm": 38.21053695168937,
+              "marginMm": 68.2297151965125,
+              "lowerWitnesses": 20516,
+              "raysNoNearer": 523740
+            }
+          },
+          "cheeks": {
+            "valid": 111827,
+            "clipped": 0,
+            "empty": 0,
+            "noLowerBound": 0,
+            "tested": 111827,
+            "conflicts": 111827,
+            "minMm": 39.44784448749158,
+            "medianMm": 47.64001108443265,
+            "maxMm": 64.33435981584908,
+            "witness": {
+              "frontPixel": [
+                179,
+                2619
+              ],
+              "frontDepthMm": 9.884414672851562,
+              "inProfile": [
+                1209.7585518963867,
+                2512.093364056507,
+                109.71868727000253
+              ],
+              "profileRectInclusive": [
+                1180,
+                2510,
+                1240,
+                2514
+              ],
+              "maximumCode": -0.8566399812698364,
+              "frontLowerMm": 106.44025214820186,
+              "profilePixel": [
+                2045,
+                1638
+              ],
+              "profileCode": -0.8004800081253052,
+              "limitingPeer": "right135",
+              "profileCeilingMm": 39.209637882932626,
+              "upperMm": 42.10589233235278,
+              "marginMm": 64.33435981584908,
+              "lowerWitnesses": 88548,
+              "raysNoNearer": 928485
+            }
+          },
+          "upperNeck": {
+            "valid": 311336,
+            "clipped": 8583,
+            "empty": 5019,
+            "noLowerBound": 18425,
+            "tested": 279309,
+            "conflicts": 249423,
+            "minMm": 0.00032789480966499696,
+            "medianMm": 53.59811337133976,
+            "maxMm": 74.44353282332875,
+            "witness": {
+              "frontPixel": [
+                179,
+                2619
+              ],
+              "frontDepthMm": 9.884414672851562,
+              "inProfile": [
+                1209.7585518963867,
+                2512.093364056507,
+                109.71868727000253
+              ],
+              "profileRectInclusive": [
+                1180,
+                2510,
+                1240,
+                2514
+              ],
+              "maximumCode": -0.8566399812698364,
+              "frontLowerMm": 106.44025214820186,
+              "profilePixel": [
+                589,
+                2301
+              ],
+              "profileCode": -0.8566399812698364,
+              "limitingPeer": "left135",
+              "profileCeilingMm": 29.100464875452953,
+              "upperMm": 31.99671932487311,
+              "marginMm": 74.44353282332875,
+              "lowerWitnesses": 20065,
+              "raysNoNearer": 405488
+            }
+          }
+        }
+      }
+    }
+  }
+}

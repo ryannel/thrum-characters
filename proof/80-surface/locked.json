@@ -1,0 +1,198 @@
+{
+  "front": {
+    "pixels": 4194304,
+    "hits": 1879344,
+    "added": 0,
+    "lost": 0,
+    "changedTriangle": 0,
+    "changedDepth": 0,
+    "changedBarycentric": 0
+  },
+  "prior": {
+    "key": "426508124eee3d77",
+    "count": 1879344,
+    "triangles": 3750436,
+    "title": "Input stamp",
+    "stamp": true,
+    "description": "Continuous colour conversion. Every measured depth and supplied normal is retained. The rear is open."
+  },
+  "merged": {
+    "key": "00511ed08927b5e9",
+    "count": 2486040,
+    "triangles": 4950496,
+    "stamp": true,
+    "title": "Front + left \u00be",
+    "description": "Front locked pixel for pixel. Left \u00be adds hidden surfaces only. The rear is open."
+  },
+  "removed": {
+    "front": 746
+  },
+  "proposal": {
+    "originalHits": 2561463,
+    "newRays": 608753,
+    "unreachable": 57841,
+    "margin": 0.4900572883465747,
+    "recessionMm": [
+      9.614257749252893,
+      35.016367829659266,
+      93.7493269958484
+    ]
+  },
+  "yaw": 30.996687860513944,
+  "camera": {
+    "R": [
+      [
+        0.8572545983816481,
+        -0.004827714495726951,
+        -0.5148701260767289
+      ],
+      [
+        0.012262872888541306,
+        0.9998638355811488,
+        0.011042293487884665
+      ],
+      [
+        0.5147467100448903,
+        -0.01577984377935502,
+        0.8571970724566554
+      ]
+    ],
+    "scale": 9.781251939453423,
+    "offset": [
+      719.0906208673388,
+      1161.1840101081827,
+      68.38400910879416
+    ]
+  },
+  "input": "e3b999d72e22da6d7c16bfc7640e250654492445cda4e0516f19a010f7b7d7ae",
+  "views": {
+    "left45": {
+      "before": {
+        "domain": 3228057,
+        "coverage": 0.7934999289046011,
+        "spill": 157971
+      },
+      "after": {
+        "domain": 3228057,
+        "coverage": 0.9759133745160015,
+        "spill": 157971
+      },
+      "gained": 588841,
+      "lost": 0,
+      "replaced": 0,
+      "newDepthMm": {
+        "n": 587948,
+        "median": 8.524312019348145,
+        "p95": 33.96413803100586,
+        "maximum": 8423.1826171875,
+        "signedMedian": -8.521989822387695,
+        "signedMean": -11.074374198913574
+      },
+      "measuredNew": 587948
+    },
+    "left": {
+      "before": {
+        "domain": 3528483,
+        "coverage": 0.4644735428794754,
+        "spill": 66909
+      },
+      "after": {
+        "domain": 3528483,
+        "coverage": 0.772897021184458,
+        "spill": 84996
+      },
+      "gained": 1088267,
+      "lost": 0,
+      "replaced": 6525
+    },
+    "right": {
+      "before": {
+        "domain": 3561635,
+        "coverage": 0.48245735455766803,
+        "spill": 61144
+      },
+      "after": {
+        "domain": 3561635,
+        "coverage": 0.7470018685238662,
+        "spill": 78255
+      },
+      "gained": 942211,
+      "lost": 0,
+      "replaced": 0
+    }
+  },
+  "locks": [
+    {
+      "view": "front",
+      "camera": {
+        "R": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            -0.0
+          ],
+          [
+            -0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "scale": 7.924750399999999,
+        "offset": [
+          1057.98575,
+          912.01335,
+          80.0
+        ]
+      },
+      "shape": [
+        2048,
+        2048
+      ],
+      "measuredHits": 1879344,
+      "gaps": 0,
+      "depth": "2a11f4bb60a7bf82fda78417092fcf28a8039a6a33daaad3b86bc43d911418c2",
+      "openMask": "d6e4d607ac821047cb6b6efe0af9647099d8a2ebd8d9952715a1a881447a7685"
+    },
+    {
+      "view": "left45",
+      "camera": {
+        "R": [
+          [
+            0.8572545983816481,
+            -0.004827714495726951,
+            -0.5148701260767289
+          ],
+          [
+            0.012262872888541306,
+            0.9998638355811488,
+            0.011042293487884665
+          ],
+          [
+            0.5147467100448903,
+            -0.01577984377935502,
+            0.8571970724566554
+          ]
+        ],
+        "scale": 9.781251939453423,
+        "offset": [
+          719.0906208673388,
+          1161.1840101081827,
+          68.38400910879416
+        ]
+      },
+      "shape": [
+        2691,
+        2421
+      ],
+      "measuredHits": 3308275,
+      "gaps": 77753,
+      "depth": "9353aa1e06918527b18da33b35b861755bef71490f2d57dca8ae955c5b69873a",
+      "openMask": "2776f22bbad66f93749c0408500f400e66336c81dcba668d963fe202bf7c534c"
+    }
+  ]
+}

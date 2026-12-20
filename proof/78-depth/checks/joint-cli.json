@@ -1,0 +1,77 @@
+{
+  "relative": ".cache/depth/joint/7216fcc05639a608720ce0d64f518836b835f1e6bf24ed7d73664ee4418a1c3a/experiments/159d2a9d66c38190e0fbcd009330dedc7ddbf3891089489f91c5dbafd0f30620/10/joint/clay.glb",
+  "comparison": "identical GLB",
+  "glb": "349f0331f18283d83f25d1363bc805358192b4cfbe04c69b1a22163c2757a8dd",
+  "reference": "349f0331f18283d83f25d1363bc805358192b4cfbe04c69b1a22163c2757a8dd",
+  "valid": 31232042,
+  "programs": {
+    "original": {
+      "pipeline/clay/balance.py": "a3a43a5fb43f53e7c4fa621f669c1dbd552fa4cec42e7ebcb416f95a74d54644",
+      "proof/78-depth/visibility.py": "45f0f289b631f49d52e108f6c38a44ac2200cb04ddbb902b1c0068844a96d704",
+      "proof/78-depth/paired_balance.py": "690f021ec8ae872bf02aedce9cd35866dbf2ca64234a4b7458c12cd390180762"
+    },
+    "change": {
+      "pipeline/clay/balance.py": "f2eddb4ec82c70a337392826def1be6fe1d017a12c335561987365437fc142a2",
+      "pipeline/turnaround/support.py": "09d1580465df1fb5269a92e45647f5d7a68b7a52a1138c87298bb41832d4efc5",
+      "pipeline/turnaround/workflow.py": "839290f383e9505a69e6288483b88ed0dd8ab7b5bcaf0030d90e64ac2dee45f1",
+      "pipeline/turnaround/diagnostic.py": "664d98b19dd4fa958aa67b7cf8bb8555aba895116d365fceed46a9a0f869e3ea",
+      "proof/78-depth/revisions/__init__.py": "e22aaeffba3d1e236628322cf0f978f640faf602d97a3c25d375aa0cca224bd6",
+      "proof/78-depth/visibility.py": "5087c04aaa91973c32bb87231d3e9112fee4df0533a64367f3d21cb7fd0e5cea",
+      "proof/78-depth/paired_balance.py": "370e2616ecaaa78e7e4c5015759e835322b970958bf6b61da944a528cbcdc68b",
+      "proof/78-depth/replay_adapter.py": "bbdc39039e72fc2865bddeb19299ab13f48305f316ba52b161a2071b72be59a1",
+      "pipeline/depth/chords.py": "9901dbcafd208f097ea0af92cea0dd1955a0f8dcb5bd63f7094c27331079c06f",
+      "proof/78-depth/chord_fit.py": "b24c7c027b7701412a9250310302a3a7d3111833060242ede354cf704b9af099"
+    },
+    "historical": [
+      "1363720f81ea44ce54cee4bfe7602646f899c616ac6d9923681c75127e5e08d3",
+      "5e54ea4d3572dc43208881a4a76ad8fe5a98c9994b7d078a3a3bc5d339a1a792",
+      "20bd898502315b7949f0d6981e155e4cca283d28b46460e9e3e2be00c02f6b67",
+      "23eec6590b5fac436a0d4b693581f828c3ccc794143bf1f3706a1adfec1cd15d"
+    ]
+  },
+  "design": {
+    "previous": {
+      "control": {
+        "search": "5f06fbea0252efbfad52ad2b2dc0b99d3ce46f34a44bf28b7adc70083349039c",
+        "adapter": "cba1022aa566045c2f889af6ad70509f0de66569fde0759c663403760da33130",
+        "protocol": "bdc9f2ae797f6f7c4dfecac7cfdd758a0f2b892074f898414e16a059bbc959a5",
+        "program": "afc3e002368cb7944200f97cf592ff80899e92a05c2fd1f232c846003b8861e4",
+        "scores": "7c59fb82ca29078f57467fdf82312b927280c1c98634d75555551a135ec89fea",
+        "recipe": {
+          "anchor_iterations": 3,
+          "iterations": 4,
+          "fine_iterations": 2,
+          "use_depth": true,
+          "rejection": 0.07,
+          "power": 1.0,
+          "detail": 0.155,
+          "emphasis": 0.1,
+          "slopes": 0.065,
+          "fine_slopes": 0.02,
+          "incidence": 0.0,
+          "stiffness": 0.025,
+          "bending": 0.04,
+          "screen": 0.04,
+          "fine_stiffness": 0.012,
+          "fine_screen": 0.12,
+          "fine_bending": 0.04,
+          "edge": 0.006,
+          "protect": 0.8,
+          "spread": 3,
+          "transitions": 0.018,
+          "step": 0.87,
+          "supplemental": 0.4,
+          "gaps": true
+        }
+      },
+      "fit": "115578fc666a98ae4a7d7aa08eb61041157c5e64f0588ca224061b79b15cefef",
+      "package": "a3a43a5fb43f53e7c4fa621f669c1dbd552fa4cec42e7ebcb416f95a74d54644",
+      "restore": "4cbda546feedaa3b6263654d52c3e37c042fc492bca4047102064e415fde524e"
+    },
+    "package": "f2eddb4ec82c70a337392826def1be6fe1d017a12c335561987365437fc142a2",
+    "study": "9149db9c2953a039880a0dc445f371d1347e259410ee652c14c5c45b7189f785",
+    "rule": "If a channel would rise, maximise the minimum cosine in the quadratic metric."
+  },
+  "command": "3c534461f6f30bcb8784e76d4b1cb8048340c4d7e119964edd3b5f780835e674",
+  "checker": "603769b602e014c6b00d3969fe863f5e40ce14daf556f4781146af9144d25aac"
+}

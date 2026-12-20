@@ -1,0 +1,472 @@
+{
+  "source": "sources/orla/front.png",
+  "portrait": "7216fcc05639a608720ce0d64f518836b835f1e6bf24ed7d73664ee4418a1c3a",
+  "recipe": "cc3be65498ad9abdaf0cda6423c5bf4890b4586f11fa540a9c1dc252a431c3d5",
+  "historicalSource": "b6aaf275eccace3d7983e48535e8d316fdeade7d4a18416eb6264f4e39bc6e07",
+  "records": {
+    "sources/orla/mask.png": {
+      "receipt": "sources/orla/mask.json",
+      "receiptHash": "1f5f8680ff7824c01f0682f240a8be0e61ef614b6c7ad8aa69fe4cede0627df2",
+      "ledger": "pre-existing reference",
+      "parent": "sources/orla/front.png",
+      "model": "gemini-nano-banana-3",
+      "prompt": "Segment this image precisely with solid flat colors. Skin including ears and neck is pure red. Lips pure green. Visible eyeballs including irises and sclera pure blue. Eyebrows bright yellow. Hair on scalp magenta. Everything else solid black. Exact 1:1 alignment, no other colors, borders, writing or shading.",
+      "config": {
+        "type": "image",
+        "mime_type": "image/png",
+        "image_size": "2K"
+      },
+      "inputs": {
+        "front.png": "7216fcc05639a608720ce0d64f518836b835f1e6bf24ed7d73664ee4418a1c3a"
+      },
+      "sha256": "9f2fbbe8751849d6ef10d241998addad687a04cab39c9c0b827e6d105c5ff973",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "sources/orla/depth.png": {
+      "receipt": "sources/orla/depth.json",
+      "receiptHash": "719a7dae4744457cb437b33c6bf14006cc287e237ac01d79e3f5a46d2bc43c92",
+      "ledger": "pre-existing reference",
+      "parent": "sources/orla/front.png",
+      "model": "gemini-nano-banana-3",
+      "prompt": "Predict monocular metric depth as a smooth rainbow RGB map following these distance stops in metres: 0 black, .38 dark red, .8 red, 1.28 orange, 1.83 yellow, 2.47 yellow green, 3.23 green, 4.14 aquamarine, 5.28 cyan, 6.73 sky blue, 8.71 blue, 11.6 violet, 16.5 magenta, 27.4 pink, 50 pale pink, infinity white. Distances only. Remove texture shading and shadows. Pixel-perfect alignment.",
+      "config": {
+        "type": "image",
+        "mime_type": "image/png",
+        "image_size": "2K"
+      },
+      "inputs": {
+        "front.png": "7216fcc05639a608720ce0d64f518836b835f1e6bf24ed7d73664ee4418a1c3a"
+      },
+      "sha256": "b3517cd7c6506fe05637d99ed7f38620b7cde00cf49becd9860dc8079ac22ae0",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "sources/orla/normal.png": {
+      "receipt": "sources/orla/normal.json",
+      "receiptHash": "aae8e8fc89f259e629ce304003fc39446c1476987781731bdcba906fb9ece607",
+      "ledger": "pre-existing reference",
+      "parent": "sources/orla/front.png",
+      "model": "gemini-nano-banana-3",
+      "prompt": "Output a camera-space 3D surface normal map aligned pixel for pixel to the image. Axes X right, Y up, Z towards camera. Encode RGB as 127.5 times (1-nx,1+ny,1+nz), so flat front is (128,128,255), left-facing surfaces red (255,128,128), right-facing teal (0,128,128), upward surfaces green (128,255,128), downward purple (128,0,128). Preserve anatomical detail and creases. Remove lighting, color and texture. Infer the underlying skin through any hair, stubble, or glasses.",
+      "config": {
+        "type": "image",
+        "mime_type": "image/png",
+        "image_size": "2K"
+      },
+      "inputs": {
+        "front.png": "7216fcc05639a608720ce0d64f518836b835f1e6bf24ed7d73664ee4418a1c3a"
+      },
+      "sha256": "785120220cdb0aeea8c253129e1b3484bfb1a35e9be52598429096007a5754b9",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "proof/68-ten-view/flat/orla/sheet.jpg": {
+      "receipt": "proof/68-ten-view/flat/orla/sheet.json",
+      "receiptHash": "82921fb2e8400dc39f693ad320d73a2460d9dccc7d2f7af447a911db2a129d84",
+      "ledger": "pre-existing reference",
+      "parent": "sources/orla/front.png",
+      "model": "gemini-nano-banana-3",
+      "prompt": "Generate ONE multi-camera head scan sheet for 3D texture projection. Deliver the UNLIT BASE COLOR pass of a photorealistic 3D scan. Output only intrinsic diffuse skin pigment. Every surface displays its own true colour at full, equal exposure regardless of its angle to the camera. Treat the albedo as a self-lit texture with no shading. Remove all lighting information from the supplied reference. Use the same fictional adult woman in the supplied front scan for every view. Ten unlit colour views arranged in an exact 5-column by 2-row grid, five heads on top, five below. Each invisible cell contains one complete head and upper neck, centred, at the same scale. Solid white seamless background. Narrow clear white gutters. No lines, borders, numbers, labels, or text.\n\nTop row, left to right, exactly five views:\n1. Straight frontal, matching the reference.\n2. Front three-quarter, nose pointing toward the LEFT of the picture, 45 degrees.\n3. True left-facing profile, nose pointing LEFT, 90 degrees.\n4. Rear three-quarter on the SAME side as cell 3, 135 degrees. Mostly back of skull, near ear clearly visible, just a sliver of cheek at the LEFT edge.\n5. Straight rear view, back of skull and nape, both ears.\n\nBottom row, left to right, exactly five views:\n1. Rear three-quarter from the OTHER side, 225 degrees. Mostly back of skull, near ear visible, sliver of cheek at the RIGHT edge.\n2. True right-facing profile, nose pointing RIGHT, 270 degrees.\n3. Front three-quarter, nose pointing toward the RIGHT of the picture, 315 degrees.\n4. Frontal camera raised 30 degrees above eye level and aimed down at the face. See more of the crown and bridge of the nose.\n5. Frontal camera lowered 30 degrees below eye level and aimed upward. Clearly show underside of chin, jaw and nostrils.\n\nTen simultaneous long-lens viewpoints of the same unlit material. Her head stays perfectly still, upright, gaze fixed straight ahead in the direction of her nose, relaxed neutral face and lips gently together. First eight cameras at eye level. Both elevated and low views are centred without yaw. Keep the entire crown, both ear outlines wherever visible, chin and short neck in frame, ending at mid-neck. No shoulders. Retain the bare scalp, natural eyebrows, lashes, green eyes, delicate freckles, skin texture, facial proportions and asymmetries of the reference. No beautification or invented marks. High detail at native resolution. Keep the forehead and entire scalp equally bright from left edge to right edge, front, sides and rear. Match exposure on both temples and cheeks. Recover skin pigment under the brows, on BOTH walls of the nose, beside the nostrils, in ear folds, under the chin and on the neck. No cast shadows, contact shadows, darkening at the silhouette, ambient occlusion, rim light, highlights, specular sheen, or baked gradients. Preserve the actual openings of nostrils and ear canals. Keep every natural freckle, pore and subtle colour change, without smoothing, bleaching or adding contrast. The result should look deliberately flat, suitable for relighting from any direction. No scalp hair or accessories.",
+      "config": {
+        "responseModalities": [
+          "IMAGE"
+        ],
+        "imageConfig": {
+          "aspectRatio": "21:9",
+          "imageSize": "8K"
+        }
+      },
+      "inputs": {
+        "front.png": "7216fcc05639a608720ce0d64f518836b835f1e6bf24ed7d73664ee4418a1c3a"
+      },
+      "sha256": "67a0a243eab9c8722bd5311744bba2dafc1dfcbc6c18b7e0719a9b0f906c48b0",
+      "size": [
+        12244,
+        5248
+      ],
+      "attempt": "early",
+      "review": "0fe735811668e78828588390da32a1ce0e2939e93bb7c89fc0c705973416591d",
+      "flags": {},
+      "blocked": false,
+      "geometryOnly": false
+    },
+    "proof/76-coverage/orla/sheet.jpg": {
+      "receipt": "proof/76-coverage/orla/sheet.json",
+      "receiptHash": "da1c423df5a7f9294fdd6a54ac43840f17625216e9e8356d07a855932e019397",
+      "ledger": "76-coverage",
+      "parent": "sources/orla/front.png",
+      "model": "gemini-nano-banana-3",
+      "prompt": "Create one extremely detailed 8K head texture contact sheet of this exact fictional adult, using the supplied bare-headed front photo for identity. This is the BASE COLOR / DIFFUSE ALBEDO render pass for a relightable film asset. Every tile is fully shadowless.\n\nRender the skin pigment as an unlit emissive material. Switch off all illumination, light falloff, ambient occlusion, cast and contact shadows, specular reflections, highlights, rim light, gradients from lighting, directional highlights and vignetting. Remove the lighting baked into the input photo. The ear and scalp at the silhouette are as evenly exposed as the cheek in the middle. Both sides of the bridge and nasal wings have exactly the neighbouring skin brightness. No dark wedge beside either nostril. No grey halo around the ears, no shading in skin folds, no dark band beneath the chin. Only the actual holes of the nostrils, ear canals and pupils can stay dark. No artificial fill colour. Resolve true skin microstructure, individual pores, fine creases, tiny irregular freckles, natural tonal and pigment variation. Preserve crisp skin detail everywhere including the scalp, underside of the jaw and neck. No smoothing, airbrushing, beauty filter or artificial grain.\n\nMake a borderless 5 column by 2 row contact sheet, ten separate centred heads at equal magnification on solid pure white. White space around every head. No guides, captions, numbers or lines. The first eight are the horizontal orbit. The last two are EXTREME overhead and underneath inspection shots of the skull, far beyond portrait angles. The head never moves or changes expression. The cameras move around it. Long lens, almost orthographic. Maintain the exact cranial proportions, facial structure, relaxed closed lips, natural asymmetry, eyes, brows, eyelashes, pigmentation and any existing facial hair. Keep the scalp completely bare.\n\nTOP ROW from left to right, five cameras at eye height\n1. Straight front view.\n2. Three-quarter view with nose pointing toward image left, 45 degrees.\n3. Strict profile with nose pointing left, 90 degrees.\n4. Rear three-quarter with just a sliver of cheek at image left, 135 degrees.\n5. Straight back of the skull and nape, both ears.\n\nBOTTOM ROW from left to right, five different views\n6. Opposite rear three-quarter with just a sliver of cheek at image right, 225 degrees.\n7. Strict profile with nose pointing right, 270 degrees.\n8. Three-quarter view with nose pointing toward image right, 315 degrees.\n9. OVERHEAD SCALP inspection. The camera is almost directly OVER the head, looking steeply DOWN from 70 degrees above horizontal, centred over the sagittal midline. The crown fills the CENTRE of this image. See the broad oval of the entire top of the scalp from the back of the skull to the forehead. Ears on either side. Forehead and nose at the bottom edge of the oval. The mouth and chin are naturally hidden by this viewpoint.\n10. UNDERSIDE OF JAW inspection. The lens is almost directly BENEATH the chin looking steeply UP from 65 degrees below horizontal. The soft underside of the jaw between the chin, ears and top of the throat fills the CENTRE. Both jaw edges visible, chin pointing toward the top of the frame. Nose foreshortened with nostrils above the chin. Eyes and forehead largely hidden. Keep the full chin-to-throat skin and the underside of any existing beard as bright and detailed as the cheeks.\n\nShow the full silhouette and both ear edges where visible. Cut the neck short and clean, no shoulders, no clothes or accessories. The two steep views must show the top and the underside even where the face disappears from view. All ten tiles are high-frequency, identical, neutral-exposure pigment passes with zero baked shadows.",
+      "config": {
+        "responseModalities": [
+          "IMAGE"
+        ],
+        "imageConfig": {
+          "aspectRatio": "21:9",
+          "imageSize": "8K"
+        }
+      },
+      "inputs": {
+        "front.png": "7216fcc05639a608720ce0d64f518836b835f1e6bf24ed7d73664ee4418a1c3a"
+      },
+      "sha256": "9f76dbc55ba6caaaa0014463d9ec9bf61f68b7981d33e7daf1cfa1035d2d3ca4",
+      "size": [
+        12244,
+        5248
+      ],
+      "attempt": "steeper",
+      "review": "7631aff9acb6056d0c49465e439381cc2eb39aab2e60c21f777ec78a73b6d92d",
+      "flags": {
+        "1": [
+          "uneven side lighting"
+        ]
+      },
+      "blocked": true,
+      "geometryOnly": false
+    },
+    "proof/76-coverage/diffuse/orla/sheet.jpg": {
+      "receipt": "proof/76-coverage/diffuse/orla/sheet.json",
+      "receiptHash": "9aae7c7736a0f10b8fe370ca0c469aa53c4400d7c959a7dc2b8da40c18e731e6",
+      "ledger": "76-coverage",
+      "parent": "sources/orla/front.png",
+      "model": "gemini-nano-banana-3",
+      "prompt": "Deliver the UNLIT SKIN PIGMENT pass only. This is a material scan for a game engine. Output a single 5 by 2 texture reference atlas of the adult in the supplied front image. Before turning the head, perform intrinsic decomposition. Remove the entire shading layer from the reference, including its directional lighting. Keep only the albedo layer. Project that same diffuse map into all ten views using a flat, self-illuminated shader independent of the direction of every surface. No studio lighting, light sources, ambient occlusion, falloff, cast shadows, contact shadows, specular highlights, or shine.\n\nExposure check before delivery. The left and right temples are equally bright. The nose bridge, BOTH sidewalls of the nose, the creases beside the nostrils and adjacent cheeks receive identical exposure. Lift the dark nasal sidewall back to the surrounding skin colour. No wedge or stripe of shadow on either cheek. The whole ear and the skin behind it have the same exposure. Skin under the chin is just as light as the forehead. Leave nostril apertures and ear canals anatomically defined. Flat lighting without smoothing. Keep true individual tiny pores and follicles sharply resolved on skin, ears, entire scalp, chin and neck. Keep the subtle natural pigmentation, fine creases, exact freckle pattern, existing facial hair, eyebrows and eyelashes. No beauty retouching or invented speckles.\n\nFive evenly spaced columns, two rows. Ten separate individual views of the same bare scalp and short upper neck. Same relaxed expression, proportions and identity. Orthographic, constant head width. Pure white background. Keep white space on all sides of each complete head. No shoulders, text, lines or objects.\n\nRow one left to right \u2014 straight front, nose facing image left 45\u00b0, exact left-facing profile, left rear 135\u00b0, straight back.\nRow two left to right \u2014 opposite rear 225\u00b0, exact right-facing profile, nose facing image right 315\u00b0, overhead crown close inspection, underside of chin close inspection.\n\nThe two final cells are anatomical planes, quite different from portraits.\nBOTTOM FOURTH CELL \u2014 SUPERIOR VIEW straight down onto the TOP of the skull, almost vertically overhead. Oval scalp dominates the frame. Both ears at sides. Eyebrows and tip of nose at bottom of oval. Mouth and neck hidden.\nBOTTOM RIGHT CELL \u2014 INFERIOR VIEW, the camera is directly UNDER THE JAW looking vertically up from the throat. Show the entire underside from the point of the chin to the throat, a broad, softly rounded expanse of skin filling the picture between the two jaw bones. The tip of the chin is at the TOP of this picture. The underside of the jaw conceals the eyes, brow, forehead and top of head. Earlobes at the sides, neck at the bottom, only a tiny glimpse of the nostrils beyond the chin. Expose this surface as flatly and brightly as the cheeks. Skin texture must stay sharp. Keep the character\u2019s actual facial hair wherever it grows.\n\nOutput one shadow-free, full-resolution colour image.",
+      "config": {
+        "responseModalities": [
+          "IMAGE"
+        ],
+        "imageConfig": {
+          "aspectRatio": "21:9",
+          "imageSize": "8K"
+        }
+      },
+      "inputs": {
+        "front.png": "7216fcc05639a608720ce0d64f518836b835f1e6bf24ed7d73664ee4418a1c3a"
+      },
+      "sha256": "8b8debf8c59629a162a43d1d69fd5fcbb5b08f693bcfa677a5e0319a8ceb2ad4",
+      "size": [
+        12244,
+        5248
+      ],
+      "attempt": "diffuse",
+      "review": "ca11d53b1e33a81af66cf95e95e4b1d343a4cd0b47ac00d60fc8ffb361a15808",
+      "flags": {},
+      "blocked": false,
+      "geometryOnly": false
+    },
+    "proof/76-coverage/balanced/orla/sheet.jpg": {
+      "receipt": "proof/76-coverage/balanced/orla/sheet.json",
+      "receiptHash": "83802f61683bae1ce62f9b0e2785358aa3cdf03b643d517fd44ae8816bb313a7",
+      "ledger": "76-coverage",
+      "parent": "proof/76-coverage/balanced/orla/balanced.png",
+      "model": "gemini-nano-banana-3",
+      "prompt": "Deliver the UNLIT SKIN PIGMENT pass only. This is a material scan for a game engine. Output a single 5 by 2 texture reference atlas of the adult in the supplied front image. Before turning the head, perform intrinsic decomposition. Remove the entire shading layer from the reference, including its directional lighting. Keep only the albedo layer. Project that same diffuse map into all ten views using a flat, self-illuminated shader independent of the direction of every surface. No studio lighting, light sources, ambient occlusion, falloff, cast shadows, contact shadows, specular highlights, or shine.\n\nExposure check before delivery. The left and right temples are equally bright. The nose bridge, BOTH sidewalls of the nose, the creases beside the nostrils and adjacent cheeks receive identical exposure. Lift the dark nasal sidewall back to the surrounding skin colour. No wedge or stripe of shadow on either cheek. The whole ear and the skin behind it have the same exposure. Skin under the chin is just as light as the forehead. Leave nostril apertures and ear canals anatomically defined. Flat lighting without smoothing. Keep true individual tiny pores and follicles sharply resolved on skin, ears, entire scalp, chin and neck. Keep the subtle natural pigmentation, fine creases, exact freckle pattern, existing facial hair, eyebrows and eyelashes. No beauty retouching or invented speckles.\n\nFive evenly spaced columns, two rows. Ten separate individual views of the same bare scalp and short upper neck. Same relaxed expression, proportions and identity. Orthographic, constant head width. Pure white background. Keep white space on all sides of each complete head. No shoulders, text, lines or objects.\n\nRow one left to right \u2014 straight front, nose facing image left 45\u00b0, exact left-facing profile, left rear 135\u00b0, straight back.\nRow two left to right \u2014 opposite rear 225\u00b0, exact right-facing profile, nose facing image right 315\u00b0, overhead crown close inspection, underside of chin close inspection.\n\nThe two final cells are anatomical planes, quite different from portraits.\nBOTTOM FOURTH CELL \u2014 SUPERIOR VIEW straight down onto the TOP of the skull, almost vertically overhead. Oval scalp dominates the frame. Both ears at sides. Eyebrows and tip of nose at bottom of oval. Mouth and neck hidden.\nBOTTOM RIGHT CELL \u2014 INFERIOR VIEW, the camera is directly UNDER THE JAW looking vertically up from the throat. Show the entire underside from the point of the chin to the throat, a broad, softly rounded expanse of skin filling the picture between the two jaw bones. The tip of the chin is at the TOP of this picture. The underside of the jaw conceals the eyes, brow, forehead and top of head. Earlobes at the sides, neck at the bottom, only a tiny glimpse of the nostrils beyond the chin. Expose this surface as flatly and brightly as the cheeks. Skin texture must stay sharp. Keep the character\u2019s actual facial hair wherever it grows.\n\nOutput one shadow-free, full-resolution colour image.",
+      "config": {
+        "responseModalities": [
+          "IMAGE"
+        ],
+        "imageConfig": {
+          "aspectRatio": "21:9",
+          "imageSize": "8K"
+        }
+      },
+      "inputs": {
+        "balanced.png": "a4aca20a09f75f32ad69060b4eb374bd4acbf1bdd040de12a1ebbb7133884327"
+      },
+      "sha256": "80b303614d602feebf12b602f9f6067c1b86d0e57a0093396087aa85a59add22",
+      "size": [
+        12244,
+        5248
+      ],
+      "attempt": "balanced",
+      "review": "a9e95f3d2ec5d162b457922e098e9a3bc9e541262c595c43b9cfd4d582c6c6b4",
+      "flags": {
+        "1": [
+          "nasal side shadow"
+        ]
+      },
+      "blocked": true,
+      "geometryOnly": false,
+      "conditionedFrom": "7216fcc05639a608720ce0d64f518836b835f1e6bf24ed7d73664ee4418a1c3a"
+    },
+    ".cache/depth78/captures/orbit/orla/sheet.jpg": {
+      "receipt": ".cache/depth78/captures/orbit/orla/sheet.json",
+      "receiptHash": "b91e64c9df11f74801a2a9cdecaf494daf2548ab89bc57a81a502c8cb40f4b83",
+      "ledger": "78-depth",
+      "parent": "sources/orla/front.png",
+      "model": "gemini-nano-banana-3",
+      "prompt": "Make a single UNLIT SKIN PIGMENT atlas of one adult for a 3D scan. The supplied portrait is the sole identity reference. Use ten simultaneous orthographic cameras looking at one motionless upright subject. Move only the cameras. Freeze the head on the neck, gaze along the nose, expression, eyelid opening, lips, ears and all facial proportions and asymmetries. Preserve the actual facial hair, eyebrows and lashes. Show the bare scalp with no accessories. Use a short upper neck ending at mid-neck.\n\nIntrinsic colour only. Remove the lighting layer from the photograph before rendering any camera. Display the same skin texture using a self-illuminated shader everywhere. Equal exposure across both cheeks, both sides of the nose, both temples, the whole scalp and the neck. Restore the pigment under the brows, around each nostril rim, in and behind the ears and under the jaw. Keep actual holes distinct. No shadows, dark wedges, directional gradients, occlusion, falloff, rim lighting, shine or highlights. Flat exposure with crisp native detail, individual pores and follicles, the same freckles, marks, fine wrinkles and beard distribution. No new speckles or smoothing.\n\nFive equally spaced columns by two rows. Ten separate complete heads on seamless pure white. Same magnification and distance for all ten, one centred head per cell with a narrow white margin on every side. Allow the projected width to vary naturally. No shoulders, captions, numbers, lines, shadows or borders.\n\nThe first EIGHT cameras form a level ring around the head at pupil height. Advance an equal eighth-turn between cameras. Each view is distinct. Roll zero.\nTop row from left to right\n1. Exact front, both ears.\n2. Halfway to profile, 45 degrees. Nose points to picture LEFT, near ear fully revealed, far cheek narrow, far eye foreshortened.\n3. True 90 degree profile facing LEFT. One eyebrow, one eye, one nostril, one ear, clear outline from forehead to throat.\n4. Rear three-quarter, 135 degrees. Back of skull dominates, near ear and a thin strip of cheek at the LEFT edge, far ear hidden.\n5. Straight back. Both ears and the centre of the nape.\nBottom row from left to right\n6. Opposite rear three-quarter, 225 degrees. Other ear and thin strip of cheek on the RIGHT edge.\n7. True profile facing RIGHT, 270 degrees. One eye and one ear, no far cheek.\n8. Halfway from that profile to front, 315 degrees. Nose points to picture RIGHT, far eye foreshortened, far cheek narrow.\n\nUse the final two cells for the horizontal surfaces hidden from that ring. Camera motion only. Keep the same neck posture.\n9. TOP PLAN VIEW. Camera high above the crown, looking straight down. A complete oval of scalp from forehead at the bottom to occiput at the top fills the cell. Both ears at the sides. Only a hint of brows and nose tip at the bottom, mouth and neck hidden. No bowing.\n10. BOTTOM PLAN VIEW. Camera directly under the chin, just in front of the throat, looking almost vertically UP at the floor of the jaw. The chin tip is at the TOP of the picture. See the entire broad underside running back from the tip of the chin to the throat between BOTH jaw borders, with earlobes at the sides and neck at the bottom. The chin hides the face, eyes and forehead. At most a sliver of nostrils beyond the chin. Keep that whole underside sharply resolved at cheek exposure.\n\nReturn just the one full-resolution 5 by 2 diffuse colour sheet.",
+      "config": {
+        "responseModalities": [
+          "IMAGE"
+        ],
+        "imageConfig": {
+          "aspectRatio": "21:9",
+          "imageSize": "8K"
+        }
+      },
+      "inputs": {
+        "front.png": "7216fcc05639a608720ce0d64f518836b835f1e6bf24ed7d73664ee4418a1c3a"
+      },
+      "sha256": "a6612ddc0a8d2cfab779bdbd563fc0f585925d18b1359b6e69395eb1ac1bf7ce",
+      "size": [
+        12244,
+        5248
+      ],
+      "attempt": "orbit",
+      "review": "c5053616a1a907a4076b7ad115e465e6e7282cb14c9a070d3fac036301207648",
+      "flags": {},
+      "blocked": false,
+      "geometryOnly": false
+    },
+    ".cache/depth78/captures/orbit/orla/depth.png": {
+      "receipt": ".cache/depth78/captures/orbit/orla/depth.json",
+      "receiptHash": "4a67c76cc0061922623b9f55b6b4f616644b74893d9143394d9ee1784f541696",
+      "ledger": "78-depth",
+      "parent": ".cache/depth78/captures/orbit/orla/sheet.jpg",
+      "model": "gemini-nano-banana-3",
+      "prompt": "Measure the supplied image as a registered depth pass. It is the fixed pixel grid. Preserve every pixel coordinate, including white margins. There are ten independent orthographic views in five columns by two rows. Keep the actual viewpoint, apparent size, position, silhouette and neck cut of EACH view, even when poses are uneven. The last two show the top of the head and the underside of the jaw. Trace their visible surfaces in their own camera directions.\n\nFor every foreground pixel give the distance along the viewing axis to the FIRST visible surface. Use one consistent depth scale across all ten cells. The centre of the head is approximately 0.8 metres from each camera. Use the same three-dimensional anatomy throughout. Preserve changes of slope and small relief, including the eyelid margins, nose sidewalls, nostril openings, lip edges, ear folds, contour of the jaw, throat and curvature of the scalp. At an occlusion the nearer surface wins with a sharp depth step. Ignore pigment, freckles, shading and highlights. No smoothing across boundaries.\n\nEncode distance as continuous rainbow RGB using these stops in metres. 0 black, .38 dark red, .8 red, 1.28 orange, 1.83 yellow, 2.47 yellow green, 3.23 green, 4.14 aquamarine, 5.28 cyan, 6.73 sky blue, 8.71 blue, 11.6 violet, 16.5 magenta, 27.4 pink, 50 pale pink, infinity white. Pure white background. Output only one lossless map matching the input dimensions. Do not zoom, shift, crop, symmetrise, redraw, rearrange, add labels or change the positions of features inside any head.",
+      "config": {
+        "type": "image",
+        "mime_type": "image/png",
+        "image_size": "8K",
+        "aspect_ratio": "21:9"
+      },
+      "inputs": {
+        "sheet.jpg": "a6612ddc0a8d2cfab779bdbd563fc0f585925d18b1359b6e69395eb1ac1bf7ce"
+      },
+      "sha256": "1c998a4b04aee42f151e612e4b3c9cc15dc87737afbe0e296ec45455e8a17295",
+      "size": [
+        12244,
+        5248
+      ]
+    },
+    ".cache/depth78/captures/orbit/orla/normal.png": {
+      "receipt": ".cache/depth78/captures/orbit/orla/normal.json",
+      "receiptHash": "fff4b85fa41107f2ea49e59b173a7aa5a378c923cf1d5ec1c915d2f30b9e1ab6",
+      "ledger": "78-depth",
+      "parent": ".cache/depth78/captures/orbit/orla/sheet.jpg",
+      "model": "gemini-nano-banana-3",
+      "prompt": "Compute one dense camera-space surface normal pass on the supplied image's exact pixel grid. Ten separate cameras in the existing five-column by two-row sheet. Lock each view's actual pose, crop, scale, white margins, silhouette, neck cut and all interior features in place. The top of the scalp and underside of the jaw in the last two cells each have their OWN camera axes. No image rotation, reframing, straightening, rescaling, symmetry correction or changes to the subject.\n\nAt every foreground pixel encode the outward unit normal of the FIRST visible surface. Use local image X right, Y up, Z towards the lens in every view. RGB = 127.5 times (1-nx,1+ny,1+nz). Flat front is (128,128,255), left-facing surfaces tend to red (255,128,128), right-facing teal (0,128,128), upward green (128,255,128), downward purple (128,0,128). Z falls towards neutral blue 128 at silhouettes. Preserve the true bends of the scalp, eyelids, nose, nostril edges, lips, ears, jaw and throat. Keep occlusion boundaries sharp, with fine geometric relief on either side. Remove all pigment, illumination, specular highlights, cast shadows and texture colour. Pure black background. Return only the full-size lossless normal image at the input dimensions with no borders, legend, writing or other marks.",
+      "config": {
+        "type": "image",
+        "mime_type": "image/png",
+        "image_size": "8K",
+        "aspect_ratio": "21:9"
+      },
+      "inputs": {
+        "sheet.jpg": "a6612ddc0a8d2cfab779bdbd563fc0f585925d18b1359b6e69395eb1ac1bf7ce"
+      },
+      "sha256": "5c59326f22b131d1ff38a6a67f44fa01629f85337e0cb99507de2da8a7199eda",
+      "size": [
+        12244,
+        5248
+      ]
+    },
+    ".cache/depth78/captures/repeat/orla/depth.png": {
+      "receipt": ".cache/depth78/captures/repeat/orla/depth.json",
+      "receiptHash": "ec67fe4ef35661ab4226ffa7fb6aec5c2ee7754455b32b4ba3285e33e2e4afc9",
+      "ledger": "78-depth",
+      "parent": ".cache/depth78/captures/orbit/orla/sheet.jpg",
+      "model": "gemini-nano-banana-3",
+      "prompt": "Measure the supplied image as a registered depth pass. It is the fixed pixel grid. Preserve every pixel coordinate, including white margins. There are ten independent orthographic views in five columns by two rows. Keep the actual viewpoint, apparent size, position, silhouette and neck cut of EACH view, even when poses are uneven. The last two show the top of the head and the underside of the jaw. Trace their visible surfaces in their own camera directions.\n\nFor every foreground pixel give the distance along the viewing axis to the FIRST visible surface. Use one consistent depth scale across all ten cells. The centre of the head is approximately 0.8 metres from each camera. Use the same three-dimensional anatomy throughout. Preserve changes of slope and small relief, including the eyelid margins, nose sidewalls, nostril openings, lip edges, ear folds, contour of the jaw, throat and curvature of the scalp. At an occlusion the nearer surface wins with a sharp depth step. Ignore pigment, freckles, shading and highlights. No smoothing across boundaries.\n\nEncode distance as continuous rainbow RGB using these stops in metres. 0 black, .38 dark red, .8 red, 1.28 orange, 1.83 yellow, 2.47 yellow green, 3.23 green, 4.14 aquamarine, 5.28 cyan, 6.73 sky blue, 8.71 blue, 11.6 violet, 16.5 magenta, 27.4 pink, 50 pale pink, infinity white. Pure white background. Output only one lossless map matching the input dimensions. Do not zoom, shift, crop, symmetrise, redraw, rearrange, add labels or change the positions of features inside any head.",
+      "config": {
+        "type": "image",
+        "mime_type": "image/png",
+        "image_size": "8K",
+        "aspect_ratio": "21:9"
+      },
+      "inputs": {
+        "sheet.jpg": "a6612ddc0a8d2cfab779bdbd563fc0f585925d18b1359b6e69395eb1ac1bf7ce"
+      },
+      "sha256": "d24bdae91d058e65546ac9529cf6a235016a9c7d1079ecb8295a4752cca92a4f",
+      "size": [
+        12244,
+        5248
+      ]
+    },
+    ".cache/depth78/captures/same/orla/depth.png": {
+      "receipt": ".cache/depth78/captures/same/orla/depth.json",
+      "receiptHash": "037bcb116ec62ab7bd71cb22aa3e79805a4f5e85fd93da3ecd59e8027692670c",
+      "ledger": "78-depth",
+      "parent": "proof/68-ten-view/flat/orla/sheet.jpg",
+      "model": "gemini-nano-banana-3",
+      "prompt": "Measure the supplied image as a registered depth pass. It is the fixed pixel grid. Preserve every pixel coordinate, including white margins. There are ten independent orthographic views in five columns by two rows. Keep the actual viewpoint, apparent size, position, silhouette and neck cut of EACH view, even when poses are uneven. The last two show the top of the head and the underside of the jaw. Trace their visible surfaces in their own camera directions.\n\nFor every foreground pixel give the distance along the viewing axis to the FIRST visible surface. Use one consistent depth scale across all ten cells. The centre of the head is approximately 0.8 metres from each camera. Use the same three-dimensional anatomy throughout. Preserve changes of slope and small relief, including the eyelid margins, nose sidewalls, nostril openings, lip edges, ear folds, contour of the jaw, throat and curvature of the scalp. At an occlusion the nearer surface wins with a sharp depth step. Ignore pigment, freckles, shading and highlights. No smoothing across boundaries.\n\nEncode distance as continuous rainbow RGB using these stops in metres. 0 black, .38 dark red, .8 red, 1.28 orange, 1.83 yellow, 2.47 yellow green, 3.23 green, 4.14 aquamarine, 5.28 cyan, 6.73 sky blue, 8.71 blue, 11.6 violet, 16.5 magenta, 27.4 pink, 50 pale pink, infinity white. Pure white background. Output only one lossless map matching the input dimensions. Do not zoom, shift, crop, symmetrise, redraw, rearrange, add labels or change the positions of features inside any head.",
+      "config": {
+        "type": "image",
+        "mime_type": "image/png",
+        "image_size": "8K",
+        "aspect_ratio": "21:9"
+      },
+      "inputs": {
+        "sheet.jpg": "67a0a243eab9c8722bd5311744bba2dafc1dfcbc6c18b7e0719a9b0f906c48b0"
+      },
+      "sha256": "c5b28bd51b6dc74649cdbd654c4ce0977906fdd359719ffae69bf5e817e997df",
+      "size": [
+        12244,
+        5248
+      ]
+    },
+    "proof/69-dense/orla/normal.png": {
+      "receipt": "proof/69-dense/orla/normal.json",
+      "receiptHash": "63fde7602070a335a9b17e006e6925f4e4e900e41f640a91989c984c45987eca",
+      "ledger": "pre-existing reference",
+      "parent": "proof/68-ten-view/flat/orla/sheet.jpg",
+      "model": "gemini-nano-banana-3",
+      "prompt": "Output a camera-space 3D surface normal map aligned pixel for pixel to the image. Axes X right, Y up, Z towards camera. Encode RGB as 127.5 times (1-nx,1+ny,1+nz), so flat front is (128,128,255), left-facing surfaces red (255,128,128), right-facing teal (0,128,128), upward surfaces green (128,255,128), downward purple (128,0,128). Preserve anatomical detail and creases. Remove lighting, color and texture. Infer the underlying skin through any hair, stubble, or glasses. Pure black background.\nProcess the entire supplied 5-column by 2-row atlas of TEN separate views of the same head and neck. Return ONE 8K atlas with the exact same pixel geometry. Keep every view in place, including the two pitched views. Each cell has its own camera. Match every outline, scale, crop, spacing, pose and facial feature location exactly. No rearranging, re-centering, borders, legend, labels or text. Only the requested map.",
+      "config": {
+        "type": "image",
+        "mime_type": "image/png",
+        "image_size": "8K",
+        "aspect_ratio": "21:9"
+      },
+      "inputs": {
+        "sheet.jpg": "67a0a243eab9c8722bd5311744bba2dafc1dfcbc6c18b7e0719a9b0f906c48b0"
+      },
+      "sha256": "c4798a1249b537d253ac5ab410d14c755ed9d80d1a927912d81d713dff622865",
+      "size": [
+        12244,
+        5248
+      ]
+    },
+    "proof/69-dense/orla/depth.png": {
+      "receipt": "proof/69-dense/orla/depth.json",
+      "receiptHash": "cb1b19ae18e630d2b389c6033b05d81b73aef8d3d18d43af2eb542362d1466f8",
+      "ledger": "pre-existing reference",
+      "parent": "proof/68-ten-view/flat/orla/sheet.jpg",
+      "model": "gemini-nano-banana-3",
+      "prompt": "Predict monocular metric depth as a smooth rainbow RGB map following these distance stops in metres: 0 black, .38 dark red, .8 red, 1.28 orange, 1.83 yellow, 2.47 yellow green, 3.23 green, 4.14 aquamarine, 5.28 cyan, 6.73 sky blue, 8.71 blue, 11.6 violet, 16.5 magenta, 27.4 pink, 50 pale pink, infinity white. Distances only. Remove texture shading and shadows. Pixel-perfect alignment. Treat every head centre as equally distant at 0.8 metres. Pure white background.\nProcess the entire supplied 5-column by 2-row atlas of TEN separate views of the same head and neck. Return ONE 8K atlas with the exact same pixel geometry. Keep every view in place, including the two pitched views. Each cell has its own camera. Match every outline, scale, crop, spacing, pose and facial feature location exactly. No rearranging, re-centering, borders, legend, labels or text. Only the requested map.",
+      "config": {
+        "type": "image",
+        "mime_type": "image/png",
+        "image_size": "8K",
+        "aspect_ratio": "21:9"
+      },
+      "inputs": {
+        "sheet.jpg": "67a0a243eab9c8722bd5311744bba2dafc1dfcbc6c18b7e0719a9b0f906c48b0"
+      },
+      "sha256": "266cf1cb2091a7bd5e99af934683b4e6c7c83db4d3d3021ea188dae07abad82f",
+      "size": [
+        12244,
+        5248
+      ]
+    },
+    ".cache/depth78/captures/wide/orla/depth.png": {
+      "receipt": ".cache/depth78/captures/wide/orla/depth.json",
+      "receiptHash": "b65ee4c5df24dee5bef480cfb8a4c7a3d1854564329809e547b1588583302982",
+      "ledger": "78-depth",
+      "parent": ".cache/depth78/captures/orbit/orla/sheet.jpg",
+      "model": "gemini-nano-banana-3",
+      "prompt": "Measure the supplied image as a registered depth pass. It is the fixed pixel grid. Preserve every pixel coordinate, including white margins. There are ten independent orthographic views in five columns by two rows. Keep the actual viewpoint, apparent size, position, silhouette and neck cut of EACH view, even when poses are uneven. The last two show the top of the head and the underside of the jaw. Trace their visible surfaces in their own camera directions.\n\nFor every foreground pixel give the distance along the viewing axis to the FIRST visible surface. Use one consistent depth scale across all ten cells. Expand the display range so that tiny depth differences are readable. Use the full gradient from dark red through orange and yellow to green. Encode a 12\u00d7 enlargement in depth about a fixed yellow plane through the centre of the skull. The subject, pixel grid and X/Y positions stay unchanged. For example, 120 mm closer to the camera than the skull centre is about 0.39 on the colour scale (dark red), 86 mm closer is 0.80 (red), 46 mm closer is 1.28 (orange), the centre is 1.83 (yellow), 53 mm farther is 2.47 (yellow green), and 117 mm farther is 3.23 (green). The distance is relative to that same central plane for every camera. Interpolate smoothly between codes, with no bands, isolines or baked-in shading. Use the same three-dimensional anatomy throughout. Preserve changes of slope and small relief, including the eyelid margins, nose sidewalls, nostril openings, lip edges, ear folds, contour of the jaw, throat and curvature of the scalp. At an occlusion the nearer surface wins with a sharp depth step. Ignore pigment, freckles, shading and highlights. No smoothing across boundaries.\n\nUse these same continuous rainbow RGB distance codes throughout. 0 black, .38 dark red, .8 red, 1.28 orange, 1.83 yellow, 2.47 yellow green, 3.23 green, 4.14 aquamarine, 5.28 cyan, 6.73 sky blue, 8.71 blue, 11.6 violet, 16.5 magenta, 27.4 pink, 50 pale pink, infinity white. Pure white background. Output only one lossless map matching the input dimensions. Do not zoom, shift, crop, symmetrise, redraw, rearrange, add labels or change the positions of features inside any head.",
+      "config": {
+        "type": "image",
+        "mime_type": "image/png",
+        "image_size": "8K",
+        "aspect_ratio": "21:9"
+      },
+      "inputs": {
+        "sheet.jpg": "a6612ddc0a8d2cfab779bdbd563fc0f585925d18b1359b6e69395eb1ac1bf7ce"
+      },
+      "sha256": "303bb3a281d2124cb5162de5304fc1ea3831396f237bed41fd6c42ab668bf7e2",
+      "size": [
+        12244,
+        5248
+      ]
+    },
+    ".cache/depth78/captures/wide-repeat/orla/depth.png": {
+      "receipt": ".cache/depth78/captures/wide-repeat/orla/depth.json",
+      "receiptHash": "8b6ce6340057fdbfc89a51a888f0d3f6fd6b2c14a9ff623c15d35f05c6e42186",
+      "ledger": "78-depth",
+      "parent": ".cache/depth78/captures/orbit/orla/sheet.jpg",
+      "model": "gemini-nano-banana-3",
+      "prompt": "Measure the supplied image as a registered depth pass. It is the fixed pixel grid. Preserve every pixel coordinate, including white margins. There are ten independent orthographic views in five columns by two rows. Keep the actual viewpoint, apparent size, position, silhouette and neck cut of EACH view, even when poses are uneven. The last two show the top of the head and the underside of the jaw. Trace their visible surfaces in their own camera directions.\n\nFor every foreground pixel give the distance along the viewing axis to the FIRST visible surface. Use one consistent depth scale across all ten cells. Expand the display range so that tiny depth differences are readable. Use the full gradient from dark red through orange and yellow to green. Encode a 12\u00d7 enlargement in depth about a fixed yellow plane through the centre of the skull. The subject, pixel grid and X/Y positions stay unchanged. For example, 120 mm closer to the camera than the skull centre is about 0.39 on the colour scale (dark red), 86 mm closer is 0.80 (red), 46 mm closer is 1.28 (orange), the centre is 1.83 (yellow), 53 mm farther is 2.47 (yellow green), and 117 mm farther is 3.23 (green). The distance is relative to that same central plane for every camera. Interpolate smoothly between codes, with no bands, isolines or baked-in shading. Use the same three-dimensional anatomy throughout. Preserve changes of slope and small relief, including the eyelid margins, nose sidewalls, nostril openings, lip edges, ear folds, contour of the jaw, throat and curvature of the scalp. At an occlusion the nearer surface wins with a sharp depth step. Ignore pigment, freckles, shading and highlights. No smoothing across boundaries.\n\nUse these same continuous rainbow RGB distance codes throughout. 0 black, .38 dark red, .8 red, 1.28 orange, 1.83 yellow, 2.47 yellow green, 3.23 green, 4.14 aquamarine, 5.28 cyan, 6.73 sky blue, 8.71 blue, 11.6 violet, 16.5 magenta, 27.4 pink, 50 pale pink, infinity white. Pure white background. Output only one lossless map matching the input dimensions. Do not zoom, shift, crop, symmetrise, redraw, rearrange, add labels or change the positions of features inside any head.",
+      "config": {
+        "type": "image",
+        "mime_type": "image/png",
+        "image_size": "8K",
+        "aspect_ratio": "21:9"
+      },
+      "inputs": {
+        "sheet.jpg": "a6612ddc0a8d2cfab779bdbd563fc0f585925d18b1359b6e69395eb1ac1bf7ce"
+      },
+      "sha256": "5b0d976ef401e98fbb403e12026830d0298176e2b3adea7d1039ef0fe73349ad",
+      "size": [
+        12244,
+        5248
+      ]
+    }
+  },
+  "cohorts": {
+    "alternative": {
+      "sheet": ".cache/depth78/captures/orbit/orla/sheet.jpg",
+      "depth": ".cache/depth78/captures/orbit/orla/depth.png",
+      "normal": ".cache/depth78/captures/orbit/orla/normal.png",
+      "includePortrait": true,
+      "fields": "alternative-fields.json",
+      "sha256": "f773db4d24bcdb3a4ea1a8c8d234553ca828d00cec4d4bbe5db15f1cab12680f"
+    },
+    "direct": {
+      "sheet": ".cache/depth78/captures/orbit/orla/sheet.jpg",
+      "depth": ".cache/depth78/captures/orbit/orla/depth.png",
+      "normal": ".cache/depth78/captures/orbit/orla/normal.png",
+      "includePortrait": false,
+      "fields": "direct-fields.json",
+      "sha256": "41d0b764582feb88bc4594cec725a810fd02122e03fac2b354f74d7d66441f0e"
+    },
+    "repeat": {
+      "sheet": ".cache/depth78/captures/orbit/orla/sheet.jpg",
+      "depth": ".cache/depth78/captures/repeat/orla/depth.png",
+      "normal": ".cache/depth78/captures/orbit/orla/normal.png",
+      "includePortrait": true,
+      "fields": "repeat-fields.json",
+      "sha256": "76c968527445f3f1cfcf12a891d80ab52d9b9b4d4325efa5f7293750f02c6d93"
+    },
+    "same": {
+      "sheet": "proof/68-ten-view/flat/orla/sheet.jpg",
+      "depth": ".cache/depth78/captures/same/orla/depth.png",
+      "normal": "proof/69-dense/orla/normal.png",
+      "includePortrait": true,
+      "fields": "same-fields.json",
+      "sha256": "eef265ce03a73c773c8e1ee1b74a4447a9fa2dce160c6917f38f80cf284fa147"
+    },
+    "saved": {
+      "sheet": "proof/68-ten-view/flat/orla/sheet.jpg",
+      "depth": "proof/69-dense/orla/depth.png",
+      "normal": "proof/69-dense/orla/normal.png",
+      "includePortrait": true,
+      "fields": "saved-fields.json",
+      "sha256": "0a133b04ec7e0f0a8479842eb00a21d6a8331f4f80aedb96b03b4029e4991c09"
+    },
+    "solo": {
+      "sheet": "proof/68-ten-view/flat/orla/sheet.jpg",
+      "depth": "proof/69-dense/orla/depth.png",
+      "normal": "proof/69-dense/orla/normal.png",
+      "includePortrait": false,
+      "fields": "solo-fields.json",
+      "sha256": "a03df17a67c9447d8d28b2e40bd9ce3e674b71ab63b511c68a8832c96b80d0e2"
+    },
+    "wide": {
+      "sheet": ".cache/depth78/captures/orbit/orla/sheet.jpg",
+      "depth": ".cache/depth78/captures/wide/orla/depth.png",
+      "normal": ".cache/depth78/captures/orbit/orla/normal.png",
+      "includePortrait": false,
+      "fields": "wide-fields.json",
+      "sha256": "9bb6b7bb0230e5debe3b2ad790edfd75b2dc6a3295187ffa51c301bc8fa78520"
+    },
+    "wide-repeat": {
+      "sheet": ".cache/depth78/captures/orbit/orla/sheet.jpg",
+      "depth": ".cache/depth78/captures/wide-repeat/orla/depth.png",
+      "normal": ".cache/depth78/captures/orbit/orla/normal.png",
+      "includePortrait": false,
+      "fields": "wide-repeat-fields.json",
+      "sha256": "0b79a7d0de1a5b8f1a49418b1ac5eb8e89f0836e2df0d9b5211c1c02430a6b10"
+    }
+  }
+}

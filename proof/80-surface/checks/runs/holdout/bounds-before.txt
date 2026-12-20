@@ -1,0 +1,14 @@
+.F..
+======================================================================
+FAIL: test_moving_a_displaced_edge_stays_possible (tests.test_surface_projected_bounds.TestBounds.test_moving_a_displaced_edge_stays_possible)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/tests/test_surface_projected_bounds.py", line 64, in test_moving_a_displaced_edge_stays_possible
+    self.assertLess(int(((z > 5) != (e.z > 5)).sum()), 0.1 * (4 * 60 * 2))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 63 not less than 48.0
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.047s
+
+FAILED (failures=1)

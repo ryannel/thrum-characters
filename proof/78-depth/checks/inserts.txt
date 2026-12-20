@@ -1,0 +1,96 @@
+Design 1363720f81ea44ce54cee4bfe7602646f899c616ac6d9923681c75127e5e08d3 precision 7c59fb82ca29078f57467fdf82312b927280c1c98634d75555551a135ec89fea
+Follow-up e7f276ef8f634fe01321dc7a8d50c09bb963e78fe5a0d45c6e996e2ab1f9f650
+Fitting orla ten-checked
+Verified orla ten-checked [16.6, 18.4, 20.2, 22.6, 26.2, 28.2, 28.4] SHA256 6430d42eba2fdc768b74864cafa3ee1a2d4a30fac6968b450ddfe6b74cf30894 9.428 s
+before clear False penetrating triangles [8, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.9585, 0.956]
+after clear True penetrating triangles [0, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.9606, 0.9606]
+Fitting arun ten-checked
+Verified arun ten-checked [14.8, 21.0, 23.2, 26.8, 32.4, 36.0, 36.6] SHA256 c2056c73a0afe90b36fca1a8bdf8e58547bc8771d06a4e2b021b0cc70d083ced 10.051 s
+before clear False penetrating triangles [0, 146] satellite mm2 [0.0, 27.239] aperture IoU [0.7366, 0.6132]
+after clear True penetrating triangles [0, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.9389, 0.9353]
+Fitting orla direct-checked
+Verified orla direct-checked [16.2, 17.4, 18.8, 21.2, 25.0, 27.6, 28.0] SHA256 8eae4842841e5a79372516642d3cab04ebf79ce947d0665092752b4036b285d9 7.897 s
+before clear False penetrating triangles [10, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.9016, 0.9076]
+after clear True penetrating triangles [0, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.9546, 0.9589]
+Fitting arun direct-checked
+Verified arun direct-checked [16.0, 20.8, 22.4, 26.8, 33.4, 36.4, 36.2] SHA256 d2898f49df45e4af5b499815afd3efa562d660a33a4291fc9af73a7bf2968311 7.827 s
+before clear True penetrating triangles [0, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.9211, 0.9245]
+after clear True penetrating triangles [0, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.9412, 0.9347]
+Fitting orla four-checked
+Verified orla four-checked [16.4, 18.2, 20.0, 22.4, 26.2, 28.6, 28.6] SHA256 688e3d84224a9c5b1eac986705b9b92b76c736ce17b726adc05d0dc5a0edcb4f 10.295 s
+before clear False penetrating triangles [2, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.9602, 0.9561]
+after clear True penetrating triangles [0, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.9615, 0.9608]
+Fitting arun four-checked
+Verified arun four-checked [15.4, 21.4, 23.8, 27.4, 32.4, 36.0, 36.6] SHA256 00e5304d4206e42b761b25aeacccd95f467f9c41c4baeff18fbd42f77cfc3ddc 9.217 s
+before clear False penetrating triangles [0, 186] satellite mm2 [0.0, 41.068] aperture IoU [0.9344, 0.6796]
+after clear True penetrating triangles [0, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.943, 0.9335]
+Fitting orla off-checked
+Verified orla off-checked [16.0, 18.2, 20.4, 21.8, 25.4, 28.6, 29.6] SHA256 7fc5843a33e1df2af043ab2a1254457d11869475ef3bdc387ebbd19dfd8abc3e 8.049 s
+before clear False penetrating triangles [10, 75] satellite mm2 [0.0, 0.0] aperture IoU [0.9583, 0.9612]
+after clear True penetrating triangles [0, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.959, 0.9609]
+Reused orla four-checked 688e3d84224a9c5b1eac986705b9b92b76c736ce17b726adc05d0dc5a0edcb4f
+Fitting orla ring-checked
+Verified orla ring-checked [16.4, 18.4, 20.0, 22.4, 26.0, 28.4, 28.8] SHA256 feebad25c3606f7217a628b661e274e2c4c09c03d7fd6c8922c66f0e7a2702a4 9.445 s
+before clear False penetrating triangles [8, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.9588, 0.9558]
+after clear True penetrating triangles [0, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.9607, 0.9607]
+Fitting orla poles-checked
+Verified orla poles-checked [16.6, 18.4, 20.0, 22.4, 26.0, 28.2, 28.6] SHA256 2aed5847a6dcb677ef03204b9e4116b43e9a5a581e81a830f23a4e9bf307dd1b 8.718 s
+before clear False penetrating triangles [8, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.9589, 0.9565]
+after clear True penetrating triangles [0, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.961, 0.9606]
+Reused orla ten-checked 6430d42eba2fdc768b74864cafa3ee1a2d4a30fac6968b450ddfe6b74cf30894
+Fitting orla alternative-checked
+Verified orla alternative-checked [16.2, 18.2, 20.4, 22.4, 26.0, 28.6, 29.2] SHA256 b9272ba5051b1921ed99b05e9639ee53683f89909a7af0325c3eb405ce97a818 9.452 s
+before clear False penetrating triangles [10, 52] satellite mm2 [0.0, 0.0] aperture IoU [0.9546, 0.9548]
+after clear True penetrating triangles [0, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.9557, 0.9568]
+Fitting orla solo-checked
+Verified orla solo-checked [16.6, 18.0, 19.6, 22.6, 26.0, 28.2, 28.6] SHA256 06147085ed13f109fa1398b845818317b2d9368da5be9dbde95ba9ed2439c686 8.853 s
+before clear False penetrating triangles [16, 6] satellite mm2 [0.0, 0.0] aperture IoU [0.906, 0.9308]
+after clear True penetrating triangles [0, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.9553, 0.9592]
+Reused orla direct-checked 8eae4842841e5a79372516642d3cab04ebf79ce947d0665092752b4036b285d9
+Fitting orla same-checked
+Verified orla same-checked [16.6, 18.8, 20.0, 21.6, 25.0, 28.2, 29.2] SHA256 d7395b6da936b94cf848f2bcbc698b9f1a433969e8a69f25435058f769e2a942 8.907 s
+before clear False penetrating triangles [8, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.957, 0.9567]
+after clear True penetrating triangles [0, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.9586, 0.9604]
+Fitting orla repeat-checked
+Verified orla repeat-checked [16.6, 18.6, 20.2, 22.2, 25.8, 28.6, 29.4] SHA256 120acb0ee0fc2c757b3200880297cdf5f7ac0e38d3d9450d823bc75d137fbf7d 9.505 s
+before clear False penetrating triangles [9, 52] satellite mm2 [0.0, 0.0] aperture IoU [0.9542, 0.9538]
+after clear True penetrating triangles [0, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.9557, 0.9557]
+Fitting orla directFour-checked
+Verified orla directFour-checked [16.2, 17.2, 18.8, 21.2, 25.0, 27.6, 28.2] SHA256 1d6b1952fd962648daddece302c8074bba99a4bfacb8cc95efb84252e7616086 8.599 s
+before clear False penetrating triangles [10, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.9019, 0.9093]
+after clear True penetrating triangles [0, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.9543, 0.9598]
+Fitting orla directOff-checked
+Verified orla directOff-checked [16.6, 18.2, 20.6, 22.4, 25.8, 28.8, 29.6] SHA256 899f175684f6ea9268452756a20065ed55e26ca9595d5b0ee6c3720bf0519e9d 9.196 s
+before clear False penetrating triangles [10, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.9041, 0.9106]
+after clear True penetrating triangles [0, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.9572, 0.956]
+Fitting arun off-checked
+Verified arun off-checked [16.8, 21.8, 24.4, 27.4, 32.2, 35.8, 36.2] SHA256 0bfe250cca4eefb73c617e0370adc97b93d29e53a220a175fb23329b11bf0bc9 7.906 s
+before clear False penetrating triangles [54, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.9352, 0.9226]
+after clear True penetrating triangles [0, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.9145, 0.9226]
+Reused arun four-checked 00e5304d4206e42b761b25aeacccd95f467f9c41c4baeff18fbd42f77cfc3ddc
+Fitting arun ring-checked
+Verified arun ring-checked [15.0, 20.8, 23.0, 26.8, 32.4, 36.0, 36.6] SHA256 0bb2593900c4ed57a3a2a1430830bea1612022f0af7eaf999ae54d1b4231c90e 7.942 s
+before clear False penetrating triangles [0, 126] satellite mm2 [0.0, 23.112] aperture IoU [0.7353, 0.6266]
+after clear True penetrating triangles [0, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.9392, 0.9341]
+Fitting arun poles-checked
+Verified arun poles-checked [15.2, 21.4, 23.8, 27.6, 32.8, 36.0, 36.6] SHA256 6174f9fa911d7da9bd497975df119a9c5aaadd2f58a30a1264909304a68c4887 15.835 s
+before clear False penetrating triangles [0, 127] satellite mm2 [0.0, 24.229] aperture IoU [0.7392, 0.6268]
+after clear True penetrating triangles [0, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.9419, 0.9352]
+Reused arun ten-checked c2056c73a0afe90b36fca1a8bdf8e58547bc8771d06a4e2b021b0cc70d083ced
+Fitting arun alternative-checked
+Verified arun alternative-checked [16.2, 21.0, 22.4, 26.4, 31.6, 34.8, 35.4] SHA256 336679ea23cc2b739cfaa66b9f1d9e3f8bc3a82a8337399b879663fe4ea7f332 7.978 s
+before clear True penetrating triangles [0, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.9315, 0.9228]
+after clear True penetrating triangles [0, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.9446, 0.937]
+Fitting arun solo-checked
+Verified arun solo-checked [14.4, 20.4, 22.4, 26.4, 32.8, 36.2, 36.2] SHA256 893bfe4cce4b3f195ad88d3964979162d3dc514ca956cd8ee51c2e1cc4c6b725 9.527 s
+before clear False penetrating triangles [0, 247] satellite mm2 [0.0, 45.97] aperture IoU [0.9083, 0.6514]
+after clear True penetrating triangles [0, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.9394, 0.9351]
+Reused arun direct-checked d2898f49df45e4af5b499815afd3efa562d660a33a4291fc9af73a7bf2968311
+Fitting arun directFour-checked
+Verified arun directFour-checked [15.6, 20.8, 22.8, 27.6, 33.6, 36.2, 36.0] SHA256 20e0fc6d8fa1cbcfcc6642ef241b14ecb82450a292bd63352a6e0073ca11a2ca 9.459 s
+before clear True penetrating triangles [0, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.9212, 0.9259]
+after clear True penetrating triangles [0, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.9381, 0.9348]
+Fitting arun directOff-checked
+Verified arun directOff-checked [16.8, 21.8, 24.0, 27.4, 32.4, 35.8, 36.0] SHA256 b62b3663156ea250cf249257d7c2b6f6d06ecffdb9bed9967639b02460a86044 10.54 s
+before clear False penetrating triangles [24, 63] satellite mm2 [0.0, 0.0] aperture IoU [0.9307, 0.9275]
+after clear True penetrating triangles [0, 0] satellite mm2 [0.0, 0.0] aperture IoU [0.9395, 0.9357]

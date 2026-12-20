@@ -1,0 +1,951 @@
+{
+  "published": false,
+  "design": {
+    "prior": "be58155772232667757004022c84c8233b91e45ff5d2ebdac856f9f36f7b25f6",
+    "repeat": "c22c4e882d3d6e67f233de4b21fa055d38edd9a3e6b4e097727257c48f097dee",
+    "code": {
+      "pipeline/depth/silhouette.py": "f92c53a76d381b387633f2c9298b84470afca0c3f7d4622abb1e95c5cc755797",
+      "proof/78-depth/correlation.py": "00db39046c2ca6aac717f669fdb38c959f999229216eeb3839fc7e573ccfdb27",
+      "proof/78-depth/hull_fit.py": "6b50bca797e72829ac86d319f08e4f4d75179332a67b5ff32f1ff0d0f907b5e4"
+    },
+    "lengthSpan": 0.640620609830923,
+    "scope": "Orla saved trials. Transfer to three previously studied sets. No new holdout.",
+    "experiment": "One coupled broad update from the coverage correction. Require opposite masks."
+  },
+  "glb": "4e7513c9a64fa02b6ac6df857a81e4d93b3973735edb083649a5dda3ac574b4e",
+  "role": "hull",
+  "source": "direct",
+  "checked": {
+    "inputs": {
+      "sheet": "a735781f1ca6129e7f201b2fcd15912ae172400075f12b29a5d417eeb0d43b88",
+      "normal": "edb8a98a0dc8976147fc3dc37c794f34e9cde8485760d9fec8fada4eb9ad55bb",
+      "depth": "86ff4b8ac241aec69398b6519a9073ab6eada588cb485a9b7cfaf8cafeb065a0",
+      "front": "cc71c557311621e94b4e3959c7dab2d60f181dc3c65b4e12f2dbc617316e99c9",
+      "conditioning": "f3732e85b16724cf4ac86277488035c0599e343695278f904c539d61a6fe5ce7"
+    },
+    "calibration": "ca9817a00251436ab41d370310c2808928e00f8eaaacfcc159f4d2dbde707255",
+    "native": "048b278536a4db9f2a72e892259fc39cd6a3b94335bc85475e70c76408989407",
+    "cameraCount": 10,
+    "used": [
+      "front",
+      "left45",
+      "left",
+      "left135",
+      "rear",
+      "right135",
+      "right",
+      "right45",
+      "above",
+      "below"
+    ],
+    "limits": {
+      "depth": {
+        "sigmaSpan": 0.0,
+        "repeatMedianMm": 1.4095191955566406,
+        "crossMedianMm": 5.271485121687881,
+        "toleranceSpan": 0.04634007119072247,
+        "toleranceMm": 2.8962544494201543
+      },
+      "local": {
+        "sigmaSpan": 0.096,
+        "repeatMedianMm": 0.5147568732500076,
+        "crossMedianMm": 0.38930988993077126,
+        "toleranceSpan": 0.012799150285796385,
+        "toleranceMm": 0.799946892862274
+      },
+      "fine": {
+        "sigmaSpan": 0.024,
+        "repeatMedianMm": 0.3886651024222374,
+        "crossMedianMm": 0.23448232378824224,
+        "toleranceSpan": 0.007708960340211657,
+        "toleranceMm": 0.4818100212632286
+      }
+    },
+    "steps": [
+      {
+        "system": {
+          "views": {
+            "front": {
+              "valid": 176754,
+              "missing": 21382,
+              "occluded": 1269,
+              "pixels": 154103,
+              "nonzero": 146458,
+              "rangeMedian": 1.251882553100586,
+              "rangeP95": 13.860879325866685,
+              "planeMedian": 0.749302076779248,
+              "mass": 100228.46266189637,
+              "cellPixels": 3,
+              "cells": 16579,
+              "coefficients": 704127
+            },
+            "left45": {
+              "valid": 184983,
+              "missing": 20509,
+              "occluded": 1080,
+              "pixels": 163394,
+              "nonzero": 156378,
+              "rangeMedian": 2.471072196960449,
+              "rangeP95": 12.818500566482545,
+              "planeMedian": 1.692962129093548,
+              "mass": 8347.635423150134,
+              "cellPixels": 3,
+              "cells": 17634,
+              "coefficients": 738645
+            },
+            "left": {
+              "valid": 197078,
+              "missing": 6472,
+              "occluded": 56,
+              "pixels": 190550,
+              "nonzero": 184932,
+              "rangeMedian": 3.1961441040039062,
+              "rangeP95": 23.253384399414056,
+              "planeMedian": 2.2560130895678405,
+              "mass": 31874.168142156348,
+              "cellPixels": 3,
+              "cells": 20797,
+              "coefficients": 837912
+            },
+            "left135": {
+              "valid": 169995,
+              "missing": 4386,
+              "occluded": 0,
+              "pixels": 165609,
+              "nonzero": 161931,
+              "rangeMedian": 5.132747650146484,
+              "rangeP95": 18.189912414550783,
+              "planeMedian": 3.2406923667670022,
+              "mass": 6248.7777438063085,
+              "cellPixels": 3,
+              "cells": 18218,
+              "coefficients": 718311
+            },
+            "rear": {
+              "valid": 153443,
+              "missing": 56,
+              "occluded": 0,
+              "pixels": 153387,
+              "nonzero": 153021,
+              "rangeMedian": 0.839447021484375,
+              "rangeP95": 13.409612083435045,
+              "planeMedian": 0.6503855275656645,
+              "mass": 83975.57565273158,
+              "cellPixels": 3,
+              "cells": 17223,
+              "coefficients": 666612
+            },
+            "right135": {
+              "valid": 165332,
+              "missing": 8131,
+              "occluded": 0,
+              "pixels": 157201,
+              "nonzero": 149723,
+              "rangeMedian": 4.539890289306641,
+              "rangeP95": 27.017536163330078,
+              "planeMedian": 3.123436162193259,
+              "mass": 5403.461117130448,
+              "cellPixels": 3,
+              "cells": 16874,
+              "coefficients": 674931
+            },
+            "right": {
+              "valid": 193505,
+              "missing": 4787,
+              "occluded": 100,
+              "pixels": 188618,
+              "nonzero": 183797,
+              "rangeMedian": 2.1947689056396484,
+              "rangeP95": 19.948227357864372,
+              "planeMedian": 1.5691074285719964,
+              "mass": 46437.563346015755,
+              "cellPixels": 3,
+              "cells": 20654,
+              "coefficients": 835902
+            },
+            "right45": {
+              "valid": 183511,
+              "missing": 19624,
+              "occluded": 1071,
+              "pixels": 162816,
+              "nonzero": 155278,
+              "rangeMedian": 2.9567041397094727,
+              "rangeP95": 12.3654043674469,
+              "planeMedian": 1.9836996818378714,
+              "mass": 8029.341186969848,
+              "cellPixels": 3,
+              "cells": 17496,
+              "coefficients": 731439
+            },
+            "above": {
+              "valid": 156680,
+              "missing": 1006,
+              "occluded": 150,
+              "pixels": 155524,
+              "nonzero": 155271,
+              "rangeMedian": 6.249198913574219,
+              "rangeP95": 26.06747283935547,
+              "planeMedian": 3.712994762330394,
+              "mass": 5432.206025855636,
+              "cellPixels": 4,
+              "cells": 9898,
+              "coefficients": 429474
+            },
+            "below": {
+              "valid": 167685,
+              "missing": 3957,
+              "occluded": 378,
+              "pixels": 163350,
+              "nonzero": 157987,
+              "rangeMedian": 15.097496032714844,
+              "rangeP95": 132.9664600372314,
+              "planeMedian": 9.107734175683449,
+              "mass": 1356.9560718866696,
+              "cellPixels": 4,
+              "cells": 10179,
+              "coefficients": 462057
+            }
+          },
+          "iterations": 1,
+          "relativeResidual": 0.003756263959653484
+        },
+        "length": 40.038788114432684,
+        "exterior": {
+          "front": {
+            "active": 18,
+            "area": 150.44141813100097,
+            "peak": 5.979688559311111
+          },
+          "rear": {
+            "active": 18,
+            "area": 150.44141813100097,
+            "peak": 7.351117556778745
+          },
+          "left": {
+            "active": 158,
+            "area": 265.8480646068224,
+            "peak": 4.286368931020771
+          },
+          "right": {
+            "active": 158,
+            "area": 265.8480646068224,
+            "peak": 6.0538388902718845
+          }
+        },
+        "peak": 1.0032958886984065
+      }
+    ],
+    "trials": [
+      {
+        "gain": 1.0,
+        "reach": 6.0,
+        "coverage": [
+          {
+            "lost": {
+              "front": 757,
+              "left45": 457,
+              "left": 857,
+              "left135": 23,
+              "rear": 531,
+              "right135": 277,
+              "right": 380,
+              "right45": 204,
+              "above": 712,
+              "below": 873
+            },
+            "additionalLocks": 1266
+          },
+          {
+            "lost": {
+              "front": 2,
+              "left45": 4,
+              "left": 0,
+              "left135": 0,
+              "rear": 0,
+              "right135": 0,
+              "right": 0,
+              "right45": 4,
+              "above": 0,
+              "below": 0
+            },
+            "additionalLocks": 22
+          },
+          {
+            "lost": {
+              "front": 0,
+              "left45": 0,
+              "left": 0,
+              "left135": 0,
+              "rear": 0,
+              "right135": 0,
+              "right": 0,
+              "right45": 0,
+              "above": 0,
+              "below": 0
+            },
+            "additionalLocks": 0
+          }
+        ],
+        "safety": {
+          "ok": true,
+          "minSignedRatio": 0.9687386975957307,
+          "intersections": 0
+        },
+        "eyesClear": true,
+        "satellites": [
+          0,
+          0
+        ]
+      }
+    ],
+    "parent": "4bd353a84e9cd8165230a26716ddf825716a28c70b9f36b1a9c60db1cedfcb51",
+    "parentCage": "c378b025ce0a7a1dcb8f837b982a9bc7ed2595daa40fed1e71123b7ab69e7fea",
+    "published": false,
+    "safety": {
+      "ok": true,
+      "minSignedRatio": 0.9687386975957307,
+      "intersections": 0
+    },
+    "after": {
+      "optical": [
+        {
+          "n": 9755,
+          "target": 10153,
+          "components": 1,
+          "satellitePx": 0,
+          "satelliteMm2": 0.0,
+          "spillMm2": 1.8030405044555664,
+          "missMm2": 7.733702659606934,
+          "iou": 0.9377068327817792
+        },
+        {
+          "n": 7800,
+          "target": 8110,
+          "components": 1,
+          "satellitePx": 0,
+          "satelliteMm2": 0.0,
+          "spillMm2": 1.6838312149047852,
+          "missMm2": 6.303191184997559,
+          "iou": 0.9348169767724674
+        }
+      ],
+      "poses": {
+        "Rest": [
+          {
+            "trianglesChecked": 8476,
+            "intersections": 0,
+            "verticesInside": 0,
+            "minimumScaledRadius": 1.0010823393444535,
+            "lowerBoundMm": 0.014485437507261322,
+            "witness": [
+              8254,
+              32163,
+              95620
+            ],
+            "envelopeScale": 1.0000001369005553
+          },
+          {
+            "trianglesChecked": 8123,
+            "intersections": 0,
+            "verticesInside": 0,
+            "minimumScaledRadius": 1.0010876949834007,
+            "lowerBoundMm": 0.014269769075290522,
+            "witness": [
+              27922,
+              80302,
+              111358
+            ],
+            "envelopeScale": 1.0000001130010763
+          }
+        ],
+        "Left50": [
+          {
+            "trianglesChecked": 8476,
+            "intersections": 0,
+            "verticesInside": 0,
+            "minimumScaledRadius": 1.0010823393444608,
+            "lowerBoundMm": 0.014485437507359351,
+            "witness": [
+              8254,
+              32163,
+              95620
+            ],
+            "envelopeScale": 1.000000136900553
+          },
+          {
+            "trianglesChecked": 8123,
+            "intersections": 0,
+            "verticesInside": 0,
+            "minimumScaledRadius": 1.0010876949834056,
+            "lowerBoundMm": 0.014269769075354604,
+            "witness": [
+              27922,
+              80302,
+              111358
+            ],
+            "envelopeScale": 1.0000001130010758
+          }
+        ],
+        "Left": [
+          {
+            "trianglesChecked": 8476,
+            "intersections": 0,
+            "verticesInside": 0,
+            "minimumScaledRadius": 1.0010823393444568,
+            "lowerBoundMm": 0.014485437507305883,
+            "witness": [
+              8254,
+              32163,
+              95620
+            ],
+            "envelopeScale": 1.0000001369005544
+          },
+          {
+            "trianglesChecked": 8123,
+            "intersections": 0,
+            "verticesInside": 0,
+            "minimumScaledRadius": 1.0010876949834038,
+            "lowerBoundMm": 0.014269769075331291,
+            "witness": [
+              27922,
+              80302,
+              111358
+            ],
+            "envelopeScale": 1.0000001130010754
+          }
+        ],
+        "Right50": [
+          {
+            "trianglesChecked": 8476,
+            "intersections": 0,
+            "verticesInside": 0,
+            "minimumScaledRadius": 1.0010823393444594,
+            "lowerBoundMm": 0.014485437507341522,
+            "witness": [
+              8254,
+              32163,
+              95620
+            ],
+            "envelopeScale": 1.000000136900553
+          },
+          {
+            "trianglesChecked": 8123,
+            "intersections": 0,
+            "verticesInside": 0,
+            "minimumScaledRadius": 1.0010876949834053,
+            "lowerBoundMm": 0.014269769075351697,
+            "witness": [
+              27922,
+              80302,
+              111358
+            ],
+            "envelopeScale": 1.0000001130010763
+          }
+        ],
+        "Right": [
+          {
+            "trianglesChecked": 8476,
+            "intersections": 0,
+            "verticesInside": 0,
+            "minimumScaledRadius": 1.0010823393444572,
+            "lowerBoundMm": 0.014485437507311813,
+            "witness": [
+              8254,
+              32163,
+              95620
+            ],
+            "envelopeScale": 1.0000001369005533
+          },
+          {
+            "trianglesChecked": 8123,
+            "intersections": 0,
+            "verticesInside": 0,
+            "minimumScaledRadius": 1.0010876949834036,
+            "lowerBoundMm": 0.014269769075328379,
+            "witness": [
+              27922,
+              80302,
+              111358
+            ],
+            "envelopeScale": 1.0000001130010754
+          }
+        ],
+        "Nod50": [
+          {
+            "trianglesChecked": 8476,
+            "intersections": 0,
+            "verticesInside": 0,
+            "minimumScaledRadius": 1.0010823393444552,
+            "lowerBoundMm": 0.014485437507285091,
+            "witness": [
+              8254,
+              32163,
+              95620
+            ],
+            "envelopeScale": 1.0000001369005551
+          },
+          {
+            "trianglesChecked": 8123,
+            "intersections": 0,
+            "verticesInside": 0,
+            "minimumScaledRadius": 1.0010876949834013,
+            "lowerBoundMm": 0.014269769075299246,
+            "witness": [
+              27922,
+              80302,
+              111358
+            ],
+            "envelopeScale": 1.0000001130010752
+          }
+        ],
+        "Nod": [
+          {
+            "trianglesChecked": 8476,
+            "intersections": 0,
+            "verticesInside": 0,
+            "minimumScaledRadius": 1.00108233934445,
+            "lowerBoundMm": 0.014485437507213794,
+            "witness": [
+              8254,
+              32163,
+              95620
+            ],
+            "envelopeScale": 1.0000001369005567
+          },
+          {
+            "trianglesChecked": 8123,
+            "intersections": 0,
+            "verticesInside": 0,
+            "minimumScaledRadius": 1.0010876949833998,
+            "lowerBoundMm": 0.014269769075278873,
+            "witness": [
+              27922,
+              80302,
+              111358
+            ],
+            "envelopeScale": 1.0000001130010765
+          }
+        ],
+        "Up50": [
+          {
+            "trianglesChecked": 8476,
+            "intersections": 0,
+            "verticesInside": 0,
+            "minimumScaledRadius": 1.0010823393444472,
+            "lowerBoundMm": 0.014485437507178144,
+            "witness": [
+              8254,
+              32163,
+              95620
+            ],
+            "envelopeScale": 1.0000001369005576
+          },
+          {
+            "trianglesChecked": 8123,
+            "intersections": 0,
+            "verticesInside": 0,
+            "minimumScaledRadius": 1.0010876949833953,
+            "lowerBoundMm": 0.014269769075220613,
+            "witness": [
+              27922,
+              80302,
+              111358
+            ],
+            "envelopeScale": 1.0000001130010765
+          }
+        ],
+        "Up": [
+          {
+            "trianglesChecked": 8476,
+            "intersections": 0,
+            "verticesInside": 0,
+            "minimumScaledRadius": 1.001082339344452,
+            "lowerBoundMm": 0.014485437507240538,
+            "witness": [
+              8254,
+              32163,
+              95620
+            ],
+            "envelopeScale": 1.0000001369005567
+          },
+          {
+            "trianglesChecked": 8123,
+            "intersections": 0,
+            "verticesInside": 0,
+            "minimumScaledRadius": 1.001087694983401,
+            "lowerBoundMm": 0.014269769075296333,
+            "witness": [
+              27922,
+              80302,
+              111358
+            ],
+            "envelopeScale": 1.0000001130010752
+          }
+        ],
+        "Tilt50": [
+          {
+            "trianglesChecked": 8476,
+            "intersections": 0,
+            "verticesInside": 0,
+            "minimumScaledRadius": 1.0010823393444492,
+            "lowerBoundMm": 0.014485437507204888,
+            "witness": [
+              8254,
+              32163,
+              95620
+            ],
+            "envelopeScale": 1.0000001369005573
+          },
+          {
+            "trianglesChecked": 8123,
+            "intersections": 0,
+            "verticesInside": 0,
+            "minimumScaledRadius": 1.0010876949833987,
+            "lowerBoundMm": 0.014269769075264309,
+            "witness": [
+              27922,
+              80302,
+              111358
+            ],
+            "envelopeScale": 1.0000001130010765
+          }
+        ],
+        "Tilt": [
+          {
+            "trianglesChecked": 8476,
+            "intersections": 0,
+            "verticesInside": 0,
+            "minimumScaledRadius": 1.001082339344453,
+            "lowerBoundMm": 0.014485437507255384,
+            "witness": [
+              8254,
+              32163,
+              95620
+            ],
+            "envelopeScale": 1.0000001369005558
+          },
+          {
+            "trianglesChecked": 8123,
+            "intersections": 0,
+            "verticesInside": 0,
+            "minimumScaledRadius": 1.0010876949834013,
+            "lowerBoundMm": 0.014269769075299251,
+            "witness": [
+              27922,
+              80302,
+              111358
+            ],
+            "envelopeScale": 1.0000001130010756
+          }
+        ]
+      },
+      "clear": true
+    },
+    "rig": {
+      "joints": 52,
+      "components": 1,
+      "triangles": 137308,
+      "minHeadWeightOnFace": 1.0,
+      "poses": {
+        "Rest": {
+          "intersections": 0,
+          "minAreaRatio": 0.9999999999999661,
+          "p01AreaRatio": 0.9999999999999993,
+          "maxAreaRatio": 1.0000000000001874
+        },
+        "Left50": {
+          "intersections": 0,
+          "minAreaRatio": 0.6157932942522386,
+          "p01AreaRatio": 0.8989410721474744,
+          "maxAreaRatio": 1.3491840778844861
+        },
+        "Left": {
+          "intersections": 0,
+          "minAreaRatio": 0.24217682039596244,
+          "p01AreaRatio": 0.8249670002107677,
+          "maxAreaRatio": 1.7153210286365501
+        },
+        "Right50": {
+          "intersections": 0,
+          "minAreaRatio": 0.6577530687016797,
+          "p01AreaRatio": 0.9126490282464664,
+          "maxAreaRatio": 1.3869290167715618
+        },
+        "Right": {
+          "intersections": 0,
+          "minAreaRatio": 0.33413523078320595,
+          "p01AreaRatio": 0.8364030765795036,
+          "maxAreaRatio": 1.754887758795825
+        },
+        "Nod50": {
+          "intersections": 0,
+          "minAreaRatio": 0.7052351342484582,
+          "p01AreaRatio": 0.8788089726863655,
+          "maxAreaRatio": 1.1419167978376492
+        },
+        "Nod": {
+          "intersections": 0,
+          "minAreaRatio": 0.42874500455700304,
+          "p01AreaRatio": 0.7869553289283658,
+          "maxAreaRatio": 1.3403972794331882
+        },
+        "Up50": {
+          "intersections": 0,
+          "minAreaRatio": 0.9079472840600197,
+          "p01AreaRatio": 0.9554966558153773,
+          "maxAreaRatio": 1.3134786666735874
+        },
+        "Up": {
+          "intersections": 0,
+          "minAreaRatio": 0.8197993738393525,
+          "p01AreaRatio": 0.9213173046379042,
+          "maxAreaRatio": 1.6646481788105605
+        },
+        "Tilt50": {
+          "intersections": 0,
+          "minAreaRatio": 0.8437131047455562,
+          "p01AreaRatio": 0.9458219750600012,
+          "maxAreaRatio": 1.2210118336935532
+        },
+        "Tilt": {
+          "intersections": 0,
+          "minAreaRatio": 0.7056974145957925,
+          "p01AreaRatio": 0.8950014937393042,
+          "maxAreaRatio": 1.4734949322949529
+        }
+      }
+    },
+    "sha256": "4e7513c9a64fa02b6ac6df857a81e4d93b3973735edb083649a5dda3ac574b4e",
+    "cageHash": "09f7f51a247f959f190053b1e8b3a037cbf4db0f015a535aee2d84c0b38cc85d",
+    "translationMm": [
+      0.0,
+      0.0
+    ]
+  },
+  "parent": "d2898f49df45e4af5b499815afd3efa562d660a33a4291fc9af73a7bf2968311",
+  "intermediate": "4bd353a84e9cd8165230a26716ddf825716a28c70b9f36b1a9c60db1cedfcb51",
+  "section": [
+    {
+      "below": 5,
+      "halfChord": 14,
+      "width": 16.0,
+      "height": 18.528594970703125,
+      "area": 286.5853576660156
+    },
+    {
+      "below": 12,
+      "halfChord": 17,
+      "width": 20.4,
+      "height": 23.173439025878906,
+      "area": 466.4496154785156
+    },
+    {
+      "below": 19,
+      "halfChord": 21,
+      "width": 22.0,
+      "height": 24.3997802734375,
+      "area": 553.9990234375
+    },
+    {
+      "below": 26,
+      "halfChord": 24,
+      "width": 26.6,
+      "height": 25.80811309814453,
+      "area": 684.4108276367188
+    },
+    {
+      "below": 31,
+      "halfChord": 25,
+      "width": 33.4,
+      "height": 25.845840454101562,
+      "area": 808.0134887695312
+    },
+    {
+      "below": 35,
+      "halfChord": 25,
+      "width": 36.599999999999994,
+      "height": 26.122940063476562,
+      "area": 846.3947143554688
+    },
+    {
+      "below": 37,
+      "halfChord": 25,
+      "width": 36.0,
+      "height": 25.615882873535156,
+      "area": 810.270263671875
+    }
+  ],
+  "sweep": {
+    "glb": "4e7513c9a64fa02b6ac6df857a81e4d93b3973735edb083649a5dda3ac574b4e",
+    "checker": "7e72962c44f69f3d45980b0be6615fdef478d07b79c4f32d1f7f71f60bb65ddf",
+    "viewer": "a062a51cad89af960b3a8df4439d2eb37324f221c2d06e46b494c7293097c426",
+    "cutMm": -148.0,
+    "totalSkin": 253056,
+    "outsidePatch": 115748,
+    "skinRigid": 125544,
+    "skinMoving": 11764,
+    "outerRigid": 101416,
+    "outerMoving": 11764,
+    "eyes": 7936,
+    "skinStaticContacts": 0,
+    "eyeStaticContacts": 0,
+    "maxStepDegrees": 3.0,
+    "arcs": {
+      "Left": {
+        "angles": [
+          -46,
+          0,
+          0
+        ],
+        "trianglesChecked": 188224,
+        "chords": 16,
+        "subdivisions": 0,
+        "maximumChordBoundMm": 0.03605178807236978,
+        "areaLower": 0.21523829944836112,
+        "areaUpper": 1.7201983367046452,
+        "unresolved": []
+      },
+      "Right": {
+        "angles": [
+          46,
+          0,
+          0
+        ],
+        "trianglesChecked": 188224,
+        "chords": 16,
+        "subdivisions": 0,
+        "maximumChordBoundMm": 0.03605178807236978,
+        "areaLower": 0.30257016381298124,
+        "areaUpper": 1.7857963957064495,
+        "unresolved": []
+      },
+      "Nod": {
+        "angles": [
+          0,
+          24,
+          0
+        ],
+        "trianglesChecked": 94112,
+        "chords": 8,
+        "subdivisions": 0,
+        "maximumChordBoundMm": 0.03925487690488657,
+        "areaLower": 0.4037792430352937,
+        "areaUpper": 1.3444853124877243,
+        "unresolved": []
+      },
+      "Up": {
+        "angles": [
+          0,
+          -25,
+          0
+        ],
+        "trianglesChecked": 105876,
+        "chords": 9,
+        "subdivisions": 0,
+        "maximumChordBoundMm": 0.033654729999388365,
+        "areaLower": 0.8043071368022566,
+        "areaUpper": 1.6724143885145972,
+        "unresolved": []
+      },
+      "Tilt": {
+        "angles": [
+          0,
+          0,
+          18
+        ],
+        "trianglesChecked": 70584,
+        "chords": 6,
+        "subdivisions": 0,
+        "maximumChordBoundMm": 0.03925487690488657,
+        "areaLower": 0.6838903113985878,
+        "areaUpper": 1.508407953081922,
+        "unresolved": []
+      }
+    },
+    "passed": true
+  },
+  "coverage": {
+    "front": {
+      "gained": 1064,
+      "lost": 0
+    },
+    "left45": {
+      "gained": 2727,
+      "lost": 0
+    },
+    "left": {
+      "gained": 7950,
+      "lost": 0
+    },
+    "left135": {
+      "gained": 7305,
+      "lost": 0
+    },
+    "rear": {
+      "gained": 1139,
+      "lost": 0
+    },
+    "right135": {
+      "gained": 5494,
+      "lost": 0
+    },
+    "right": {
+      "gained": 1819,
+      "lost": 0
+    },
+    "right45": {
+      "gained": 4819,
+      "lost": 0
+    },
+    "above": {
+      "gained": 1173,
+      "lost": 0
+    },
+    "below": {
+      "gained": 1244,
+      "lost": 0
+    }
+  },
+  "additional": {
+    "front": {
+      "lost": 0,
+      "gained": 1
+    },
+    "left45": {
+      "lost": 0,
+      "gained": 131
+    },
+    "left": {
+      "lost": 0,
+      "gained": 56
+    },
+    "left135": {
+      "lost": 0,
+      "gained": 628
+    },
+    "rear": {
+      "lost": 0,
+      "gained": 0
+    },
+    "right135": {
+      "lost": 0,
+      "gained": 233
+    },
+    "right": {
+      "lost": 0,
+      "gained": 71
+    },
+    "right45": {
+      "lost": 0,
+      "gained": 478
+    },
+    "above": {
+      "lost": 0,
+      "gained": 28
+    },
+    "below": {
+      "lost": 0,
+      "gained": 16
+    }
+  }
+}

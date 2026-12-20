@@ -1,0 +1,859 @@
+{
+  "study": "9db187c8bc565b567818b81aedc762b4381719448a05178465e3efc9ef39ee70",
+  "target": "290056be08bfaca2f56cbeab3527ea2fbcd0435206a5f2d621944d20b351885e",
+  "source": "6430d42eba2fdc768b74864cafa3ee1a2d4a30fac6968b450ddfe6b74cf30894",
+  "other": "25df97a6dadb117059ca636cc1590e11886d30cb72bb8e25e53cbf4a0541d2b7",
+  "band": "2e71f42c9e402e411eca90d36c6ff9ad2758266645abfcef57b1a8c2f0222d0d",
+  "support": "9aa96beeaab6cab8f3c3dde64224ae1d8c49bffdfbeffd0824b5669bcc023e29",
+  "camera": "0a133b04ec7e0f0a8479842eb00a21d6a8331f4f80aedb96b03b4029e4991c09",
+  "limits": "7c59fb82ca29078f57467fdf82312b927280c1c98634d75555551a135ec89fea",
+  "ridge": "7c5e61f288dedb753f3e9e5145419f00cc43ef011379e8d2a8276626c1e617c2",
+  "baseline": {
+    "height": 2.389404296875,
+    "errors": [
+      5.0963897705078125,
+      7.604209899902344,
+      6.5517730712890625,
+      5.486152648925781,
+      2.9460296630859375
+    ],
+    "peakNormal": 37.309656238925356,
+    "angularMedian": 20.18442303583415
+  },
+  "membrane": {
+    "height": 0.3443565368652344,
+    "errors": [
+      6.292510986328125,
+      7.5360107421875,
+      6.360267639160156,
+      6.431922912597656,
+      5.456993103027344
+    ],
+    "peakNormal": 10.306783494645511,
+    "angularMedian": 6.575021397117787
+  },
+  "trials": {
+    "local-lock": {
+      "start": {
+        "height": 2.389404296875,
+        "errors": [
+          5.0963897705078125,
+          7.604209899902344,
+          6.5517730712890625,
+          5.486152648925781,
+          2.9460296630859375
+        ],
+        "peakNormal": 37.309656238925356,
+        "angularMedian": 20.18442303583415
+      },
+      "sigma": 6.0,
+      "peak": 1.6067368247682405,
+      "filtered": {
+        "height": 0.9811592102050781,
+        "errors": [
+          5.007408142089844,
+          6.631744384765625,
+          5.435096740722656,
+          5.143775939941406,
+          3.6181488037109375
+        ],
+        "peakNormal": 20.827436123095456,
+        "angularMedian": 10.624208666580465
+      },
+      "final": {
+        "height": 2.1254501342773438,
+        "errors": [
+          5.0963897705078125,
+          7.604209899902344,
+          6.5517730712890625,
+          5.488929748535156,
+          3.47393798828125
+        ],
+        "peakNormal": 33.508811716379505,
+        "angularMedian": 19.737849287162533
+      },
+      "loss": [
+        {
+          "lost": {
+            "atlasFront": 12329,
+            "left45": 1958,
+            "left": 6888,
+            "left135": 1025,
+            "rear": 12389,
+            "right135": 1601,
+            "right": 9170,
+            "right45": 1795,
+            "above": 9071,
+            "below": 10075,
+            "front": 6798
+          },
+          "additionalLocks": 2849
+        },
+        {
+          "lost": {
+            "atlasFront": 0,
+            "left45": 0,
+            "left": 0,
+            "left135": 0,
+            "rear": 0,
+            "right135": 0,
+            "right": 0,
+            "right45": 2,
+            "above": 0,
+            "below": 0,
+            "front": 0
+          },
+          "additionalLocks": 5
+        },
+        {
+          "lost": {
+            "atlasFront": 0,
+            "left45": 0,
+            "left": 0,
+            "left135": 0,
+            "rear": 0,
+            "right135": 0,
+            "right": 0,
+            "right45": 0,
+            "above": 0,
+            "below": 0,
+            "front": 0
+          },
+          "additionalLocks": 0
+        }
+      ],
+      "skin": "96c68c0645eb13e991ba575477a11597a1b0afb06fa07c9c2df0bfd0a57019ce",
+      "safety": {
+        "ok": true,
+        "minSignedRatio": 0.8086406747368416,
+        "intersections": 0
+      },
+      "section": [
+        16.8,
+        18.8,
+        20.4,
+        22.6,
+        26.2,
+        28.0,
+        28.2
+      ],
+      "changes": {
+        "atlasFront": {
+          "depth": -0.9854125369991418,
+          "local": -0.20947150999446884,
+          "fine": 0.08460782259753774
+        },
+        "left": {
+          "depth": -0.6951594119117943,
+          "local": 1.0272536138421828,
+          "fine": 0.17735559403644352
+        },
+        "rear": {
+          "depth": -0.9201660981860704,
+          "local": 1.0110772178038852,
+          "fine": 0.19802694031554324
+        },
+        "right": {
+          "depth": -0.3940745833014403,
+          "local": 0.3828673020347839,
+          "fine": -0.006267989780572858
+        },
+        "front": {
+          "depth": -0.6656283328216439,
+          "local": -0.48463305132157575,
+          "fine": 0.16692856783739884
+        }
+      }
+    },
+    "local-normal": {
+      "start": {
+        "height": 2.389404296875,
+        "errors": [
+          5.0963897705078125,
+          7.604209899902344,
+          6.5517730712890625,
+          5.486152648925781,
+          2.9460296630859375
+        ],
+        "peakNormal": 37.309656238925356,
+        "angularMedian": 20.18442303583415
+      },
+      "sigma": 6.0,
+      "peak": 1.6067368247682405,
+      "filtered": {
+        "height": 0.9811592102050781,
+        "errors": [
+          5.007408142089844,
+          6.631744384765625,
+          5.435096740722656,
+          5.143775939941406,
+          3.6181488037109375
+        ],
+        "peakNormal": 20.827436123095456,
+        "angularMedian": 10.624208666580465
+      },
+      "obstacle": {
+        "steps": 160,
+        "status": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+        "active": 508,
+        "violation": 0.0015474038024165804,
+        "evaluations": 161,
+        "obstacles": {
+          "atlasFront": {
+            "lost": 12329,
+            "rows": 498
+          },
+          "left45": {
+            "lost": 1958,
+            "rows": 312
+          },
+          "left": {
+            "lost": 6888,
+            "rows": 371
+          },
+          "left135": {
+            "lost": 1025,
+            "rows": 299
+          },
+          "rear": {
+            "lost": 12389,
+            "rows": 567
+          },
+          "right135": {
+            "lost": 1601,
+            "rows": 251
+          },
+          "right": {
+            "lost": 9170,
+            "rows": 420
+          },
+          "right45": {
+            "lost": 1795,
+            "rows": 260
+          },
+          "above": {
+            "lost": 9071,
+            "rows": 354
+          },
+          "below": {
+            "lost": 10075,
+            "rows": 530
+          },
+          "front": {
+            "lost": 6798,
+            "rows": 303
+          }
+        },
+        "peak": 1.3658142360622423
+      },
+      "proposed": {
+        "height": 1.2450370788574219,
+        "errors": [
+          6.07122802734375,
+          7.828269958496094,
+          6.576896667480469,
+          6.0773773193359375,
+          4.310173034667969
+        ],
+        "peakNormal": 25.16919820314586,
+        "angularMedian": 13.97273032171073
+      },
+      "final": {
+        "height": 1.2227325439453125,
+        "errors": [
+          6.1224822998046875,
+          7.833869934082031,
+          6.572441101074219,
+          6.0546875,
+          4.29461669921875
+        ],
+        "peakNormal": 24.971704454955532,
+        "angularMedian": 14.301161121406656
+      },
+      "loss": [
+        {
+          "lost": {
+            "atlasFront": 83,
+            "left45": 221,
+            "left": 196,
+            "left135": 188,
+            "rear": 151,
+            "right135": 63,
+            "right": 131,
+            "right45": 5,
+            "above": 277,
+            "below": 1,
+            "front": 0
+          },
+          "additionalLocks": 160
+        },
+        {
+          "lost": {
+            "atlasFront": 86,
+            "left45": 0,
+            "left": 3,
+            "left135": 0,
+            "rear": 14,
+            "right135": 0,
+            "right": 9,
+            "right45": 0,
+            "above": 74,
+            "below": 33,
+            "front": 65
+          },
+          "additionalLocks": 90
+        },
+        {
+          "lost": {
+            "atlasFront": 2,
+            "left45": 0,
+            "left": 11,
+            "left135": 0,
+            "rear": 0,
+            "right135": 0,
+            "right": 0,
+            "right45": 0,
+            "above": 1,
+            "below": 0,
+            "front": 0
+          },
+          "additionalLocks": 18
+        },
+        {
+          "lost": {
+            "atlasFront": 0,
+            "left45": 0,
+            "left": 0,
+            "left135": 0,
+            "rear": 0,
+            "right135": 0,
+            "right": 0,
+            "right45": 0,
+            "above": 0,
+            "below": 0,
+            "front": 0
+          },
+          "additionalLocks": 0
+        }
+      ],
+      "skin": "3db38854f958c4e254a9ea74b5510c888ddf485b487d3eac5b0c43ed9e4bcdbd",
+      "safety": {
+        "ok": true,
+        "minSignedRatio": 0.8206811899544576,
+        "intersections": 0
+      },
+      "section": [
+        16.8,
+        18.8,
+        20.4,
+        22.6,
+        26.2,
+        28.0,
+        28.2
+      ],
+      "changes": {
+        "atlasFront": {
+          "depth": -1.1052400444795496,
+          "local": -0.05083184262407725,
+          "fine": 0.22034965861414957
+        },
+        "left": {
+          "depth": -1.0026281694707984,
+          "local": 1.4157010785420643,
+          "fine": 0.29664054797725603
+        },
+        "rear": {
+          "depth": -1.056052129699403,
+          "local": 1.1141761952254525,
+          "fine": 0.3359385594638775
+        },
+        "right": {
+          "depth": -0.9585113957542357,
+          "local": 0.8370510407895881,
+          "fine": 0.09907467717686913
+        },
+        "front": {
+          "depth": -0.9371212550717711,
+          "local": -0.36327421747888167,
+          "fine": 0.1987525017891012
+        }
+      }
+    },
+    "full-normal": {
+      "start": {
+        "height": 2.389404296875,
+        "errors": [
+          5.0963897705078125,
+          7.604209899902344,
+          6.5517730712890625,
+          5.486152648925781,
+          2.9460296630859375
+        ],
+        "peakNormal": 37.309656238925356,
+        "angularMedian": 20.18442303583415
+      },
+      "sigma": 12.0,
+      "peak": 2.8938141922030116,
+      "filtered": {
+        "height": 0.42488861083984375,
+        "errors": [
+          4.861961364746094,
+          6.193214416503906,
+          5.048622131347656,
+          5.112327575683594,
+          4.103187561035156
+        ],
+        "peakNormal": 10.95580688881299,
+        "angularMedian": 6.133066868285544
+      },
+      "obstacle": {
+        "steps": 160,
+        "status": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+        "active": 636,
+        "violation": 0.002228861195050058,
+        "evaluations": 161,
+        "obstacles": {
+          "atlasFront": {
+            "lost": 21899,
+            "rows": 613
+          },
+          "left45": {
+            "lost": 2873,
+            "rows": 363
+          },
+          "left": {
+            "lost": 11370,
+            "rows": 452
+          },
+          "left135": {
+            "lost": 2239,
+            "rows": 304
+          },
+          "rear": {
+            "lost": 21195,
+            "rows": 685
+          },
+          "right135": {
+            "lost": 2317,
+            "rows": 246
+          },
+          "right": {
+            "lost": 13638,
+            "rows": 463
+          },
+          "right45": {
+            "lost": 3004,
+            "rows": 340
+          },
+          "above": {
+            "lost": 14823,
+            "rows": 409
+          },
+          "below": {
+            "lost": 20837,
+            "rows": 698
+          },
+          "front": {
+            "lost": 11839,
+            "rows": 372
+          }
+        },
+        "peak": 2.371878890498861
+      },
+      "proposed": {
+        "height": 0.772613525390625,
+        "errors": [
+          6.318695068359375,
+          7.816413879394531,
+          6.625312805175781,
+          6.4422607421875,
+          5.1043853759765625
+        ],
+        "peakNormal": 17.38972135687648,
+        "angularMedian": 10.415542689149774
+      },
+      "final": {
+        "height": 0.7357254028320312,
+        "errors": [
+          6.394752502441406,
+          7.825340270996094,
+          6.621009826660156,
+          6.428901672363281,
+          5.093498229980469
+        ],
+        "peakNormal": 17.45850048711788,
+        "angularMedian": 10.634980433203365
+      },
+      "loss": [
+        {
+          "lost": {
+            "atlasFront": 186,
+            "left45": 555,
+            "left": 531,
+            "left135": 551,
+            "rear": 397,
+            "right135": 143,
+            "right": 361,
+            "right45": 7,
+            "above": 800,
+            "below": 2,
+            "front": 0
+          },
+          "additionalLocks": 169
+        },
+        {
+          "lost": {
+            "atlasFront": 116,
+            "left45": 0,
+            "left": 1,
+            "left135": 0,
+            "rear": 10,
+            "right135": 0,
+            "right": 19,
+            "right45": 0,
+            "above": 101,
+            "below": 55,
+            "front": 83
+          },
+          "additionalLocks": 101
+        },
+        {
+          "lost": {
+            "atlasFront": 6,
+            "left45": 0,
+            "left": 0,
+            "left135": 0,
+            "rear": 13,
+            "right135": 0,
+            "right": 0,
+            "right45": 0,
+            "above": 2,
+            "below": 1,
+            "front": 1
+          },
+          "additionalLocks": 28
+        },
+        {
+          "lost": {
+            "atlasFront": 0,
+            "left45": 0,
+            "left": 0,
+            "left135": 0,
+            "rear": 3,
+            "right135": 0,
+            "right": 0,
+            "right45": 0,
+            "above": 0,
+            "below": 0,
+            "front": 0
+          },
+          "additionalLocks": 1
+        },
+        {
+          "lost": {
+            "atlasFront": 0,
+            "left45": 0,
+            "left": 0,
+            "left135": 0,
+            "rear": 0,
+            "right135": 0,
+            "right": 0,
+            "right45": 0,
+            "above": 0,
+            "below": 0,
+            "front": 0
+          },
+          "additionalLocks": 0
+        }
+      ],
+      "skin": "af4280b1ad60a04f5c4aa58c8e697ded46f0aa2fd2e19cc9098afd18d8b81543",
+      "safety": {
+        "ok": true,
+        "minSignedRatio": 0.7460402925275943,
+        "intersections": 0
+      },
+      "section": [
+        16.8,
+        19.0,
+        20.4,
+        22.6,
+        26.2,
+        28.0,
+        28.0
+      ],
+      "changes": {
+        "atlasFront": {
+          "depth": -2.1835868882048692,
+          "local": 0.6686032457172308,
+          "fine": 0.411892368105804
+        },
+        "left": {
+          "depth": -1.9560345582890992,
+          "local": 2.642548867389649,
+          "fine": 0.5741570806448326
+        },
+        "rear": {
+          "depth": -3.178799307180369,
+          "local": 1.87291325850103,
+          "fine": 0.5756445402688604
+        },
+        "right": {
+          "depth": -2.3850712081189274,
+          "local": 1.039273144263414,
+          "fine": 0.15352242250583625
+        },
+        "front": {
+          "depth": -1.6582141584949528,
+          "local": -0.5052784941877164,
+          "fine": 0.2357110536556961
+        }
+      }
+    },
+    "reserve-normal": {
+      "start": {
+        "height": 1.7354888916015625,
+        "errors": [
+          5.5299072265625,
+          7.746315002441406,
+          6.541908264160156,
+          5.876060485839844,
+          3.8006134033203125
+        ],
+        "peakNormal": 30.423697260453732,
+        "angularMedian": 17.114442655670818
+      },
+      "sigma": 6.0,
+      "peak": 2.60774181447481,
+      "filtered": {
+        "height": 0.8053779602050781,
+        "errors": [
+          5.383750915527344,
+          6.886566162109375,
+          5.724159240722656,
+          5.569801330566406,
+          4.1714935302734375
+        ],
+        "peakNormal": 19.587272081512534,
+        "angularMedian": 9.759113898487232
+      },
+      "obstacle": {
+        "steps": 160,
+        "status": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+        "active": 425,
+        "violation": 0.002503758612383944,
+        "evaluations": 161,
+        "obstacles": {
+          "atlasFront": {
+            "lost": 11986,
+            "rows": 518
+          },
+          "left45": {
+            "lost": 2402,
+            "rows": 293
+          },
+          "left": {
+            "lost": 5169,
+            "rows": 332
+          },
+          "left135": {
+            "lost": 1001,
+            "rows": 265
+          },
+          "rear": {
+            "lost": 12372,
+            "rows": 548
+          },
+          "right135": {
+            "lost": 1386,
+            "rows": 249
+          },
+          "right": {
+            "lost": 7209,
+            "rows": 382
+          },
+          "right45": {
+            "lost": 2078,
+            "rows": 256
+          },
+          "above": {
+            "lost": 8757,
+            "rows": 356
+          },
+          "below": {
+            "lost": 9818,
+            "rows": 504
+          },
+          "front": {
+            "lost": 5640,
+            "rows": 285
+          }
+        },
+        "peak": 1.526046101791657
+      },
+      "proposed": {
+        "height": 0.9379081726074219,
+        "errors": [
+          6.381950378417969,
+          7.898094177246094,
+          6.64556884765625,
+          6.339302062988281,
+          4.7510528564453125
+        ],
+        "peakNormal": 22.939440551663427,
+        "angularMedian": 11.32753767171377
+      },
+      "final": {
+        "height": 0.8890838623046875,
+        "errors": [
+          6.457305908203125,
+          7.910423278808594,
+          6.627525329589844,
+          6.302391052246094,
+          4.7372589111328125
+        ],
+        "peakNormal": 22.67625796295144,
+        "angularMedian": 11.908427687425014
+      },
+      "loss": [
+        {
+          "lost": {
+            "atlasFront": 99,
+            "left45": 246,
+            "left": 198,
+            "left135": 185,
+            "rear": 179,
+            "right135": 92,
+            "right": 157,
+            "right45": 6,
+            "above": 319,
+            "below": 2,
+            "front": 1
+          },
+          "additionalLocks": 170
+        },
+        {
+          "lost": {
+            "atlasFront": 95,
+            "left45": 0,
+            "left": 5,
+            "left135": 2,
+            "rear": 18,
+            "right135": 0,
+            "right": 26,
+            "right45": 13,
+            "above": 70,
+            "below": 65,
+            "front": 83
+          },
+          "additionalLocks": 89
+        },
+        {
+          "lost": {
+            "atlasFront": 16,
+            "left45": 0,
+            "left": 7,
+            "left135": 0,
+            "rear": 0,
+            "right135": 0,
+            "right": 8,
+            "right45": 0,
+            "above": 9,
+            "below": 3,
+            "front": 12
+          },
+          "additionalLocks": 31
+        },
+        {
+          "lost": {
+            "atlasFront": 2,
+            "left45": 0,
+            "left": 0,
+            "left135": 0,
+            "rear": 0,
+            "right135": 3,
+            "right": 10,
+            "right45": 0,
+            "above": 2,
+            "below": 3,
+            "front": 2
+          },
+          "additionalLocks": 20
+        },
+        {
+          "lost": {
+            "atlasFront": 0,
+            "left45": 0,
+            "left": 0,
+            "left135": 0,
+            "rear": 0,
+            "right135": 1,
+            "right": 0,
+            "right45": 0,
+            "above": 0,
+            "below": 0,
+            "front": 0
+          },
+          "additionalLocks": 2
+        },
+        {
+          "lost": {
+            "atlasFront": 0,
+            "left45": 0,
+            "left": 0,
+            "left135": 0,
+            "rear": 0,
+            "right135": 0,
+            "right": 0,
+            "right45": 0,
+            "above": 0,
+            "below": 0,
+            "front": 0
+          },
+          "additionalLocks": 0
+        }
+      ],
+      "skin": "d3b960c0c920d53c6ba20444bf138153f06794f16216b21311bcea62f1cd40a8",
+      "safety": {
+        "ok": true,
+        "minSignedRatio": 0.6929920371359968,
+        "intersections": 0
+      },
+      "section": [
+        17.0,
+        19.2,
+        20.6,
+        23.0,
+        26.6,
+        28.4,
+        28.6
+      ],
+      "changes": {
+        "atlasFront": {
+          "depth": -1.235005613661888,
+          "local": 0.18489495200184614,
+          "fine": 0.4459033698087089
+        },
+        "left": {
+          "depth": -0.8504219654306477,
+          "local": 1.7197059733585318,
+          "fine": 0.4708815763544427
+        },
+        "rear": {
+          "depth": -1.1533833321603182,
+          "local": 1.9531814600367015,
+          "fine": 1.1416417902761489
+        },
+        "right": {
+          "depth": -0.34046449559291814,
+          "local": 2.7125375682221566,
+          "fine": 0.3957787832878701
+        },
+        "front": {
+          "depth": -1.4432020333086881,
+          "local": 0.03669112385019657,
+          "fine": 0.2634165961548196
+        }
+      }
+    }
+  }
+}

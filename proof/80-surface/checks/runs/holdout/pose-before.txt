@@ -1,0 +1,23 @@
+FF
+======================================================================
+FAIL: test_selects_both_steep_and_shallow_with_incorrect_contour_winner (tests.test_pole_evidence.TestSupplementalView.test_selects_both_steep_and_shallow_with_incorrect_contour_winner) (pitch=np.float64(-7.0))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/tests/test_pole_evidence.py", line 65, in test_selects_both_steep_and_shallow_with_incorrect_contour_winner
+    self.assertEqual(o.cam.pitch, self.options[truth][4])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: -67.0 != np.float64(-7.0)
+
+======================================================================
+FAIL: test_selects_both_steep_and_shallow_with_incorrect_contour_winner (tests.test_pole_evidence.TestSupplementalView.test_selects_both_steep_and_shallow_with_incorrect_contour_winner) (pitch=np.float64(-67.0))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/tests/test_pole_evidence.py", line 65, in test_selects_both_steep_and_shallow_with_incorrect_contour_winner
+    self.assertEqual(o.cam.pitch, self.options[truth][4])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: -7.0 != np.float64(-67.0)
+
+----------------------------------------------------------------------
+Ran 1 test in 0.150s
+
+FAILED (failures=2)

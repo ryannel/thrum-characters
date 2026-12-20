@@ -1,0 +1,17 @@
+.................................E
+======================================================================
+ERROR: test_surface_curvature (unittest.loader._FailedTest.test_surface_curvature)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_surface_curvature
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/loader.py", line 141, in loadTestsFromName
+    module = __import__(module_name)
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/tests/test_surface_curvature.py", line 7, in <module>
+    from motion_curvature import curvature, coherent
+ModuleNotFoundError: No module named 'motion_curvature'
+
+
+----------------------------------------------------------------------
+Ran 34 tests in 2.535s
+
+FAILED (errors=1)

@@ -1,0 +1,133 @@
+{
+  "calibration": "81a6f5fc2e9715f909eb22f08de82b7ea39974339f0e76a907bbbd15e75b446b",
+  "base": "69f95d35b6f672a1cfa8133e2402af56fbb1b94177a5ec5f28866e3cbf406c3a",
+  "maps": {
+    "front": {
+      "digest": "a404b683f27d6f43f4276081861493c86d230e99905f046c85624b4e42fb8e5e",
+      "affected": 6556,
+      "peakPositive": 3.0854568481445312,
+      "peakNegative": -1.9527130126953125
+    },
+    "left45": {
+      "digest": "5a8ed065d51805e863a697ffea7c65031e63f71792307273f748eec593ecb1b1",
+      "affected": 9061,
+      "peakPositive": 3.9037322998046875,
+      "peakNegative": -1.8340606689453125
+    },
+    "left": {
+      "digest": "ae22061eacb95da2b5d3600334e0b345d971856cc5e40026ceda85510129ca11",
+      "affected": 462,
+      "peakPositive": 0.0,
+      "peakNegative": -6.174869537353516
+    },
+    "left135": {
+      "digest": "55f2e0e2e315eb6cc9d7af1fa66df606c2bfd76657bed87088b47a9645dbe2c3",
+      "affected": 0,
+      "peakPositive": 0.0,
+      "peakNegative": 0.0
+    },
+    "rear": {
+      "digest": "a1121184b40a645942ef93ec63988f09be891037be9b23c122ee91e08aacc68c",
+      "affected": 0,
+      "peakPositive": 0.0,
+      "peakNegative": 0.0
+    },
+    "right135": {
+      "digest": "7e46cc6bfe94f4af47f5337936130393e034649b305539309d94ec3555491ef7",
+      "affected": 31,
+      "peakPositive": 0.004117012023925781,
+      "peakNegative": 0.0
+    },
+    "right": {
+      "digest": "2fd0d7e6d1c07be720730143588b4c5628b5eb3d7a702de32b825735adb8d7c1",
+      "affected": 3984,
+      "peakPositive": 12.744945526123047,
+      "peakNegative": 0.0
+    },
+    "right45": {
+      "digest": "518d2758c6ee742835e47885ab9c96dded573b22c06861c1447d120f7f81810c",
+      "affected": 10835,
+      "peakPositive": 3.1176681518554688,
+      "peakNegative": -2.3539047241210938
+    },
+    "above": {
+      "digest": "64f8fdb366f97b4c3d7b9ff6c2d0ee997573c98aff2610e3e6bd2030b868f663",
+      "affected": 12991,
+      "peakPositive": 2.802764892578125,
+      "peakNegative": -1.7610549926757812
+    },
+    "below": {
+      "digest": "407b9ee8aab7b570c1d3bc6f9ec526476e3c6fca8a2a35a0d373f2c46730c45d",
+      "affected": 8487,
+      "peakPositive": 4.139137268066406,
+      "peakNegative": -2.509490966796875
+    },
+    "atlasFront": {
+      "digest": "7a39adc5982ce0151622f9b11fe5f3f58ea17d1a82826632a1c5417a0a9ad028",
+      "affected": 10908,
+      "peakPositive": 3.0985794067382812,
+      "peakNegative": -1.9434585571289062
+    }
+  },
+  "placement": {
+    "raised": [
+      -0.38,
+      0.68,
+      0.1,
+      0.05
+    ],
+    "recessed": [
+      0.38,
+      0.68,
+      0.045,
+      -0.035
+    ]
+  },
+  "changed": "decoded depth only",
+  "method": "ten",
+  "edited": "7fc5d5e6d62a593137ccdc8dc3912c41ee142c35be97428781202cf9f3a41778",
+  "front": {
+    "raised": {
+      "sigmaMm": 6.25,
+      "count": 1279,
+      "sourceCoreMm": 2.7784249782562256,
+      "outputCoreMm": 2.2183239459991455,
+      "coefficient": 0.8726100921630859,
+      "residualRms": 0.23069486021995544,
+      "haloP95Mm": 0.05509910732507706
+    },
+    "recessed": {
+      "sigmaMm": 2.8125,
+      "count": 259,
+      "sourceCoreMm": -1.662905216217041,
+      "outputCoreMm": -0.7635760307312012,
+      "coefficient": 0.588577389717102,
+      "residualRms": 0.4238736927509308,
+      "haloP95Mm": 0.22102470695972443
+    },
+    "remoteP95Mm": 0.00839996337890625,
+    "changedVisibility": 0
+  },
+  "atlasFront": {
+    "raised": {
+      "sigmaMm": 6.25,
+      "count": 2124,
+      "sourceCoreMm": 2.778306484222412,
+      "outputCoreMm": 2.2182021141052246,
+      "coefficient": 0.872515082359314,
+      "residualRms": 0.23105238378047943,
+      "haloP95Mm": 0.05570945888757706
+    },
+    "recessed": {
+      "sigmaMm": 2.8125,
+      "count": 431,
+      "sourceCoreMm": -1.6745866537094116,
+      "outputCoreMm": -0.7664651274681091,
+      "coefficient": 0.5882726311683655,
+      "residualRms": 0.42404624819755554,
+      "haloP95Mm": 0.2152099609375
+    },
+    "remoteP95Mm": 0.00823984108865261,
+    "changedVisibility": 0
+  }
+}

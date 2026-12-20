@@ -1,0 +1,32 @@
+Design 1363720f81ea44ce54cee4bfe7602646f899c616ac6d9923681c75127e5e08d3 precision 7c59fb82ca29078f57467fdf82312b927280c1c98634d75555551a135ec89fea
+slope positive 10 remaining 0 loads 9.933700636261785 0.0
+separate positive 10 remaining 10 loads 3.5355333046377213 3.5355333046377213
+Update 0 positive lateral rows {'continuous': 620, 'turn': 532}
+Update 1 positive lateral rows {'continuous': 228, 'turn': 325}
+Update 2 positive lateral rows {'continuous': 15, 'turn': 108}
+Update 3 positive lateral rows {'turn': 34}
+Update 4 positive lateral rows {'turn': 6}
+Update 5 positive lateral rows {'turn': 2}
+Update 6 positive lateral rows {'turn': 2}
+Update 7 positive lateral rows {'turn': 2}
+Update 8 positive lateral rows {'turn': 2}
+Update 9 positive lateral rows {'turn': 2}
+Update 10 positive lateral rows {'turn': 2}
+Update 11 positive lateral rows {'turn': 2}
+Update 12 positive lateral rows {'turn': 2}
+Update 13 positive lateral rows {'turn': 2}
+Update 14 positive lateral rows {'turn': 2}
+front 121564 121618 max 12.708620071411133 tolerance 0.00429605479611439
+left 142228 142228 max 0.0004901885986328125 tolerance 0.0013549547649489568
+rear 121628 121628 max 0.00021457672119140625 tolerance 0.0019578933715820312
+right 141882 142223 max 0.01389312744140625 tolerance 0.0009915672407316833
+held 132366 132366 max 0.000274658203125 tolerance 0.0009174346923828125
+Correct input moved 0.0
+Traceback (most recent call last):
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/proof/78-depth/crossing_control.py", line 114, in <module>
+    run()
+    ~~~^^
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/proof/78-depth/crossing_control.py", line 110, in run
+    assert result['unchanged']==0. and all_pass(result['exported'],[*MAIN,'held'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

@@ -1,0 +1,14 @@
+test_crop_and_missing_range_have_no_credit (tests.test_depth_epipolar.StripCalibration.test_crop_and_missing_range_have_no_credit) ... ok
+test_different_affine_decoders_give_the_same_physical_prediction (tests.test_depth_epipolar.StripCalibration.test_different_affine_decoders_give_the_same_physical_prediction) ... ok
+test_exact_scale_offset_perpendicular_and_units (tests.test_depth_epipolar.StripCalibration.test_exact_scale_offset_perpendicular_and_units) ... ok
+test_isolated_far_code_does_not_limit_the_slope_on_matching_outlines (tests.test_depth_epipolar.StripCalibration.test_isolated_far_code_does_not_limit_the_slope_on_matching_outlines) ... ok
+test_parallel_singular_and_disjoint_do_not_imply_a_scale (tests.test_depth_epipolar.StripCalibration.test_parallel_singular_and_disjoint_do_not_imply_a_scale) ... ok
+test_profile_loss_equalises_witnesses (tests.test_depth_epipolar.StripCalibration.test_profile_loss_equalises_witnesses) ... ok
+test_profiles_keep_pixels_that_can_become_the_maximum (tests.test_depth_epipolar.StripCalibration.test_profiles_keep_pixels_that_can_become_the_maximum) ... ok
+test_world_transform_and_witness_depth_offset_do_not_matter (tests.test_depth_epipolar.StripCalibration.test_world_transform_and_witness_depth_offset_do_not_matter) ... ok
+test_zero_slope_is_flagged_on_reversed_envelope (tests.test_depth_epipolar.StripCalibration.test_zero_slope_is_flagged_on_reversed_envelope) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.019s
+
+OK

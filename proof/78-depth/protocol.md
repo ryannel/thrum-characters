@@ -1,0 +1,26 @@
+# Frozen study design
+
+The source roster is the two source.json files in study 75. Study 78 keeps the existing private GLBs and all generated evidence read-only. Source sheets, caches, GLBs and unredacted portraits remain local. Neither a reported match nor approval of an observation promotes a character.
+
+## Split and interventions
+
+- Develop on Orla's saved fields. Reserve Arun's response to the new solver until its recipe and the tolerances have been written. The historical trace of both people diagnoses the old method only. Keep an additional off-grid camera out of the known-geometry fit. Treat the all-view runs as fits, never as independent checks.
+- Replay the previous objective unchanged, including the depth-disabled control. Record the original 0.2 mm discrete transverse ruler before and after each operation. It is an evaluation tool. Its support, position, outcome and original implementation are unavailable to the new solver.
+- Compare four and ten using the same front anchor, template, constraints and main-camera registration. No auxiliary view enters the four-camera calibration or fit. Compare on the exact same fixed rays, including missing hits. Keep the original close frontal evidence separate from the turnaround front. Re-evaluate alternative captures against the same saved targets and on their own rays.
+- Evaluate the read-back skin and clay eye inserts in the neutral GLB. The photographed head ends at the neck. Use a documented head cut in steep cameras so the unphotographed body and clothes cannot masquerade as face measurements. Report unavailable evidence, inferred area, changes in visibility and failures separately. Compare the original with the exposed surface even in conflicting areas.
+- For clean recovery use every valid interior pixel in each view independently, including occlusion boundaries. Measure numerical precision from a second raster path and storage round trip, before solving. Exercise erroneous labels, affine depth, local conflicts, a fixed point and controlled relief edits separately. Use the same projection, rasterisation, linearisation, fusion and scoring for a small occluding body.
+- Derive real thresholds from source agreement before comparing candidates. Keep absolute and local relief checks separate. Any missing sample is outside tolerance. Never move a target pixel, refit a camera, recalibrate depth, change the mask or substitute a local registration to score a candidate.
+
+## Capture questions
+
+The 75 prompt requests shallow 30° cameras. The unlit template in study 76 prioritises the two poles but lacks explicit separation of the eight horizontal viewpoints. Compare the saved attempts first. Do a still-subject orbit and explicit visibility instructions improve useful coverage, distinct angles and pigment together? Do the new per-ray map instructions better preserve the outline, internal registration, slopes and relief? On an accepted colour plate, how much disagreement remains on a repeated depth request?
+
+Only the chosen front portrait may enter a new sheet. Only a reviewed, hash-locked sheet may enter a map submission. Never substitute a guide, request hair, call Studio, update billing or retry an ambiguous submission. Track each attempt and charge estimate separately. Preserve the existing geometry-only restriction on Arun's original sheet.
+
+## Real tolerances (rule specified before measuring repeat variation)
+
+Use the independent second map on the same Orla orbit sheet. On each cell compare the two native depths after separate positive whole-view affine calibration on the same depth-blind scaffold and rigid pose. Include all jointly valid interior pixels. Measure absolute depth, and the residual after a normalised Gaussian with sigma 0.096 and 0.024 of the pupil span (6 and 1.5 mm for the 62.5 mm recipe). Do not align a local patch. Take the median of the ten cell median absolute differences so a large or noisy view cannot set the threshold.
+
+Also compare each main view to the two neighbouring obliques. Transport the range deviations through the fixed reference surface onto its normal, accounting for the cosine at each camera, on mutually visible interior rays with incidence at least 0.5. Sample on the common solver grid. This is a second scale estimate, subject to weaker camera agreement. The limit for each band is the smaller of those two typical differences times 1.96 / (0.67448975 × √2), in fractions of the pupil span. This is a robust nominal single-map noise scale, not a probability guarantee. Correlated observations, pose, palette quantisation and drift can invalidate a Gaussian model. Expose both estimates. Never inflate the limit for a difficult part or camera.
+
+For each required camera, missing candidate rays are outside tolerance, including in the tail quantiles. Check relief and absolute depth separately at every pixel. Losing the source map in a colour interior pixel is an unavailable measurement, never positive evidence. Report excluded background and antialias rim, source loss, and candidate loss separately. A perfect result requires complete support and no failed pixel in any band. Also publish fractions, coherent components and individual region measurements so changes remain interpretable when this strong target fails.

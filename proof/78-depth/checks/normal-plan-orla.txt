@@ -1,0 +1,35 @@
+9 prior, 13 new, estimated USD 8.78224 unknown 0
+/Users/RNEL/.matplotlib is not a writable directory
+Matplotlib created a temporary cache directory at /var/folders/3p/w3qkjl6s3yvgcrg1hcq40w380000gp/T/matplotlib-npl00z36 because there was an issue with the default path (/Users/RNEL/.matplotlib); it is highly recommended to set the MPLCONFIGDIR environment variable to a writable directory, in particular to speed up the import of Matplotlib and to better support multiprocessing.
+Matplotlib is building the font cache; this may take a moment.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7c101534e0, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7c10153180, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7c101538a0, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7c101534e0, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7c10153180, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7c101538a0, name=CpuAccelerator
+{
+  "model": "gemini-nano-banana-3",
+  "prompt": "Output a camera-space 3D surface normal map aligned pixel for pixel to the image. Axes X right, Y up, Z towards camera. Encode RGB as 127.5 times (1-nx,1+ny,1+nz), so flat front is (128,128,255), left-facing surfaces red (255,128,128), right-facing teal (0,128,128), upward surfaces green (128,255,128), downward purple (128,0,128). Preserve anatomical detail and creases. Remove lighting, color and texture. Infer the underlying skin through any hair, stubble, or glasses. Pure black background.\nProcess the entire supplied 5-column by 2-row atlas of TEN separate views of the same head and neck. Return ONE 8K atlas with the exact same pixel geometry. Keep every view in place, including the two pitched views. Each cell has its own camera. Match every outline, scale, crop, spacing, pose and facial feature location exactly. No rearranging, re-centering, borders, legend, labels or text. Only the requested map.",
+  "config": {
+    "type": "image",
+    "mime_type": "image/png",
+    "image_size": "8K",
+    "aspect_ratio": "21:9"
+  },
+  "inputs": {
+    "sheet.jpg": "a6612ddc0a8d2cfab779bdbd563fc0f585925d18b1359b6e69395eb1ac1bf7ce"
+  },
+  "normalControl": true,
+  "approvedReview": "c5053616a1a907a4076b7ad115e465e6e7282cb14c9a070d3fac036301207648"
+}

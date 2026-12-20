@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/proof/80-surface/loader_replay.py", line 76, in <module>
+    main()
+    ~~~~^^
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/proof/80-surface/loader_replay.py", line 71, in main
+    require(not stage["differences"], f"Changed outputs {stage['differences']}")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/proof/80-surface/assessment.py", line 27, in require
+    if not condition:raise ValueError(reason)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Changed outputs ['solve.json']

@@ -1,0 +1,19 @@
+..E
+======================================================================
+ERROR: test_reload_uses_original_subdivision_and_fitted_positions (tests.test_scaffold_crop.TestScaffoldCrop.test_reload_uses_original_subdivision_and_fitted_positions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/tests/test_scaffold_crop.py", line 63, in test_reload_uses_original_subdivision_and_fitted_positions
+    body, *_, report = self.read()
+                       ~~~~~~~~~^^
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/tests/test_scaffold_crop.py", line 60, in read
+    return reg.load(self.root, self.root)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/RNEL/Documents/ChatGPT/Thrum-Characters/pipeline/clay/registration.py", line 278, in load
+    raise ValueError('Different observation cut')
+ValueError: Different observation cut
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.072s
+
+FAILED (errors=1)

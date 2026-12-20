@@ -1,0 +1,136 @@
+{
+  "calibration": "ca9817a00251436ab41d370310c2808928e00f8eaaacfcc159f4d2dbde707255",
+  "native": "048b278536a4db9f2a72e892259fc39cd6a3b94335bc85475e70c76408989407",
+  "perturbations": {
+    "front": {
+      "digest": "75101d49b98f7b288ec3cd6ce486a98bd9f5d9a6a1deaa230948994b654cdfba",
+      "affected": 12194,
+      "peakPositive": 3.0746002197265625,
+      "peakNegative": -2.0779953002929688
+    },
+    "left45": {
+      "digest": "135c663e4b1fb6020b2042200d154c965b5a43c24f202d5f348b833e0cca0d2e",
+      "affected": 9355,
+      "peakPositive": 4.266635894775391,
+      "peakNegative": -1.9872970581054688
+    },
+    "left": {
+      "digest": "9aff50353c70eb762dfa7402656f6bd288bae0d2a33cc9eee143483d19ee768e",
+      "affected": 675,
+      "peakPositive": 0.03450584411621094,
+      "peakNegative": -5.974119186401367
+    },
+    "left135": {
+      "digest": "d702e8153af77c566a3190fad98b7e1779cecec7141d92056241a1570b647417",
+      "affected": 0,
+      "peakPositive": 0.0,
+      "peakNegative": 0.0
+    },
+    "rear": {
+      "digest": "c70c5b30f3782ce41ea43f589a4dbe352776d84df9762ae3c4eaa9ba2dc5979d",
+      "affected": 0,
+      "peakPositive": 0.0,
+      "peakNegative": 0.0
+    },
+    "right135": {
+      "digest": "33a4af1e1d2ff85038291a016e92d2b949d59355e8311f610c3289f0c705aab2",
+      "affected": 64,
+      "peakPositive": 0.010751724243164062,
+      "peakNegative": 0.0
+    },
+    "right": {
+      "digest": "1690cca3082229609912e4dd4aae594a30d38cfaded3249cef9212a904cae495",
+      "affected": 4397,
+      "peakPositive": 16.76418685913086,
+      "peakNegative": 0.0
+    },
+    "right45": {
+      "digest": "a147037f1120e523805160023c0afbeadeb053e178e886ecc296b931e01293a4",
+      "affected": 11655,
+      "peakPositive": 3.2411727905273438,
+      "peakNegative": -2.7432518005371094
+    },
+    "above": {
+      "digest": "1c01a4d2bbd1005479fd708eb9ea0fac7841ac6c351505f5c5af2ad09ccad9f6",
+      "affected": 14589,
+      "peakPositive": 3.383087158203125,
+      "peakNegative": -2.2504959106445312
+    },
+    "below": {
+      "digest": "c264201515104a76d6bad7fb027dcdf8f73e1ac249fa202937fcb13ef112ee46",
+      "affected": 1188,
+      "peakPositive": 6.772480487823486,
+      "peakNegative": -10.293586730957031
+    }
+  },
+  "placement": {
+    "raised": [
+      -0.38,
+      0.68,
+      0.1,
+      0.05
+    ],
+    "recessed": [
+      0.38,
+      0.68,
+      0.045,
+      -0.035
+    ]
+  },
+  "program": "724eabb53e6eb8706da44b50cf44499baa8c61b5fb42b1a92a5f872adaec0514",
+  "adapter": "031312a49eba97ef4e481b6862fa8a3d0a3d0f2bb0185a8bef2dda0138101b17",
+  "source": "direct",
+  "method": "directOff",
+  "raw": {
+    "base": "77689f807432acc81a88edaad0e9c45722fe05447520af1909c5f9061000af88",
+    "edited": "77689f807432acc81a88edaad0e9c45722fe05447520af1909c5f9061000af88",
+    "front": {
+      "raised": {
+        "sigmaMm": 6.25,
+        "count": 2388,
+        "sourceCoreMm": 2.7745630741119385,
+        "outputCoreMm": 0.0,
+        "coefficient": 0.0,
+        "residualRms": 1.4943063259124756,
+        "haloP95Mm": 0.0
+      },
+      "recessed": {
+        "sigmaMm": 2.8125,
+        "count": 486,
+        "sourceCoreMm": -1.799451470375061,
+        "outputCoreMm": 0.0,
+        "coefficient": 0.0,
+        "residualRms": 0.9658207297325134,
+        "haloP95Mm": 0.0
+      },
+      "remoteP95Mm": 0.0,
+      "changedVisibility": 0
+    }
+  },
+  "checked": {
+    "base": "b62b3663156ea250cf249257d7c2b6f6d06ecffdb9bed9967639b02460a86044",
+    "edited": "b62b3663156ea250cf249257d7c2b6f6d06ecffdb9bed9967639b02460a86044",
+    "front": {
+      "raised": {
+        "sigmaMm": 6.25,
+        "count": 2388,
+        "sourceCoreMm": 2.7745630741119385,
+        "outputCoreMm": 0.0,
+        "coefficient": 0.0,
+        "residualRms": 1.4943063259124756,
+        "haloP95Mm": 0.0
+      },
+      "recessed": {
+        "sigmaMm": 2.8125,
+        "count": 486,
+        "sourceCoreMm": -1.799451470375061,
+        "outputCoreMm": 0.0,
+        "coefficient": 0.0,
+        "residualRms": 0.9658207297325134,
+        "haloP95Mm": 0.0
+      },
+      "remoteP95Mm": 0.0,
+      "changedVisibility": 0
+    }
+  }
+}

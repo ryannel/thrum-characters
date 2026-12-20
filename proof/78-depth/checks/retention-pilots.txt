@@ -1,0 +1,142 @@
+baseline H 2.389 range [5.1  7.6  6.55 5.49 2.95] angle 37.31
+1 H 1.719 range [5.82 7.94 6.72 5.93 3.9 ] angle 29.64
+2 H 1.325 range [6.23 8.05 6.67 6.01 4.18] angle 26.82
+3 H 1.089 range [6.46 8.07 6.55 5.91 4.18] angle 25.97
+coupled 46.42470770794898 peak 4.9138520885833215
+after H 1.727 range [5.52 7.75 6.54 5.62 3.82] angle 29.68
+1 H 1.952 range [5.49 7.83 6.56 5.61 3.44] angle 31.75
+2 H 1.68 range [5.67 7.88 6.42 5.53 3.52] angle 30.0
+3 H 1.558 range [5.73 7.9  6.31 5.41 3.49] angle 29.34
+saved 54.149179041036405 peak 3.0266199462218775
+after H 2.002 range [5.45 7.69 6.53 5.39 3.32] angle 35.55
+coupled initial H 1.089 range [6.46 8.07 6.55 5.91 4.18] angle 25.97
+0 coupled 2 lost 28628 {'atlasFront': 4567, 'left45': 5651, 'left': 503, 'left135': 747, 'rear': 1649, 'right135': 773, 'right': 237, 'right45': 6455, 'above': 2821, 'below': 3585, 'front': 1640} s 3.63
+K (67741, 67741) 1539997 s 3.64
+repair 0 H 1.278 range [6.17 7.98 6.7  6.16 4.4 ] angle 25.37
+safety {'ok': True, 'minSignedRatio': 0.4817364654368611, 'intersections': 0}
+1 coupled 2 lost 512 {'atlasFront': 94, 'left45': 14, 'left': 126, 'left135': 37, 'rear': 53, 'right135': 13, 'right': 65, 'right45': 45, 'above': 39, 'below': 5, 'front': 21} s 6.37
+K (67554, 67554) 1533988 s 6.38
+repair 1 H 1.282 range [6.14 7.95 6.69 6.15 4.39] angle 25.35
+safety {'ok': True, 'minSignedRatio': 0.47831726407938135, 'intersections': 0}
+2 coupled 2 lost 5 {'right45': 5} s 9.35
+K (67549, 67549) 1533855 s 9.36
+repair 2 H 1.282 range [6.14 7.95 6.69 6.15 4.39] angle 25.35
+safety {'ok': True, 'minSignedRatio': 0.47832150743851126, 'intersections': 0}
+3 coupled 2 lost 0 {} s 12.31
+saved initial H 1.558 range [5.73 7.9  6.31 5.41 3.49] angle 29.34
+0 saved 2 lost 19659 {'atlasFront': 3117, 'left45': 2916, 'left': 540, 'left135': 420, 'rear': 1115, 'right135': 1012, 'right': 411, 'right45': 4250, 'above': 2437, 'below': 2049, 'front': 1392} s 3.63
+K (67817, 67817) 1540335 s 3.64
+repair 0 H 1.696 range [5.61 7.83 6.55 5.87 3.83] angle 30.06
+safety {'ok': True, 'minSignedRatio': 0.4897954791413256, 'intersections': 0}
+1 saved 2 lost 173 {'atlasFront': 16, 'left45': 14, 'left': 25, 'left135': 14, 'rear': 21, 'right135': 14, 'right': 57, 'right45': 5, 'above': 6, 'below': 1} s 6.79
+K (67712, 67712) 1537208 s 6.8
+repair 1 H 1.694 range [5.61 7.83 6.55 5.87 3.83] angle 30.06
+safety {'ok': True, 'minSignedRatio': 0.48959542655314936, 'intersections': 0}
+2 saved 2 lost 46 {'atlasFront': 14, 'rear': 19, 'right45': 8, 'below': 5} s 9.38
+K (67690, 67690) 1536378 s 9.39
+repair 2 H 1.693 range [5.61 7.83 6.55 5.87 3.83] angle 30.06
+safety {'ok': True, 'minSignedRatio': 0.4891600556634425, 'intersections': 0}
+3 saved 2 lost 8 {'right45': 8} s 11.78
+K (67684, 67684) 1536226 s 11.79
+repair 3 H 1.693 range [5.61 7.83 6.55 5.87 3.83] angle 30.06
+safety {'ok': True, 'minSignedRatio': 0.48912653625847513, 'intersections': 0}
+4 saved 2 lost 0 {} s 14.42
+cage initial H 0.405 range [6.53 7.38 5.68 5.13 3.74] angle 21.06
+0 cage 2 lost 36790 {'atlasFront': 4613, 'left45': 8040, 'left': 3327, 'left135': 2219, 'rear': 2419, 'right135': 3590, 'right': 3052, 'right45': 3595, 'above': 2295, 'below': 1128, 'front': 2512} s 3.19
+K (66702, 66702) 1507292 s 3.2
+repair 0 H 0.858 range [6.71 7.85 6.58 6.01 4.44] angle 22.25
+safety {'ok': True, 'minSignedRatio': 0.10915435518825752, 'intersections': 0}
+1 cage 2 lost 87 {'atlasFront': 13, 'left45': 1, 'left': 4, 'left135': 3, 'rear': 5, 'right': 7, 'right45': 1, 'above': 39, 'below': 10, 'front': 4} s 6.01
+K (66650, 66650) 1505650 s 6.02
+repair 1 H 0.858 range [6.71 7.85 6.58 6.01 4.44] angle 22.25
+safety {'ok': True, 'minSignedRatio': 0.10915346918728852, 'intersections': 0}
+2 cage 2 lost 0 {} s 9.22
+cage [15.6, 18.4, 19.8, 22.0, 26.0, 27.8, 27.6]
+coupled [16.0, 18.6, 20.0, 22.6, 26.4, 29.4, 29.6]
+saved [16.2, 18.6, 20.2, 22.4, 26.2, 28.8, 29.2]
+atlasFront cage -0.831 1.005 0.726 gain 3282
+atlasFront coupled -1.191 0.919 0.571 gain 4344
+atlasFront saved -0.055 0.882 0.459 gain 4162
+left cage -4.168 3.884 0.808 gain 1430
+left coupled 0.177 1.888 0.575 gain 2266
+left saved -0.014 0.866 0.406 gain 1062
+rear cage -2.611 2.599 0.873 gain 3465
+rear coupled 1.292 1.663 0.293 gain 5096
+rear saved 0.22 0.607 0.218 gain 4793
+right cage -1.592 1.838 0.482 gain 1159
+cage H 0.858 range [6.71 7.85 6.58 6.01 4.44] angle 22.25
+right coupled 1.949 3.217 0.488 gain 2193
+coupled H 1.282 range [6.14 7.95 6.69 6.15 4.39] angle 25.35
+right saved 0.413 1.983 0.395 gain 2213
+saved H 1.693 range [5.61 7.83 6.55 5.87 3.83] angle 30.06
+front cage -2.324 1.169 0.684 gain 302
+front coupled -0.742 1.022 0.505 gain 909
+front saved -0.328 0.825 0.386 gain 881
+1 H 1.774 range [5.66 7.88 6.61 5.76 3.73] angle 29.9
+seconds 18.08
+2 H 1.427 range [5.9  7.94 6.51 5.81 3.99] angle 26.34
+seconds 34.61
+3 H 1.249 range [6.02 7.95 6.42 5.74 4.03] angle 25.28
+seconds 55.32
+proposal metric 55.32
+metric initial H 1.249 range [6.02 7.95 6.42 5.74 4.03] angle 25.28
+0 metric 2 lost 63454 {'atlasFront': 15658, 'left45': 8149, 'left': 1001, 'left135': 680, 'rear': 5577, 'right135': 2122, 'right': 686, 'right45': 7103, 'above': 7706, 'below': 9391, 'front': 5381} s 3.4
+K (67227, 67227) 1523143 s 3.41
+repair 0 H 1.414 range [5.72 7.74 6.62 6.17 4.4 ] angle 25.83
+safety {'ok': True, 'minSignedRatio': 0.2067869579763792, 'intersections': 0}
+1 metric 2 lost 1065 {'atlasFront': 132, 'left45': 210, 'left': 27, 'left135': 84, 'rear': 100, 'right135': 282, 'right': 67, 'right45': 9, 'above': 80, 'below': 6, 'front': 68} s 6.0
+K (66971, 66971) 1515705 s 6.01
+repair 1 H 1.415 range [5.72 7.74 6.62 6.17 4.4 ] angle 25.84
+safety {'ok': True, 'minSignedRatio': 0.20683912794443104, 'intersections': 0}
+2 metric 2 lost 16 {'left45': 7, 'right': 9} s 8.79
+K (66962, 66962) 1515394 s 8.8
+repair 2 H 1.415 range [5.72 7.74 6.62 6.17 4.4 ] angle 25.84
+safety {'ok': True, 'minSignedRatio': 0.20683912794443104, 'intersections': 0}
+3 metric 2 lost 8 {'right': 8} s 11.42
+K (66959, 66959) 1515291 s 11.43
+repair 3 H 1.415 range [5.72 7.74 6.62 6.17 4.4 ] angle 25.84
+safety {'ok': True, 'minSignedRatio': 0.20683912794443104, 'intersections': 0}
+4 metric 2 lost 6 {'right': 6} s 14.07
+K (66957, 66957) 1515233 s 14.08
+repair 4 H 1.415 range [5.72 7.74 6.62 6.17 4.4 ] angle 25.84
+safety {'ok': True, 'minSignedRatio': 0.20683912794443104, 'intersections': 0}
+5 metric 2 lost 0 {} s 16.75
+metric [16.6, 19.2, 21.0, 23.0, 26.6, 29.8, 30.0]
+atlasFront metric -0.712 0.201 0.51 gain 3513
+left metric -0.319 1.332 0.491 gain 821
+rear metric -1.283 1.008 0.34 gain 3441
+right metric 0.131 1.497 0.334 gain 1382
+metric H 1.415 range [5.72 7.74 6.62 6.17 4.4 ] angle 25.84
+front metric -0.955 0.525 0.521 gain 396
+1 H 1.978 range [5.45 7.81 6.54 5.57 3.39] angle 31.89
+seconds 16.62
+2 H 1.714 range [5.61 7.86 6.39 5.47 3.46] angle 30.3
+seconds 33.36
+3 H 1.596 range [5.67 7.88 6.28 5.36 3.42] angle 29.85
+seconds 49.75
+proposal reserve 49.75
+retained reserve 56.16 [20870, 200, 0]
+safety {'ok': True, 'minSignedRatio': 0.5275080610745982, 'intersections': 0}
+reserve [16.2, 18.6, 20.2, 22.4, 26.2, 28.8, 29.2]
+atlasFront reserve 0.082 0.805 0.425 gain 3690
+left reserve 0.366 0.761 0.405 gain 688
+rear reserve 0.457 0.593 0.198 gain 4410
+right reserve 0.892 1.58 0.401 gain 2026
+reserve H 1.735 range [5.53 7.75 6.54 5.88 3.8 ] angle 30.42
+front reserve -0.116 0.979 0.372 gain 564
+1 H 1.973 range [5.43 7.8  6.55 5.59 3.43] angle 31.63
+seconds 17.39
+2 H 1.718 range [5.59 7.86 6.4  5.49 3.49] angle 30.15
+seconds 34.36
+3 H 1.608 range [5.64 7.88 6.29 5.37 3.45] angle 29.76
+seconds 50.31
+proposal joint 50.31
+retained joint 63.74 [19813, 255, 14, 1, 11, 0]
+safety {'ok': True, 'minSignedRatio': 0.4410528492788503, 'intersections': 0}
+joint [16.0, 18.6, 20.2, 22.4, 26.2, 28.8, 29.0]
+atlasFront joint 0.734 1.196 0.628 gain 3619
+left joint 0.358 0.574 0.375 gain 1012
+rear joint 0.148 0.456 0.075 gain 3898
+right joint 0.411 1.212 0.322 gain 2325
+joint H 1.733 range [5.52 7.74 6.54 5.87 3.8 ] angle 30.11
+front joint -0.525 0.702 0.488 gain 564

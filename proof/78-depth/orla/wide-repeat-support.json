@@ -1,0 +1,2345 @@
+{
+  "cameras": "f1346ca303b5d2bbe104ee6b929a980902f5c47391795d8fa8e1a6ac65c8aefb",
+  "thresholdMm": 2.8962544494201543,
+  "views": {
+    "front": {
+      "valid": 183981,
+      "peers": {
+        "left45": {
+          "common": 166057,
+          "matched": 73334,
+          "inFront": 13525,
+          "outside": 1450,
+          "behindOrOccluded": 79198
+        },
+        "left": {
+          "common": 171624,
+          "matched": 10153,
+          "inFront": 8710,
+          "outside": 33,
+          "behindOrOccluded": 152761
+        },
+        "left135": {
+          "common": 167470,
+          "matched": 4085,
+          "inFront": 8282,
+          "outside": 1500,
+          "behindOrOccluded": 155103
+        },
+        "right135": {
+          "common": 161777,
+          "matched": 2451,
+          "inFront": 5941,
+          "outside": 3038,
+          "behindOrOccluded": 153385
+        },
+        "right": {
+          "common": 169405,
+          "matched": 21734,
+          "inFront": 8805,
+          "outside": 25,
+          "behindOrOccluded": 138866
+        },
+        "right45": {
+          "common": 167913,
+          "matched": 45461,
+          "inFront": 23929,
+          "outside": 1279,
+          "behindOrOccluded": 98523
+        },
+        "above": {
+          "common": 136639,
+          "matched": 49971,
+          "inFront": 13964,
+          "outside": 35579,
+          "behindOrOccluded": 72704
+        },
+        "below": {
+          "common": 167322,
+          "matched": 38219,
+          "inFront": 56486,
+          "outside": 4023,
+          "behindOrOccluded": 72617
+        }
+      },
+      "classification": "c21b1a559c00edcb4997246f1fe1c04d14b3f34d8625ef751c7ae1f6750a4b25",
+      "unknown": 1006,
+      "corroborated": 55590,
+      "contradiction": 36680,
+      "mixed": 90705
+    },
+    "left45": {
+      "valid": 197468,
+      "peers": {
+        "front": {
+          "common": 175565,
+          "matched": 74079,
+          "inFront": 63277,
+          "outside": 8205,
+          "behindOrOccluded": 38209
+        },
+        "left": {
+          "common": 175269,
+          "matched": 28813,
+          "inFront": 35460,
+          "outside": 254,
+          "behindOrOccluded": 110996
+        },
+        "left135": {
+          "common": 170933,
+          "matched": 11838,
+          "inFront": 19294,
+          "outside": 4989,
+          "behindOrOccluded": 139801
+        },
+        "rear": {
+          "common": 178052,
+          "matched": 457,
+          "inFront": 320,
+          "outside": 5888,
+          "behindOrOccluded": 177275
+        },
+        "right": {
+          "common": 176723,
+          "matched": 5624,
+          "inFront": 3235,
+          "outside": 174,
+          "behindOrOccluded": 167864
+        },
+        "right45": {
+          "common": 166715,
+          "matched": 29491,
+          "inFront": 18554,
+          "outside": 7547,
+          "behindOrOccluded": 118670
+        },
+        "above": {
+          "common": 138583,
+          "matched": 23424,
+          "inFront": 19720,
+          "outside": 42545,
+          "behindOrOccluded": 95439
+        },
+        "below": {
+          "common": 182060,
+          "matched": 35807,
+          "inFront": 70733,
+          "outside": 6438,
+          "behindOrOccluded": 75520
+        }
+      },
+      "classification": "08d82d65586c2f972d4bf59418bfc0793c066d2abe597df3a6baf198b5dd99b7",
+      "unknown": 21446,
+      "corroborated": 48517,
+      "contradiction": 46161,
+      "mixed": 81344
+    },
+    "left": {
+      "valid": 216546,
+      "peers": {
+        "front": {
+          "common": 187949,
+          "matched": 9988,
+          "inFront": 70427,
+          "outside": 4404,
+          "behindOrOccluded": 107534
+        },
+        "left45": {
+          "common": 207577,
+          "matched": 30108,
+          "inFront": 73834,
+          "outside": 8,
+          "behindOrOccluded": 103635
+        },
+        "left135": {
+          "common": 166032,
+          "matched": 55133,
+          "inFront": 41730,
+          "outside": 30133,
+          "behindOrOccluded": 69169
+        },
+        "rear": {
+          "common": 190656,
+          "matched": 14597,
+          "inFront": 5023,
+          "outside": 4982,
+          "behindOrOccluded": 171036
+        },
+        "right135": {
+          "common": 208162,
+          "matched": 1994,
+          "inFront": 5866,
+          "outside": 0,
+          "behindOrOccluded": 200302
+        },
+        "right45": {
+          "common": 159102,
+          "matched": 2487,
+          "inFront": 3940,
+          "outside": 32355,
+          "behindOrOccluded": 152675
+        },
+        "above": {
+          "common": 175867,
+          "matched": 13357,
+          "inFront": 26961,
+          "outside": 24939,
+          "behindOrOccluded": 135549
+        },
+        "below": {
+          "common": 188267,
+          "matched": 9147,
+          "inFront": 73324,
+          "outside": 12610,
+          "behindOrOccluded": 105796
+        }
+      },
+      "classification": "b2633ffcefe552f0bff0a97e22d67206a6cea04253aa39a710470505b675029d",
+      "unknown": 31217,
+      "corroborated": 40371,
+      "contradiction": 78748,
+      "mixed": 66210
+    },
+    "left135": {
+      "valid": 197822,
+      "peers": {
+        "front": {
+          "common": 167449,
+          "matched": 3719,
+          "inFront": 15710,
+          "outside": 6457,
+          "behindOrOccluded": 148020
+        },
+        "left45": {
+          "common": 187622,
+          "matched": 11744,
+          "inFront": 37689,
+          "outside": 630,
+          "behindOrOccluded": 138189
+        },
+        "left": {
+          "common": 161198,
+          "matched": 56222,
+          "inFront": 37715,
+          "outside": 15817,
+          "behindOrOccluded": 67261
+        },
+        "rear": {
+          "common": 170314,
+          "matched": 37798,
+          "inFront": 25848,
+          "outside": 5708,
+          "behindOrOccluded": 106668
+        },
+        "right135": {
+          "common": 186994,
+          "matched": 19777,
+          "inFront": 19524,
+          "outside": 499,
+          "behindOrOccluded": 147693
+        },
+        "right": {
+          "common": 168520,
+          "matched": 2460,
+          "inFront": 1439,
+          "outside": 11466,
+          "behindOrOccluded": 164621
+        },
+        "above": {
+          "common": 156178,
+          "matched": 7049,
+          "inFront": 5748,
+          "outside": 10577,
+          "behindOrOccluded": 143381
+        },
+        "below": {
+          "common": 176208,
+          "matched": 9420,
+          "inFront": 42286,
+          "outside": 1789,
+          "behindOrOccluded": 124502
+        }
+      },
+      "classification": "d1ee89cca9259732cd9fcfc5355f0e27a7f50717afe8eb4ab1f2d6232600ba4e",
+      "unknown": 19440,
+      "corroborated": 49442,
+      "contradiction": 63110,
+      "mixed": 65830
+    },
+    "rear": {
+      "valid": 183749,
+      "peers": {
+        "left45": {
+          "common": 163013,
+          "matched": 180,
+          "inFront": 180,
+          "outside": 7558,
+          "behindOrOccluded": 162653
+        },
+        "left": {
+          "common": 158100,
+          "matched": 15571,
+          "inFront": 30155,
+          "outside": 12122,
+          "behindOrOccluded": 112374
+        },
+        "left135": {
+          "common": 157128,
+          "matched": 38683,
+          "inFront": 72396,
+          "outside": 8429,
+          "behindOrOccluded": 46049
+        },
+        "right135": {
+          "common": 155215,
+          "matched": 39417,
+          "inFront": 56859,
+          "outside": 7721,
+          "behindOrOccluded": 58939
+        },
+        "right": {
+          "common": 156506,
+          "matched": 18543,
+          "inFront": 14471,
+          "outside": 12162,
+          "behindOrOccluded": 123492
+        },
+        "right45": {
+          "common": 165942,
+          "matched": 563,
+          "inFront": 441,
+          "outside": 5145,
+          "behindOrOccluded": 164938
+        },
+        "above": {
+          "common": 140305,
+          "matched": 0,
+          "inFront": 1420,
+          "outside": 26708,
+          "behindOrOccluded": 138885
+        },
+        "below": {
+          "common": 165122,
+          "matched": 6148,
+          "inFront": 18413,
+          "outside": 7170,
+          "behindOrOccluded": 140561
+        }
+      },
+      "classification": "6d987cad7826304547ae4a8338b657e6aad5fc5fe9805c5cfc54a752419a4e67",
+      "unknown": 24503,
+      "corroborated": 29732,
+      "contradiction": 64758,
+      "mixed": 64756
+    },
+    "right135": {
+      "valid": 198116,
+      "peers": {
+        "front": {
+          "common": 162086,
+          "matched": 2488,
+          "inFront": 11297,
+          "outside": 15449,
+          "behindOrOccluded": 148301
+        },
+        "left": {
+          "common": 157119,
+          "matched": 1962,
+          "inFront": 1943,
+          "outside": 26550,
+          "behindOrOccluded": 153214
+        },
+        "left135": {
+          "common": 180215,
+          "matched": 21023,
+          "inFront": 34830,
+          "outside": 3389,
+          "behindOrOccluded": 124362
+        },
+        "rear": {
+          "common": 163063,
+          "matched": 36080,
+          "inFront": 33277,
+          "outside": 16150,
+          "behindOrOccluded": 93706
+        },
+        "right": {
+          "common": 153668,
+          "matched": 28999,
+          "inFront": 37285,
+          "outside": 25865,
+          "behindOrOccluded": 87384
+        },
+        "right45": {
+          "common": 184789,
+          "matched": 10708,
+          "inFront": 30195,
+          "outside": 2711,
+          "behindOrOccluded": 143886
+        },
+        "above": {
+          "common": 144858,
+          "matched": 4378,
+          "inFront": 6793,
+          "outside": 21922,
+          "behindOrOccluded": 133687
+        },
+        "below": {
+          "common": 174511,
+          "matched": 9571,
+          "inFront": 38253,
+          "outside": 7300,
+          "behindOrOccluded": 126687
+        }
+      },
+      "classification": "e97ba00a8f067c6367dd4d4adb222273e47f065174660345909fe45a9c6c6a8f",
+      "unknown": 36541,
+      "corroborated": 33552,
+      "contradiction": 68495,
+      "mixed": 59528
+    },
+    "right": {
+      "valid": 218600,
+      "peers": {
+        "front": {
+          "common": 196666,
+          "matched": 22637,
+          "inFront": 59640,
+          "outside": 3096,
+          "behindOrOccluded": 114389
+        },
+        "left45": {
+          "common": 167731,
+          "matched": 5802,
+          "inFront": 8258,
+          "outside": 12041,
+          "behindOrOccluded": 153671
+        },
+        "left135": {
+          "common": 199950,
+          "matched": 2361,
+          "inFront": 5646,
+          "outside": 2266,
+          "behindOrOccluded": 191943
+        },
+        "rear": {
+          "common": 190470,
+          "matched": 15356,
+          "inFront": 4452,
+          "outside": 3411,
+          "behindOrOccluded": 170662
+        },
+        "right135": {
+          "common": 169249,
+          "matched": 29294,
+          "inFront": 50246,
+          "outside": 18377,
+          "behindOrOccluded": 89709
+        },
+        "right45": {
+          "common": 204160,
+          "matched": 38924,
+          "inFront": 74661,
+          "outside": 0,
+          "behindOrOccluded": 90575
+        },
+        "above": {
+          "common": 173754,
+          "matched": 18467,
+          "inFront": 24217,
+          "outside": 26055,
+          "behindOrOccluded": 131070
+        },
+        "below": {
+          "common": 188765,
+          "matched": 11753,
+          "inFront": 75497,
+          "outside": 5811,
+          "behindOrOccluded": 101515
+        }
+      },
+      "classification": "111cf3f4e3c4bc8510ca37b28b8864ebac0adde0ab3849156c097e9e1748e7db",
+      "unknown": 30540,
+      "corroborated": 26833,
+      "contradiction": 75956,
+      "mixed": 85271
+    },
+    "right45": {
+      "valid": 198071,
+      "peers": {
+        "front": {
+          "common": 176849,
+          "matched": 45149,
+          "inFront": 77639,
+          "outside": 6486,
+          "behindOrOccluded": 54061
+        },
+        "left45": {
+          "common": 171945,
+          "matched": 31351,
+          "inFront": 31209,
+          "outside": 616,
+          "behindOrOccluded": 109385
+        },
+        "left": {
+          "common": 168056,
+          "matched": 2482,
+          "inFront": 985,
+          "outside": 6743,
+          "behindOrOccluded": 164589
+        },
+        "rear": {
+          "common": 176526,
+          "matched": 540,
+          "inFront": 1528,
+          "outside": 7053,
+          "behindOrOccluded": 174458
+        },
+        "right135": {
+          "common": 176302,
+          "matched": 10938,
+          "inFront": 22136,
+          "outside": 3838,
+          "behindOrOccluded": 143228
+        },
+        "right": {
+          "common": 163927,
+          "matched": 38052,
+          "inFront": 36051,
+          "outside": 7562,
+          "behindOrOccluded": 89824
+        },
+        "above": {
+          "common": 137320,
+          "matched": 18361,
+          "inFront": 21261,
+          "outside": 44170,
+          "behindOrOccluded": 97698
+        },
+        "below": {
+          "common": 178060,
+          "matched": 27453,
+          "inFront": 70477,
+          "outside": 7778,
+          "behindOrOccluded": 80130
+        }
+      },
+      "classification": "b5d7a546b6a989aeb1a56f12084ceb23b415a81b76ae6d406a65a5ac02c6145b",
+      "unknown": 31803,
+      "corroborated": 36588,
+      "contradiction": 55971,
+      "mixed": 73709
+    },
+    "above": {
+      "valid": 146022,
+      "peers": {
+        "front": {
+          "common": 105247,
+          "matched": 50431,
+          "inFront": 27950,
+          "outside": 12538,
+          "behindOrOccluded": 26866
+        },
+        "left45": {
+          "common": 112482,
+          "matched": 24058,
+          "inFront": 37537,
+          "outside": 9,
+          "behindOrOccluded": 50887
+        },
+        "left": {
+          "common": 125276,
+          "matched": 15321,
+          "inFront": 5276,
+          "outside": 586,
+          "behindOrOccluded": 104679
+        },
+        "left135": {
+          "common": 112807,
+          "matched": 6910,
+          "inFront": 11630,
+          "outside": 13,
+          "behindOrOccluded": 94267
+        },
+        "rear": {
+          "common": 105683,
+          "matched": 0,
+          "inFront": 0,
+          "outside": 12356,
+          "behindOrOccluded": 105683
+        },
+        "right135": {
+          "common": 114476,
+          "matched": 4816,
+          "inFront": 2533,
+          "outside": 19,
+          "behindOrOccluded": 107127
+        },
+        "right": {
+          "common": 124166,
+          "matched": 20520,
+          "inFront": 5218,
+          "outside": 1091,
+          "behindOrOccluded": 98428
+        },
+        "right45": {
+          "common": 109581,
+          "matched": 19127,
+          "inFront": 37769,
+          "outside": 1686,
+          "behindOrOccluded": 52685
+        },
+        "below": {
+          "common": 123686,
+          "matched": 7801,
+          "inFront": 6002,
+          "outside": 2868,
+          "behindOrOccluded": 109883
+        }
+      },
+      "classification": "6a2c7efda7889d13c93366e8593286ae691f5de5cbdd2ad91d1c8dfbc31745b3",
+      "unknown": 23316,
+      "corroborated": 37489,
+      "contradiction": 23817,
+      "mixed": 61400
+    },
+    "below": {
+      "valid": 171837,
+      "peers": {
+        "front": {
+          "common": 152230,
+          "matched": 41216,
+          "inFront": 19653,
+          "outside": 8495,
+          "behindOrOccluded": 91361
+        },
+        "left45": {
+          "common": 154659,
+          "matched": 33769,
+          "inFront": 14740,
+          "outside": 6422,
+          "behindOrOccluded": 106150
+        },
+        "left": {
+          "common": 148951,
+          "matched": 10263,
+          "inFront": 11183,
+          "outside": 9979,
+          "behindOrOccluded": 127505
+        },
+        "left135": {
+          "common": 151289,
+          "matched": 11027,
+          "inFront": 23068,
+          "outside": 6577,
+          "behindOrOccluded": 117194
+        },
+        "rear": {
+          "common": 152842,
+          "matched": 6478,
+          "inFront": 10123,
+          "outside": 9738,
+          "behindOrOccluded": 136241
+        },
+        "right135": {
+          "common": 150273,
+          "matched": 9913,
+          "inFront": 21658,
+          "outside": 10721,
+          "behindOrOccluded": 118702
+        },
+        "right": {
+          "common": 148988,
+          "matched": 12880,
+          "inFront": 8659,
+          "outside": 10412,
+          "behindOrOccluded": 127449
+        },
+        "right45": {
+          "common": 153559,
+          "matched": 25974,
+          "inFront": 11892,
+          "outside": 6002,
+          "behindOrOccluded": 115693
+        },
+        "above": {
+          "common": 115433,
+          "matched": 7571,
+          "inFront": 3733,
+          "outside": 42367,
+          "behindOrOccluded": 104129
+        }
+      },
+      "classification": "86bd519c8a0aa070af0b9520a20224845ed4327a9c5ef68e0aaf5a533e9b79af",
+      "unknown": 41308,
+      "corroborated": 27682,
+      "contradiction": 36478,
+      "mixed": 66369
+    }
+  },
+  "jawConfidence": 1.0,
+  "surface": "15a418e9c3c758929b6bb405dccc7b00c969050ead7027d2ba27e5ed44171b83",
+  "archive": "de56f08cb521fddf034bf3a016a6800956b0631293f65b7c4711b7fae73a5828",
+  "visible": {
+    "crown": {
+      "areaMm2": 24966.483644722477,
+      "mainMm2": 16684.586985285227,
+      "ringMm2": 17893.428347412184,
+      "obliqueGainMm2": 1208.8413621269574,
+      "poleGainMm2": 7042.1505764277945,
+      "supportedMm2": 24935.57892383998,
+      "blindMm2": 30.90472088249758,
+      "fraction": 0.998762151638081,
+      "byView": {
+        "front": {
+          "visibleMm2": 13325.533367571923,
+          "supportedMm2": 3238.9930312930865,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 64.24357185957817
+        },
+        "left45": {
+          "visibleMm2": 12205.900481361025,
+          "supportedMm2": 4933.978083635995,
+          "newOverMainMm2": 377.3708252721693,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 62.17426800732225
+        },
+        "left": {
+          "visibleMm2": 11241.293735704414,
+          "supportedMm2": 5317.899478678806,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 69.10218371086172
+        },
+        "left135": {
+          "visibleMm2": 11260.776737806103,
+          "supportedMm2": 4357.963548409551,
+          "newOverMainMm2": 300.10894175812484,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 205.9205243181216,
+          "pxPerMm2": 62.84878821632049
+        },
+        "rear": {
+          "visibleMm2": 10351.641612031435,
+          "supportedMm2": 3997.734667107161,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 307.1400603078041,
+          "pxPerMm2": 66.73966890534193
+        },
+        "right135": {
+          "visibleMm2": 10913.796446310711,
+          "supportedMm2": 3792.383074795209,
+          "newOverMainMm2": 252.07073378616622,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 231.4084659865781,
+          "pxPerMm2": 62.34549526583188
+        },
+        "right": {
+          "visibleMm2": 11168.075085005552,
+          "supportedMm2": 5475.013402279314,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 19.997231694150088,
+          "pxPerMm2": 70.00530777770868
+        },
+        "right45": {
+          "visibleMm2": 12328.35507180153,
+          "supportedMm2": 4928.611492730304,
+          "newOverMainMm2": 279.2908613104971,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 62.901150487758215
+        },
+        "above": {
+          "visibleMm2": 23512.735607816794,
+          "supportedMm2": 16508.12270951933,
+          "newOverMainMm2": 7813.662948250053,
+          "newOverRingMm2": 7042.1505764277945,
+          "exclusiveMm2": 7042.1505764277945,
+          "pxPerMm2": 75.81274352203036
+        },
+        "below": {
+          "visibleMm2": 0.0,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        }
+      }
+    },
+    "forehead": {
+      "areaMm2": 8305.603241717601,
+      "mainMm2": 6067.116159948851,
+      "ringMm2": 6723.777846531517,
+      "obliqueGainMm2": 656.6616865826663,
+      "poleGainMm2": 1581.8253951860831,
+      "supportedMm2": 8305.6032417176,
+      "blindMm2": 0.0,
+      "fraction": 0.9999999999999998,
+      "byView": {
+        "front": {
+          "visibleMm2": 8305.6032417176,
+          "supportedMm2": 3238.9930312930865,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 64.24357185957817
+        },
+        "left45": {
+          "visibleMm2": 6705.646443057719,
+          "supportedMm2": 3883.667039232566,
+          "newOverMainMm2": 377.3708252721693,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 64.1733000349748
+        },
+        "left": {
+          "visibleMm2": 3428.6836972810293,
+          "supportedMm2": 1687.2075079753006,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 67.40990230991855
+        },
+        "left135": {
+          "visibleMm2": 786.0262281626632,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "rear": {
+          "visibleMm2": 0.0,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "right135": {
+          "visibleMm2": 713.2237188534118,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "right": {
+          "visibleMm2": 3931.117579023199,
+          "supportedMm2": 1933.724545679298,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 70.52268000572354
+        },
+        "right45": {
+          "visibleMm2": 6737.01058655935,
+          "supportedMm2": 3895.3550218071514,
+          "newOverMainMm2": 279.2908613104971,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 64.89340270430786
+        },
+        "above": {
+          "visibleMm2": 8305.6032417176,
+          "supportedMm2": 7891.079085179831,
+          "newOverMainMm2": 2238.4870817687497,
+          "newOverRingMm2": 1581.8253951860834,
+          "exclusiveMm2": 1581.8253951860834,
+          "pxPerMm2": 83.0091148417984
+        },
+        "below": {
+          "visibleMm2": 0.0,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        }
+      }
+    },
+    "occiput": {
+      "areaMm2": 16660.880403004878,
+      "mainMm2": 10617.470825336377,
+      "ringMm2": 11169.650500880667,
+      "obliqueGainMm2": 552.1796755442911,
+      "poleGainMm2": 5460.325181241712,
+      "supportedMm2": 16629.97568212238,
+      "blindMm2": 30.90472088249758,
+      "fraction": 0.9981450727611654,
+      "byView": {
+        "front": {
+          "visibleMm2": 5019.930125854322,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "left45": {
+          "visibleMm2": 5500.2540383033065,
+          "supportedMm2": 1050.3110444034292,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 54.78257691016343
+        },
+        "left": {
+          "visibleMm2": 7812.610038423385,
+          "supportedMm2": 3630.6919707035063,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 69.88859850680628
+        },
+        "left135": {
+          "visibleMm2": 10474.75050964344,
+          "supportedMm2": 4357.963548409551,
+          "newOverMainMm2": 300.10894175812484,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 205.9205243181216,
+          "pxPerMm2": 62.84878821632049
+        },
+        "rear": {
+          "visibleMm2": 10351.641612031435,
+          "supportedMm2": 3997.734667107161,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 307.1400603078041,
+          "pxPerMm2": 66.73966890534193
+        },
+        "right135": {
+          "visibleMm2": 10200.572727457298,
+          "supportedMm2": 3792.383074795209,
+          "newOverMainMm2": 252.07073378616622,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 231.4084659865781,
+          "pxPerMm2": 62.34549526583188
+        },
+        "right": {
+          "visibleMm2": 7236.957505982353,
+          "supportedMm2": 3541.288856600016,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 19.997231694150088,
+          "pxPerMm2": 69.72279612246753
+        },
+        "right45": {
+          "visibleMm2": 5591.34448524218,
+          "supportedMm2": 1033.256470923154,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 55.39040180644623
+        },
+        "above": {
+          "visibleMm2": 15207.132366099197,
+          "supportedMm2": 8617.043624339505,
+          "newOverMainMm2": 5575.175866481303,
+          "newOverRingMm2": 5460.325181241711,
+          "exclusiveMm2": 5460.325181241711,
+          "pxPerMm2": 69.22264862565429
+        },
+        "below": {
+          "visibleMm2": 0.0,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        }
+      }
+    },
+    "underside": {
+      "areaMm2": 12879.47681299322,
+      "mainMm2": 9562.187011582426,
+      "ringMm2": 9681.536709721699,
+      "obliqueGainMm2": 119.34969813927398,
+      "poleGainMm2": 2754.8497448064923,
+      "supportedMm2": 12436.38645452819,
+      "blindMm2": 443.09035846502957,
+      "fraction": 0.9655971772069168,
+      "byView": {
+        "front": {
+          "visibleMm2": 7439.701622905829,
+          "supportedMm2": 3750.6182736047494,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 8.537685167090117,
+          "pxPerMm2": 68.53215595906005
+        },
+        "left45": {
+          "visibleMm2": 7272.891286303365,
+          "supportedMm2": 3686.494282458248,
+          "newOverMainMm2": 65.62840924488088,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 5.012950316536887,
+          "pxPerMm2": 68.81079187043447
+        },
+        "left": {
+          "visibleMm2": 5578.5711898077425,
+          "supportedMm2": 3866.205033780215,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 71.83841682920257
+        },
+        "left135": {
+          "visibleMm2": 3662.4102547888247,
+          "supportedMm2": 1169.4489482550462,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 60.58672692662834
+        },
+        "rear": {
+          "visibleMm2": 932.381072761248,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "right135": {
+          "visibleMm2": 2964.0044004580113,
+          "supportedMm2": 1076.9883630858008,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 61.21410680598458
+        },
+        "right": {
+          "visibleMm2": 5764.87652495157,
+          "supportedMm2": 4092.9657613011996,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 72.4051656577791
+        },
+        "right45": {
+          "visibleMm2": 7361.3373312349595,
+          "supportedMm2": 3706.768188964943,
+          "newOverMainMm2": 53.721288894393105,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 1.6936951361527535,
+          "pxPerMm2": 70.00303050635895
+        },
+        "above": {
+          "visibleMm2": 2.0722960068042924,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "below": {
+          "visibleMm2": 12429.165467633611,
+          "supportedMm2": 10031.98065378999,
+          "newOverMainMm2": 2867.492797493077,
+          "newOverRingMm2": 2754.8497448064927,
+          "exclusiveMm2": 2754.8497448064927,
+          "pxPerMm2": 74.4220282579379
+        }
+      }
+    },
+    "chin": {
+      "areaMm2": 6480.4899373865865,
+      "mainMm2": 4258.910976064666,
+      "ringMm2": 4304.432469812391,
+      "obliqueGainMm2": 45.521493747724946,
+      "poleGainMm2": 1732.9671091091664,
+      "supportedMm2": 6037.399578921557,
+      "blindMm2": 443.09035846502957,
+      "fraction": 0.9316270277793662,
+      "byView": {
+        "front": {
+          "visibleMm2": 4753.295993734901,
+          "supportedMm2": 2310.8696335241684,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 8.537685167090117,
+          "pxPerMm2": 66.14618367300886
+        },
+        "left45": {
+          "visibleMm2": 3444.425523392255,
+          "supportedMm2": 2150.348916918708,
+          "newOverMainMm2": 27.434193154812263,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 5.012950316536887,
+          "pxPerMm2": 70.28078371729016
+        },
+        "left": {
+          "visibleMm2": 2584.712516906735,
+          "supportedMm2": 1627.077865075077,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 68.79992919925053
+        },
+        "left135": {
+          "visibleMm2": 1283.196204825445,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "rear": {
+          "visibleMm2": 8.355426175206965,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "right135": {
+          "visibleMm2": 729.0838895917284,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "right": {
+          "visibleMm2": 2699.5720099924533,
+          "supportedMm2": 1773.6698055695601,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 72.8389575898898
+        },
+        "right45": {
+          "visibleMm2": 3608.6499711811284,
+          "supportedMm2": 2158.3376743356584,
+          "newOverMainMm2": 18.087300592912683,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 1.6936951361527535,
+          "pxPerMm2": 71.00382401483027
+        },
+        "above": {
+          "visibleMm2": 0.0,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "below": {
+          "visibleMm2": 6030.178592026977,
+          "supportedMm2": 5766.104946865901,
+          "newOverMainMm2": 1771.7819574042016,
+          "newOverRingMm2": 1732.9671091091664,
+          "exclusiveMm2": 1732.9671091091664,
+          "pxPerMm2": 74.52793473579219
+        }
+      }
+    },
+    "throat": {
+      "areaMm2": 6398.9868756066335,
+      "mainMm2": 5303.276035517758,
+      "ringMm2": 5377.104239909307,
+      "obliqueGainMm2": 73.82820439154904,
+      "poleGainMm2": 1021.8826356973261,
+      "supportedMm2": 6398.9868756066335,
+      "blindMm2": 0.0,
+      "fraction": 1.0,
+      "byView": {
+        "front": {
+          "visibleMm2": 2686.4056291709285,
+          "supportedMm2": 1439.748640080581,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 72.36176256452791
+        },
+        "left45": {
+          "visibleMm2": 3828.465762911109,
+          "supportedMm2": 1536.14536553954,
+          "newOverMainMm2": 38.19421609006862,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 66.75304691564287
+        },
+        "left": {
+          "visibleMm2": 2993.858672901008,
+          "supportedMm2": 2239.1271687051385,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 74.04635572391857
+        },
+        "left135": {
+          "visibleMm2": 2379.2140499633797,
+          "supportedMm2": 1169.4489482550462,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 60.58672692662834
+        },
+        "rear": {
+          "visibleMm2": 924.025646586041,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "right135": {
+          "visibleMm2": 2234.920510866283,
+          "supportedMm2": 1076.9883630858008,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 61.21410680598458
+        },
+        "right": {
+          "visibleMm2": 3065.3045149591167,
+          "supportedMm2": 2319.295955731639,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 72.07342548034163
+        },
+        "right45": {
+          "visibleMm2": 3752.687360053832,
+          "supportedMm2": 1548.430514629284,
+          "newOverMainMm2": 35.63398830148042,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 68.60803711585389
+        },
+        "above": {
+          "visibleMm2": 2.0722960068042924,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "below": {
+          "visibleMm2": 6398.986875606633,
+          "supportedMm2": 4265.875706924089,
+          "newOverMainMm2": 1095.7108400888753,
+          "newOverRingMm2": 1021.8826356973261,
+          "exclusiveMm2": 1021.8826356973261,
+          "pxPerMm2": 74.27887643922227
+        }
+      }
+    }
+  },
+  "notContradicted": {
+    "crown": {
+      "areaMm2": 24966.483644722477,
+      "mainMm2": 3207.3319240772053,
+      "ringMm2": 11513.19713846927,
+      "obliqueGainMm2": 8305.865214392064,
+      "poleGainMm2": 3215.16048163729,
+      "supportedMm2": 14728.35762010656,
+      "blindMm2": 10238.126024615916,
+      "fraction": 0.5899251904951343,
+      "byView": {
+        "front": {
+          "visibleMm2": 13325.533367571923,
+          "supportedMm2": 1991.2203163838692,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 66.95822299744519
+        },
+        "left45": {
+          "visibleMm2": 12205.900481361025,
+          "supportedMm2": 4054.539607184848,
+          "newOverMainMm2": 3002.4974774168086,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 2523.5225002364523,
+          "pxPerMm2": 63.470704861181126
+        },
+        "left": {
+          "visibleMm2": 11241.293735704414,
+          "supportedMm2": 690.166686328705,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 204.76105623469124,
+          "pxPerMm2": 67.2197814968888
+        },
+        "left135": {
+          "visibleMm2": 11260.776737806103,
+          "supportedMm2": 1996.3060613245268,
+          "newOverMainMm2": 1480.7046314461688,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 1355.676929697524,
+          "pxPerMm2": 67.40684884206429
+        },
+        "rear": {
+          "visibleMm2": 10351.641612031435,
+          "supportedMm2": 95.28025437207431,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 26.541798564770204,
+          "pxPerMm2": 79.36622892535364
+        },
+        "right135": {
+          "visibleMm2": 10913.796446310711,
+          "supportedMm2": 1157.9474969455985,
+          "newOverMainMm2": 755.6271178128709,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 755.6271178128709,
+          "pxPerMm2": 69.86363565235833
+        },
+        "right": {
+          "visibleMm2": 11168.075085005552,
+          "supportedMm2": 430.66466699255693,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 35.69595457317031,
+          "pxPerMm2": 64.16551160161713
+        },
+        "right45": {
+          "visibleMm2": 12328.35507180153,
+          "supportedMm2": 3710.4901804527963,
+          "newOverMainMm2": 3067.035987716216,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 2525.839750279826,
+          "pxPerMm2": 64.97996627448434
+        },
+        "above": {
+          "visibleMm2": 23512.735607816794,
+          "supportedMm2": 6348.657966685085,
+          "newOverMainMm2": 4360.359398002682,
+          "newOverRingMm2": 3215.1604816372906,
+          "exclusiveMm2": 3215.1604816372906,
+          "pxPerMm2": 81.91709913714392
+        },
+        "below": {
+          "visibleMm2": 0.0,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        }
+      }
+    },
+    "forehead": {
+      "areaMm2": 8305.603241717601,
+      "mainMm2": 1991.220316383869,
+      "ringMm2": 6608.273854588611,
+      "obliqueGainMm2": 4617.053538204743,
+      "poleGainMm2": 835.8552612681005,
+      "supportedMm2": 7444.129115856712,
+      "blindMm2": 861.4741258608888,
+      "fraction": 0.8962779582903919,
+      "byView": {
+        "front": {
+          "visibleMm2": 8305.6032417176,
+          "supportedMm2": 1991.2203163838692,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 66.95822299744519
+        },
+        "left45": {
+          "visibleMm2": 6705.646443057719,
+          "supportedMm2": 3266.5882740569214,
+          "newOverMainMm2": 2245.7371335985003,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 1766.7621564181445,
+          "pxPerMm2": 65.50877681122856
+        },
+        "left": {
+          "visibleMm2": 3428.6836972810293,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "left135": {
+          "visibleMm2": 786.0262281626632,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "rear": {
+          "visibleMm2": 0.0,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "right135": {
+          "visibleMm2": 713.2237188534118,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "right": {
+          "visibleMm2": 3931.117579023199,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "right45": {
+          "visibleMm2": 6737.01058655935,
+          "supportedMm2": 3014.770597342821,
+          "newOverMainMm2": 2371.316404606242,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 1830.1201671698518,
+          "pxPerMm2": 67.16465377897049
+        },
+        "above": {
+          "visibleMm2": 8305.6032417176,
+          "supportedMm2": 3844.32504456725,
+          "newOverMainMm2": 1856.0264758848464,
+          "newOverRingMm2": 835.8552612681005,
+          "exclusiveMm2": 835.8552612681005,
+          "pxPerMm2": 92.27181431090116
+        },
+        "below": {
+          "visibleMm2": 0.0,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        }
+      }
+    },
+    "occiput": {
+      "areaMm2": 16660.880403004878,
+      "mainMm2": 1216.1116076933363,
+      "ringMm2": 4904.923283880658,
+      "obliqueGainMm2": 3688.8116761873225,
+      "poleGainMm2": 2379.30522036919,
+      "supportedMm2": 7284.22850424985,
+      "blindMm2": 9376.651898755026,
+      "fraction": 0.4372054974319425,
+      "byView": {
+        "front": {
+          "visibleMm2": 5019.930125854322,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "left45": {
+          "visibleMm2": 5500.2540383033065,
+          "supportedMm2": 787.951333127927,
+          "newOverMainMm2": 756.7603438183082,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 756.7603438183082,
+          "pxPerMm2": 55.021525763684174
+        },
+        "left": {
+          "visibleMm2": 7812.610038423385,
+          "supportedMm2": 690.166686328705,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 204.76105623469124,
+          "pxPerMm2": 67.2197814968888
+        },
+        "left135": {
+          "visibleMm2": 10474.75050964344,
+          "supportedMm2": 1996.3060613245268,
+          "newOverMainMm2": 1480.7046314461688,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 1355.676929697524,
+          "pxPerMm2": 67.40684884206429
+        },
+        "rear": {
+          "visibleMm2": 10351.641612031435,
+          "supportedMm2": 95.28025437207431,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 26.541798564770204,
+          "pxPerMm2": 79.36622892535364
+        },
+        "right135": {
+          "visibleMm2": 10200.572727457298,
+          "supportedMm2": 1157.9474969455985,
+          "newOverMainMm2": 755.6271178128709,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 755.6271178128709,
+          "pxPerMm2": 69.86363565235833
+        },
+        "right": {
+          "visibleMm2": 7236.957505982353,
+          "supportedMm2": 430.66466699255693,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 35.69595457317031,
+          "pxPerMm2": 64.16551160161713
+        },
+        "right45": {
+          "visibleMm2": 5591.34448524218,
+          "supportedMm2": 695.7195831099743,
+          "newOverMainMm2": 695.7195831099743,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 695.7195831099743,
+          "pxPerMm2": 55.51303187619557
+        },
+        "above": {
+          "visibleMm2": 15207.132366099197,
+          "supportedMm2": 2504.332922117835,
+          "newOverMainMm2": 2504.3329221178346,
+          "newOverRingMm2": 2379.30522036919,
+          "exclusiveMm2": 2379.30522036919,
+          "pxPerMm2": 66.02189186646996
+        },
+        "below": {
+          "visibleMm2": 0.0,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        }
+      }
+    },
+    "underside": {
+      "areaMm2": 12879.47681299322,
+      "mainMm2": 1740.7924798750655,
+      "ringMm2": 1791.5819629946593,
+      "obliqueGainMm2": 50.78948311959394,
+      "poleGainMm2": 4049.407990060882,
+      "supportedMm2": 5840.989953055541,
+      "blindMm2": 7038.486859937679,
+      "fraction": 0.45351143046144293,
+      "byView": {
+        "front": {
+          "visibleMm2": 7439.701622905829,
+          "supportedMm2": 138.24670086374596,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 47.325205764134836,
+          "pxPerMm2": 70.91494285450389
+        },
+        "left45": {
+          "visibleMm2": 7272.891286303365,
+          "supportedMm2": 105.28958264097434,
+          "newOverMainMm2": 14.898119588073957,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 14.898119588073953,
+          "pxPerMm2": 64.70019079994586
+        },
+        "left": {
+          "visibleMm2": 5578.5711898077425,
+          "supportedMm2": 566.3001770177168,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 542.6710336839217,
+          "pxPerMm2": 82.8881558539946
+        },
+        "left135": {
+          "visibleMm2": 3662.4102547888247,
+          "supportedMm2": 43.917322002104314,
+          "newOverMainMm2": 35.89136353151998,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 29.30440257196487,
+          "pxPerMm2": 52.794521662284055
+        },
+        "rear": {
+          "visibleMm2": 932.381072761248,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "right135": {
+          "visibleMm2": 2964.0044004580113,
+          "supportedMm2": 7.324914748647593,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 56.453449978063155
+        },
+        "right": {
+          "visibleMm2": 5764.87652495157,
+          "supportedMm2": 1036.2456019936028,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 835.5623511056276,
+          "pxPerMm2": 77.01019369443925
+        },
+        "right45": {
+          "visibleMm2": 7361.3373312349595,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "above": {
+          "visibleMm2": 2.0722960068042924,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "below": {
+          "visibleMm2": 12429.165467633611,
+          "supportedMm2": 4270.366678086959,
+          "newOverMainMm2": 4055.994951020437,
+          "newOverRingMm2": 4049.4079900608817,
+          "exclusiveMm2": 4049.407990060882,
+          "pxPerMm2": 75.13026724282412
+        }
+      }
+    },
+    "chin": {
+      "areaMm2": 6480.4899373865865,
+      "mainMm2": 137.7166688170352,
+      "ringMm2": 152.61478840510918,
+      "obliqueGainMm2": 14.898119588073953,
+      "poleGainMm2": 515.4418232701823,
+      "supportedMm2": 668.0566116752915,
+      "blindMm2": 5812.433325711296,
+      "fraction": 0.10308736193249941,
+      "byView": {
+        "front": {
+          "visibleMm2": 4753.295993734901,
+          "supportedMm2": 137.7166688170352,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 47.325205764134836,
+          "pxPerMm2": 70.99760510438901
+        },
+        "left45": {
+          "visibleMm2": 3444.425523392255,
+          "supportedMm2": 105.28958264097434,
+          "newOverMainMm2": 14.898119588073957,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 14.898119588073953,
+          "pxPerMm2": 64.70019079994586
+        },
+        "left": {
+          "visibleMm2": 2584.712516906735,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "left135": {
+          "visibleMm2": 1283.196204825445,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "rear": {
+          "visibleMm2": 8.355426175206965,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "right135": {
+          "visibleMm2": 729.0838895917284,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "right": {
+          "visibleMm2": 2699.5720099924533,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "right45": {
+          "visibleMm2": 3608.6499711811284,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "above": {
+          "visibleMm2": 0.0,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "below": {
+          "visibleMm2": 6030.178592026977,
+          "supportedMm2": 515.4418232701823,
+          "newOverMainMm2": 515.4418232701823,
+          "newOverRingMm2": 515.4418232701823,
+          "exclusiveMm2": 515.4418232701823,
+          "pxPerMm2": 75.41877274190468
+        }
+      }
+    },
+    "throat": {
+      "areaMm2": 6398.9868756066335,
+      "mainMm2": 1603.07581105803,
+      "ringMm2": 1638.9671745895503,
+      "obliqueGainMm2": 35.89136353151998,
+      "poleGainMm2": 3533.9661667906994,
+      "supportedMm2": 5172.933341380249,
+      "blindMm2": 1226.0535342263834,
+      "fraction": 0.8083988046763805,
+      "byView": {
+        "front": {
+          "visibleMm2": 2686.4056291709285,
+          "supportedMm2": 0.5300320467107119,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 49.43705342924478
+        },
+        "left45": {
+          "visibleMm2": 3828.465762911109,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "left": {
+          "visibleMm2": 2993.858672901008,
+          "supportedMm2": 566.3001770177168,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 542.6710336839217,
+          "pxPerMm2": 82.8881558539946
+        },
+        "left135": {
+          "visibleMm2": 2379.2140499633797,
+          "supportedMm2": 43.917322002104314,
+          "newOverMainMm2": 35.89136353151998,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 29.30440257196487,
+          "pxPerMm2": 52.794521662284055
+        },
+        "rear": {
+          "visibleMm2": 924.025646586041,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "right135": {
+          "visibleMm2": 2234.920510866283,
+          "supportedMm2": 7.324914748647593,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 56.453449978063155
+        },
+        "right": {
+          "visibleMm2": 3065.3045149591167,
+          "supportedMm2": 1036.2456019936028,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 835.5623511056276,
+          "pxPerMm2": 77.01019369443925
+        },
+        "right45": {
+          "visibleMm2": 3752.687360053832,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "above": {
+          "visibleMm2": 2.0722960068042924,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "below": {
+          "visibleMm2": 6398.986875606633,
+          "supportedMm2": 3754.924854816776,
+          "newOverMainMm2": 3540.553127750255,
+          "newOverRingMm2": 3533.9661667906994,
+          "exclusiveMm2": 3533.9661667906994,
+          "pxPerMm2": 75.09066384030098
+        }
+      }
+    }
+  },
+  "corroborated": {
+    "crown": {
+      "areaMm2": 24966.483644722477,
+      "mainMm2": 3207.3319240772053,
+      "ringMm2": 8122.574546704869,
+      "obliqueGainMm2": 4915.242622627664,
+      "poleGainMm2": 1309.1730809815822,
+      "supportedMm2": 9431.74762768645,
+      "blindMm2": 15534.736017036026,
+      "fraction": 0.37777637259222824,
+      "byView": {
+        "front": {
+          "visibleMm2": 13325.533367571923,
+          "supportedMm2": 1991.2203163838692,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 119.50034919361903,
+          "pxPerMm2": 66.95822299744519
+        },
+        "left45": {
+          "visibleMm2": 12205.900481361025,
+          "supportedMm2": 2730.1910445285657,
+          "newOverMainMm2": 1678.1489147605257,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 1209.1845908457967,
+          "pxPerMm2": 60.85838816919321
+        },
+        "left": {
+          "visibleMm2": 11241.293735704414,
+          "supportedMm2": 690.1666863287048,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 292.42419054803804,
+          "pxPerMm2": 67.21978149688883
+        },
+        "left135": {
+          "visibleMm2": 11260.776737806103,
+          "supportedMm2": 1464.6167426310915,
+          "newOverMainMm2": 1036.67844706608,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 911.6507453174352,
+          "pxPerMm2": 69.08854850107639
+        },
+        "rear": {
+          "visibleMm2": 10351.641612031435,
+          "supportedMm2": 95.28025437207431,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 26.541798564770204,
+          "pxPerMm2": 79.36622892535364
+        },
+        "right135": {
+          "visibleMm2": 10913.796446310711,
+          "supportedMm2": 1018.0262120541519,
+          "newOverMainMm2": 615.7058329214242,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 615.7058329214242,
+          "pxPerMm2": 68.61408378848087
+        },
+        "right": {
+          "visibleMm2": 11168.075085005552,
+          "supportedMm2": 430.66466699255693,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 35.69595457317031,
+          "pxPerMm2": 64.16551160161713
+        },
+        "right45": {
+          "visibleMm2": 12328.35507180153,
+          "supportedMm2": 2228.1636206162125,
+          "newOverMainMm2": 1584.709427879633,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 1061.272308763057,
+          "pxPerMm2": 61.498808888597004
+        },
+        "above": {
+          "visibleMm2": 23512.735607816794,
+          "supportedMm2": 4211.071223508547,
+          "newOverMainMm2": 2426.6022257615323,
+          "newOverRingMm2": 1309.1730809815822,
+          "exclusiveMm2": 1309.1730809815822,
+          "pxPerMm2": 84.8736838782018
+        },
+        "below": {
+          "visibleMm2": 0.0,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        }
+      }
+    },
+    "forehead": {
+      "areaMm2": 8305.603241717601,
+      "mainMm2": 1991.2203163838692,
+      "ringMm2": 4015.2493435059378,
+      "obliqueGainMm2": 2024.0290271220686,
+      "poleGainMm2": 587.9607164131187,
+      "supportedMm2": 4603.210059919056,
+      "blindMm2": 3702.393181798544,
+      "fraction": 0.5542294672586733,
+      "byView": {
+        "front": {
+          "visibleMm2": 8305.6032417176,
+          "supportedMm2": 1991.2203163838692,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 119.50034919361903,
+          "pxPerMm2": 66.95822299744519
+        },
+        "left45": {
+          "visibleMm2": 6705.646443057719,
+          "supportedMm2": 2022.406140732884,
+          "newOverMainMm2": 1001.5550002744629,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 532.5906763597338,
+          "pxPerMm2": 63.1130611832923
+        },
+        "left": {
+          "visibleMm2": 3428.6836972810293,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "left135": {
+          "visibleMm2": 786.0262281626632,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "rear": {
+          "visibleMm2": 0.0,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "right135": {
+          "visibleMm2": 713.2237188534118,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "right": {
+          "visibleMm2": 3931.117579023199,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "right45": {
+          "visibleMm2": 6737.01058655935,
+          "supportedMm2": 1665.928219584185,
+          "newOverMainMm2": 1022.4740268476057,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 499.0369077310295,
+          "pxPerMm2": 63.675007934507185
+        },
+        "above": {
+          "visibleMm2": 8305.6032417176,
+          "supportedMm2": 3364.8311571914387,
+          "newOverMainMm2": 1580.362159444424,
+          "newOverRingMm2": 587.9607164131187,
+          "exclusiveMm2": 587.9607164131187,
+          "pxPerMm2": 91.60231897807074
+        },
+        "below": {
+          "visibleMm2": 0.0,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        }
+      }
+    },
+    "occiput": {
+      "areaMm2": 16660.880403004878,
+      "mainMm2": 1216.1116076933363,
+      "ringMm2": 4107.325203198931,
+      "obliqueGainMm2": 2891.2135955055946,
+      "poleGainMm2": 721.2123645684637,
+      "supportedMm2": 4828.537567767395,
+      "blindMm2": 11832.342835237481,
+      "fraction": 0.2898128700867778,
+      "byView": {
+        "front": {
+          "visibleMm2": 5019.930125854322,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "left45": {
+          "visibleMm2": 5500.2540383033065,
+          "supportedMm2": 707.7849037956817,
+          "newOverMainMm2": 676.5939144860629,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 676.5939144860629,
+          "pxPerMm2": 54.41594425070153
+        },
+        "left": {
+          "visibleMm2": 7812.610038423385,
+          "supportedMm2": 690.1666863287048,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 292.42419054803804,
+          "pxPerMm2": 67.21978149688883
+        },
+        "left135": {
+          "visibleMm2": 10474.75050964344,
+          "supportedMm2": 1464.6167426310915,
+          "newOverMainMm2": 1036.67844706608,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 911.6507453174352,
+          "pxPerMm2": 69.08854850107639
+        },
+        "rear": {
+          "visibleMm2": 10351.641612031435,
+          "supportedMm2": 95.28025437207431,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 26.541798564770204,
+          "pxPerMm2": 79.36622892535364
+        },
+        "right135": {
+          "visibleMm2": 10200.572727457298,
+          "supportedMm2": 1018.0262120541519,
+          "newOverMainMm2": 615.7058329214242,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 615.7058329214242,
+          "pxPerMm2": 68.61408378848087
+        },
+        "right": {
+          "visibleMm2": 7236.957505982353,
+          "supportedMm2": 430.66466699255693,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 35.69595457317031,
+          "pxPerMm2": 64.16551160161713
+        },
+        "right45": {
+          "visibleMm2": 5591.34448524218,
+          "supportedMm2": 562.2354010320275,
+          "newOverMainMm2": 562.2354010320275,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 562.2354010320275,
+          "pxPerMm2": 55.05063540937599
+        },
+        "above": {
+          "visibleMm2": 15207.132366099197,
+          "supportedMm2": 846.2400663171086,
+          "newOverMainMm2": 846.2400663171086,
+          "newOverRingMm2": 721.2123645684637,
+          "exclusiveMm2": 721.2123645684637,
+          "pxPerMm2": 58.11919430653105
+        },
+        "below": {
+          "visibleMm2": 0.0,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        }
+      }
+    },
+    "underside": {
+      "areaMm2": 12879.47681299322,
+      "mainMm2": 921.5571933845786,
+      "ringMm2": 972.3466765041726,
+      "obliqueGainMm2": 50.789483119593925,
+      "poleGainMm2": 383.46825177583383,
+      "supportedMm2": 1355.8149282800064,
+      "blindMm2": 11523.661884713214,
+      "fraction": 0.10526941023817192,
+      "byView": {
+        "front": {
+          "visibleMm2": 7439.701622905829,
+          "supportedMm2": 138.24670086374596,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 47.85523781084555,
+          "pxPerMm2": 70.91494285450389
+        },
+        "left45": {
+          "visibleMm2": 7272.891286303365,
+          "supportedMm2": 105.28958264097434,
+          "newOverMainMm2": 14.898119588073953,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 14.898119588073955,
+          "pxPerMm2": 64.70019079994586
+        },
+        "left": {
+          "visibleMm2": 5578.5711898077425,
+          "supportedMm2": 234.32085333098092,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 226.2948948603966,
+          "pxPerMm2": 80.93392703392267
+        },
+        "left135": {
+          "visibleMm2": 3662.4102547888247,
+          "supportedMm2": 43.91732200210432,
+          "newOverMainMm2": 35.891363531519985,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 32.09668866295259,
+          "pxPerMm2": 52.794521662284026
+        },
+        "rear": {
+          "visibleMm2": 932.381072761248,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "right135": {
+          "visibleMm2": 2964.0044004580113,
+          "supportedMm2": 7.324914748647593,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 56.453449978063155
+        },
+        "right": {
+          "visibleMm2": 5764.87652495157,
+          "supportedMm2": 548.9896391898517,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 386.78716926740424,
+          "pxPerMm2": 74.48709966300174
+        },
+        "right45": {
+          "visibleMm2": 7361.3373312349595,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "above": {
+          "visibleMm2": 2.0722960068042924,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "below": {
+          "visibleMm2": 12429.165467633611,
+          "supportedMm2": 544.3946415310209,
+          "newOverMainMm2": 387.2629266444012,
+          "newOverRingMm2": 383.4682517758339,
+          "exclusiveMm2": 383.4682517758339,
+          "pxPerMm2": 64.42730187523635
+        }
+      }
+    },
+    "chin": {
+      "areaMm2": 6480.4899373865865,
+      "mainMm2": 137.7166688170352,
+      "ringMm2": 152.6147884051092,
+      "obliqueGainMm2": 14.898119588073953,
+      "poleGainMm2": 165.20375152414067,
+      "supportedMm2": 317.8185399292499,
+      "blindMm2": 6162.671397457338,
+      "fraction": 0.04904236300032245,
+      "byView": {
+        "front": {
+          "visibleMm2": 4753.295993734901,
+          "supportedMm2": 137.7166688170352,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 47.325205764134836,
+          "pxPerMm2": 70.997605104389
+        },
+        "left45": {
+          "visibleMm2": 3444.425523392255,
+          "supportedMm2": 105.28958264097434,
+          "newOverMainMm2": 14.898119588073953,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 14.898119588073955,
+          "pxPerMm2": 64.70019079994586
+        },
+        "left": {
+          "visibleMm2": 2584.712516906735,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "left135": {
+          "visibleMm2": 1283.196204825445,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "rear": {
+          "visibleMm2": 8.355426175206965,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "right135": {
+          "visibleMm2": 729.0838895917284,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "right": {
+          "visibleMm2": 2699.5720099924533,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "right45": {
+          "visibleMm2": 3608.6499711811284,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "above": {
+          "visibleMm2": 0.0,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "below": {
+          "visibleMm2": 6030.178592026977,
+          "supportedMm2": 165.20375152414067,
+          "newOverMainMm2": 165.20375152414067,
+          "newOverRingMm2": 165.20375152414067,
+          "exclusiveMm2": 165.20375152414067,
+          "pxPerMm2": 62.735633856308844
+        }
+      }
+    },
+    "throat": {
+      "areaMm2": 6398.9868756066335,
+      "mainMm2": 783.8405245675433,
+      "ringMm2": 819.7318880990636,
+      "obliqueGainMm2": 35.891363531519985,
+      "poleGainMm2": 218.26450025169316,
+      "supportedMm2": 1037.9963883507567,
+      "blindMm2": 5360.990487255877,
+      "fraction": 0.16221261404796256,
+      "byView": {
+        "front": {
+          "visibleMm2": 2686.4056291709285,
+          "supportedMm2": 0.5300320467107119,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.5300320467107119,
+          "pxPerMm2": 49.43705342924478
+        },
+        "left45": {
+          "visibleMm2": 3828.465762911109,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "left": {
+          "visibleMm2": 2993.858672901008,
+          "supportedMm2": 234.32085333098092,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 226.2948948603966,
+          "pxPerMm2": 80.93392703392267
+        },
+        "left135": {
+          "visibleMm2": 2379.2140499633797,
+          "supportedMm2": 43.91732200210432,
+          "newOverMainMm2": 35.891363531519985,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 32.09668866295259,
+          "pxPerMm2": 52.794521662284026
+        },
+        "rear": {
+          "visibleMm2": 924.025646586041,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "right135": {
+          "visibleMm2": 2234.920510866283,
+          "supportedMm2": 7.324914748647593,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 56.453449978063155
+        },
+        "right": {
+          "visibleMm2": 3065.3045149591167,
+          "supportedMm2": 548.9896391898517,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 386.78716926740424,
+          "pxPerMm2": 74.48709966300174
+        },
+        "right45": {
+          "visibleMm2": 3752.687360053832,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "above": {
+          "visibleMm2": 2.0722960068042924,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "below": {
+          "visibleMm2": 6398.986875606633,
+          "supportedMm2": 379.1908900068802,
+          "newOverMainMm2": 222.05917512026053,
+          "newOverRingMm2": 218.26450025169316,
+          "exclusiveMm2": 218.26450025169316,
+          "pxPerMm2": 65.16431827100251
+        }
+      }
+    }
+  }
+}

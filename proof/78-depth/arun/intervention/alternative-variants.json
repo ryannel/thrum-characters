@@ -1,0 +1,186 @@
+{
+  "calibration": "9e7aef6214613031a4c925061accc4ce8237045c8f76dadfe511ad2fedfc0d67",
+  "native": "92490a6c19385b1e11739f02d83fb4609f063f2206f6dd3b58476e0a7ac4a6fa",
+  "perturbations": {
+    "front": {
+      "digest": "e86235d1255784a75f94b4f06ff5ff8522523c4ffbbba2b7030b5631dde21e60",
+      "affected": 6515,
+      "peakPositive": 3.0645294189453125,
+      "peakNegative": -2.01397705078125
+    },
+    "left45": {
+      "digest": "64a4d7c8679f9a2ae369548aa4aa375f4d699c7241088c7e9ab99dc59b3c4121",
+      "affected": 9317,
+      "peakPositive": 4.223674774169922,
+      "peakNegative": -1.97857666015625
+    },
+    "left": {
+      "digest": "b435645e6a321028ba967f1f8ec5883445f6c5cf02ac6115a8c92f4cf08df155",
+      "affected": 626,
+      "peakPositive": 0.0006322860717773438,
+      "peakNegative": -5.942659378051758
+    },
+    "left135": {
+      "digest": "d702e8153af77c566a3190fad98b7e1779cecec7141d92056241a1570b647417",
+      "affected": 0,
+      "peakPositive": 0.0,
+      "peakNegative": 0.0
+    },
+    "rear": {
+      "digest": "c70c5b30f3782ce41ea43f589a4dbe352776d84df9762ae3c4eaa9ba2dc5979d",
+      "affected": 0,
+      "peakPositive": 0.0,
+      "peakNegative": 0.0
+    },
+    "right135": {
+      "digest": "4452bf009e2b7d59e09a39dc52ce300baef6d88e04716703a9f5593d65380a20",
+      "affected": 0,
+      "peakPositive": 0.0,
+      "peakNegative": 0.0
+    },
+    "right": {
+      "digest": "6c094091570ae419ce1854928415b2f48d158dcc9b4db7f016cd18db5d2307a0",
+      "affected": 4304,
+      "peakPositive": 16.318721771240234,
+      "peakNegative": 0.0
+    },
+    "right45": {
+      "digest": "ecc6eabc2b9ac7a95ba5dc4d108f36528453580f707a51952c211343c82ce756",
+      "affected": 11558,
+      "peakPositive": 3.2099456787109375,
+      "peakNegative": -2.6817245483398438
+    },
+    "above": {
+      "digest": "24409497b6741b298461dd4bebc0bb4ab8503e0181a202ef978b3c8320fb88a9",
+      "affected": 14619,
+      "peakPositive": 3.410491943359375,
+      "peakNegative": -2.2821044921875
+    },
+    "below": {
+      "digest": "6b0ac05052414b8215af516d8a4e654f5a6c7459979a0dc1d637683218456cf6",
+      "affected": 1245,
+      "peakPositive": 5.5290446281433105,
+      "peakNegative": -9.530848503112793
+    },
+    "atlasFront": {
+      "digest": "6a338a30c3805d7946e1412fe3241dd4c52c863991ad029b0e110961d8791b9d",
+      "affected": 12226,
+      "peakPositive": 3.0599899291992188,
+      "peakNegative": -2.050323486328125
+    }
+  },
+  "placement": {
+    "raised": [
+      -0.38,
+      0.68,
+      0.1,
+      0.05
+    ],
+    "recessed": [
+      0.38,
+      0.68,
+      0.045,
+      -0.035
+    ]
+  },
+  "program": "724eabb53e6eb8706da44b50cf44499baa8c61b5fb42b1a92a5f872adaec0514",
+  "adapter": "031312a49eba97ef4e481b6862fa8a3d0a3d0f2bb0185a8bef2dda0138101b17",
+  "source": "alternative",
+  "method": "alternative",
+  "raw": {
+    "base": "7c6b6c1a148d4430d66cba28208815747150544eae549423b5f1d52769b2a688",
+    "edited": "9024cd05efcf8e8f5217e190290a49b142ad824db1a2974ea8a266aeef06ace6",
+    "front": {
+      "raised": {
+        "sigmaMm": 6.25,
+        "count": 1279,
+        "sourceCoreMm": 2.7753961086273193,
+        "outputCoreMm": 2.1139326095581055,
+        "coefficient": 0.8497128486633301,
+        "residualRms": 0.27169424295425415,
+        "haloP95Mm": 0.10097217559814453
+      },
+      "recessed": {
+        "sigmaMm": 2.8125,
+        "count": 259,
+        "sourceCoreMm": -1.7617387771606445,
+        "outputCoreMm": -0.7822785377502441,
+        "coefficient": 0.5871816277503967,
+        "residualRms": 0.4367918074131012,
+        "haloP95Mm": 0.22131232917308807
+      },
+      "remoteP95Mm": 0.0059722899459302425,
+      "changedVisibility": 0
+    },
+    "atlasFront": {
+      "raised": {
+        "sigmaMm": 6.25,
+        "count": 2388,
+        "sourceCoreMm": 2.773306369781494,
+        "outputCoreMm": 2.1116063594818115,
+        "coefficient": 0.8496391177177429,
+        "residualRms": 0.27206599712371826,
+        "haloP95Mm": 0.10377426445484161
+      },
+      "recessed": {
+        "sigmaMm": 2.8125,
+        "count": 486,
+        "sourceCoreMm": -1.784300446510315,
+        "outputCoreMm": -0.7864667177200317,
+        "coefficient": 0.5873227715492249,
+        "residualRms": 0.4362940490245819,
+        "haloP95Mm": 0.21765366196632385
+      },
+      "remoteP95Mm": 0.0058441162109375,
+      "changedVisibility": 0
+    }
+  },
+  "checked": {
+    "base": "336679ea23cc2b739cfaa66b9f1d9e3f8bc3a82a8337399b879663fe4ea7f332",
+    "edited": "02db4080e7b3708def2d134dfb2bc218a1f79008888ee35779ce6940e1f3369e",
+    "front": {
+      "raised": {
+        "sigmaMm": 6.25,
+        "count": 1279,
+        "sourceCoreMm": 2.7753961086273193,
+        "outputCoreMm": 2.1139326095581055,
+        "coefficient": 0.8497128486633301,
+        "residualRms": 0.27169424295425415,
+        "haloP95Mm": 0.10097217559814453
+      },
+      "recessed": {
+        "sigmaMm": 2.8125,
+        "count": 259,
+        "sourceCoreMm": -1.7617387771606445,
+        "outputCoreMm": -0.7822785377502441,
+        "coefficient": 0.5871816277503967,
+        "residualRms": 0.4367918074131012,
+        "haloP95Mm": 0.22131232917308807
+      },
+      "remoteP95Mm": 0.0059722899459302425,
+      "changedVisibility": 0
+    },
+    "atlasFront": {
+      "raised": {
+        "sigmaMm": 6.25,
+        "count": 2388,
+        "sourceCoreMm": 2.773306369781494,
+        "outputCoreMm": 2.1116063594818115,
+        "coefficient": 0.8496391177177429,
+        "residualRms": 0.27206599712371826,
+        "haloP95Mm": 0.10377426445484161
+      },
+      "recessed": {
+        "sigmaMm": 2.8125,
+        "count": 486,
+        "sourceCoreMm": -1.784300446510315,
+        "outputCoreMm": -0.7864667177200317,
+        "coefficient": 0.5873227715492249,
+        "residualRms": 0.4362940490245819,
+        "haloP95Mm": 0.21765366196632385
+      },
+      "remoteP95Mm": 0.0058441162109375,
+      "changedVisibility": 0
+    }
+  }
+}

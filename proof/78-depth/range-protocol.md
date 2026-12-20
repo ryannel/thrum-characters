@@ -1,0 +1,9 @@
+# Expanded range follow-up
+
+The pre-registered study and all of its tolerances remain unchanged. After the first evaluation, the occupied levels on the approved front plate showed that the legacy palette can have a coarser step than the fine-relief tolerance. A separate experiment changes just the numerical display range, with all poses, colours, normal maps, regularisation and decoding held fixed.
+
+Orla's first expanded map improved the typical spacing and the angular agreement at 0.4 mm on all four main views. It reduced the error of a fit against its own map, but the two fits strongly disagree when exchanged. The independent portrait changed from 41.73% to 42.51% within tolerance. The expanded fit shows a forehead ridge. This makes the separation of sampling gain, stochastic drift and actual shape gain important.
+
+Use one independent second Orla map to check repeatability, and one expanded map on Arun's previously approved, unlit colour sheet to test transfer. No other paid requests in this experiment. Keep all original scores. Report repeat and parallax differences, local code spacing, internal and boundary registration, errors against measured normals, within-camera scores and transfer to the unchanged independent portrait. A smaller quantisation step does not establish accuracy. A profile or region which deteriorates stays in the record. Use the existing frozen thresholds for all comparisons, including failed views. Do not select a new threshold from these fits.
+
+The expanded pass is eligible as an optional capture mode if the median occupied step and fine-scale normal disagreement both decrease on the four main views of both people. Require consistent gains on independently measured geometry to promote it as the default. Keep the original three-request path intact.

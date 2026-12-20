@@ -1,0 +1,56 @@
+{
+  "inputs": {
+    "sheet": "a735781f1ca6129e7f201b2fcd15912ae172400075f12b29a5d417eeb0d43b88",
+    "normal": "edb8a98a0dc8976147fc3dc37c794f34e9cde8485760d9fec8fada4eb9ad55bb",
+    "depth": "45af35d741ed48f11d70936d16bf6f264a5ad51362ebaa27b4f4cc19c7c2a6c5",
+    "front": "cc71c557311621e94b4e3959c7dab2d60f181dc3c65b4e12f2dbc617316e99c9",
+    "conditioning": "f3732e85b16724cf4ac86277488035c0599e343695278f904c539d61a6fe5ce7"
+  },
+  "fit": "7cac76df0a15fc3192baa540d1824244352b1f41f01c2e2152605bd1742fb2f0",
+  "test": "367657e6c5765b0aeebde2bb8a6bd9b85396b3a15126b5d863bd5b4e2a33db63",
+  "jawConfidence": 0.03996435543076255,
+  "growth": {
+    "active": true,
+    "components": 1,
+    "supportMm2": {
+      "moustache": 445.8,
+      "chin": 1479.12,
+      "left": 891.25,
+      "right": 914.32
+    },
+    "noise": 1.1699
+  },
+  "recipe": {
+    "faceOnly": true,
+    "name": "Arun",
+    "role": "Sound recordist",
+    "frame": "male",
+    "ageYears": 38,
+    "age": 0.43,
+    "height": 1.71,
+    "athletic": 0.23,
+    "macro": {
+      "african": 0.33,
+      "asian": 0.33,
+      "caucasian": 0.34
+    },
+    "pupilSpanMm": 62.5,
+    "style": "curls",
+    "dentition": {
+      "notes": "Preserve the visible spacing, wear and pigmentation of the smile.",
+      "seed": 137,
+      "archWidth": 1.09,
+      "gap": 0.1,
+      "recess": 8.6,
+      "upperEdge": -2.54,
+      "lowerEdge": 0.2,
+      "jawAngle": 0.31,
+      "jawGlide": 1,
+      "adjust": {}
+    },
+    "captureProfile": "photographic"
+  },
+  "outlineOnly": false,
+  "review": "fe46e1541a25bbe88ce82307ce3d5805677f76eef059cbb0d4f37ac519ba5ed5",
+  "identity": "a552aedd942bbafd80d6b88de57ddab65c725008aa0e7eb9e4ffee2a88ad85ec"
+}

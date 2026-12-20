@@ -1,0 +1,2007 @@
+{
+  "sha256": "c08b512c1d1ef83967ffbc8a3f838e3f286c62dc469c10b784ed5fd47e50420a",
+  "prompt": "Deliver the UNLIT SKIN PIGMENT pass of one rigid turntable scan. One 8K atlas, five equal columns by two rows, pure white background. Use the supplied front image as the sole reference for this adult.\n\nThe subject is COMPLETELY HAIRLESS in every frame. Before turning, switch off the entire hair layer of the scan, including the eyebrows, eyelashes, scalp hair, sideburns, ear and nose hair, moustache, beard, stubble and fine down. Show continuous bare skin from forehead over each bony brow ridge to the upper eyelid. Both upper and lower lid rims are naked skin with no projecting lashes, mascara, eyeliner or dark lash line. No eyebrow shapes, hair shadows or stubble dots. Keep the precise eye openings, lid folds, corners of the eyes, gaze and brow bone contours. Keep the adult's age, lip shape, cheek folds and natural jaw width. Where hair hides the skin, infer the same underlying shape in all views, without the volume of the hair.\n\nFirst separate the skin colour from the photograph's lighting. Discard the entire lighting layer. Render the same diffuse colour texture on a self-illuminated surface throughout the rotation. Both temples, both walls of the nose, the nostril rims and adjacent cheeks receive identical exposure. Restore the pigment beside the nose and behind each ear. Both edges of the scalp are as bright as its centre. Exposure under the jaw matches the forehead. Leave true openings distinct. No shadows, shading gradients, ambient occlusion, rim light, reflections or shine. Keep the individual pores and fine skin creases sharply resolved. Preserve real skin marks and subtle colour changes without smoothing or inventing speckles.\n\nKeep one orthographic camera fixed at eye level for frames 1 through 8. The subject is a frozen scan on a level turntable. Rotate the whole head and short neck in equal 45 degree steps. The pivot stays midway between the ears. Preserve the precise skull shape, facial proportions, asymmetry, expression, gaze relative to the nose. The neck never bends. One constant magnification for all ten cells. Leave white space on every side of each head including below the short neck. Omit shoulders, props, machine parts, labels and borders.\n\nTop row from left to right\n1. Exact front, both ears.\n2. Deep diagonal facing picture LEFT at 45\u00b0. Exactly halfway between front and profile. Nose tip projects just below the far eye. The bridge obscures the inner corner of that eye. Far cheek reduced to a narrow strip, near ear in full view.\n3. Strict left-facing profile 90\u00b0. One eye and one ear, clear outline of brow bone, nose, lips and chin.\n4. Rear diagonal 135\u00b0. One ear, back of skull and a slim cheek edge on picture left.\n5. Exact rear 180\u00b0. Centred nape with both ears.\n\nBottom row from left to right\n6. Opposite rear diagonal 225\u00b0. Other ear, back of skull and slim cheek edge on picture right.\n7. Strict right-facing profile 270\u00b0. One eye and one ear.\n8. Deep diagonal facing picture RIGHT at 315\u00b0. Exactly halfway between profile and front. Nose tip projects just below the far eye. The bridge obscures the inner corner of that eye. Far cheek reduced to a narrow strip, near ear in full view.\n\nFor the last two cells stop the turntable in its starting position. Keep the entire scan upright and rigid. Two vertical cameras see opposite surfaces from directly above and below.\n\n9. Overhead plan view. Camera suspended over the crown, lens pointed vertically DOWN the axis of rotation. Fill the cell with an oval of scalp, forehead along its lower edge, occiput at top, ears flanking it. Only a hint of forehead and nose at bottom. Mouth and neck completely hidden.\n\n10. Underneath plan view. Camera flush with the transparent floor under the chin, lens pointed vertically UP at the floor of the jaw. Show a broad horseshoe of underside between the two jawbones surrounding the top of the throat. The point of the chin forms the TOP rim of the horseshoe. Neck at the bottom, earlobes near opposite ends. From this far underneath, the entire face disappears behind the chin. Only the underside of chin, jaw, bare skin, throat and bottoms of ears are visible. Keep the entire surface at cheek exposure with individual pores sharply in focus.\n\nCheck every profile and diagonal for bare eyelid edges and uninterrupted skin above the eyes. Output only the full-resolution shadow-free hairless colour atlas.",
+  "inputs": {
+    "illumination.png": "e37566a0637592c6ac543ef1aeaf3c5430c871b63c2a852b74efe9fa40996251"
+  },
+  "review": "b816b06b636eb93075abb09549d05dbb801abc3a2f76e594ee7d52e993278291",
+  "colourBlocked": false,
+  "views": {
+    "front": {
+      "detail": {
+        "pixels": 2458460,
+        "fineP75": 0.021762393414974213,
+        "mediumP75": 0.013581463135778904
+      },
+      "clipped": false,
+      "pose": [
+        302.31543115898967,
+        263.98032810911536,
+        2.0211330753564836,
+        0.0,
+        0.0
+      ],
+      "scaleNative": 8.084532301425934,
+      "registration": {
+        "method": "pupil baseline"
+      },
+      "contourMedian": 2.3621047116667597,
+      "contourP95": 7.546437711735337
+    },
+    "left45": {
+      "detail": {
+        "pixels": 2618988,
+        "fineP75": 0.0235358364880085,
+        "mediumP75": 0.014246039092540741
+      },
+      "clipped": false,
+      "pose": [
+        295.6555505195015,
+        276.4221116302382,
+        2.061185881995944,
+        -38.35362041872908,
+        -1.756171527646726,
+        0.4234490708575799
+      ],
+      "scaleNative": 8.244743527983776,
+      "registration": {
+        "method": "contour and pose",
+        "steps": [
+          {
+            "camera": [
+              295.5824184522133,
+              276.272082693644,
+              2.060409317647913,
+              -38.3225550311515,
+              -1.6581112885432088,
+              0.3810185076452633
+            ],
+            "samples": 844,
+            "depthConfidence": 0.0,
+            "signal": "landmarks+surface",
+            "constrained": false,
+            "cost": 603.026627759087
+          },
+          {
+            "camera": [
+              295.6634955092731,
+              276.3495143922613,
+              2.061919803065737,
+              -38.33655947980418,
+              -1.6946022815070698,
+              0.36459791827285226
+            ],
+            "samples": 841,
+            "depthConfidence": 0.0,
+            "signal": "landmarks+surface",
+            "constrained": false,
+            "cost": 607.4302261994001
+          },
+          {
+            "camera": [
+              295.6709438473223,
+              276.3353742073288,
+              2.061112365946063,
+              -38.29343057532491,
+              -1.6720666634586896,
+              0.34244909385009387
+            ],
+            "samples": 842,
+            "depthConfidence": 0.0,
+            "signal": "landmarks+surface",
+            "constrained": false,
+            "cost": 613.3918832845945
+          },
+          {
+            "camera": [
+              295.6460743110285,
+              276.37587531747226,
+              2.0620717414705325,
+              -38.30549412423765,
+              -1.6903413641645748,
+              0.3500252507380946
+            ],
+            "samples": 843,
+            "depthConfidence": 0.0,
+            "signal": "landmarks+surface",
+            "constrained": false,
+            "cost": 608.4141789210015
+          },
+          {
+            "camera": [
+              295.6555505195015,
+              276.4221116302382,
+              2.061185881995944,
+              -38.35362041872908,
+              -1.756171527646726,
+              0.4234490708575799
+            ],
+            "samples": 842,
+            "depthConfidence": 0.0,
+            "signal": "landmarks+surface",
+            "constrained": false,
+            "cost": 609.9419358759002
+          }
+        ],
+        "resection": {
+          "R": [
+            [
+              0.8107854240015586,
+              0.07540676398463676,
+              -0.5804660336074609
+            ],
+            [
+              -0.07292570555822882,
+              0.9969540161281145,
+              0.02765015723025212
+            ],
+            [
+              0.5807829523113149,
+              0.019912550599770918,
+              0.8138148761439326
+            ]
+          ],
+          "scale": 2.023275693415995,
+          "offset": [
+            196.3925545315701,
+            274.5920505858345,
+            0.0
+          ]
+        }
+      },
+      "contourMedian": 1.2703773127336646,
+      "contourP95": 5.472577946060961,
+      "checkLandmarks": {
+        "count": 25,
+        "medianMm": 3.6070825811522793,
+        "p95Mm": 6.139739843373309
+      }
+    },
+    "left": {
+      "detail": {
+        "pixels": 2771702,
+        "fineP75": 0.024592788890004158,
+        "mediumP75": 0.01412579882889986
+      },
+      "clipped": false,
+      "pose": [
+        330.90650184853445,
+        276.7667926573592,
+        2.097046471087075,
+        -96.6321399108857,
+        7.999999999880865,
+        -0.06315522583236326
+      ],
+      "scaleNative": 8.3881858843483,
+      "registration": {
+        "method": "contour and pose",
+        "steps": [
+          {
+            "camera": [
+              330.6998878701056,
+              274.62128667867887,
+              2.09657528456366,
+              -93.32044917463317,
+              7.99999994615149,
+              0.015201022141740423
+            ],
+            "samples": 1030,
+            "depthConfidence": 0.0,
+            "signal": "surface",
+            "constrained": true,
+            "cost": 283.5952664302903
+          },
+          {
+            "camera": [
+              328.49087434293665,
+              279.3175137946286,
+              2.091524376851382,
+              -88.57362142504799,
+              -0.9223988302159556,
+              0.0131211377791501
+            ],
+            "samples": 1063,
+            "depthConfidence": 0.0,
+            "signal": "surface",
+            "constrained": false,
+            "cost": 320.1168911187207
+          },
+          {
+            "camera": [
+              330.89305388904023,
+              276.8968605444847,
+              2.096798724273623,
+              -96.41064145468299,
+              7.9999999888490905,
+              -0.04473306934882657
+            ],
+            "samples": 1033,
+            "depthConfidence": 0.0,
+            "signal": "surface",
+            "constrained": true,
+            "cost": 280.5547931475885
+          },
+          {
+            "camera": [
+              328.53943583444345,
+              278.9540210982763,
+              2.093852758118072,
+              -88.90786009758708,
+              -1.4998119592925185,
+              -0.08686083653064344
+            ],
+            "samples": 1064,
+            "depthConfidence": 0.0,
+            "signal": "surface",
+            "constrained": false,
+            "cost": 291.04896988141263
+          },
+          {
+            "camera": [
+              330.90650184853445,
+              276.7667926573592,
+              2.097046471087075,
+              -96.6321399108857,
+              7.999999999880865,
+              -0.06315522583236326
+            ],
+            "samples": 1030,
+            "depthConfidence": 0.0,
+            "signal": "surface",
+            "constrained": true,
+            "cost": 276.69339021062285
+          }
+        ]
+      },
+      "contourMedian": 1.2232391589503084,
+      "contourP95": 6.561232082138475
+    },
+    "left135": {
+      "detail": {
+        "pixels": 2414872,
+        "fineP75": 0.025852778926491737,
+        "mediumP75": 0.014205830171704292
+      },
+      "clipped": false,
+      "pose": [
+        286.7505589644593,
+        279.48165554865017,
+        2.0961644225572047,
+        -136.67906819257544,
+        4.904050000133713,
+        2.6027413272048747
+      ],
+      "scaleNative": 8.384657690228819,
+      "registration": {
+        "method": "contour and pose",
+        "steps": [
+          {
+            "camera": [
+              286.5794769280262,
+              279.77320277110215,
+              2.0964454618820816,
+              -136.7632984846525,
+              4.510345184263844,
+              2.6743817253414175
+            ],
+            "samples": 849,
+            "depthConfidence": 0.0,
+            "signal": "surface",
+            "constrained": false,
+            "cost": 303.7373182509427
+          },
+          {
+            "camera": [
+              286.65166186630825,
+              279.620419486235,
+              2.097522140205443,
+              -136.80647651879752,
+              4.838185433780356,
+              2.571141049441862
+            ],
+            "samples": 850,
+            "depthConfidence": 0.0,
+            "signal": "surface",
+            "constrained": false,
+            "cost": 303.6433803637097
+          },
+          {
+            "camera": [
+              286.58667483093075,
+              279.65371467448495,
+              2.0958004874317657,
+              -136.6516813685694,
+              4.623952513368629,
+              2.723482823025587
+            ],
+            "samples": 849,
+            "depthConfidence": 0.0,
+            "signal": "surface",
+            "constrained": false,
+            "cost": 298.44105188542267
+          },
+          {
+            "camera": [
+              286.6715949259651,
+              279.7023813280071,
+              2.097540567152717,
+              -136.78340441399388,
+              4.8573158163678825,
+              2.600717681422998
+            ],
+            "samples": 853,
+            "depthConfidence": 0.0,
+            "signal": "surface",
+            "constrained": false,
+            "cost": 296.04504295464034
+          },
+          {
+            "camera": [
+              286.7505589644593,
+              279.48165554865017,
+              2.0961644225572047,
+              -136.67906819257544,
+              4.904050000133713,
+              2.6027413272048747
+            ],
+            "samples": 848,
+            "depthConfidence": 0.0,
+            "signal": "surface",
+            "constrained": false,
+            "cost": 302.06307604618183
+          }
+        ]
+      },
+      "contourMedian": 1.6232900170437954,
+      "contourP95": 7.410956239149508
+    },
+    "rear": {
+      "detail": {
+        "pixels": 2159079,
+        "fineP75": 0.029351137578487396,
+        "mediumP75": 0.01527931448072195
+      },
+      "clipped": false,
+      "pose": [
+        307.93793630684115,
+        274.5234090234644,
+        2.111219169305194,
+        179.5395450712307,
+        -0.9030046358088174,
+        -0.24336021134865324
+      ],
+      "scaleNative": 8.444876677220776,
+      "registration": {
+        "method": "contour and pose",
+        "steps": [
+          {
+            "camera": [
+              307.72033733271314,
+              275.10024805141217,
+              2.1059795271234,
+              179.68187516738604,
+              0.41350009949982874,
+              -0.22557512001077715
+            ],
+            "samples": 810,
+            "depthConfidence": 0.0,
+            "signal": "surface",
+            "constrained": false,
+            "cost": 248.33706015791205
+          },
+          {
+            "camera": [
+              307.09785292780725,
+              266.1397639362441,
+              2.119513230810315,
+              180.13824472054952,
+              7.999999999999999,
+              -0.0430708549791917
+            ],
+            "samples": 800,
+            "depthConfidence": 0.0,
+            "signal": "surface",
+            "constrained": true,
+            "cost": 201.14622546634507
+          },
+          {
+            "camera": [
+              307.82775570515423,
+              274.49726465331196,
+              2.1113680967464057,
+              179.64870234102068,
+              -1.0754163239121752,
+              -0.23896010616695157
+            ],
+            "samples": 804,
+            "depthConfidence": 0.0,
+            "signal": "surface",
+            "constrained": false,
+            "cost": 200.37396496354114
+          },
+          {
+            "camera": [
+              307.2699842761074,
+              265.3312123758314,
+              2.1216229537628055,
+              180.07679127830423,
+              7.9999999998697895,
+              -0.10136414470070933
+            ],
+            "samples": 810,
+            "depthConfidence": 0.0,
+            "signal": "surface",
+            "constrained": true,
+            "cost": 196.8041682821062
+          },
+          {
+            "camera": [
+              307.93793630684115,
+              274.5234090234644,
+              2.111219169305194,
+              179.5395450712307,
+              -0.9030046358088174,
+              -0.24336021134865324
+            ],
+            "samples": 800,
+            "depthConfidence": 0.0,
+            "signal": "surface",
+            "constrained": false,
+            "cost": 207.59724222583566
+          }
+        ]
+      },
+      "contourMedian": 1.2221797724156995,
+      "contourP95": 3.972865336103996
+    },
+    "right135": {
+      "detail": {
+        "pixels": 2393619,
+        "fineP75": 0.02718156948685646,
+        "mediumP75": 0.015415729954838753
+      },
+      "clipped": false,
+      "pose": [
+        315.6602347674695,
+        250.16454861000088,
+        2.1161569615025884,
+        138.68832915507772,
+        1.0268626862852772,
+        -2.3235324420784402
+      ],
+      "scaleNative": 8.464627846010353,
+      "registration": {
+        "method": "contour and pose",
+        "steps": [
+          {
+            "camera": [
+              315.7318794792962,
+              250.1595825934794,
+              2.1158407857338006,
+              138.83326321567208,
+              1.122799646700535,
+              -2.354555787521082
+            ],
+            "samples": 808,
+            "depthConfidence": 0.0,
+            "signal": "surface",
+            "constrained": false,
+            "cost": 330.2401770094455
+          },
+          {
+            "camera": [
+              315.4313626815164,
+              250.01044821873165,
+              2.1171875324216503,
+              139.00710920415818,
+              1.1823397778046585,
+              -2.2929697548733423
+            ],
+            "samples": 810,
+            "depthConfidence": 0.0,
+            "signal": "surface",
+            "constrained": false,
+            "cost": 336.12168471671094
+          },
+          {
+            "camera": [
+              315.69304787086946,
+              250.1026679772029,
+              2.115976521298783,
+              138.89521167507382,
+              0.8845935748070773,
+              -2.3539741744534544
+            ],
+            "samples": 811,
+            "depthConfidence": 0.0,
+            "signal": "surface",
+            "constrained": false,
+            "cost": 330.66324236294236
+          },
+          {
+            "camera": [
+              315.47485348609655,
+              250.0147001585128,
+              2.117733440023943,
+              139.08243590628942,
+              1.1488701767013825,
+              -2.3069744221911783
+            ],
+            "samples": 811,
+            "depthConfidence": 0.0,
+            "signal": "surface",
+            "constrained": false,
+            "cost": 333.0280819739506
+          },
+          {
+            "camera": [
+              315.6602347674695,
+              250.16454861000088,
+              2.1161569615025884,
+              138.68832915507772,
+              1.0268626862852772,
+              -2.3235324420784402
+            ],
+            "samples": 810,
+            "depthConfidence": 0.0,
+            "signal": "surface",
+            "constrained": false,
+            "cost": 331.7620148428503
+          }
+        ]
+      },
+      "contourMedian": 1.3331382549647934,
+      "contourP95": 7.880983596003675
+    },
+    "right": {
+      "detail": {
+        "pixels": 2766721,
+        "fineP75": 0.02591579593718052,
+        "mediumP75": 0.014541667886078358
+      },
+      "clipped": true,
+      "pose": [
+        320.2561933573149,
+        242.39935883741788,
+        2.0965252613527325,
+        96.38276457981013,
+        7.999999999999934,
+        -0.8785486675707609
+      ],
+      "scaleNative": 8.38610104541093,
+      "registration": {
+        "method": "contour and pose",
+        "steps": [
+          {
+            "camera": [
+              320.83327483286394,
+              242.79819770890163,
+              2.0888421761073257,
+              96.7055701508894,
+              7.99999999998952,
+              -0.7678082357235508
+            ],
+            "samples": 1043,
+            "depthConfidence": 0.0,
+            "signal": "surface",
+            "constrained": true,
+            "cost": 315.2541392490394
+          },
+          {
+            "camera": [
+              321.72759814274417,
+              244.57375435093505,
+              2.0887780170363914,
+              90.2353636700309,
+              -1.4714018892858238,
+              -1.0422703692280069
+            ],
+            "samples": 1039,
+            "depthConfidence": 0.0,
+            "signal": "surface",
+            "constrained": false,
+            "cost": 292.34647442571685
+          },
+          {
+            "camera": [
+              320.0984889121903,
+              242.03714808057504,
+              2.0971038277175493,
+              95.98910678686823,
+              7.999999992050904,
+              -0.7854361446069847
+            ],
+            "samples": 1032,
+            "depthConfidence": 0.0,
+            "signal": "surface",
+            "constrained": true,
+            "cost": 266.69862630292846
+          },
+          {
+            "camera": [
+              321.76705384091696,
+              244.69136885592818,
+              2.08766642818855,
+              90.3417556835646,
+              -0.258924253999141,
+              -1.0077707920138317
+            ],
+            "samples": 1041,
+            "depthConfidence": 0.0,
+            "signal": "surface",
+            "constrained": false,
+            "cost": 300.2879565659778
+          },
+          {
+            "camera": [
+              320.2561933573149,
+              242.39935883741788,
+              2.0965252613527325,
+              96.38276457981013,
+              7.999999999999934,
+              -0.8785486675707609
+            ],
+            "samples": 1033,
+            "depthConfidence": 0.0,
+            "signal": "surface",
+            "constrained": true,
+            "cost": 263.7749045530898
+          }
+        ]
+      },
+      "contourMedian": 1.2618154386411267,
+      "contourP95": 5.087982588606626
+    },
+    "right45": {
+      "detail": {
+        "pixels": 2624257,
+        "fineP75": 0.019029006361961365,
+        "mediumP75": 0.013087294064462185
+      },
+      "clipped": true,
+      "pose": [
+        293.22466062314817,
+        242.27963054945388,
+        2.0618920249668418,
+        34.60254830976959,
+        -2.5397032557171086,
+        -2.8311189523053204
+      ],
+      "scaleNative": 8.247568099867367,
+      "registration": {
+        "method": "contour and pose",
+        "steps": [
+          {
+            "camera": [
+              293.0735252634668,
+              242.45869452779058,
+              2.0610537266307247,
+              34.66069727699884,
+              -2.5603849722769474,
+              -2.841431545534975
+            ],
+            "samples": 832,
+            "depthConfidence": 0.0,
+            "signal": "landmarks+surface",
+            "constrained": false,
+            "cost": 524.8398859553203
+          },
+          {
+            "camera": [
+              293.2029067025616,
+              242.261857662623,
+              2.0612606376585,
+              34.69857546012239,
+              -2.5962836120245405,
+              -2.9312481235285803
+            ],
+            "samples": 826,
+            "depthConfidence": 0.0,
+            "signal": "landmarks+surface",
+            "constrained": false,
+            "cost": 531.5283912291521
+          },
+          {
+            "camera": [
+              293.1737304322858,
+              242.2760824217724,
+              2.0617355577861547,
+              34.64400786397354,
+              -2.5477536804950427,
+              -2.8416299658670563
+            ],
+            "samples": 825,
+            "depthConfidence": 0.0,
+            "signal": "landmarks+surface",
+            "constrained": false,
+            "cost": 529.8284383539007
+          },
+          {
+            "camera": [
+              293.18319330259624,
+              242.19186240513298,
+              2.060638126693339,
+              34.73909932402524,
+              -2.5708359606268223,
+              -2.9535278741039512
+            ],
+            "samples": 826,
+            "depthConfidence": 0.0,
+            "signal": "landmarks+surface",
+            "constrained": false,
+            "cost": 532.9327475768259
+          },
+          {
+            "camera": [
+              293.22466062314817,
+              242.27963054945388,
+              2.0618920249668418,
+              34.60254830976959,
+              -2.5397032557171086,
+              -2.8311189523053204
+            ],
+            "samples": 825,
+            "depthConfidence": 0.0,
+            "signal": "landmarks+surface",
+            "constrained": false,
+            "cost": 530.1207608190983
+          }
+        ],
+        "resection": {
+          "R": [
+            [
+              0.810187451213607,
+              0.07420863678282089,
+              0.5814545314320237
+            ],
+            [
+              -0.023631705765090306,
+              0.9952826303834386,
+              -0.0940958454962579
+            ],
+            [
+              -0.5856943199132386,
+              0.062494510829822505,
+              0.8081191742172128
+            ]
+          ],
+          "scale": 1.9566245183372937,
+          "offset": [
+            391.9692432159909,
+            245.66071110908226,
+            0.0
+          ]
+        }
+      },
+      "contourMedian": 1.2514183919602473,
+      "contourP95": 8.564385831301362,
+      "checkLandmarks": {
+        "count": 24,
+        "medianMm": 2.91044570875007,
+        "p95Mm": 5.252200294600165
+      }
+    },
+    "above": {
+      "detail": {
+        "pixels": 1942164,
+        "fineP75": 0.023988768458366394,
+        "mediumP75": 0.012804314494132996
+      },
+      "clipped": false,
+      "pose": [
+        310.5888430423434,
+        302.6495334652143,
+        2.21212533955896,
+        4.137431734191481,
+        73.84970263850492,
+        -3.4470395073601714
+      ],
+      "scaleNative": 8.84850135823584,
+      "registration": {
+        "method": "pole search on HM08 head island",
+        "camera": [
+          310.5888430423434,
+          302.6495334652143,
+          2.21212533955896,
+          4.137431734191481,
+          73.84970263850492,
+          -3.4470395073601714
+        ],
+        "scoreMm": 1.5492514328895164,
+        "rank": 0.9597133941329146,
+        "points": 522,
+        "contourMm": 0.6999703912561797,
+        "contourP90Mm": 5.523046633639933,
+        "landmarksMm": null,
+        "basins": [
+          [
+            70.76,
+            1.253
+          ],
+          [
+            73.16,
+            1.287
+          ],
+          [
+            78.0,
+            1.309
+          ],
+          [
+            64.0,
+            1.625
+          ],
+          [
+            54.0,
+            2.019
+          ],
+          [
+            8.0,
+            2.138
+          ],
+          [
+            44.0,
+            2.269
+          ],
+          [
+            34.0,
+            2.394
+          ],
+          [
+            14.0,
+            2.504
+          ]
+        ],
+        "flags": [],
+        "selectedCamera": [
+          310.5888430423434,
+          302.6495334652143,
+          2.21212533955896,
+          4.137431734191481,
+          73.84970263850492,
+          -3.4470395073601714
+        ]
+      },
+      "contourMedian": 0.7163242469854134,
+      "contourP95": 8.728075150802471
+    },
+    "below": {
+      "detail": {
+        "pixels": 2031806,
+        "fineP75": 0.01486727874726057,
+        "mediumP75": 0.014165942557156086
+      },
+      "clipped": false,
+      "pose": [
+        304.36532807795106,
+        263.3785061846105,
+        2.223198179931457,
+        -9.459060094656927,
+        -62.32808821648718,
+        -10.768241866819086
+      ],
+      "scaleNative": 8.892792719725827,
+      "registration": {
+        "method": "pole search on HM08 head island",
+        "camera": [
+          304.36532807795106,
+          263.3785061846105,
+          2.223198179931457,
+          -9.459060094656927,
+          -62.32808821648718,
+          -10.768241866819086
+        ],
+        "scoreMm": 2.8671377967833793,
+        "rank": 2.262395106607412,
+        "points": 484,
+        "contourMm": 1.642161914664619,
+        "contourP90Mm": 4.407310263443746,
+        "landmarksMm": 3.7869007610934378,
+        "basins": [
+          [
+            -62.12,
+            2.303
+          ],
+          [
+            -61.97,
+            2.334
+          ],
+          [
+            -68.0,
+            3.259
+          ],
+          [
+            -54.0,
+            3.683
+          ],
+          [
+            -78.0,
+            3.926
+          ],
+          [
+            -44.0,
+            4.507
+          ],
+          [
+            -34.0,
+            4.564
+          ],
+          [
+            -24.0,
+            4.577
+          ],
+          [
+            -14.0,
+            4.644
+          ]
+        ],
+        "flags": [],
+        "selectedCamera": [
+          304.36532807795106,
+          263.3785061846105,
+          2.223198179931457,
+          -9.459060094656927,
+          -62.32808821648718,
+          -10.768241866819086
+        ]
+      },
+      "contourMedian": 1.8038344934812858,
+      "contourP95": 6.040847112239817,
+      "checkLandmarks": {
+        "count": 19,
+        "medianMm": 5.7043494440174065,
+        "p95Mm": 27.221008436353774
+      }
+    }
+  },
+  "duplicateChecks": [
+    {
+      "view": "front",
+      "nearest": "rear",
+      "standardizedCorrelation": 0.8886270953451743
+    },
+    {
+      "view": "left45",
+      "nearest": "left",
+      "standardizedCorrelation": 0.8913213124737767
+    },
+    {
+      "view": "left",
+      "nearest": "left45",
+      "standardizedCorrelation": 0.8913213124737767
+    },
+    {
+      "view": "left135",
+      "nearest": "rear",
+      "standardizedCorrelation": 0.8656374362645944
+    },
+    {
+      "view": "rear",
+      "nearest": "front",
+      "standardizedCorrelation": 0.8886270953451743
+    },
+    {
+      "view": "right135",
+      "nearest": "right45",
+      "standardizedCorrelation": 0.8609494297719046
+    },
+    {
+      "view": "right",
+      "nearest": "right45",
+      "standardizedCorrelation": 0.878180999449298
+    },
+    {
+      "view": "right45",
+      "nearest": "right",
+      "standardizedCorrelation": 0.878180999449298
+    }
+  ],
+  "light": {
+    "front": {
+      "test": "paired skin",
+      "flags": [],
+      "sideEV": 0.0,
+      "regionsEV": {
+        "forehead": -0.0,
+        "temple": 0.1966,
+        "cheek": -0.0
+      },
+      "verticalEV": [
+        -0.1369,
+        -0.0741
+      ],
+      "nasalEV": [
+        0.0,
+        0.0
+      ],
+      "stripsEV": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0818,
+          0.0
+        ],
+        [
+          0.2649,
+          0.0
+        ],
+        [
+          0.0,
+          0.6516
+        ]
+      ],
+      "wingEV": [
+        0.0,
+        0.0
+      ],
+      "wingStripsEV": [
+        [
+          0.0,
+          0.4299
+        ],
+        [
+          0.0,
+          0.32
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.1568,
+          0.0
+        ]
+      ]
+    },
+    "existingFlags": {},
+    "flags": {},
+    "upperSilhouette": {
+      "2": {
+        "test": "upper scalp",
+        "flags": [],
+        "bandsEV": [
+          -0.0,
+          -0.0,
+          0.0,
+          -0.0449
+        ]
+      },
+      "3": {
+        "test": "upper scalp",
+        "flags": [],
+        "bandsEV": [
+          -0.0,
+          -0.0,
+          -0.0,
+          0.0
+        ]
+      },
+      "4": {
+        "test": "upper scalp",
+        "flags": [],
+        "bandsEV": [
+          0.0,
+          0.0,
+          0.0389,
+          -0.0
+        ]
+      },
+      "5": {
+        "test": "upper scalp",
+        "flags": [],
+        "bandsEV": [
+          0.027,
+          0.1525,
+          0.1111,
+          0.1425
+        ]
+      },
+      "6": {
+        "test": "upper scalp",
+        "flags": [],
+        "bandsEV": [
+          -0.0,
+          0.0,
+          0.0299,
+          0.228
+        ]
+      },
+      "7": {
+        "test": "upper scalp",
+        "flags": [],
+        "bandsEV": [
+          0.0,
+          0.0,
+          -0.0,
+          0.0
+        ]
+      },
+      "8": {
+        "test": "upper scalp",
+        "flags": [],
+        "bandsEV": [
+          0.108,
+          0.4616,
+          0.0,
+          0.4377
+        ]
+      },
+      "9": {
+        "test": "upper scalp",
+        "flags": [],
+        "bandsEV": [
+          0.2157,
+          0.0994,
+          0.125,
+          0.1207
+        ]
+      },
+      "10": {
+        "test": "upper scalp",
+        "flags": [],
+        "bandsEV": [
+          -0.0907,
+          -0.2196,
+          -0.0772,
+          0.0496
+        ]
+      }
+    }
+  },
+  "identity": {
+    "sites": [
+      33,
+      133,
+      362,
+      263,
+      159,
+      145,
+      386,
+      374,
+      70,
+      300,
+      6,
+      4,
+      2,
+      98,
+      327,
+      0,
+      13,
+      14,
+      17,
+      61,
+      291,
+      152
+    ],
+    "offsets": [
+      [
+        0.9714,
+        -0.1812
+      ],
+      [
+        0.7923,
+        -0.1404
+      ],
+      [
+        -0.1412,
+        -0.3889
+      ],
+      [
+        -0.4189,
+        -0.8207
+      ],
+      [
+        0.845,
+        0.2469
+      ],
+      [
+        1.4451,
+        -0.3064
+      ],
+      [
+        -0.1538,
+        -0.2948
+      ],
+      [
+        -0.8537,
+        -0.8291
+      ],
+      [
+        3.064,
+        -3.5119
+      ],
+      [
+        -2.066,
+        -4.8767
+      ],
+      [
+        0.6736,
+        -3.2231
+      ],
+      [
+        0.2102,
+        -1.281
+      ],
+      [
+        -0.0666,
+        -1.2157
+      ],
+      [
+        0.882,
+        -1.8804
+      ],
+      [
+        -0.8525,
+        -2.2846
+      ],
+      [
+        -1.2262,
+        -3.0071
+      ],
+      [
+        -1.1585,
+        -3.3657
+      ],
+      [
+        -1.0994,
+        -3.4147
+      ],
+      [
+        -1.0097,
+        -3.7439
+      ],
+      [
+        -0.1007,
+        -2.9242
+      ],
+      [
+        -0.9944,
+        -4.2791
+      ],
+      [
+        -0.5331,
+        -1.8762
+      ]
+    ],
+    "medianMm": 2.013700487051013,
+    "p95Mm": 4.647297625937404
+  },
+  "ring": {
+    "azimuth": [
+      0.0,
+      38.35,
+      96.63,
+      136.68,
+      180.46,
+      221.31,
+      263.62,
+      325.4
+    ],
+    "steps": [
+      38.35,
+      58.28,
+      40.05,
+      43.78,
+      40.85,
+      42.31,
+      61.78,
+      34.6
+    ],
+    "error": [
+      0.0,
+      6.65,
+      -6.63,
+      -1.68,
+      -0.46,
+      3.69,
+      6.38,
+      -10.4
+    ]
+  },
+  "coverage": {
+    "crown": {
+      "areaMm2": 25999.151698776383,
+      "mainMm2": 19222.557172947018,
+      "ringMm2": 19703.808989511843,
+      "obliqueGainMm2": 481.2518165648239,
+      "poleGainMm2": 6295.342709264538,
+      "supportedMm2": 25999.15169877638,
+      "blindMm2": 0.0,
+      "fraction": 0.9999999999999999,
+      "byView": {
+        "front": {
+          "visibleMm2": 8577.949330109059,
+          "supportedMm2": 3069.195150961037,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 44.374057768847834
+        },
+        "left45": {
+          "visibleMm2": 10892.818194966298,
+          "supportedMm2": 4147.6008223186855,
+          "newOverMainMm2": 135.91788010850246,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 44.418166478975664
+        },
+        "left": {
+          "visibleMm2": 11557.810640060465,
+          "supportedMm2": 6842.776226625616,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 50.916426718851355
+        },
+        "left135": {
+          "visibleMm2": 12659.796968889801,
+          "supportedMm2": 5247.281958327843,
+          "newOverMainMm2": 197.4681145196639,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 47.055217660173696
+        },
+        "rear": {
+          "visibleMm2": 6744.635294141213,
+          "supportedMm2": 4108.09306050843,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 50.18829794042986
+        },
+        "right135": {
+          "visibleMm2": 12077.58029652571,
+          "supportedMm2": 4331.136818546069,
+          "newOverMainMm2": 38.713652320429034,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 47.6359750487131
+        },
+        "right": {
+          "visibleMm2": 11557.334878179783,
+          "supportedMm2": 6969.464804795982,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 51.13374164825198
+        },
+        "right45": {
+          "visibleMm2": 10807.45680956912,
+          "supportedMm2": 3644.770468555321,
+          "newOverMainMm2": 109.15216961622853,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 44.70231024678314
+        },
+        "above": {
+          "visibleMm2": 25877.500995473143,
+          "supportedMm2": 20861.893545544415,
+          "newOverMainMm2": 6776.594525829361,
+          "newOverRingMm2": 6295.342709264538,
+          "exclusiveMm2": 6295.342709264538,
+          "pxPerMm2": 61.67917428459068
+        },
+        "below": {
+          "visibleMm2": 131.95149338531854,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        }
+      }
+    },
+    "forehead": {
+      "areaMm2": 7177.547374422675,
+      "mainMm2": 5391.186556729429,
+      "ringMm2": 5636.256606454161,
+      "obliqueGainMm2": 245.070049724731,
+      "poleGainMm2": 1541.290767968514,
+      "supportedMm2": 7177.547374422675,
+      "blindMm2": 0.0,
+      "fraction": 1.0,
+      "byView": {
+        "front": {
+          "visibleMm2": 7168.73177575481,
+          "supportedMm2": 3069.195150961037,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 44.374057768847834
+        },
+        "left45": {
+          "visibleMm2": 5554.681167595638,
+          "supportedMm2": 2948.08041130303,
+          "newOverMainMm2": 135.91788010850246,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 46.20403802889608
+        },
+        "left": {
+          "visibleMm2": 2930.877357159312,
+          "supportedMm2": 1477.8968246538957,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 47.90294067154774
+        },
+        "left135": {
+          "visibleMm2": 1093.2914180078424,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "rear": {
+          "visibleMm2": 0.0,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "right135": {
+          "visibleMm2": 881.3642839190642,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "right": {
+          "visibleMm2": 2995.521603173239,
+          "supportedMm2": 1457.9693152795385,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 48.731659809007034
+        },
+        "right45": {
+          "visibleMm2": 5929.244602257849,
+          "supportedMm2": 2915.4782052666114,
+          "newOverMainMm2": 109.15216961622853,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 46.196626186192105
+        },
+        "above": {
+          "visibleMm2": 7177.547374422675,
+          "supportedMm2": 6946.188164416397,
+          "newOverMainMm2": 1786.3608176932453,
+          "newOverRingMm2": 1541.290767968514,
+          "exclusiveMm2": 1541.290767968514,
+          "pxPerMm2": 63.265850181034956
+        },
+        "below": {
+          "visibleMm2": 131.95149338531854,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        }
+      }
+    },
+    "occiput": {
+      "areaMm2": 18821.604324353706,
+      "mainMm2": 13831.37061621759,
+      "ringMm2": 14067.552383057682,
+      "obliqueGainMm2": 236.18176684009293,
+      "poleGainMm2": 4754.051941296024,
+      "supportedMm2": 18821.604324353706,
+      "blindMm2": 0.0,
+      "fraction": 1.0,
+      "byView": {
+        "front": {
+          "visibleMm2": 1409.2175543542494,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "left45": {
+          "visibleMm2": 5338.137027370662,
+          "supportedMm2": 1199.5204110156556,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 40.02900153849261
+        },
+        "left": {
+          "visibleMm2": 8626.933282901155,
+          "supportedMm2": 5364.879401971721,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 51.74657053509668
+        },
+        "left135": {
+          "visibleMm2": 11566.505550881959,
+          "supportedMm2": 5247.281958327843,
+          "newOverMainMm2": 197.4681145196639,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 47.055217660173696
+        },
+        "rear": {
+          "visibleMm2": 6744.635294141213,
+          "supportedMm2": 4108.09306050843,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 50.18829794042986
+        },
+        "right135": {
+          "visibleMm2": 11196.216012606645,
+          "supportedMm2": 4331.136818546069,
+          "newOverMainMm2": 38.713652320429034,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 47.6359750487131
+        },
+        "right": {
+          "visibleMm2": 8561.813275006545,
+          "supportedMm2": 5511.495489516444,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 51.76917020318246
+        },
+        "right45": {
+          "visibleMm2": 4878.21220731127,
+          "supportedMm2": 729.2922632887098,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 38.72851102740948
+        },
+        "above": {
+          "visibleMm2": 18699.95362105047,
+          "supportedMm2": 13915.70538112802,
+          "newOverMainMm2": 4990.233708136117,
+          "newOverRingMm2": 4754.051941296024,
+          "exclusiveMm2": 4754.051941296024,
+          "pxPerMm2": 60.88716633164902
+        },
+        "below": {
+          "visibleMm2": 0.0,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        }
+      }
+    },
+    "underside": {
+      "areaMm2": 12533.17655066749,
+      "mainMm2": 8815.20045803866,
+      "ringMm2": 10536.639506129288,
+      "obliqueGainMm2": 1721.43904809063,
+      "poleGainMm2": 1559.198768930624,
+      "supportedMm2": 12095.838275059912,
+      "blindMm2": 437.3382756075755,
+      "fraction": 0.9651055521447764,
+      "byView": {
+        "front": {
+          "visibleMm2": 11586.231807301898,
+          "supportedMm2": 4346.964148484015,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 44.95255884000165
+        },
+        "left45": {
+          "visibleMm2": 8016.249845365839,
+          "supportedMm2": 4785.9469666009945,
+          "newOverMainMm2": 658.612430447896,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.1853432546172083,
+          "pxPerMm2": 50.1793255346963
+        },
+        "left": {
+          "visibleMm2": 3307.8818886485083,
+          "supportedMm2": 2871.5584581652724,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 44.89844879454352
+        },
+        "left135": {
+          "visibleMm2": 2074.625330862423,
+          "supportedMm2": 224.6563457263834,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 38.94925206013659
+        },
+        "rear": {
+          "visibleMm2": 16.503805726954212,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "right135": {
+          "visibleMm2": 2413.799950571817,
+          "supportedMm2": 425.0657562078734,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 41.06052321212401
+        },
+        "right": {
+          "visibleMm2": 4632.566075387121,
+          "supportedMm2": 3202.8689720575644,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 2.7188121717460585,
+          "pxPerMm2": 45.399243271074575
+        },
+        "right45": {
+          "visibleMm2": 8247.010441615133,
+          "supportedMm2": 6115.822027560525,
+          "newOverMainMm2": 1062.8266176427342,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.1854246822098855,
+          "pxPerMm2": 50.745835294065685
+        },
+        "above": {
+          "visibleMm2": 0.0,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "below": {
+          "visibleMm2": 12107.529201875996,
+          "supportedMm2": 10753.488720000403,
+          "newOverMainMm2": 3280.2670490844266,
+          "newOverRingMm2": 1559.198768930624,
+          "exclusiveMm2": 1559.198768930624,
+          "pxPerMm2": 58.297784133254126
+        }
+      }
+    },
+    "chin": {
+      "areaMm2": 7618.47163934054,
+      "mainMm2": 5088.641433488213,
+      "ringMm2": 5850.304427448653,
+      "obliqueGainMm2": 761.6629939604404,
+      "poleGainMm2": 1330.8289362843113,
+      "supportedMm2": 7181.133363732964,
+      "blindMm2": 437.3382756075755,
+      "fraction": 0.9425950116622825,
+      "byView": {
+        "front": {
+          "visibleMm2": 7252.010129530505,
+          "supportedMm2": 4093.0999860821785,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 45.44143781179718
+        },
+        "left45": {
+          "visibleMm2": 5588.464821737496,
+          "supportedMm2": 2807.569339739517,
+          "newOverMainMm2": 286.2575908488493,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.1853432546172083,
+          "pxPerMm2": 54.64924537987098
+        },
+        "left": {
+          "visibleMm2": 1565.468647775809,
+          "supportedMm2": 1231.9825588923638,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 43.35833005671021
+        },
+        "left135": {
+          "visibleMm2": 556.4372360359553,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "rear": {
+          "visibleMm2": 0.19783211901997738,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "right135": {
+          "visibleMm2": 581.5202549183834,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "right": {
+          "visibleMm2": 2288.386406825978,
+          "supportedMm2": 1141.0722129368137,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 41.335105506878556
+        },
+        "right45": {
+          "visibleMm2": 5317.862534871943,
+          "supportedMm2": 3686.6193631983265,
+          "newOverMainMm2": 475.4054031115911,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.1854246822098855,
+          "pxPerMm2": 54.76182072917598
+        },
+        "above": {
+          "visibleMm2": 0.0,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "below": {
+          "visibleMm2": 7192.824290549047,
+          "supportedMm2": 6950.322300473339,
+          "newOverMainMm2": 2092.1211623079244,
+          "newOverRingMm2": 1330.8289362843113,
+          "exclusiveMm2": 1330.8289362843113,
+          "pxPerMm2": 59.76160030457883
+        }
+      }
+    },
+    "throat": {
+      "areaMm2": 4914.704911326949,
+      "mainMm2": 3726.5590245504454,
+      "ringMm2": 4686.335078680635,
+      "obliqueGainMm2": 959.7760541301896,
+      "poleGainMm2": 228.3698326463126,
+      "supportedMm2": 4914.704911326948,
+      "blindMm2": 0.0,
+      "fraction": 0.9999999999999998,
+      "byView": {
+        "front": {
+          "visibleMm2": 4334.221677771393,
+          "supportedMm2": 253.86416240183647,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 37.070270557480036
+        },
+        "left45": {
+          "visibleMm2": 2427.785023628342,
+          "supportedMm2": 1978.3776268614774,
+          "newOverMainMm2": 372.3548395990467,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 43.83594106753846
+        },
+        "left": {
+          "visibleMm2": 1742.4132408726991,
+          "supportedMm2": 1639.5758992729084,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 46.055698925187286
+        },
+        "left135": {
+          "visibleMm2": 1518.188094826468,
+          "supportedMm2": 224.6563457263834,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 38.94925206013659
+        },
+        "rear": {
+          "visibleMm2": 16.305973607934234,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "right135": {
+          "visibleMm2": 1832.2796956534332,
+          "supportedMm2": 425.0657562078734,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 41.06052321212401
+        },
+        "right": {
+          "visibleMm2": 2344.1796685611425,
+          "supportedMm2": 2061.7967591207507,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 2.7188121717460585,
+          "pxPerMm2": 47.64848275200618
+        },
+        "right45": {
+          "visibleMm2": 2929.147906743191,
+          "supportedMm2": 2429.2026643621994,
+          "newOverMainMm2": 587.4212145311429,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": 44.65107429095797
+        },
+        "above": {
+          "visibleMm2": 0.0,
+          "supportedMm2": 0.0,
+          "newOverMainMm2": 0.0,
+          "newOverRingMm2": 0.0,
+          "exclusiveMm2": 0.0,
+          "pxPerMm2": null
+        },
+        "below": {
+          "visibleMm2": 4914.704911326948,
+          "supportedMm2": 3803.166419527066,
+          "newOverMainMm2": 1188.1458867765023,
+          "newOverRingMm2": 228.3698326463126,
+          "exclusiveMm2": 228.3698326463126,
+          "pxPerMm2": 55.62264635145365
+        }
+      }
+    }
+  },
+  "ruler": "f27b23870092ec21814834a45ac630bfcf83b3f0b3b20b21d7fb9939f43f7739",
+  "cage": "7aeac9df5269600fae36078015c8430f58e546152aaff7d5e69cbc6d09c270cc",
+  "request": {
+    "model": "gemini-nano-banana-3",
+    "prompt": "Deliver the UNLIT SKIN PIGMENT pass of one rigid turntable scan. One 8K atlas, five equal columns by two rows, pure white background. Use the supplied front image as the sole reference for this adult.\n\nThe subject is COMPLETELY HAIRLESS in every frame. Before turning, switch off the entire hair layer of the scan, including the eyebrows, eyelashes, scalp hair, sideburns, ear and nose hair, moustache, beard, stubble and fine down. Show continuous bare skin from forehead over each bony brow ridge to the upper eyelid. Both upper and lower lid rims are naked skin with no projecting lashes, mascara, eyeliner or dark lash line. No eyebrow shapes, hair shadows or stubble dots. Keep the precise eye openings, lid folds, corners of the eyes, gaze and brow bone contours. Keep the adult's age, lip shape, cheek folds and natural jaw width. Where hair hides the skin, infer the same underlying shape in all views, without the volume of the hair.\n\nFirst separate the skin colour from the photograph's lighting. Discard the entire lighting layer. Render the same diffuse colour texture on a self-illuminated surface throughout the rotation. Both temples, both walls of the nose, the nostril rims and adjacent cheeks receive identical exposure. Restore the pigment beside the nose and behind each ear. Both edges of the scalp are as bright as its centre. Exposure under the jaw matches the forehead. Leave true openings distinct. No shadows, shading gradients, ambient occlusion, rim light, reflections or shine. Keep the individual pores and fine skin creases sharply resolved. Preserve real skin marks and subtle colour changes without smoothing or inventing speckles.\n\nKeep one orthographic camera fixed at eye level for frames 1 through 8. The subject is a frozen scan on a level turntable. Rotate the whole head and short neck in equal 45 degree steps. The pivot stays midway between the ears. Preserve the precise skull shape, facial proportions, asymmetry, expression, gaze relative to the nose. The neck never bends. One constant magnification for all ten cells. Leave white space on every side of each head including below the short neck. Omit shoulders, props, machine parts, labels and borders.\n\nTop row from left to right\n1. Exact front, both ears.\n2. Deep diagonal facing picture LEFT at 45\u00b0. Exactly halfway between front and profile. Nose tip projects just below the far eye. The bridge obscures the inner corner of that eye. Far cheek reduced to a narrow strip, near ear in full view.\n3. Strict left-facing profile 90\u00b0. One eye and one ear, clear outline of brow bone, nose, lips and chin.\n4. Rear diagonal 135\u00b0. One ear, back of skull and a slim cheek edge on picture left.\n5. Exact rear 180\u00b0. Centred nape with both ears.\n\nBottom row from left to right\n6. Opposite rear diagonal 225\u00b0. Other ear, back of skull and slim cheek edge on picture right.\n7. Strict right-facing profile 270\u00b0. One eye and one ear.\n8. Deep diagonal facing picture RIGHT at 315\u00b0. Exactly halfway between profile and front. Nose tip projects just below the far eye. The bridge obscures the inner corner of that eye. Far cheek reduced to a narrow strip, near ear in full view.\n\nFor the last two cells stop the turntable in its starting position. Keep the entire scan upright and rigid. Two vertical cameras see opposite surfaces from directly above and below.\n\n9. Overhead plan view. Camera suspended over the crown, lens pointed vertically DOWN the axis of rotation. Fill the cell with an oval of scalp, forehead along its lower edge, occiput at top, ears flanking it. Only a hint of forehead and nose at bottom. Mouth and neck completely hidden.\n\n10. Underneath plan view. Camera flush with the transparent floor under the chin, lens pointed vertically UP at the floor of the jaw. Show a broad horseshoe of underside between the two jawbones surrounding the top of the throat. The point of the chin forms the TOP rim of the horseshoe. Neck at the bottom, earlobes near opposite ends. From this far underneath, the entire face disappears behind the chin. Only the underside of chin, jaw, bare skin, throat and bottoms of ears are visible. Keep the entire surface at cheek exposure with individual pores sharply in focus.\n\nCheck every profile and diagonal for bare eyelid edges and uninterrupted skin above the eyes. Output only the full-resolution shadow-free hairless colour atlas.",
+    "config": {
+      "responseModalities": [
+        "IMAGE"
+      ],
+      "imageConfig": {
+        "aspectRatio": "21:9",
+        "imageSize": "8K"
+      },
+      "seed": 137
+    },
+    "inputs": {
+      "illumination.png": "e37566a0637592c6ac543ef1aeaf3c5430c871b63c2a852b74efe9fa40996251"
+    }
+  },
+  "outcome": {
+    "status": "received",
+    "role": "sheet",
+    "source": "e37566a0637592c6ac543ef1aeaf3c5430c871b63c2a852b74efe9fa40996251",
+    "http": 200,
+    "finish": [
+      "STOP"
+    ],
+    "outputs": 1,
+    "usage": {
+      "promptTokenCount": 2066,
+      "candidatesTokenCount": 11340,
+      "totalTokenCount": 16971,
+      "promptTokensDetails": [
+        {
+          "modality": "TEXT",
+          "tokenCount": 946
+        },
+        {
+          "modality": "IMAGE",
+          "tokenCount": 1120
+        }
+      ],
+      "candidatesTokensDetails": [
+        {
+          "modality": "IMAGE",
+          "tokenCount": 11340
+        }
+      ],
+      "thoughtsTokenCount": 3565,
+      "serviceTier": "standard"
+    },
+    "sha256": "c08b512c1d1ef83967ffbc8a3f838e3f286c62dc469c10b784ed5fd47e50420a",
+    "size": [
+      12244,
+      5248
+    ],
+    "format": "JPEG"
+  },
+  "decision": {
+    "sheet": "c08b512c1d1ef83967ffbc8a3f838e3f286c62dc469c10b784ed5fd47e50420a",
+    "result": "replace",
+    "reason": "The ungroomed sheet still has short lashes and a dark stubbled upper lip. Prepare the skin input before requesting maps.",
+    "subject": "arun",
+    "attempt": "137-bare",
+    "detail": {
+      "front": {
+        "crop": [
+          695,
+          867,
+          1713,
+          1146
+        ],
+        "sides": [
+          {
+            "lidLineP99": 7.513427734375,
+            "ridgeLineP99": 3.582763671875,
+            "ridgeMinusForeheadL": -8.0322265625
+          },
+          {
+            "lidLineP99": 7.33978271484375,
+            "ridgeLineP99": 3.982177734375,
+            "ridgeMinusForeheadL": -7.80029296875
+          }
+        ]
+      },
+      "left45": {
+        "crop": [
+          458,
+          877,
+          1317,
+          1164
+        ],
+        "sides": [
+          {
+            "lidLineP99": 5.82275390625,
+            "ridgeLineP99": 3.5064697265625,
+            "ridgeMinusForeheadL": -8.30078125
+          },
+          {
+            "lidLineP99": 10.5745849609375,
+            "ridgeLineP99": 4.01611328125,
+            "ridgeMinusForeheadL": -2.63671875
+          }
+        ]
+      },
+      "left": null,
+      "right": null,
+      "right45": {
+        "crop": [
+          1002,
+          760,
+          1914,
+          1038
+        ],
+        "sides": [
+          {
+            "lidLineP99": 7.315185546875,
+            "ridgeLineP99": 3.0517578125,
+            "ridgeMinusForeheadL": -5.322265625
+          },
+          {
+            "lidLineP99": 5.8482666015625,
+            "ridgeLineP99": 2.60516357421875,
+            "ridgeMinusForeheadL": -7.257080078125
+          }
+        ]
+      },
+      "above": null,
+      "below": {
+        "crop": [
+          769,
+          268,
+          1696,
+          567
+        ],
+        "sides": [
+          {
+            "lidLineP99": 2.960205078125,
+            "ridgeLineP99": 2.56207275390625,
+            "ridgeMinusForeheadL": -0.543212890625
+          },
+          {
+            "lidLineP99": 4.044677734375,
+            "ridgeLineP99": 2.35595703125,
+            "ridgeMinusForeheadL": -1.8798828125
+          }
+        ]
+      }
+    },
+    "blocked": []
+  }
+}

@@ -1,0 +1,202 @@
+{
+  "parent": {
+    "person": "lev",
+    "stage": 10,
+    "seed": 137,
+    "tags": [
+      "cast16",
+      "support123"
+    ],
+    "inputs": "801c212a31009eca9c1e1a28610f6e6de65917936cbd0b3cd64662c043be93ef",
+    "calibration": "285ffac78f6e7849c56a1d198277fde08fda9c2d56f609028181e689b3bef2d6",
+    "changes": {
+      "recipeSource": [
+        "68aebc02da324680f0faaecf3c115d1b89fedd5120156daa94f7b6b1d320b958",
+        "6d074db7c5d9e321e120aaeab09f5e2dae3a6ff31bd7fb142175ab6403663991"
+      ]
+    },
+    "solvers": [
+      "2703f6bc28d27975",
+      "8ce127d5b5b6c06a"
+    ],
+    "exports": [
+      "bd785a2335f6e151",
+      "bd785a2335f6e151"
+    ],
+    "sha256": {
+      "head.glb": [
+        "c8fb615756956337b327286d85e105ee34287fc9c459b5bf499a271f02c3f109",
+        "c8fb615756956337b327286d85e105ee34287fc9c459b5bf499a271f02c3f109"
+      ],
+      "solve.json": [
+        "5705abe87c5aa51b22e38d46f365a594d5334a1b753d44cc3858fa4eb4bf7af8",
+        "ea031df1e97fef1a91e934ad6d06412282452108d5f7b3ea2cb75ed3511f633b"
+      ],
+      "search.json": [
+        "a7f690abb6ecca19b0013a8fb10de9272debbb0d8d19c184bc36d637d1544d71",
+        "a7f690abb6ecca19b0013a8fb10de9272debbb0d8d19c184bc36d637d1544d71"
+      ],
+      "native-front.json": [
+        "9a3cbc735aa5fc88bee3b317ed4c44e61a0109f5f0eb359d751881186b108c4c",
+        "9a3cbc735aa5fc88bee3b317ed4c44e61a0109f5f0eb359d751881186b108c4c"
+      ],
+      "native-left45.json": [
+        "dede16317f5d27fcfc10793dd87c43bf63295af50178a561b1c7f72359400de9",
+        "dede16317f5d27fcfc10793dd87c43bf63295af50178a561b1c7f72359400de9"
+      ],
+      "native-above.json": [
+        "c07d4be0c275baff83c23cfef7a172ccf4bd70fbb60a112a6ca359f0358d2ef3",
+        "c07d4be0c275baff83c23cfef7a172ccf4bd70fbb60a112a6ca359f0358d2ef3"
+      ],
+      "native-right45.json": [
+        "bac8b75dfe0e09e12a6d2cf623afe1f7a152283c054bef4f4a5742cd6d38dba2",
+        "bac8b75dfe0e09e12a6d2cf623afe1f7a152283c054bef4f4a5742cd6d38dba2"
+      ],
+      "native-left.json": [
+        "302f4a3dd80667ad57933d18e83ece952fa7e60d75e2cd71d945c5a9d6068a00",
+        "302f4a3dd80667ad57933d18e83ece952fa7e60d75e2cd71d945c5a9d6068a00"
+      ],
+      "native-right.json": [
+        "67d8c27d464b650bfcb5dd6c14b362b61507afba48135c4c815b18b446073966",
+        "67d8c27d464b650bfcb5dd6c14b362b61507afba48135c4c815b18b446073966"
+      ],
+      "native-rear.json": [
+        "77091cf2ebfd61668f3f727efa00baa13553fa4de0ccbbbabdb2aa83d585170c",
+        "77091cf2ebfd61668f3f727efa00baa13553fa4de0ccbbbabdb2aa83d585170c"
+      ],
+      "native-left135.json": [
+        "ace8a5e51946c633f67422af890454603df2d95be0b859743977c58fc359480d",
+        "ace8a5e51946c633f67422af890454603df2d95be0b859743977c58fc359480d"
+      ],
+      "native-right135.json": [
+        "90b3fb853fe07d0894c305c35eee64730173677e8e4ab693229f7b11cb3c109c",
+        "90b3fb853fe07d0894c305c35eee64730173677e8e4ab693229f7b11cb3c109c"
+      ],
+      "native-below.json": [
+        "b6011c453a6e7d4bbb56b8c2b65a295502158195f28cc07343247f41c0d503e5",
+        "b6011c453a6e7d4bbb56b8c2b65a295502158195f28cc07343247f41c0d503e5"
+      ]
+    },
+    "differences": [
+      "solve.json"
+    ],
+    "diagnosticChanges": [
+      {
+        "step": 1,
+        "field": "after",
+        "values": [
+          0.4972308719811083,
+          0.4972308719811084
+        ],
+        "ulps": 1.0
+      },
+      {
+        "step": 2,
+        "field": "before",
+        "values": [
+          0.5855395869265992,
+          0.5855395869265995
+        ],
+        "ulps": 2.0
+      },
+      {
+        "step": 2,
+        "field": "after",
+        "values": [
+          0.6488949219066974,
+          0.6488949219066975
+        ],
+        "ulps": 1.0
+      }
+    ]
+  },
+  "refined": {
+    "person": "lev",
+    "stage": 10,
+    "seed": 137,
+    "tags": [
+      "refine96",
+      "registered123"
+    ],
+    "inputs": "801c212a31009eca9c1e1a28610f6e6de65917936cbd0b3cd64662c043be93ef",
+    "calibration": "285ffac78f6e7849c56a1d198277fde08fda9c2d56f609028181e689b3bef2d6",
+    "changes": {
+      "parentSolver": [
+        "2703f6bc28d27975",
+        "8ce127d5b5b6c06a"
+      ],
+      "recipeSource": [
+        "232673d798c486ee2df36d6dc91ede66fa53f6c3735d6d716c8c73c34d195176",
+        "85eee436233303f6f461b316d6ee06361da771d8edcb5fe0b3f13c1c546cc55f"
+      ]
+    },
+    "solvers": [
+      "4688001a46245d03",
+      "ae528022a85674db"
+    ],
+    "exports": [
+      "9ca1601af089410a",
+      "9ca1601af089410a"
+    ],
+    "sha256": {
+      "head.glb": [
+        "9e2737c25fc8b2f3a596b55470a1d43035be82846807f96e04fe7a6f5c751a5d",
+        "9e2737c25fc8b2f3a596b55470a1d43035be82846807f96e04fe7a6f5c751a5d"
+      ],
+      "solve.json": [
+        "499a79a5aba9ee971f08c5b157e58db6091b23fe34e8f749524daf302f6ae526",
+        "499a79a5aba9ee971f08c5b157e58db6091b23fe34e8f749524daf302f6ae526"
+      ],
+      "search.json": [
+        "e99475eafd276001d8a2b6ad01d1528e71ae291e32de8efe3a514e38c80d7599",
+        "e99475eafd276001d8a2b6ad01d1528e71ae291e32de8efe3a514e38c80d7599"
+      ],
+      "geometry.json": [
+        "764725eb6db6f6919510488f69327c6d6f097656ea3253295c7363f3801ba9fd",
+        "764725eb6db6f6919510488f69327c6d6f097656ea3253295c7363f3801ba9fd"
+      ],
+      "native-front.json": [
+        "6c5586adbca2783a33eabb1e5a47bceb1a67a4b578d4efd437e89a15c97f768b",
+        "6c5586adbca2783a33eabb1e5a47bceb1a67a4b578d4efd437e89a15c97f768b"
+      ],
+      "native-left45.json": [
+        "734400408ab2c160548f9fab0f1278a210d8eda64210e50c46abd9307c561da1",
+        "734400408ab2c160548f9fab0f1278a210d8eda64210e50c46abd9307c561da1"
+      ],
+      "native-above.json": [
+        "d4d7865d47240be4ba29ff3e4eefc7d82a1e0a01d2d95cdab509b66fa22411a7",
+        "d4d7865d47240be4ba29ff3e4eefc7d82a1e0a01d2d95cdab509b66fa22411a7"
+      ],
+      "native-right45.json": [
+        "bdf7b896c34141aa95cb046e19797f961058c701bd1387116abfa4d85b406586",
+        "bdf7b896c34141aa95cb046e19797f961058c701bd1387116abfa4d85b406586"
+      ],
+      "native-left.json": [
+        "23b81d20c8d1b69f7cc5cfddcd6ba52cf1c4abddd0285794dab5f1b76b1ead9d",
+        "23b81d20c8d1b69f7cc5cfddcd6ba52cf1c4abddd0285794dab5f1b76b1ead9d"
+      ],
+      "native-right.json": [
+        "081e9e40f4e28f7a107c19a85a090f570101f8d61899b8d902bb8d307c425a78",
+        "081e9e40f4e28f7a107c19a85a090f570101f8d61899b8d902bb8d307c425a78"
+      ],
+      "native-rear.json": [
+        "acbf992639e37ece8772fd66554c257caf64f895788941c51506761ff861ecb3",
+        "acbf992639e37ece8772fd66554c257caf64f895788941c51506761ff861ecb3"
+      ],
+      "native-left135.json": [
+        "9b9f2eaff24e3249b26c8fcbf703ab54f717fb144a7ff3e2dd75eaffd719f9b6",
+        "9b9f2eaff24e3249b26c8fcbf703ab54f717fb144a7ff3e2dd75eaffd719f9b6"
+      ],
+      "native-right135.json": [
+        "1b53107b1b4a775879e479fd3120cd71590f92d4a72f4d6655d13c5ecb5f1332",
+        "1b53107b1b4a775879e479fd3120cd71590f92d4a72f4d6655d13c5ecb5f1332"
+      ],
+      "native-below.json": [
+        "9f0f758c142c526f5fe81c3adee3b231cdbea6cf2465935ab5c16d671936f92e",
+        "9f0f758c142c526f5fe81c3adee3b231cdbea6cf2465935ab5c16d671936f92e"
+      ]
+    },
+    "differences": [],
+    "diagnosticChanges": []
+  }
+}

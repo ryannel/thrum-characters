@@ -1,0 +1,4997 @@
+{
+  "calibration": "92fd0c3e2cfcd52c89b6e848acd6d0b79eb14272da3b7e10c711e6a87614e23f",
+  "evidence": "0a133b04ec7e0f0a8479842eb00a21d6a8331f4f80aedb96b03b4029e4991c09",
+  "limits": {
+    "depth": {
+      "sigmaSpan": 0.0,
+      "repeatMedianMm": 1.4095191955566406,
+      "crossMedianMm": 5.271485121687881,
+      "toleranceSpan": 0.04634007119072247,
+      "toleranceMm": 2.8962544494201543
+    },
+    "local": {
+      "sigmaSpan": 0.096,
+      "repeatMedianMm": 0.5147568732500076,
+      "crossMedianMm": 0.38930988993077126,
+      "toleranceSpan": 0.012799150285796385,
+      "toleranceMm": 0.799946892862274
+    },
+    "fine": {
+      "sigmaSpan": 0.024,
+      "repeatMedianMm": 0.3886651024222374,
+      "crossMedianMm": 0.23448232378824224,
+      "toleranceSpan": 0.007708960340211657,
+      "toleranceMm": 0.4818100212632286
+    }
+  },
+  "before": {
+    "glb": "8eae4842841e5a79372516642d3cab04ebf79ce947d0665092752b4036b285d9",
+    "view": {
+      "depth": {
+        "valid": 1869662,
+        "covered": 1829990,
+        "missing": 39672,
+        "coverage": 0.978781191466693,
+        "tolerance": 2.8962544494201543,
+        "within": 0.41756745336857676,
+        "agreeing": 780710,
+        "median": 3.6340408325195312,
+        "p95": 30.344154357910156,
+        "worstObserved": 100.59479522705078,
+        "signedMedianObserved": -0.8704910278320312,
+        "coveredP95": 27.058151245117188,
+        "passed": false,
+        "near": {
+          "count": 3620,
+          "largest": 182209,
+          "box": [
+            829,
+            287,
+            544,
+            544
+          ]
+        },
+        "far": {
+          "count": 2722,
+          "largest": 330618,
+          "box": [
+            413,
+            278,
+            777,
+            1344
+          ]
+        },
+        "holes": {
+          "count": 16,
+          "largest": 23367,
+          "box": [
+            257,
+            1711,
+            423,
+            336
+          ]
+        }
+      },
+      "local": {
+        "valid": 1869662,
+        "covered": 1430405,
+        "missing": 439257,
+        "coverage": 0.7650607435996453,
+        "tolerance": 0.799946892862274,
+        "within": 0.377844230668431,
+        "agreeing": 706441,
+        "median": 1.273486614227295,
+        "p95": null,
+        "worstObserved": 99.0230484008789,
+        "signedMedianObserved": 0.15845775604248047,
+        "coveredP95": 5.27224063873291,
+        "passed": false,
+        "near": {
+          "count": 11971,
+          "largest": 86723,
+          "box": [
+            829,
+            992,
+            728,
+            751
+          ]
+        },
+        "far": {
+          "count": 8158,
+          "largest": 101318,
+          "box": [
+            674,
+            246,
+            827,
+            1387
+          ]
+        },
+        "holes": {
+          "count": 4,
+          "largest": 201289,
+          "box": [
+            257,
+            1100,
+            572,
+            947
+          ]
+        }
+      },
+      "fine": {
+        "valid": 1869662,
+        "covered": 1752285,
+        "missing": 117377,
+        "coverage": 0.9372202034378406,
+        "tolerance": 0.4818100212632286,
+        "within": 0.581187401787061,
+        "agreeing": 1086624,
+        "median": 0.38139107823371887,
+        "p95": null,
+        "worstObserved": 96.78335571289062,
+        "signedMedianObserved": 0.015442848205566406,
+        "coveredP95": 3.715848445892334,
+        "passed": false,
+        "near": {
+          "count": 38807,
+          "largest": 78458,
+          "box": [
+            554,
+            222,
+            1014,
+            1357
+          ]
+        },
+        "far": {
+          "count": 38741,
+          "largest": 43956,
+          "box": [
+            571,
+            246,
+            930,
+            1426
+          ]
+        },
+        "holes": {
+          "count": 7,
+          "largest": 45331,
+          "box": [
+            257,
+            1675,
+            459,
+            372
+          ]
+        }
+      },
+      "passed": false,
+      "regions": {
+        "bridge": {
+          "interior": 37253,
+          "mask": "be3b9d042376c2c69179ba8f522d707859bbf113e5664103ef5329ef15e93f55",
+          "origin": [
+            964,
+            921
+          ],
+          "sourceMissing": 0,
+          "normalDegrees": {
+            "valid": 37253,
+            "covered": 37253,
+            "median": 13.486387252807617,
+            "p95": 21.381683349609375,
+            "coveredP95": 21.381547927856445
+          },
+          "depth": {
+            "valid": 37253,
+            "covered": 37253,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 2.8962544494201543,
+            "within": 0.29329181542426114,
+            "agreeing": 10926,
+            "median": 4.420623779296875,
+            "p95": 7.021293640136719,
+            "worstObserved": 8.269134521484375,
+            "signedMedianObserved": -4.2697601318359375,
+            "coveredP95": 7.020941257476807,
+            "passed": false,
+            "near": {
+              "count": 6,
+              "largest": 1988,
+              "box": [
+                1117,
+                922,
+                43,
+                77
+              ]
+            },
+            "far": {
+              "count": 91,
+              "largest": 24115,
+              "box": [
+                964,
+                925,
+                179,
+                201
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          },
+          "local": {
+            "valid": 37253,
+            "covered": 37253,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 0.799946892862274,
+            "within": 0.4892491879848603,
+            "agreeing": 18226,
+            "median": 0.8204233646392822,
+            "p95": 2.642453670501709,
+            "worstObserved": 5.2065534591674805,
+            "signedMedianObserved": -0.5372805595397949,
+            "coveredP95": 2.6421892642974854,
+            "passed": false,
+            "near": {
+              "count": 178,
+              "largest": 3008,
+              "box": [
+                1105,
+                922,
+                55,
+                94
+              ]
+            },
+            "far": {
+              "count": 387,
+              "largest": 12619,
+              "box": [
+                968,
+                922,
+                155,
+                189
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          },
+          "fine": {
+            "valid": 37253,
+            "covered": 37253,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 0.4818100212632286,
+            "within": 0.6941185944756127,
+            "agreeing": 25858,
+            "median": 0.31405043601989746,
+            "p95": 0.9950175285339355,
+            "worstObserved": 2.2686800956726074,
+            "signedMedianObserved": -0.016153573989868164,
+            "coveredP95": 0.9949228167533875,
+            "passed": false,
+            "near": {
+              "count": 1067,
+              "largest": 1411,
+              "box": [
+                1120,
+                922,
+                40,
+                81
+              ]
+            },
+            "far": {
+              "count": 1136,
+              "largest": 423,
+              "box": [
+                1100,
+                969,
+                34,
+                45
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          }
+        },
+        "tip": {
+          "interior": 27554,
+          "mask": "f6ef534858ee3109e0d0e723450f5c6f2405d1537e9cd006f22643293c783d64",
+          "origin": [
+            965,
+            1093
+          ],
+          "sourceMissing": 0,
+          "normalDegrees": {
+            "valid": 27364,
+            "covered": 27364,
+            "median": 19.415910720825195,
+            "p95": 74.773193359375,
+            "coveredP95": 74.76738739013672
+          },
+          "depth": {
+            "valid": 27554,
+            "covered": 27554,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 2.8962544494201543,
+            "within": 0.06485446759091239,
+            "agreeing": 1787,
+            "median": 7.491706848144531,
+            "p95": 11.209724426269531,
+            "worstObserved": 17.244033813476562,
+            "signedMedianObserved": -7.342647552490234,
+            "coveredP95": 11.209634780883789,
+            "passed": false,
+            "near": {
+              "count": 3,
+              "largest": 728,
+              "box": [
+                1099,
+                1217,
+                57,
+                27
+              ]
+            },
+            "far": {
+              "count": 8,
+              "largest": 24053,
+              "box": [
+                965,
+                1093,
+                195,
+                152
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          },
+          "local": {
+            "valid": 27554,
+            "covered": 27554,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 0.799946892862274,
+            "within": 0.21898816868694201,
+            "agreeing": 6034,
+            "median": 2.424745559692383,
+            "p95": 5.80239725112915,
+            "worstObserved": 21.541757583618164,
+            "signedMedianObserved": -1.951819658279419,
+            "coveredP95": 5.799806594848633,
+            "passed": false,
+            "near": {
+              "count": 32,
+              "largest": 1116,
+              "box": [
+                966,
+                1214,
+                64,
+                30
+              ]
+            },
+            "far": {
+              "count": 160,
+              "largest": 17629,
+              "box": [
+                965,
+                1094,
+                195,
+                151
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          },
+          "fine": {
+            "valid": 27554,
+            "covered": 27554,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 0.4818100212632286,
+            "within": 0.4936125426435363,
+            "agreeing": 13601,
+            "median": 0.49039316177368164,
+            "p95": 3.978754997253418,
+            "worstObserved": 17.679405212402344,
+            "signedMedianObserved": -0.21326303482055664,
+            "coveredP95": 3.9785168170928955,
+            "passed": false,
+            "near": {
+              "count": 473,
+              "largest": 870,
+              "box": [
+                1093,
+                1217,
+                65,
+                28
+              ]
+            },
+            "far": {
+              "count": 401,
+              "largest": 7861,
+              "box": [
+                965,
+                1103,
+                194,
+                142
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          }
+        },
+        "wings": {
+          "interior": 39916,
+          "mask": "73f3415b98e4bb717e8a1d7a053b051cd8e98f6f91473a45a0ffaa9dec9faf83",
+          "origin": [
+            878,
+            1130
+          ],
+          "sourceMissing": 0,
+          "normalDegrees": {
+            "valid": 38954,
+            "covered": 38954,
+            "median": 19.608257293701172,
+            "p95": 72.07662200927734,
+            "coveredP95": 72.06736755371094
+          },
+          "depth": {
+            "valid": 39916,
+            "covered": 39916,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 2.8962544494201543,
+            "within": 0.5068393626615894,
+            "agreeing": 20231,
+            "median": 2.855712890625,
+            "p95": 8.998184204101562,
+            "worstObserved": 17.244033813476562,
+            "signedMedianObserved": -0.8879280090332031,
+            "coveredP95": 8.997943878173828,
+            "passed": false,
+            "near": {
+              "count": 116,
+              "largest": 3754,
+              "box": [
+                1161,
+                1131,
+                69,
+                144
+              ]
+            },
+            "far": {
+              "count": 53,
+              "largest": 10494,
+              "box": [
+                914,
+                1131,
+                96,
+                171
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          },
+          "local": {
+            "valid": 39916,
+            "covered": 39916,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 0.799946892862274,
+            "within": 0.29068543942278785,
+            "agreeing": 11603,
+            "median": 1.5798835754394531,
+            "p95": 5.515859127044678,
+            "worstObserved": 21.541757583618164,
+            "signedMedianObserved": 0.37917500734329224,
+            "coveredP95": 5.515212059020996,
+            "passed": false,
+            "near": {
+              "count": 196,
+              "largest": 7495,
+              "box": [
+                1128,
+                1130,
+                109,
+                170
+              ]
+            },
+            "far": {
+              "count": 110,
+              "largest": 5164,
+              "box": [
+                925,
+                1133,
+                84,
+                101
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          },
+          "fine": {
+            "valid": 39916,
+            "covered": 39916,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 0.4818100212632286,
+            "within": 0.47174065537629023,
+            "agreeing": 18830,
+            "median": 0.5229578018188477,
+            "p95": 3.6635522842407227,
+            "worstObserved": 17.679405212402344,
+            "signedMedianObserved": -0.09342440962791443,
+            "coveredP95": 3.662480354309082,
+            "passed": false,
+            "near": {
+              "count": 530,
+              "largest": 3084,
+              "box": [
+                1145,
+                1131,
+                67,
+                149
+              ]
+            },
+            "far": {
+              "count": 610,
+              "largest": 4949,
+              "box": [
+                925,
+                1133,
+                84,
+                145
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          }
+        },
+        "nostrils": {
+          "interior": 18282,
+          "mask": "9ca27916254f3a2b56214c8a67e8448f514d72fe53c8cbce0646c00041aff9b9",
+          "origin": [
+            938,
+            1201
+          ],
+          "sourceMissing": 0,
+          "normalDegrees": {
+            "valid": 18282,
+            "covered": 18282,
+            "median": 21.793012619018555,
+            "p95": 91.35734558105469,
+            "coveredP95": 91.35733795166016
+          },
+          "depth": {
+            "valid": 18282,
+            "covered": 18282,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 2.8962544494201543,
+            "within": 0.3848594245706159,
+            "agreeing": 7036,
+            "median": 3.6313018798828125,
+            "p95": 10.196571350097656,
+            "worstObserved": 17.244033813476562,
+            "signedMedianObserved": -3.1993141174316406,
+            "coveredP95": 10.19644546508789,
+            "passed": false,
+            "near": {
+              "count": 8,
+              "largest": 733,
+              "box": [
+                1099,
+                1217,
+                57,
+                28
+              ]
+            },
+            "far": {
+              "count": 21,
+              "largest": 7458,
+              "box": [
+                938,
+                1201,
+                104,
+                99
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          },
+          "local": {
+            "valid": 18282,
+            "covered": 18282,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 0.799946892862274,
+            "within": 0.3302702111366371,
+            "agreeing": 6038,
+            "median": 1.393648386001587,
+            "p95": 8.029751777648926,
+            "worstObserved": 21.541757583618164,
+            "signedMedianObserved": -0.247766375541687,
+            "coveredP95": 8.029289245605469,
+            "passed": false,
+            "near": {
+              "count": 91,
+              "largest": 1477,
+              "box": [
+                1090,
+                1216,
+                73,
+                43
+              ]
+            },
+            "far": {
+              "count": 78,
+              "largest": 4302,
+              "box": [
+                938,
+                1201,
+                104,
+                93
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          },
+          "fine": {
+            "valid": 18282,
+            "covered": 18282,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 0.4818100212632286,
+            "within": 0.36161251504211794,
+            "agreeing": 6611,
+            "median": 0.7700269222259521,
+            "p95": 5.338994979858398,
+            "worstObserved": 17.679405212402344,
+            "signedMedianObserved": -0.2242373824119568,
+            "coveredP95": 5.338508605957031,
+            "passed": false,
+            "near": {
+              "count": 222,
+              "largest": 1167,
+              "box": [
+                949,
+                1214,
+                88,
+                41
+              ]
+            },
+            "far": {
+              "count": 200,
+              "largest": 3258,
+              "box": [
+                1083,
+                1201,
+                104,
+                71
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          }
+        },
+        "lidA": {
+          "interior": 31606,
+          "mask": "37cd2270f5eba4b896fc2b2f71d5979098fa0b3310486cd9365514c90220d876",
+          "origin": [
+            672,
+            836
+          ],
+          "sourceMissing": 0,
+          "normalDegrees": {
+            "valid": 31141,
+            "covered": 31141,
+            "median": 21.44063949584961,
+            "p95": 70.67044067382812,
+            "coveredP95": 70.67044067382812
+          },
+          "depth": {
+            "valid": 31606,
+            "covered": 31606,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 2.8962544494201543,
+            "within": 0.2039169777890274,
+            "agreeing": 6445,
+            "median": 5.173957824707031,
+            "p95": 8.977928161621094,
+            "worstObserved": 11.369270324707031,
+            "signedMedianObserved": -5.174022674560547,
+            "coveredP95": 8.977836608886719,
+            "passed": false,
+            "near": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            },
+            "far": {
+              "count": 58,
+              "largest": 25057,
+              "box": [
+                672,
+                838,
+                286,
+                145
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          },
+          "local": {
+            "valid": 31606,
+            "covered": 31606,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 0.799946892862274,
+            "within": 0.3569891792697589,
+            "agreeing": 11283,
+            "median": 1.1379175186157227,
+            "p95": 2.7544760704040527,
+            "worstObserved": 5.645462989807129,
+            "signedMedianObserved": -0.8581401109695435,
+            "coveredP95": 2.7543928623199463,
+            "passed": false,
+            "near": {
+              "count": 114,
+              "largest": 1196,
+              "box": [
+                691,
+                876,
+                74,
+                59
+              ]
+            },
+            "far": {
+              "count": 144,
+              "largest": 8249,
+              "box": [
+                681,
+                925,
+                250,
+                57
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          },
+          "fine": {
+            "valid": 31606,
+            "covered": 31606,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 0.4818100212632286,
+            "within": 0.49996836043789156,
+            "agreeing": 15802,
+            "median": 0.48186540603637695,
+            "p95": 1.5944969654083252,
+            "worstObserved": 4.243513584136963,
+            "signedMedianObserved": -0.1864757537841797,
+            "coveredP95": 1.5944724082946777,
+            "passed": false,
+            "near": {
+              "count": 392,
+              "largest": 1526,
+              "box": [
+                673,
+                841,
+                187,
+                52
+              ]
+            },
+            "far": {
+              "count": 400,
+              "largest": 3402,
+              "box": [
+                673,
+                848,
+                202,
+                74
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          }
+        },
+        "lidB": {
+          "interior": 31806,
+          "mask": "be19ba77d88c3fd0538afaa565257f7656890360fea835a96e879606e2d6799d",
+          "origin": [
+            1152,
+            853
+          ],
+          "sourceMissing": 0,
+          "normalDegrees": {
+            "valid": 31379,
+            "covered": 31379,
+            "median": 21.723417282104492,
+            "p95": 77.54161834716797,
+            "coveredP95": 77.52139282226562
+          },
+          "depth": {
+            "valid": 31806,
+            "covered": 31806,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 2.8962544494201543,
+            "within": 0.6105137395459976,
+            "agreeing": 19418,
+            "median": 2.334503173828125,
+            "p95": 4.983734130859375,
+            "worstObserved": 6.555366516113281,
+            "signedMedianObserved": -1.867706298828125,
+            "coveredP95": 4.9836578369140625,
+            "passed": false,
+            "near": {
+              "count": 35,
+              "largest": 747,
+              "box": [
+                1152,
+                864,
+                22,
+                78
+              ]
+            },
+            "far": {
+              "count": 93,
+              "largest": 5544,
+              "box": [
+                1210,
+                949,
+                174,
+                48
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          },
+          "local": {
+            "valid": 31806,
+            "covered": 31806,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 0.799946892862274,
+            "within": 0.2768974407344526,
+            "agreeing": 8807,
+            "median": 1.4272332191467285,
+            "p95": 3.1937100887298584,
+            "worstObserved": 4.789279460906982,
+            "signedMedianObserved": -1.0977766513824463,
+            "coveredP95": 3.193690776824951,
+            "passed": false,
+            "near": {
+              "count": 141,
+              "largest": 2758,
+              "box": [
+                1152,
+                857,
+                61,
+                141
+              ]
+            },
+            "far": {
+              "count": 95,
+              "largest": 8552,
+              "box": [
+                1181,
+                947,
+                227,
+                51
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          },
+          "fine": {
+            "valid": 31806,
+            "covered": 31806,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 0.4818100212632286,
+            "within": 0.46638998931019304,
+            "agreeing": 14834,
+            "median": 0.5232589244842529,
+            "p95": 1.5907940864562988,
+            "worstObserved": 3.5730597972869873,
+            "signedMedianObserved": -0.20522969961166382,
+            "coveredP95": 1.5907766819000244,
+            "passed": false,
+            "near": {
+              "count": 402,
+              "largest": 1396,
+              "box": [
+                1324,
+                888,
+                94,
+                63
+              ]
+            },
+            "far": {
+              "count": 376,
+              "largest": 4585,
+              "box": [
+                1173,
+                860,
+                263,
+                86
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          }
+        },
+        "lips": {
+          "interior": 91988,
+          "mask": "7a783dc91453ecaab719c135bfebc99b711fcae0bbb81df46ab82d23ca8c7845",
+          "origin": [
+            821,
+            1343
+          ],
+          "sourceMissing": 0,
+          "normalDegrees": {
+            "valid": 91131,
+            "covered": 91131,
+            "median": 17.910234451293945,
+            "p95": 61.12479782104492,
+            "coveredP95": 61.124778747558594
+          },
+          "depth": {
+            "valid": 91988,
+            "covered": 91988,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 2.8962544494201543,
+            "within": 0.7108427186154715,
+            "agreeing": 65389,
+            "median": 1.9628753662109375,
+            "p95": 5.2310333251953125,
+            "worstObserved": 100.59479522705078,
+            "signedMedianObserved": -0.627227783203125,
+            "coveredP95": 5.230921268463135,
+            "passed": false,
+            "near": {
+              "count": 118,
+              "largest": 8805,
+              "box": [
+                1125,
+                1346,
+                166,
+                132
+              ]
+            },
+            "far": {
+              "count": 319,
+              "largest": 8318,
+              "box": [
+                888,
+                1438,
+                178,
+                85
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          },
+          "local": {
+            "valid": 91988,
+            "covered": 91584,
+            "missing": 404,
+            "coverage": 0.9956081227986259,
+            "tolerance": 0.799946892862274,
+            "within": 0.4916293429577771,
+            "agreeing": 45224,
+            "median": 0.8188949227333069,
+            "p95": 3.9653258323669434,
+            "worstObserved": 99.0230484008789,
+            "signedMedianObserved": 0.08246541023254395,
+            "coveredP95": 3.791323184967041,
+            "passed": false,
+            "near": {
+              "count": 533,
+              "largest": 20706,
+              "box": [
+                823,
+                1346,
+                467,
+                132
+              ]
+            },
+            "far": {
+              "count": 721,
+              "largest": 13183,
+              "box": [
+                898,
+                1458,
+                339,
+                95
+              ]
+            },
+            "holes": {
+              "count": 2,
+              "largest": 352,
+              "box": [
+                821,
+                1450,
+                8,
+                82
+              ]
+            }
+          },
+          "fine": {
+            "valid": 91988,
+            "covered": 91988,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 0.4818100212632286,
+            "within": 0.6064486672174632,
+            "agreeing": 55786,
+            "median": 0.3625960350036621,
+            "p95": 3.787745952606201,
+            "worstObserved": 96.78335571289062,
+            "signedMedianObserved": 0.052802324295043945,
+            "coveredP95": 3.7877261638641357,
+            "passed": false,
+            "near": {
+              "count": 1666,
+              "largest": 17360,
+              "box": [
+                825,
+                1380,
+                459,
+                87
+              ]
+            },
+            "far": {
+              "count": 2060,
+              "largest": 3508,
+              "box": [
+                915,
+                1465,
+                252,
+                59
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          }
+        },
+        "earA": {
+          "interior": 33663,
+          "mask": "b0ca2aba358658e279f54ac1969a5c08379061abd5143a03dc41e801f648ec17",
+          "origin": [
+            414,
+            768
+          ],
+          "sourceMissing": 0,
+          "normalDegrees": {
+            "valid": 33546,
+            "covered": 33532,
+            "median": 29.493139266967773,
+            "p95": 66.7608413696289,
+            "coveredP95": 66.67546844482422
+          },
+          "depth": {
+            "valid": 33663,
+            "covered": 33649,
+            "missing": 14,
+            "coverage": 0.9995841131212311,
+            "tolerance": 2.8962544494201543,
+            "within": 0.0,
+            "agreeing": 0,
+            "median": 27.324615478515625,
+            "p95": 33.477108001708984,
+            "worstObserved": 62.94516372680664,
+            "signedMedianObserved": -27.32306480407715,
+            "coveredP95": 33.44105911254883,
+            "passed": false,
+            "near": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            },
+            "far": {
+              "count": 1,
+              "largest": 33649,
+              "box": [
+                414,
+                768,
+                150,
+                455
+              ]
+            },
+            "holes": {
+              "count": 1,
+              "largest": 14,
+              "box": [
+                491,
+                841,
+                5,
+                6
+              ]
+            }
+          },
+          "local": {
+            "valid": 33663,
+            "covered": 7066,
+            "missing": 26597,
+            "coverage": 0.20990404895582687,
+            "tolerance": 0.799946892862274,
+            "within": 0.053649407361197755,
+            "agreeing": 1806,
+            "median": null,
+            "p95": null,
+            "worstObserved": 36.4380989074707,
+            "signedMedianObserved": 0.08424949645996094,
+            "coveredP95": 21.047975540161133,
+            "passed": false,
+            "near": {
+              "count": 42,
+              "largest": 2069,
+              "box": [
+                457,
+                1023,
+                66,
+                50
+              ]
+            },
+            "far": {
+              "count": 48,
+              "largest": 1236,
+              "box": [
+                516,
+                1023,
+                30,
+                77
+              ]
+            },
+            "holes": {
+              "count": 2,
+              "largest": 18841,
+              "box": [
+                414,
+                768,
+                120,
+                255
+              ]
+            }
+          },
+          "fine": {
+            "valid": 33663,
+            "covered": 27560,
+            "missing": 6103,
+            "coverage": 0.8187030270623533,
+            "tolerance": 0.4818100212632286,
+            "within": 0.1886641119329828,
+            "agreeing": 6351,
+            "median": 1.6488018035888672,
+            "p95": null,
+            "worstObserved": 26.73566436767578,
+            "signedMedianObserved": 0.13131999969482422,
+            "coveredP95": 8.193856239318848,
+            "passed": false,
+            "near": {
+              "count": 165,
+              "largest": 7830,
+              "box": [
+                455,
+                883,
+                96,
+                298
+              ]
+            },
+            "far": {
+              "count": 188,
+              "largest": 4342,
+              "box": [
+                481,
+                993,
+                80,
+                214
+              ]
+            },
+            "holes": {
+              "count": 2,
+              "largest": 5957,
+              "box": [
+                414,
+                781,
+                102,
+                135
+              ]
+            }
+          }
+        },
+        "earB": {
+          "interior": 37254,
+          "mask": "9cee00bc87ef20f71ee41f6a419b5bba21b26140a18f599efd14168af8fa31fe",
+          "origin": [
+            1524,
+            763
+          ],
+          "sourceMissing": 5,
+          "normalDegrees": {
+            "valid": 37038,
+            "covered": 36895,
+            "median": 30.922517776489258,
+            "p95": 88.88810729980469,
+            "coveredP95": 87.55443572998047
+          },
+          "depth": {
+            "valid": 37254,
+            "covered": 37106,
+            "missing": 148,
+            "coverage": 0.9960272722392226,
+            "tolerance": 2.8962544494201543,
+            "within": 0.0,
+            "agreeing": 0,
+            "median": 22.539169311523438,
+            "p95": 33.41149139404297,
+            "worstObserved": 47.95053482055664,
+            "signedMedianObserved": -21.689857482910156,
+            "coveredP95": 33.079647064208984,
+            "passed": false,
+            "near": {
+              "count": 1,
+              "largest": 2901,
+              "box": [
+                1524,
+                946,
+                33,
+                271
+              ]
+            },
+            "far": {
+              "count": 2,
+              "largest": 34198,
+              "box": [
+                1540,
+                763,
+                132,
+                454
+              ]
+            },
+            "holes": {
+              "count": 5,
+              "largest": 143,
+              "box": [
+                1611,
+                834,
+                39,
+                17
+              ]
+            }
+          },
+          "local": {
+            "valid": 37254,
+            "covered": 18294,
+            "missing": 18960,
+            "coverage": 0.49106136253825095,
+            "tolerance": 0.799946892862274,
+            "within": 0.004106941536479304,
+            "agreeing": 153,
+            "median": null,
+            "p95": null,
+            "worstObserved": 42.33346176147461,
+            "signedMedianObserved": -10.018257141113281,
+            "coveredP95": 34.942787170410156,
+            "passed": false,
+            "near": {
+              "count": 2,
+              "largest": 2737,
+              "box": [
+                1524,
+                994,
+                33,
+                223
+              ]
+            },
+            "far": {
+              "count": 5,
+              "largest": 14568,
+              "box": [
+                1540,
+                994,
+                113,
+                223
+              ]
+            },
+            "holes": {
+              "count": 4,
+              "largest": 18950,
+              "box": [
+                1550,
+                763,
+                122,
+                231
+              ]
+            }
+          },
+          "fine": {
+            "valid": 37254,
+            "covered": 32341,
+            "missing": 4913,
+            "coverage": 0.8681215439952756,
+            "tolerance": 0.4818100212632286,
+            "within": 0.09153379502872175,
+            "agreeing": 3410,
+            "median": 3.036031723022461,
+            "p95": null,
+            "worstObserved": 34.09929656982422,
+            "signedMedianObserved": -0.8428020477294922,
+            "coveredP95": 21.688304901123047,
+            "passed": false,
+            "near": {
+              "count": 89,
+              "largest": 4025,
+              "box": [
+                1560,
+                887,
+                90,
+                221
+              ]
+            },
+            "far": {
+              "count": 114,
+              "largest": 15881,
+              "box": [
+                1540,
+                768,
+                99,
+                449
+              ]
+            },
+            "holes": {
+              "count": 5,
+              "largest": 4908,
+              "box": [
+                1575,
+                789,
+                97,
+                98
+              ]
+            }
+          }
+        },
+        "jaw": {
+          "interior": 315495,
+          "mask": "3d2077be82eb65d202d3f9fd01d79db23633db9a189d297dcdeb5d6ba954cfde",
+          "origin": [
+            650,
+            1509
+          ],
+          "sourceMissing": 1,
+          "normalDegrees": {
+            "valid": 313908,
+            "covered": 313858,
+            "median": 16.23101806640625,
+            "p95": 31.59703254699707,
+            "coveredP95": 31.574356079101562
+          },
+          "depth": {
+            "valid": 315495,
+            "covered": 315444,
+            "missing": 51,
+            "coverage": 0.9998383492606856,
+            "tolerance": 2.8962544494201543,
+            "within": 0.34691516505808334,
+            "agreeing": 109450,
+            "median": 6.210651397705078,
+            "p95": 28.113117218017578,
+            "worstObserved": 54.17279052734375,
+            "signedMedianObserved": -4.5908203125,
+            "coveredP95": 28.079364776611328,
+            "passed": false,
+            "near": {
+              "count": 558,
+              "largest": 12655,
+              "box": [
+                1238,
+                1511,
+                202,
+                177
+              ]
+            },
+            "far": {
+              "count": 457,
+              "largest": 175935,
+              "box": [
+                653,
+                1558,
+                787,
+                408
+              ]
+            },
+            "holes": {
+              "count": 2,
+              "largest": 50,
+              "box": [
+                681,
+                1592,
+                5,
+                21
+              ]
+            }
+          },
+          "local": {
+            "valid": 315495,
+            "covered": 230164,
+            "missing": 85331,
+            "coverage": 0.729532956148275,
+            "tolerance": 0.799946892862274,
+            "within": 0.25310385267595364,
+            "agreeing": 79853,
+            "median": 2.0103001594543457,
+            "p95": null,
+            "worstObserved": 47.14409255981445,
+            "signedMedianObserved": 0.3767082095146179,
+            "coveredP95": 7.449418067932129,
+            "passed": false,
+            "near": {
+              "count": 1024,
+              "largest": 55339,
+              "box": [
+                829,
+                1511,
+                611,
+                232
+              ]
+            },
+            "far": {
+              "count": 1284,
+              "largest": 27543,
+              "box": [
+                1157,
+                1619,
+                230,
+                335
+              ]
+            },
+            "holes": {
+              "count": 4,
+              "largest": 64088,
+              "box": [
+                652,
+                1509,
+                177,
+                456
+              ]
+            }
+          },
+          "fine": {
+            "valid": 315495,
+            "covered": 304086,
+            "missing": 11409,
+            "coverage": 0.9638377787286645,
+            "tolerance": 0.4818100212632286,
+            "within": 0.5894514968541499,
+            "agreeing": 185969,
+            "median": 0.3760223388671875,
+            "p95": 24.192790985107422,
+            "worstObserved": 39.94035339355469,
+            "signedMedianObserved": 0.012333929538726807,
+            "coveredP95": 9.025055885314941,
+            "passed": false,
+            "near": {
+              "count": 6577,
+              "largest": 16820,
+              "box": [
+                694,
+                1514,
+                694,
+                229
+              ]
+            },
+            "far": {
+              "count": 6870,
+              "largest": 12791,
+              "box": [
+                719,
+                1619,
+                667,
+                136
+              ]
+            },
+            "holes": {
+              "count": 3,
+              "largest": 7095,
+              "box": [
+                653,
+                1675,
+                63,
+                272
+              ]
+            }
+          }
+        },
+        "underside": {
+          "interior": 189585,
+          "mask": "1019d5eca99a9c3cc69357a5c06038544c8b1c948a873e13969cac31419e7a94",
+          "origin": [
+            650,
+            1509
+          ],
+          "sourceMissing": 0,
+          "normalDegrees": {
+            "valid": 188499,
+            "covered": 188499,
+            "median": 16.954702377319336,
+            "p95": 32.54642868041992,
+            "coveredP95": 32.54402542114258
+          },
+          "depth": {
+            "valid": 189585,
+            "covered": 189585,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 2.8962544494201543,
+            "within": 0.43626341746446184,
+            "agreeing": 82709,
+            "median": 3.7023162841796875,
+            "p95": 17.040393829345703,
+            "worstObserved": 53.966896057128906,
+            "signedMedianObserved": -2.5628204345703125,
+            "coveredP95": 17.04033851623535,
+            "passed": false,
+            "near": {
+              "count": 402,
+              "largest": 12159,
+              "box": [
+                1238,
+                1511,
+                202,
+                177
+              ]
+            },
+            "far": {
+              "count": 401,
+              "largest": 84986,
+              "box": [
+                713,
+                1558,
+                652,
+                380
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          },
+          "local": {
+            "valid": 189585,
+            "covered": 161354,
+            "missing": 28231,
+            "coverage": 0.8510905398633858,
+            "tolerance": 0.799946892862274,
+            "within": 0.2702798217158531,
+            "agreeing": 51241,
+            "median": 1.8620903491973877,
+            "p95": null,
+            "worstObserved": 47.14409255981445,
+            "signedMedianObserved": 0.6024298071861267,
+            "coveredP95": 8.449804306030273,
+            "passed": false,
+            "near": {
+              "count": 724,
+              "largest": 35848,
+              "box": [
+                829,
+                1676,
+                425,
+                281
+              ]
+            },
+            "far": {
+              "count": 931,
+              "largest": 11219,
+              "box": [
+                1157,
+                1629,
+                208,
+                271
+              ]
+            },
+            "holes": {
+              "count": 3,
+              "largest": 28056,
+              "box": [
+                652,
+                1509,
+                177,
+                291
+              ]
+            }
+          },
+          "fine": {
+            "valid": 189585,
+            "covered": 187982,
+            "missing": 1603,
+            "coverage": 0.9915446897170135,
+            "tolerance": 0.4818100212632286,
+            "within": 0.5424163304058865,
+            "agreeing": 102834,
+            "median": 0.42528676986694336,
+            "p95": 15.492460250854492,
+            "worstObserved": 39.94035339355469,
+            "signedMedianObserved": 0.02013176679611206,
+            "coveredP95": 13.486268043518066,
+            "passed": false,
+            "near": {
+              "count": 3806,
+              "largest": 16324,
+              "box": [
+                694,
+                1514,
+                694,
+                229
+              ]
+            },
+            "far": {
+              "count": 4029,
+              "largest": 11439,
+              "box": [
+                722,
+                1619,
+                643,
+                136
+              ]
+            },
+            "holes": {
+              "count": 1,
+              "largest": 1603,
+              "box": [
+                677,
+                1553,
+                45,
+                75
+              ]
+            }
+          }
+        },
+        "crown": {
+          "interior": 270312,
+          "mask": "bb878b8e5d5c4a2d672698807580c326ee2962ac16505c264b337569e8b48265",
+          "origin": [
+            525,
+            103
+          ],
+          "sourceMissing": 0,
+          "normalDegrees": {
+            "valid": 270312,
+            "covered": 270303,
+            "median": 7.130682945251465,
+            "p95": 13.263742446899414,
+            "coveredP95": 13.261273384094238
+          },
+          "depth": {
+            "valid": 270312,
+            "covered": 270303,
+            "missing": 9,
+            "coverage": 0.9999667051407263,
+            "tolerance": 2.8962544494201543,
+            "within": 0.484432803575128,
+            "agreeing": 130948,
+            "median": 2.972585678100586,
+            "p95": 6.45756721496582,
+            "worstObserved": 23.163970947265625,
+            "signedMedianObserved": 2.273681640625,
+            "coveredP95": 6.4558515548706055,
+            "passed": false,
+            "near": {
+              "count": 1091,
+              "largest": 55644,
+              "box": [
+                798,
+                140,
+                755,
+                338
+              ]
+            },
+            "far": {
+              "count": 535,
+              "largest": 10435,
+              "box": [
+                832,
+                106,
+                394,
+                80
+              ]
+            },
+            "holes": {
+              "count": 3,
+              "largest": 5,
+              "box": [
+                527,
+                458,
+                2,
+                5
+              ]
+            }
+          },
+          "local": {
+            "valid": 270312,
+            "covered": 252596,
+            "missing": 17716,
+            "coverage": 0.9344609192340703,
+            "tolerance": 0.799946892862274,
+            "within": 0.43062091213116693,
+            "agreeing": 116402,
+            "median": 1.0326557159423828,
+            "p95": null,
+            "worstObserved": 16.261138916015625,
+            "signedMedianObserved": -0.01609581708908081,
+            "coveredP95": 3.97507381439209,
+            "passed": false,
+            "near": {
+              "count": 2159,
+              "largest": 41042,
+              "box": [
+                674,
+                157,
+                792,
+                321
+              ]
+            },
+            "far": {
+              "count": 1797,
+              "largest": 40065,
+              "box": [
+                656,
+                105,
+                860,
+                337
+              ]
+            },
+            "holes": {
+              "count": 1,
+              "largest": 17716,
+              "box": [
+                525,
+                309,
+                149,
+                169
+              ]
+            }
+          },
+          "fine": {
+            "valid": 270312,
+            "covered": 268616,
+            "missing": 1696,
+            "coverage": 0.9937257687413064,
+            "tolerance": 0.4818100212632286,
+            "within": 0.5825786498564621,
+            "agreeing": 157478,
+            "median": 0.3882119655609131,
+            "p95": 2.8970460891723633,
+            "worstObserved": 10.377326011657715,
+            "signedMedianObserved": -0.0014955997467041016,
+            "coveredP95": 2.685300350189209,
+            "passed": false,
+            "near": {
+              "count": 7244,
+              "largest": 17792,
+              "box": [
+                645,
+                222,
+                772,
+                248
+              ]
+            },
+            "far": {
+              "count": 6811,
+              "largest": 15436,
+              "box": [
+                667,
+                246,
+                728,
+                221
+              ]
+            },
+            "holes": {
+              "count": 1,
+              "largest": 1696,
+              "box": [
+                525,
+                416,
+                42,
+                62
+              ]
+            }
+          }
+        },
+        "nape": {
+          "interior": 25412,
+          "mask": "aa50ad6393ca89272e11c055e2400664dd0122c999378218bbfd351b2b31a3c1",
+          "origin": [
+            382,
+            1787
+          ],
+          "sourceMissing": 0,
+          "normalDegrees": {
+            "valid": 25412,
+            "covered": 17141,
+            "median": 20.99177360534668,
+            "p95": null,
+            "coveredP95": 25.042247772216797
+          },
+          "depth": {
+            "valid": 25412,
+            "covered": 17141,
+            "missing": 8271,
+            "coverage": 0.6745238470014167,
+            "tolerance": 2.8962544494201543,
+            "within": 0.0,
+            "agreeing": 0,
+            "median": 36.67617416381836,
+            "p95": null,
+            "worstObserved": 52.8381462097168,
+            "signedMedianObserved": -33.04420471191406,
+            "coveredP95": 42.8403205871582,
+            "passed": false,
+            "near": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            },
+            "far": {
+              "count": 6,
+              "largest": 9767,
+              "box": [
+                1433,
+                1838,
+                270,
+                209
+              ]
+            },
+            "holes": {
+              "count": 5,
+              "largest": 4134,
+              "box": [
+                1459,
+                1862,
+                269,
+                185
+              ]
+            }
+          },
+          "local": {
+            "valid": 25412,
+            "covered": 0,
+            "missing": 25412,
+            "coverage": 0.0,
+            "tolerance": 0.799946892862274,
+            "within": 0.0,
+            "agreeing": 0,
+            "median": null,
+            "p95": null,
+            "worstObserved": null,
+            "signedMedianObserved": null,
+            "coveredP95": null,
+            "passed": false,
+            "near": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            },
+            "far": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            },
+            "holes": {
+              "count": 5,
+              "largest": 13901,
+              "box": [
+                1433,
+                1838,
+                295,
+                209
+              ]
+            }
+          },
+          "fine": {
+            "valid": 25412,
+            "covered": 22,
+            "missing": 25390,
+            "coverage": 0.0008657327246969935,
+            "tolerance": 0.4818100212632286,
+            "within": 0.0003541633873760428,
+            "agreeing": 9,
+            "median": null,
+            "p95": null,
+            "worstObserved": 1.2658500671386719,
+            "signedMedianObserved": 0.5016899108886719,
+            "coveredP95": 0.8810499906539917,
+            "passed": false,
+            "near": {
+              "count": 4,
+              "largest": 6,
+              "box": [
+                1575,
+                2034,
+                6,
+                4
+              ]
+            },
+            "far": {
+              "count": 1,
+              "largest": 1,
+              "box": [
+                1576,
+                2036,
+                1,
+                1
+              ]
+            },
+            "holes": {
+              "count": 5,
+              "largest": 13879,
+              "box": [
+                1433,
+                1838,
+                295,
+                209
+              ]
+            }
+          }
+        },
+        "forehead": {
+          "interior": 307859,
+          "mask": "8f55da7614dc9e51d57b9ef823f9771051899794f184a194d04fef83a40b9ddc",
+          "origin": [
+            546,
+            457
+          ],
+          "sourceMissing": 0,
+          "normalDegrees": {
+            "valid": 298940,
+            "covered": 298940,
+            "median": 8.939468383789062,
+            "p95": 17.920495986938477,
+            "coveredP95": 17.92050552368164
+          },
+          "depth": {
+            "valid": 307859,
+            "covered": 307859,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 2.8962544494201543,
+            "within": 0.4011414316294148,
+            "agreeing": 123495,
+            "median": 3.5801849365234375,
+            "p95": 6.5013580322265625,
+            "worstObserved": 40.51479721069336,
+            "signedMedianObserved": 2.6264190673828125,
+            "coveredP95": 6.501282691955566,
+            "passed": false,
+            "near": {
+              "count": 824,
+              "largest": 130813,
+              "box": [
+                829,
+                459,
+                544,
+                334
+              ]
+            },
+            "far": {
+              "count": 360,
+              "largest": 37215,
+              "box": [
+                546,
+                465,
+                219,
+                330
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          },
+          "local": {
+            "valid": 307859,
+            "covered": 268397,
+            "missing": 39462,
+            "coverage": 0.8718179426295805,
+            "tolerance": 0.799946892862274,
+            "within": 0.6828580616451038,
+            "agreeing": 210224,
+            "median": 0.49297475814819336,
+            "p95": null,
+            "worstObserved": 7.428649425506592,
+            "signedMedianObserved": 0.23600244522094727,
+            "coveredP95": 2.0755937099456787,
+            "passed": false,
+            "near": {
+              "count": 4377,
+              "largest": 12592,
+              "box": [
+                1395,
+                462,
+                131,
+                231
+              ]
+            },
+            "far": {
+              "count": 1480,
+              "largest": 11138,
+              "box": [
+                1357,
+                465,
+                115,
+                327
+              ]
+            },
+            "holes": {
+              "count": 4,
+              "largest": 32935,
+              "box": [
+                546,
+                457,
+                128,
+                338
+              ]
+            }
+          },
+          "fine": {
+            "valid": 307859,
+            "covered": 307859,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 0.4818100212632286,
+            "within": 0.7386141058081784,
+            "agreeing": 227389,
+            "median": 0.2615854740142822,
+            "p95": 1.6203672885894775,
+            "worstObserved": 8.952624320983887,
+            "signedMedianObserved": 0.032492876052856445,
+            "coveredP95": 1.62035071849823,
+            "passed": false,
+            "near": {
+              "count": 7885,
+              "largest": 10485,
+              "box": [
+                560,
+                462,
+                112,
+                332
+              ]
+            },
+            "far": {
+              "count": 7561,
+              "largest": 6342,
+              "box": [
+                1378,
+                465,
+                108,
+                328
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          }
+        },
+        "cheeks": {
+          "interior": 209798,
+          "mask": "d36d93a6902e0d4bba938bf6dbc4c3ca364ecff125b4f655d485a1a9c5f0823c",
+          "origin": [
+            602,
+            988
+          ],
+          "sourceMissing": 0,
+          "normalDegrees": {
+            "valid": 205135,
+            "covered": 205135,
+            "median": 14.163945198059082,
+            "p95": 24.899145126342773,
+            "coveredP95": 24.899089813232422
+          },
+          "depth": {
+            "valid": 209798,
+            "covered": 209798,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 2.8962544494201543,
+            "within": 0.6866080706203109,
+            "agreeing": 144049,
+            "median": 1.6850357055664062,
+            "p95": 7.350719451904297,
+            "worstObserved": 27.52843475341797,
+            "signedMedianObserved": -0.08234405517578125,
+            "coveredP95": 7.350566864013672,
+            "passed": false,
+            "near": {
+              "count": 283,
+              "largest": 14080,
+              "box": [
+                1412,
+                988,
+                101,
+                398
+              ]
+            },
+            "far": {
+              "count": 330,
+              "largest": 46948,
+              "box": [
+                602,
+                988,
+                280,
+                399
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          },
+          "local": {
+            "valid": 209798,
+            "covered": 175889,
+            "missing": 33909,
+            "coverage": 0.8383731017454885,
+            "tolerance": 0.799946892862274,
+            "within": 0.4384169534504619,
+            "agreeing": 91979,
+            "median": 0.9696153402328491,
+            "p95": null,
+            "worstObserved": 15.603172302246094,
+            "signedMedianObserved": 0.1887836754322052,
+            "coveredP95": 3.7982730865478516,
+            "passed": false,
+            "near": {
+              "count": 1416,
+              "largest": 16298,
+              "box": [
+                605,
+                988,
+                280,
+                112
+              ]
+            },
+            "far": {
+              "count": 990,
+              "largest": 28560,
+              "box": [
+                1274,
+                991,
+                227,
+                392
+              ]
+            },
+            "holes": {
+              "count": 5,
+              "largest": 33780,
+              "box": [
+                602,
+                1100,
+                140,
+                289
+              ]
+            }
+          },
+          "fine": {
+            "valid": 209798,
+            "covered": 208461,
+            "missing": 1337,
+            "coverage": 0.9936272033098504,
+            "tolerance": 0.4818100212632286,
+            "within": 0.7403311757023423,
+            "agreeing": 155320,
+            "median": 0.2675241231918335,
+            "p95": 1.3256196975708008,
+            "worstObserved": 8.758405685424805,
+            "signedMedianObserved": 0.0032502412796020508,
+            "coveredP95": 1.184915542602539,
+            "passed": false,
+            "near": {
+              "count": 5449,
+              "largest": 2933,
+              "box": [
+                1463,
+                989,
+                49,
+                230
+              ]
+            },
+            "far": {
+              "count": 5458,
+              "largest": 6823,
+              "box": [
+                1401,
+                991,
+                100,
+                392
+              ]
+            },
+            "holes": {
+              "count": 2,
+              "largest": 1314,
+              "box": [
+                603,
+                1267,
+                31,
+                121
+              ]
+            }
+          }
+        },
+        "upperNeck": {
+          "interior": 225336,
+          "mask": "f3f39489f15b90abcd6fddbcb73c61cfdb19eb4eee4ec1d67af83d1968944938",
+          "origin": [
+            382,
+            1807
+          ],
+          "sourceMissing": 0,
+          "normalDegrees": {
+            "valid": 225324,
+            "covered": 217006,
+            "median": 14.548015594482422,
+            "p95": 28.239830017089844,
+            "coveredP95": 24.960792541503906
+          },
+          "depth": {
+            "valid": 225336,
+            "covered": 217018,
+            "missing": 8318,
+            "coverage": 0.96308623566585,
+            "tolerance": 2.8962544494201543,
+            "within": 0.2110581531579508,
+            "agreeing": 47559,
+            "median": 11.782366752624512,
+            "p95": 38.4219970703125,
+            "worstObserved": 52.8381462097168,
+            "signedMedianObserved": -11.247640609741211,
+            "coveredP95": 31.62482261657715,
+            "passed": false,
+            "near": {
+              "count": 242,
+              "largest": 24,
+              "box": [
+                1072,
+                1882,
+                9,
+                8
+              ]
+            },
+            "far": {
+              "count": 142,
+              "largest": 88383,
+              "box": [
+                408,
+                1807,
+                602,
+                240
+              ]
+            },
+            "holes": {
+              "count": 4,
+              "largest": 4182,
+              "box": [
+                382,
+                1817,
+                289,
+                230
+              ]
+            }
+          },
+          "local": {
+            "valid": 225336,
+            "covered": 114315,
+            "missing": 111021,
+            "coverage": 0.5073090850995846,
+            "tolerance": 0.799946892862274,
+            "within": 0.22067046543827884,
+            "agreeing": 49725,
+            "median": 2.6906843185424805,
+            "p95": null,
+            "worstObserved": 4.659793853759766,
+            "signedMedianObserved": 0.46037769317626953,
+            "coveredP95": 2.172196865081787,
+            "passed": false,
+            "near": {
+              "count": 647,
+              "largest": 41028,
+              "box": [
+                769,
+                1819,
+                574,
+                228
+              ]
+            },
+            "far": {
+              "count": 599,
+              "largest": 11476,
+              "box": [
+                1157,
+                1808,
+                159,
+                150
+              ]
+            },
+            "holes": {
+              "count": 4,
+              "largest": 57929,
+              "box": [
+                382,
+                1807,
+                441,
+                240
+              ]
+            }
+          },
+          "fine": {
+            "valid": 225336,
+            "covered": 185699,
+            "missing": 39637,
+            "coverage": 0.82409823552384,
+            "tolerance": 0.4818100212632286,
+            "within": 0.6225015088578834,
+            "agreeing": 140272,
+            "median": 0.3377876281738281,
+            "p95": null,
+            "worstObserved": 5.04954719543457,
+            "signedMedianObserved": 0.04545164108276367,
+            "coveredP95": 0.8790285587310791,
+            "passed": false,
+            "near": {
+              "count": 4763,
+              "largest": 1656,
+              "box": [
+                1450,
+                2006,
+                147,
+                41
+              ]
+            },
+            "far": {
+              "count": 5068,
+              "largest": 1031,
+              "box": [
+                693,
+                1815,
+                36,
+                103
+              ]
+            },
+            "holes": {
+              "count": 4,
+              "largest": 20685,
+              "box": [
+                382,
+                1807,
+                331,
+                240
+              ]
+            }
+          }
+        }
+      },
+      "sourceMissing": 8,
+      "renderedOutsideInterior": 100176,
+      "normalDegrees": {
+        "valid": 1847513,
+        "covered": 1807840,
+        "median": 12.250884056091309,
+        "p95": 43.69376754760742,
+        "coveredP95": 35.08123016357422
+      },
+      "normalUnavailable": 22157,
+      "accepted": false,
+      "allInterior": {
+        "depth": {
+          "n": 1869670,
+          "within": 0.4175656666684495
+        },
+        "local": {
+          "n": 1869670,
+          "within": 0.37784261393721885
+        },
+        "fine": {
+          "n": 1869670,
+          "within": 0.5811849149849974
+        }
+      },
+      "fullExport": {
+        "valid": 1869662,
+        "covered": 1866050,
+        "missing": 3612,
+        "coverage": 0.9980681000095204,
+        "tolerance": 2.8962544494201543,
+        "within": 0.4237027869208445,
+        "agreeing": 792181,
+        "median": 3.5747604370117188,
+        "p95": 28.831953048706055,
+        "worstObserved": 100.59479522705078,
+        "signedMedianObserved": -0.020302295684814453,
+        "coveredP95": 28.609533309936523,
+        "passed": false,
+        "near": {
+          "count": 3676,
+          "largest": 182209,
+          "box": [
+            829,
+            287,
+            544,
+            544
+          ]
+        },
+        "far": {
+          "count": 2713,
+          "largest": 330618,
+          "box": [
+            413,
+            278,
+            777,
+            1344
+          ]
+        },
+        "holes": {
+          "count": 14,
+          "largest": 1468,
+          "box": [
+            488,
+            458,
+            41,
+            243
+          ]
+        }
+      },
+      "uncroppedChange": 121121
+    }
+  },
+  "after": {
+    "glb": "b8fdab3bf9f85292c4935f4910703490768d4251ee788afaf0b3183d1d0d1815",
+    "view": {
+      "depth": {
+        "valid": 1869662,
+        "covered": 1830391,
+        "missing": 39271,
+        "coverage": 0.9789956687358464,
+        "tolerance": 2.8962544494201543,
+        "within": 0.41223333415344593,
+        "agreeing": 770737,
+        "median": 3.688270092010498,
+        "p95": 30.563032150268555,
+        "worstObserved": 100.58895111083984,
+        "signedMedianObserved": -0.6866912841796875,
+        "coveredP95": 27.089014053344727,
+        "passed": false,
+        "near": {
+          "count": 3713,
+          "largest": 184338,
+          "box": [
+            854,
+            282,
+            528,
+            549
+          ]
+        },
+        "far": {
+          "count": 2388,
+          "largest": 333518,
+          "box": [
+            413,
+            262,
+            780,
+            1360
+          ]
+        },
+        "holes": {
+          "count": 16,
+          "largest": 23272,
+          "box": [
+            257,
+            1721,
+            422,
+            326
+          ]
+        }
+      },
+      "local": {
+        "valid": 1869662,
+        "covered": 1431084,
+        "missing": 438578,
+        "coverage": 0.7654239108459177,
+        "tolerance": 0.799946892862274,
+        "within": 0.37886527083504934,
+        "agreeing": 708350,
+        "median": 1.2598410844802856,
+        "p95": null,
+        "worstObserved": 98.9941177368164,
+        "signedMedianObserved": 0.14290845394134521,
+        "coveredP95": 4.919415473937988,
+        "passed": false,
+        "near": {
+          "count": 11866,
+          "largest": 87501,
+          "box": [
+            829,
+            992,
+            736,
+            752
+          ]
+        },
+        "far": {
+          "count": 8738,
+          "largest": 102089,
+          "box": [
+            674,
+            246,
+            827,
+            1387
+          ]
+        },
+        "holes": {
+          "count": 4,
+          "largest": 200845,
+          "box": [
+            257,
+            1101,
+            572,
+            946
+          ]
+        }
+      },
+      "fine": {
+        "valid": 1869662,
+        "covered": 1753280,
+        "missing": 116382,
+        "coverage": 0.9377523851904783,
+        "tolerance": 0.4818100212632286,
+        "within": 0.5827331357218577,
+        "agreeing": 1089514,
+        "median": 0.37993812561035156,
+        "p95": null,
+        "worstObserved": 96.80223083496094,
+        "signedMedianObserved": 0.01306166872382164,
+        "coveredP95": 3.6000876426696777,
+        "passed": false,
+        "near": {
+          "count": 39104,
+          "largest": 54667,
+          "box": [
+            537,
+            222,
+            982,
+            997
+          ]
+        },
+        "far": {
+          "count": 38952,
+          "largest": 46754,
+          "box": [
+            561,
+            246,
+            940,
+            1438
+          ]
+        },
+        "holes": {
+          "count": 7,
+          "largest": 44824,
+          "box": [
+            257,
+            1685,
+            458,
+            362
+          ]
+        }
+      },
+      "passed": false,
+      "regions": {
+        "bridge": {
+          "interior": 37253,
+          "mask": "be3b9d042376c2c69179ba8f522d707859bbf113e5664103ef5329ef15e93f55",
+          "origin": [
+            964,
+            921
+          ],
+          "sourceMissing": 0,
+          "normalDegrees": {
+            "valid": 37253,
+            "covered": 37253,
+            "median": 13.156002044677734,
+            "p95": 22.89071273803711,
+            "coveredP95": 22.890695571899414
+          },
+          "depth": {
+            "valid": 37253,
+            "covered": 37253,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 2.8962544494201543,
+            "within": 0.2916812068826672,
+            "agreeing": 10866,
+            "median": 4.389549255371094,
+            "p95": 7.077293395996094,
+            "worstObserved": 8.58673095703125,
+            "signedMedianObserved": -4.271095275878906,
+            "coveredP95": 7.076913356781006,
+            "passed": false,
+            "near": {
+              "count": 11,
+              "largest": 1636,
+              "box": [
+                1120,
+                922,
+                38,
+                69
+              ]
+            },
+            "far": {
+              "count": 77,
+              "largest": 24595,
+              "box": [
+                964,
+                924,
+                179,
+                202
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          },
+          "local": {
+            "valid": 37253,
+            "covered": 37253,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 0.799946892862274,
+            "within": 0.5122540466539608,
+            "agreeing": 19083,
+            "median": 0.7762784957885742,
+            "p95": 2.6189656257629395,
+            "worstObserved": 4.954089641571045,
+            "signedMedianObserved": -0.5145740509033203,
+            "coveredP95": 2.6186976432800293,
+            "passed": false,
+            "near": {
+              "count": 212,
+              "largest": 2611,
+              "box": [
+                1105,
+                922,
+                55,
+                90
+              ]
+            },
+            "far": {
+              "count": 454,
+              "largest": 12423,
+              "box": [
+                965,
+                922,
+                161,
+                184
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          },
+          "fine": {
+            "valid": 37253,
+            "covered": 37253,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 0.4818100212632286,
+            "within": 0.6907363165382654,
+            "agreeing": 25732,
+            "median": 0.31740689277648926,
+            "p95": 0.9890763759613037,
+            "worstObserved": 2.181959629058838,
+            "signedMedianObserved": -0.017336368560791016,
+            "coveredP95": 0.9890134334564209,
+            "passed": false,
+            "near": {
+              "count": 1047,
+              "largest": 1232,
+              "box": [
+                1120,
+                922,
+                40,
+                80
+              ]
+            },
+            "far": {
+              "count": 1149,
+              "largest": 458,
+              "box": [
+                1100,
+                969,
+                34,
+                45
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          }
+        },
+        "tip": {
+          "interior": 27554,
+          "mask": "f6ef534858ee3109e0d0e723450f5c6f2405d1537e9cd006f22643293c783d64",
+          "origin": [
+            965,
+            1093
+          ],
+          "sourceMissing": 0,
+          "normalDegrees": {
+            "valid": 27364,
+            "covered": 27364,
+            "median": 20.674694061279297,
+            "p95": 61.649662017822266,
+            "coveredP95": 61.644500732421875
+          },
+          "depth": {
+            "valid": 27554,
+            "covered": 27554,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 2.8962544494201543,
+            "within": 0.07055236989184874,
+            "agreeing": 1944,
+            "median": 7.4043121337890625,
+            "p95": 11.260101318359375,
+            "worstObserved": 16.242645263671875,
+            "signedMedianObserved": -7.315116882324219,
+            "coveredP95": 11.259466171264648,
+            "passed": false,
+            "near": {
+              "count": 2,
+              "largest": 491,
+              "box": [
+                1100,
+                1217,
+                48,
+                25
+              ]
+            },
+            "far": {
+              "count": 10,
+              "largest": 24663,
+              "box": [
+                965,
+                1093,
+                195,
+                152
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          },
+          "local": {
+            "valid": 27554,
+            "covered": 27554,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 0.799946892862274,
+            "within": 0.25818392973796905,
+            "agreeing": 7114,
+            "median": 2.192811965942383,
+            "p95": 5.130702018737793,
+            "worstObserved": 21.40731430053711,
+            "signedMedianObserved": -1.7937235832214355,
+            "coveredP95": 5.130188941955566,
+            "passed": false,
+            "near": {
+              "count": 94,
+              "largest": 1016,
+              "box": [
+                968,
+                1214,
+                62,
+                30
+              ]
+            },
+            "far": {
+              "count": 162,
+              "largest": 16680,
+              "box": [
+                965,
+                1108,
+                195,
+                137
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          },
+          "fine": {
+            "valid": 27554,
+            "covered": 27554,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 0.4818100212632286,
+            "within": 0.5014516948537417,
+            "agreeing": 13817,
+            "median": 0.48014259338378906,
+            "p95": 3.278120517730713,
+            "worstObserved": 18.568973541259766,
+            "signedMedianObserved": -0.18925762176513672,
+            "coveredP95": 3.276654005050659,
+            "passed": false,
+            "near": {
+              "count": 475,
+              "largest": 887,
+              "box": [
+                968,
+                1214,
+                64,
+                31
+              ]
+            },
+            "far": {
+              "count": 405,
+              "largest": 7631,
+              "box": [
+                965,
+                1103,
+                194,
+                142
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          }
+        },
+        "wings": {
+          "interior": 39916,
+          "mask": "73f3415b98e4bb717e8a1d7a053b051cd8e98f6f91473a45a0ffaa9dec9faf83",
+          "origin": [
+            878,
+            1130
+          ],
+          "sourceMissing": 0,
+          "normalDegrees": {
+            "valid": 38954,
+            "covered": 38954,
+            "median": 18.649328231811523,
+            "p95": 50.55502700805664,
+            "coveredP95": 50.549983978271484
+          },
+          "depth": {
+            "valid": 39916,
+            "covered": 39916,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 2.8962544494201543,
+            "within": 0.5254534522497244,
+            "agreeing": 20974,
+            "median": 2.774749755859375,
+            "p95": 8.907852172851562,
+            "worstObserved": 16.232933044433594,
+            "signedMedianObserved": -1.746612548828125,
+            "coveredP95": 8.905986785888672,
+            "passed": false,
+            "near": {
+              "count": 143,
+              "largest": 1683,
+              "box": [
+                1173,
+                1183,
+                58,
+                81
+              ]
+            },
+            "far": {
+              "count": 70,
+              "largest": 11045,
+              "box": [
+                914,
+                1131,
+                96,
+                171
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          },
+          "local": {
+            "valid": 39916,
+            "covered": 39916,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 0.799946892862274,
+            "within": 0.2614740956007616,
+            "agreeing": 10437,
+            "median": 1.5650534629821777,
+            "p95": 4.349753379821777,
+            "worstObserved": 21.40731430053711,
+            "signedMedianObserved": 0.5622249841690063,
+            "coveredP95": 4.349733829498291,
+            "passed": false,
+            "near": {
+              "count": 195,
+              "largest": 9315,
+              "box": [
+                1129,
+                1130,
+                115,
+                170
+              ]
+            },
+            "far": {
+              "count": 92,
+              "largest": 6383,
+              "box": [
+                925,
+                1133,
+                84,
+                153
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          },
+          "fine": {
+            "valid": 39916,
+            "covered": 39916,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 0.4818100212632286,
+            "within": 0.4942128469786552,
+            "agreeing": 19727,
+            "median": 0.48974329233169556,
+            "p95": 2.827967643737793,
+            "worstObserved": 18.568973541259766,
+            "signedMedianObserved": -0.004549665376543999,
+            "coveredP95": 2.827807903289795,
+            "passed": false,
+            "near": {
+              "count": 677,
+              "largest": 3363,
+              "box": [
+                1143,
+                1131,
+                74,
+                157
+              ]
+            },
+            "far": {
+              "count": 554,
+              "largest": 4631,
+              "box": [
+                925,
+                1133,
+                84,
+                145
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          }
+        },
+        "nostrils": {
+          "interior": 18282,
+          "mask": "9ca27916254f3a2b56214c8a67e8448f514d72fe53c8cbce0646c00041aff9b9",
+          "origin": [
+            938,
+            1201
+          ],
+          "sourceMissing": 0,
+          "normalDegrees": {
+            "valid": 18282,
+            "covered": 18282,
+            "median": 19.56808090209961,
+            "p95": 74.76141357421875,
+            "coveredP95": 74.76042175292969
+          },
+          "depth": {
+            "valid": 18282,
+            "covered": 18282,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 2.8962544494201543,
+            "within": 0.3472814790504321,
+            "agreeing": 6349,
+            "median": 3.7855758666992188,
+            "p95": 10.152862548828125,
+            "worstObserved": 16.242645263671875,
+            "signedMedianObserved": -3.5366249084472656,
+            "coveredP95": 10.152831077575684,
+            "passed": false,
+            "near": {
+              "count": 6,
+              "largest": 491,
+              "box": [
+                1100,
+                1217,
+                48,
+                25
+              ]
+            },
+            "far": {
+              "count": 31,
+              "largest": 7931,
+              "box": [
+                938,
+                1201,
+                104,
+                99
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          },
+          "local": {
+            "valid": 18282,
+            "covered": 18282,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 0.799946892862274,
+            "within": 0.29504430587463076,
+            "agreeing": 5394,
+            "median": 1.5444321632385254,
+            "p95": 5.9034881591796875,
+            "worstObserved": 21.40731430053711,
+            "signedMedianObserved": -0.30837929248809814,
+            "coveredP95": 5.903347969055176,
+            "passed": false,
+            "near": {
+              "count": 100,
+              "largest": 1629,
+              "box": [
+                1129,
+                1235,
+                56,
+                63
+              ]
+            },
+            "far": {
+              "count": 57,
+              "largest": 4564,
+              "box": [
+                938,
+                1201,
+                104,
+                92
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          },
+          "fine": {
+            "valid": 18282,
+            "covered": 18282,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 0.4818100212632286,
+            "within": 0.36916092331254785,
+            "agreeing": 6749,
+            "median": 0.727776050567627,
+            "p95": 4.044439315795898,
+            "worstObserved": 18.568973541259766,
+            "signedMedianObserved": -0.18375110626220703,
+            "coveredP95": 4.044049263000488,
+            "passed": false,
+            "near": {
+              "count": 221,
+              "largest": 1084,
+              "box": [
+                949,
+                1212,
+                88,
+                43
+              ]
+            },
+            "far": {
+              "count": 201,
+              "largest": 3461,
+              "box": [
+                938,
+                1201,
+                103,
+                77
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          }
+        },
+        "lidA": {
+          "interior": 31606,
+          "mask": "37cd2270f5eba4b896fc2b2f71d5979098fa0b3310486cd9365514c90220d876",
+          "origin": [
+            672,
+            836
+          ],
+          "sourceMissing": 0,
+          "normalDegrees": {
+            "valid": 31141,
+            "covered": 31141,
+            "median": 21.493427276611328,
+            "p95": 69.1711654663086,
+            "coveredP95": 69.1711654663086
+          },
+          "depth": {
+            "valid": 31606,
+            "covered": 31606,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 2.8962544494201543,
+            "within": 0.2209390622033791,
+            "agreeing": 6983,
+            "median": 4.873908996582031,
+            "p95": 8.675430297851562,
+            "worstObserved": 11.035530090332031,
+            "signedMedianObserved": -4.873912811279297,
+            "coveredP95": 8.675325393676758,
+            "passed": false,
+            "near": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            },
+            "far": {
+              "count": 52,
+              "largest": 24492,
+              "box": [
+                672,
+                838,
+                289,
+                145
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          },
+          "local": {
+            "valid": 31606,
+            "covered": 31606,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 0.799946892862274,
+            "within": 0.3932164778839461,
+            "agreeing": 12428,
+            "median": 1.0577216148376465,
+            "p95": 2.550727367401123,
+            "worstObserved": 5.637285232543945,
+            "signedMedianObserved": -0.7480063438415527,
+            "coveredP95": 2.5506677627563477,
+            "passed": false,
+            "near": {
+              "count": 132,
+              "largest": 1125,
+              "box": [
+                692,
+                877,
+                72,
+                58
+              ]
+            },
+            "far": {
+              "count": 178,
+              "largest": 7447,
+              "box": [
+                677,
+                924,
+                254,
+                58
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          },
+          "fine": {
+            "valid": 31606,
+            "covered": 31606,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 0.4818100212632286,
+            "within": 0.5111687654242866,
+            "agreeing": 16156,
+            "median": 0.4692215919494629,
+            "p95": 1.5645837783813477,
+            "worstObserved": 4.283900260925293,
+            "signedMedianObserved": -0.1641850471496582,
+            "coveredP95": 1.5644207000732422,
+            "passed": false,
+            "near": {
+              "count": 413,
+              "largest": 1537,
+              "box": [
+                673,
+                841,
+                187,
+                52
+              ]
+            },
+            "far": {
+              "count": 383,
+              "largest": 3149,
+              "box": [
+                673,
+                852,
+                203,
+                70
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          }
+        },
+        "lidB": {
+          "interior": 31806,
+          "mask": "be19ba77d88c3fd0538afaa565257f7656890360fea835a96e879606e2d6799d",
+          "origin": [
+            1152,
+            853
+          ],
+          "sourceMissing": 0,
+          "normalDegrees": {
+            "valid": 31379,
+            "covered": 31379,
+            "median": 20.32683753967285,
+            "p95": 76.4665756225586,
+            "coveredP95": 76.45993041992188
+          },
+          "depth": {
+            "valid": 31806,
+            "covered": 31806,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 2.8962544494201543,
+            "within": 0.728510343960259,
+            "agreeing": 23171,
+            "median": 1.8863525390625,
+            "p95": 4.4515838623046875,
+            "worstObserved": 6.117576599121094,
+            "signedMedianObserved": -1.3733482360839844,
+            "coveredP95": 4.451547622680664,
+            "passed": false,
+            "near": {
+              "count": 36,
+              "largest": 1069,
+              "box": [
+                1152,
+                857,
+                25,
+                99
+              ]
+            },
+            "far": {
+              "count": 76,
+              "largest": 3045,
+              "box": [
+                1311,
+                862,
+                111,
+                68
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          },
+          "local": {
+            "valid": 31806,
+            "covered": 31806,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 0.799946892862274,
+            "within": 0.3522605797648242,
+            "agreeing": 11204,
+            "median": 1.157306432723999,
+            "p95": 3.0206892490386963,
+            "worstObserved": 4.796820163726807,
+            "signedMedianObserved": -0.7832469940185547,
+            "coveredP95": 3.020565986633301,
+            "passed": false,
+            "near": {
+              "count": 160,
+              "largest": 2941,
+              "box": [
+                1152,
+                857,
+                60,
+                141
+              ]
+            },
+            "far": {
+              "count": 136,
+              "largest": 7212,
+              "box": [
+                1189,
+                947,
+                220,
+                51
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          },
+          "fine": {
+            "valid": 31806,
+            "covered": 31806,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 0.4818100212632286,
+            "within": 0.49908822234798467,
+            "agreeing": 15874,
+            "median": 0.4826072156429291,
+            "p95": 1.5856475830078125,
+            "worstObserved": 3.366082191467285,
+            "signedMedianObserved": -0.13018429279327393,
+            "coveredP95": 1.585617184638977,
+            "passed": false,
+            "near": {
+              "count": 465,
+              "largest": 1328,
+              "box": [
+                1320,
+                855,
+                119,
+                76
+              ]
+            },
+            "far": {
+              "count": 431,
+              "largest": 3011,
+              "box": [
+                1158,
+                947,
+                241,
+                29
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          }
+        },
+        "lips": {
+          "interior": 91988,
+          "mask": "7a783dc91453ecaab719c135bfebc99b711fcae0bbb81df46ab82d23ca8c7845",
+          "origin": [
+            821,
+            1343
+          ],
+          "sourceMissing": 0,
+          "normalDegrees": {
+            "valid": 91131,
+            "covered": 91131,
+            "median": 17.13538932800293,
+            "p95": 58.69351577758789,
+            "coveredP95": 58.69237518310547
+          },
+          "depth": {
+            "valid": 91988,
+            "covered": 91988,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 2.8962544494201543,
+            "within": 0.738509370787494,
+            "agreeing": 67934,
+            "median": 1.8969879150390625,
+            "p95": 4.824432373046875,
+            "worstObserved": 100.58895111083984,
+            "signedMedianObserved": -0.6699142456054688,
+            "coveredP95": 4.824272155761719,
+            "passed": false,
+            "near": {
+              "count": 133,
+              "largest": 7177,
+              "box": [
+                1128,
+                1346,
+                157,
+                132
+              ]
+            },
+            "far": {
+              "count": 285,
+              "largest": 8138,
+              "box": [
+                890,
+                1438,
+                176,
+                85
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          },
+          "local": {
+            "valid": 91988,
+            "covered": 91584,
+            "missing": 404,
+            "coverage": 0.9956081227986259,
+            "tolerance": 0.799946892862274,
+            "within": 0.5118493716571727,
+            "agreeing": 47084,
+            "median": 0.7750240564346313,
+            "p95": 3.474693775177002,
+            "worstObserved": 98.9941177368164,
+            "signedMedianObserved": 0.15153397619724274,
+            "coveredP95": 3.3333792686462402,
+            "passed": false,
+            "near": {
+              "count": 680,
+              "largest": 19710,
+              "box": [
+                823,
+                1346,
+                456,
+                135
+              ]
+            },
+            "far": {
+              "count": 707,
+              "largest": 11947,
+              "box": [
+                898,
+                1450,
+                321,
+                86
+              ]
+            },
+            "holes": {
+              "count": 2,
+              "largest": 352,
+              "box": [
+                821,
+                1450,
+                8,
+                82
+              ]
+            }
+          },
+          "fine": {
+            "valid": 91988,
+            "covered": 91988,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 0.4818100212632286,
+            "within": 0.6123189981301909,
+            "agreeing": 56326,
+            "median": 0.357862651348114,
+            "p95": 3.8516807556152344,
+            "worstObserved": 96.80223083496094,
+            "signedMedianObserved": 0.054248154163360596,
+            "coveredP95": 3.8516764640808105,
+            "passed": false,
+            "near": {
+              "count": 1723,
+              "largest": 16342,
+              "box": [
+                825,
+                1380,
+                450,
+                87
+              ]
+            },
+            "far": {
+              "count": 2056,
+              "largest": 3654,
+              "box": [
+                915,
+                1459,
+                252,
+                65
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          }
+        },
+        "earA": {
+          "interior": 33663,
+          "mask": "b0ca2aba358658e279f54ac1969a5c08379061abd5143a03dc41e801f648ec17",
+          "origin": [
+            414,
+            768
+          ],
+          "sourceMissing": 0,
+          "normalDegrees": {
+            "valid": 33546,
+            "covered": 33532,
+            "median": 32.18548583984375,
+            "p95": 72.88678741455078,
+            "coveredP95": 72.77626037597656
+          },
+          "depth": {
+            "valid": 33663,
+            "covered": 33649,
+            "missing": 14,
+            "coverage": 0.9995841131212311,
+            "tolerance": 2.8962544494201543,
+            "within": 0.00300032676826189,
+            "agreeing": 101,
+            "median": 27.81258773803711,
+            "p95": 36.07114791870117,
+            "worstObserved": 64.42318725585938,
+            "signedMedianObserved": -27.81110191345215,
+            "coveredP95": 35.93464279174805,
+            "passed": false,
+            "near": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            },
+            "far": {
+              "count": 2,
+              "largest": 33547,
+              "box": [
+                414,
+                768,
+                150,
+                455
+              ]
+            },
+            "holes": {
+              "count": 1,
+              "largest": 14,
+              "box": [
+                491,
+                841,
+                5,
+                6
+              ]
+            }
+          },
+          "local": {
+            "valid": 33663,
+            "covered": 7154,
+            "missing": 26509,
+            "coverage": 0.21251819505094613,
+            "tolerance": 0.799946892862274,
+            "within": 0.049995544069156045,
+            "agreeing": 1683,
+            "median": null,
+            "p95": null,
+            "worstObserved": 43.763031005859375,
+            "signedMedianObserved": -1.7201204299926758,
+            "coveredP95": 20.90526580810547,
+            "passed": false,
+            "near": {
+              "count": 32,
+              "largest": 812,
+              "box": [
+                462,
+                1023,
+                55,
+                38
+              ]
+            },
+            "far": {
+              "count": 29,
+              "largest": 4203,
+              "box": [
+                442,
+                1023,
+                101,
+                78
+              ]
+            },
+            "holes": {
+              "count": 2,
+              "largest": 18841,
+              "box": [
+                414,
+                768,
+                120,
+                255
+              ]
+            }
+          },
+          "fine": {
+            "valid": 33663,
+            "covered": 27592,
+            "missing": 6071,
+            "coverage": 0.8196536256423967,
+            "tolerance": 0.4818100212632286,
+            "within": 0.16368119300121795,
+            "agreeing": 5510,
+            "median": 1.8109397888183594,
+            "p95": null,
+            "worstObserved": 38.681251525878906,
+            "signedMedianObserved": -0.1982555389404297,
+            "coveredP95": 9.834165573120117,
+            "passed": false,
+            "near": {
+              "count": 141,
+              "largest": 5577,
+              "box": [
+                457,
+                883,
+                74,
+                212
+              ]
+            },
+            "far": {
+              "count": 163,
+              "largest": 5981,
+              "box": [
+                481,
+                988,
+                80,
+                220
+              ]
+            },
+            "holes": {
+              "count": 2,
+              "largest": 5957,
+              "box": [
+                414,
+                781,
+                102,
+                135
+              ]
+            }
+          }
+        },
+        "earB": {
+          "interior": 37254,
+          "mask": "9cee00bc87ef20f71ee41f6a419b5bba21b26140a18f599efd14168af8fa31fe",
+          "origin": [
+            1524,
+            763
+          ],
+          "sourceMissing": 5,
+          "normalDegrees": {
+            "valid": 37038,
+            "covered": 36915,
+            "median": 30.029268264770508,
+            "p95": 83.97724151611328,
+            "coveredP95": 82.87825012207031
+          },
+          "depth": {
+            "valid": 37254,
+            "covered": 37126,
+            "missing": 128,
+            "coverage": 0.9965641273420304,
+            "tolerance": 2.8962544494201543,
+            "within": 0.0009126536747731788,
+            "agreeing": 34,
+            "median": 23.644561767578125,
+            "p95": 34.19054412841797,
+            "worstObserved": 46.567569732666016,
+            "signedMedianObserved": -22.711776733398438,
+            "coveredP95": 33.8924446105957,
+            "passed": false,
+            "near": {
+              "count": 1,
+              "largest": 4223,
+              "box": [
+                1524,
+                889,
+                41,
+                328
+              ]
+            },
+            "far": {
+              "count": 2,
+              "largest": 32862,
+              "box": [
+                1540,
+                763,
+                132,
+                454
+              ]
+            },
+            "holes": {
+              "count": 5,
+              "largest": 123,
+              "box": [
+                1611,
+                834,
+                39,
+                17
+              ]
+            }
+          },
+          "local": {
+            "valid": 37254,
+            "covered": 18294,
+            "missing": 18960,
+            "coverage": 0.49106136253825095,
+            "tolerance": 0.799946892862274,
+            "within": 0.007757556235572019,
+            "agreeing": 289,
+            "median": null,
+            "p95": null,
+            "worstObserved": 48.236541748046875,
+            "signedMedianObserved": -11.074810981750488,
+            "coveredP95": 34.75243377685547,
+            "passed": false,
+            "near": {
+              "count": 8,
+              "largest": 3397,
+              "box": [
+                1524,
+                994,
+                41,
+                223
+              ]
+            },
+            "far": {
+              "count": 3,
+              "largest": 14527,
+              "box": [
+                1540,
+                994,
+                113,
+                223
+              ]
+            },
+            "holes": {
+              "count": 4,
+              "largest": 18950,
+              "box": [
+                1550,
+                763,
+                122,
+                231
+              ]
+            }
+          },
+          "fine": {
+            "valid": 37254,
+            "covered": 32354,
+            "missing": 4900,
+            "coverage": 0.8684704998121007,
+            "tolerance": 0.4818100212632286,
+            "within": 0.1003113759596285,
+            "agreeing": 3737,
+            "median": 3.343446731567383,
+            "p95": null,
+            "worstObserved": 41.91282653808594,
+            "signedMedianObserved": -0.9585952758789062,
+            "coveredP95": 23.176183700561523,
+            "passed": false,
+            "near": {
+              "count": 109,
+              "largest": 3784,
+              "box": [
+                1524,
+                889,
+                41,
+                328
+              ]
+            },
+            "far": {
+              "count": 145,
+              "largest": 17844,
+              "box": [
+                1540,
+                763,
+                132,
+                454
+              ]
+            },
+            "holes": {
+              "count": 5,
+              "largest": 4895,
+              "box": [
+                1575,
+                789,
+                97,
+                98
+              ]
+            }
+          }
+        },
+        "jaw": {
+          "interior": 315495,
+          "mask": "3d2077be82eb65d202d3f9fd01d79db23633db9a189d297dcdeb5d6ba954cfde",
+          "origin": [
+            650,
+            1509
+          ],
+          "sourceMissing": 1,
+          "normalDegrees": {
+            "valid": 313908,
+            "covered": 313866,
+            "median": 17.910430908203125,
+            "p95": 35.58183288574219,
+            "coveredP95": 35.566856384277344
+          },
+          "depth": {
+            "valid": 315495,
+            "covered": 315452,
+            "missing": 43,
+            "coverage": 0.9998637062394016,
+            "tolerance": 2.8962544494201543,
+            "within": 0.3239956259211715,
+            "agreeing": 102219,
+            "median": 7.298018932342529,
+            "p95": 28.77097511291504,
+            "worstObserved": 56.766136169433594,
+            "signedMedianObserved": -5.247631072998047,
+            "coveredP95": 28.74134063720703,
+            "passed": false,
+            "near": {
+              "count": 517,
+              "largest": 12705,
+              "box": [
+                1233,
+                1511,
+                207,
+                182
+              ]
+            },
+            "far": {
+              "count": 394,
+              "largest": 181666,
+              "box": [
+                653,
+                1551,
+                787,
+                415
+              ]
+            },
+            "holes": {
+              "count": 2,
+              "largest": 42,
+              "box": [
+                681,
+                1592,
+                5,
+                19
+              ]
+            }
+          },
+          "local": {
+            "valid": 315495,
+            "covered": 230344,
+            "missing": 85151,
+            "coverage": 0.7301034881693846,
+            "tolerance": 0.799946892862274,
+            "within": 0.22238704258387612,
+            "agreeing": 70162,
+            "median": 2.1886863708496094,
+            "p95": null,
+            "worstObserved": 47.50199508666992,
+            "signedMedianObserved": 0.1482696533203125,
+            "coveredP95": 7.597466468811035,
+            "passed": false,
+            "near": {
+              "count": 917,
+              "largest": 55059,
+              "box": [
+                829,
+                1511,
+                611,
+                233
+              ]
+            },
+            "far": {
+              "count": 1181,
+              "largest": 33514,
+              "box": [
+                1141,
+                1617,
+                246,
+                341
+              ]
+            },
+            "holes": {
+              "count": 4,
+              "largest": 63908,
+              "box": [
+                652,
+                1509,
+                177,
+                456
+              ]
+            }
+          },
+          "fine": {
+            "valid": 315495,
+            "covered": 304682,
+            "missing": 10813,
+            "coverage": 0.9657268736430055,
+            "tolerance": 0.4818100212632286,
+            "within": 0.5811597648140224,
+            "agreeing": 183353,
+            "median": 0.38334882259368896,
+            "p95": 24.16573715209961,
+            "worstObserved": 42.452110290527344,
+            "signedMedianObserved": 0.007417261600494385,
+            "coveredP95": 8.583983421325684,
+            "passed": false,
+            "near": {
+              "count": 6337,
+              "largest": 16262,
+              "box": [
+                694,
+                1514,
+                694,
+                230
+              ]
+            },
+            "far": {
+              "count": 6708,
+              "largest": 13939,
+              "box": [
+                719,
+                1617,
+                667,
+                153
+              ]
+            },
+            "holes": {
+              "count": 3,
+              "largest": 6638,
+              "box": [
+                653,
+                1685,
+                62,
+                262
+              ]
+            }
+          }
+        },
+        "underside": {
+          "interior": 189585,
+          "mask": "1019d5eca99a9c3cc69357a5c06038544c8b1c948a873e13969cac31419e7a94",
+          "origin": [
+            650,
+            1509
+          ],
+          "sourceMissing": 0,
+          "normalDegrees": {
+            "valid": 188499,
+            "covered": 188499,
+            "median": 18.49717140197754,
+            "p95": 37.61170959472656,
+            "coveredP95": 37.61129379272461
+          },
+          "depth": {
+            "valid": 189585,
+            "covered": 189585,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 2.8962544494201543,
+            "within": 0.4019674552311628,
+            "agreeing": 76207,
+            "median": 4.156730651855469,
+            "p95": 17.255462646484375,
+            "worstObserved": 56.766136169433594,
+            "signedMedianObserved": -2.860626220703125,
+            "coveredP95": 17.255338668823242,
+            "passed": false,
+            "near": {
+              "count": 376,
+              "largest": 12262,
+              "box": [
+                1233,
+                1511,
+                207,
+                182
+              ]
+            },
+            "far": {
+              "count": 359,
+              "largest": 89657,
+              "box": [
+                712,
+                1551,
+                654,
+                392
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          },
+          "local": {
+            "valid": 189585,
+            "covered": 161399,
+            "missing": 28186,
+            "coverage": 0.8513279004140623,
+            "tolerance": 0.799946892862274,
+            "within": 0.22819315874146162,
+            "agreeing": 43262,
+            "median": 2.0997934341430664,
+            "p95": null,
+            "worstObserved": 47.50199508666992,
+            "signedMedianObserved": 0.3078632354736328,
+            "coveredP95": 8.485161781311035,
+            "passed": false,
+            "near": {
+              "count": 582,
+              "largest": 35597,
+              "box": [
+                829,
+                1511,
+                611,
+                233
+              ]
+            },
+            "far": {
+              "count": 840,
+              "largest": 22384,
+              "box": [
+                827,
+                1676,
+                414,
+                259
+              ]
+            },
+            "holes": {
+              "count": 3,
+              "largest": 28011,
+              "box": [
+                652,
+                1509,
+                177,
+                290
+              ]
+            }
+          },
+          "fine": {
+            "valid": 189585,
+            "covered": 187982,
+            "missing": 1603,
+            "coverage": 0.9915446897170135,
+            "tolerance": 0.4818100212632286,
+            "within": 0.5348524408576628,
+            "agreeing": 101400,
+            "median": 0.43446993827819824,
+            "p95": 14.847564697265625,
+            "worstObserved": 42.452110290527344,
+            "signedMedianObserved": 0.006490349769592285,
+            "coveredP95": 12.84827709197998,
+            "passed": false,
+            "near": {
+              "count": 3578,
+              "largest": 15819,
+              "box": [
+                694,
+                1514,
+                694,
+                230
+              ]
+            },
+            "far": {
+              "count": 3876,
+              "largest": 12708,
+              "box": [
+                722,
+                1618,
+                644,
+                152
+              ]
+            },
+            "holes": {
+              "count": 1,
+              "largest": 1603,
+              "box": [
+                677,
+                1553,
+                45,
+                75
+              ]
+            }
+          }
+        },
+        "crown": {
+          "interior": 270312,
+          "mask": "bb878b8e5d5c4a2d672698807580c326ee2962ac16505c264b337569e8b48265",
+          "origin": [
+            525,
+            103
+          ],
+          "sourceMissing": 0,
+          "normalDegrees": {
+            "valid": 270312,
+            "covered": 270303,
+            "median": 6.961138725280762,
+            "p95": 12.170899391174316,
+            "coveredP95": 12.170080184936523
+          },
+          "depth": {
+            "valid": 270312,
+            "covered": 270303,
+            "missing": 9,
+            "coverage": 0.9999667051407263,
+            "tolerance": 2.8962544494201543,
+            "within": 0.42213442244517446,
+            "agreeing": 114108,
+            "median": 3.2841415405273438,
+            "p95": 6.56730842590332,
+            "worstObserved": 21.801334381103516,
+            "signedMedianObserved": 2.952678680419922,
+            "coveredP95": 6.5663933753967285,
+            "passed": false,
+            "near": {
+              "count": 1174,
+              "largest": 76593,
+              "box": [
+                785,
+                125,
+                768,
+                353
+              ]
+            },
+            "far": {
+              "count": 420,
+              "largest": 10982,
+              "box": [
+                525,
+                262,
+                210,
+                216
+              ]
+            },
+            "holes": {
+              "count": 3,
+              "largest": 5,
+              "box": [
+                527,
+                458,
+                2,
+                5
+              ]
+            }
+          },
+          "local": {
+            "valid": 270312,
+            "covered": 252596,
+            "missing": 17716,
+            "coverage": 0.9344609192340703,
+            "tolerance": 0.799946892862274,
+            "within": 0.4572567995501495,
+            "agreeing": 123602,
+            "median": 0.9227018356323242,
+            "p95": null,
+            "worstObserved": 14.637758255004883,
+            "signedMedianObserved": 0.03670477867126465,
+            "coveredP95": 3.8359618186950684,
+            "passed": false,
+            "near": {
+              "count": 2321,
+              "largest": 43565,
+              "box": [
+                674,
+                147,
+                799,
+                331
+              ]
+            },
+            "far": {
+              "count": 2129,
+              "largest": 28960,
+              "box": [
+                674,
+                246,
+                721,
+                222
+              ]
+            },
+            "holes": {
+              "count": 1,
+              "largest": 17716,
+              "box": [
+                525,
+                309,
+                149,
+                169
+              ]
+            }
+          },
+          "fine": {
+            "valid": 270312,
+            "covered": 268616,
+            "missing": 1696,
+            "coverage": 0.9937257687413064,
+            "tolerance": 0.4818100212632286,
+            "within": 0.5851423540205393,
+            "agreeing": 158171,
+            "median": 0.3860464096069336,
+            "p95": 2.8108620643615723,
+            "worstObserved": 9.877287864685059,
+            "signedMedianObserved": 0.005851179361343384,
+            "coveredP95": 2.6070849895477295,
+            "passed": false,
+            "near": {
+              "count": 7395,
+              "largest": 17517,
+              "box": [
+                646,
+                222,
+                771,
+                248
+              ]
+            },
+            "far": {
+              "count": 6993,
+              "largest": 15473,
+              "box": [
+                667,
+                246,
+                728,
+                221
+              ]
+            },
+            "holes": {
+              "count": 1,
+              "largest": 1696,
+              "box": [
+                525,
+                416,
+                42,
+                62
+              ]
+            }
+          }
+        },
+        "nape": {
+          "interior": 25412,
+          "mask": "aa50ad6393ca89272e11c055e2400664dd0122c999378218bbfd351b2b31a3c1",
+          "origin": [
+            382,
+            1787
+          ],
+          "sourceMissing": 0,
+          "normalDegrees": {
+            "valid": 25412,
+            "covered": 17160,
+            "median": 20.816160202026367,
+            "p95": null,
+            "coveredP95": 25.093116760253906
+          },
+          "depth": {
+            "valid": 25412,
+            "covered": 17160,
+            "missing": 8252,
+            "coverage": 0.675271525263655,
+            "tolerance": 2.8962544494201543,
+            "within": 0.0,
+            "agreeing": 0,
+            "median": 36.50484848022461,
+            "p95": null,
+            "worstObserved": 52.77408981323242,
+            "signedMedianObserved": -32.93183898925781,
+            "coveredP95": 42.7562141418457,
+            "passed": false,
+            "near": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            },
+            "far": {
+              "count": 5,
+              "largest": 9783,
+              "box": [
+                1433,
+                1838,
+                271,
+                209
+              ]
+            },
+            "holes": {
+              "count": 5,
+              "largest": 4127,
+              "box": [
+                382,
+                1800,
+                291,
+                247
+              ]
+            }
+          },
+          "local": {
+            "valid": 25412,
+            "covered": 0,
+            "missing": 25412,
+            "coverage": 0.0,
+            "tolerance": 0.799946892862274,
+            "within": 0.0,
+            "agreeing": 0,
+            "median": null,
+            "p95": null,
+            "worstObserved": null,
+            "signedMedianObserved": null,
+            "coveredP95": null,
+            "passed": false,
+            "near": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            },
+            "far": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            },
+            "holes": {
+              "count": 5,
+              "largest": 13901,
+              "box": [
+                1433,
+                1838,
+                295,
+                209
+              ]
+            }
+          },
+          "fine": {
+            "valid": 25412,
+            "covered": 24,
+            "missing": 25388,
+            "coverage": 0.0009444356996694475,
+            "tolerance": 0.4818100212632286,
+            "within": 0.0003935148748622698,
+            "agreeing": 10,
+            "median": null,
+            "p95": null,
+            "worstObserved": 1.2717971801757812,
+            "signedMedianObserved": 0.5110082626342773,
+            "coveredP95": 0.8782674074172974,
+            "passed": false,
+            "near": {
+              "count": 4,
+              "largest": 7,
+              "box": [
+                1575,
+                2034,
+                6,
+                4
+              ]
+            },
+            "far": {
+              "count": 1,
+              "largest": 1,
+              "box": [
+                1576,
+                2036,
+                1,
+                1
+              ]
+            },
+            "holes": {
+              "count": 5,
+              "largest": 13877,
+              "box": [
+                1433,
+                1838,
+                295,
+                209
+              ]
+            }
+          }
+        },
+        "forehead": {
+          "interior": 307859,
+          "mask": "8f55da7614dc9e51d57b9ef823f9771051899794f184a194d04fef83a40b9ddc",
+          "origin": [
+            546,
+            457
+          ],
+          "sourceMissing": 0,
+          "normalDegrees": {
+            "valid": 298940,
+            "covered": 298940,
+            "median": 9.125984191894531,
+            "p95": 17.765548706054688,
+            "coveredP95": 17.765552520751953
+          },
+          "depth": {
+            "valid": 307859,
+            "covered": 307859,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 2.8962544494201543,
+            "within": 0.41185737626640767,
+            "agreeing": 126794,
+            "median": 3.5317916870117188,
+            "p95": 6.443061828613281,
+            "worstObserved": 41.68452072143555,
+            "signedMedianObserved": 2.5167922973632812,
+            "coveredP95": 6.442835330963135,
+            "passed": false,
+            "near": {
+              "count": 776,
+              "largest": 128661,
+              "box": [
+                855,
+                459,
+                527,
+                334
+              ]
+            },
+            "far": {
+              "count": 364,
+              "largest": 36958,
+              "box": [
+                546,
+                465,
+                219,
+                330
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          },
+          "local": {
+            "valid": 307859,
+            "covered": 268624,
+            "missing": 39235,
+            "coverage": 0.8725552931699252,
+            "tolerance": 0.799946892862274,
+            "within": 0.6799866172501048,
+            "agreeing": 209340,
+            "median": 0.4922933578491211,
+            "p95": null,
+            "worstObserved": 7.397643089294434,
+            "signedMedianObserved": 0.21475768089294434,
+            "coveredP95": 1.9524881839752197,
+            "passed": false,
+            "near": {
+              "count": 4096,
+              "largest": 11968,
+              "box": [
+                1395,
+                461,
+                131,
+                232
+              ]
+            },
+            "far": {
+              "count": 1673,
+              "largest": 11227,
+              "box": [
+                1341,
+                465,
+                131,
+                327
+              ]
+            },
+            "holes": {
+              "count": 5,
+              "largest": 32695,
+              "box": [
+                546,
+                457,
+                128,
+                338
+              ]
+            }
+          },
+          "fine": {
+            "valid": 307859,
+            "covered": 307859,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 0.4818100212632286,
+            "within": 0.7353788585034058,
+            "agreeing": 226393,
+            "median": 0.26326704025268555,
+            "p95": 1.6235384941101074,
+            "worstObserved": 9.076213836669922,
+            "signedMedianObserved": 0.031004667282104492,
+            "coveredP95": 1.6234937906265259,
+            "passed": false,
+            "near": {
+              "count": 7793,
+              "largest": 9879,
+              "box": [
+                566,
+                463,
+                106,
+                331
+              ]
+            },
+            "far": {
+              "count": 7565,
+              "largest": 6310,
+              "box": [
+                1378,
+                465,
+                108,
+                328
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          }
+        },
+        "cheeks": {
+          "interior": 209798,
+          "mask": "d36d93a6902e0d4bba938bf6dbc4c3ca364ecff125b4f655d485a1a9c5f0823c",
+          "origin": [
+            602,
+            988
+          ],
+          "sourceMissing": 0,
+          "normalDegrees": {
+            "valid": 205135,
+            "covered": 205135,
+            "median": 13.927518844604492,
+            "p95": 24.98222541809082,
+            "coveredP95": 24.982177734375
+          },
+          "depth": {
+            "valid": 209798,
+            "covered": 209798,
+            "missing": 0,
+            "coverage": 1.0,
+            "tolerance": 2.8962544494201543,
+            "within": 0.6888387877863469,
+            "agreeing": 144517,
+            "median": 1.68359375,
+            "p95": 7.249576568603516,
+            "worstObserved": 27.464710235595703,
+            "signedMedianObserved": -0.09353256225585938,
+            "coveredP95": 7.249326705932617,
+            "passed": false,
+            "near": {
+              "count": 334,
+              "largest": 14080,
+              "box": [
+                1412,
+                988,
+                101,
+                398
+              ]
+            },
+            "far": {
+              "count": 249,
+              "largest": 47196,
+              "box": [
+                602,
+                988,
+                269,
+                399
+              ]
+            },
+            "holes": {
+              "count": 0,
+              "largest": 0,
+              "box": null
+            }
+          },
+          "local": {
+            "valid": 209798,
+            "covered": 175990,
+            "missing": 33808,
+            "coverage": 0.8388545172022612,
+            "tolerance": 0.799946892862274,
+            "within": 0.4501186855928083,
+            "agreeing": 94434,
+            "median": 0.9145054817199707,
+            "p95": null,
+            "worstObserved": 15.574609756469727,
+            "signedMedianObserved": 0.21327149868011475,
+            "coveredP95": 3.5104005336761475,
+            "passed": false,
+            "near": {
+              "count": 1509,
+              "largest": 12036,
+              "box": [
+                1414,
+                992,
+                99,
+                394
+              ]
+            },
+            "far": {
+              "count": 969,
+              "largest": 29399,
+              "box": [
+                1274,
+                991,
+                227,
+                392
+              ]
+            },
+            "holes": {
+              "count": 5,
+              "largest": 33679,
+              "box": [
+                602,
+                1101,
+                140,
+                288
+              ]
+            }
+          },
+          "fine": {
+            "valid": 209798,
+            "covered": 208461,
+            "missing": 1337,
+            "coverage": 0.9936272033098504,
+            "tolerance": 0.4818100212632286,
+            "within": 0.7403407086816843,
+            "agreeing": 155322,
+            "median": 0.26676082611083984,
+            "p95": 1.3256174325942993,
+            "worstObserved": 8.786750793457031,
+            "signedMedianObserved": 0.0042057037353515625,
+            "coveredP95": 1.1866459846496582,
+            "passed": false,
+            "near": {
+              "count": 5463,
+              "largest": 2972,
+              "box": [
+                1463,
+                989,
+                49,
+                230
+              ]
+            },
+            "far": {
+              "count": 5443,
+              "largest": 6824,
+              "box": [
+                1402,
+                991,
+                99,
+                392
+              ]
+            },
+            "holes": {
+              "count": 2,
+              "largest": 1314,
+              "box": [
+                603,
+                1267,
+                31,
+                121
+              ]
+            }
+          }
+        },
+        "upperNeck": {
+          "interior": 225336,
+          "mask": "f3f39489f15b90abcd6fddbcb73c61cfdb19eb4eee4ec1d67af83d1968944938",
+          "origin": [
+            382,
+            1807
+          ],
+          "sourceMissing": 0,
+          "normalDegrees": {
+            "valid": 225324,
+            "covered": 217033,
+            "median": 17.09250259399414,
+            "p95": 37.07805252075195,
+            "coveredP95": 31.133914947509766
+          },
+          "depth": {
+            "valid": 225336,
+            "covered": 217045,
+            "missing": 8291,
+            "coverage": 0.9632060567330564,
+            "tolerance": 2.8962544494201543,
+            "within": 0.18243423154755564,
+            "agreeing": 41109,
+            "median": 12.883671760559082,
+            "p95": 38.25,
+            "worstObserved": 52.77408981323242,
+            "signedMedianObserved": -12.370957374572754,
+            "coveredP95": 31.926881790161133,
+            "passed": false,
+            "near": {
+              "count": 256,
+              "largest": 364,
+              "box": [
+                1053,
+                1866,
+                33,
+                31
+              ]
+            },
+            "far": {
+              "count": 115,
+              "largest": 90896,
+              "box": [
+                408,
+                1807,
+                615,
+                240
+              ]
+            },
+            "holes": {
+              "count": 4,
+              "largest": 4171,
+              "box": [
+                382,
+                1817,
+                288,
+                230
+              ]
+            }
+          },
+          "local": {
+            "valid": 225336,
+            "covered": 114442,
+            "missing": 110894,
+            "coverage": 0.5078726878971846,
+            "tolerance": 0.799946892862274,
+            "within": 0.16040934426811518,
+            "agreeing": 36146,
+            "median": 3.296009063720703,
+            "p95": null,
+            "worstObserved": 5.554390907287598,
+            "signedMedianObserved": 0.39377903938293457,
+            "coveredP95": 2.6498918533325195,
+            "passed": false,
+            "near": {
+              "count": 448,
+              "largest": 45440,
+              "box": [
+                769,
+                1821,
+                574,
+                226
+              ]
+            },
+            "far": {
+              "count": 494,
+              "largest": 16107,
+              "box": [
+                1141,
+                1808,
+                175,
+                156
+              ]
+            },
+            "holes": {
+              "count": 4,
+              "largest": 57804,
+              "box": [
+                382,
+                1807,
+                440,
+                240
+              ]
+            }
+          },
+          "fine": {
+            "valid": 225336,
+            "covered": 185732,
+            "missing": 39604,
+            "coverage": 0.8242446834948699,
+            "tolerance": 0.4818100212632286,
+            "within": 0.6170030532183051,
+            "agreeing": 139033,
+            "median": 0.3430805206298828,
+            "p95": null,
+            "worstObserved": 4.987273216247559,
+            "signedMedianObserved": 0.046240806579589844,
+            "coveredP95": 0.8981837630271912,
+            "passed": false,
+            "near": {
+              "count": 4618,
+              "largest": 1673,
+              "box": [
+                1450,
+                2006,
+                148,
+                41
+              ]
+            },
+            "far": {
+              "count": 4987,
+              "largest": 1126,
+              "box": [
+                692,
+                1814,
+                35,
+                97
+              ]
+            },
+            "holes": {
+              "count": 4,
+              "largest": 20661,
+              "box": [
+                382,
+                1807,
+                330,
+                240
+              ]
+            }
+          }
+        }
+      },
+      "sourceMissing": 8,
+      "renderedOutsideInterior": 88039,
+      "normalDegrees": {
+        "valid": 1847513,
+        "covered": 1808241,
+        "median": 12.3541898727417,
+        "p95": 43.196022033691406,
+        "coveredP95": 35.429691314697266
+      },
+      "normalUnavailable": 22157,
+      "accepted": false,
+      "allInterior": {
+        "depth": {
+          "n": 1869670,
+          "within": 0.4122315702771077
+        },
+        "local": {
+          "n": 1869670,
+          "within": 0.37886364973498
+        },
+        "fine": {
+          "n": 1869670,
+          "within": 0.5827306423058615
+        }
+      },
+      "fullExport": {
+        "valid": 1869662,
+        "covered": 1866340,
+        "missing": 3322,
+        "coverage": 0.9982232082590329,
+        "tolerance": 2.8962544494201543,
+        "within": 0.4183815042505009,
+        "agreeing": 782232,
+        "median": 3.6273040771484375,
+        "p95": 28.820556640625,
+        "worstObserved": 100.58895111083984,
+        "signedMedianObserved": 0.1540985107421875,
+        "coveredP95": 28.61115074157715,
+        "passed": false,
+        "near": {
+          "count": 3769,
+          "largest": 184338,
+          "box": [
+            854,
+            282,
+            528,
+            549
+          ]
+        },
+        "far": {
+          "count": 2380,
+          "largest": 333518,
+          "box": [
+            413,
+            262,
+            780,
+            1360
+          ]
+        },
+        "holes": {
+          "count": 14,
+          "largest": 1232,
+          "box": [
+            488,
+            458,
+            41,
+            243
+          ]
+        }
+      },
+      "uncroppedChange": 121029
+    }
+  }
+}

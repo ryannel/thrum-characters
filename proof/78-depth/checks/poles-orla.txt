@@ -1,0 +1,141 @@
+orla alternative 1c998a4b04aee42f151e612e4b3c9cc15dc87737afbe0e296ec45455e8a17295
+front [264.12 227.63   1.98   0.     0.     0.  ] [0.993 0.992] 2.65
+left45 [287.04 286.85   2.45 -32.17   1.27  -0.83] [0.995 0.998] 2.02
+left [312.22 285.74   2.46 -88.46  -0.4   -0.83] [0.997 0.998] 4.49
+left135 [ 290.03  282.86    2.44 -140.81   -1.87   -1.43] [0.995 0.997] 6.41
+rear [ 2.9385e+02  2.8759e+02  2.4700e+00  1.8005e+02 -1.1300e+00 -1.5000e-01] [0.995 0.998] 2.3
+right135 [303.38 269.78   2.43 142.28  -4.65  -0.61] [0.997 0.997] 7.73
+right [3.0557e+02 2.6982e+02 2.4800e+00 8.3020e+01 1.0400e+00 2.5000e-01] [0.998 0.998] 4.15
+right45 [3.2107e+02 2.6642e+02 2.4500e+00 3.2500e+01 1.9000e+00 1.6000e-01] [0.997 0.997] 2.82
+above [307.79 304.82   2.52  -0.45  68.     2.19] [0.996 0.997] 3.73
+below [316.47 313.09   2.54  -1.79 -59.96  -2.34] [0.997 0.998] 2.38
+atlasFront [308.35 289.44   2.46   0.     0.     0.  ] [0.995 0.998] 2.03
+orla repeat d24bdae91d058e65546ac9529cf6a235016a9c7d1079ecb8295a4752cca92a4f
+front [264.12 227.63   1.98   0.     0.     0.  ] [0.993 0.992] 2.65
+left45 [287.04 286.85   2.45 -32.17   1.27  -0.83] [0.995 0.998] 1.82
+left [312.22 285.74   2.46 -88.46  -0.4   -0.83] [0.997 0.998] 3.72
+left135 [ 290.03  282.86    2.44 -140.81   -1.87   -1.43] [0.995 0.997] 6.43
+rear [ 2.9385e+02  2.8759e+02  2.4700e+00  1.8005e+02 -1.1300e+00 -1.5000e-01] [0.995 0.998] 2.58
+right135 [303.38 269.78   2.43 142.28  -4.65  -0.61] [0.997 0.997] 7.99
+right [3.0557e+02 2.6982e+02 2.4800e+00 8.3020e+01 1.0400e+00 2.5000e-01] [0.997 0.998] 3.95
+right45 [3.2107e+02 2.6642e+02 2.4500e+00 3.2500e+01 1.9000e+00 1.6000e-01] [0.997 0.997] 2.81
+above [307.79 304.82   2.52  -0.45  68.     2.19] [0.996 0.997] 5.0
+below [316.47 313.09   2.54  -1.79 -59.96  -2.34] [0.997 0.998] 2.46
+atlasFront [308.35 289.44   2.46   0.     0.     0.  ] [0.995 0.998] 2.48
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x74bdab4840, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x74bdab49c0, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x74bdab4b40, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x74bdab4840, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x74bdab49c0, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x74bdab4b40, name=CpuAccelerator
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x74bdab4960, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x74bdab4ba0, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x74bdab4840, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x74bdab4960, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x74bdab4ba0, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x74bdab4840, name=CpuAccelerator
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x74bdab4c00, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x74bdab48a0, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x74bdab4960, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x74bdab4c00, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x74bdab48a0, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x74bdab4960, name=CpuAccelerator
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x74bdab4900, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x74bdab4ae0, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x74bdab4c00, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x74bdab4900, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x74bdab4ae0, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x74bdab4c00, name=CpuAccelerator
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x74bdab4b40, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x74bdab4a20, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x74bdab4900, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x74bdab4b40, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x74bdab4a20, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x74bdab4900, name=CpuAccelerator
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x74bdab4840, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x74bdab49c0, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x74bdab4b40, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x74bdab4840, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x74bdab49c0, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x74bdab4b40, name=CpuAccelerator
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x74bdab4960, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x74bdab4ba0, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x74bdab4840, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x74bdab4960, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x74bdab4ba0, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x74bdab4840, name=CpuAccelerator
+orla direct 1c998a4b04aee42f151e612e4b3c9cc15dc87737afbe0e296ec45455e8a17295
+front [308.35 289.44   2.46   0.     0.     0.  ] [0.995 0.998] 1.82
+left45 [284.79 286.59   2.42 -32.32   1.9   -0.75] [0.995 0.998] 2.02
+left [309.56 287.22   2.44 -88.06  -0.49  -0.81] [0.997 0.998] 4.6
+left135 [ 289.21  284.62    2.41 -139.89   -0.67   -1.37] [0.995 0.997] 6.22
+rear [ 2.9522e+02  2.8783e+02  2.4500e+00  1.8017e+02 -8.7000e-01 -6.0000e-02] [0.995 0.998] 2.35
+right135 [305.33 270.1    2.41 140.98  -3.8   -0.43] [0.997 0.997] 7.47
+right [ 3.0836e+02  2.7125e+02  2.4600e+00  8.0530e+01 -2.5000e-01  3.5000e-01] [0.998 0.998] 3.94
+right45 [3.2158e+02 2.6745e+02 2.4200e+00 3.2680e+01 1.9800e+00 2.2000e-01] [0.997 0.997] 2.75
+above [306.79 309.94   2.48  -0.31  58.02   0.87] [0.996 0.997] 5.49
+below [314.8  311.59   2.51  -0.98 -59.97  -1.71] [0.997 0.998] 2.31

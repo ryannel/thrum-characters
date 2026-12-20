@@ -1,0 +1,310 @@
+{
+  "goal": "ea42c2382389658e61082d2245cadc7cec6d55244fddd50adb8e81b5a8d82e93",
+  "start": "08d44c322548b850005a2e956d3d837da9fa9d5563bd0f713d6828fefb831398",
+  "triangles": "71026ebd5e5a5bda65ae0b84660e89a22cfec46b1d82df4ed04dbe3d04574a76",
+  "controls": "cc4c8af11bb5dd824afee1dfeae614753263893ebc29b0325c32319921e96426",
+  "limits": {
+    "front": {
+      "tolerance": 5.3942203521728516e-06,
+      "precision": {
+        "direct": 2.0400438975609614e-06,
+        "nearest": 2.542063169547193e-06,
+        "lower": 2.3943102322038223e-06,
+        "upper": 3.35417645461189e-06
+      },
+      "interior": 61390,
+      "foreground": 64358
+    },
+    "left": {
+      "tolerance": 3.3501981848704787e-06,
+      "precision": {
+        "direct": 1.1788318257655028e-06,
+        "nearest": 1.4619538884486083e-06,
+        "lower": 2.171366359104976e-06,
+        "upper": 1.9617725544041065e-06
+      },
+      "interior": 36287,
+      "foreground": 38123
+    },
+    "rear": {
+      "tolerance": 3.103883938676555e-06,
+      "precision": {
+        "direct": 1.4327326797736184e-06,
+        "nearest": 1.663700678278257e-06,
+        "lower": 1.6711512589029365e-06,
+        "upper": 1.623984475923601e-06
+      },
+      "interior": 61390,
+      "foreground": 64358
+    },
+    "right": {
+      "tolerance": 3.3163221996174164e-06,
+      "precision": {
+        "direct": 1.2800438392440716e-06,
+        "nearest": 1.417250404756043e-06,
+        "lower": 1.9486353635411735e-06,
+        "upper": 2.0362783603733448e-06
+      },
+      "interior": 36287,
+      "foreground": 38123
+    },
+    "extra": {
+      "tolerance": 4.983066353284049e-06,
+      "precision": {
+        "direct": 1.7433341516909229e-06,
+        "nearest": 2.7479938821961536e-06,
+        "lower": 2.2289939565489636e-06,
+        "upper": 3.2397322015931262e-06
+      },
+      "interior": 59827,
+      "foreground": 62513
+    },
+    "close": {
+      "tolerance": 1.5808859808924547e-05,
+      "precision": {
+        "direct": 8.24023280429631e-07,
+        "nearest": 1.8149504998205002e-06,
+        "lower": 1.2500355293564025e-05,
+        "upper": 1.4984836528494916e-05
+      },
+      "interior": 190692,
+      "foreground": 193276
+    }
+  },
+  "views": {
+    "front": {
+      "camera": {
+        "R": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "scale": 350.0,
+        "offset": [
+          260.0,
+          330.0,
+          0.0
+        ]
+      },
+      "shape": [
+        660,
+        520
+      ],
+      "depth": "12a700606943e8b1e483772f12436d6c40dfcbd6026d215b4c68fdada2c0bca6",
+      "mask": "959500bda9dac7fc9df7355096207f804a6e1f985291291bd0d016a7f73c48df",
+      "valid": 61390,
+      "weight": 1.0,
+      "confidence": null,
+      "rangeConfidence": null,
+      "foreground": null,
+      "normal": null
+    },
+    "left": {
+      "camera": {
+        "R": [
+          [
+            2.220446049250313e-16,
+            -0.0,
+            -1.0
+          ],
+          [
+            0.0,
+            1.0,
+            -0.0
+          ],
+          [
+            1.0,
+            0.0,
+            2.220446049250313e-16
+          ]
+        ],
+        "scale": 350.0,
+        "offset": [
+          260.0,
+          330.0,
+          0.0
+        ]
+      },
+      "shape": [
+        660,
+        520
+      ],
+      "depth": "ddc43c19c60ff22ed94e3ae95803c89154c04d3ce6b390aa534c89b716bd44f9",
+      "mask": "bacd6e56f7127645163dba77f029f93c21ace651749e9834f8bb36c414a04bb0",
+      "valid": 36287,
+      "weight": 1.0,
+      "confidence": null,
+      "rangeConfidence": null,
+      "foreground": null,
+      "normal": null
+    },
+    "rear": {
+      "camera": {
+        "R": [
+          [
+            -1.0,
+            0.0,
+            1.2246467991473532e-16
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            -1.2246467991473532e-16,
+            0.0,
+            -1.0
+          ]
+        ],
+        "scale": 350.0,
+        "offset": [
+          260.0,
+          330.0,
+          0.0
+        ]
+      },
+      "shape": [
+        660,
+        520
+      ],
+      "depth": "771c59f0692a7f0318bb091daa8eb1f8ed914e526fc5ebd78cddad11d4e2d620",
+      "mask": "bce02306039df67c14bf204302c638acff872a20267ef130ba0b19b82c7d31bc",
+      "valid": 61390,
+      "weight": 1.0,
+      "confidence": null,
+      "rangeConfidence": null,
+      "foreground": null,
+      "normal": null
+    },
+    "right": {
+      "camera": {
+        "R": [
+          [
+            2.220446049250313e-16,
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            -1.0,
+            0.0,
+            2.220446049250313e-16
+          ]
+        ],
+        "scale": 350.0,
+        "offset": [
+          260.0,
+          330.0,
+          0.0
+        ]
+      },
+      "shape": [
+        660,
+        520
+      ],
+      "depth": "40ff3e631a4670c8083f200f9faea0fee693bb81120a3dbb762802c68e46e7ab",
+      "mask": "b4facfb57353b6b5fbf656924fc042105968f7d24055d8e2fd03d0e4c52e47b4",
+      "valid": 36287,
+      "weight": 1.0,
+      "confidence": null,
+      "rangeConfidence": null,
+      "foreground": null,
+      "normal": null
+    },
+    "extra": {
+      "camera": {
+        "R": [
+          [
+            0.7071067811865475,
+            0.0,
+            0.7071067811865476
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            -0.7071067811865476,
+            0.0,
+            0.7071067811865475
+          ]
+        ],
+        "scale": 350.0,
+        "offset": [
+          260.0,
+          330.0,
+          0.0
+        ]
+      },
+      "shape": [
+        660,
+        520
+      ],
+      "depth": "bfc7bbf39ff35a932b84141f7ffc33a22eaa7e00a50e2270e6e9968aa4d3b3b0",
+      "mask": "453d0c62e2f32d783ded4b65221f414c96eef48c7799ab7bfc73c048b862dda3",
+      "valid": 59827,
+      "weight": 1.0,
+      "confidence": null,
+      "rangeConfidence": null,
+      "foreground": null,
+      "normal": null
+    },
+    "close": {
+      "camera": {
+        "R": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "scale": 2100.0,
+        "offset": [
+          260.0,
+          1720.0,
+          0.0
+        ]
+      },
+      "shape": [
+        660,
+        520
+      ],
+      "depth": "9d1a9e0f8f5361de1e1fd44d2790666d783eff84ba8614051bfcb929be19361f",
+      "mask": "d4faffc0d3be231fa24271c86c998163842a11d5dd5f8bb9f6a81b5d43d9b4ca",
+      "valid": 190692,
+      "weight": 1.0,
+      "confidence": null,
+      "rangeConfidence": null,
+      "foreground": null,
+      "normal": null
+    }
+  }
+}

@@ -1,0 +1,830 @@
+{
+  "sha256": "a7600ffcece4663a8090ece30410c1c7f544603d294087a45e1bfb15da90347a",
+  "portrait": "7216fcc05639a608720ce0d64f518836b835f1e6bf24ed7d73664ee4418a1c3a",
+  "size": [
+    12244,
+    5248
+  ],
+  "cells": [
+    {
+      "index": 1,
+      "crop": [
+        0,
+        0,
+        2532,
+        2694
+      ],
+      "heads": 1,
+      "boxes": [
+        [
+          246,
+          140,
+          1961,
+          2485,
+          3018034
+        ]
+      ],
+      "clipped": false,
+      "light": {
+        "kind": "face",
+        "version": 1,
+        "cells": [
+          {
+            "test": "paired skin",
+            "flags": [],
+            "sideEV": 0.0953,
+            "regionsEV": {
+              "forehead": 0.0676,
+              "temple": 0.0953,
+              "cheek": 0.1172
+            },
+            "verticalEV": [
+              0.1805,
+              0.1584
+            ],
+            "nasalEV": [
+              0.2034,
+              0.0
+            ],
+            "stripsEV": [
+              [
+                0.2034,
+                0.0
+              ],
+              [
+                0.2285,
+                0.0
+              ],
+              [
+                0.1241,
+                0.0
+              ],
+              [
+                0.205,
+                0.0
+              ]
+            ],
+            "wingEV": [
+              0.0543,
+              0.0
+            ],
+            "wingStripsEV": [
+              [
+                0.0939,
+                0.0
+              ],
+              [
+                0.0543,
+                0.0
+              ],
+              [
+                0.3055,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          }
+        ],
+        "flags": []
+      }
+    },
+    {
+      "index": 2,
+      "crop": [
+        2532,
+        0,
+        4950,
+        2694
+      ],
+      "heads": 1,
+      "boxes": [
+        [
+          328,
+          145,
+          1908,
+          2480,
+          3220643
+        ]
+      ],
+      "clipped": false,
+      "light": {
+        "kind": "angle",
+        "version": 1,
+        "cells": [
+          {
+            "test": "upper scalp",
+            "flags": [],
+            "bandsEV": [
+              -0.0,
+              0.0,
+              -0.0,
+              0.0
+            ]
+          }
+        ],
+        "flags": []
+      }
+    },
+    {
+      "index": 3,
+      "crop": [
+        4950,
+        0,
+        7406,
+        2694
+      ],
+      "heads": 1,
+      "boxes": [
+        [
+          185,
+          145,
+          1956,
+          2480,
+          3537089
+        ]
+      ],
+      "clipped": false,
+      "light": {
+        "kind": "angle",
+        "version": 1,
+        "cells": [
+          {
+            "test": "upper scalp",
+            "flags": [],
+            "bandsEV": [
+              -0.0,
+              -0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "flags": []
+      }
+    },
+    {
+      "index": 4,
+      "crop": [
+        7406,
+        0,
+        9835,
+        2694
+      ],
+      "heads": 1,
+      "boxes": [
+        [
+          314,
+          141,
+          1868,
+          2484,
+          3204212
+        ]
+      ],
+      "clipped": false,
+      "light": {
+        "kind": "angle",
+        "version": 1,
+        "cells": [
+          {
+            "test": "upper scalp",
+            "flags": [],
+            "bandsEV": [
+              -0.0,
+              -0.108,
+              -0.1156,
+              -0.0615
+            ]
+          }
+        ],
+        "flags": []
+      }
+    },
+    {
+      "index": 5,
+      "crop": [
+        9835,
+        0,
+        12244,
+        2694
+      ],
+      "heads": 1,
+      "boxes": [
+        [
+          248,
+          145,
+          1811,
+          2480,
+          2989264
+        ]
+      ],
+      "clipped": false,
+      "light": {
+        "kind": "angle",
+        "version": 1,
+        "cells": [
+          {
+            "test": "upper scalp",
+            "flags": [],
+            "bandsEV": [
+              0.0653,
+              0.0328,
+              0.0294,
+              0.0253
+            ]
+          }
+        ],
+        "flags": []
+      }
+    },
+    {
+      "index": 6,
+      "crop": [
+        0,
+        2694,
+        2387,
+        5248
+      ],
+      "heads": 1,
+      "boxes": [
+        [
+          144,
+          70,
+          1917,
+          2484,
+          3225611
+        ]
+      ],
+      "clipped": true,
+      "light": {
+        "kind": "angle",
+        "version": 1,
+        "cells": [
+          {
+            "test": "upper scalp",
+            "flags": [],
+            "bandsEV": [
+              0.0,
+              0.1263,
+              0.1976,
+              0.1745
+            ]
+          }
+        ],
+        "flags": []
+      }
+    },
+    {
+      "index": 7,
+      "crop": [
+        2387,
+        2694,
+        4848,
+        5248
+      ],
+      "heads": 1,
+      "boxes": [
+        [
+          327,
+          72,
+          1938,
+          2482,
+          3546302
+        ]
+      ],
+      "clipped": true,
+      "light": {
+        "kind": "angle",
+        "version": 1,
+        "cells": [
+          {
+            "test": "upper scalp",
+            "flags": [],
+            "bandsEV": [
+              0.0,
+              -0.0,
+              -0.0,
+              -0.0
+            ]
+          }
+        ],
+        "flags": []
+      }
+    },
+    {
+      "index": 8,
+      "crop": [
+        4848,
+        2694,
+        7331,
+        5248
+      ],
+      "heads": 1,
+      "boxes": [
+        [
+          194,
+          71,
+          1907,
+          2483,
+          3240740
+        ]
+      ],
+      "clipped": true,
+      "light": {
+        "kind": "angle",
+        "version": 1,
+        "cells": [
+          {
+            "test": "upper scalp",
+            "flags": [],
+            "bandsEV": [
+              0.0343,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "flags": []
+      }
+    },
+    {
+      "index": 9,
+      "crop": [
+        7331,
+        2694,
+        9787,
+        5248
+      ],
+      "heads": 1,
+      "boxes": [
+        [
+          388,
+          178,
+          1702,
+          2145,
+          2522589
+        ]
+      ],
+      "clipped": false,
+      "light": {
+        "kind": "angle",
+        "version": 1,
+        "cells": [
+          {
+            "test": "upper scalp",
+            "flags": [],
+            "bandsEV": [
+              0.0889,
+              0.0788,
+              0.0981,
+              0.0805
+            ]
+          }
+        ],
+        "flags": []
+      }
+    },
+    {
+      "index": 10,
+      "crop": [
+        9787,
+        2694,
+        12244,
+        5248
+      ],
+      "heads": 1,
+      "boxes": [
+        [
+          368,
+          221,
+          1731,
+          2091,
+          2479948
+        ]
+      ],
+      "clipped": false,
+      "light": {
+        "kind": "angle",
+        "version": 1,
+        "cells": [
+          {
+            "test": "upper scalp",
+            "flags": [],
+            "bandsEV": [
+              0.0,
+              0.0,
+              0.0,
+              -0.0092
+            ]
+          }
+        ],
+        "flags": []
+      }
+    }
+  ],
+  "poseDiagnostics": {
+    "toleranceDeg": 7.5,
+    "cells": [
+      {
+        "name": "front",
+        "targetDeg": [
+          0,
+          0,
+          0
+        ],
+        "reprojectionMedianMm": 0.6147709261089901,
+        "sensitivityDeg": [
+          2.763,
+          2.761,
+          0.708
+        ],
+        "detectorAbsoluteDeg": [
+          -0.16,
+          2.67,
+          -1.06
+        ],
+        "templateAbsoluteDeg": [
+          -0.04,
+          -2.16,
+          -0.01
+        ],
+        "detectorRelativeDeg": [
+          -0.0,
+          0.0,
+          -0.0
+        ],
+        "templateRelativeDeg": [
+          -0.0,
+          0.0,
+          -0.0
+        ],
+        "index": 1,
+        "flags": [],
+        "inspect": [],
+        "errorDeg": [
+          [
+            -0.16,
+            2.67,
+            -1.06
+          ],
+          [
+            -0.04,
+            -2.16,
+            -0.01
+          ]
+        ]
+      },
+      {
+        "name": "left45",
+        "targetDeg": [
+          45,
+          0,
+          0
+        ],
+        "reprojectionMedianMm": 2.654112859692197,
+        "sensitivityDeg": [
+          4.017,
+          3.734,
+          1.981
+        ],
+        "detectorAbsoluteDeg": [
+          25.99,
+          3.28,
+          0.49
+        ],
+        "templateAbsoluteDeg": [
+          33.85,
+          -2.37,
+          -0.21
+        ],
+        "detectorRelativeDeg": [
+          26.12,
+          0.43,
+          0.26
+        ],
+        "templateRelativeDeg": [
+          33.85,
+          -0.59,
+          1.01
+        ],
+        "index": 2,
+        "flags": [],
+        "inspect": [
+          "azimuth uncertain"
+        ],
+        "errorDeg": [
+          [
+            -18.88,
+            0.43,
+            0.26
+          ],
+          [
+            -11.15,
+            -0.59,
+            1.01
+          ]
+        ]
+      },
+      {
+        "name": "left",
+        "targetDeg": [
+          90,
+          0,
+          0
+        ],
+        "index": 3,
+        "flags": [],
+        "inspect": [
+          "no reliable numerical pose for this view"
+        ],
+        "prominence": [
+          0.06905370843989769,
+          -0.0025575447570332483
+        ]
+      },
+      {
+        "name": "left135",
+        "targetDeg": [
+          135,
+          0,
+          0
+        ],
+        "index": 4,
+        "flags": [],
+        "inspect": [
+          "no reliable numerical pose for this view"
+        ],
+        "prominence": [
+          0.02785216925549009,
+          -0.0016068559185859668
+        ]
+      },
+      {
+        "name": "rear",
+        "targetDeg": [
+          180,
+          0,
+          0
+        ],
+        "index": 5,
+        "flags": [],
+        "inspect": [
+          "no reliable numerical pose for this view"
+        ],
+        "prominence": [
+          0.049171270718232046,
+          0.045303867403314914
+        ]
+      },
+      {
+        "name": "right135",
+        "targetDeg": [
+          225,
+          0,
+          0
+        ],
+        "index": 6,
+        "flags": [],
+        "inspect": [
+          "lower edge touches crop",
+          "no reliable numerical pose for this view"
+        ],
+        "prominence": [
+          -0.0026096033402922755,
+          0.027661795407098122
+        ]
+      },
+      {
+        "name": "right",
+        "targetDeg": [
+          270,
+          0,
+          0
+        ],
+        "index": 7,
+        "flags": [],
+        "inspect": [
+          "lower edge touches crop",
+          "no reliable numerical pose for this view"
+        ],
+        "prominence": [
+          -0.0015487867836861124,
+          0.07124419204956117
+        ]
+      },
+      {
+        "name": "right45",
+        "targetDeg": [
+          315,
+          0,
+          0
+        ],
+        "reprojectionMedianMm": 1.8004098937495463,
+        "sensitivityDeg": [
+          3.785,
+          3.433,
+          2.01
+        ],
+        "detectorAbsoluteDeg": [
+          -26.68,
+          2.02,
+          -0.18
+        ],
+        "templateAbsoluteDeg": [
+          -36.49,
+          0.1,
+          1.69
+        ],
+        "detectorRelativeDeg": [
+          -26.5,
+          0.11,
+          1.96
+        ],
+        "templateRelativeDeg": [
+          -36.48,
+          1.84,
+          0.42
+        ],
+        "index": 8,
+        "flags": [],
+        "inspect": [
+          "lower edge touches crop",
+          "azimuth uncertain"
+        ],
+        "errorDeg": [
+          [
+            18.5,
+            0.11,
+            1.96
+          ],
+          [
+            8.52,
+            1.84,
+            0.42
+          ]
+        ]
+      },
+      {
+        "name": "above",
+        "index": 9,
+        "flags": [],
+        "inspect": [
+          "missing face pose"
+        ],
+        "legacyTargetDeg": [
+          0,
+          30,
+          0
+        ]
+      },
+      {
+        "name": "below",
+        "index": 10,
+        "flags": [],
+        "inspect": [
+          "missing face pose"
+        ],
+        "legacyTargetDeg": [
+          0,
+          -30,
+          0
+        ]
+      }
+    ],
+    "blocked": [],
+    "inspect": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "status": "inspect"
+  },
+  "landmarks": {
+    "sites": [
+      33,
+      133,
+      362,
+      263,
+      159,
+      145,
+      386,
+      374,
+      70,
+      300,
+      6,
+      4,
+      2,
+      98,
+      327,
+      0,
+      13,
+      14,
+      17,
+      61,
+      291,
+      152
+    ],
+    "offsets": [
+      [
+        -0.0598,
+        -0.3964
+      ],
+      [
+        -0.0131,
+        -0.3415
+      ],
+      [
+        -0.3211,
+        -0.0695
+      ],
+      [
+        0.3576,
+        0.0036
+      ],
+      [
+        -0.4094,
+        -0.2164
+      ],
+      [
+        -0.4735,
+        -0.1959
+      ],
+      [
+        0.3936,
+        0.1339
+      ],
+      [
+        0.1858,
+        0.2534
+      ],
+      [
+        -1.8789,
+        0.3084
+      ],
+      [
+        2.3045,
+        0.3267
+      ],
+      [
+        -0.6276,
+        -0.4521
+      ],
+      [
+        -1.1307,
+        -0.2942
+      ],
+      [
+        -0.9811,
+        -0.4702
+      ],
+      [
+        -0.542,
+        -0.5679
+      ],
+      [
+        -0.7521,
+        -0.632
+      ],
+      [
+        -0.9715,
+        -0.9953
+      ],
+      [
+        -0.7811,
+        -0.9393
+      ],
+      [
+        -0.6336,
+        -0.9608
+      ],
+      [
+        -0.4031,
+        -0.8841
+      ],
+      [
+        -0.3581,
+        -1.951
+      ],
+      [
+        -0.0037,
+        -1.8821
+      ],
+      [
+        0.0549,
+        -1.5647
+      ]
+    ],
+    "medianMm": 0.9770401942696639,
+    "p95Mm": 1.9796437477669933
+  },
+  "blocked": []
+}
