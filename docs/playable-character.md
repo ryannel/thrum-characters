@@ -6,7 +6,7 @@ This is the first application of the [general sculpting pipeline](sculpt-pipelin
 
 The product is a character that another team can take away, edit, dress, groom and animate in its own game. The character should work after the team closes our tools. Game logic, animation controllers and simulation at play time belong to the receiving project.
 
-**[Portability plan and Thrum feature requests](character-portability.md).** Thrum is a first-class delivery target from the first moving sample. Use the existing Three.js viewer for convenient demos and Godot for an independent import. Unity and Unreal are required targets. Design for them now and defer installing and testing their editors.
+**[Portability plan and Thrum feature requests](character-portability.md).** Thrum is the primary target for Phase 9 packaging. Use the existing Three.js viewer for convenient demos and Godot for an independent import. Unity and Unreal are required targets. Design for them now and defer installing and testing their editors.
 
 ## The shot that decides whether this works
 
@@ -14,7 +14,7 @@ Start wide. The character leans forward, pushes off a chair, takes two steps and
 
 Try the line “Maybe we can meet at five.” The repeated lip closures, change into a smile and lower lip touching the upper teeth give us specific frames to inspect. Use a recorded performance with permission to redistribute it. Keep the audio, timing, chair height, contact frames and camera path with the sample so another team can reproduce the shot.
 
-Replay in swimwear and a layered winter outfit, then change the haircut independently. Keep the movement and camera fixed. In a separate stress test change one body control during the rise. The first shot judges the acting. The repeat reveals whether customisation breaks it.
+Once Phases 7 and 8 provide hair and clothing, replay in swimwear and a layered winter outfit, then change the haircut independently. Keep the movement and camera fixed. The first shot judges the acting. The repeat reveals whether customisation breaks it.
 
 **The strongest test comes afterwards.** Hand the kit to an animator in a clean project. Ask them to change a line, retarget another walk and swap the jacket without touching our solver. A beautiful baked movie alone would leave that question open.
 
@@ -44,11 +44,11 @@ The [Blender glTF exporter](https://docs.blender.org/manual/en/latest/addons/sce
 
 ## The first three investigations
 
-The [roadmap](roadmap.md) sets the work order. These briefs support the early transfer test, the production face rig and the body reference pilot. Pair the first investigation with the [small geometry control](sculpt-pipeline.md#first-engineering-brief) so human assumptions stay visible as the solver evolves. The body study can proceed independently. Use saved inputs for all three and document any missing captures and their expected cost. Follow the [project's build budget](../AGENTS.md). Keep candidates private and leave publication checks intact.
+The [roadmap](roadmap.md) sets the work order. These briefs inform the Phase 4 rig and the Phase 2 capture experiments. Use existing evidence before spending quota.
 
 ### 1. Can we keep the sculpt when we rig it?
 
-Use an existing full-body sample for the early feasibility test and the complete development characters for production. The saved head sculpts and motion pilots are comparison references. The existing [detail transfer](../pipeline/clay/assemble.py) relies on matching subdivisions and protects the eye and lip margins. Find out how much it can preserve on a remeshed exterior.
+Use the complete development sculpts from Phase 3. The saved head sculpts and motion pilots are comparison references. The existing [detail transfer](../pipeline/clay/assemble.py) relies on matching subdivisions and protects the eye and lip margins. Find out how much it can preserve on a remeshed exterior.
 
 The leading idea is to fit a stable animation mesh to the sculpt. Keep a consistent address on the skin for each lip corner, eyelid edge, freckle, garment attachment and hair root. Reserve geometry for silhouettes and moving folds. Bake finer relief into maps where it survives the close-up. The dense sculpt remains available for comparison. Choose the topology by the evidence.
 
@@ -66,7 +66,7 @@ If the pose improves and the motion still feels wrong, investigate timing, gaze 
 
 ### 3. Can we recover the body without copying a garment?
 
-Use the [fixed Phase 2 panels](full-character.md#standard-panel-layout) for every character. Start with a realistic colour turnaround of a fictional adult in opaque athletic swimwear on Nano Banana. Keep the visible skin, identity and proportions as the source for subsequent sheets. The first experiment checks whether the provider can deliver the layout consistently. The rest of the workflow consumes approved sheets offline.
+Compare [Phase 2 capture options](full-character.md#standard-panel-layout) using realistic colour references of a fictional adult in opaque, low-compression swimwear. Keep the chosen identity and proportions consistent. Select the production format from the results.
 
 Extend the [known-body experiment](../proof/78-depth/body.py) to two complete digital figures. Render matching panels locally with a known swimwear boundary and local pressure. Hide the resting surface from the fitter. Compare silhouette and measurement fitting with depth, normals and both. Run the [three-scale comparison](full-character.md#5-first-experiment--does-the-middle-view-earn-its-cost) on the same inputs. Score hidden regions separately from visible ones and use independent obliques for evaluation.
 
@@ -76,15 +76,15 @@ For each investigation, save the matched assets or their private keys, commands 
 
 ## From the first experiments to a release
 
-Start the small import test in Phase 1 using existing assets. Use the results to choose the first whole character. If transfer loses likeness, address the animation mesh before growing the pose library. If a body fit is reliable only in visible areas, use an approved body preset elsewhere. A failed smile experiment still leaves the existing facial rig available for the integration test.
+Use the Phase 6 showcase as the reference for Phase 9 import tests. If transfer loses likeness, address the animation mesh before growing the pose library. If a body fit is reliable only in visible areas, use an approved body preset elsewhere. A failed smile experiment still leaves the existing facial rig available for the integration test.
 
 | Integration check | What to deliver | What to look for |
 | --- | --- | --- |
-| Import a small sample early | A moving head, a seated-to-standing body test, one fitted sleeve and one shared arm shape control. Document units, forward axis, rest pose, joint hierarchy, bind transforms, shape names, ranges and evaluation order. Existing assets can stand in for unfinished parts. | Check the plain GLB in Three.js and Godot. Exercise the native Thrum export on the same poses. Compare scale, bone motion, face shapes, sleeve fit and materials. Change the control after import. Record missing features and prepare the deferred editor checks. |
+| Check imports in Phase 9 | A complete moving character, a seated-to-standing performance and a removable garment. Document units, forward axis, rest pose, joint hierarchy, bind transforms, shape names, ranges and evaluation order. Existing assets can stand in for unfinished parts. | Check the plain GLB in Three.js and Godot. Exercise the native Thrum export on the same poses. Compare scale, bone motion, face shapes, sleeve fit and materials. Change a facial control after import. Record missing features and prepare the deferred editor checks. |
 | Assemble one whole person | Choose one approved adult design. Fit a complete body and continuous neck, including palms, nails, feet and consistent pigment. Provide an animator rig with hand and foot targets, a simpler export skeleton, twist support, joint corrections and root-motion and in-place clips. | Play the rise and walk. Check weight transfer over the feet, chair contact, hand release, foot slide, shoulder and hip volume, knee folds and neck continuity. Add a squat, overhead reach, twist and prop grip to cover what the shot misses. |
 | Finish the dialogue | Deliver editable facial controls for eyes, lids, brows, cheeks, nose, jaw, lips and tongue. Fit left and right independently. Add timed mouth shapes for speech, breath, gaze, blinks and combinations such as smiling through a lip closure. | Complete the continuous shot with sound. Compare normal speed and frame steps. Check changing highlights, wet eye and lip edges, teeth and mouth shadows, and the timing of the final smile. Retarget a second line without generating a new face. |
 | Change clothes and hair | Ship fitted swimwear, an everyday outfit, then a winter jacket, trousers and boots. Include a short cut and a longer style that touches the collar. Make skin, hands, eyebrows and garment selection independent of hairstyle. | Swap in both directions, including after reload. Inspect with body masks disabled, then with conservative coverage masks. Look for intersections, unsupported straps, lost skin, pigment changes, hair through collars and foot height changes. Repeat at each detail level. |
-| Prove variation | Add independent fat and muscle loss and gain, younger and older adult versions, and cut, shave and regrowth states. Start with the small live control tested in the early import sample. Test the same outfit and motion on a contrasting character. | Show neutral, extremes, combinations, intermediate values and return to the original. Publish the compatible ranges per garment and groom. A third character outside tuning must be able to use the same process, motion and garment without new character-specific code. |
+| Test across characters | Use the cast’s approved body shapes and check regrowth, haircut and outfit swaps. | Replay the same performance on contrasting builds. Body transformations and ageing belong to the optional Phase 11. |
 | Package and release | Deliver source, exports, sample performances, import recipes, version history and per-engine results. Keep a working reference build for comparison. | A recipient completes the independent handoff test. Record visual regressions, export validation, resource costs and rights for each deliverable. Release only supported combinations that pass the existing checks and the new motion and import checks. |
 
 ## Performance and contact tests
@@ -111,7 +111,7 @@ Supply a breathing cycle, seated compression, chair release and abrupt stop as s
 
 ### Clothing and the NVIDIA experiment
 
-Fit the pattern, size, seams and allowance for movement first. Each garment needs a visible mesh, skin weights, shape adjustments, layer order, covered regions and compatible body ranges. Loose panels can also carry a simpler simulation mesh, attachment weights, thickness, material parameters and a mapping back to the visible surface. A fitted swimsuit needs different support from a loose parka. Keep a usable skinned version of both.
+Study high-end garment construction from pattern panels through draping. Determine which seam, sizing, ease and attachment information needs to travel with the asset. Each garment needs a visible mesh, skin weights, shape adjustments, layer order, covered regions and compatible body ranges. Loose panels can also carry a simpler simulation mesh, attachment weights, thickness, material parameters and a mapping back to the visible surface. A fitted swimsuit needs different support from a loose parka. Keep a usable skinned version of both.
 
 The likely research match is [Neural Deformable Optimizer (NeDO)](https://zhoujingyu.com/nedo/) with [Divide and Truncate (DAT)](https://ankachan.github.io/Projects/DAT/). NeDO iteratively solves the deformation. DAT limits motion to prevent crossings. The [reference implementation](https://github.com/zhojyu/nedo) lists Linux with an NVIDIA GPU and CUDA 12 as its tested setup. Treat it as a candidate for offline drape, collision testing and generating corrective shapes. Real-time support in a particular engine requires a separate demonstration.
 
@@ -119,31 +119,25 @@ Compare the same coat as a skinned asset, with corrections learned from offline 
 
 ### Hair that can change
 
-Use the styled portrait and isolated hair turnarounds to constrain the part, silhouette, clump direction and ends. Bind editable guides to the clean scalp. A generated hair volume cannot determine every hidden root. Preserve the observed hairline and map density, curl, length and colour independently. Attach beard roots to moving facial skin, brows to the brow region and lashes to lid edges. Remove baked hair shadows and beard pigment that would survive shaving.
+Compare an isolated hairstyle turnaround and its sculpt with the existing grooming approach. Judge what the volume reveals about the part, silhouette, clump direction and ends. Bind editable guides to the clean scalp. A generated hair volume cannot determine every hidden root. Preserve the observed hairline and map density, curl, length and colour independently. Attach beard roots to moving facial skin, brows to the brow region and lashes to lid edges. Remove baked hair shadows and beard pigment that would survive shaving.
 
 Start with a short crop, a loose cut and a tied style. Test winds, head turns, blink, jaw opening, a collar and a hat. For growth, store length by region and provide compatible guide shapes at several lengths. A cut changes the length history. Combing changes direction. A ponytail needs a new guide arrangement. Check a shave, regrowth, trim and reload sequence. Compare close strands with portable cards at the same screen size.
 
-## How much can change live
+## Complete character states
 
-Real-time customisation can mean moving an existing slider or solving a new character while the game runs. The difference matters to teams taking the assets away.
+The [Phase 11 stretch goal](roadmap.md#phase-11-body-transformation-and-ageing-stretch-goal) lets a game load a different build of the same person between scenes. The core release uses each character’s existing build.
 
-| Option | What the player sees | Cost and limits for the recipient |
-| --- | --- | --- |
-| Fitted presets | A change on selection, at a rest point or between scenes. Each state can have its own silhouette, joints, garment size and groom. | Easiest to verify and import. Extra variants cost storage and an exposed swap can pop. |
-| Matched live shapes | Smooth change while moving. The same value drives the body, sleeves and any affected equipment. | Requires compatible shapes on every affected mesh and detail level, plus a small amount of host wiring. Extra shapes cost memory. Interpolated fits and combined poses can collide between clean endpoints. |
-| Continuous refitting | Large changes can alter proportions, joints, clothing support and how hair rests on the body while visible. | Requires a solver or a much larger set of prepared states, live collision updates and animation adjustments. Cost and visual stability depend on the host. A mesh file alone cannot provide this behaviour. |
+**What carries over.** Imagine returning from a training montage. The player chose a winter coat and a short haircut. The stronger character is wearing the same coat in a different fit, has the same haircut and can perform the same dialogue and walk. Each version has a complete body, fitted rig, facial controls, materials, groom and clothing. A game can load either version directly. The host chooses when to swap.
 
-**Recommendation.** Ship fitted presets and design for matched live shapes from the first sleeve test. Offer each live control over a range that works with the selected outfit. Export endpoints, any required intermediate corrections, bindings and limits. If a change exceeds a limit, expose the next fitted size or a clear incompatibility. Let the host choose when to swap. Keep a saved recipe so the same person can be rebuilt later.
+**What we can share.** A wider upper arm may need new skin weights and a different sleeve fit. It may still use the same animation, rig controls, coat pattern, fabric textures and haircut. Compare the same performance side by side in the shared viewer. Watch the elbow bend, coat contact, foot placement and speaking close-up. The useful measure is how much work it takes to ship another state that passes those checks. Count shared assets once and include the cost of updates such as adding a new coat across existing states.
 
-**Example.** As an arm gains muscle, the skin expands and the fitted sleeve follows. At a bent elbow the sleeve may need an additional correction. A padded coat might barely change outside, while its inner collision surface must expand. Test the moving elbow halfway through the slider, then reverse it. Doing this with one arm and two garments tells us more about portability than preparing a hundred body variants.
+**How many versions.** Five fat levels paired with five muscle levels give 25 builds including the natural one. Use the same identity and scale for the turnarounds. Look for unintended changes in limb length, face or the other body variable. Explore younger and older adult versions separately at first, including skin, hands, hairline, posture and movement. A full grid at every age would multiply production and wardrobe testing again.
 
-Use generated variations as targets registered to the same neutral person. Hold camera, pose, scale and identity landmarks steady. Test low, neutral and high muscle against low, neutral and high body fat, including mixed cases. Separate skeletal frame from tissue distribution. Check that changing muscle leaves leg length and foot contacts intact. Treat a requested change in stature as a new fitted skeleton until live retargeting is demonstrated.
-
-For age, compare younger, current and older adult designs with a shared identity. Separate facial volume, skin texture, hands, hairline, greying, posture and performance. Allow the artist to choose which change together. Test identity in motion and under a different light. Childhood proportions would need their own anatomy and rig study.
+**When a visible transition matters.** A scene cut can hide an abrupt switch. If a future use case needs a change on camera, two good endpoint rigs may have different joints, mesh layouts or garment fits. Even compatible endpoints can clip midway through a bend. Smooth transitions would need their own evidence across the body and attachments. Phase 11 can finish with discrete assets alone.
 
 ## What “game ready” means here
 
-Agree on reference hardware, camera distance, resolution, target frame rate and number of visible characters before setting budgets. Publish the measured results for dialogue, normal gameplay and distance. Include triangles, joints and influences, active shapes, texture and mesh memory, draw calls, import size and the time spent on deformation, hair and cloth. Compare transitions between levels during the camera move.
+In Phase 5, use comparable high-end game assets as context. Decide between 2K, 4K or other map sizes by comparing visible detail and memory at the intended viewing distances. In Phase 9, agree on reference hardware, camera distance, resolution, target frame rate and number of visible characters before setting runtime budgets. Publish the measured results for dialogue, normal gameplay and distance. Include triangles, joints and influences, active shapes, texture and mesh memory, draw calls, import size and the time spent on deformation, hair and cloth. Compare transitions between levels during the camera move.
 
 Use the [per-target results table](character-portability.md#evidence-for-each-release). Compare the same frames in Blender, the viewer and each clean import. Track geometry and contact errors separately from material differences. A missing driver can leave the supplied clip looking perfect and the animator's next clip broken. The handoff test catches that failure.
 

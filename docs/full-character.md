@@ -1,6 +1,6 @@
 # Designing a whole character
 
-This is the humanoid capture design for the [shared sculpting pipeline](sculpt-pipeline.md). Human proportions, landmark definitions, camera recipes and rig constraints belong here. The reconstruction scripts should accept other scales, views and surface boundaries. Use the [fixed Phase 2 sheets](#standard-panel-layout) and replay approved inputs offline.
+This is the humanoid capture design for the [shared sculpting pipeline](sculpt-pipeline.md). Human proportions, landmark definitions, camera recipes and rig constraints belong here. The reconstruction scripts should accept other scales, views and surface boundaries. Compare [Phase 2 capture formats](#standard-panel-layout) and replay approved inputs offline.
 
 **Proposed workflow · first turnaround and head fitting studies complete.** Start by choosing the person we want to see in a wide shot and in close dialogue. Build one moving character from evidence at several scales. The current [portrait workflow](photographic.md) remains available for comparison. Start the capture trials with Nano Banana. Keep downstream processing independent of the provider.
 
@@ -27,44 +27,31 @@ Render the proposed proportions as a simple posed figure. Review the portrait be
 
 In the [shared viewer](roadmap.md#one-place-to-review-the-work), compare the approved character at three scales. At 2,048 pixels vertically, a 216.4 mm crown-to-chin extent occupies about 231, 672 or 1,641 pixels for vertical spans of 1.92, 0.66 and 0.27 m. Inspect the same landmarks in the full body, shoulders and head panels before fitting.
 
-A close camera supplies about seven times the linear sampling on this head. Capture close views in dedicated sheets. Enlarging a crop from a full-length panel cannot recover the missing detail.
+A close camera supplies about seven times the linear sampling on this head. This makes dedicated detail views worth testing. Enlarging a crop from a full-length panel cannot recover missing detail.
 
 ### Standard panel layout
 
-**Phase 2 proposal, version 1.** Start with Nano Banana. Use one fixed set per character. The scripts know every expected sheet, panel, crop and map before generation. Quality checks can reject an input. They never add a camera, invent another sheet or decide how much more evidence to buy.
+**The format is an open Phase 2 decision.** The ten-view turnaround is the common comparison. The [head sheet](../templates/head-turntable-bare.txt) kept ten angles together. A whole person occupies those pixels very differently. The goal is a repeatable, scripted set for all five development characters. A single image per sheet, a grid and a combination are all viable until tested.
 
-Read each grid left to right, then top to bottom. Grid sizes are columns × rows. For rotations, follow the [existing head convention](../templates/head-turntable-bare.txt). At 0° the person faces the camera, at 90° they face picture left, at 180° they face away and at 270° they face picture right. For limbs, left and right always belong to the character.
+| Candidate | What we need to learn |
+| --- | --- |
+| Ten full-body angles on a shared sheet | How much detail survives at the face, fingers and feet? |
+| Ten separately generated high-resolution views with a consistent prompt and identity | Does extra resolution outweigh variation in proportions, markings, pose or camera angle between renders? |
+| A full-body turnaround plus overlapping regional turnarounds | Can dedicated views of the head, hands, feet or shoulders preserve detail without introducing seams or changing identity? |
 
-| Sheet | Grid | Panel order | Purpose |
-| --- | --- | --- | --- |
-| B · Body | 4 × 2 | 0°, 45°, 90°, 135° / 180°, 225°, 270°, 315° | Crown to soles in one relaxed A-pose. Preserve height, limb ratios, hands and feet. |
-| S · Shoulders | 2 × 2 | 0°, 90° / 180°, 270° | Crown to upper chest, including both shoulder ends where visible. Link face scale, jaw, throat, collarbones and nape. |
-| H · Head | 5 × 2 | 0°, 45°, 90°, 135°, 180° / 225°, 270°, 315°, overhead, underneath | Reuse the existing ten-view neutral head and its registered maps when they match. |
-| A · Arms and hands | 4 × 2 | Left arm front, rear, palm, back of hand / same four for the right | Include shoulder to fingertips in the first two cells and wrist through fingertips in the last two. |
-| F · Legs and feet | 4 × 2 | Left leg front, rear, top of foot, sole / same four for the right | Include hip to toes in the first two cells and ankle through toes in the detail pair. |
-| K · Skin samples | 2 × 2 | Outer shoulder, forearm / back of hand, shin, all on the character’s left | Matched-scale colour details for regional synthesis. Treat these as appearance references, with no geometry pass. |
+Judge the alternatives on the same design and intended views. Inspect how well the colour, depth and normals support a rough fit. Compare the detail retained in the fit, disagreement between views, unusable outputs, cost and time per accepted set. Generated views may agree on an invented feature. [Known geometry](../proof/78-depth/controls.md#full-length-occlusion-and-sampling) helps separate a capture problem from a solver problem.
 
-**Planned budget.** Six colour sheets contain 42 panels. B, S, H, A and F each have one corresponding depth sheet and one normal sheet. That gives 16 sheet outputs from scratch before conditioning or retries. With the three H outputs already approved, 13 remain. These counts describe files. Quote actual generation calls, costs and cached inputs separately before submission. A replacement must retain the same slot and layout.
+Settle the number of files, regional coverage and resolution from the trial. Once selected, the recipe defines the same expected inputs for every run. A failed view gets flagged for review without inventing extra requests.
 
-**Script interface to build.** Version the panel order, sheet dimensions, margins, camera labels, expected pose, subject side and crop rectangles together. Freeze the pixel dimensions after the pilot. Use the same cell boundaries for colour and derived passes. Allow for margins inside each cell and verify actual silhouettes and landmarks. A fixed grid alone does not guarantee alignment. Key each map to its source colour sheet, conditioning and recipe. Changing one sheet invalidates its dependent maps and fits. Never silently mix revisions.
+### Appearance and coverage
 
-**Pilot and fallback.** Test B first before spending on the other sheets. Record actual resolution per panel, clipped limbs, repeated or mirrored angles, inconsistent proportions and clothing artefacts. A provider refusal stops the affected request. Keep the reason and continue independent offline checks. If cost, reproducibility or quality warrants it, evaluate a ComfyUI workflow with a suitably licensed open-weight model against the same grids and acceptance tests in a separate study. Keep the provider choice outside the solver. There is no automatic provider switch.
+The reference is a realistic, full-colour fictional adult designed for 3D modelling. Keep structural references hairless until the grooming phase. The [Orla study](../proof/65-body-study/README.md) showed that a request for smooth clothing can still produce pressure lines. Seek the greatest useful visible skin area compatible with opaque coverage and a natural resting shape. Judge actual contours and shadows. Covered anatomy and pigment are estimates.
 
-### One shared camera setup
+**Example brief for the coverage trial**
 
-1. Lock a fictional adult design, scale, relaxed low A-pose, separated fingers, feet parallel, hair clear of the shoulders and simple opaque athletic swimwear. Keep the same garment and lighting across body views. Use realistic skin and individual markings as the design reference. Clay is a diagnostic display mode.
-2. Render camera guides locally from the approved proportions. Record world axes, scale, lens, crop and pose. Use near-orthographic framing, matched magnification within each view type and a small clear border. Check actual camera and pose against landmarks before fitting.
-3. Match B, S and H through shared landmarks. Keep the palm and sole studies in their own local frames and register at wrists and ankles. A turned hand or raised foot must not change the standing pose. Exclude cloth, pressure marks and cast shadows from skin estimates.
+> Create a neutral technical modelling reference of the same fictional adult in plain opaque athletic swimwear with a gentle fit, full coverage of the chest and pelvis, and no shaping or tight bands. Keep the whole figure in frame in a relaxed A-pose, barefoot, with natural proportions and visible skin texture. Use even light, a plain background and a consistent camera scale. Preserve the same identity and posture throughout the turnaround.
 
-### First prompt experiment
-
-Use the approved portrait and design brief for identity. The following is the proposed B sheet prompt. Test it before adopting a template. The other sheets keep the same identity and use the exact grids above.
-
-> Create a realistic full-colour character turnaround for a 3D animation team. Show the same fictional adult in plain opaque athletic swimwear, barefoot, with a neutral expression and hair clear of the shoulders. Use a relaxed low A-pose with level head, arms clear of the torso and feet parallel. Preserve natural proportions, skin texture, complexion and individual markings. Use a plain neutral background, soft even lighting and a level long-lens camera.
->
-> Return one sheet of eight equal panels in four columns and two rows. Rotate the whole person in 45-degree steps without changing pose or scale. Top row, left to right, show the front, front diagonal facing picture left, profile facing picture left and rear diagonal on that side. Bottom row, show the back, opposite rear diagonal, profile facing picture right and opposite front diagonal. Include the crown, every fingertip and both feet within each panel. Leave clear margins and omit labels.
-
-Keep approved colour originals. Derive depth and normals against the frozen colour layout. Preserve true pigment during illumination removal and check the result under moving light. Treat generated material details as estimates. Expression studies and groom turnarounds belong to their own phases.
+Retain approved colour originals for skin work. Keep maps tied to their exact source images and camera estimates. A refusal stops that request. Use the existing Nano Banana quota first. Discuss a licensed open-weight workflow and compute costs before any switch.
 
 ## 3. Admit evidence before building
 
@@ -79,13 +66,13 @@ Each observation needs a role, source hashes, prompt and provider version, inten
 | Depth or normal boundary differs from colour | Register, mask or downweight the field. Treat generated depth as relative. Never derive centimetres from it alone. |
 | Several views repeat the same failure | Check shared guides, prompts, registration and renderer before buying replacements. |
 
-Make a plan of missing outputs, cost ceilings and allowed retries before generation. Keep accepted evidence immutably cached. Missing required slots block the dependent stage. Show the failed sheet, cell and reason. A separately authorised retry replaces the same sheet. Keep other valid sheets. A region hidden in an otherwise valid panel is inferred from the fixed inputs. Never request another angle automatically. Holdout images never supply textures, prompt corrections or solver parameters. Once used for tuning, retire them from evaluation.
+Make a plan of missing outputs, cost ceilings and allowed retries before generation. Keep accepted evidence immutably cached. Missing required slots block the dependent stage. Show the affected file, view and reason. An authorised retry replaces the affected input. Keep other valid inputs. A region hidden in an otherwise valid panel is inferred from the fixed inputs. Never request another angle automatically. Holdout images never supply textures, prompt corrections or solver parameters. Once used for tuning, retire them from evaluation.
 
 ### Body geometry without hand sculpting
 
 Fit a complete neutral body using approved proportions and the visible anatomy in the colour references. A swimwear contour can reflect pressure or support. Exclude these areas from direct anatomical fitting and report uncertainty beneath the garment. Keep local compression reversible. Loose clothing belongs to the wardrobe phase.
 
-**First torso trial.** Use the accepted B sheet and its registered maps. Reserve an oblique on the known figures before fitting or calibration. For the diagnostic front and back comparison, also withhold both profiles. Score the torso contour separately from crossing arms.
+**First torso trial.** Use the full-body views and their registered maps. Reserve an oblique on the known figures before fitting or calibration. For the diagnostic front and back comparison, also withhold both profiles. Score the torso contour separately from crossing arms.
 
 1. Establish a coarse template fit from the front and back outlines, joint locations and stated proportions. Fit the camera and lock the initial pose. Use the same template, scale, registration and regularisation in every comparison.
 2. Compare that baseline with depth alone, normals alone and both together. Calibrate relative depth on reliable torso regions outside the test area. Check normal axis conventions and projected boundaries. Exclude arms crossing the torso, hems, hair, shadow edges and unreliable predictions. Both maps come from the same pixels and can share mistakes.
@@ -109,7 +96,7 @@ Author a complete body and skin once. Treat clothing coverage as a reversible pr
 
 1. **Map what is visible.** Label skin, clothing, hair, eyes and other materials by region and geometry. Do not select skin by expected hue. Register accepted views to the mesh and project exposed surfaces into UV space. Store source, visibility and confidence per texel. Keep the high-resolution face and an overlapping neck region.
 2. **Preserve the design.** Estimate illumination separately from pigment. Keep local accents such as lighter palms, gradients and one-sided markings where shown. Calibrate secondary views to the approved colours in overlaps.
-3. **Complete unseen surfaces.** Fill small gaps from adjacent surface samples. Extend broad colours and continuous patterns in surface space, then synthesise fine detail from the character's own clean patches. Use the fixed K samples for fine detail in larger gaps. Keep regional differences and mark any uncertain results for review. Label all inferred areas. Keep feature placement fixed across pose, detail level and wardrobe changes. A portrait alone cannot establish a unique back pattern.
+3. **Complete unseen surfaces.** Fill small gaps from adjacent surface samples. Extend broad colours and continuous patterns in surface space, then synthesise fine detail from the character's own clean patches. Use approved regional skin samples for fine detail in larger gaps. Keep regional differences and mark any uncertain results for review. Label all inferred areas. Keep feature placement fixed across pose, detail level and wardrobe changes. A portrait alone cannot establish a unique back pattern.
 4. **Separate materials from shape.** Store diffuse colour, fine normals, roughness and any special surface response separately. Record inferred material choices. Use coloured reference images for visual identity even if a different study supplies geometry. Never bake garment edges into skin.
 
 **Current scope.** Use the chosen character's complexion and freckles to test skin continuity across the neck, shoulders and hands. Keep hairstyle and wardrobe choices independent of pigment. The [existing wardrobe path](../pipeline/wardrobe.py) still selects hand materials and neck tint by hairstyle.
@@ -121,11 +108,11 @@ Author a complete body and skin once. Treat clothing coverage as a reversible pr
 ## 4. Solve one moving person
 
 1. **Global fit.** Estimate cameras, pose, stature, skeleton proportions and coarse volume together. Front and side constrain different dimensions. Keep the scale anchor explicit. Alternate camera and shape fitting so a lens error cannot silently become a short limb or long face.
-2. **Shared head, neck and shoulders.** Fit a continuous surface from skull through upper torso. Use the middle views to constrain head size, posture and neck insertion. Refine jaw, ears and facial landmarks at high resolution. Prevent wide-shot facial pixels from moving close-up features. Recheck the global silhouette after each refinement. Independently movable eyes, jaw and mouth interiors share the same rest frame.
+2. **Shared head, neck and shoulders.** Fit a continuous surface from skull through upper torso. Where available, use overlapping views to constrain head size, posture and neck insertion. Refine jaw, ears and facial landmarks at high resolution. Prevent wide-shot facial pixels from moving close-up features. Recheck the global silhouette after each refinement. Independently movable eyes, jaw and mouth interiors share the same rest frame.
 3. **Choose topology against tests.** Compare a dense continuous mesh with a higher-resolution facial region joined through a shared neck boundary. Test matching positions, tangents, morphs, skin weights and detail transitions during head turn, shoulder raise and speech. MakeHuman, a fitted sculpt and the old heads are candidates or controls. None dictates the capture process.
 4. **Allocate detail by screen coverage.** Keep dedicated face, eye, mouth, hand and body texture budgets. Match low-frequency colour across shared visible skin before transferring freckles, pores and local normals. Keep outfit, beard and scalp layers separate. Compare the close-up with the same face inside the assembled asset at equal pixel size. Check the actual runtime texture mip and detail level.
-5. **Shape before motion.** Resolve muscle, fat, stature and limb proportions, then fit joint centres, bind transforms, weights, tissue regions and collision geometry. Preserve identity with a smooth transition through neck and shoulders. Explicitly model any intended facial change with body composition. Compare fitted presets with [bounded live controls](playable-character.md#how-much-can-change-live) and test neutral plus the four extremes of the muscle/fat grid.
-6. **Motion before simulation.** Combine root motion, foot and hand targets, spinal motion, gaze, blink, jaw and speech with clear ownership of each joint. Correct skin deformations first. Fit garments to the resolved body, test reach and squat, then add secondary tissue motion, layered cloth and moving hair. Compare physics off and on, including abrupt stops and detail changes.
+5. **Body shape.** Fit joint centres, skin weights and collision geometry to each character’s approved proportions. Additional builds of the same person belong to the [optional stretch goal](roadmap.md#phase-11-body-transformation-and-ageing-stretch-goal).
+6. **Motion before simulation.** Combine root motion, foot and hand targets, spinal motion, gaze, blink, jaw and speech with clear ownership of each joint. Correct skin deformations first. Test secondary tissue motion on the rig in Phase 4. Hair and clothing should follow the resolved movement in Phases 7 and 8. Compare physics off and on, including abrupt stops and detail changes.
 7. **Deliver one versioned character.** Export a common skeleton, meshes, material sets, pose controls, garments, groom, collision data and supported detail levels. Document what survives each export from Blender and what needs engine setup. Follow the [portability plan](character-portability.md) for native Thrum delivery, Three.js demos, Godot imports and the deferred Unity and Unreal checks. Keep the previous validated cast available.
 
 A change to shoes should refit feet contacts, affected garments and movement tests. A change to body shape should refit the body, neck, skeleton, clothes and collisions and rerun facial comparisons. Neither should regenerate the portrait. Cache by input dependencies and solver versions.
@@ -136,13 +123,13 @@ A change to shoes should refit feet contacts, affected garments and movement tes
 
 **Offline first.** Use two contrasting known geometries. Render the same cameras at three scales with known dimensions. Hide the target geometry from the fitter, perturb the starting body and camera, and test recovery. Include one inconsistent profile and one displaced eyelid as negative controls. The framing calculation above establishes pixel coverage only.
 
-**Compare by replaying the same sheets.** Use the same frozen B, S and H inputs across variants. Withhold an independently rendered body oblique and a close head oblique on the known figures. For the generated character, compare consistency in the existing grids. No additional generation is part of this comparison.
+**Optional overlap study.** If the regional capture approach looks promising, compare the variants using the same full-body, shoulder and head inputs. Withhold an independently rendered body oblique and a close head oblique on the known figures. For the generated character, compare consistency in the existing grids. No additional generation is part of this comparison.
 
 | Variant | Inputs | What it tests |
 | --- | --- | --- |
 | A | Body views with face crops | How much the wide images alone lose |
 | B | Body and native head views | Value of dedicated head pixels |
-| C | B plus shared-region views | Value of the extra four images |
+| C | B plus shared-region views | Value of shoulder overlap |
 | Reference | Saved close-up references | How well the full-body fit preserves identity |
 
 The portrait is the evaluation reference for all variants. Keep it out of the geometric fit in A so it cannot substitute for the missing close-ups. Freeze solver settings, budgets per texture region, pose and evaluation cameras. Compare neutral geometry first. Then apply the same diagnostic motions to each candidate and label inferred expressions. Generated panels share a source and can agree on the same error. Use known geometry for dimensional accuracy and human comparison for likeness.
@@ -154,6 +141,6 @@ The portrait is the evaluation reference for all variants. Keep it out of the ge
 - Close shot — blinded portrait comparison, pupil-normalised facial landmarks, eyelid and lip boundaries, tooth exposure, texture detail and hairline at fixed screen size.
 - Motion — foot slip, skin collapse, jaw and neck seams, lash and mouth contacts, hair and cloth crossings, plus time and memory per stage.
 
-Estimate measurement noise by repeating the baseline with camera and landmark perturbations. Set tolerances from that spread and the intended screen size before opening the held results. Require no meaningful close-up regression relative to the saved reference and no body regression relative to B. Report whether C improves the overlap beyond repeat variation on a second, untuned design. Use that result to propose a future recipe revision. Keep the current layout identical across characters. Record ambiguous results and per-person regressions. A failure at all scales sends us back to casting or calibration.
+Estimate measurement noise by repeating the baseline with camera and landmark perturbations. Set tolerances from that spread and the intended screen size before opening the held results. Require no meaningful close-up regression relative to the saved reference and no body regression relative to B. Report whether C improves the overlap beyond repeat variation on a second, untuned design. Use that result when choosing the standard capture format for the five characters. Record ambiguous results and per-person regressions. A failure at all scales sends us back to casting or calibration.
 
-Save the frozen inputs, cameras, costs, matched renders, short motion review and rejected trials under a new proof number. This experiment evaluates the fixed capture strategy. Publication still requires the normal checks plus full-body and wardrobe validation.
+Save the frozen inputs, cameras, costs, matched renders, short motion review and rejected trials under a new proof number. This experiment evaluates one candidate capture strategy. Publication still requires the normal checks plus full-body and wardrobe validation.

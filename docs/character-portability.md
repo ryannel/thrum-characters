@@ -6,21 +6,21 @@ Companion to the [character production plan](playable-character.md). This is a d
 
 | Target | Responsibility | First evidence to collect |
 | --- | --- | --- |
-| **Thrum** | First-class native target from the first moving sample. Deliver the animation sources its asset cooker accepts, plus the shared GLB. | Cook a small human rig and compare rest, chair rise, two planted steps and gaze. Record the engine revision and any missing controls on every milestone. |
+| **Thrum** | Primary native target for Phase 9 delivery. Deliver the animation sources its asset cooker accepts, plus the shared GLB. | Cook a small human rig and compare rest, chair rise, two planted steps and gaze. Record the engine revision and any missing controls on every milestone. |
 | **Three.js** | Everyday demo, review and distribution through a browser. | Play the plain GLB and the enhanced version side by side from a local bundle. |
-| **Godot** | Early independent engine import and retargeting check. | Import the identical GLB in a clean project, play it, change a shape and transfer a different walk. |
+| **Godot** | Independent engine import and retargeting check. | Import the identical GLB in a clean project, play it, change a shape and transfer a different walk. |
 | **Unity** | Required delivery profile. Account for its rig and material conventions during authoring. | Prepare the export and import notes. Editor installation and practical validation are deferred. |
 | **Unreal Engine** | Required delivery profile. Preserve skeletal mesh, morph and modular outfit support. | Prepare the export and import notes. Editor installation and practical validation are deferred. |
 | Other tools | Allow a recipient to use the standard files without our viewer or a Thrum installation. | Supply a standalone dressed GLB, editable source, named parts, ordinary textures and a documented skeleton. Announce only tested combinations. |
 
-The initial proof can proceed with Three.js, native Thrum and Godot. A missing capability in Thrum leaves that feature open and visible on the roadmap. It need not block evidence collection elsewhere. Unity and Unreal remain on the completion checklist even if previews ship first.
+Phase 9 covers Three.js, native Thrum and Godot. A missing capability in Thrum leaves that feature open and visible on the roadmap. It need not block evidence collection elsewhere. Unity and Unreal remain on the completion checklist even if previews ship first.
 
 ## One source and a small common test
 
 Start with the same authoring revision, outfit, groom, reference poses, cameras and timeline for every target. Produce all variants directly from that source. Record export settings and hashes. A repair made in an editor should become a reproducible preset or an upstream authoring fix.
 
 - **Skeleton.** Give joints stable identities, parent order, local rest transforms, inverse binds, axis conventions, units, root and pelvis roles, hand sockets, sole markers and retarget chains. Keep the animator's controls in the editable rig. Export the deformation joints and evaluated clips. Record lost weight and visible error if a target needs fewer joint influences.
-- **Shape controls.** Describe each control's name, neutral value, range, side, affected meshes and corrective relationships. Include jaw ownership, blink, smile, speech, one body change and the matching sleeve change. Export a ready-to-play clip and the information needed to author another. Check that a baked correction is applied only once.
+- **Shape controls.** Describe each control's name, neutral value, range, side, affected meshes and corrective relationships. Include jaw ownership, blink, smile and speech. Export a ready-to-play clip and the information needed to author another. Check that a baked correction is applied only once.
 - **Materials and modules.** Supply ordinary base colour, tangent normals, roughness, metallic and alpha data with channel packing, colour space and texture conventions. Include hair cards, a skinned outfit and fully mapped skin. Describe attachment bindings, covered regions, garment sizes, level-of-detail pairings and optional shader or simulation inputs separately. A recipient can use the basic look without interpreting custom attributes.
 - **Motion.** Ship in-place and root-motion versions, with the intended world path, heading, contact intervals, audio timing and camera cuts or continuous camera path recorded separately. Test that horizontal movement is applied once. Preserve vertical movement of the pelvis during the chair rise.
 
@@ -49,7 +49,7 @@ These are local drafts. Before submitting to [Thrum issues](https://github.com/r
 
 **Needed for the first dialogue close-up.** The reviewed animation source admits joint transforms and skin weights but has no channel for vertex shape deltas or their animated weights. The [engine animation design](https://github.com/ryannel/Thrum/blob/6d07d30da917dbeaa73112fddc61fac7c9ef37ec/docs/plans/ANIMATION/DESIGN.md) places facial animation outside that work.
 
-Allow a character to play and override independent shape weights while the skeleton moves. Demonstrate a blink, lip closure and asymmetric smile during a head turn, plus a matched arm and sleeve change. Compare deformed positions and normals at rest, halfway and at full weight. Check shadows, culling and return to neutral. Until supported, deliver the skeletal example and fitted body variants and show the full facial performance in the GLB reference.
+Allow a character to play and override independent shape weights while the skeleton moves. Demonstrate a blink, lip closure and asymmetric smile during a head turn, with the body in motion. Compare deformed positions and normals at rest, halfway and at full weight. Check shadows, culling and return to neutral. Until supported, deliver the skeletal example and fitted body variants and show the full facial performance in the GLB reference.
 
 ### 2. Share a character pose across swappable skinned parts
 
@@ -75,7 +75,7 @@ Provide a plain mode using [GLTFLoader](https://threejs.org/docs/pages/GLTFLoade
 
 ## Required editor checks deferred
 
-Prepare the FBX variants, separate texture maps, skeleton mapping, clip list and expected control values during export work. Check file contents and round-trip them through an independent reader when practical. Keep editor validation marked **untested** until the corresponding [roadmap item](roadmap.md#phase-10-portable-character-delivery) is complete. No Unity or Unreal installation is needed for the initial milestones.
+Prepare the FBX variants, separate texture maps, skeleton mapping, clip list and expected control values during export work. Check file contents and round-trip them through an independent reader when practical. Keep editor validation marked **untested** until the corresponding [roadmap item](roadmap.md#phase-9-portable-character-delivery) is complete. No Unity or Unreal installation is needed for the initial milestones.
 
 - **Unity.** Import in a clean project. Compare the [Generic and Humanoid rig settings](https://docs.unity3d.com/6000.0/Documentation/Manual/FBXImporter-Rig.html), root node, Avatar mapping and rest pose. Check [Import BlendShapes](https://docs.unity3d.com/6000.0/Documentation/Manual/FBXImporter-Model.html), normals, weight ranges and animated facial tracks. Rebind a jacket, change a line and retarget a walk. Save the tested editor version, render pipeline and import preset.
 - **Unreal Engine.** Import a skeletal mesh and animation with [morph targets enabled](https://dev.epicgames.com/documentation/en-us/unreal-engine/fbx-morph-target-pipeline-in-unreal-engine). Check the exporter against Epic's documented FBX 2020.2 pipeline. Verify scale, root, naming, curves and [IK retarget chains](https://dev.epicgames.com/documentation/en-us/unreal-engine/ik-rig-animation-retargeting-in-unreal-engine). Compare [modular assembly choices](https://dev.epicgames.com/documentation/unreal-engine/working-with-modular-characters-in-unreal-engine?lang=en-US) for preservation of morphs. Replay the same changed line, jacket and walk. Save the tested version and import preset.
@@ -88,7 +88,7 @@ Keep one record per target, version, asset hash and feature. Use **works on impo
 | --- | --- |
 | Identity and deformation | Matched silhouettes, lid and lip boundaries, skin and joint samples, worst discrepancy and frame |
 | Acting and contact | Audio offset, lip seals, eye convergence, foot and palm drift, contact and release frames |
-| Customisation | Reversible outfit and hair swaps, body and sleeve controls at intermediate weights, saved and restored state |
+| Customisation | Reversible outfit and hair swaps across the cast, saved and restored state |
 | Appearance and cost | Plain and enhanced views, detail transitions, texture and mesh memory, draw calls, frame timing and hardware |
 | Independent use | A second animator's clean import, changed line, new walk and outfit using only the supplied kit and documented setup |
 

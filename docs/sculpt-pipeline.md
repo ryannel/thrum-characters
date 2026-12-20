@@ -15,21 +15,15 @@ The seven static heads, animated pilots and existing character releases remain s
 
 The shared solver can accept a point, silhouette or protected edge without knowing that it represents an eyelid. Keep assumptions about pupil distance, ten fixed views, named bones, bilateral symmetry and the removable neck cap in the humanoid work. Specify units, valid boundaries, component count and closure requirements per job. A single closed head is a valid requirement for the current study. A future object could have an opening or separate parts. Preserve the existing head checks.
 
-**First scope.** Humans and humanoids that can share a rig and animation conventions. A dwarf or elf can use that route once the proportions pass the same joint, clothing and motion tests. Architecture, props and other creatures are future applications. Plan no building captures, dragon rigs, procedural city tools or new asset libraries in this phase. A general interface alone cannot establish that the solver recovers an unseen interior or arbitrary topology.
+**Scope.** The full-body human, building and dragon are rough tests of the shared technology. Only humanoids continue to production rigging and animation.
 
 ## First engineering brief
 
-**Question.** How much of the current head reconstruction can be reused without any knowledge of a human? Establish that boundary during the next sculpt-to-rig investigation. Use existing head results as references. The next sculpting deliverable is a whole body.
+**Can one reconstruction process handle all three subjects?** Start with the [existing head work](../proof/80-surface/README.md) and its [camera](../pipeline/depth/camera.py), [visibility](../pipeline/depth/rays.py), [fusion](../pipeline/depth/fusion.py) and [evaluation](../pipeline/depth/evaluate.py) logic. For each subject generate a ten-view turnaround, obtain depth and normal maps and sculpt the subject. All three should be inspectable alongside their inputs.
 
-Start from the [known geometry controls](../proof/78-depth/controls.md), [camera](../pipeline/depth/camera.py), [visibility](../pipeline/depth/rays.py), [fusion](../pipeline/depth/fusion.py) and [evaluation](../pipeline/depth/evaluate.py) code. Use the [seven-head study](../proof/80-surface/README.md) as the current head reference. Move shared behaviour only as a real test exercises it. Identify any operation that still needs a subject-specific initial mesh or camera assumption.
+The useful evidence is where the same code stops working. A human may expose assumptions about framing and scale. A building may expose a dependence on smooth closed surfaces. A dragon may expose trouble separating wings, limbs and tail. These are hypotheses. Record the dependencies actually encountered, including any geometry supplied by a starting mesh.
 
-| Future proof | Evidence for the decision |
-| --- | --- |
-| A small, asymmetric shape made locally, with a recess, a through-opening and a thin projection | Use the same reconstruction and read-back checks as the head where applicable. Supply no human landmarks, body templates or rig data. Change scale and camera count. Withhold an oblique from fitting and calibration. Show whether the opening survives and which regions remain unknown. |
-| Full-body test | Use [known body geometry](../proof/78-depth/controls.md#full-length-occlusion-and-sampling) to expose losses in proportions and close-up detail. The [animation transfer experiment](playable-character.md#1-can-we-keep-the-sculpt-when-we-rig-it) tests the complete character. |
-| Deliberately bad evidence | Repeat with a shifted field, conflicting view or missing scale. Show the conflict or uncertainty in the report. Measure misses and unsupported surfaces alongside error so dropping difficult pixels cannot improve the verdict silently. |
-
-Set tolerances from raster precision on clean geometry and repeat variation on generated inputs. A known starting mesh with matching topology tests fitting. Record separately whether the method can discover the opening without being given it. If that remains unsolved, report the limitation and continue humanoid work with the proven support. Keep the smallest repeatable failure under `proof/` with the exact command, output, asset keys, comparison and timings.
+A shared command that hides three independent solvers would leave the question unanswered. Conversely, an imperfect wing or a blocked window is useful evidence if the same reconstruction path produced all three rough sculpts. Leave polishing, arbitrary topology, animation and engine work for later. The [known-geometry controls](../proof/78-depth/controls.md) are available when they help explain a failure.
 
 ## What should run without an agent
 
@@ -45,7 +39,7 @@ The routine path should accept one recipe, plan dependencies, resume valid work,
 
 ## Shared review requirements
 
-The [roadmap](roadmap.md#one-place-to-review-the-work) calls for one place to inspect results across phases. Start with the [existing head viewer](../proof/80-surface/README.md#look-at-the-same-surface) and its [inspection procedure](../proof/80-surface/thrum-merge-review/SKILL.md). Use its current camera links and record the export key for task 1.2. Task 1.3 makes the selected revision and comparison reproducible from the link itself.
+The [roadmap](roadmap.md#one-place-to-review-the-work) calls for one place to inspect results across phases. Start with the [existing head viewer](../proof/80-surface/README.md#look-at-the-same-surface) and its [inspection procedure](../proof/80-surface/thrum-merge-review/SKILL.md). For the first three rough sculpts, preserve the selected view and export key alongside each result. Extend the viewer as the work requires.
 
 **One result for both reviewers.** Have the producing script register the saved inputs, output, checks, measurements and failures together under the task and build. The viewer and the agent read the same record. Show the selected asset key, units and source of each measurement. Label what was observed, inferred, withheld or unavailable. Keep earlier records accessible after the default changes. Opening a result must work offline without rebuilding the asset or spending AI quota.
 
@@ -61,7 +55,7 @@ Start with the first reconstruction experiment. An artist needs quick feedback o
 
 ### First benchmark
 
-Use the [local timing notes](../AGENTS.md) to budget the work. The observed 26-minute offline character build and 36-second isolated groom replay did different jobs. Neither establishes the speed of the new sculpt pipeline. Use a full-body workload for character timings. The small synthetic shape can isolate solver costs.
+Use the [local timing notes](../AGENTS.md) to budget the work. The observed 26-minute offline character build and 36-second isolated groom replay did different jobs. Neither establishes the speed of the new sculpt pipeline. Use a full-body workload for character timings. The saved controls can isolate solver costs.
 
 | Workload | What to measure |
 | --- | --- |
@@ -84,7 +78,7 @@ Set the production target from a concrete cast size, delivery window and availab
 
 ## Where AI earns its cost
 
-For [Phase 2 body capture](full-character.md#standard-panel-layout), use the fixed sheets. Reviewers can accept or flag a required slot. Additional views are a question for future recipe design. The exploratory choices below apply outside that fixed production run.
+During [Phase 2](full-character.md#standard-panel-layout), compare capture formats before standardising one. Keep the resulting production recipe predictable. A rejected slot never adds an automatic paid request.
 
 | Unresolved question | What scripts should supply first | When AI is useful |
 | --- | --- | --- |

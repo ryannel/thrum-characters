@@ -7,7 +7,8 @@ Apply the `prompting-agents` skill before you hand a prompt to another agent.
 [The roadmap](docs/roadmap.md) is the single task tracker. “Complete Phase 3”
 covers the remaining work in that phase. “Complete task 3.2” covers one
 checkbox. Record evidence and blockers there, then stop at the requested
-boundary. Leave deferred editor checks open until explicitly requested.
+boundary. Leave the Phase 11 stretch goal and deferred editor checks open
+until explicitly requested.
 
 Use the [shared review viewer](docs/roadmap.md#one-place-to-review-the-work)
 for every phase. Open the user's saved view when investigating a report.

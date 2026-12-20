@@ -2,11 +2,11 @@
 
 An animator should be able to take one of our characters into their own game, change how they look and give them a new performance. We want that quality across a whole cast at a cost that makes iteration practical.
 
-**The unit of work is a complete character.** Orla, Arun, Mara, Ivar and Ren are the five full-body development characters. Sanaa and Lev are the two full-body holdouts. Reuse existing heads and close-ups as identity references. Standalone head builds are out of scope.
+**Our production focus is complete humanoids.** Orla, Arun, Mara, Ivar and Ren are the five full-body development characters. Sanaa and Lev are the two full-body holdouts. Reuse existing heads and close-ups as identity references. Standalone head builds are out of scope.
 
-“Complete Phase 3” asks for the outcome of that phase. “Complete task 3.2” asks for one result in the context of its phase. “Next task” means the first ready unchecked task. Choose the most effective route. The checkboxes track results and can share work. The linked studies explain what we know and what we’ve tried.
+“Complete Phase 3” asks for the outcome of that phase. “Complete task 3.2” asks for one result in the context of its phase. “Next task” means the first ready unchecked core task. Choose the most effective route. The checkboxes track results and can share work. The linked studies explain what we know and what we’ve tried. Phases 1–10 cover the core product. Leave Phase 11 and deferred editor checks until explicitly requested.
 
-[1 Sculpting](#phase-1-sculpting-foundation) · [2 References](#phase-2-human-reference-generation) · [3 Full body](#phase-3-full-body-sculpting) · [4 Rigging](#phase-4-animation-topology-and-rigging) · [5 Skin](#phase-5-skin-textures-and-materials) · [6 Performance](#phase-6-animation-and-performance) · [7 Transformations](#phase-7-body-transformation-and-ageing) · [8 Hair](#phase-8-hair-and-grooming) · [9 Clothing](#phase-9-clothing-and-accessories) · [10 Delivery](#phase-10-portable-character-delivery) · [11 Scale](#phase-11-production-and-scale)
+[1 Sculpting](#phase-1-sculpting-foundation) · [2 References](#phase-2-human-reference-generation) · [3 Full body](#phase-3-full-body-sculpting) · [4 Rigging and animation](#phase-4-rigging-and-animation) · [5 Skin](#phase-5-skin-textures-and-materials) · [6 Showcase](#phase-6-performance-showcase) · [7 Hair](#phase-7-hair-and-grooming) · [8 Clothing](#phase-8-clothing-and-accessories) · [9 Delivery](#phase-9-portable-character-delivery) · [10 Scale](#phase-10-production-and-scale) · [11 Stretch goal](#phase-11-body-transformation-and-ageing-stretch-goal)
 
 ## One place to review the work
 
@@ -16,122 +16,131 @@ Check off demonstrated outcomes here with a short finding and a link to the exac
 
 Script repeatable work so approved inputs replay offline without new AI calls or agent review. Use authorised AI where it adds value. Keep [agent context](sculpt-pipeline.md#skills-and-handoff-for-fresh-agents), [rights](provenance.md#open-character-releases) and cost per accepted result current as the pipeline grows. Respect the [build budget](../AGENTS.md), private inputs and publication checks.
 
+**Generation budget.** Use the existing Nano Banana quota first. Account for rejected renders and retries when estimating a batch. If the quota runs out, discuss costs before switching providers or renting compute. A licensed open-weight workflow is an option to evaluate on quality, throughput and total cost.
+
 ## Phase 1. Sculpting foundation
 
-**Make [reference-based sculpting](sculpt-pipeline.md#where-the-sculpt-ends-and-the-character-begins) work at the scale of a whole person.** The [known-body study](../proof/78-depth/controls.md#full-length-occlusion-and-sampling) gives us a way to test this before the new turnarounds exist. We want the freedom to sculpt buildings or creatures later, so one small nonhuman example is enough for now to expose assumptions about faces.
+**Find and remove assumptions about human heads from the shared sculpting process.** The [seven heads](../proof/80-surface/HANDOFF.md) give us a starting point. We want to know whether the same technology can take us beyond faces before we invest in full-body quality.
 
-Use the [seven saved heads](../proof/80-surface/HANDOFF.md) as a close-up benchmark. We need to know where a full-body fit loses detail and which rigging or engine limits could affect the whole character.
+For each subject, create a ten-view turnaround, derive depth and normals and produce a rough 3D sculpt through the same pipeline. We’re done when we can inspect all three and explain [what still depends on the subject](sculpt-pipeline.md#first-engineering-brief). Stop there. Polish, rigging and engine tests can wait.
 
-- [ ] **1.1** How will we judge full-body accuracy and recognise a loss of facial likeness?
-- [ ] **1.2** Full-length references, depth and normals yield a reproducible whole-body test sculpt.
-- [ ] **1.3** A reviewer can revisit a defect and its fix after later builds.
-- [ ] **1.4** Which parts of reconstruction work without human anatomy?
-- [ ] **1.5** How much likeness and body shape survive animation on an existing full-body sample?
-- [ ] **1.6** What survives a first import into Three.js and Godot?
-- [ ] **1.7** What can Thrum play natively, and where does it need support?
-- [ ] **1.8** Where can we save the most iteration time at equivalent quality?
+- [ ] **1.1** A full-body sculpt of one development character exposes assumptions about framing, scale and anatomy.
+- [ ] **1.2** A building tests the same process on hard edges, openings and flat surfaces.
+- [ ] **1.3** A dragon tests it on unfamiliar anatomy, overlapping forms and thin features.
+- [ ] **1.4** Can the shared process handle all three without depending on facial landmarks or a human template?
 
 ## Phase 2. Human reference generation
 
-**Give the sculpting process dependable full-body references for all five development characters.** The [first body study](../proof/65-body-study/README.md) produced consistent outlines but also garment folds and too little facial detail. Those mistakes can become part of the body if we accept the images uncritically.
+**Find a repeatable way to capture enough detail for a high-quality full body while keeping the same person across ten views.** One sheet worked for heads. In the [body study](../proof/65-body-study/README.md), the mouth was only about 82 pixels wide and garment folds looked like anatomy. Separate images offer more pixels but may disagree about the person.
 
-Start with Nano Banana and [fixed panels](full-character.md#standard-panel-layout). A single body sheet can test the idea cheaply. The phase covers all five, including the colour evidence needed for skin. Keep Sanaa and Lev’s full-body turnarounds for task 3.5.
+We need realistic colour for later skin work and natural proportions. Keep the base hairless until Phase 7. Start with Nano Banana. Compare [capture options](full-character.md#standard-panel-layout) by what the resulting geometry preserves and what a usable set costs. Agree on a standard recipe after the experiment.
 
-- [ ] **2.1** Can a full-body turnaround in opaque swimwear preserve identity and natural proportions?
-- [ ] **2.2** Which camera scales earn their cost in the standard set?
-- [ ] **2.3** Each of the five has consistent colour references from full length to close-up.
-- [ ] **2.4** All five reference sets yield aligned, reusable depth and normals.
+- [ ] **2.1** Which opaque, low-compression coverage preserves natural contours and leaves useful skin visible on a fictional adult?
+- [ ] **2.2** Can ten independently generated high-resolution views stay consistent enough for a single sculpt?
+- [ ] **2.3** How does a full-body sheet with overlapping detail turnarounds for the head, hands and other regions compare?
+- [ ] **2.4** Which approach gives the best usable detail, alignment and likeness in a rough reconstruction?
+- [ ] **2.5** Orla, Arun, Mara, Ivar and Ren each have an approved, replayable set of colour, depth and normal references.
 
 ## Phase 3. Full-body sculpting
 
-**Produce five complete, recognisable people with one sculpting process, then test it on two more.** The sculpt has to hold up from a wide shot to a facial close-up and under changing outfits. A garment’s pressure should disappear when it comes off.
+**Produce a full-body sculpt that holds up from silhouette to speaking distance.** Phase 1 asks only whether the same process can work on different subjects. Phase 2 may change the inputs enough to justify rebuilding the solver. Keep what earns its place. The person should look natural from every angle, including regions where separate references meet.
 
-Contrasting builds across the five expose assumptions about body shape. A successful pilot alone leaves that question open.
+Develop on the five contrasting bodies. We [already know Sanaa and Lev’s faces](../proof/80-surface/holdout/README.md). Their new full-body turnarounds and sculpts are the transfer test. Freeze the process, acceptance criteria and budget before either attempt. Preserve both first results.
 
-We [already know Sanaa and Lev’s faces](../proof/80-surface/holdout/README.md). The open question is whether the new process works on their bodies without tuning. Freeze the turnaround and sculpting process, acceptance criteria and budget before either full-body attempt. Preserve both first results, including failures.
+- [ ] **3.1** One complete sculpt preserves the intended proportions without copying garment pressure into anatomy.
+- [ ] **3.2** The person remains recognisable in close-up, with a natural transition from face to shoulders.
+- [ ] **3.3** Hands, feet and partially hidden surfaces hold up on inspection. Inferred regions are identifiable.
+- [ ] **3.4** One repeatable process achieves that quality across all five development characters.
+- [ ] **3.5** How well does the frozen process work on Sanaa and Lev without individual fixes?
 
-- [ ] **3.1** The neutral body preserves the intended build. Unseen anatomy is identified as inferred.
-- [ ] **3.2** Each person stays recognisable in close-up, with a natural transition from face to shoulders.
-- [ ] **3.3** Hands and feet hold up in close-up across the five.
-- [ ] **3.4** One process produces all five development characters.
-- [ ] **3.5** How well does the frozen process work on Sanaa and Lev, from turnaround to finished sculpt?
+## Phase 4. Rigging and animation
 
-## Phase 4. Animation topology and rigging
+**Give animators a full-body character that moves, speaks and expresses emotion convincingly.** A sculpt of the same person smiling could tell us where the face needs to go. A smile also combines many movements. Matching the peak pose alone can hide a poor transition or controls that cannot move independently.
 
-**Give animators a body and face they can direct together without losing the sculpt’s identity.** The [existing actors](faces.md#playback-in-another-engine) already expose 52 facial controls. We want to carry that expressive range to new bodies. The test is whether an animator can create a convincing new pose and still recognise the person after export.
+Prove the individual movements here, including skin and soft tissue. The [existing rig](faces.md#playback-in-another-engine) gives us a comparison. Use the results of the [expression study](playable-character.md#2-does-a-3d-expression-target-improve-acting) to decide which additional renders are worth the quota.
 
-- [ ] **4.1** The animation mesh retains the detail and silhouette that define the person.
-- [ ] **4.2** The body bends, reaches and bears weight convincingly.
-- [ ] **4.3** The eyes and mouth maintain believable contact in motion.
-- [ ] **4.4** Do [posed 3D references](playable-character.md#2-does-a-3d-expression-target-improve-acting) improve the smile and its transitions?
-- [ ] **4.5** All 52 facial controls remain editable and usable together across characters.
+- [ ] **4.1** The editable animation mesh preserves the sculpt’s likeness, detail and surface correspondence.
+- [ ] **4.2** The body rig supports weight transfer, reach, grip and stable foot contact.
+- [ ] **4.3** Does a 3D target sculpted from open-smile references improve the smile, including how it starts and fades?
+- [ ] **4.4** Does that approach transfer to a different expression such as anger? What does another camera angle add?
+- [ ] **4.5** Gaze, blinking and lid contact remain convincing through expressions.
+- [ ] **4.6** The jaw, teeth, gums, lips and tongue work together through speech and expression changes.
+- [ ] **4.7** All 52 facial controls work independently and in combination on the complete rig.
+- [ ] **4.8** Skin stretches, compresses and folds. Muscle and fat respond to motion and settle naturally.
+- [ ] **4.9** Individual rise, walk, speech and interaction tests expose any remaining rig failures before the showcase.
 
 ## Phase 5. Skin, textures and materials
 
-**Make the character look like the same person in different light and with different skin exposed.** Phase 2 gives us their colours and markings. Parts of the body will still be [inferred](full-character.md#complete-skin-across-outfit-changes). In a moving close-up, changing the light or coverage should reveal continuous skin without seams, garment shadows or a change of complexion.
+**Reach contemporary high-end game quality at the distances players will actually see.** The speaking close-up will expose missing facial detail. Wider shots can waste memory on invisible detail. Use comparable shipped character work and our own renders to decide where 2K, 4K or another resolution earns its cost.
 
-- [ ] **5.1** The character has complete, individual skin across the body.
-- [ ] **5.2** Fine surface detail looks natural at different distances and under moving light.
-- [ ] **5.3** Eyes, mouth and nails hold up alongside the skin after export.
-- [ ] **5.4** Stretch, compression and wrinkles follow the performance and relax with it.
+- [ ] **5.1** Which texture budgets preserve visible quality by body region and viewing distance?
+- [ ] **5.2** The character’s [skin and markings](full-character.md#complete-skin-across-outfit-changes) remain continuous as clothing coverage changes.
+- [ ] **5.3** Eyes, mouth, nails and fine skin detail look natural together under changing light.
+- [ ] **5.4** Wrinkle and material changes follow the rig’s stretch and compression without doubling the geometry.
 
-## Phase 6. Animation and performance
+## Phase 6. Performance showcase
 
-**Make us believe the person who rises from the chair is speaking to us.** The [first take](playable-character.md#the-shot-that-decides-whether-this-works) brings the camera from the whole body into a talking close-up. Seeing the movement uninterrupted lets us judge whether weight, attention and speech belong to one performance. This take becomes our common reference for later changes.
+**Make us believe the person getting out of the chair is speaking to us.** Phase 4 tests the parts. Here we judge the [uninterrupted performance](playable-character.md#the-shot-that-decides-whether-this-works) as a whole. It becomes our reference for later changes to the character.
 
-- [ ] **6.1** The rise and walk feel grounded.
-- [ ] **6.2** A new line of dialogue still feels connected to the face and gaze.
-- [ ] **6.3** The character can interact with the surroundings while speaking.
-- [ ] **6.4** The complete take is easy to watch locally and compare across Three.js, Thrum and Godot.
+- [ ] **6.1** The character stands, walks and speaks as the camera moves from a full-body shot into a sustained close-up.
+- [ ] **6.2** Where, if anywhere, does the performance lose credibility when seen at normal speed?
+- [ ] **6.3** The take is easy to replay locally and revisit at the exact moment a reviewer flags.
 
-## Phase 7. Body transformation and ageing
+## Phase 7. Hair and grooming
 
-**Let a player’s character change over time and remain recognisably themselves.** Live changes are valuable when the character can keep performing through them. We need to know [which changes work live](playable-character.md#how-much-can-change-live) and where a different fit is worth the interruption. That decision tells wardrobe creators which shapes their clothes must follow.
+**Add hair that belongs to the character but can grow, move and be restyled independently.** Keep the earlier base free of baked hair and shadows. Try an isolated hairstyle from Nano Banana against the approved character. We need to find out how much its sculpt can tell us about the strands and their attachment.
 
-- [ ] **7.1** Weight and muscle can increase or decrease independently.
-- [ ] **7.2** Changes in stature and proportions preserve believable movement.
-- [ ] **7.3** Younger and older adult versions retain the same identity.
-- [ ] **7.4** What range of live change is reliable, and what does it cost?
+- [ ] **7.1** Can an isolated hair turnaround and sculpt improve on our [existing grooms](hair.md) for shape, strand direction and root placement?
+- [ ] **7.2** Distinct haircuts fit the same moving scalp and remain editable.
+- [ ] **7.3** Facial hair, eyebrows and eyelashes follow the face through expressions.
+- [ ] **7.4** Growth, trims, shaving and restyling persist across sessions.
+- [ ] **7.5** Hair moves, collides and settles believably during the showcase.
 
-## Phase 8. Hair and grooming
+## Phase 8. Clothing and accessories
 
-**Let the same character grow, cut and restyle their hair while keeping the face and performance intact.** We already have [editable grooms](hair.md) and [facial hair studies](facial-hair.md). When the animator reopens a scene, the new cut should still fit the person and move naturally with them.
+**Let players dress the same person for a swim or a winter walk without breaking the performance.** We want garments whose construction, fit and drape make sense on different bodies. Investigate high-end pattern and panel workflows and [NVIDIA’s cloth research](playable-character.md#clothing-and-the-nvidia-experiment). Our responsibility is to deliver useful assets and describe what the receiving engine needs to do.
 
-- [ ] **8.1** Distinct hairstyles are interchangeable on the same head.
-- [ ] **8.2** Facial hair, brows and lashes follow expressions naturally.
-- [ ] **8.3** Growth, trims and shaving persist across sessions.
-- [ ] **8.4** Hair moves and settles convincingly within the target’s capabilities.
+- [ ] **8.1** What does a garment built from panels and draped on the body need to carry into a game?
+- [ ] **8.2** Swimwear and fitted clothing swap cleanly without leaving permanent changes to the body.
+- [ ] **8.3** Winter layers, footwear, hair and accessories work together during movement.
+- [ ] **8.4** Can the same garment design fit the different builds in the cast?
+- [ ] **8.5** Which drape and clipping improvements survive export, and which depend on runtime simulation?
+- [ ] **8.6** The same showcase holds up across the cast with independent outfit and hairstyle swaps.
 
-## Phase 9. Clothing and accessories
+## Phase 9. Portable character delivery
 
-**Let players dress the same person for a swim or a winter walk without breaking the performance.** The [earlier wardrobe](../pipeline/wardrobe.py) tied some garment and skin choices to hairstyle. On replay, swapping a coat should change how the fabric hangs and how it touches the body. The person underneath should stay the same.
+**Give another team a character they can use and change after closing our tools.** A convincing demo can hide a broken import. The strongest evidence is an animator successfully changing the dialogue, walk and outfit in a clean project. We supply the [assets and examples](character-portability.md). Thrum is the primary target. The receiving engine owns gameplay and runtime simulation.
 
-- [ ] **9.1** Fitted outfits and swimwear swap cleanly across body types.
-- [ ] **9.2** Winter layers and accessories work together with the body and hair.
-- [ ] **9.3** How far can a moving body change before clothes need refitting?
-- [ ] **9.4** Does simulation, including the [NVIDIA candidate](playable-character.md#clothing-and-the-nvidia-experiment), improve movement and clipping enough to justify its cost?
-- [ ] **9.5** The complete performance survives independent changes to outfit, hair and build.
-
-## Phase 10. Portable character delivery
-
-**Give another team a character they can use and change after closing our tools.** A convincing demo can hide a broken import. The strongest evidence is an animator successfully changing the dialogue, walk and outfit in a clean project. We supply the [assets and examples](character-portability.md). The receiving engine owns gameplay and runtime simulation.
-
-- [ ] **10.1** The kit includes editable source, portable assets and clear redistribution rights.
-- [ ] **10.2** Thrum has a native character sample and reproducible feature requests for verified gaps.
-- [ ] **10.3** The Three.js demo and Godot import show what works out of the box.
-- [ ] **10.4** What quality and performance can teams expect in dialogue, gameplay and crowds?
-- [ ] **10.5** An independent animator can adapt the kit without our pipeline.
-- [ ] **10.6 · Unity · deferred.** The kit and edits work in a clean Unity project.
-- [ ] **10.7 · Unreal Engine · deferred.** The kit and edits work in a clean Unreal project.
+- [ ] **9.1** The kit includes editable source, portable assets and clear redistribution rights.
+- [ ] **9.2** Native Thrum playback makes clear which body, face and clothing features work. Verified gaps have [reproducible feature requests](character-portability.md#draft-requests-for-the-thrum-repository).
+- [ ] **9.3** The Three.js demo and Godot import show what works out of the box.
+- [ ] **9.4** What quality and performance can teams expect in dialogue, gameplay and crowds?
+- [ ] **9.5** An independent animator can adapt the kit without our pipeline.
+- [ ] **9.6 · Unity · deferred.** The kit and edits work in a clean Unity project.
+- [ ] **9.7 · Unreal Engine · deferred.** The kit and edits work in a clean Unreal project.
 
 Design for both deferred targets now. Leave [editor validation](character-portability.md#required-editor-checks-deferred) open until explicitly requested.
 
-## Phase 11. Production and scale
+## Phase 10. Production and scale
 
 **Make a whole cast affordable to produce at the quality we demonstrated for one person.** Our [earlier cast run](../proof/62-generalisation/README.md) stopped before release and repeatability checks finished. We need to know how many usable kits we can deliver across the seven, including the cost of failures, rework and human attention. That evidence should guide [optimisation decisions](sculpt-pipeline.md#fast-iteration-and-batch-production), including whether Rust is worthwhile.
 
-- [ ] **11.1** Characters across the cast can reuse the library without bespoke integration.
-- [ ] **11.2** Which quality decisions can scripts make reliably, and which need judgement?
-- [ ] **11.3** What throughput and cost per accepted character can we sustain, including interruptions?
-- [ ] **11.4** A [fresh agent](sculpt-pipeline.md#skills-and-handoff-for-fresh-agents) can reproduce, diagnose and extend a build without this conversation.
-- [ ] **11.5** How many of the seven reach a usable, rigged and dressed character kit without individual fixes?
+- [ ] **10.1** Characters across the cast can reuse the library without bespoke integration.
+- [ ] **10.2** Which quality decisions can scripts make reliably, and which need judgement?
+- [ ] **10.3** How many accepted characters per machine-hour can we sustain, and at what cost including retries and interruptions?
+- [ ] **10.4** A [fresh agent](sculpt-pipeline.md#skills-and-handoff-for-fresh-agents) can reproduce, diagnose and extend a build without this conversation.
+- [ ] **10.5** How many of the seven reach a usable, rigged and dressed character kit without individual fixes?
+
+## Phase 11. Body transformation and ageing (stretch goal)
+
+**Let a game show the same person at different weights, levels of muscularity and ages by swapping complete characters between scenes.** Each [state](playable-character.md#complete-character-states) stands on its own with a fitted body and facial rig, skin, hair and wardrobe. A player should recognise the person, the outfit they chose and the way they move. Smooth transitions are a separate research question and can be left out entirely.
+
+Body fat and muscle each run from **1 to 5**, with **3,3** the natural build. The expense depends on how much of the original character survives a change of build. Learn that from contrasting states before committing to the full set. Explore adult age separately.
+
+- [ ] **11.1** Can we sculpt a recognisable variation of one character from a new turnaround while changing only body fat?
+- [ ] **11.2** Does that variation hold up as a fully rigged, dressed and groomed character in the same performance?
+- [ ] **11.3** What can we reuse when changing muscle independently? What does each additional finished state cost to build, test and store?
+- [ ] **11.4** A recipient can swap states between scenes and keep the same animation, dialogue, outfit and hairstyle choices.
+- [ ] **11.5** All 25 combinations have replayable turnarounds and sculpts of the same person.
+- [ ] **11.6** The production scripts deliver a complete, tested character kit for each build. Which states still need individual work?
+- [ ] **11.7** Younger and older adult versions of the same person work as complete characters in the showcase.
