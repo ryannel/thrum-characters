@@ -117,3 +117,117 @@ class NeutralBand:
         strength=.87*outside*ramp(.06,.65,valid[ok])
         tone+=strength[:,None]*np.clip(smooth[ok],-34.,34.)
 
+
+def exposure(rgb):
+    linear=((rgb.astype('f')+14.025)/269.025)**2.4
+    return np.log2(linear@np.float32([.2126,.7152,.0722]))
+
+
+def mouth_axis(distance):
+    """Signed side of the curved lip. Keep the centre at zero exposure."""
+    n=distance.shape[1]
+    x=np.arange(n,dtype='f')+.5-n/2.
+    core=np.any(distance==0,axis=0)
+    span=np.max(abs(x[core]),initial=1.)
+    return np.sin(np.clip(x/span,-1.,1.)*(np.pi/2.))
+
+
+def lateral_ev(pixels,reference,distance):
+    """Estimate one side-to-side light term, never a new lip colour.
+
+    Compare *differences from the same UVs* on the neutral skin. A natural
+    asymmetric mark already present there cancels out. Demand the same
+    direction from both the lip and a separate strip of neighbouring skin.
+    Compare exactly the covered samples at full resolution. Excluding
+    samples with a *large* difference biases the result where a moving
+    edge exposes bright or dark skin predominantly on one side.
+    """
+    diff=exposure(reference)-exposure(pixels[:,:,:3])
+    axis=mouth_axis(distance)
+    valid=pixels[:,:,3]>127
+    paired=valid&valid[:,::-1]
+    side=(axis>.35)&(axis<.98)
+    bias=.5*(diff-diff[:,::-1])
+    votes=[]
+    for zone in (distance==0,(distance>3.)&(distance<13.)):
+        sample=side&zone&zone[:,::-1]
+        keep=sample&paired
+        if keep.sum()<max(24,sample.sum()*.4):
+            return 0.
+        values=bias[keep]/np.broadcast_to(axis,diff.shape)[keep]
+        # A local crease, highlight or small mark cannot establish slope.
+        lo,hi=np.percentile(values,[33,67])
+        if lo<=0<=hi:
+            return 0.
+        votes.append(float(np.median(values)))
+    if votes[0]*votes[1]<=0:return 0.
+    return min(votes,key=abs)
+
+
+def common_ev(votes):
+    """Require a two-thirds majority across poses, then cap each pose."""
+    votes=np.asarray(votes,dtype='f')
+    signs=np.sign(votes)
+    if abs(signs.sum())<len(signs)*2/3:return np.zeros_like(votes,dtype='f')
+    centre=np.median(votes)
+    bound=min(.5,abs(centre))
+    values=np.clip(votes*np.sign(centre),0.,bound)
+    return np.sign(centre)*values*ramp(.08,.2,values)
+
+
+def balance_tile(pixels,reference,outside,protected=None,core_gain=None):
+    """Keep broad *skin* exposure consistent across measured mouth actions.
+
+    The mouth atlas intentionally extends onto the cheek. Projecting each
+    photograph there at full strength reintroduces the light on the source
+    chin. Use an area average outside the lip, in the same UV positions as
+    the finished skin. Retain the high band and all coverage and normals.
+    """
+    from surface_light import apply_gain, smooth
+    n=len(reference)
+    sample=cv2.resize(pixels,(n,n),interpolation=cv2.INTER_AREA).astype('f')
+    coverage=sample[:,:,3]/255.
+    # An extreme individual sample cannot set the exposure of its neighbours.
+    # Average in stops so dark and light skin have the same attenuation.
+    diff=exposure(reference)-exposure(sample[:,:,:3])
+    valid=outside*ramp(.16,.55,coverage)*ramp(2.,1.,abs(diff))
+    sigma=n/32.
+    # A pore or isolated mark can survive area resampling on a small
+    # atlas. A median changes its vote only, never the detailed texels.
+    robust=cv2.medianBlur(diff,3)
+    diff=np.where(cv2.erode(valid,np.ones((3,3),'B'))>.5,robust,diff)
+    weight=smooth(valid,sigma)
+    estimate=smooth(diff*valid,sigma)/np.maximum(weight,.001)
+    # A stop is a factor of two in exposure. Do not recover extreme black
+    # texels or transfer the sharp edge of a wrinkle, pore or shadow.
+    gain=np.clip(estimate,-1.,1.)*ramp(.04,.21,abs(estimate))
+    gain*=outside*ramp(.06,.42,weight)
+    amount=cv2.resize(gain,(len(pixels),)*2,interpolation=cv2.INTER_LINEAR)
+    if protected is not None:amount[protected]=0.
+    if core_gain is not None:amount+=core_gain
+    amount[pixels[:,:,3]==0]=0.
+    apply_gain(pixels[:,:,:3],amount)
+    return float(np.max(abs(amount)))
+
+
+def balance_atlas(atlas,skin,rect):
+    """Eight broad pose tiles. The speech strip already stops at the lip."""
+    from surface_light import lip_distance
+    width=atlas.shape[1]//4
+    if atlas.shape[1]!=4*width or atlas.shape[0] not in (2*width,5*width//2):
+        raise ValueError('Expected eight primary mouth tiles')
+    def at(a,step):
+        y,x=(np.indices((step,step),dtype='f')+.5)/step
+        u,v=x*rect[2]+rect[0],y*rect[3]+rect[1]
+        return cv2.remap(a,u*a.shape[1]-.5,v*a.shape[0]-.5,cv2.INTER_LINEAR)
+    reference=at(skin,width//4).astype('f')
+    coarse=at(lip_distance(),width//4)
+    distance=at(lip_distance(),width)
+    outside=ramp(.8,5.,coarse)
+    shoulder=(1.-ramp(.8,5.,distance))*mouth_axis(distance)
+    tiles=[atlas[b:b+width,a:a+width] for b in (0,width) for a in range(0,4*width,width)]
+    neutral=at(skin,width)
+    votes=[lateral_ev(tile,neutral,distance) for tile in tiles]
+    return [balance_tile(tile,reference,outside,distance==0,shoulder*ev)
+            for tile,ev in zip(tiles,common_ev(votes))]
+

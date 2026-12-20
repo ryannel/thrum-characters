@@ -29,3 +29,16 @@ test('cross-generation speech and expression tiles fail before drawing',()=>{
   assert.throws(()=>check([now,now],frame(1536,3072)),AssetMismatch)
   checkLayouts({lipAtlas:{layout:[4,2]}},[old,old],null,null)
 })
+
+test('only a matching compact capture can occupy the cheek colour strip',()=>{
+  const tint={rect:[.26,.55,.48,.2375],width:768,height:224,row:0,neutral:128,scale:127,source:'stretch'}
+  const frame={image:{width:1536,height:4096}}
+  const load=(cheekColour,turn,texture=frame)=>checkLayouts(
+    {strainAtlas:{compact:{cheekColour},turn}},null,texture,null)
+  load(tint)
+  load(undefined)
+  assert.throws(()=>load(tint,{}),AssetMismatch)
+  assert.throws(()=>load(tint,null,null),AssetMismatch)
+  for(const mutation of [{source:'gentle'},{row:2},{width:384},{scale:255},{rect:[]},{rect:null}])
+    assert.throws(()=>load({...tint,...mutation}),AssetMismatch)
+})

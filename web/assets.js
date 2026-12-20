@@ -3,6 +3,22 @@
 // and catches files that change while a new build is being installed.
 export class AssetMismatch extends Error {}
 
+// The scalp cards and beard load outside the face material pass. Share
+// the unlit switch without replacing the alpha filter or moving the mesh.
+export function inspectPigment(material,displayMode){
+  if(!material||!displayMode)return
+  const compile=material.onBeforeCompile,key=material.customProgramCacheKey()
+  material.customProgramCacheKey=()=>key+'-pigment'
+  material.onBeforeCompile=(shader,renderer)=>{
+    compile.call(material,shader,renderer)
+    shader.uniforms.inspectMode=displayMode
+    shader.fragmentShader='uniform int inspectMode;\n'+shader.fragmentShader
+      .replace('#include <colorspace_fragment>',`
+        if(inspectMode==1)gl_FragColor.rgb=diffuseColor.rgb;
+        #include <colorspace_fragment>`)
+  }
+}
+
 export async function readAsset(path,file,resources,request=fetch){
   const revision=resources?.[file]
   if(resources&&!/^[0-9a-f]{64}$/.test(revision))throw new AssetMismatch('Missing revision for '+file)
@@ -30,11 +46,19 @@ export async function readMap(loader,path,file,resources){
 }
 
 export function checkLayouts(info,lips,strain,orbital){
+  const tint=info.strainAtlas?.compact?.cheekColour
+  if(tint && (info.strainAtlas.turn || strain?.image?.width!==1536 || strain?.image?.height!==4096 ||
+    tint.source!=='stretch' || tint.row!==0 || tint.width!==768 || tint.height!==224 ||
+    tint.neutral!==128 || tint.scale!==127 || !Array.isArray(tint.rect) ||
+    tint.rect.length!==4 || tint.rect.some((x,i)=>x!==[.26,.55,.48,.2375][i])))
+    throw new AssetMismatch('Invalid compact cheek colour chart')
   if(info.lipAtlas){
     const {layout,voiceRow}=info.lipAtlas
-    const [a,b]=lips.map(t=>t.image)
+    const [a,b,study]=lips.map(t=>t.image)
     if(!a||!b||a.width!==b.width||a.height!==b.height)
       throw new AssetMismatch('Lip colour and normal sizes disagree')
+    if(study&&(a.width!==study.width||a.height!==study.height))
+      throw new AssetMismatch('Different mouth layout in material study')
     if(layout){
       const [cols,rows]=layout
       const tile=a.width/cols

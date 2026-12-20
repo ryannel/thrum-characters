@@ -49,6 +49,11 @@ def expression_contract(model,fit,portable,models):
                 check(entry['source'] in expected and entry.get('rest') in expected|{None} and
                       0<=entry['weight']<=1,'Invalid projected relief source')
         check(not chart.get('turn'),'Compact relief cannot use an unobserved oblique expression')
+        if 'cheekColour' in provenance:
+            tint=dict(rect=[.26,.55,.48,.2375],width=768,height=224,row=0,
+                      neutral=128,scale=127,source='stretch')
+            check(provenance['cheekColour']==tint and tint['source'] in expected and
+                  (chart.get('width'),chart.get('height'))==(1536,4096),'Invalid compact cheek colour')
     for level in models:
         check({'__'+k for k in inferred}<=set(level['correctives']),'Missing transferred expression')
     return dict(observed=sorted(expected),inferred=sorted(inferred),priorSha256=prior['priorSha256'])

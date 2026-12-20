@@ -20,13 +20,19 @@ async function loadSubject(id,level=0,framebufferSamples=0){
   const path='/characters/'+id+'/'
   const tex=new T.TextureLoader()
   const info=await fetch(path+'asset.json',{cache:'no-cache'}).then(r=>r.json())
+  const studyMaps=!!(import.meta.env?.DEV&&info.surfaceStudy?.baseline&&
+    new URLSearchParams(location.search).get('skin')!=='base')
+  if(studyMaps&&info.surfaceStudy.baseline!==info.resources?.['surfaces/combined.jpg'])
+    throw new AssetMismatch('Material study uses a different head')
+  if(studyMaps)info.surfaces=[...(info.surfaces||[]),'baseline']
   // A new portrait can be inspected before its distance meshes are ready.
   if(level&&!info.levels[level])level=0
   const map=file=>readMap(tex,path,file,info.resources)
   const [gltf,wrinkle,lidMap,lipAtlas,orbital,strain]=await Promise.all([
     readAsset(path,'lod'+level+'.glb',info.resources).then(bytes=>new GLTFLoader().parseAsync(bytes,path)),
     map('wrinkles.png'),map('blink.png'),
-    info.lipAtlas?Promise.all([info.lipAtlas.albedo,info.lipAtlas.normal].map(map)):[],
+    info.lipAtlas?Promise.all([info.lipAtlas.albedo,info.lipAtlas.normal,
+      studyMaps&&info.surfaceStudy.labial].filter(Boolean).map(map)):[],
     level===0&&info.orbitalAtlas?map(info.orbitalAtlas.file):null,
     info.strainAtlas?map(info.strainAtlas.file):null
   ])
@@ -51,10 +57,20 @@ async function loadSubject(id,level=0,framebufferSamples=0){
     if(forearm)forearm.rotation.x=.47
   }
   const face=obj.getObjectByName('Face'),groom=obj.getObjectByName('Groom')
+  // A local, hash-checked material study can exercise the next bake on
+  // a fixed head. Published builds always use their embedded normals.
+  if(studyMaps&&level===0){
+    const n=await map('surfaces/study-normal.png')
+    if(n.image.width!==info.sizes[0]||n.image.height!==info.sizes[0])
+      throw new AssetMismatch('Wrong normal resolution for study')
+    n.flipY=false
+    face.material.normalMap?.dispose()
+    face.material.normalMap=n
+  }
   const scalp=face.material.map,samples=new Map()
   lipAtlas.forEach((t,i)=>{
     t.flipY=false
-    t.colorSpace=i===0?T.SRGBColorSpace:T.NoColorSpace
+    t.colorSpace=i===1?T.NoColorSpace:T.SRGBColorSpace
     t.anisotropy=4
   })
   if(orbital){
@@ -66,20 +82,23 @@ async function loadSubject(id,level=0,framebufferSamples=0){
     strain.flipY=false
     strain.colorSpace=T.NoColorSpace
     strain.userData.turn=info.strainAtlas.turn
+    strain.userData.cheekColour=info.strainAtlas.compact?.cheekColour
     strain.anisotropy=4
   }
   const surface=finish(obj,wrinkle,lidMap,lipAtlas,info.oralLight,info.orbital,info.ocular,orbital,strain,framebufferSamples)
   const beard=level===0&&info.beard?beardLayer(face,obj.getObjectByName('Head'),info,
-    await readAsset(path,info.beard.file,info.resources)):null
+    await readAsset(path,info.beard.file,info.resources),surface.debug):null
   let version=0
   function study(key){
     if(!key)return Promise.resolve(scalp)
     if(!samples.has(key)){
-      const suffix=key==='combined'&&level>0&&info.sizes?.[level]?'-lod'+level:''
+      const baked=key==='combined'||key==='baseline'
+      const suffix=baked&&level>0&&info.sizes?.[level]?'-lod'+level:''
       const area=key.startsWith('coverage-')?'process/':'surfaces/'
-      const file=area+key+suffix+'.jpg'
-      const image=(key==='combined'?map(file):tex.loadAsync(path+file)).then(img=>{
-        const size=key==='combined'&&info.sizes?.[level]
+      const file=baked?studyMaps&&key==='combined'?'surfaces/study-colour'+suffix+'.png':
+        'surfaces/combined'+suffix+'.jpg':area+key+'.jpg'
+      const image=(baked?map(file):tex.loadAsync(path+file)).then(img=>{
+        const size=baked&&info.sizes?.[level]
         if(size&&(img.image.width!==size||img.image.height!==size))
           throw new AssetMismatch('Wrong skin resolution in '+file)
         img.flipY=false
@@ -102,7 +121,8 @@ async function loadSubject(id,level=0,framebufferSamples=0){
     face.material.map=map
     if(beard)beard.combined=key==='combined'
     surface.comparison.value=alt
-    surface.labialEnabled.value.set(+(key==='combined'&&lipAtlas.length>0),+(right==='combined'&&lipAtlas.length>0))
+    const lips=k=>k==='combined'&&lipAtlas[2]?2:+((k==='combined'||k==='baseline')&&lipAtlas.length>0)
+    surface.labialEnabled.value.set(lips(key),lips(right))
     if(groom)groom.visible=hair||!key
     // Keep only the current study pair. A discarded in-flight image is
     // released on completion, and cannot overwrite a newer pair.
@@ -433,8 +453,8 @@ export class Studio {
   }
   pose(y,d){this.fly(new T.Vector3(0,y,0),new T.Vector3(0,0,d),false)}
   debug(key){
-    this.active.surface.view(views.indexOf(key))
-    if(this.active.beard)this.active.beard.beauty=key==='Beauty'
+    this.active.surface.view(views.indexOf(key==='Flat'?'Albedo':key))
+    if(this.active.beard)this.active.beard.beauty=key==='Beauty'||key==='Flat'
   }
   apply(weights,motion,detail=1,move=1){
     const {face,surface,obj}=this.active
@@ -442,7 +462,7 @@ export class Studio {
     face.apply(weights)
     const beard=this.active.beard
     if(beard){
-      beard.mesh.visible=beard.combined&&beard.beauty!==false
+      beard.mesh.visible=beard.combined&&beard.beauty!==false&&beard.enabled!==false
       beard.update()
     }
     const tracedAperture=surface.trace?.update(weights)

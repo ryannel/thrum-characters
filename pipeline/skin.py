@@ -276,6 +276,12 @@ def composite(d,fit=None,mesh=None):
     # Sample the same physical surface on either side of the UV seam.
     band=np.asarray(Image.open(src/'boundary.png'))
     lock=1-band[:,:,3].astype('f')/255
+    if fit.identity:
+        from surface_light import ear_support,ear_mask,registration
+        matched=registration(src)
+        # A fold on the *visible* ear can face backwards. Keep the
+        # angular colour and normal together on those texels.
+        lock+=(1.-lock)*ear_mask(ear_support(conf),matched)
     skin=mix(band[:,:,:3].astype('f'),skin,lock)
     ratio=native_tone(src,tone)
     neck=read(src/'boundary-neck.png').astype('f')
@@ -371,6 +377,9 @@ def composite(d,fit=None,mesh=None):
         roots(fit,mesh,skin)
         from pinna_material import apply as pinna_material
         pinna_material(fit,mesh,skin,normal,orm)
+        from surface_light import apply as balance_light
+        lighting=balance_light(src,skin,normal,matched,(p,uv*[1,-1]+[0,1],tri))
+        if lighting:print(fit.d.name,'fixed exposure correction',lighting)
         if growth is not None:
             fit.growth_material=growth.transfer(skin,orm,src)
             orm=growth.pack(orm)

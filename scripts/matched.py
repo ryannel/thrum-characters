@@ -29,7 +29,9 @@ def test_maps(page,folder,name):
       const face=studio.active.obj.getObjectByName('Face').material
       for(const f of files){
         const src=await fetch(base+f).then(r=>r.blob())
-        const img=await createImageBitmap(src,{colorSpaceConversion:"none"})
+        // The glTF loader keeps the packed channels independent. The
+        // alpha of ORM stores the fraction of skin visible through hair.
+        const img=await createImageBitmap(src,{colorSpaceConversion:"none",premultiplyAlpha:"none"})
         const bind=t=>{t.image=img;t.needsUpdate=true}
         if(f==='skin.jpg')bind(face.map)
         if(f.startsWith('neck'))studio.active.obj.traverse(o=>{

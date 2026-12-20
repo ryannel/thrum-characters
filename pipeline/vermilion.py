@@ -299,6 +299,9 @@ def atlas(fit,mesh,out):
     out.mkdir(exist_ok=True,parents=True)
     for name,layers in [('labial',result),('labial-n',normals_out)]:
         merged=pack(layers)
+        if name=='labial' and neutral_skin.is_file():
+            from perioral_light import balance_atlas
+            balance_atlas(merged,read(neutral_skin),[*START,SPAN,SPAN])
         Image.fromarray(merged).save(out/(name+'.png'),compress_level=3)
     return dict(rect=[.385,.555,.23,.23],states=list(STATES),layout=[4,2],
                 voiceRow=dict(states=list(voice),crop=[.25,.3125,.5,.5],tileSize=SIZE//2,offsetY=2*SIZE,fallback=fallback) if voice else None,albedo='labial.png',normal='labial-n.png',

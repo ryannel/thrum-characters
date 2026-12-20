@@ -202,7 +202,7 @@ const wrinkles=`
       }
     #endif
     // Reserve the coefficient chart above the first active skin texel.
-    #ifdef CHEEK_TURN
+    #if defined(CHEEK_TURN) || defined(CHEEK_COLOUR)
       bool onCheek=sq.y>.154;
     #else
       bool onCheek=true;
@@ -244,6 +244,17 @@ const wrinkles=`
       float shade=dot((f0+f1+f2+f3)*.25-vec4(128./255.),activeFold)*(255./216.);
       profileSlope+=vec2(dot(f0-f1,activeFold),dot(f2-f3,activeFold))*1.31*foldResponse.x*(1.-.49*rolled);
       pressure+=shade*foldResponse.y*(1.-rolled);
+      #ifdef CHEEK_COLOUR
+        // The compact chart records the residual hue of a darkening
+        // fold, after subtracting the colour in the resting pigment.
+        // Sample it with the moving skin and the same pose weights.
+        vec2 tintUV=(vMapUv-vec2(.26,.55))/vec2(.48,.2375);
+        if(displayMode!=1 && min(tintUV.x,tintUV.y)>0. && max(tintUV.x,tintUV.y)<1.){
+          vec2 inner=clamp(tintUV*vec2(768.,224.),vec2(.5),vec2(767.5,223.5));
+          vec3 curve=(textureLod(foldAtlas,inner/vec2(1536.,4096.),0.).rgb-vec3(128./255.))*(255./127.);
+          diffuseColor.rgb*=exp(2.18*min(0.,shade*foldResponse.y*(1.-rolled))*curve);
+        }
+      #endif
     }
   #endif
   #ifdef UPPER_RELIEF
@@ -426,6 +437,7 @@ export function finish(obj,wrinkleMap,blinkMap,labial=[],oralData=null,ocular=nu
   const hasLower=strainMap&&strainMap.image.height>=3568
   const hasTint=strainMap&&strainMap.image.height===4096
   const cheekTurn=hasTint&&strainMap.userData?.turn?.width===384&&strainMap.userData.turn.height===224
+  const cheekColour=hasTint&&!!strainMap.userData?.cheekColour
   const strainWeights={value:new T.Vector4(0,0,0,0)},strainDetail={value:1}
   const tearCentre={value:new T.Vector4(...(optics?.tear??[-11,-2.36,-11,-2.36]))}
   const liningMap={value:obj.getObjectByName('Lid_margin')?.material?.map||null}
@@ -602,6 +614,16 @@ export function finish(obj,wrinkleMap,blinkMap,labial=[],oralData=null,ocular=nu
                 totalSpecular*=mix(.18,1.,texelRoughness.a);
               #endif
               vec3 outgoingLight = totalDiffuse*(1.-.045*wetLip) + foldAO*skinPanel(totalSpecular,wetLip)`)
+          // A working preview can compare colour bakes on the same posed
+          // mouth. Published assets need no extra sampler or texture fetch.
+          if(labial[2]){
+            shader.uniforms.labialStudy={value:labial[2]}
+            shader.fragmentShader=`uniform sampler2D labialStudy;
+              vec4 sampleLip(float layer,vec2 at,vec2 dx,vec2 dy){
+                if(layer>1.5)return textureGrad(labialStudy,at,dx,dy);
+                return textureGrad(labialColor,at,dx,dy);
+              }\n`+shader.fragmentShader.replaceAll('textureGrad(labialColor,','sampleLip(enabled,')
+          }
           shader.fragmentShader='uniform vec4 namedSmile; uniform float closedSmile; uniform float speechLips[8]; uniform sampler2D labialColor; uniform sampler2D labialTangent; uniform vec2 labialEnabled; uniform vec4 labialWeights;\n'+shader.fragmentShader
         }else eyeShader(shader,{eyePose,lids,narrow,liningMap,tearCentre,measured:orbit.measured,curves:orbit.curves,irisRadius:{value:optics?.radius??5.93},irisFill:{value:optics?.fill??.16},
           panelProfile:{value:new T.Vector4(...(optics?.panel??[0,0,1,1]))},
@@ -615,14 +637,16 @@ export function finish(obj,wrinkleMap,blinkMap,labial=[],oralData=null,ocular=nu
     if(skin&&strainMap)mat.defines={...mat.defines,STRAIN_ATLAS:1}
     if(skin&&hasLower)mat.defines={...mat.defines,LOWER_RELIEF:1}
     if(skin&&cheekTurn)mat.defines={...mat.defines,CHEEK_TURN:1}
+    if(skin&&cheekColour)mat.defines={...mat.defines,CHEEK_COLOUR:1}
     if(skin&&hasTint)mat.defines={...mat.defines,BROW_TINT:1}
     if(skin&&hasUpper)mat.defines={...mat.defines,UPPER_RELIEF:1}
     if(skin&&orbitalMap)mat.defines={...mat.defines,ORBITAL_DETAIL:1}
     if(skin&&voice)mat.defines={...mat.defines,LABIAL_VOICE:1}
+    if(skin&&labial[2])mat.defines={...mat.defines,LABIAL_STUDY:1}
     if(skin&&eight)mat.defines={...mat.defines,LABIAL_EIGHT:1}
     if(skin&&grid)mat.defines={...mat.defines,LABIAL_GRID:1}
     if(skin&&optics?.contact)mat.defines={...mat.defines,LID_CONTACT:1}
-    mat.customProgramCacheKey=()=>mat.name+'-v7'+(skin&&cheekTurn?'-roll':'')+(voice?'-voice':eight?'-eight':grid?'-six':'')+(skin&&orbitalMap?'-orbital':'')+(skin&&strainMap?'-strain':'')+(skin&&hasUpper?'-upper':'')+(skin&&hasLower?'-lower':'')+(skin&&hasTint?'-tint':'')
+    mat.customProgramCacheKey=()=>mat.name+'-v7'+(skin&&cheekTurn?'-roll':'')+(skin&&cheekColour?'-colour':'')+(voice?'-voice':eight?'-eight':grid?'-six':'')+(skin&&orbitalMap?'-orbital':'')+(skin&&strainMap?'-strain':'')+(skin&&hasUpper?'-upper':'')+(skin&&hasLower?'-lower':'')+(skin&&hasTint?'-tint':'')
     mat.onBeforeCompile=(shader,renderer)=>{
       edit.call(mat,shader,renderer)
       if(transport){
@@ -648,15 +672,24 @@ export function finish(obj,wrinkleMap,blinkMap,labial=[],oralData=null,ocular=nu
       }
       shader.uniforms.displayMode=debug
       shader.uniforms.depthCenter=depthCenter
-      shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',skin||neck?grade.replace('gl_FragColor.rgb=graded;',`
+      const tooth=mat.name==='Teeth'&&trace&&mat.map
+      shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',skin||neck||tooth?grade.replace('gl_FragColor.rgb=graded;',`{
         vec3 luma=vec3(.2126,.7152,.0722);
         float grey=dot(graded,luma);
         float shoulder=smoothstep(.15,.698,grey);
         // Keep part of the pre-film chromaticity as short wavelengths
         // brighten. Limit the correction in deep shadow and at wet glints.
         vec3 dye=incoming*(grey/max(.003,dot(incoming,luma)));
-        vec3 hue=mix(grey+(graded-grey)*1.063,dye,.47*shoulder);
-        gl_FragColor.rgb=clamp(hue,vec3(.0),vec3(1.));`):grade)
+        ${tooth?`
+        // The turning part of the arcade loses its yellow-red gradient
+        // in the film shoulder. Follow the lateral through first premolar
+        // islands, leaving the central and rear reflections alone.
+        float island=vMapUv.x*8.;
+        float turn=smoothstep(.5,2.5,island)*(1.-smoothstep(3.5,4.5,island));
+        float maxilla=1.-step(.5,vMapUv.y);
+        vec3 hue=mix(graded,dye,.47*shoulder*turn*maxilla);`:`
+        vec3 hue=mix(grey+(graded-grey)*1.063,dye,.47*shoulder);`}
+        gl_FragColor.rgb=clamp(hue,vec3(.0),vec3(1.));}`):grade)
       if(skin||neck){
         shader.fragmentShader=shader.fragmentShader.replace('#include <shadowmap_pars_fragment>',softShadow)
           .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n tissueNormal=nonPerturbedNormal;')
