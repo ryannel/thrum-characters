@@ -62,6 +62,23 @@ def invoke(home, *args, missing=False):
 def sample():
     with tempfile.TemporaryDirectory(dir=BANK) as tmp:
         home = Path(tmp)
+        # Match raster.py flags. Never replace or delete the working library.
+        started = time.perf_counter()
+        subprocess.run(
+            [
+                "c++",
+                "-std=c++17",
+                "-O3",
+                "-shared",
+                "-fPIC",
+                ROOT / "pipeline/raster.cpp",
+                "-o",
+                home / "raster.so",
+            ],
+            env=ENV | {"TMPDIR": str(home)},
+            check=True,
+        )
+        compile_seconds = round(time.perf_counter() - started, 4)
         local = home / "inputs/orla"
         local.mkdir(parents=True)
         for k in ["sheet", "normal", "depth"]:
@@ -87,6 +104,23 @@ def sample():
         again = execute("unchanged", "orla")
         assert first["builds"] == again["builds"]
         assert all(s["state"] == "reuse" for s in again["stages"])
+        # Remove unrelated diagnostic branches. The strict hull still fixes
+        # the depth offsets, even for the separate arm initialization.
+        candidate = copy.deepcopy(recipe)
+        candidate["stages"] = [
+            s for s in candidate["stages"] if s["id"] in {"strict", "arms", "guided"}
+        ]
+        (home / "candidate.json").write_text(json.dumps(candidate))
+        slim = execute(
+            "candidate",
+            home / "candidate.json",
+            "--inputs",
+            local,
+            folder=home / "lean",
+        )
+        assert slim["builds"] == {
+            k: first["builds"][k] for k in ("strict", "arms", "guided")
+        }
         plan = execute("editPlan", home / "edit.json", "--plan")
         edit = execute("edit", home / "edit.json")
         for r in (plan, edit):
@@ -117,6 +151,7 @@ def sample():
         )
         return dict(
             sample=measurements,
+            compileSeconds=compile_seconds,
             environment=first["environment"],
             original=first["builds"],
             edit=edit["builds"]["guided"],
@@ -139,12 +174,17 @@ if __name__ == "__main__":
         json.dumps(
             dict(
                 samples=[r["sample"] for r in runs],
+                compileSeconds=[r["compileSeconds"] for r in runs],
                 medians=summary,
                 threads=1,
                 requestCount=0,
                 reviewCount=0,
                 retries=0,
-                **{k: v for k, v in runs[0].items() if k != "sample"},
+                **{
+                    k: v
+                    for k, v in runs[0].items()
+                    if k not in ("sample", "compileSeconds")
+                },
             ),
             indent=2,
         )

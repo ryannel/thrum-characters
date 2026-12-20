@@ -16,7 +16,7 @@ Work independently through the requested scope. “Complete Phase 3” covers al
 
 ### One place to review the work
 
-**The user and agent judge the same result in the [local viewer](http://127.0.0.1:5204/compare/?view=front&joined=).** It [currently covers heads](../proof/80-surface/README.md#look-at-the-same-surface). Extend it as each phase needs it, starting with the three rough sculpts. Either reviewer should be able to find a task, subject and build, inspect intermediate results and failures, and compare revisions offline without rebuilding.
+**The user and agent judge the same result in the local viewer.** Start with [rough sculpts](http://127.0.0.1:5204/sculpt/) or [the seven heads](http://127.0.0.1:5204/compare/?view=front&joined=). [Launch and replay instructions](../proof/81-sculpt/HANDOFF.md) cover the public fixture and private dependencies. Extend the viewer as each phase needs it. Either reviewer should be able to find a task, subject and build, inspect intermediate results and failures, and compare revisions offline without rebuilding.
 
 **Use the UI yourself throughout development.** Inspect the actual output, including the reloaded export where relevant. Check what changed against a baseline under matching conditions and look for regressions. Show the worst remaining failure alongside improvements. Measurements help explain what we see. A passing test alone cannot establish likeness, natural movement or a convincing surface.
 
@@ -64,13 +64,13 @@ For example, Phase 2 ends by generating Sanaa’s and Lev’s references with th
 
 Use the same starting experiment for each subject. Create a ten-view turnaround, derive depth and normals and attempt a rough sculpt. Workarounds are welcome. Show what failed and what the workaround contributed in the [shared review](#one-place-to-review-the-work). An explained failure can settle the question without a polished sculpt.
 
-20 December 2026 · [First ten-view attempts and measured replays](../proof/81-sculpt/README.md#first-intersection) expose disconnected wrists, distorted piers and lost wings.
+20 December 2026 · [Explore the findings in the viewer](http://127.0.0.1:5204/sculpt/?guide=1) or [revisit the first ten-view attempts](../proof/81-sculpt/README.md#first-intersection). The same reconstruction engine transfers across the three subjects. Hidden connections need another observation or an explicit assumption.
 
 - [x] **1.1** What breaks when we take one development character from a head to a full body? 20 December 2026 · One rounded section per arm reduces duplicate front intersections from 971 to 6 of 1,580 samples. Fingers fuse. [Compare](http://127.0.0.1:5204/sculpt/?v=2&a=7536fcccada19b7327969cbf97c0b930e4a9c6c4b3fb394ee48ed6c6bcc04b8a&b=28273f63ede40469f72f5f4ffcb77ef6400ac97a5702c293bdccd34647e6657f) · [Measurements](../proof/81-sculpt/trials.json)
 - [x] **1.2** How well does the same approach recover a building’s flat surfaces, edges and openings? 20 December 2026 · The passage survives. Explicit planes and depth-guided recesses restore the windows at the cost of assumed construction. [Compare](http://127.0.0.1:5204/sculpt/?v=1&a=79714489f92ae4543a6fc6584a6e74fd42a06c754bbfef68ee105aa43175c837&b=ccc0aa59a2fbb30cf8f8c0eae89fed865779f56ae7fe0f4c9bbaa96ebbd55346) · [Measurements](../proof/81-sculpt/trials.json)
 - [x] **1.3** What does a dragon reveal about unfamiliar anatomy, overlapping forms and thin features? 20 December 2026 · Assumed membranes improve frontal coverage but lose rear agreement. The tail and wing roots remain unresolved. [Compare](http://127.0.0.1:5204/sculpt/?v=5&a=f8eace34b3b6de7f4627a462a9e75dec85d705feed7ecf799e7fddb399e07ca7&b=28aca7bd1c1511f0064ccde6f6db12ea5c7fb256dec6d4aedb91397f72ff616b) · [Measurements](../proof/81-sculpt/trials.json)
 - [x] **1.4** Is general-purpose sculpting viable? 20 December 2026 · [Rough exteriors transfer](../proof/81-sculpt/README.md#what-generalises). Two different interiors give identical ten-view fields. [One extra angle](http://127.0.0.1:5204/sculpt/?a=fc86040290287691f70b7e179a2759e149274d1e8a7dbc5e59a62bd5332d7cad&b=d70523c6d18a41f71c864acec7c5248b1e6f6311d6e97e637a80fa47d889905e&mode=depth&source=depth&v=11&z=2) opens 447 of 540 rays. [Controlled test](../proof/81-sculpt/control.md)
-- [ ] **1.5** The [shared code](sculpt-pipeline.md#first-engineering-brief) supports what proved reusable across the trials. A contributor can add support for another subject without taking on human-specific assumptions.
+- [x] **1.5** The [shared code](sculpt-pipeline.md#first-engineering-brief) supports another subject without human assumptions. 20 December 2026 · A [public reel replay](../proof/81-sculpt/HANDOFF.md#public-replay) reproduced the [control report](../proof/81-sculpt/control.json) without templates, credentials or captures. [Orla replay and edit timings](../proof/81-sculpt/benchmark.json)
 
 ## Phase 2. Human reference generation
 

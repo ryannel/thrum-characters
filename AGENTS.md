@@ -16,21 +16,27 @@ reopen the user's exact build and view, then return a verified comparison.
 Keep [routine work scripted and replayable offline](docs/roadmap.md#scripts-ai-and-cost).
 Maintain the handoff and relevant skills so a fresh agent can resume.
 
+For rough sculpts, start with the [Phase 1 handoff](proof/81-sculpt/HANDOFF.md).
+It links the [shared viewer](http://127.0.0.1:5204/sculpt/), public reel,
+private experiments and [surface review procedure](proof/80-surface/thrum-merge-review/SKILL.md).
+The older head handoff describes a separate baseline.
+
 Follow the [holdout process](docs/roadmap.md#five-development-characters-and-two-holdouts)
 from Phase 2 onwards. Reserve Sanaa and Lev for each phase’s final test.
 
 ## Choosing tests
 
 Start with the smallest check that exercises the change. For routine regression
-coverage, both unit suites together took about **28 seconds** on the development
-Mac. Run from the repository root.
+coverage, both unit suites together took about **76 seconds** on the development
+Mac during Phase 1. Run from the repository root.
 
 | Scope | Command | Observed time |
 | --- | --- | ---: |
-| Viewer and JavaScript | `npm test` | 0.9 s · 54 tests |
+| Viewer and JavaScript | `npm test` | 0.8 s · 80 tests |
+| Rough surfaces, study cache and public control | `THRUM_OFFLINE=1 .venv/bin/python -m unittest tests/test_sculpt_study.py tests/test_sculpt_control.py` | 3.9 s · 13 tests |
 | Focused Python example for camera and comparison changes | `THRUM_OFFLINE=1 .venv/bin/python -m unittest tests/test_groom_camera.py tests/test_comparisons.py` | 2.9 s · 13 tests |
 | Capture lighting, skin, crown and portrait outline | `THRUM_OFFLINE=1 .venv/bin/python -m unittest tests/test_capture_light.py tests/test_surface_light.py tests/test_hair_crown.py tests/test_portrait_outline.py` | 3.7 s · 34 tests |
-| Full Python unit suite | `THRUM_OFFLINE=1 .venv/bin/python -m unittest discover -s tests -p 'test_*.py'` | 27.4 s · 524 tests |
+| Full Python unit suite | `THRUM_OFFLINE=1 .venv/bin/python -m unittest discover -s tests -p 'test_*.py'` | 74.7 s · 1,128 tests |
 
 For visual changes, inspect the affected view or motion on saved assets first.
 Unit tests alone cannot establish likeness, clipping in motion or export quality.

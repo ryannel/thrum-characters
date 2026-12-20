@@ -2,7 +2,7 @@
 
 Phase 1 • 20 December 2026 • private research assets
 
-[Open the shared review](http://127.0.0.1:5204/sculpt/) · [Orla](#11--orla) · [Gatehouse](#12--gatehouse) · [Dragon](#13--dragon) · [Independent control](control.md)
+[Open the findings in the shared review](http://127.0.0.1:5204/sculpt/?guide=1) · [Orla](#11--orla) · [Gatehouse](#12--gatehouse) · [Dragon](#13--dragon) · [Independent control](control.md) · [Replay and handoff](HANDOFF.md)
 
 ## What generalises
 
@@ -45,7 +45,9 @@ THRUM_OFFLINE=1 .venv/bin/python proof/81-sculpt/measure.py .cache/sculpt81/resu
 
 Nine retained Nano Banana 3 images. Each text-only sheet received one registered near-bright range and one normal pass using the same service. See the [one-shot transport and prompts](capture.py) and [token ledger](attempts.json). Initial estimate US$1.30 for nine outputs. Three initial sheets were lost after delivery because the local receipt writer supplied status twice. After fixing and testing it, one manual replacement per sheet brought the forecast to US$1.95. Actual token estimate US$2.19 across twelve responses, including thinking. No automatic retries, external review calls, switched provider or billing changes. No account balance or invoice is implied.
 
-The original portrait upload was blocked before submission. Orla uses her fictional adult design description. The feet separate in profile, the gatehouse shows perspective, and the dragon changes pose. Accept for a stress test only. The last two views are visibly shallower than the requested ±45° in several cases. The initial solution deliberately trusts nominal directions and equal projected heights. The maps are predictions. Ten rotations of one generated sheet cannot validate a real subject. See [generated content terms](https://aistudio.google.com/docs/terms#use-generated) and the [release register](../../docs/provenance.md). Inputs, meshes, review images and detailed provider receipts stay private. No open licence is asserted for them.
+Automatic approval review blocked sending the local portrait to the provider before submission. Orla uses her fictional adult design description. The feet separate in profile, the gatehouse shows perspective, and the dragon changes pose. Accept for a stress test only. The last two views are visibly shallower than the requested ±45° in several cases. The initial solution deliberately trusts nominal directions and equal projected heights. The maps are predictions. Ten rotations of one generated sheet cannot validate a real subject. See [generated content terms](https://aistudio.google.com/docs/terms#use-generated) and the [release register](../../docs/provenance.md). Inputs, meshes, review images and detailed provider receipts stay private. No open licence is asserted for them.
+
+Including failed receipts, [published token rates](https://aistudio.google.com/docs/pricing#gemini-nano-banana-3) give estimated costs of US$0.69 for Orla, $0.78 for the gatehouse and $0.72 for the dragon. The [calculation](ledger.py) includes input, image and thinking tokens. The twelve request durations sum to 765.7 seconds, with some overlapping. The three accepted study sets average $0.73 each. They required manual choice of the replacement requests, visual selection of inputs, interpretation of defects and hand-authored structural assumptions. No separate human review time was logged. This gives no cost per finished character.
 
 ## Revised cameras and shape assumptions
 
@@ -112,3 +114,27 @@ The four-view gatehouse also exposed a numerical failure. Shrinking just the ver
 [Earlier portrait-guided Orla](http://127.0.0.1:5204/sculpt/?a=e1e9edbe4cb2106f2c15c6677bc4113974e2af88c5f92e7b82328060399c5f08&b=bb0853814bffb8cb348c11d33e9dd6baf85a5423093faf65e0dd47ebea82a13e) · [Scores](design.json)
 
 The separate four-view [body study](../65-body-study/README.md) supplies a local design check. Only height and translation change. Neither solver sees that sheet. The arm fit reaches 86.4% overlap from the front and 93.5% in left profile. Even the two source silhouettes agree only 88.1% from the front. Both depict a similar body and pose. Viewers should treat the face and identity as unverified. This check cannot supply missing anatomy.
+
+## Local cost and repeatability
+
+[Benchmark code](benchmark.py) · [Raw samples, stage timings, versions and keys](benchmark.json) · [Reproduction and checks](HANDOFF.md)
+
+```sh
+THRUM_OFFLINE=1 .venv/bin/python proof/81-sculpt/benchmark.py > .cache/sculpt81/benchmark.json
+```
+
+Measured on an Apple M2 Pro, 12 CPU cores, 32 GiB, arm64, CPython 3.13.17. Three runs from copies of the approved Orla PNGs, each with a fresh derived cache. OpenCV and numerical library thread limits set to one. The child process has no provider credentials and an audit hook blocks Python socket connections and access to the project secret file. Wall times include startup, reading the inputs, checking reusable files, registering evidence images, reloading the exports and publishing the local review records. They exclude experiment setup, provider wait, browser loading and visual review. Apple Clang 21.0.0 compilation into a temporary directory separately took 68, 69 and 63 ms. Timed sculpt jobs had the native library ready. These are cold derived caches on one machine, with potentially warm OS file caches.
+
+| Orla job | Wall time in seconds | Median | Highest process peak |
+| --- | --- | ---: | ---: |
+| Full eight-stage history | 8.58, 8.48, 8.73 | 8.58 s | 549 MiB |
+| Only the three stages needed for the arm fit | 4.92, 4.90, 4.96 | 4.92 s | 523 MiB |
+| Unchanged full history | 1.45, 1.70, 1.56 | 1.56 s | 203 MiB |
+| Plan changing the last fit from four to three iterations | 0.70, 0.72, 0.76 | 0.72 s | 128 MiB |
+| Apply that edit | 1.92, 1.94, 2.07 | 1.94 s | 246 MiB |
+| Independent clean rebuild of the edit | 8.32, 8.34, 8.51 | 8.34 s | 545 MiB |
+| Resume after restoring a missing depth image | 1.12, 1.20, 1.21 | 1.20 s | 192 MiB |
+
+The shorter run keeps the strict depth reference, the arm seed and its fit. All three record keys match the full run. In the edit, only the last fit and its export check reran. The resulting keys match an independent clean build. Removing the depth image from the disposable copy produced an exact missing-path report in the plan and job. The same job still completed the reel. Restoring the file reused every valid stage. No provider calls, retries or review calls during these runs.
+
+Medians for registration, camera search and the final geometric update were 1.55, 0.30 and 0.81 seconds. Each export check took about 0.16–0.22 seconds. Even an unchanged run verifies about 105 MiB through the cache reader and re-encodes review images. That byte count includes repeat reads and excludes other I/O. It is not physical disk traffic. Skipping diagnostic branches saves more than any single numerical kernel here. Keep the existing NumPy, OpenCV, SciPy and native raster path. Revisit compiled kernels, including Rust, after profiling a higher-resolution workload. No cast throughput or production acceptance target follows from these one-body runs.

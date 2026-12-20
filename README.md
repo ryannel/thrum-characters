@@ -26,6 +26,8 @@ The GLB carries joint and facial animation. To match the viewer’s dynamic wrin
 
 The [roadmap](docs/roadmap.md) starts with a [general sculpting pipeline](docs/sculpt-pipeline.md) that can replay saved references without new AI calls. The [first humanoid milestone](docs/playable-character.md) follows one character standing up, walking and speaking as the camera moves in. See the [whole-body capture study](docs/full-character.md) and [engine targets](docs/character-portability.md) for the proposed checks.
 
+[The first sculpting trials](proof/81-sculpt/README.md) compare a full body, a gatehouse and a dragon. You can [replay the public reel example](proof/81-sculpt/HANDOFF.md#public-replay) offline and use the same local viewer to discover how two different interiors produce the same ten images. No portrait, credentials or character templates are needed for that example.
+
 [The depth study](proof/78-depth/README.md) tests how closely a rigged clay head can reproduce a portrait and ten estimated views. The [private capture and fitting command](proof/78-depth/reproduction.md#a-new-portrait) starts with one portrait and leaves published builds untouched.
 
 ## Getting started

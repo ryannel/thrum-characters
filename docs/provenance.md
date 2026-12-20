@@ -24,6 +24,8 @@ The downloaded MakeHuman archive SHA-256 digests are recorded below. Only the re
 
 ## Generated artwork
 
+The [Phase 1 rough sculpts](../proof/81-sculpt/README.md#input-decisions) use original text descriptions for three Nano Banana 3 sheets and six predicted fields conditioned on those sheets. The earlier Orla sheet was used locally for a separate silhouette check. The [request log](../proof/81-sculpt/attempts.json) identifies the retained images by digest. Keep images, review exports and private receipts local. No open licence is claimed for them. The [procedural reel generator](../proof/81-sculpt/reel.py) is original project code under the repository MIT licence and requires no generated artwork.
+
 The 18 December 2026 review in the repository's `docs/provider-terms.md` covers the five characters and the separate replay archives. Open release remains pending. In particular, check [Tripo §3.2](https://www.tripo3d.ai/terms) alongside the paid licence for restrictions on third-party use and AI identifiers.
 
 Arun's imported portrait matches the original OpenAI image in `proof/61-beard/arun.png` by SHA-256. His saved inputs include 34 Gemini images and Studio exports for the head, retexture and hair volume. The files identify the sources without establishing account entitlements.
