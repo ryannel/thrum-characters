@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>Thrum · Orla · Ten views</title>
+<style>
+*{box-sizing:border-box} body{margin:0;color:#e8ebe7;background:#1a2225;font:14px/1.35 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+main{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+header,footer{display:flex;align-items:center;justify-content:space-between;padding:18px 26px;gap:12px;flex-wrap:wrap;background:#12191c}
+h1{font-size:19px;margin:0;font-weight:550;letter-spacing:-.02em}small{color:#acbabd;font-size:12px}
+strong{font-size:10px;letter-spacing:.14em;color:#93dcc5}
+#stage{min-height:0;position:relative;background:radial-gradient(ellipse at 50% 42%,#455256,#192226 78%)}canvas{display:block;width:100%;height:100%;cursor:grab}
+canvas:active{cursor:grabbing}nav{display:flex;gap:3px;flex-wrap:wrap}a,button{color:#c3d0d1;background:none;border:1px solid transparent;text-decoration:none;padding:8px 11px;font:inherit;border-radius:20px;cursor:pointer}
+a{border-color:#506065}button:hover,a:hover{background:#324246;color:white}button[aria-pressed=true]{color:#102224;background:#d6e8df}footer{justify-content:center;flex-direction:column}footer nav{justify-content:center}
+#materials{position:absolute;top:15px;left:18px;background:#142022c9;border-radius:22px;padding:3px}
+#status{position:absolute;bottom:15px;left:22px;color:#cad7d8;pointer-events:none}
+@media(max-width:720px){header,footer{padding:9px;justify-content:center;gap:6px}a,button{font-size:12px;padding:6px 8px}#materials{top:5px;left:5px}#status{font-size:11px;bottom:4px;left:8px}h1{font-size:15px}}
+</style>
+<main><header><div><strong>THRUM &nbsp; / &nbsp; 69</strong><h1>Orla · Tripo-free study</h1></div>
+<nav id="cast" aria-label="Reconstruction"></nav><a id="download" download>Download GLB ↓</a></header>
+<div id="stage"><canvas></canvas><nav id="materials" aria-label="Surface"></nav><div id="status" role="status"></div></div>
+<footer><nav id="views" aria-label="Camera"></nav><small>Drag to orbit · Scroll to zoom · Switch builds to compare at the same angle · Static preview</small></footer></main>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.min.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
+const el=id=>document.getElementById(id)
+const canvas=document.querySelector('canvas'),stage=el('stage')
+const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true})
+const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.01,4)
+const orbit=new OrbitControls(camera,canvas)
+orbit.target.set(0,-.006,-.077)
+orbit.minZoom=.65
+orbit.maxZoom=6
+const draw=()=>renderer.render(scene,camera)
+function resize(){
+  const {clientWidth:w,clientHeight:h}=stage
+  if(!w||!h)return
+  const extent=Math.max(.173,.15*h/w)
+  camera.left=-extent*w/h; camera.right=-camera.left; camera.top=extent;camera.bottom=-extent
+  camera.updateProjectionMatrix()
+  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio))
+  renderer.setSize(w,h,false)
+  draw()
+}
+new ResizeObserver(resize).observe(stage)
+scene.add(new T.HemisphereLight(0xfffaf4,0xe8ecff,1.65))
+const key=new T.DirectionalLight(0xfff8ef,2.1)
+key.position.set(-2,3,4)
+scene.add(key)
+let active,requested=0,hair=true,surface='Lit'
+const loader=new GLTFLoader()
+function press(button,on){button.setAttribute('aria-pressed',String(on))}
+function button(group,label,action){
+  const b=document.createElement('button')
+  b.textContent=label
+  b.onclick=()=>action(b)
+  el(group).append(b)
+  return b
+}
+function select(b){for(const c of b.parentNode.children)press(c,c===b)}
+function update(){
+  active?.traverse(m=>{
+    if(!m.isMesh)return
+    m.visible=hair||m.name!=='Hair'
+    m.material=m.looks[surface]
+  })
+  draw()
+}
+for(const label of ['Colour','Lit','Clay']){
+  const b=button('materials',label,b=>{surface=label;update();for(const c of el('materials').children)if(c!==toggle)press(c,c===b)})
+  press(b,label===surface)
+}
+const toggle=button('materials','Hair',b=>{hair=!hair;press(b,hair);update()})
+press(toggle,hair)
+function dispose(obj){
+  obj?.traverse(m=>{
+    if(!m.isMesh)return
+    m.geometry.dispose()
+    m.material.map?.dispose()
+    Object.values(m.looks).forEach(mat=>{mat.map?.dispose();mat.dispose()})
+  })
+}
+async function load(b){
+  const token=++requested
+  select(b)
+  const name=b.textContent,path=(name==='8K · Ten views'?'orla':'previous')+'/head.glb'
+  el('status').textContent='Loading '+name+'…'
+  try{
+    const obj=(await loader.loadAsync(path)).scene
+    obj.traverse(m=>{
+      if(!m.isMesh)return
+      m.looks={Colour:new T.MeshBasicMaterial({map:m.material.map,side:T.DoubleSide}),Lit:m.material,
+               Clay:new T.MeshStandardMaterial({color:0xc2bbb1,roughness:.85,side:T.DoubleSide})}
+    })
+    if(token!==requested){dispose(obj);return}
+    if(active){scene.remove(active);dispose(active)}
+    active=obj;scene.add(obj)
+    el('download').href=path
+    el('download').download='orla-'+path.split('/')[0]+'.glb'
+    el('status').textContent=name+' · MakeHuman + Nano Banana'
+    update()
+  }catch(e){if(token===requested)el('status').textContent='Could not load '+name;console.error(e)}
+}
+for(const name of ['8K · Ten views','Previous · Four views'])button('cast',name,load)
+for(const [name,yaw,pitch=0] of [['Front',0],['45°',45],['90°',90],['135°',135],['Back',180],['225°',225],['270°',270],['315°',315],['Above',0,30],['Below',0,-30]]){
+  button('views',name,b=>{
+    select(b)
+    orbit.target.set(0,-.006,-.077)
+    camera.position.setFromSphericalCoords(.75,(90-pitch)*Math.PI/180,yaw*Math.PI/180).add(orbit.target)
+    camera.zoom=1;camera.updateProjectionMatrix();orbit.update();draw()
+  })
+}
+orbit.addEventListener('change',draw)
+orbit.addEventListener('start',()=>{for(const b of el('views').children)press(b,false)})
+el('views').firstChild.click()
+el('cast').firstChild.click()
+</script></html>

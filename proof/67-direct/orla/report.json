@@ -1,0 +1,48 @@
+{
+  "relativeDepthMm": 4.0653,
+  "depthConfidence": 0.968,
+  "normalSign": [
+    1,
+    1,
+    1
+  ],
+  "normalDeg": 19.1964,
+  "calibratedDeg": 19.1964,
+  "reliefPeakMm": 5.253286821819514,
+  "crownMm": 102.21310566450144,
+  "lengthMm": 176.23450416843463,
+  "hair": {
+    "envelopeWidthMm": 221.875,
+    "face": {
+      "depthRmsMm": 0.324507322536695,
+      "normalRmsMm": 0.1289851541582323
+    },
+    "west": {
+      "depthRmsMm": 0.2950506782593679,
+      "normalRmsMm": 0.12436868308735895
+    },
+    "back": {
+      "depthRmsMm": 0.37696024729795813,
+      "normalRmsMm": 0.161127153850188
+    },
+    "east": {
+      "depthRmsMm": 0.3597492676526514,
+      "normalRmsMm": 0.14412475482855375
+    }
+  },
+  "preview": true,
+  "meshSha256": "3ffdd591e3d184b4415f1f1dcb0979f628687acad42b8283417e30ff837fa2c4",
+  "missing": [
+    "west-depth.png",
+    "west-normal.png",
+    "back-depth.png",
+    "back-normal.png",
+    "east-depth.png",
+    "east-normal.png"
+  ],
+  "triangles": {
+    "Face": 15307,
+    "Features": 12113,
+    "Hair": 112810
+  }
+}
