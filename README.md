@@ -24,6 +24,8 @@ I’m working on heads first. The pipeline exports an animated head as a **glTF 
 
 The GLB carries joint and facial animation. To match the viewer’s dynamic wrinkles, eye reflections, skin lighting and hair motion, an engine also needs the companion data and equivalent rendering and simulation code. See the [integration notes](docs/faces.md) and [hair guide](docs/hair.md).
 
+The [roadmap](docs/roadmap.md) starts with a [general sculpting pipeline](docs/sculpt-pipeline.md) that can replay saved references without new AI calls. The [first humanoid milestone](docs/playable-character.md) follows one character standing up, walking and speaking as the camera moves in. See the [whole-body capture study](docs/full-character.md) and [engine targets](docs/character-portability.md) for the proposed checks.
+
 [The depth study](proof/78-depth/README.md) tests how closely a rigged clay head can reproduce a portrait and ten estimated views. The [private capture and fitting command](proof/78-depth/reproduction.md#a-new-portrait) starts with one portrait and leaves published builds untouched.
 
 ## Getting started
@@ -155,6 +157,8 @@ See the [build guide](docs/build.md), [texture experiment and integration notes]
 ## Licence
 
 The [MIT licence](LICENSE) covers the original implementation. CC0 asset data and generated artwork have separate terms.
+
+The [provider terms review](docs/provider-terms.md) covers the five characters, existing downloads and unresolved questions about releasing editable characters under CC0.
 
 ## Current limits
 
