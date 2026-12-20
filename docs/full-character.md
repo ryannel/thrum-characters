@@ -1,6 +1,6 @@
 # Designing a whole character
 
-This is the humanoid capture design for the [shared sculpting pipeline](sculpt-pipeline.md). Human proportions, landmark definitions, camera recipes and rig constraints belong here. The reconstruction scripts should accept other scales, views and surface boundaries. Use the [fixed Phase 3 sheets](#standard-panel-layout) and replay approved inputs offline.
+This is the humanoid capture design for the [shared sculpting pipeline](sculpt-pipeline.md). Human proportions, landmark definitions, camera recipes and rig constraints belong here. The reconstruction scripts should accept other scales, views and surface boundaries. Use the [fixed Phase 2 sheets](#standard-panel-layout) and replay approved inputs offline.
 
 **Proposed workflow · first turnaround and head fitting studies complete.** Start by choosing the person we want to see in a wide shot and in close dialogue. Build one moving character from evidence at several scales. The current [portrait workflow](photographic.md) remains available for comparison. Start the capture trials with Nano Banana. Keep downstream processing independent of the provider.
 
@@ -29,7 +29,7 @@ A close camera supplies about seven times the linear sampling on this head. Capt
 
 ### Standard panel layout
 
-**Phase 3 proposal, version 1.** Start with Nano Banana. Use one fixed set per character. The scripts know every expected sheet, panel, crop and map before generation. Quality checks can reject an input. They never add a camera, invent another sheet or decide how much more evidence to buy.
+**Phase 2 proposal, version 1.** Start with Nano Banana. Use one fixed set per character. The scripts know every expected sheet, panel, crop and map before generation. Quality checks can reject an input. They never add a camera, invent another sheet or decide how much more evidence to buy.
 
 Read each grid left to right, then top to bottom. Grid sizes are columns × rows. For rotations, follow the [existing head convention](../templates/head-turntable-bare.txt). At 0° the person faces the camera, at 90° they face picture left, at 180° they face away and at 270° they face picture right. For limbs, left and right always belong to the character.
 

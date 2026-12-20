@@ -4,11 +4,10 @@ Apply the `prompting-agents` skill before you hand a prompt to another agent.
 
 ## Working through the character plan
 
-[The roadmap](docs/roadmap.md) is the single task tracker. A phase contains
-several tasks. For “Complete Phase 1”, work through all remaining Sculpting
-tasks (01–05) and stop before Phase 2. For “Complete task 01”, stop after
-that checkbox. Apply the same distinction to every phase and task. Record
-evidence and blockers in the tracker as you go.
+[The roadmap](docs/roadmap.md) is the single task tracker. “Complete Phase 3”
+covers the remaining work in that phase. “Complete task 3.2” covers one
+checkbox. Record evidence and blockers there, then stop at the requested
+boundary. Leave deferred editor checks open until explicitly requested.
 
 Use the [shared review viewer](docs/roadmap.md#one-place-to-review-the-work)
 for every phase. Open the user's saved view when investigating a report.
