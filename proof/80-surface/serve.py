@@ -291,6 +291,11 @@ def routes(web, control=False, work=False, *, trial=False, first=False, candidat
     return listed
 
 
+class ReviewServer(ThreadingHTTPServer):
+    # The browser requests thumbnail strips, geometry and record JSON together.
+    request_queue_size = 64
+
+
 class Request(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -324,7 +329,10 @@ class Request(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "private, no-store")
             self.send_header("Cross-Origin-Resource-Policy", "same-origin")
             self.end_headers()
-            self.wfile.write(payload)
+            try:
+                self.wfile.write(payload)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
             return
         if path == "/people.json":
             current_folder = current()
@@ -431,4 +439,4 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=5204)
-    ThreadingHTTPServer(("127.0.0.1", parser.parse_args().port), Request).serve_forever()
+    ReviewServer(("127.0.0.1", parser.parse_args().port), Request).serve_forever()

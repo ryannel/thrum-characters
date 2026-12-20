@@ -115,6 +115,13 @@
       "note": "Intersect all ten silhouettes. Every camera can remove material."
     },
     {
+      "id": "nominal",
+      "label": "Before alignment",
+      "settings": {},
+      "nominal": true,
+      "note": "Original strict surface rescored under the revised cameras. Compare to Strict outlines."
+    },
+    {
       "id": "depth",
       "label": "Depth only",
       "parent": "strict",
@@ -144,6 +151,58 @@
       "parent": "relaxed",
       "settings": {},
       "note": "Depth and normals applied to the relaxed silhouette intersection. Same range calibration."
+    },
+    {
+      "id": "thick",
+      "label": "Thick wings",
+      "note": "Assume a swept wing 10.5% of design height thick. Front shape and predicted relief guide it.",
+      "settings": {
+        "rank": 1
+      },
+      "constraint": "thick"
+    },
+    {
+      "id": "wings",
+      "label": "Thin wings",
+      "note": "Same sweep at 3% thickness. These surfaces are assumptions. Check the side view and roots.",
+      "settings": {
+        "rank": 1
+      },
+      "constraint": "wings"
+    },
+    {
+      "id": "guided",
+      "label": "Wing fit",
+      "note": "Fit depth and normals on the supplied topology. Pink in Support marks the affected region.",
+      "settings": {},
+      "parent": "wings"
     }
-  ]
+  ],
+  "alignment": {
+    "anchors": [
+      "Front",
+      "Left",
+      "Rear",
+      "Right"
+    ],
+    "step": 0.02
+  },
+  "priors": {
+    "thick": {
+      "thickness": 0.105,
+      "root": 0.1,
+      "sweep": 0.85,
+      "relief": 0.4,
+      "floor": 0.005,
+      "inner": 0.115
+    },
+    "wings": {
+      "thickness": 0.03,
+      "root": 0.1,
+      "sweep": 0.85,
+      "relief": 0.4,
+      "floor": 0.005,
+      "inner": 0.115
+    }
+  }
 }

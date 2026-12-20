@@ -115,6 +115,13 @@
       "note": "Intersect all ten silhouettes. Every camera can remove material."
     },
     {
+      "id": "nominal",
+      "label": "Before alignment",
+      "settings": {},
+      "nominal": true,
+      "note": "Original strict surface rescored under the revised cameras. Compare to Strict outlines."
+    },
+    {
       "id": "depth",
       "label": "Depth only",
       "parent": "strict",
@@ -144,6 +151,31 @@
       "parent": "relaxed",
       "settings": {},
       "note": "Depth and normals applied to the relaxed silhouette intersection. Same range calibration."
+    },
+    {
+      "id": "planes",
+      "label": "Planes + recesses",
+      "note": "Supply flat walls, a slab roof and a through cut. Window boxes follow steps in predicted depth.",
+      "settings": {
+        "rank": 1
+      },
+      "constraint": "planes"
     }
-  ]
+  ],
+  "alignment": {
+    "anchors": [
+      "Front",
+      "Left",
+      "Rear",
+      "Right"
+    ],
+    "step": 0.022
+  },
+  "priors": {
+    "planes": {
+      "lintel": -0.065,
+      "row": 0.22,
+      "minStep": 0.025
+    }
+  }
 }

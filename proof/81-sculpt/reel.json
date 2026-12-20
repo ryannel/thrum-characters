@@ -1,0 +1,175 @@
+{
+  "subject": "reel",
+  "title": "Reel",
+  "task": "1.5",
+  "inputs": {
+    "generator": "reel.py",
+    "target": "through"
+  },
+  "layout": [
+    1,
+    12
+  ],
+  "pixels": [
+    200,
+    200
+  ],
+  "range": 1.0,
+  "step": 0.017,
+  "bounds": [
+    0.7,
+    0.7,
+    0.7
+  ],
+  "cameras": [
+    {
+      "name": "Front",
+      "angle": [
+        0,
+        0
+      ],
+      "span": 1
+    },
+    {
+      "name": "L 45",
+      "angle": [
+        45,
+        0
+      ],
+      "span": 1
+    },
+    {
+      "name": "Left",
+      "angle": [
+        90,
+        0
+      ],
+      "span": 1
+    },
+    {
+      "name": "L 135",
+      "angle": [
+        135,
+        0
+      ],
+      "span": 1
+    },
+    {
+      "name": "Rear",
+      "angle": [
+        180,
+        0
+      ],
+      "span": 1
+    },
+    {
+      "name": "R 135",
+      "angle": [
+        225,
+        0
+      ],
+      "span": 1
+    },
+    {
+      "name": "Right",
+      "angle": [
+        270,
+        0
+      ],
+      "span": 1
+    },
+    {
+      "name": "R 45",
+      "angle": [
+        315,
+        0
+      ],
+      "span": 1
+    },
+    {
+      "name": "High",
+      "angle": [
+        0,
+        45
+      ],
+      "span": 1
+    },
+    {
+      "name": "Low",
+      "angle": [
+        0,
+        -45
+      ],
+      "span": 1
+    },
+    {
+      "name": "New angle",
+      "angle": [
+        22,
+        17
+      ]
+    },
+    {
+      "name": "Axial",
+      "angle": [
+        0,
+        90
+      ]
+    }
+  ],
+  "fit": [
+    "Front",
+    "L 45",
+    "Left",
+    "L 135",
+    "Rear",
+    "R 135",
+    "Right",
+    "R 45",
+    "High",
+    "Low"
+  ],
+  "scale": "1 m known height",
+  "source": "Rendered control",
+  "decision": "Known cameras and geometry. Last two views withheld from all fits. Test the central bore from above.",
+  "rights": "Original procedural fixture \u00b7 MIT",
+  "absolute": true,
+  "stages": [
+    {
+      "id": "strict",
+      "label": "Strict outlines",
+      "settings": {},
+      "note": "Intersect all ten silhouettes. Every camera can remove material."
+    },
+    {
+      "id": "depth",
+      "label": "Depth only",
+      "parent": "strict",
+      "settings": {
+        "slopes": 0
+      },
+      "note": "Four visible-ray updates from the strict hull. Per-view depth offsets fixed from that hull."
+    },
+    {
+      "id": "both",
+      "label": "Depth + normals",
+      "parent": "strict",
+      "settings": {},
+      "note": "Same four updates, with normal slopes added. Missing components cannot grow back."
+    },
+    {
+      "id": "open",
+      "label": "Known through bore",
+      "settings": {},
+      "witness": "open",
+      "note": "Withheld target mesh. No part of this geometry is supplied to the solver."
+    },
+    {
+      "id": "stop",
+      "label": "Known blocked bore",
+      "settings": {},
+      "witness": "stop",
+      "note": "Alternative target with the same ten inputs and an unseen internal stop. Compare Axial."
+    }
+  ]
+}

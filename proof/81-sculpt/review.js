@@ -144,18 +144,22 @@ function display(){
   document.body.dataset.mode=s.mode
   document.body.dataset.source=s.source
   $('image').src=link(f.images[s.source])
+  $('sourceTitle').textContent=f.name+(f.used?'':' *')
   $('source').value=s.source
-  $('camera').textContent=f.name+' · '+(f.used?'Fit':'Withheld')+' · '+f.shape[1]+' × '+f.shape[0]+' px · '+current.scale
+  $('camera').textContent=(f.used?'Fit':'Withheld')+' · '+f.shape[1]+' × '+f.shape[0]+' px · '+current.scale
   $('legend').textContent=legends[s.mode]
   ;[...$('angles').children].forEach((el,i)=>selected(el,i===s.v))
   ;[...$('modes').children].forEach((el,i)=>selected(el,Object.keys(modes)[i]===s.mode))
   for(const [i,id] of ['A','B'].entries()){
     const r=records[i],v=r.stats.views[f.name],t=r.stats.topology
     $('stats'+id).textContent='Overlap '+pct(v.iou)+' · depth '+pct(v.depth.within)+' · normals '+pct(v.angle.within)
-    fact('facts'+id,r.label+' · '+t.components+' part'+(t.components===1?'':'s'),r.note)
+    fact('facts'+id,r.label+' · '+t.components+' component'+(t.components===1?'':'s'),r.note)
   }
   fact('factsSource',current.source+' · '+(f.used?'used in fit':'withheld'),current.decision)
-  $('detail').textContent='Overlap is silhouette intersection over union. Depth and triangle normal agreement count all valid map pixels, including misses, within '+mm(records[0].stats.views[f.name].depth.tolerance)+' and 25°. Depth offset '+mm(f.bias)+' from the fixed seed. Support counts cameras with at least one nearby agreeing depth hit on an incident triangle. '+current.rights+'.'
+  const angle=f.search?.angle||f.angle
+  const pose=angle?' · yaw '+angle[0]+'°, pitch '+angle[1]+'°':''
+  const bias=current.absolute?' Known metric range.':' Depth offset '+mm(f.bias)+' from the fixed seed.'
+  $('detail').textContent='Overlap is silhouette intersection over union. Depth and triangle normal agreement count all valid map pixels, including misses, within '+mm(records[0].stats.views[f.name].depth.tolerance)+' and 25°.'+bias+' '+f.name+pose+'. Support counts cameras with at least one nearby agreeing depth hit on an incident triangle. '+current.rights+'.'
   $('exports').replaceChildren()
   records.forEach((r,i)=>{
     const a=document.createElement('a'),v=r.stats.views[f.name]
@@ -172,8 +176,8 @@ function gestures(fig,i){
     const b=fig.getBoundingClientRect()
     const r=viewport(s,current.frames[s.v],b.width,b.height)
     if(marking){
-      s.mx=(e.clientX-b.left-r.left)/r.width
-      s.my=(e.clientY-b.top-r.top)/r.height
+      s.mx=clamp((e.clientX-b.left-r.left)/r.width,-20,20)
+      s.my=clamp((e.clientY-b.top-r.top)/r.height,-20,20)
       mark(false)
       draw()
       $('note').focus()
@@ -217,6 +221,22 @@ async function start(){
     const row=catalog.find(r=>r.subject===subject)
     selected(button('subjects',row.task+' '+row.title,()=>{location.search='?subject='+subject}),subject===current.subject)
   }
+  const groups=new Map()
+  for(const row of catalog.filter(r=>r.subject===current.subject)){
+    if(!groups.has(row.calibration))groups.set(row.calibration,[])
+    groups.get(row.calibration).push(row)
+  }
+  for(const [key,rows] of groups){
+    const label=rows.some(r=>r.stage==='nominal')?'Aligned':rows.some(r=>r.stage==='open')?'Control':'Initial'
+    $('history').add(new Option(label+' · '+key.slice(0,6),key))
+  }
+  $('history').value=current.calibration
+  $('history').onchange=()=>{
+    const rows=groups.get($('history').value)
+    const a=rows.find(r=>r.stage==='strict')||rows[0]
+    location.search=serialize({a:a.key,b:rows[0].key,v:s.v})
+  }
+  $('angles').style.setProperty('--count',current.frames.length)
   for(const id of ['a','b']){
     const entries=catalog.filter(r=>r.calibration===current.calibration)
     for(const row of entries.reverse())$(id).add(new Option(row.label+' · '+row.key.slice(0,6),row.key))
@@ -260,6 +280,7 @@ async function start(){
     }catch{window.prompt('Copy this link',location.href)}
   }
   renders=await Promise.all([...document.querySelectorAll('canvas')].map((c,i)=>panel(c,records[i])))
+  if(!$('error').hidden)return
   main.hidden=false
   figures.forEach(gestures)
   window.addEventListener('resize',draw)

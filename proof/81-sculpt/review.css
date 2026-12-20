@@ -26,7 +26,7 @@ body[data-source=mask] article:first-child figure,body[data-source=depth] articl
 figure i{display:none;position:absolute;border-radius:50%;border:2px solid #ffb64f;box-shadow:0 0 0 1px #201c18,inset 0 0 0 1px #201c18;width:32px;height:32px;transform:translate(-50%,-50%);pointer-events:none}
 .marking figure{cursor:crosshair}
 article p{margin:9px 11px;font-variant-numeric:tabular-nums;font-size:12px}strong{color:var(--fg)}
-#angles{display:grid;grid-template-columns:repeat(10,minmax(65px,1fr));overflow:auto;margin-top:12px;gap:6px}
+#angles{display:grid;grid-template-columns:repeat(var(--count,10),minmax(65px,1fr));overflow:auto;margin-top:12px;gap:6px}
 #angles button{padding:4px;font-size:12px}
 #angles img{width:100%;object-fit:contain;display:block;background:white;height:clamp(48px,7.8vh,105px);border-radius:3px;margin-bottom:4px;opacity:.85}
 #angles button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--mint)}

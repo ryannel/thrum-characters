@@ -66,9 +66,9 @@ Use the same starting experiment for each subject. Create a ten-view turnaround,
 
 20 December 2026 · [First ten-view attempts and measured replays](../proof/81-sculpt/README.md#first-intersection) expose disconnected wrists, distorted piers and lost wings.
 
-- [ ] **1.1** What breaks when we take one development character from a head to a full body?
-- [ ] **1.2** How well does the same approach recover a building’s flat surfaces, edges and openings?
-- [ ] **1.3** What does a dragon reveal about unfamiliar anatomy, overlapping forms and thin features?
+- [x] **1.1** What breaks when we take one development character from a head to a full body? 20 December 2026 · One rounded section per arm reduces duplicate front intersections from 971 to 6 of 1,580 samples. Fingers fuse. [Compare](http://127.0.0.1:5204/sculpt/?v=2&a=3ed94502621c716f7e42441f2122337bca33ca0fb0e34e605326d64140009cf5&b=530fc1803320369ff137dce96628e57b88dab44436bd74cb64874178182ffb05) · [Measurements](../proof/81-sculpt/trials.json)
+- [x] **1.2** How well does the same approach recover a building’s flat surfaces, edges and openings? 20 December 2026 · The passage survives. Explicit planes and depth-guided recesses restore the windows at the cost of assumed construction. [Compare](http://127.0.0.1:5204/sculpt/?v=1&a=19a08f8950e1b2af3fab80c512ac170471c1067e5a943fd4469e9e91386d29b6&b=d2da17dab95dc7ac68b973e6fb7c81dc523885501611133be0e148445919e4d2) · [Measurements](../proof/81-sculpt/trials.json)
+- [x] **1.3** What does a dragon reveal about unfamiliar anatomy, overlapping forms and thin features? 20 December 2026 · Assumed membranes improve frontal coverage but lose rear agreement. The tail and wing roots remain unresolved. [Compare](http://127.0.0.1:5204/sculpt/?v=5&a=b62bbd2d11d8c04f32e4b7e0716c263214b264592c806b18eec73c0cc25b235a&b=39f392d06ed680af1b2f24de2d1a8464561f38abbf11fe69a7cc943aded54d21) · [Measurements](../proof/81-sculpt/trials.json)
 - [ ] **1.4** Is general-purpose sculpting viable? Use the three trials to explain what transfers, where subject knowledge helps or becomes essential, and what remains beyond reach.
 - [ ] **1.5** The [shared code](sculpt-pipeline.md#first-engineering-brief) supports what proved reusable across the trials. A contributor can add support for another subject without taking on human-specific assumptions.
 
