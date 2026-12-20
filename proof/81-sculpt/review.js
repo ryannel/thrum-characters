@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {modes,initial,clamp,restore,serialize,viewport} from './state.js'
+import {modes,matched,clamp,restore,serialize,viewport,defaultPair,historyLabel,choices} from './state.js'
 const $=id=>document.getElementById(id)
 const figures=[...document.querySelectorAll('figure')]
 const main=document.querySelector('main')
@@ -143,23 +143,32 @@ function display(){
   if(!f)throw Error('Camera absent on this build')
   document.body.dataset.mode=s.mode
   document.body.dataset.source=s.source
+  if(!f.images[s.source])throw Error('Missing requested field '+s.source)
   $('image').src=link(f.images[s.source])
   $('sourceTitle').textContent=f.name+(f.used?'':' *')
   $('source').value=s.source
-  $('camera').textContent=(f.used?'Fit':'Withheld')+' · '+f.shape[1]+' × '+f.shape[0]+' px · '+current.scale
+  const membership=records[0].frames[s.v].used===f.used?(f.used?'Fit':'Withheld'):
+    (f.used?'A withheld · B fit':'A fit · B withheld')
+  $('camera').textContent=membership+' · '+f.shape[1]+' × '+f.shape[0]+' px · '+current.scale
   $('legend').textContent=legends[s.mode]
   ;[...$('angles').children].forEach((el,i)=>selected(el,i===s.v))
   ;[...$('modes').children].forEach((el,i)=>selected(el,Object.keys(modes)[i]===s.mode))
   for(const [i,id] of ['A','B'].entries()){
     const r=records[i],v=r.stats.views[f.name],t=r.stats.topology
-    $('stats'+id).textContent='Overlap '+pct(v.iou)+' · depth '+pct(v.depth.within)+' · normals '+pct(v.angle.within)
-    fact('facts'+id,r.label+' · '+t.components+' component'+(t.components===1?'':'s'),r.note)
+    $('stats'+id).textContent='Overlap '+pct(v.iou)+(r.outlineOnly?
+      ' · '+v.missed+' missed · '+v.outside+' outside':' · depth '+pct(v.depth.within)+' · normals '+pct(v.angle.within))
+    const detail=r.absolute?(mm(r.step)+' · '+r.frames.filter(f=>f.used).length+' fit views'):
+      t.components+' component'+(t.components===1?'':'s')
+    fact('facts'+id,r.label+' · '+detail,r.note)
   }
-  fact('factsSource',current.source+' · '+(f.used?'used in fit':'withheld'),current.decision)
+  fact('factsSource',current.source+' · '+membership,current.decision)
   const angle=f.search?.angle||f.angle
   const pose=angle?' · yaw '+angle[0]+'°, pitch '+angle[1]+'°':''
-  const bias=current.absolute?' Known metric range.':' Depth offset '+mm(f.bias)+' from the fixed seed.'
-  $('detail').textContent='Overlap is silhouette intersection over union. Depth and triangle normal agreement count all valid map pixels, including misses, within '+mm(records[0].stats.views[f.name].depth.tolerance)+' and 25°.'+bias+' '+f.name+pose+'. Support counts cameras with at least one nearby agreeing depth hit on an incident triangle. '+current.rights+'.'
+  const bias=current.absolute?' Known metric range.':f.used?
+    ' Depth offset '+mm(f.bias)+' from the fixed seed.':' Nominal view. No fitted depth offset.'
+  $('detail').textContent=current.outlineOnly?
+    'Only masks can be scored against this design. The two source silhouettes overlap by '+pct(f.newOutlineIoU)+'. Support refers to the ten fit cameras.':
+    'Overlap is silhouette intersection over union. Depth and triangle normal agreement count all valid map pixels, including misses, within '+mm(records[0].stats.views[f.name].depth.tolerance)+' and 25°.'+bias+' '+f.name+pose+'. Support counts cameras with at least one nearby agreeing depth hit on an incident triangle. '+current.rights+'.'
   $('exports').replaceChildren()
   records.forEach((r,i)=>{
     const a=document.createElement('a'),v=r.stats.views[f.name]
@@ -212,12 +221,18 @@ function gestures(fig,i){
 }
 async function start(){
   catalog=await json('catalog.json')
-  s=restore(location.search,catalog)
+  const primary=catalog.find(row=>row.stage==='nominal'&&row.task==='1.1')
+  s=restore(location.search|| (primary?'?subject='+primary.subject:''),catalog)
   records=await Promise.all([s.a,s.b].map(k=>json(link(k+'.json'))))
   current=records[1]
-  if(records[0].calibration!==current.calibration||current.registration!==records[0].registration)throw Error('Different cameras or scale')
+  if(!matched(...records))throw Error('Different cameras or scale')
+  if(current.outlineOnly){
+    if(['depth','normal'].includes(s.mode))throw Error('This review has outlines only')
+    for(const option of $('source').options)option.disabled=['depth','normal'].includes(option.value)
+  }
+  const task=name=>catalog.find(r=>r.subject===name).task
   for(const subject of [...new Set(catalog.map(r=>r.subject))].sort((a,b)=>
-    catalog.find(r=>r.subject===a).task.localeCompare(catalog.find(r=>r.subject===b).task))){
+    task(a).localeCompare(task(b),undefined,{numeric:true})||a.localeCompare(b))){
     const row=catalog.find(r=>r.subject===subject)
     selected(button('subjects',row.task+' '+row.title,()=>{location.search='?subject='+subject}),subject===current.subject)
   }
@@ -227,19 +242,22 @@ async function start(){
     groups.get(row.calibration).push(row)
   }
   for(const [key,rows] of groups){
-    const label=rows.some(r=>r.stage==='nominal')?'Aligned':rows.some(r=>r.stage==='open')?'Control':'Initial'
+    const label=historyLabel(rows)
     $('history').add(new Option(label+' · '+key.slice(0,6),key))
   }
   $('history').value=current.calibration
   $('history').onchange=()=>{
     const rows=groups.get($('history').value)
-    const a=rows.find(r=>r.stage==='strict')||rows[0]
-    location.search=serialize({a:a.key,b:rows[0].key,v:s.v})
+    location.search=serialize({...defaultPair(rows),v:s.v})
   }
   $('angles').style.setProperty('--count',current.frames.length)
   for(const id of ['a','b']){
-    const entries=catalog.filter(r=>r.calibration===current.calibration)
-    for(const row of entries.reverse())$(id).add(new Option(row.label+' · '+row.key.slice(0,6),row.key))
+    const entries=catalog.filter(r=>r.subject===current.subject&&(r.calibration===current.calibration||
+      current.absolute&&r.registration===current.registration))
+    for(const row of choices(entries,s[id]).reverse()){
+      const prefix=current.absolute?historyLabel([row])+' · ':''
+      $(id).add(new Option(prefix+row.label+' · '+row.key.slice(0,6),row.key))
+    }
     $(id).value=s[id]
     $(id).onchange=()=>go({[id]:$(id).value})
     const a=$('key'+id.toUpperCase())
@@ -248,14 +266,15 @@ async function start(){
     a.title='View record '+s[id]
   }
   for(const [mode,label] of Object.entries(modes)){
-    button('modes',label,()=>{
+    const b=button('modes',label,()=>{
       s.mode=mode
       s.source=['mask','normal','depth'].includes(mode)?mode:'source'
       display()
     })
+    b.hidden=current.outlineOnly&&['depth','normal'].includes(mode)
   }
   current.frames.forEach((f,i)=>{
-    const b=button('angles',f.name+(!f.used?' *':''),()=>snap(i))
+    const b=button('angles',f.name+(!f.used||!records[0].frames[i].used?' *':''),()=>snap(i))
     const img=new Image()
     img.onerror=()=>fail(Error('Missing or changed source '+f.name))
     img.src=link(f.images.source)

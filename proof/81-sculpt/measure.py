@@ -176,6 +176,7 @@ def compare(bank, run):
             for v in [rows[f["name"]]]
         }
         used = [score[f["name"]] for f in doc["frames"] if f["used"]]
+        unseen = [score[f["name"]] for f in doc["frames"] if not f["used"]]
         records[label] = dict(
             key=k,
             glb=doc["glb"],
@@ -189,6 +190,8 @@ def compare(bank, run):
             if subject in ("orla", "gatehouse", "dragon")
             else {},
         )
+        if unseen:
+            records[label]["withheldMean"] = np.mean(unseen, 0).round(5).tolist()
     if subject == "reel":
         recipe = json.loads((HERE / "reel.json").read_text())
         delta = {}

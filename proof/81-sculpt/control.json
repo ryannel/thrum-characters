@@ -1,0 +1,1571 @@
+{
+  "0.017": {
+    "stages": {
+      "strict": {
+        "key": "e3f87ae4834e1aab8670cdd54355da4b2e4cda2260aba58d5d572d90be24ce69",
+        "glb": "72de9ecd4285b93551df76e07c8ee05ab2d0ed54f7987beba0e964bfa44d3e9c.glb",
+        "fitMean": [
+          0.99615,
+          0.91702,
+          0.90106
+        ],
+        "views": {
+          "Front": [
+            0.997914,
+            0.918783,
+            0.901478
+          ],
+          "L 45": [
+            0.998609,
+            0.916348,
+            0.900174
+          ],
+          "Left": [
+            0.997914,
+            0.915739,
+            0.899217
+          ],
+          "L 135": [
+            0.998261,
+            0.916435,
+            0.900609
+          ],
+          "Rear": [
+            0.997914,
+            0.918522,
+            0.901565
+          ],
+          "R 135": [
+            0.998609,
+            0.916261,
+            0.898957
+          ],
+          "Right": [
+            0.997914,
+            0.915826,
+            0.897913
+          ],
+          "R 45": [
+            0.998261,
+            0.916261,
+            0.89913
+          ],
+          "High": [
+            0.988116,
+            0.917975,
+            0.905815
+          ],
+          "Low": [
+            0.98795,
+            0.91803,
+            0.905704
+          ],
+          "New angle": [
+            0.957895,
+            0.956294,
+            0.912389
+          ],
+          "Axial": [
+            0.915331,
+            1.0,
+            0.970213
+          ]
+        },
+        "vertices": 15310,
+        "components": 1,
+        "unsupported": 622,
+        "supplied": 0,
+        "probe": {},
+        "withheldMean": [
+          0.93661,
+          0.97815,
+          0.9413
+        ],
+        "axialBore": {
+          "rays": 540,
+          "agreesWithThrough": 0,
+          "agreesWithStopAt30mm": 0,
+          "blockedTargetIoU": 0.9623693379790941,
+          "blockedTargetRangeAgreement": 0.9511223750905141,
+          "medianObservedHeightM": 0.5004482269287109
+        }
+      },
+      "depth": {
+        "key": "311d2501eab45f1bcf9d24c802e79e2371d7c7edc9050c315ce25f83412f18c5",
+        "glb": "1b6fee4f16a85467a40f81c262a55d881f9b73a2ec26c243e6a879ae094f04ef.glb",
+        "fitMean": [
+          0.99798,
+          0.99502,
+          0.95583
+        ],
+        "views": {
+          "Front": [
+            0.999652,
+            1.0,
+            0.956609
+          ],
+          "L 45": [
+            0.999652,
+            0.999913,
+            0.958435
+          ],
+          "Left": [
+            0.999392,
+            0.999565,
+            0.961304
+          ],
+          "L 135": [
+            0.998697,
+            0.999913,
+            0.965565
+          ],
+          "Rear": [
+            0.999652,
+            0.999043,
+            0.960087
+          ],
+          "R 135": [
+            0.999652,
+            0.99887,
+            0.961739
+          ],
+          "Right": [
+            0.999392,
+            0.999565,
+            0.962174
+          ],
+          "R 45": [
+            0.998697,
+            1.0,
+            0.963043
+          ],
+          "High": [
+            0.992542,
+            0.976675,
+            0.934778
+          ],
+          "Low": [
+            0.992487,
+            0.97662,
+            0.934612
+          ],
+          "New angle": [
+            0.996619,
+            0.993434,
+            0.948667
+          ],
+          "Axial": [
+            0.94065,
+            0.999905,
+            0.960601
+          ]
+        },
+        "vertices": 15310,
+        "components": 1,
+        "unsupported": 646,
+        "supplied": 0,
+        "probe": {},
+        "withheldMean": [
+          0.96863,
+          0.99667,
+          0.95463
+        ],
+        "axialBore": {
+          "rays": 540,
+          "agreesWithThrough": 0,
+          "agreesWithStopAt30mm": 0,
+          "blockedTargetIoU": 0.9889893474174201,
+          "blockedTargetRangeAgreement": 0.9510318609703113,
+          "medianObservedHeightM": 0.4665108323097229
+        }
+      },
+      "both": {
+        "key": "fc86040290287691f70b7e179a2759e149274d1e8a7dbc5e59a62bd5332d7cad",
+        "glb": "9127d43d0c7cac28c793d2cbbb94aa5bbb6a518481bde1664d2e6f55e71fd4bd.glb",
+        "fitMean": [
+          0.99693,
+          0.946,
+          0.95732
+        ],
+        "views": {
+          "Front": [
+            0.999565,
+            0.957652,
+            0.960522
+          ],
+          "L 45": [
+            0.99662,
+            0.946696,
+            0.954522
+          ],
+          "Left": [
+            0.998004,
+            0.93887,
+            0.958609
+          ],
+          "L 135": [
+            0.996705,
+            0.942435,
+            0.965304
+          ],
+          "Rear": [
+            0.999565,
+            0.950348,
+            0.96687
+          ],
+          "R 135": [
+            0.99662,
+            0.94513,
+            0.965826
+          ],
+          "Right": [
+            0.998004,
+            0.938522,
+            0.964435
+          ],
+          "R 45": [
+            0.996705,
+            0.946348,
+            0.96287
+          ],
+          "High": [
+            0.99376,
+            0.947159,
+            0.936933
+          ],
+          "Low": [
+            0.993704,
+            0.946883,
+            0.937265
+          ],
+          "New angle": [
+            0.971261,
+            0.986205,
+            0.952381
+          ],
+          "Axial": [
+            0.923618,
+            1.0,
+            0.96831
+          ]
+        },
+        "vertices": 15310,
+        "components": 1,
+        "unsupported": 659,
+        "supplied": 0,
+        "probe": {},
+        "withheldMean": [
+          0.94744,
+          0.9931,
+          0.96035
+        ],
+        "axialBore": {
+          "rays": 540,
+          "agreesWithThrough": 0,
+          "agreesWithStopAt30mm": 0,
+          "blockedTargetIoU": 0.9710820075591104,
+          "blockedTargetRangeAgreement": 0.9511223750905141,
+          "medianObservedHeightM": 0.46667468547821045
+        }
+      },
+      "open": {
+        "key": "82f5af91352ca271002fe267cfee043f63aeb7b2d457d76bf92ec2b982c1bfbf",
+        "glb": "d1428a5ef0d39067dd80fd3a322dd5e366470e43cfda525242acd119bf83b88b.glb",
+        "fitMean": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "views": {
+          "Front": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "L 45": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Left": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "L 135": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Rear": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "R 135": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Right": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "R 45": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "High": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Low": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "New angle": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Axial": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "vertices": 1600,
+        "components": 1,
+        "unsupported": 252,
+        "supplied": 1600,
+        "probe": {},
+        "withheldMean": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "axialBore": {
+          "rays": 540,
+          "agreesWithThrough": 540,
+          "agreesWithStopAt30mm": 0,
+          "blockedTargetIoU": 0.9511223750905141,
+          "blockedTargetRangeAgreement": 0.9511223750905141,
+          "medianObservedHeightM": null
+        }
+      },
+      "stop": {
+        "key": "d6242f93d25fc1343b851da206bb77ef1984359457904cf200a10dd5d824bad5",
+        "glb": "0da2337c2a995fec7c4e3e392d2433409816734c2ead3015663389a68f328d07.glb",
+        "fitMean": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "views": {
+          "Front": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "L 45": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Left": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "L 135": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Rear": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "R 135": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Right": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "R 45": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "High": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Low": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "New angle": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Axial": [
+            0.951122,
+            1.0,
+            1.0
+          ]
+        },
+        "vertices": 1602,
+        "components": 1,
+        "unsupported": 254,
+        "supplied": 1602,
+        "probe": {},
+        "withheldMean": [
+          0.97556,
+          1.0,
+          1.0
+        ],
+        "axialBore": {
+          "rays": 540,
+          "agreesWithThrough": 0,
+          "agreesWithStopAt30mm": 540,
+          "blockedTargetIoU": 1.0,
+          "blockedTargetRangeAgreement": 1.0,
+          "medianObservedHeightM": 0.03500000014901161
+        }
+      }
+    },
+    "twinDifferences": {
+      "Front": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "L 45": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "Left": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "L 135": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "Rear": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "R 135": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "Right": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "R 45": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "High": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "Low": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "New angle": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "Axial": {
+        "mask": 540,
+        "depth": 540,
+        "normal": 540,
+        "rgb": 540
+      }
+    }
+  },
+  "0.0085": {
+    "stages": {
+      "strict": {
+        "key": "2692308bcf8921a79212d04e749dcc2aee9252e1a7f25a0ce3bdfb8811e2fec2",
+        "glb": "d43d8aaa3ebf49502f3305e7e67d0199c98ae1b7e6179bb57bf6cb0e8322dc7a.glb",
+        "fitMean": [
+          0.99868,
+          0.91448,
+          0.9007
+        ],
+        "views": {
+          "Front": [
+            0.999652,
+            0.916348,
+            0.888696
+          ],
+          "L 45": [
+            0.999652,
+            0.916261,
+            0.906
+          ],
+          "Left": [
+            0.999652,
+            0.913739,
+            0.885652
+          ],
+          "L 135": [
+            0.999652,
+            0.916261,
+            0.90713
+          ],
+          "Rear": [
+            0.999652,
+            0.916435,
+            0.888783
+          ],
+          "R 135": [
+            0.999652,
+            0.916261,
+            0.907043
+          ],
+          "Right": [
+            0.999652,
+            0.913739,
+            0.885739
+          ],
+          "R 45": [
+            0.999652,
+            0.916174,
+            0.90713
+          ],
+          "High": [
+            0.994804,
+            0.909794,
+            0.917477
+          ],
+          "Low": [
+            0.994804,
+            0.909794,
+            0.913332
+          ],
+          "New angle": [
+            0.953055,
+            0.947871,
+            0.933214
+          ],
+          "Axial": [
+            0.914057,
+            1.0,
+            0.981633
+          ]
+        },
+        "vertices": 60494,
+        "components": 1,
+        "unsupported": 3366,
+        "supplied": 0,
+        "probe": {},
+        "withheldMean": [
+          0.93356,
+          0.97394,
+          0.95742
+        ],
+        "axialBore": {
+          "rays": 540,
+          "agreesWithThrough": 0,
+          "agreesWithStopAt30mm": 0,
+          "blockedTargetIoU": 0.9610299234516354,
+          "blockedTargetRangeAgreement": 0.9511223750905141,
+          "medianObservedHeightM": 0.4996281564235687
+        }
+      },
+      "depth": {
+        "key": "2dc4c724fd7077dd9cad3d6991e49a23c3b94d2abe97c50f820d88ca666b1531",
+        "glb": "71d7983234dcfa107d39d1d50d66d880de1fccdce6adf6ac9e1ab12a680c5bd1.glb",
+        "fitMean": [
+          0.9991,
+          0.99368,
+          0.95304
+        ],
+        "views": {
+          "Front": [
+            1.0,
+            1.0,
+            0.955391
+          ],
+          "L 45": [
+            1.0,
+            0.997565,
+            0.955913
+          ],
+          "Left": [
+            1.0,
+            0.995478,
+            0.957739
+          ],
+          "L 135": [
+            1.0,
+            0.997391,
+            0.954609
+          ],
+          "Rear": [
+            1.0,
+            1.0,
+            0.954261
+          ],
+          "R 135": [
+            1.0,
+            0.997391,
+            0.954348
+          ],
+          "Right": [
+            1.0,
+            0.995391,
+            0.959478
+          ],
+          "R 45": [
+            1.0,
+            0.997565,
+            0.957478
+          ],
+          "High": [
+            0.995248,
+            0.97778,
+            0.940416
+          ],
+          "Low": [
+            0.995744,
+            0.978278,
+            0.940747
+          ],
+          "New angle": [
+            0.995698,
+            0.992373,
+            0.955432
+          ],
+          "Axial": [
+            0.933298,
+            1.0,
+            0.979254
+          ]
+        },
+        "vertices": 60494,
+        "components": 1,
+        "unsupported": 3438,
+        "supplied": 0,
+        "probe": {},
+        "withheldMean": [
+          0.9645,
+          0.99619,
+          0.96734
+        ],
+        "axialBore": {
+          "rays": 540,
+          "agreesWithThrough": 0,
+          "agreesWithStopAt30mm": 0,
+          "blockedTargetIoU": 0.9812594368949284,
+          "blockedTargetRangeAgreement": 0.9511223750905141,
+          "medianObservedHeightM": 0.4826281666755676
+        }
+      },
+      "both": {
+        "key": "3ef850d9fa9bd1783bb49310a2a2388784eb1996f6d9fe9011703821ca1d08e1",
+        "glb": "3a2e5cfa1332458f8db114f616eb1987cc673a42e6893da1b3119a2e665f1e3f.glb",
+        "fitMean": [
+          0.9991,
+          0.94378,
+          0.96001
+        ],
+        "views": {
+          "Front": [
+            1.0,
+            0.948,
+            0.960609
+          ],
+          "L 45": [
+            1.0,
+            0.946087,
+            0.95887
+          ],
+          "Left": [
+            0.999913,
+            0.936087,
+            0.963217
+          ],
+          "L 135": [
+            0.999913,
+            0.945043,
+            0.969304
+          ],
+          "Rear": [
+            1.0,
+            0.951565,
+            0.973391
+          ],
+          "R 135": [
+            1.0,
+            0.945043,
+            0.966783
+          ],
+          "Right": [
+            0.999913,
+            0.935478,
+            0.960348
+          ],
+          "R 45": [
+            0.999913,
+            0.945913,
+            0.958
+          ],
+          "High": [
+            0.995634,
+            0.942405,
+            0.944893
+          ],
+          "Low": [
+            0.995689,
+            0.942184,
+            0.944727
+          ],
+          "New angle": [
+            0.968595,
+            0.980767,
+            0.94933
+          ],
+          "Axial": [
+            0.919657,
+            1.0,
+            0.987819
+          ]
+        },
+        "vertices": 60494,
+        "components": 1,
+        "unsupported": 3188,
+        "supplied": 0,
+        "probe": {},
+        "withheldMean": [
+          0.94413,
+          0.99038,
+          0.96857
+        ],
+        "axialBore": {
+          "rays": 540,
+          "agreesWithThrough": 0,
+          "agreesWithStopAt30mm": 0,
+          "blockedTargetIoU": 0.9669175564502013,
+          "blockedTargetRangeAgreement": 0.9511223750905141,
+          "medianObservedHeightM": 0.4826281666755676
+        }
+      },
+      "open": {
+        "key": "98ef61d89cce639afeeeae9e3d5664397d41e5853e4e0e52444f11683d0cd0ed",
+        "glb": "d1428a5ef0d39067dd80fd3a322dd5e366470e43cfda525242acd119bf83b88b.glb",
+        "fitMean": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "views": {
+          "Front": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "L 45": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Left": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "L 135": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Rear": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "R 135": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Right": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "R 45": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "High": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Low": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "New angle": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Axial": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "vertices": 1600,
+        "components": 1,
+        "unsupported": 252,
+        "supplied": 1600,
+        "probe": {},
+        "withheldMean": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "axialBore": {
+          "rays": 540,
+          "agreesWithThrough": 540,
+          "agreesWithStopAt30mm": 0,
+          "blockedTargetIoU": 0.9511223750905141,
+          "blockedTargetRangeAgreement": 0.9511223750905141,
+          "medianObservedHeightM": null
+        }
+      },
+      "stop": {
+        "key": "52e8ae6dd25b470d2562cd31ed2077c7b028599314e202c9013dbd692af13e61",
+        "glb": "0da2337c2a995fec7c4e3e392d2433409816734c2ead3015663389a68f328d07.glb",
+        "fitMean": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "views": {
+          "Front": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "L 45": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Left": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "L 135": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Rear": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "R 135": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Right": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "R 45": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "High": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Low": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "New angle": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Axial": [
+            0.951122,
+            1.0,
+            1.0
+          ]
+        },
+        "vertices": 1602,
+        "components": 1,
+        "unsupported": 254,
+        "supplied": 1602,
+        "probe": {},
+        "withheldMean": [
+          0.97556,
+          1.0,
+          1.0
+        ],
+        "axialBore": {
+          "rays": 540,
+          "agreesWithThrough": 0,
+          "agreesWithStopAt30mm": 540,
+          "blockedTargetIoU": 1.0,
+          "blockedTargetRangeAgreement": 1.0,
+          "medianObservedHeightM": 0.03500000014901161
+        }
+      }
+    },
+    "twinDifferences": {
+      "Front": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "L 45": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "Left": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "L 135": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "Rear": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "R 135": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "Right": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "R 45": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "High": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "Low": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "New angle": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "Axial": {
+        "mask": 540,
+        "depth": 540,
+        "normal": 540,
+        "rgb": 540
+      }
+    }
+  },
+  "axialFit": {
+    "stages": {
+      "strict": {
+        "key": "9f6c5fd67bb4f29edaa6509c7d6c00cb8dc39b87d1ecf745b35dc1c4429449ee",
+        "glb": "35f28a450209df861c069209166cd49b6d47865e8dd63115752b02bfaefb3645.glb",
+        "fitMean": [
+          0.99386,
+          0.94626,
+          0.92021
+        ],
+        "views": {
+          "Front": [
+            0.997914,
+            0.93913,
+            0.916
+          ],
+          "L 45": [
+            0.998609,
+            0.940522,
+            0.916
+          ],
+          "Left": [
+            0.997914,
+            0.93913,
+            0.916087
+          ],
+          "L 135": [
+            0.998261,
+            0.939565,
+            0.916783
+          ],
+          "Rear": [
+            0.997914,
+            0.939217,
+            0.916783
+          ],
+          "R 135": [
+            0.998609,
+            0.940522,
+            0.917739
+          ],
+          "Right": [
+            0.997914,
+            0.939217,
+            0.916783
+          ],
+          "R 45": [
+            0.998261,
+            0.939565,
+            0.916783
+          ],
+          "High": [
+            0.975127,
+            0.946883,
+            0.922397
+          ],
+          "Low": [
+            0.975017,
+            0.946606,
+            0.921789
+          ],
+          "New angle": [
+            0.959727,
+            0.967038,
+            0.924261
+          ],
+          "Axial": [
+            0.996962,
+            0.998477,
+            0.945185
+          ]
+        },
+        "vertices": 17344,
+        "components": 1,
+        "unsupported": 2652,
+        "supplied": 0,
+        "probe": {},
+        "withheldMean": [
+          0.95973,
+          0.96704,
+          0.92426
+        ],
+        "axialBore": {
+          "rays": 540,
+          "agreesWithThrough": 524,
+          "agreesWithStopAt30mm": 0,
+          "blockedTargetIoU": 0.9511577424023154,
+          "blockedTargetRangeAgreement": 0.9496741491672701,
+          "medianObservedHeightM": 0.4791097342967987
+        }
+      },
+      "depth": {
+        "key": "f3ed7b8992025dac909b3ec428d1d0fcb7ed9b2ceb09195b51d41f39b75bc2e1",
+        "glb": "302bc24269c7c39ed2abc52142779ef1d2b2c4b9d9ee60c87637367dcdeeabab.glb",
+        "fitMean": [
+          0.99586,
+          0.99763,
+          0.95649
+        ],
+        "views": {
+          "Front": [
+            0.999565,
+            1.0,
+            0.955478
+          ],
+          "L 45": [
+            0.998958,
+            1.0,
+            0.95487
+          ],
+          "Left": [
+            0.998524,
+            0.999826,
+            0.957739
+          ],
+          "L 135": [
+            0.999044,
+            0.998435,
+            0.964348
+          ],
+          "Rear": [
+            0.999565,
+            0.998174,
+            0.961391
+          ],
+          "R 135": [
+            0.998958,
+            0.999391,
+            0.958174
+          ],
+          "Right": [
+            0.998524,
+            0.999826,
+            0.958348
+          ],
+          "R 45": [
+            0.999044,
+            1.0,
+            0.960696
+          ],
+          "High": [
+            0.990554,
+            0.989498,
+            0.947325
+          ],
+          "Low": [
+            0.990665,
+            0.98878,
+            0.947822
+          ],
+          "New angle": [
+            0.996355,
+            0.996286,
+            0.952049
+          ],
+          "Axial": [
+            0.981048,
+            1.0,
+            0.955177
+          ]
+        },
+        "vertices": 17344,
+        "components": 1,
+        "unsupported": 2760,
+        "supplied": 0,
+        "probe": {},
+        "withheldMean": [
+          0.99636,
+          0.99629,
+          0.95205
+        ],
+        "axialBore": {
+          "rays": 540,
+          "agreesWithThrough": 435,
+          "agreesWithStopAt30mm": 0,
+          "blockedTargetIoU": 0.9521801543154494,
+          "blockedTargetRangeAgreement": 0.9511223750905141,
+          "medianObservedHeightM": 0.3340517580509186
+        }
+      },
+      "both": {
+        "key": "d70523c6d18a41f71c864acec7c5248b1e6f6311d6e97e637a80fa47d889905e",
+        "glb": "5ed04e8f11f6759be4aa362b26ed6453a4edd106059487a5e655967f2f2b3ba3.glb",
+        "fitMean": [
+          0.99421,
+          0.96456,
+          0.95827
+        ],
+        "views": {
+          "Front": [
+            0.999565,
+            0.962783,
+            0.954957
+          ],
+          "L 45": [
+            0.996275,
+            0.962261,
+            0.950609
+          ],
+          "Left": [
+            0.997744,
+            0.963043,
+            0.958174
+          ],
+          "L 135": [
+            0.995841,
+            0.958087,
+            0.967913
+          ],
+          "Rear": [
+            0.999565,
+            0.95313,
+            0.969304
+          ],
+          "R 135": [
+            0.996275,
+            0.959217,
+            0.967043
+          ],
+          "Right": [
+            0.997744,
+            0.963478,
+            0.963826
+          ],
+          "R 45": [
+            0.995841,
+            0.962348,
+            0.960087
+          ],
+          "High": [
+            0.983529,
+            0.963907,
+            0.945998
+          ],
+          "Low": [
+            0.98386,
+            0.963686,
+            0.946827
+          ],
+          "New angle": [
+            0.973397,
+            0.987266,
+            0.950856
+          ],
+          "Axial": [
+            0.990095,
+            0.998192,
+            0.956224
+          ]
+        },
+        "vertices": 17344,
+        "components": 1,
+        "unsupported": 2765,
+        "supplied": 0,
+        "probe": {},
+        "withheldMean": [
+          0.9734,
+          0.98727,
+          0.95086
+        ],
+        "axialBore": {
+          "rays": 540,
+          "agreesWithThrough": 447,
+          "agreesWithStopAt30mm": 0,
+          "blockedTargetIoU": 0.958454018826937,
+          "blockedTargetRangeAgreement": 0.9494026068066619,
+          "medianObservedHeightM": 0.49195435643196106
+        }
+      },
+      "open": {
+        "key": "1ee0317d97dbf2e7fd7933f8676b022d72420c15d004241e520cd7870a65931f",
+        "glb": "ef321a94c7f23c182ced6cd9807817f1be757f1fc127f4391ffe8a13407e91f4.glb",
+        "fitMean": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "views": {
+          "Front": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "L 45": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Left": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "L 135": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Rear": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "R 135": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Right": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "R 45": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "High": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Low": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "New angle": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Axial": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "vertices": 1600,
+        "components": 1,
+        "unsupported": 252,
+        "supplied": 1600,
+        "probe": {},
+        "withheldMean": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "axialBore": {
+          "rays": 540,
+          "agreesWithThrough": 540,
+          "agreesWithStopAt30mm": 0,
+          "blockedTargetIoU": 0.9511223750905141,
+          "blockedTargetRangeAgreement": 0.9511223750905141,
+          "medianObservedHeightM": null
+        }
+      },
+      "stop": {
+        "key": "de2ba949e0e95a4e80da1176c24f57d7466f1ae422a5b162a2b655e02cde7dae",
+        "glb": "cab2bef7b311a903fa76ab261222e84231aa752983c88e50445e692a61716818.glb",
+        "fitMean": [
+          0.99556,
+          1.0,
+          1.0
+        ],
+        "views": {
+          "Front": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "L 45": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Left": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "L 135": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Rear": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "R 135": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Right": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "R 45": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "High": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Low": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "New angle": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Axial": [
+            0.951122,
+            1.0,
+            1.0
+          ]
+        },
+        "vertices": 1602,
+        "components": 1,
+        "unsupported": 254,
+        "supplied": 1602,
+        "probe": {},
+        "withheldMean": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "axialBore": {
+          "rays": 540,
+          "agreesWithThrough": 0,
+          "agreesWithStopAt30mm": 540,
+          "blockedTargetIoU": 1.0,
+          "blockedTargetRangeAgreement": 1.0,
+          "medianObservedHeightM": 0.03500000014901161
+        }
+      }
+    },
+    "twinDifferences": {
+      "Front": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "L 45": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "Left": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "L 135": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "Rear": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "R 135": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "Right": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "R 45": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "High": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "Low": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "New angle": {
+        "mask": 0,
+        "depth": 0,
+        "normal": 0,
+        "rgb": 0
+      },
+      "Axial": {
+        "mask": 540,
+        "depth": 540,
+        "normal": 540,
+        "rgb": 540
+      }
+    }
+  }
+}

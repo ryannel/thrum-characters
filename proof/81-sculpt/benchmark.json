@@ -1,0 +1,1790 @@
+{
+  "samples": [
+    {
+      "cold": {
+        "wallSeconds": 8.7769,
+        "processPeakBytes": 573325312,
+        "verifiedBytes": 92632038,
+        "stages": [
+          [
+            "register",
+            "build",
+            1.62105
+          ],
+          [
+            "align",
+            "build",
+            0.29818
+          ],
+          [
+            "strict",
+            "build",
+            0.19398
+          ],
+          [
+            "strict \u00b7 export and check",
+            "build",
+            0.19361
+          ],
+          [
+            "nominal",
+            "build",
+            0.18252
+          ],
+          [
+            "nominal \u00b7 export and check",
+            "build",
+            0.16653
+          ],
+          [
+            "depth",
+            "build",
+            0.52246
+          ],
+          [
+            "depth \u00b7 export and check",
+            "build",
+            0.20989
+          ],
+          [
+            "both",
+            "build",
+            0.80074
+          ],
+          [
+            "both \u00b7 export and check",
+            "build",
+            0.18511
+          ],
+          [
+            "relaxed",
+            "build",
+            0.26366
+          ],
+          [
+            "relaxed \u00b7 export and check",
+            "build",
+            0.18705
+          ],
+          [
+            "fit",
+            "build",
+            0.88415
+          ],
+          [
+            "fit \u00b7 export and check",
+            "build",
+            0.21195
+          ],
+          [
+            "arms",
+            "build",
+            0.27773
+          ],
+          [
+            "arms \u00b7 export and check",
+            "build",
+            0.19525
+          ],
+          [
+            "guided",
+            "build",
+            0.8045
+          ],
+          [
+            "guided \u00b7 export and check",
+            "build",
+            0.18789
+          ]
+        ]
+      },
+      "unchanged": {
+        "wallSeconds": 1.4052,
+        "processPeakBytes": 198311936,
+        "verifiedBytes": 110380121,
+        "stages": [
+          [
+            "register",
+            "reuse",
+            0.01547
+          ],
+          [
+            "align",
+            "reuse",
+            0.01565
+          ],
+          [
+            "strict",
+            "reuse",
+            0.01434
+          ],
+          [
+            "strict \u00b7 export and check",
+            "reuse",
+            0.00443
+          ],
+          [
+            "nominal",
+            "reuse",
+            0.00429
+          ],
+          [
+            "nominal \u00b7 export and check",
+            "reuse",
+            0.00419
+          ],
+          [
+            "depth",
+            "reuse",
+            0.00409
+          ],
+          [
+            "depth \u00b7 export and check",
+            "reuse",
+            0.00429
+          ],
+          [
+            "both",
+            "reuse",
+            0.00392
+          ],
+          [
+            "both \u00b7 export and check",
+            "reuse",
+            0.00453
+          ],
+          [
+            "relaxed",
+            "reuse",
+            0.00439
+          ],
+          [
+            "relaxed \u00b7 export and check",
+            "reuse",
+            0.00447
+          ],
+          [
+            "fit",
+            "reuse",
+            0.00453
+          ],
+          [
+            "fit \u00b7 export and check",
+            "reuse",
+            0.00477
+          ],
+          [
+            "arms",
+            "reuse",
+            0.00403
+          ],
+          [
+            "arms \u00b7 export and check",
+            "reuse",
+            0.00472
+          ],
+          [
+            "guided",
+            "reuse",
+            0.00395
+          ],
+          [
+            "guided \u00b7 export and check",
+            "reuse",
+            0.00423
+          ]
+        ]
+      },
+      "editPlan": {
+        "wallSeconds": 0.7173,
+        "processPeakBytes": 133922816,
+        "verifiedBytes": 73179295,
+        "stages": [
+          [
+            "register",
+            "reuse",
+            0.00763
+          ],
+          [
+            "align",
+            "reuse",
+            0.00069
+          ],
+          [
+            "strict",
+            "reuse",
+            0.0023
+          ],
+          [
+            "strict \u00b7 export and check",
+            "reuse",
+            0.0018
+          ],
+          [
+            "nominal",
+            "reuse",
+            0.0016
+          ],
+          [
+            "nominal \u00b7 export and check",
+            "reuse",
+            0.00153
+          ],
+          [
+            "depth",
+            "reuse",
+            0.0022
+          ],
+          [
+            "depth \u00b7 export and check",
+            "reuse",
+            0.00227
+          ],
+          [
+            "both",
+            "reuse",
+            0.00281
+          ],
+          [
+            "both \u00b7 export and check",
+            "reuse",
+            0.00228
+          ],
+          [
+            "relaxed",
+            "reuse",
+            0.00259
+          ],
+          [
+            "relaxed \u00b7 export and check",
+            "reuse",
+            0.0024
+          ],
+          [
+            "fit",
+            "reuse",
+            0.00249
+          ],
+          [
+            "fit \u00b7 export and check",
+            "reuse",
+            0.00238
+          ],
+          [
+            "arms",
+            "reuse",
+            0.00228
+          ],
+          [
+            "arms \u00b7 export and check",
+            "reuse",
+            0.00252
+          ],
+          [
+            "guided",
+            "build",
+            5e-05
+          ],
+          [
+            "guided \u00b7 export and check",
+            "build",
+            3e-05
+          ]
+        ]
+      },
+      "edit": {
+        "wallSeconds": 2.0957,
+        "processPeakBytes": 261668864,
+        "verifiedBytes": 108470901,
+        "stages": [
+          [
+            "register",
+            "reuse",
+            0.00674
+          ],
+          [
+            "align",
+            "reuse",
+            0.00068
+          ],
+          [
+            "strict",
+            "reuse",
+            0.0022
+          ],
+          [
+            "strict \u00b7 export and check",
+            "reuse",
+            0.0018
+          ],
+          [
+            "nominal",
+            "reuse",
+            0.00188
+          ],
+          [
+            "nominal \u00b7 export and check",
+            "reuse",
+            0.00154
+          ],
+          [
+            "depth",
+            "reuse",
+            0.0018
+          ],
+          [
+            "depth \u00b7 export and check",
+            "reuse",
+            0.00178
+          ],
+          [
+            "both",
+            "reuse",
+            0.00169
+          ],
+          [
+            "both \u00b7 export and check",
+            "reuse",
+            0.00173
+          ],
+          [
+            "relaxed",
+            "reuse",
+            0.0021
+          ],
+          [
+            "relaxed \u00b7 export and check",
+            "reuse",
+            0.00176
+          ],
+          [
+            "fit",
+            "reuse",
+            0.00189
+          ],
+          [
+            "fit \u00b7 export and check",
+            "reuse",
+            0.00194
+          ],
+          [
+            "arms",
+            "reuse",
+            0.0018
+          ],
+          [
+            "arms \u00b7 export and check",
+            "reuse",
+            0.0016
+          ],
+          [
+            "guided",
+            "build",
+            0.63269
+          ],
+          [
+            "guided \u00b7 export and check",
+            "build",
+            0.19721
+          ]
+        ]
+      },
+      "cleanEdit": {
+        "wallSeconds": 8.4416,
+        "processPeakBytes": 573489152,
+        "verifiedBytes": 92632038,
+        "stages": [
+          [
+            "register",
+            "build",
+            1.56523
+          ],
+          [
+            "align",
+            "build",
+            0.29702
+          ],
+          [
+            "strict",
+            "build",
+            0.1955
+          ],
+          [
+            "strict \u00b7 export and check",
+            "build",
+            0.19783
+          ],
+          [
+            "nominal",
+            "build",
+            0.19223
+          ],
+          [
+            "nominal \u00b7 export and check",
+            "build",
+            0.1666
+          ],
+          [
+            "depth",
+            "build",
+            0.53855
+          ],
+          [
+            "depth \u00b7 export and check",
+            "build",
+            0.19306
+          ],
+          [
+            "both",
+            "build",
+            0.79885
+          ],
+          [
+            "both \u00b7 export and check",
+            "build",
+            0.1745
+          ],
+          [
+            "relaxed",
+            "build",
+            0.27135
+          ],
+          [
+            "relaxed \u00b7 export and check",
+            "build",
+            0.19266
+          ],
+          [
+            "fit",
+            "build",
+            0.89164
+          ],
+          [
+            "fit \u00b7 export and check",
+            "build",
+            0.20797
+          ],
+          [
+            "arms",
+            "build",
+            0.2741
+          ],
+          [
+            "arms \u00b7 export and check",
+            "build",
+            0.192
+          ],
+          [
+            "guided",
+            "build",
+            0.6059
+          ],
+          [
+            "guided \u00b7 export and check",
+            "build",
+            0.18676
+          ]
+        ]
+      },
+      "restored": {
+        "wallSeconds": 1.1162,
+        "processPeakBytes": 198410240,
+        "verifiedBytes": 110380121,
+        "stages": [
+          [
+            "register",
+            "reuse",
+            0.00662
+          ],
+          [
+            "align",
+            "reuse",
+            0.00061
+          ],
+          [
+            "strict",
+            "reuse",
+            0.0023
+          ],
+          [
+            "strict \u00b7 export and check",
+            "reuse",
+            0.00178
+          ],
+          [
+            "nominal",
+            "reuse",
+            0.00191
+          ],
+          [
+            "nominal \u00b7 export and check",
+            "reuse",
+            0.00175
+          ],
+          [
+            "depth",
+            "reuse",
+            0.002
+          ],
+          [
+            "depth \u00b7 export and check",
+            "reuse",
+            0.00248
+          ],
+          [
+            "both",
+            "reuse",
+            0.00174
+          ],
+          [
+            "both \u00b7 export and check",
+            "reuse",
+            0.00151
+          ],
+          [
+            "relaxed",
+            "reuse",
+            0.00179
+          ],
+          [
+            "relaxed \u00b7 export and check",
+            "reuse",
+            0.00151
+          ],
+          [
+            "fit",
+            "reuse",
+            0.00581
+          ],
+          [
+            "fit \u00b7 export and check",
+            "reuse",
+            0.00175
+          ],
+          [
+            "arms",
+            "reuse",
+            0.00174
+          ],
+          [
+            "arms \u00b7 export and check",
+            "reuse",
+            0.00152
+          ],
+          [
+            "guided",
+            "reuse",
+            0.00184
+          ],
+          [
+            "guided \u00b7 export and check",
+            "reuse",
+            0.0016
+          ]
+        ]
+      }
+    },
+    {
+      "cold": {
+        "wallSeconds": 8.6633,
+        "processPeakBytes": 574029824,
+        "verifiedBytes": 92632038,
+        "stages": [
+          [
+            "register",
+            "build",
+            1.54015
+          ],
+          [
+            "align",
+            "build",
+            0.30061
+          ],
+          [
+            "strict",
+            "build",
+            0.18366
+          ],
+          [
+            "strict \u00b7 export and check",
+            "build",
+            0.19523
+          ],
+          [
+            "nominal",
+            "build",
+            0.18384
+          ],
+          [
+            "nominal \u00b7 export and check",
+            "build",
+            0.1623
+          ],
+          [
+            "depth",
+            "build",
+            0.49921
+          ],
+          [
+            "depth \u00b7 export and check",
+            "build",
+            0.18546
+          ],
+          [
+            "both",
+            "build",
+            0.8608
+          ],
+          [
+            "both \u00b7 export and check",
+            "build",
+            0.16815
+          ],
+          [
+            "relaxed",
+            "build",
+            0.25614
+          ],
+          [
+            "relaxed \u00b7 export and check",
+            "build",
+            0.18624
+          ],
+          [
+            "fit",
+            "build",
+            0.9139
+          ],
+          [
+            "fit \u00b7 export and check",
+            "build",
+            0.21046
+          ],
+          [
+            "arms",
+            "build",
+            0.27181
+          ],
+          [
+            "arms \u00b7 export and check",
+            "build",
+            0.19301
+          ],
+          [
+            "guided",
+            "build",
+            0.81255
+          ],
+          [
+            "guided \u00b7 export and check",
+            "build",
+            0.18884
+          ]
+        ]
+      },
+      "unchanged": {
+        "wallSeconds": 1.315,
+        "processPeakBytes": 197951488,
+        "verifiedBytes": 110380120,
+        "stages": [
+          [
+            "register",
+            "reuse",
+            0.0133
+          ],
+          [
+            "align",
+            "reuse",
+            0.01189
+          ],
+          [
+            "strict",
+            "reuse",
+            0.00956
+          ],
+          [
+            "strict \u00b7 export and check",
+            "reuse",
+            0.00431
+          ],
+          [
+            "nominal",
+            "reuse",
+            0.00397
+          ],
+          [
+            "nominal \u00b7 export and check",
+            "reuse",
+            0.00417
+          ],
+          [
+            "depth",
+            "reuse",
+            0.0043
+          ],
+          [
+            "depth \u00b7 export and check",
+            "reuse",
+            0.00449
+          ],
+          [
+            "both",
+            "reuse",
+            0.00442
+          ],
+          [
+            "both \u00b7 export and check",
+            "reuse",
+            0.00557
+          ],
+          [
+            "relaxed",
+            "reuse",
+            0.00471
+          ],
+          [
+            "relaxed \u00b7 export and check",
+            "reuse",
+            0.00467
+          ],
+          [
+            "fit",
+            "reuse",
+            0.00418
+          ],
+          [
+            "fit \u00b7 export and check",
+            "reuse",
+            0.00437
+          ],
+          [
+            "arms",
+            "reuse",
+            0.00411
+          ],
+          [
+            "arms \u00b7 export and check",
+            "reuse",
+            0.00421
+          ],
+          [
+            "guided",
+            "reuse",
+            0.00405
+          ],
+          [
+            "guided \u00b7 export and check",
+            "reuse",
+            0.00421
+          ]
+        ]
+      },
+      "editPlan": {
+        "wallSeconds": 0.6725,
+        "processPeakBytes": 132399104,
+        "verifiedBytes": 73179295,
+        "stages": [
+          [
+            "register",
+            "reuse",
+            0.00581
+          ],
+          [
+            "align",
+            "reuse",
+            0.00063
+          ],
+          [
+            "strict",
+            "reuse",
+            0.00191
+          ],
+          [
+            "strict \u00b7 export and check",
+            "reuse",
+            0.00169
+          ],
+          [
+            "nominal",
+            "reuse",
+            0.00173
+          ],
+          [
+            "nominal \u00b7 export and check",
+            "reuse",
+            0.00163
+          ],
+          [
+            "depth",
+            "reuse",
+            0.00163
+          ],
+          [
+            "depth \u00b7 export and check",
+            "reuse",
+            0.0014
+          ],
+          [
+            "both",
+            "reuse",
+            0.00152
+          ],
+          [
+            "both \u00b7 export and check",
+            "reuse",
+            0.00146
+          ],
+          [
+            "relaxed",
+            "reuse",
+            0.00182
+          ],
+          [
+            "relaxed \u00b7 export and check",
+            "reuse",
+            0.00159
+          ],
+          [
+            "fit",
+            "reuse",
+            0.00162
+          ],
+          [
+            "fit \u00b7 export and check",
+            "reuse",
+            0.00145
+          ],
+          [
+            "arms",
+            "reuse",
+            0.00151
+          ],
+          [
+            "arms \u00b7 export and check",
+            "reuse",
+            0.00136
+          ],
+          [
+            "guided",
+            "build",
+            5e-05
+          ],
+          [
+            "guided \u00b7 export and check",
+            "build",
+            3e-05
+          ]
+        ]
+      },
+      "edit": {
+        "wallSeconds": 1.9685,
+        "processPeakBytes": 245170176,
+        "verifiedBytes": 108470901,
+        "stages": [
+          [
+            "register",
+            "reuse",
+            0.0064
+          ],
+          [
+            "align",
+            "reuse",
+            0.00089
+          ],
+          [
+            "strict",
+            "reuse",
+            0.00269
+          ],
+          [
+            "strict \u00b7 export and check",
+            "reuse",
+            0.00215
+          ],
+          [
+            "nominal",
+            "reuse",
+            0.00227
+          ],
+          [
+            "nominal \u00b7 export and check",
+            "reuse",
+            0.00273
+          ],
+          [
+            "depth",
+            "reuse",
+            0.00209
+          ],
+          [
+            "depth \u00b7 export and check",
+            "reuse",
+            0.0019
+          ],
+          [
+            "both",
+            "reuse",
+            0.0024
+          ],
+          [
+            "both \u00b7 export and check",
+            "reuse",
+            0.00192
+          ],
+          [
+            "relaxed",
+            "reuse",
+            0.00186
+          ],
+          [
+            "relaxed \u00b7 export and check",
+            "reuse",
+            0.00156
+          ],
+          [
+            "fit",
+            "reuse",
+            0.00171
+          ],
+          [
+            "fit \u00b7 export and check",
+            "reuse",
+            0.00178
+          ],
+          [
+            "arms",
+            "reuse",
+            0.00176
+          ],
+          [
+            "arms \u00b7 export and check",
+            "reuse",
+            0.0017
+          ],
+          [
+            "guided",
+            "build",
+            0.61673
+          ],
+          [
+            "guided \u00b7 export and check",
+            "build",
+            0.19785
+          ]
+        ]
+      },
+      "cleanEdit": {
+        "wallSeconds": 8.4595,
+        "processPeakBytes": 575160320,
+        "verifiedBytes": 92632038,
+        "stages": [
+          [
+            "register",
+            "build",
+            1.58115
+          ],
+          [
+            "align",
+            "build",
+            0.2948
+          ],
+          [
+            "strict",
+            "build",
+            0.19602
+          ],
+          [
+            "strict \u00b7 export and check",
+            "build",
+            0.18984
+          ],
+          [
+            "nominal",
+            "build",
+            0.1745
+          ],
+          [
+            "nominal \u00b7 export and check",
+            "build",
+            0.16008
+          ],
+          [
+            "depth",
+            "build",
+            0.50119
+          ],
+          [
+            "depth \u00b7 export and check",
+            "build",
+            0.19523
+          ],
+          [
+            "both",
+            "build",
+            0.82812
+          ],
+          [
+            "both \u00b7 export and check",
+            "build",
+            0.18089
+          ],
+          [
+            "relaxed",
+            "build",
+            0.24857
+          ],
+          [
+            "relaxed \u00b7 export and check",
+            "build",
+            0.18751
+          ],
+          [
+            "fit",
+            "build",
+            0.87605
+          ],
+          [
+            "fit \u00b7 export and check",
+            "build",
+            0.23432
+          ],
+          [
+            "arms",
+            "build",
+            0.27533
+          ],
+          [
+            "arms \u00b7 export and check",
+            "build",
+            0.22149
+          ],
+          [
+            "guided",
+            "build",
+            0.61889
+          ],
+          [
+            "guided \u00b7 export and check",
+            "build",
+            0.17466
+          ]
+        ]
+      },
+      "restored": {
+        "wallSeconds": 1.1158,
+        "processPeakBytes": 199376896,
+        "verifiedBytes": 110380120,
+        "stages": [
+          [
+            "register",
+            "reuse",
+            0.00686
+          ],
+          [
+            "align",
+            "reuse",
+            0.00067
+          ],
+          [
+            "strict",
+            "reuse",
+            0.00232
+          ],
+          [
+            "strict \u00b7 export and check",
+            "reuse",
+            0.0016
+          ],
+          [
+            "nominal",
+            "reuse",
+            0.00163
+          ],
+          [
+            "nominal \u00b7 export and check",
+            "reuse",
+            0.0017
+          ],
+          [
+            "depth",
+            "reuse",
+            0.00198
+          ],
+          [
+            "depth \u00b7 export and check",
+            "reuse",
+            0.0016
+          ],
+          [
+            "both",
+            "reuse",
+            0.00178
+          ],
+          [
+            "both \u00b7 export and check",
+            "reuse",
+            0.00167
+          ],
+          [
+            "relaxed",
+            "reuse",
+            0.00203
+          ],
+          [
+            "relaxed \u00b7 export and check",
+            "reuse",
+            0.00165
+          ],
+          [
+            "fit",
+            "reuse",
+            0.00192
+          ],
+          [
+            "fit \u00b7 export and check",
+            "reuse",
+            0.00162
+          ],
+          [
+            "arms",
+            "reuse",
+            0.00192
+          ],
+          [
+            "arms \u00b7 export and check",
+            "reuse",
+            0.00161
+          ],
+          [
+            "guided",
+            "reuse",
+            0.00207
+          ],
+          [
+            "guided \u00b7 export and check",
+            "reuse",
+            0.00165
+          ]
+        ]
+      }
+    },
+    {
+      "cold": {
+        "wallSeconds": 8.8189,
+        "processPeakBytes": 571293696,
+        "verifiedBytes": 92632038,
+        "stages": [
+          [
+            "register",
+            "build",
+            1.57404
+          ],
+          [
+            "align",
+            "build",
+            0.29966
+          ],
+          [
+            "strict",
+            "build",
+            0.18213
+          ],
+          [
+            "strict \u00b7 export and check",
+            "build",
+            0.20556
+          ],
+          [
+            "nominal",
+            "build",
+            0.18536
+          ],
+          [
+            "nominal \u00b7 export and check",
+            "build",
+            0.15579
+          ],
+          [
+            "depth",
+            "build",
+            0.53035
+          ],
+          [
+            "depth \u00b7 export and check",
+            "build",
+            0.19847
+          ],
+          [
+            "both",
+            "build",
+            0.80614
+          ],
+          [
+            "both \u00b7 export and check",
+            "build",
+            0.19056
+          ],
+          [
+            "relaxed",
+            "build",
+            0.25208
+          ],
+          [
+            "relaxed \u00b7 export and check",
+            "build",
+            0.18953
+          ],
+          [
+            "fit",
+            "build",
+            0.89648
+          ],
+          [
+            "fit \u00b7 export and check",
+            "build",
+            0.21538
+          ],
+          [
+            "arms",
+            "build",
+            0.26452
+          ],
+          [
+            "arms \u00b7 export and check",
+            "build",
+            0.21398
+          ],
+          [
+            "guided",
+            "build",
+            0.83516
+          ],
+          [
+            "guided \u00b7 export and check",
+            "build",
+            0.18674
+          ]
+        ]
+      },
+      "unchanged": {
+        "wallSeconds": 1.2994,
+        "processPeakBytes": 197279744,
+        "verifiedBytes": 110380120,
+        "stages": [
+          [
+            "register",
+            "reuse",
+            0.00962
+          ],
+          [
+            "align",
+            "reuse",
+            0.0036
+          ],
+          [
+            "strict",
+            "reuse",
+            0.0085
+          ],
+          [
+            "strict \u00b7 export and check",
+            "reuse",
+            0.00477
+          ],
+          [
+            "nominal",
+            "reuse",
+            0.00413
+          ],
+          [
+            "nominal \u00b7 export and check",
+            "reuse",
+            0.00455
+          ],
+          [
+            "depth",
+            "reuse",
+            0.00416
+          ],
+          [
+            "depth \u00b7 export and check",
+            "reuse",
+            0.00426
+          ],
+          [
+            "both",
+            "reuse",
+            0.00401
+          ],
+          [
+            "both \u00b7 export and check",
+            "reuse",
+            0.00414
+          ],
+          [
+            "relaxed",
+            "reuse",
+            0.00422
+          ],
+          [
+            "relaxed \u00b7 export and check",
+            "reuse",
+            0.00434
+          ],
+          [
+            "fit",
+            "reuse",
+            0.00413
+          ],
+          [
+            "fit \u00b7 export and check",
+            "reuse",
+            0.00418
+          ],
+          [
+            "arms",
+            "reuse",
+            0.00413
+          ],
+          [
+            "arms \u00b7 export and check",
+            "reuse",
+            0.00507
+          ],
+          [
+            "guided",
+            "reuse",
+            0.00447
+          ],
+          [
+            "guided \u00b7 export and check",
+            "reuse",
+            0.00421
+          ]
+        ]
+      },
+      "editPlan": {
+        "wallSeconds": 0.6857,
+        "processPeakBytes": 132382720,
+        "verifiedBytes": 73179294,
+        "stages": [
+          [
+            "register",
+            "reuse",
+            0.00661
+          ],
+          [
+            "align",
+            "reuse",
+            0.00069
+          ],
+          [
+            "strict",
+            "reuse",
+            0.00183
+          ],
+          [
+            "strict \u00b7 export and check",
+            "reuse",
+            0.00142
+          ],
+          [
+            "nominal",
+            "reuse",
+            0.00144
+          ],
+          [
+            "nominal \u00b7 export and check",
+            "reuse",
+            0.00131
+          ],
+          [
+            "depth",
+            "reuse",
+            0.00161
+          ],
+          [
+            "depth \u00b7 export and check",
+            "reuse",
+            0.0014
+          ],
+          [
+            "both",
+            "reuse",
+            0.00147
+          ],
+          [
+            "both \u00b7 export and check",
+            "reuse",
+            0.00145
+          ],
+          [
+            "relaxed",
+            "reuse",
+            0.00173
+          ],
+          [
+            "relaxed \u00b7 export and check",
+            "reuse",
+            0.00153
+          ],
+          [
+            "fit",
+            "reuse",
+            0.00167
+          ],
+          [
+            "fit \u00b7 export and check",
+            "reuse",
+            0.00162
+          ],
+          [
+            "arms",
+            "reuse",
+            0.00164
+          ],
+          [
+            "arms \u00b7 export and check",
+            "reuse",
+            0.00152
+          ],
+          [
+            "guided",
+            "build",
+            5e-05
+          ],
+          [
+            "guided \u00b7 export and check",
+            "build",
+            3e-05
+          ]
+        ]
+      },
+      "edit": {
+        "wallSeconds": 2.0143,
+        "processPeakBytes": 244744192,
+        "verifiedBytes": 108470900,
+        "stages": [
+          [
+            "register",
+            "reuse",
+            0.00829
+          ],
+          [
+            "align",
+            "reuse",
+            0.00077
+          ],
+          [
+            "strict",
+            "reuse",
+            0.00256
+          ],
+          [
+            "strict \u00b7 export and check",
+            "reuse",
+            0.0017
+          ],
+          [
+            "nominal",
+            "reuse",
+            0.00182
+          ],
+          [
+            "nominal \u00b7 export and check",
+            "reuse",
+            0.00136
+          ],
+          [
+            "depth",
+            "reuse",
+            0.00192
+          ],
+          [
+            "depth \u00b7 export and check",
+            "reuse",
+            0.00149
+          ],
+          [
+            "both",
+            "reuse",
+            0.00172
+          ],
+          [
+            "both \u00b7 export and check",
+            "reuse",
+            0.00147
+          ],
+          [
+            "relaxed",
+            "reuse",
+            0.00189
+          ],
+          [
+            "relaxed \u00b7 export and check",
+            "reuse",
+            0.00152
+          ],
+          [
+            "fit",
+            "reuse",
+            0.00179
+          ],
+          [
+            "fit \u00b7 export and check",
+            "reuse",
+            0.00173
+          ],
+          [
+            "arms",
+            "reuse",
+            0.00186
+          ],
+          [
+            "arms \u00b7 export and check",
+            "reuse",
+            0.00167
+          ],
+          [
+            "guided",
+            "build",
+            0.61131
+          ],
+          [
+            "guided \u00b7 export and check",
+            "build",
+            0.20488
+          ]
+        ]
+      },
+      "cleanEdit": {
+        "wallSeconds": 8.5923,
+        "processPeakBytes": 571310080,
+        "verifiedBytes": 92632038,
+        "stages": [
+          [
+            "register",
+            "build",
+            1.6171
+          ],
+          [
+            "align",
+            "build",
+            0.29969
+          ],
+          [
+            "strict",
+            "build",
+            0.2004
+          ],
+          [
+            "strict \u00b7 export and check",
+            "build",
+            0.18604
+          ],
+          [
+            "nominal",
+            "build",
+            0.17449
+          ],
+          [
+            "nominal \u00b7 export and check",
+            "build",
+            0.1482
+          ],
+          [
+            "depth",
+            "build",
+            0.52288
+          ],
+          [
+            "depth \u00b7 export and check",
+            "build",
+            0.20373
+          ],
+          [
+            "both",
+            "build",
+            0.85797
+          ],
+          [
+            "both \u00b7 export and check",
+            "build",
+            0.17756
+          ],
+          [
+            "relaxed",
+            "build",
+            0.266
+          ],
+          [
+            "relaxed \u00b7 export and check",
+            "build",
+            0.19777
+          ],
+          [
+            "fit",
+            "build",
+            0.92696
+          ],
+          [
+            "fit \u00b7 export and check",
+            "build",
+            0.21002
+          ],
+          [
+            "arms",
+            "build",
+            0.28085
+          ],
+          [
+            "arms \u00b7 export and check",
+            "build",
+            0.19869
+          ],
+          [
+            "guided",
+            "build",
+            0.64361
+          ],
+          [
+            "guided \u00b7 export and check",
+            "build",
+            0.1882
+          ]
+        ]
+      },
+      "restored": {
+        "wallSeconds": 1.1565,
+        "processPeakBytes": 197410816,
+        "verifiedBytes": 110380120,
+        "stages": [
+          [
+            "register",
+            "reuse",
+            0.00834
+          ],
+          [
+            "align",
+            "reuse",
+            0.00097
+          ],
+          [
+            "strict",
+            "reuse",
+            0.00256
+          ],
+          [
+            "strict \u00b7 export and check",
+            "reuse",
+            0.00188
+          ],
+          [
+            "nominal",
+            "reuse",
+            0.00192
+          ],
+          [
+            "nominal \u00b7 export and check",
+            "reuse",
+            0.00176
+          ],
+          [
+            "depth",
+            "reuse",
+            0.00206
+          ],
+          [
+            "depth \u00b7 export and check",
+            "reuse",
+            0.00191
+          ],
+          [
+            "both",
+            "reuse",
+            0.00197
+          ],
+          [
+            "both \u00b7 export and check",
+            "reuse",
+            0.00177
+          ],
+          [
+            "relaxed",
+            "reuse",
+            0.00205
+          ],
+          [
+            "relaxed \u00b7 export and check",
+            "reuse",
+            0.00179
+          ],
+          [
+            "fit",
+            "reuse",
+            0.00215
+          ],
+          [
+            "fit \u00b7 export and check",
+            "reuse",
+            0.00176
+          ],
+          [
+            "arms",
+            "reuse",
+            0.00199
+          ],
+          [
+            "arms \u00b7 export and check",
+            "reuse",
+            0.00166
+          ],
+          [
+            "guided",
+            "reuse",
+            0.00182
+          ],
+          [
+            "guided \u00b7 export and check",
+            "reuse",
+            0.00157
+          ]
+        ]
+      }
+    }
+  ],
+  "medians": {
+    "cold": 8.7769,
+    "unchanged": 1.315,
+    "editPlan": 0.6857,
+    "edit": 2.0143,
+    "cleanEdit": 8.4595,
+    "restored": 1.1162
+  },
+  "threads": 1,
+  "requestCount": 0,
+  "reviewCount": 0,
+  "retries": 0,
+  "environment": {
+    "python": "3.13.17",
+    "machine": "arm64",
+    "system": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "numpy": "2.4.4",
+    "scipy": "1.17.1",
+    "skimage": "0.26.0",
+    "cv": "5.1.0"
+  },
+  "original": {
+    "strict": "a12b91664dd9879f672f1e0b349a382b3693aeaa33020ab15c88573e4d26d765",
+    "nominal": "ca5c94789e9effa63933a9dfbb9089217144fddfcb868f14dfe12698ede42528",
+    "depth": "a25005a18f988384d582cdc22660d7d7f3049828b594dfdb62ffee99516c0687",
+    "both": "673ed45492965828f16064782ff20600cd10e7efaec0652bc2e0cb271aae1fc9",
+    "relaxed": "ceaf84faa724f9c1d0547d427afdaf4a4f20dd826444b730279aa4ea4008514b",
+    "fit": "7536fcccada19b7327969cbf97c0b930e4a9c6c4b3fb394ee48ed6c6bcc04b8a",
+    "arms": "5f605ba876a1be392b06302d8e13702efb02c53c156a9a4eac41314e8e9350a0",
+    "guided": "28273f63ede40469f72f5f4ffcb77ef6400ac97a5702c293bdccd34647e6657f"
+  },
+  "edit": "0e6555e590acb2197f0725d8da725020d56dcbb2d43237c2a1f29a86c23c5c12",
+  "missing": "Missing $CACHE/inputs/orla/depth.png",
+  "independent": "fc86040290287691f70b7e179a2759e149274d1e8a7dbc5e59a62bd5332d7cad"
+}

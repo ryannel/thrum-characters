@@ -22,6 +22,34 @@ def register_ranges(seed, views):
     return shifted, offsets
 
 
+def guarded_step(mesh, normals, axis, delta):
+    """Keep triangle orientation on this step, including at GLB precision.
+
+    Damping only the vertices of each offending face can move the fold one
+    triangle down a strip at every attempt. If that still happens after ten
+    checks, backtrack the whole remaining move towards the known safe mesh.
+    """
+    t = mesh.faces
+
+    def oriented(xyz):
+        p, q, r = xyz[t].transpose(1, 0, 2)
+        return np.einsum("ij,ij->i", np.cross(q - p, r - p), normals) > 0
+
+    delta = delta.copy()
+    for attempt in range(27):
+        proposal = mesh.xyz + axis * delta[:, None]
+        bad = ~oriented(proposal)
+        if not bad.any():
+            bad = ~oriented(proposal.astype("f").astype(float))
+        if not bad.any():
+            return proposal, delta, attempt
+        if attempt < 10:
+            delta[t[bad]] *= 0.35
+        else:
+            delta *= 0.5
+    raise ValueError("No orientation-preserving step at export precision")
+
+
 def refine(
     seed, views, step, iterations=4, depth=True, slopes=2.0, width=4.0, frozen=()
 ):
@@ -54,18 +82,7 @@ def refine(
         d = 0.5 * d + 0.5 * (avg @ d)
         delta = np.clip(0.55 * d, -0.5 * step, 0.5 * step)
         delta[np.isin(mesh.prior, frozen)] = 0.0
-        # Backtrack locally on flipped or collapsed triangles.
-        before = mesh.xyz
-        for attempt in range(10):
-            proposal = before + axis * delta[:, None]
-            p, q, r = proposal[t].transpose(1, 0, 2)
-            bad = np.einsum("ij,ij->i", np.cross(q - p, r - p), n) <= 0
-            if not bad.any():
-                break
-            delta[t[bad]] *= 0.35
-        else:
-            raise ValueError("Failed orientation guard")
-        mesh.xyz = proposal
+        mesh.xyz, delta, attempt = guarded_step(mesh, n, axis, delta)
         moves.append(
             dict(
                 rms=float(np.mean(delta**2) ** 0.5),

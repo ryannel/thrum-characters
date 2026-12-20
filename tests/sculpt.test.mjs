@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {restore, serialize, viewport} from '../proof/81-sculpt/state.js'
+import {restore, serialize, viewport, matched, defaultPair, choices, historyLabel} from '../proof/81-sculpt/state.js'
 const catalog=['new','old'].map(key=>({key,subject:'sample',calibration:'fixed'}))
 test('review location pins both builds, camera, mark, light and separate conjecture',()=>{
   const s=restore('?a=old&b=new&v=2&light=0&pitch=-6.2&x=.3&z=4&mode=normal&source=depth&mx=0&my=.2&note=hole&cause=A%26B',catalog)
@@ -22,4 +22,43 @@ test('image and orthographic camera share pixel centres at arbitrary crop',()=>{
     assert.ok(Math.abs((.12-l)/(right-l)*w-(r.left+(46.7+12+.5)*r.width/95))<1e-10)
     assert.ok(Math.abs((top-.1)/(top-bottom)*h-(r.top+(30.2-10+.5)*r.height/70))<1e-10)
   }
+})
+test('a marked orbit has a canonical, repeatable URL across fresh sessions',()=>{
+  const state={...restore('?a=old&b=new',catalog),mx:.6,my:.7,note:'Overlap?',cause:'x & y',z:1.55,light:24}
+  const link=serialize(state)
+  assert.equal(serialize(restore(link,catalog)),link)
+})
+test('fixed metric fields allow a withheld-to-fit comparison only at identical calibration',()=>{
+  const a={subject:'sample',calibration:'coarse',registration:'r',absolute:true,frames:[{name:'top',used:false,depth:'d',camera:{scale:10}}],stats:{views:{top:{depth:{tolerance:.03}}}}}
+  const b=structuredClone(a)
+  b.calibration='fine'
+  b.frames[0].used=true
+  assert.ok(matched(a,b))
+  b.frames[0].camera.scale=11
+  assert.ok(!matched(a,b))
+  b.frames[0].camera.scale=10
+  b.frames[0].depth='other'
+  assert.ok(!matched(a,b))
+  b.frames[0].depth='d'
+  b.absolute=false
+  assert.ok(!matched(a,b))
+})
+test('diagnostic replays leave the full trial and the ten-view control easy to find',()=>{
+  const rows=(names,calibration,fitCount,other={})=>names.split(' ').map(stage=>({
+    key:calibration+stage,stage,subject:'study',calibration,fitCount,views:10,...other,
+  }))
+  const partial=rows('both depth strict','test',4)
+  const aligned=rows('guided fit both nominal strict','full',10)
+  assert.deepEqual(defaultPair([...partial,...aligned]),{a:'fullfit',b:'fullguided'})
+  assert.deepEqual(defaultPair(partial),{a:'teststrict',b:'testboth'})
+  assert.equal(historyLabel(partial),'4 fit · 6 withheld')
+  const controls=[['extra',11,.017],['fine',10,.0085],['original',10,.017]]
+    .flatMap(([key,n,step])=>rows('stop open both depth strict',key,n,{step,views:12,absolute:true}))
+  assert.deepEqual(defaultPair(controls),{a:'originalstrict',b:'originalboth'})
+  assert.equal(historyLabel(controls),'17.0 mm · 11 fit')
+})
+test('an old pin survives a new check on identical bytes',()=>{
+  const rows=catalog.map(r=>({...r,glb:'same.glb',stage:'one'}))
+  assert.equal(choices(rows,'new').length,1)
+  assert.deepEqual(choices(rows,'old'),rows)
 })

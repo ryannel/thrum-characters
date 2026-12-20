@@ -1,6 +1,43 @@
 export const modes = {clay:'Clay',facets:'Triangles',mask:'Mask',depth:'Depth',normal:'Normals',support:'Support'}
 export const clamp = (v,lo,hi) => Math.min(hi,Math.max(lo,v))
 export const initial = {v:0,z:1,x:0,y:0,yaw:0,pitch:0,light:35,mode:'clay',source:'source'}
+
+// Keep the full trials as the entry point even after running a diagnostic.
+// Picking a history keeps both stages in the same camera set.
+export function defaultPair(rows) {
+  if(!rows.length) throw Error('No registered sculpt here. Run the offline recipe or restore the private cache.')
+  const group=rows.filter(r=>r.subject===rows[0].subject)
+  let first=group.find(r=>r.stage==='nominal')||group[0]
+  if(first.absolute){
+    first=group.filter(r=>r.absolute).sort((a,b)=>a.fitCount-b.fitCount||b.step-a.step)[0]
+  }
+  const pool=group.filter(r=>r.calibration===first.calibration)
+  const stage=name=>pool.find(r=>r.stage===name)
+  const right=stage('guided')||stage('planes')||stage('fit')||stage('both')||pool[0]
+  const left=(right.stage!=='fit'&&stage('fit'))||stage('strict')||pool[0]
+  return {a:left.key,b:right.key}
+}
+
+export function historyLabel(rows) {
+  const r=rows[0]
+  if(r.outlineOnly)return 'Design check'
+  if(r.absolute)return (1000*r.step).toFixed(1)+' mm · '+r.fitCount+' fit'
+  if(r.fitCount<r.views)return r.fitCount+' fit · '+(r.views-r.fitCount)+' withheld'
+  return rows.some(t=>t.stage==='nominal')?'Aligned':'Initial'
+}
+
+// A change of validation code can re-register identical exports. Avoid
+// duplicate options without hiding an older explicitly requested record.
+export function choices(rows,key) {
+  const result=[],seen=new Set()
+  for(const row of rows){
+    const id=[row.calibration,row.stage,row.glb].join('/')
+    if(!row.glb||!seen.has(id)||row.key===key)result.push(row)
+    seen.add(id)
+  }
+  return result
+}
+
 export function restore(query, catalog) {
   const params=new URLSearchParams(query)
   const state={...initial}
@@ -19,19 +56,19 @@ export function restore(query, catalog) {
   const find=k=>rows.find(r=>r.key===params.get(k))
   if(params.has('a')||params.has('b')){
     if(!find('a')||!find('b'))throw Error('Missing requested build. Restore the exact local record. No substitution made.')
-    if(find('a').calibration!==find('b').calibration) throw Error('Incompatible calibrations')
+    const a=find('a'),b=find('b')
+    if(a.subject!==b.subject||a.calibration!==b.calibration&&(!a.registration||a.registration!==b.registration)) throw Error('Incompatible calibrations')
     state.a=find('a').key
     state.b=find('b').key
   }else{
-    const first=rows[0]
-    if(!first) throw Error('No registered sculpt here. Run the offline recipe or restore the private cache.')
-    state.a=rows.find(r=>r.calibration===first.calibration&&r.stage==='strict')?.key||first.key
-    state.b=first.key
+    Object.assign(state,defaultPair(rows))
   }
   return state
 }
 export function serialize(state){
-  return '?'+new URLSearchParams(Object.entries(state).filter(([k,v])=>v!==initial[k]))
+  const params=new URLSearchParams(Object.entries(state).filter(([k,v])=>v!==initial[k]))
+  params.sort()
+  return '?'+params
 }
 export function viewport(s,frame,w,h){
   const [height,width]=frame.shape
@@ -42,4 +79,19 @@ export function viewport(s,frame,w,h){
   const y=(top+(frame.camera.offset[1]+.5)*factor)/h
   return {left,top,width:width*factor,height:height*factor,
     frustum:[-x*span,(1-x)*span,y*span*h/w,(y-1)*span*h/w]}
+}
+
+// A change of fit membership or resolution is comparable only if the
+// actual registered observations and score definitions are identical.
+export function matched(a,b){
+  if(a.subject!==b.subject||a.registration!==b.registration||a.span!==b.span||
+     a.units!==b.units||a.frames.length!==b.frames.length||a.outlineOnly!==b.outlineOnly)return false
+  if(a.calibration!==b.calibration&&!(a.absolute&&b.absolute))return false
+  return a.frames.every((f,i)=>{
+    const g=b.frames[i]
+    const left=a.stats.views[f.name],right=b.stats.views[g.name]
+    return ['name','shape','camera','images','depth','normal','mask','foreground'].every(k=>
+      JSON.stringify(f[k])===JSON.stringify(g[k]))&&left.depth?.tolerance===right.depth?.tolerance&&
+      left.angle?.tolerance===right.angle?.tolerance
+  })
 }

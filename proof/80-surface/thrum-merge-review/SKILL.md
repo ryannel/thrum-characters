@@ -1,13 +1,25 @@
 ---
 name: thrum-merge-review
-description: Reviews a Thrum head sculpt against its source in the private viewer. Use when judging a new camera or merge, checking seams or duplicated contours, deciding whether a view is ready, or testing the same solver on different people.
+description: Review a Thrum surface against registered evidence when a contour, seam, inferred feature or camera contribution is disputed in the private viewer. Skip routine offline replays, format validation and identity-only reviews.
 ---
 
 # Review a Thrum merge
 
 Decide whether the exported geometry matches the chosen capture. Check the same stage, person and camera the user is seeing, in the live viewer. Give a link that pins the stage. Preserve the earlier build. A successful export only proves the checks that ran.
 
-## Verify the evidence
+## Rough subjects in /sculpt/
+
+Use the saved link and the two linked records. Verify the GLB keys, source, fit or withheld flag, camera set and displayed units. Keep the old URL. If a record or checksum is missing, name it and keep inspection open. For an older head link use the head procedure below.
+
+Check colour, mask, calibrated depth and normals on the same rays. For a mask-only comparison leave depth and normal agreement unknown. Turn the clay slightly and check the neighbouring registered camera. Free rotation leaves the evidence and measurements fixed. Mark the spot at the view you want to share. Put the visible symptom and possible cause in separate fields. Copy the link, then reopen it in a fresh session.
+
+- If two silhouettes nearly coincide, look for additional surfaces behind the first hit. A side view can expose a duplicated limb. Foreground-only depth agreement can miss an entirely filled opening.
+- Toggle **Support**. Pink identifies supplied shape. Teal only means multiple cameras gave nearby depths. A thin part may be plausible from the front at several thicknesses. Inspect its attachment from behind.
+- To isolate a camera change, compare **Before alignment** to **Strict outlines** on the same aligned cameras. To isolate the normal term, compare **Depth only** to **Depth + normals** from the same seed. A failed common-ray test depends on masks and camera assumptions. It cannot identify which one is wrong.
+
+Return the matched comparison and the clearest regression. State which data were actually withheld. Stop here for rough subjects.
+
+## Verify head evidence
 
 Read the selected step's `key`, `sheet` and `used` in the viewer record. For `/work/` use `.cache/surface80/sheets/<person>/<seed>-clean/live/work-steps.json`. The optional **Refined** step in `refined.json` must name the last ten-camera export as `parentKey`. The viewer gives it position 11 for navigation. The raw stamp experiment has a separate `steps.json`. Use the export key to distinguish builds that share a stage number. Exclude `previous`. The current page heading can refer to a later step. Check that the selected camera entered the fit. An unmerged reference is a prediction test.
 

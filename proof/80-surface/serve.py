@@ -40,9 +40,27 @@ for item in ("index.html", "review.css", "review.js", "state.js"):
 
 
 def sculpt_catalog():
-    return [json.loads(p.read_bytes()) for p in sorted(
-        (SCULPT / "catalog").glob("*.json"), key=lambda p: p.stat().st_mtime_ns, reverse=True
-    )]
+    """Derive the picker from verified manifests, including older study builds."""
+    catalog = []
+    for path in sorted((SCULPT / "catalog").glob("*.json"),
+                       key=lambda p: (p.stat().st_mtime_ns, p.name), reverse=True):
+        if not re.fullmatch(r"[a-f0-9]{64}", path.stem):
+            continue
+        record = SCULPT / path.name
+        if record.is_symlink() or not record.is_file():
+            continue
+        data = record.read_bytes()
+        if sha256(data).hexdigest() != path.stem:
+            continue
+        doc = json.loads(data)
+        row = {k: doc[k] for k in ("subject", "title", "task", "stage", "label",
+                                  "registration", "calibration", "glb", "step")}
+        row.update(key=path.stem, absolute=doc.get("absolute", False),
+                   outlineOnly=doc.get("outlineOnly", False),
+                   fitCount=sum(f["used"] for f in doc["frames"]),
+                   views=len(doc["frames"]))
+        catalog.append(row)
+    return catalog
 
 
 VIEWS = (

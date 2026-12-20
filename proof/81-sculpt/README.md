@@ -2,6 +2,19 @@
 
 Phase 1 • 20 December 2026 • private research assets
 
+[Open the shared review](http://127.0.0.1:5204/sculpt/) · [Orla](#11--orla) · [Gatehouse](#12--gatehouse) · [Dragon](#13--dragon) · [Independent control](control.md)
+
+## What generalises
+
+**Keep a shared reconstruction engine for rough surfaces. Give each production domain its own way to supply structure.** The same executable recovered recognisable exterior forms for three very different subjects. It cannot reliably recover one complete object from ten generated first-hit fields. The [reel with two possible interiors](control.md) proves one reason. The [four-view stress test](#predict-six-other-angles) shows how camera and pose errors compound it.
+
+- **Reusable work.** Register and compare observations, optimise camera guesses, carve with strict or relaxed silhouettes, fit visible range and slope, tag supplied shape, export and measure. Even without anatomy a large through passage survives and a torso remains legible. The same operations work with measured-scale renders and a different camera count.
+- **Engineering limits.** The local camera search leaves projection and pose errors. Coarse voxels, smoothing, small-component removal and fixed-connectivity displacements can remove thin parts or refill empty rays. More accurate cameras, constraints on confirmed gaps, local refinement and topology changes are reasonable experiments. Finer grids alone failed the hidden-bore test.
+- **Information limits.** Matching the first hit in every camera leaves some interior alternatives indistinguishable. A predicted depth scale can drift, a map can copy appearance, and inconsistent masks can demand an impossible surface. There is no unique answer for skin under clothing or for the back of a wing hidden in every view. Ask for a discriminating observation, carry alternatives or flag an assumption.
+- **Subject knowledge.** One limb per section, planar construction with rectangular recesses and a membrane of chosen thickness all supply information. Each fixes a local defect and reduces mean silhouette agreement. Only the building example replaces the entire solid. No trial proves that every arm needs an ellipse or every building needs boxes.
+
+For humanoids, carry forward camera and field checks, preserve the unassisted baseline and evaluate the value of a new view on a named failure. Give continuity, anatomical landmarks, joints and editable topology to the character layer. A close-up can add samples to the face and fingers. It cannot by itself decide which overlapping surfaces connect. The [seven neutral heads](../80-surface/HANDOFF.md) remain the detail baseline. Their closure policy and scale assumptions would be inappropriate universal defaults.
+
 ## First intersection
 
 Compare the registered colour image to the strict ten-way intersection and to a fit that forgives one miss per voxel.
@@ -50,18 +63,50 @@ Mean fit silhouette IoU. See the [shape adapters](priors.py). Each intervention 
 
 ### 1.1 · Orla
 
-[Profile](http://127.0.0.1:5204/sculpt/?v=2&a=3ed94502621c716f7e42441f2122337bca33ca0fb0e34e605326d64140009cf5&b=530fc1803320369ff137dce96628e57b88dab44436bd74cb64874178182ffb05) · [Supplied regions](http://127.0.0.1:5204/sculpt/?v=1&mode=support&a=3ed94502621c716f7e42441f2122337bca33ca0fb0e34e605326d64140009cf5&b=530fc1803320369ff137dce96628e57b88dab44436bd74cb64874178182ffb05) · [Rear oblique normals](http://127.0.0.1:5204/sculpt/?v=3&mode=normal&source=normal&a=3ed94502621c716f7e42441f2122337bca33ca0fb0e34e605326d64140009cf5&b=530fc1803320369ff137dce96628e57b88dab44436bd74cb64874178182ffb05)
+[Profile](http://127.0.0.1:5204/sculpt/?v=2&a=7536fcccada19b7327969cbf97c0b930e4a9c6c4b3fb394ee48ed6c6bcc04b8a&b=28273f63ede40469f72f5f4ffcb77ef6400ac97a5702c293bdccd34647e6657f) · [Supplied regions](http://127.0.0.1:5204/sculpt/?v=1&mode=support&a=7536fcccada19b7327969cbf97c0b930e4a9c6c4b3fb394ee48ed6c6bcc04b8a&b=28273f63ede40469f72f5f4ffcb77ef6400ac97a5702c293bdccd34647e6657f) · [Rear oblique normals](http://127.0.0.1:5204/sculpt/?v=3&mode=normal&source=normal&a=7536fcccada19b7327969cbf97c0b930e4a9c6c4b3fb394ee48ed6c6bcc04b8a&b=28273f63ede40469f72f5f4ffcb77ef6400ac97a5702c293bdccd34647e6657f)
 
 The full body introduces long thin limbs, bilateral overlap and hidden sides of the torso. In profile the fitted outline is close while the wrist lies on multiple surfaces. At 41 heights, count front-facing crossings through the outer forearm and hand zone. The relaxed fit shows two or more entries on 971/1,580 sampled rays and misses 143. Assuming one ellipse per arm, guided by frontal spans and near depth in profile, gives zero multiple entries and 36 misses. Fitting maps again gives 6 and 87. The last fit improves profile depth agreement from 63.5% to 79.2%, but the rear oblique silhouette drops from 90.3% to 85.9%. Fingers merge, thighs touch and the face lacks usable detail. At about 544 pixels crown to sole and 9 mm grid spacing, head close-up results cannot transfer directly. The visible surface includes the suit and hair. Hidden anatomy, proportions under the suit and facial identity remain unverified.
 
 ### 1.2 · Gatehouse
 
-[Front oblique](http://127.0.0.1:5204/sculpt/?v=1&a=19a08f8950e1b2af3fab80c512ac170471c1067e5a943fd4469e9e91386d29b6&b=d2da17dab95dc7ac68b973e6fb7c81dc523885501611133be0e148445919e4d2) · [Rear depth](http://127.0.0.1:5204/sculpt/?v=4&mode=depth&source=depth&a=19a08f8950e1b2af3fab80c512ac170471c1067e5a943fd4469e9e91386d29b6&b=d2da17dab95dc7ac68b973e6fb7c81dc523885501611133be0e148445919e4d2)
+[Front oblique](http://127.0.0.1:5204/sculpt/?v=1&a=79714489f92ae4543a6fc6584a6e74fd42a06c754bbfef68ee105aa43175c837&b=ccc0aa59a2fbb30cf8f8c0eae89fed865779f56ae7fe0f4c9bbaa96ebbd55346) · [Rear depth](http://127.0.0.1:5204/sculpt/?v=4&mode=depth&source=depth&a=79714489f92ae4543a6fc6584a6e74fd42a06c754bbfef68ee105aa43175c837&b=ccc0aa59a2fbb30cf8f8c0eae89fed865779f56ae7fe0f4c9bbaa96ebbd55346)
 
 All sampled central passage rays stay clear. On two pier patches the relaxed fit already puts 99.1% of triangle normals within 5° of front. The vertical edges still ripple, the roof warps and windows barely register. The alternative builds a new axis-aligned solid from stepped silhouette extents, a manually placed lintel and rectangular cuts around predicted depth steps. It explicitly replaces the entire hull. Median window setback rises from 2.4 to 49.1 model mm on a nominal one-metre building. Recesses agree with the predicted front field by construction. Dark panels, glazing and actual room depth remain ambiguous. From the front oblique, depth agreement falls from 35.6% to 34.7%. The generated roof shows perspective that the shared camera cannot represent exactly.
 
 ### 1.3 · Dragon
 
-[Wing thickness alternatives](http://127.0.0.1:5204/sculpt/?a=bd9aeacb2fe15efcae825f5b29779316b62a01c163e9f3591493314fc63a77d7&b=f34e8d6944fd1f7c4c03bba45228885a9d57083b1586d612e1ff11255a24970b) · [Supplied wings](http://127.0.0.1:5204/sculpt/?v=8&mode=support&a=b62bbd2d11d8c04f32e4b7e0716c263214b264592c806b18eec73c0cc25b235a&b=39f392d06ed680af1b2f24de2d1a8464561f38abbf11fe69a7cc943aded54d21) · [Rear failure](http://127.0.0.1:5204/sculpt/?v=5&a=b62bbd2d11d8c04f32e4b7e0716c263214b264592c806b18eec73c0cc25b235a&b=39f392d06ed680af1b2f24de2d1a8464561f38abbf11fe69a7cc943aded54d21)
+[Wing thickness alternatives](http://127.0.0.1:5204/sculpt/?a=c02190ebaddf25a50992ddbdae17bc3988a981789a578da4d690ef02e73067f5&b=208fe8ee33f091de6564642763836d958bcfe42d686734338f6fc5c9588434e1) · [Supplied wings](http://127.0.0.1:5204/sculpt/?v=8&mode=support&a=f8eace34b3b6de7f4627a462a9e75dec85d705feed7ecf799e7fddb399e07ca7&b=28aca7bd1c1511f0064ccde6f6db12ea5c7fb256dec6d4aedb91397f72ff616b) · [Rear failure](http://127.0.0.1:5204/sculpt/?v=5&a=f8eace34b3b6de7f4627a462a9e75dec85d705feed7ecf799e7fddb399e07ca7&b=28aca7bd1c1511f0064ccde6f6db12ea5c7fb256dec6d4aedb91397f72ff616b)
 
 The torso and neck survive. Relaxation restores much of the wing silhouette but the front-to-back envelope spans a median 270 model mm in the outer wing zone, including gaps between separate surfaces. The alternative follows the front mask and smoothed range relief over a supplied sweep. Two thickness assumptions, 105 and 30 mm, cover 99.2% and 97.6% of frontal wing pixels. Neither thickness is measured. After map fitting the thin option covers 97.1% versus the shared fit's 92.2%. The rear oblique shows a torn-looking root and loose fragments with a drop from 80.5% to 77.8% overlap. The tail is truncated, the legs run together and there are still 13 connected components. Thinning a surface by assumption cannot resolve where it attaches or passes behind the head.
+
+## What the maps add
+
+Hold the aligned strict seed, four iterations, cameras and depth calibration fixed. Each cell below gives the mean over the ten fitted views. The normal score compares the exported triangle directions with the predicted maps. It cannot certify surface truth.
+
+| Experiment | Outline IoU | Depth within 3% | Normals within 25° |
+| --- | ---: | ---: | ---: |
+| [Orla](http://127.0.0.1:5204/sculpt/?a=a25005a18f988384d582cdc22660d7d7f3049828b594dfdb62ffee99516c0687&b=673ed45492965828f16064782ff20600cd10e7efaec0652bc2e0cb271aae1fc9&v=1&mode=normal&source=normal), depth → both | 85.4 → 88.9% | 69.8 → 67.8% | 44.1 → 60.6% |
+| [Gatehouse](http://127.0.0.1:5204/sculpt/?a=7a7a9f792924ced2a2d42dddec443e6dd271f12c747005df3dc4dd567979f1b1&b=e5a67e9c387119c3fb9b3fa22493163eff2ead1d6048bd0ad0c64fefc8ed1566&mode=normal&source=normal), depth → both | 92.3 → 93.9% | 56.0 → 51.0% | 53.3 → 60.0% |
+| [Dragon](http://127.0.0.1:5204/sculpt/?a=ab8736c45c1ec8747b478dd183c0e8f6f1856a3e357e4124b20d182e33264e38&b=4f4596eb687bf231946fe0c8287986ddaa9f945979a2bdb936646fbc09b1a88f&v=5&mode=normal&source=normal), depth → both | 75.5 → 76.3% | 38.7 → 31.4% | 22.1 → 29.9% |
+
+Normals help local direction agreement across the three trials. They cost depth agreement in all three. The [exact reel](control.md) shows a smaller tradeoff and at the finer grid even the unseen normal score goes down. Keep the two terms separable. Direction alone cannot place a surface along a ray. A single range value cannot describe the second surface behind it.
+
+### Predict six other angles
+
+In a separate replay, fit **only** the four cardinal cells from each sheet. Reserve every oblique, high and low cell for evaluation. Each withheld image is centred and scaled by its own outline at the requested angle. No search or range offset is fitted on those six. This gives a deliberately demanding joint test of camera instructions and shape. Depth scores include unknown relative offsets. These cells came from the same provider responses and were already seen during development. They are withheld from this solve only. See [measurements](withheld.json).
+
+| Combined fit | Four fitted silhouettes | Six withheld silhouettes | Six withheld, outlines alone |
+| --- | ---: | ---: | ---: |
+| [Orla](http://127.0.0.1:5204/sculpt/?a=2eb52ab89a45e342f83415f4948135929fec26c76d10d7a0859cba93a61d5e5b&b=45245a5c92647bf3d8650f534df438f285c49acf94318fdff635e7cda79b3cd1&v=3) | 95.0% | 70.4% | 69.8% |
+| [Gatehouse](http://127.0.0.1:5204/sculpt/?a=ef3b50b144377612f5bd913e165c5a2d333d3973771a3bd27048f5998a91fcd2&b=18be209043487b96038534ea88280b5229387f88a0bfbeb1e7c4b474d1bed664&v=1) | 99.8% | 73.9% | 73.9% |
+| [Dragon](http://127.0.0.1:5204/sculpt/?a=f52d38c2b700cb539711ccb709468f9b481c586d69a43883332ce0f4e2597444&b=96cfca4723b533a126a3b4a7976b198c55f50e9b9b5fe126c5f7929b01d297b6&v=8) | 88.5% | 48.1% | 48.3% |
+
+At the rear oblique Orla's hands are broad extrusions, the gatehouse roof is seen from a different elevation, and the high view of the dragon shows thick wing slabs. Local map updates barely move the withheld outlines. This comparison cannot say whether the original angles were followed or whether a particular map generator is more accurate.
+
+The four-view gatehouse also exposed a numerical failure. Shrinking just the vertices of each inverted triangle propagated a fold along the wall until the original ten attempts ran out. [Local then whole-step backtracking](../../pipeline/sculpt/fit.py) checks orientation at solve and GLB precision. It took eleven reductions in the hardest step. All nine four-view exports passed, and the 24 ten-view GLBs and all their scores matched the previous revision byte for byte. This check is local. It does not exclude global self-intersections.
+
+### Check the character choice
+
+[Earlier portrait-guided Orla](http://127.0.0.1:5204/sculpt/?a=e1e9edbe4cb2106f2c15c6677bc4113974e2af88c5f92e7b82328060399c5f08&b=bb0853814bffb8cb348c11d33e9dd6baf85a5423093faf65e0dd47ebea82a13e) · [Scores](design.json)
+
+The separate four-view [body study](../65-body-study/README.md) supplies a local design check. Only height and translation change. Neither solver sees that sheet. The arm fit reaches 86.4% overlap from the front and 93.5% in left profile. Even the two source silhouettes agree only 88.1% from the front. Both depict a similar body and pose. Viewers should treat the face and identity as unverified. This check cannot supply missing anatomy.

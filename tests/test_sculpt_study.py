@@ -27,6 +27,33 @@ def sphere():
 
 
 class StudyTest(unittest.TestCase):
+    def test_local_damping_propagates_down_a_strip(self):
+        # A long shared edge in the four-view gatehouse exhausted ten local
+        # attempts. A short strip reproduces the travelling fold without images.
+        n = 30
+        xyz = np.array([[x, y, 0] for x in range(n) for y in range(2)], float)
+        t = np.array(
+            [[i, i + 2, i + 1] for i in range(0, 2 * n - 2, 2)]
+            + [[i + 1, i + 2, i + 3] for i in range(0, 2 * n - 2, 2)]
+        )
+        mesh = Surface(xyz, t, np.zeros(len(xyz)))
+        axis = np.tile([1.0, 0, 0], (len(xyz), 1))
+        delta = np.full(len(xyz), -3.0)
+        delta[:2] = 0
+        normals, _ = fit.face_geometry(xyz, t)
+        points, motion, checks = fit.guarded_step(mesh, normals, axis, delta)
+        self.assertGreater(checks, 10)
+        self.assertTrue(np.any(motion))
+        self.assertTrue((motion[:2] == 0).all())
+        final, _ = fit.face_geometry(points.astype("f"), t)
+        self.assertTrue((final[:, 2] > 0).all())
+
+    def test_failed_float32_orientation_is_never_exported(self):
+        xyz = np.array([[1e8, 0, 0], [1e8 + 1, 0, 0], [1e8, 1, 0]])
+        mesh = Surface(xyz, np.array([[0, 1, 2]]), np.zeros(3))
+        with self.assertRaisesRegex(ValueError, "export precision"):
+            fit.guarded_step(mesh, np.array([[0, 0, 1]]), mesh.axes(), np.zeros(3))
+
     def test_roundtrip(self):
         obs = sphere()
         step = 0.035
