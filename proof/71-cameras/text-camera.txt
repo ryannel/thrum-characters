@@ -1,0 +1,22 @@
+Create one unlit diffuse base-colour sheet for 3D reconstruction of the same fictional adult in the supplied front scan. Exactly 10 simultaneous orthographic views in a 5-column by 2-row grid. One complete bare head and upper neck per cell.
+
+Lock the subject in one neutral pose. Upright head, face forward, eyes open looking straight ahead relative to the skull, lips gently together. Only the cameras move. Keep all cameras aimed at one fixed point inside the skull halfway between the ears at pupil height. Parallel projection, identical magnification and framing throughout. Zero camera roll. No perspective distortion, lens changes, per-view zoom or recentering.
+
+Azimuth 0° is directly in front. Increasing azimuth moves the CAMERA towards picture right from the front, so the nose points towards picture LEFT at 90°. Positive elevation means the camera is above the eyes looking down. All level cameras share a horizontal plane through the pupils. Use these exact camera positions in reading order.
+
+Row 1, left to right
+1. Azimuth 0°, elevation 0°, roll 0°. Straight front. Lens level with the pupils. Equal visibility of both ears.
+2. Azimuth 45°, elevation 0°, roll 0°. Exactly halfway from front to profile. Nose points to picture LEFT. Far cheek narrow and far eye foreshortened.
+3. Azimuth 90°, elevation 0°, roll 0°. True profile. Nose points to picture LEFT. Only the near eye and ear visible.
+4. Azimuth 135°, elevation 0°, roll 0°. Exactly halfway from profile to back. Near ear, back of cranium, trace of cheek on picture LEFT.
+5. Azimuth 180°, elevation 0°, roll 0°. Straight back. Nape centred. Both ears visible, no face.
+Row 2, left to right
+6. Azimuth 225°, elevation 0°, roll 0°. Exactly halfway from back to opposite profile. Near ear and trace of cheek on picture RIGHT.
+7. Azimuth 270°, elevation 0°, roll 0°. True opposite profile. Nose points to picture RIGHT. Only the near eye and ear visible.
+8. Azimuth 315°, elevation 0°, roll 0°. Exactly halfway from opposite profile to front. Nose points to picture RIGHT. Far cheek narrow and far eye foreshortened.
+9. Azimuth 0°, elevation +30°, roll 0°. Move the camera up half the orbit radius, aim down 30°. See the top plane of the skull, brows over eyes and bridge over tip.
+10. Azimuth 0°, elevation -30°, roll 0°. Move the camera down half the orbit radius, aim up 30°. Clearly expose the nostril floors, underside of the jaw and transition to the neck.
+
+Centre the fixed target in each invisible cell. Size every view for the largest silhouette with clear white margins on every side. Keep the whole crown, chin, visible ears and neck through mid-neck. No shoulders, clipped heads, panels touching, borders, numbers, lines, text or diagrams.
+
+Preserve identity, proportions, natural asymmetry, eye colour, age, pores, freckles and pigment. Keep the scalp bare, preserve eyebrows, lashes and any existing facial hair including its exact boundaries and bare areas. Pure white background. Output only intrinsic diffuse colour as a self-lit texture. Equal exposure everywhere, including temples, nose walls, ear folds, under the chin and around the scalp. Remove all directional shading, ambient occlusion, cast and contact shadows, highlights, rim light and lighting gradients. Preserve the real openings of nostrils and ear canals. No beautification, added marks or smoothing.

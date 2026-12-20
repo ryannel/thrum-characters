@@ -1,0 +1,553 @@
+{
+  "input": "0b7d437c1dbab99c7391489babab9eef5ee238c36332d60c294c8afccb56afea",
+  "origin": [
+    0.0,
+    0.0,
+    -109.54021453857422
+  ],
+  "halfFrameMm": 158.9823546129254,
+  "requested": [
+    {
+      "view": "front",
+      "azimuth": 0,
+      "elevation": 0,
+      "roll": 0,
+      "centerDirection": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "worldToCamera": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "view": "left45",
+      "azimuth": 45,
+      "elevation": 0,
+      "roll": 0,
+      "centerDirection": [
+        0.7071067812,
+        0.0,
+        0.7071067812
+      ],
+      "worldToCamera": [
+        [
+          0.7071067812,
+          0.0,
+          -0.7071067812
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.7071067812,
+          0.0,
+          0.7071067812
+        ]
+      ]
+    },
+    {
+      "view": "left",
+      "azimuth": 90,
+      "elevation": 0,
+      "roll": 0,
+      "centerDirection": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "worldToCamera": [
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "view": "left135",
+      "azimuth": 135,
+      "elevation": 0,
+      "roll": 0,
+      "centerDirection": [
+        0.7071067812,
+        0.0,
+        -0.7071067812
+      ],
+      "worldToCamera": [
+        [
+          -0.7071067812,
+          0.0,
+          -0.7071067812
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.7071067812,
+          0.0,
+          -0.7071067812
+        ]
+      ]
+    },
+    {
+      "view": "rear",
+      "azimuth": 180,
+      "elevation": 0,
+      "roll": 0,
+      "centerDirection": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "worldToCamera": [
+        [
+          -1.0,
+          0.0,
+          -0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      ]
+    },
+    {
+      "view": "right135",
+      "azimuth": 225,
+      "elevation": 0,
+      "roll": 0,
+      "centerDirection": [
+        -0.7071067812,
+        0.0,
+        -0.7071067812
+      ],
+      "worldToCamera": [
+        [
+          -0.7071067812,
+          0.0,
+          0.7071067812
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -0.7071067812,
+          0.0,
+          -0.7071067812
+        ]
+      ]
+    },
+    {
+      "view": "right",
+      "azimuth": 270,
+      "elevation": 0,
+      "roll": 0,
+      "centerDirection": [
+        -1.0,
+        0.0,
+        -0.0
+      ],
+      "worldToCamera": [
+        [
+          -0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          -0.0
+        ]
+      ]
+    },
+    {
+      "view": "right45",
+      "azimuth": 315,
+      "elevation": 0,
+      "roll": 0,
+      "centerDirection": [
+        -0.7071067812,
+        0.0,
+        0.7071067812
+      ],
+      "worldToCamera": [
+        [
+          0.7071067812,
+          -0.0,
+          0.7071067812
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -0.7071067812,
+          0.0,
+          0.7071067812
+        ]
+      ]
+    },
+    {
+      "view": "above",
+      "azimuth": 0,
+      "elevation": 30,
+      "roll": 0,
+      "centerDirection": [
+        0.0,
+        0.5,
+        0.8660254038
+      ],
+      "worldToCamera": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.8660254038,
+          -0.5
+        ],
+        [
+          0.0,
+          0.5,
+          0.8660254038
+        ]
+      ]
+    },
+    {
+      "view": "below",
+      "azimuth": 0,
+      "elevation": -30,
+      "roll": 0,
+      "centerDirection": [
+        0.0,
+        -0.5,
+        0.8660254038
+      ],
+      "worldToCamera": [
+        [
+          1.0,
+          0.0,
+          -0.0
+        ],
+        [
+          0.0,
+          0.8660254038,
+          0.5
+        ],
+        [
+          0.0,
+          -0.5,
+          0.8660254038
+        ]
+      ]
+    }
+  ],
+  "estimates": [
+    {
+      "name": "front",
+      "targetDeg": [
+        0,
+        0,
+        0
+      ],
+      "reprojectionMedianMm": 0.6060568181980981,
+      "sensitivityDeg": [
+        2.84,
+        2.838,
+        0.709
+      ],
+      "detectorAbsoluteDeg": [
+        -0.97,
+        6.21,
+        -0.52
+      ],
+      "templateAbsoluteDeg": [
+        -0.12,
+        -2.29,
+        -0.02
+      ],
+      "detectorRelativeDeg": [
+        -0.0,
+        0.0,
+        0.0
+      ],
+      "templateRelativeDeg": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "templateErrorDeg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "detectorErrorDeg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "left45",
+      "targetDeg": [
+        45,
+        0,
+        0
+      ],
+      "reprojectionMedianMm": 1.7869776129260246,
+      "sensitivityDeg": [
+        3.783,
+        3.274,
+        2.303
+      ],
+      "detectorAbsoluteDeg": [
+        27.35,
+        4.67,
+        0.29
+      ],
+      "templateAbsoluteDeg": [
+        43.62,
+        -2.37,
+        -1.67
+      ],
+      "detectorRelativeDeg": [
+        28.22,
+        -1.05,
+        -2.19
+      ],
+      "templateRelativeDeg": [
+        43.69,
+        -0.73,
+        -0.07
+      ],
+      "templateErrorDeg": [
+        -1.31,
+        -0.73,
+        -0.07
+      ],
+      "detectorErrorDeg": [
+        -16.78,
+        -1.05,
+        -2.19
+      ]
+    },
+    {
+      "name": "left",
+      "targetDeg": [
+        90,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "left135",
+      "targetDeg": [
+        135,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "rear",
+      "targetDeg": [
+        180,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "right135",
+      "targetDeg": [
+        225,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "right",
+      "targetDeg": [
+        270,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "right45",
+      "targetDeg": [
+        315,
+        0,
+        0
+      ],
+      "reprojectionMedianMm": 3.4149837129736245,
+      "sensitivityDeg": [
+        4.181,
+        3.789,
+        2.292
+      ],
+      "detectorAbsoluteDeg": [
+        -30.72,
+        0.31,
+        -1.12
+      ],
+      "templateAbsoluteDeg": [
+        -40.56,
+        -3.98,
+        2.6
+      ],
+      "detectorRelativeDeg": [
+        -29.92,
+        -4.82,
+        2.42
+      ],
+      "templateRelativeDeg": [
+        -40.36,
+        -2.22,
+        1.13
+      ],
+      "templateErrorDeg": [
+        4.64,
+        -2.22,
+        1.13
+      ],
+      "detectorErrorDeg": [
+        15.08,
+        -4.82,
+        2.42
+      ]
+    },
+    {
+      "name": "above",
+      "targetDeg": [
+        0,
+        30,
+        0
+      ],
+      "reprojectionMedianMm": 2.611826489604447,
+      "sensitivityDeg": [
+        4.73,
+        4.304,
+        1.617
+      ],
+      "detectorAbsoluteDeg": [
+        -1.13,
+        20.04,
+        -1.13
+      ],
+      "templateAbsoluteDeg": [
+        1.21,
+        26.14,
+        -0.69
+      ],
+      "detectorRelativeDeg": [
+        -0.03,
+        13.83,
+        -0.58
+      ],
+      "templateRelativeDeg": [
+        1.36,
+        28.42,
+        -0.61
+      ],
+      "templateErrorDeg": [
+        1.36,
+        -1.58,
+        -0.61
+      ],
+      "detectorErrorDeg": [
+        -0.03,
+        -16.17,
+        -0.58
+      ]
+    },
+    {
+      "name": "below",
+      "targetDeg": [
+        0,
+        -30,
+        0
+      ],
+      "reprojectionMedianMm": 1.3653559377359834,
+      "sensitivityDeg": [
+        3.271,
+        3.239,
+        1.079
+      ],
+      "detectorAbsoluteDeg": [
+        -1.4,
+        -13.06,
+        0.16
+      ],
+      "templateAbsoluteDeg": [
+        0.54,
+        -29.73,
+        0.19
+      ],
+      "detectorRelativeDeg": [
+        -0.63,
+        -19.27,
+        0.76
+      ],
+      "templateRelativeDeg": [
+        0.63,
+        -27.44,
+        0.25
+      ],
+      "templateErrorDeg": [
+        0.63,
+        2.56,
+        0.25
+      ],
+      "detectorErrorDeg": [
+        -0.63,
+        10.73,
+        0.76
+      ]
+    }
+  ]
+}

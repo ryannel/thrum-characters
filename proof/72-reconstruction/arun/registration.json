@@ -1,0 +1,100 @@
+{
+  "inputs": {
+    "sheet": "6e543e33b326b411645376d0be3999dce1551200824a59c1e61df1d469011cfc",
+    "guide": "8d40ef1d67acf4cf6395d553f553c9fa32eb54a171b081c6d180bc63e77568b7",
+    "normal": "9d3a9964943eed5889199c6fd81b05776c13e16eca1208c0eaac77d0b16e49ee",
+    "depth": "8c88412f6dd89b0c1f07971630bfcb1a8e2151be5854c81fdf509fe265939f08",
+    "front": "cc71c557311621e94b4e3959c7dab2d60f181dc3c65b4e12f2dbc617316e99c9",
+    "landmarks": "17973e9c9469d73a6a031ff16c17e4b85754d95b365f1c5772f1adbe0a4f0af3",
+    "recipe": "50fdf2f0f48d7502d1a798f9f88b11bea02c7e49e18f52d6f95a06c0d6ed27a8"
+  },
+  "split": {
+    "fit": "f0b24ef722f667a927469389296803bc00528fa3aa7478921549aae6b062c303",
+    "test": "6a5f1e47a8634e66b647d747e8c3fac73922798e34dc2c7e626aef1989ab2355"
+  },
+  "review": "65cc94b3087371d751b11837ab5fc964510862bea0eaf83958feb917e6c8b0c7",
+  "cameraAudit": "690e452b0ddc3bb8761fd07348bdd3d5d1a7dc670f41d3664a10fb861e081d95",
+  "jawConfidence": 0.039970947351742746,
+  "views": {
+    "front": {
+      "held": false,
+      "depthIoU": 0.9958016848501589,
+      "normalIoU": 0.9962894633195829,
+      "useDepth": true,
+      "useNormals": true,
+      "landmarks": true
+    },
+    "left45": {
+      "held": true,
+      "depthIoU": 0.9945586966813886,
+      "normalIoU": 0.9939967974275693,
+      "useDepth": true,
+      "useNormals": true,
+      "landmarks": true
+    },
+    "left": {
+      "held": false,
+      "depthIoU": 0.9947265426451154,
+      "normalIoU": 0.9958265737824856,
+      "useDepth": true,
+      "useNormals": true,
+      "landmarks": false
+    },
+    "left135": {
+      "held": false,
+      "depthIoU": 0.9942191475247308,
+      "normalIoU": 0.9943114689537479,
+      "useDepth": true,
+      "useNormals": true,
+      "landmarks": false
+    },
+    "rear": {
+      "held": false,
+      "depthIoU": 0.9945080204245818,
+      "normalIoU": 0.9955118246159158,
+      "useDepth": true,
+      "useNormals": true,
+      "landmarks": false
+    },
+    "right135": {
+      "held": false,
+      "depthIoU": 0.9950633957019419,
+      "normalIoU": 0.9954345088161209,
+      "useDepth": true,
+      "useNormals": true,
+      "landmarks": false
+    },
+    "right": {
+      "held": false,
+      "depthIoU": 0.9950618382418365,
+      "normalIoU": 0.9958771544730965,
+      "useDepth": true,
+      "useNormals": true,
+      "landmarks": false
+    },
+    "right45": {
+      "held": true,
+      "depthIoU": 0.9931476540639032,
+      "normalIoU": 0.9941946833463643,
+      "useDepth": true,
+      "useNormals": true,
+      "landmarks": true
+    },
+    "above": {
+      "held": false,
+      "depthIoU": 0.9954672401690637,
+      "normalIoU": 0.9961806386032049,
+      "useDepth": true,
+      "useNormals": true,
+      "landmarks": true
+    },
+    "below": {
+      "held": true,
+      "depthIoU": 0.9964361071553723,
+      "normalIoU": 0.9965989946150748,
+      "useDepth": true,
+      "useNormals": true,
+      "landmarks": true
+    }
+  }
+}

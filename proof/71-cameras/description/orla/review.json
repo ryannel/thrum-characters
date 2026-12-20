@@ -1,0 +1,405 @@
+{
+  "sha256": "efefa4cf9dacad179fbc7138455585c1786e0d2105ab66a4fb15b70e128191ba",
+  "size": [
+    12244,
+    5248
+  ],
+  "cells": [
+    {
+      "index": 1,
+      "crop": [
+        0,
+        0,
+        2333,
+        2611
+      ],
+      "heads": 1,
+      "boxes": [
+        [
+          592,
+          436,
+          1260,
+          1822,
+          1712927
+        ]
+      ],
+      "clipped": false,
+      "light": {
+        "kind": "face",
+        "version": 1,
+        "cells": [
+          {
+            "test": "paired skin",
+            "flags": [],
+            "sideEV": -0.1244,
+            "regionsEV": {
+              "forehead": -0.1244,
+              "temple": -0.1555,
+              "cheek": -0.0885
+            },
+            "verticalEV": [
+              0.1881,
+              0.1511
+            ],
+            "nasalEV": [
+              0.0,
+              0.0721
+            ],
+            "stripsEV": [
+              [
+                0.0,
+                0.1458
+              ],
+              [
+                0.0,
+                0.0721
+              ],
+              [
+                0.0,
+                0.1524
+              ],
+              [
+                0.0,
+                0.0414
+              ]
+            ]
+          }
+        ],
+        "flags": []
+      }
+    },
+    {
+      "index": 2,
+      "crop": [
+        2333,
+        0,
+        4620,
+        2611
+      ],
+      "heads": 1,
+      "boxes": [
+        [
+          479,
+          436,
+          1357,
+          1822,
+          1951172
+        ]
+      ],
+      "clipped": false,
+      "light": {
+        "kind": "angle",
+        "version": 1,
+        "cells": [
+          {
+            "test": "upper scalp",
+            "flags": [],
+            "bandsEV": [
+              -0.2769,
+              -0.524,
+              -0.5335,
+              -0.5477
+            ]
+          }
+        ],
+        "flags": []
+      }
+    },
+    {
+      "index": 3,
+      "crop": [
+        4620,
+        0,
+        7178,
+        2611
+      ],
+      "heads": 1,
+      "boxes": [
+        [
+          452,
+          436,
+          1573,
+          1822,
+          2152873
+        ]
+      ],
+      "clipped": false,
+      "light": {
+        "kind": "angle",
+        "version": 1,
+        "cells": [
+          {
+            "test": "upper scalp",
+            "flags": [],
+            "bandsEV": [
+              -0.0,
+              -0.0983,
+              -0.1899,
+              -0.2196
+            ]
+          }
+        ],
+        "flags": []
+      }
+    },
+    {
+      "index": 4,
+      "crop": [
+        7178,
+        0,
+        9732,
+        2611
+      ],
+      "heads": 1,
+      "boxes": [
+        [
+          534,
+          436,
+          1359,
+          1822,
+          1929450
+        ]
+      ],
+      "clipped": false,
+      "light": {
+        "kind": "angle",
+        "version": 1,
+        "cells": [
+          {
+            "test": "upper scalp",
+            "flags": [],
+            "bandsEV": [
+              0.0737,
+              0.0,
+              -0.0144,
+              -0.0502
+            ]
+          }
+        ],
+        "flags": []
+      }
+    },
+    {
+      "index": 5,
+      "crop": [
+        9732,
+        0,
+        12244,
+        2611
+      ],
+      "heads": 1,
+      "boxes": [
+        [
+          662,
+          435,
+          1264,
+          1823,
+          1712031
+        ]
+      ],
+      "clipped": false,
+      "light": {
+        "kind": "angle",
+        "version": 1,
+        "cells": [
+          {
+            "test": "upper scalp",
+            "flags": [],
+            "bandsEV": [
+              -0.116,
+              -0.1242,
+              -0.1108,
+              -0.1391
+            ]
+          }
+        ],
+        "flags": []
+      }
+    },
+    {
+      "index": 6,
+      "crop": [
+        0,
+        2611,
+        2619,
+        5248
+      ],
+      "heads": 1,
+      "boxes": [
+        [
+          731,
+          450,
+          1355,
+          1823,
+          1950928
+        ]
+      ],
+      "clipped": false,
+      "light": {
+        "kind": "angle",
+        "version": 1,
+        "cells": [
+          {
+            "test": "upper scalp",
+            "flags": [],
+            "bandsEV": [
+              -0.0941,
+              -0.0455,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "flags": []
+      }
+    },
+    {
+      "index": 7,
+      "crop": [
+        2619,
+        2611,
+        5176,
+        5248
+      ],
+      "heads": 1,
+      "boxes": [
+        [
+          537,
+          450,
+          1571,
+          1823,
+          2150326
+        ]
+      ],
+      "clipped": false,
+      "light": {
+        "kind": "angle",
+        "version": 1,
+        "cells": [
+          {
+            "test": "upper scalp",
+            "flags": [],
+            "bandsEV": [
+              0.2663,
+              0.0958,
+              0.0618,
+              0.1832
+            ]
+          }
+        ],
+        "flags": []
+      }
+    },
+    {
+      "index": 8,
+      "crop": [
+        5176,
+        2611,
+        7452,
+        5248
+      ],
+      "heads": 1,
+      "boxes": [
+        [
+          451,
+          450,
+          1347,
+          1823,
+          1928093
+        ]
+      ],
+      "clipped": false,
+      "light": {
+        "kind": "angle",
+        "version": 1,
+        "cells": [
+          {
+            "test": "upper scalp",
+            "flags": [],
+            "bandsEV": [
+              0.3966,
+              0.435,
+              0.4218,
+              0.479
+            ]
+          }
+        ],
+        "flags": []
+      }
+    },
+    {
+      "index": 9,
+      "crop": [
+        7452,
+        2611,
+        9790,
+        5248
+      ],
+      "heads": 1,
+      "boxes": [
+        [
+          487,
+          528,
+          1257,
+          1857,
+          1713263
+        ]
+      ],
+      "clipped": false,
+      "light": {
+        "kind": "angle",
+        "version": 1,
+        "cells": [
+          {
+            "test": "upper scalp",
+            "flags": [],
+            "bandsEV": [
+              0.0768,
+              -0.0,
+              -0.0,
+              -0.1721
+            ]
+          }
+        ],
+        "flags": []
+      }
+    },
+    {
+      "index": 10,
+      "crop": [
+        9790,
+        2611,
+        12244,
+        5248
+      ],
+      "heads": 1,
+      "boxes": [
+        [
+          597,
+          355,
+          1261,
+          1750,
+          1514424
+        ]
+      ],
+      "clipped": false,
+      "light": {
+        "kind": "angle",
+        "version": 1,
+        "cells": [
+          {
+            "test": "upper scalp",
+            "flags": [],
+            "bandsEV": [
+              -0.0,
+              -0.044,
+              -0.3483,
+              0.3997
+            ]
+          }
+        ],
+        "flags": []
+      }
+    }
+  ]
+}

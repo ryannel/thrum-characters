@@ -1,0 +1,421 @@
+{
+  "promptSHA256": "c790688e361322ac9f5fc9c20d3bf34258b9a218466c28692fa4efb5e0bf423e",
+  "model": "gemini-nano-banana-3",
+  "config": {
+    "responseModalities": [
+      "IMAGE"
+    ],
+    "imageConfig": {
+      "aspectRatio": "21:9",
+      "imageSize": "8K"
+    }
+  },
+  "views": [
+    "front",
+    "left45",
+    "left",
+    "left135",
+    "rear",
+    "right135",
+    "right",
+    "right45",
+    "above",
+    "below"
+  ],
+  "swapPromptSHA256": "ed8b90c0e5c72c038ff10ed0ff060d183864f46ccec849608d67a6435da2b743",
+  "shortPromptSHA256": "4d77d39ae5b3046b750ed965800578356abc5f803aa75b9ea56b88136cfd01b1",
+  "fitted": {
+    "sheet": "efefa4cf9dacad179fbc7138455585c1786e0d2105ab66a4fb15b70e128191ba",
+    "absoluteErrorDeg": [
+      {
+        "panel": 2,
+        "template": 1.39,
+        "detector": 11.85
+      },
+      {
+        "panel": 8,
+        "template": 1.86,
+        "detector": 9.27
+      },
+      {
+        "panel": 9,
+        "template": 6.73,
+        "detector": 16.36
+      },
+      {
+        "panel": 10,
+        "template": 1.92,
+        "detector": 6.81
+      }
+    ],
+    "meanErrorDeg": {
+      "template": 2.975,
+      "detector": 11.0725
+    },
+    "guide": "e76d32d12573c28d55a31de266105204318fbad26fc41cb3eea8011f2c4c1f84",
+    "outlineIoU": {
+      "fitted": [
+        0.99078,
+        0.98909,
+        0.98987,
+        0.98819,
+        0.98943,
+        0.98828,
+        0.98756,
+        0.98826,
+        0.99063,
+        0.84547
+      ],
+      "generic": [
+        0.95799,
+        0.84167,
+        0.86769,
+        0.84739,
+        0.94724,
+        0.82319,
+        0.84922,
+        0.82779,
+        0.92832,
+        0.77526
+      ]
+    },
+    "profilesAfterCrownAlignment": {
+      "fitted": [
+        {
+          "panel": 3,
+          "guideHeightPx": 353,
+          "scale": 0.19489660722111768,
+          "meanEdgeErrorPx": 1.2338564489945036,
+          "p90EdgeErrorPx": 2.8898911031719345
+        },
+        {
+          "panel": 7,
+          "guideHeightPx": 353,
+          "scale": 0.19520909193229352,
+          "meanEdgeErrorPx": 1.4255775645850024,
+          "p90EdgeErrorPx": 3.340947133139156
+        }
+      ],
+      "generic": [
+        {
+          "panel": 3,
+          "guideHeightPx": 374,
+          "scale": 0.19809658866907984,
+          "meanEdgeErrorPx": 9.1499886249987,
+          "p90EdgeErrorPx": 16.365861511514495
+        },
+        {
+          "panel": 7,
+          "guideHeightPx": 374,
+          "scale": 0.19843495437870154,
+          "meanEdgeErrorPx": 9.03313795928609,
+          "p90EdgeErrorPx": 16.152430055437833
+        }
+      ]
+    }
+  },
+  "generic": {
+    "sheet": "3c465fa304f45b00b9a4df4adfb4dc8965abc5a4a93b52c84786cb25572b19f2",
+    "absoluteErrorDeg": [
+      {
+        "panel": 2,
+        "template": 1.11,
+        "detector": 9.37
+      },
+      {
+        "panel": 8,
+        "template": 1.26,
+        "detector": 5.76
+      },
+      {
+        "panel": 9,
+        "template": 1.82,
+        "detector": 12.56
+      },
+      {
+        "panel": 10,
+        "template": 2.45,
+        "detector": 5.2
+      }
+    ],
+    "meanErrorDeg": {
+      "template": 1.66,
+      "detector": 8.2225
+    },
+    "guide": "8d40ef1d67acf4cf6395d553f553c9fa32eb54a171b081c6d180bc63e77568b7",
+    "outlineIoU": {
+      "fitted": [
+        0.95835,
+        0.83098,
+        0.85221,
+        0.82933,
+        0.95961,
+        0.82451,
+        0.84944,
+        0.83886,
+        0.93896,
+        0.81864
+      ],
+      "generic": [
+        0.96956,
+        0.9772,
+        0.98018,
+        0.97538,
+        0.97022,
+        0.97563,
+        0.98088,
+        0.97602,
+        0.97426,
+        0.85787
+      ]
+    },
+    "profilesAfterCrownAlignment": {
+      "fitted": [
+        {
+          "panel": 3,
+          "guideHeightPx": 353,
+          "scale": 0.18668210897917933,
+          "meanEdgeErrorPx": 8.780184322060569,
+          "p90EdgeErrorPx": 15.184003853693392
+        },
+        {
+          "panel": 7,
+          "guideHeightPx": 353,
+          "scale": 0.18583275655745424,
+          "meanEdgeErrorPx": 8.269570351032385,
+          "p90EdgeErrorPx": 14.600268802885394
+        }
+      ],
+      "generic": [
+        {
+          "panel": 3,
+          "guideHeightPx": 374,
+          "scale": 0.18933964219174657,
+          "meanEdgeErrorPx": 2.792545907783516,
+          "p90EdgeErrorPx": 5.108348833572742
+        },
+        {
+          "panel": 7,
+          "guideHeightPx": 374,
+          "scale": 0.18859837489841016,
+          "meanEdgeErrorPx": 2.8302794376617872,
+          "p90EdgeErrorPx": 6.1596988986382675
+        }
+      ]
+    }
+  },
+  "swap": {
+    "sheet": "bc7320fcd013c98ec53f3edf4551152cd1c7a408b319d73639efe0422fd4d094",
+    "absoluteErrorDeg": [
+      {
+        "panel": 2,
+        "template": 1.41,
+        "detector": 12.29
+      },
+      {
+        "panel": 8,
+        "template": 0.91,
+        "detector": 8.78
+      },
+      {
+        "panel": 9,
+        "template": 4.19,
+        "detector": 11.72
+      },
+      {
+        "panel": 10,
+        "template": 1.99,
+        "detector": 3.17
+      }
+    ],
+    "meanErrorDeg": {
+      "template": 2.125,
+      "detector": 8.99
+    },
+    "guide": "8d40ef1d67acf4cf6395d553f553c9fa32eb54a171b081c6d180bc63e77568b7",
+    "outlineIoU": {
+      "fitted": [
+        0.93556,
+        0.84313,
+        0.85438,
+        0.8283,
+        0.93138,
+        0.82925,
+        0.84195,
+        0.83508,
+        0.91984,
+        0.82064
+      ],
+      "generic": [
+        0.92924,
+        0.94636,
+        0.94215,
+        0.94343,
+        0.92519,
+        0.93713,
+        0.94433,
+        0.93976,
+        0.91925,
+        0.83117
+      ]
+    },
+    "profilesAfterCrownAlignment": {
+      "fitted": [
+        {
+          "panel": 3,
+          "guideHeightPx": 353,
+          "scale": 0.18200209732714057,
+          "meanEdgeErrorPx": 4.204541676959345,
+          "p90EdgeErrorPx": 8.787352241627062
+        },
+        {
+          "panel": 7,
+          "guideHeightPx": 353,
+          "scale": 0.18305679300271172,
+          "meanEdgeErrorPx": 4.850994409197171,
+          "p90EdgeErrorPx": 10.441722678150132
+        }
+      ],
+      "generic": [
+        {
+          "panel": 3,
+          "guideHeightPx": 374,
+          "scale": 0.1848842288704866,
+          "meanEdgeErrorPx": 8.103183229915823,
+          "p90EdgeErrorPx": 15.902910256252445
+        },
+        {
+          "panel": 7,
+          "guideHeightPx": 374,
+          "scale": 0.18601754646528618,
+          "meanEdgeErrorPx": 7.251660386787684,
+          "p90EdgeErrorPx": 14.599829018776957
+        }
+      ]
+    }
+  },
+  "short": {
+    "sheet": "797c8c1ed32f21be181f8de423935a6c899dc1d143b4e5bc827f493d6d350a37",
+    "absoluteErrorDeg": [
+      {
+        "panel": 2,
+        "template": 0.56,
+        "detector": 9.42
+      },
+      {
+        "panel": 8,
+        "template": 0.59,
+        "detector": 7.28
+      },
+      {
+        "panel": 9,
+        "template": 1.01,
+        "detector": 10.29
+      },
+      {
+        "panel": 10,
+        "template": 4.21,
+        "detector": 6.0
+      }
+    ],
+    "meanErrorDeg": {
+      "template": 1.5925,
+      "detector": 8.2475
+    },
+    "guide": "8d40ef1d67acf4cf6395d553f553c9fa32eb54a171b081c6d180bc63e77568b7",
+    "outlineIoU": {
+      "fitted": [
+        0.86636,
+        0.78371,
+        0.75242,
+        0.74559,
+        0.82185,
+        0.734,
+        0.73789,
+        0.74135,
+        0.71966,
+        0.79475
+      ],
+      "generic": [
+        0.86058,
+        0.83251,
+        0.80106,
+        0.80783,
+        0.81866,
+        0.78478,
+        0.77466,
+        0.80025,
+        0.76405,
+        0.79165
+      ]
+    },
+    "profilesAfterCrownAlignment": {
+      "fitted": [
+        {
+          "panel": 3,
+          "guideHeightPx": 353,
+          "scale": 0.18521735805547754,
+          "meanEdgeErrorPx": 2.971602346668795,
+          "p90EdgeErrorPx": 5.23397791732818
+        },
+        {
+          "panel": 7,
+          "guideHeightPx": 353,
+          "scale": 0.185133323304974,
+          "meanEdgeErrorPx": 4.10673550097294,
+          "p90EdgeErrorPx": 7.312926648004418
+        }
+      ],
+      "generic": [
+        {
+          "panel": 3,
+          "guideHeightPx": 374,
+          "scale": 0.18820709693788368,
+          "meanEdgeErrorPx": 9.12731074732952,
+          "p90EdgeErrorPx": 15.808955093838552
+        },
+        {
+          "panel": 7,
+          "guideHeightPx": 374,
+          "scale": 0.18805671738909518,
+          "meanEdgeErrorPx": 9.32260986847776,
+          "p90EdgeErrorPx": 17.199563406737248
+        }
+      ]
+    }
+  },
+  "frontRatiosToCrownChinHeight": {
+    "genericClay": {
+      "outerEyeSpan": 0.3847,
+      "cheekWidth": 0.6045,
+      "jawWidth": 0.4826,
+      "mouthWidth": 0.2268,
+      "eyeLineToChin": 0.4672,
+      "eyeLineToNoseTip": 0.1611
+    },
+    "swap": {
+      "outerEyeSpan": 0.397,
+      "cheekWidth": 0.6183,
+      "jawWidth": 0.4844,
+      "mouthWidth": 0.2318,
+      "eyeLineToChin": 0.4725,
+      "eyeLineToNoseTip": 0.1719
+    },
+    "short": {
+      "outerEyeSpan": 0.3962,
+      "cheekWidth": 0.6275,
+      "jawWidth": 0.4934,
+      "mouthWidth": 0.2266,
+      "eyeLineToChin": 0.4803,
+      "eyeLineToNoseTip": 0.1678
+    },
+    "generic": {
+      "outerEyeSpan": 0.3852,
+      "cheekWidth": 0.6092,
+      "jawWidth": 0.478,
+      "mouthWidth": 0.221,
+      "eyeLineToChin": 0.472,
+      "eyeLineToNoseTip": 0.1713
+    }
+  }
+}

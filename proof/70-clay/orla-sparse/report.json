@@ -1,0 +1,847 @@
+{
+  "inputs": {
+    "depth": "b3517cd7c6506fe05637d99ed7f38620b7cde00cf49becd9860dc8079ac22ae0",
+    "normal": "785120220cdb0aeea8c253129e1b3484bfb1a35e9be52598429096007a5754b9",
+    "mask": "9f2fbbe8751849d6ef10d241998addad687a04cab39c9c0b827e6d105c5ff973",
+    "views": "5257c06ea1a371c5759e1b77dbd4918d79e46cb30e42ff71fe3029fb4375a284",
+    "front": "7216fcc05639a608720ce0d64f518836b835f1e6bf24ed7d73664ee4418a1c3a",
+    "landmarks": "5563e05fa6bb2b313977664ff30868965ca31208f6ae3e5da353372311e4c92c",
+    "recipe": "cc3be65498ad9abdaf0cda6423c5bf4890b4586f11fa540a9c1dc252a431c3d5"
+  },
+  "fit": "705224edf44537ab6345bf6f464e7db0cae8f4522d84e4d2a383408330430f92",
+  "jawConfidence": 1.0,
+  "evidence": {
+    "front": {
+      "camera": [
+        264.1214375,
+        227.6283375,
+        1.9811875999999997,
+        0.0,
+        0.0
+      ],
+      "resolution": [
+        512,
+        512
+      ],
+      "depth": true,
+      "normal": true,
+      "fieldOverlap": [
+        0.9929673417228744,
+        0.9916749072407177
+      ],
+      "normalSigns": [
+        1,
+        1,
+        1
+      ]
+    },
+    "left": {
+      "camera": [
+        214.63545427286311,
+        264.54778090518687,
+        1.8330069816544163,
+        -90.0,
+        0.0
+      ],
+      "resolution": [
+        399,
+        640
+      ],
+      "depth": false,
+      "normal": false,
+      "fieldOverlap": null,
+      "normalSigns": null
+    },
+    "rear": {
+      "camera": [
+        172.33226540882373,
+        264.2273769986032,
+        1.823728928358608,
+        180.8560613346698,
+        0.0868442929299801
+      ],
+      "resolution": [
+        344,
+        640
+      ],
+      "depth": false,
+      "normal": false,
+      "fieldOverlap": null,
+      "normalSigns": null
+    },
+    "right": {
+      "camera": [
+        179.9705468318477,
+        264.9254079920395,
+        1.8367175221031093,
+        90.0,
+        0.0
+      ],
+      "resolution": [
+        392,
+        640
+      ],
+      "depth": false,
+      "normal": false,
+      "fieldOverlap": null,
+      "normalSigns": null
+    }
+  },
+  "spanMm": 62.5,
+  "channels": {
+    "contourMm": [
+      "front",
+      "left",
+      "rear",
+      "right"
+    ],
+    "normalDeg": [
+      "front"
+    ],
+    "relativeDepthMm": [
+      "front"
+    ],
+    "landmarkMm": []
+  },
+  "start": {
+    "contourMm": 1.752988374730291,
+    "normalDeg": 13.780682713927794,
+    "relativeDepthMm": 3.449324131011963,
+    "faceDeg": 19.575377968246464,
+    "profileMm": 2.3362543019440287
+  },
+  "volume": [
+    {
+      "spacingInSpans": 0.66,
+      "iteration": 0,
+      "motion": 3.6707097078048605,
+      "views": {
+        "front": {
+          "contourMm": 2.2787634922826916,
+          "depthConfidence": 0.9913777432132831
+        },
+        "left": {
+          "contourMm": 1.895419834103384
+        },
+        "rear": {
+          "contourMm": 1.9057935273756226
+        },
+        "right": {
+          "contourMm": 1.6715759522555371
+        }
+      }
+    },
+    {
+      "spacingInSpans": 0.66,
+      "iteration": 1,
+      "motion": 0.8969383406578448,
+      "views": {
+        "front": {
+          "contourMm": 1.4025234589259203,
+          "depthConfidence": 1.0
+        },
+        "left": {
+          "contourMm": 0.6821022910201765
+        },
+        "rear": {
+          "contourMm": 1.1331727066183084
+        },
+        "right": {
+          "contourMm": 0.7075716154637847
+        }
+      }
+    },
+    {
+      "spacingInSpans": 0.66,
+      "iteration": 2,
+      "motion": 0.3287092319916036,
+      "views": {
+        "front": {
+          "contourMm": 1.3331661672431305,
+          "depthConfidence": 1.0
+        },
+        "left": {
+          "contourMm": 0.6553450777190462
+        },
+        "rear": {
+          "contourMm": 1.1310854495842482
+        },
+        "right": {
+          "contourMm": 0.6824066038159404
+        }
+      }
+    },
+    {
+      "spacingInSpans": 0.66,
+      "iteration": 3,
+      "motion": 0.2581360273524699,
+      "views": {
+        "front": {
+          "contourMm": 1.3315460130838555,
+          "depthConfidence": 1.0
+        },
+        "left": {
+          "contourMm": 0.6553450777190462
+        },
+        "rear": {
+          "contourMm": 1.140548374348242
+        },
+        "right": {
+          "contourMm": 0.6818869219541699
+        }
+      }
+    },
+    {
+      "spacingInSpans": 0.38,
+      "iteration": 0,
+      "motion": 1.9080247382244655,
+      "views": {
+        "front": {
+          "contourMm": 1.3307696315523572,
+          "depthConfidence": 1.0
+        },
+        "left": {
+          "contourMm": 0.6553450777190462
+        },
+        "rear": {
+          "contourMm": 1.183978184813325
+        },
+        "right": {
+          "contourMm": 0.6879870666805454
+        }
+      }
+    },
+    {
+      "spacingInSpans": 0.38,
+      "iteration": 1,
+      "motion": 0.6074798581817422,
+      "views": {
+        "front": {
+          "contourMm": 1.2502812562242942,
+          "depthConfidence": 1.0
+        },
+        "left": {
+          "contourMm": 0.6207130900311466
+        },
+        "rear": {
+          "contourMm": 1.0762317438233595
+        },
+        "right": {
+          "contourMm": 0.6118964777512993
+        }
+      }
+    },
+    {
+      "spacingInSpans": 0.38,
+      "iteration": 2,
+      "motion": 0.5146570609854448,
+      "views": {
+        "front": {
+          "contourMm": 1.0467789186979424,
+          "depthConfidence": 1.0
+        },
+        "left": {
+          "contourMm": 0.6138489568356879
+        },
+        "rear": {
+          "contourMm": 1.133241732781028
+        },
+        "right": {
+          "contourMm": 0.611896088330646
+        }
+      }
+    }
+  ],
+  "afterVolume": {
+    "contourMm": 0.7150103185704815,
+    "normalDeg": 14.811469418732774,
+    "relativeDepthMm": 2.415412425994873,
+    "faceDeg": 19.45249509940575,
+    "profileMm": 1.060705864595903
+  },
+  "earAlignment": {},
+  "ears": [
+    {
+      "alignment": 0.0,
+      "rim": 0.0,
+      "minSignedRatio": 1.0,
+      "loss": {
+        "contourMm": 0.7150103185704815,
+        "normalDeg": 14.811469418732774,
+        "relativeDepthMm": 2.415412425994873,
+        "faceDeg": 19.45249509940575,
+        "profileMm": 1.060705864595903,
+        "rimMm": 1.988754312702393
+      },
+      "score": 1.0
+    },
+    {
+      "alignment": 0.0,
+      "rim": 0.5,
+      "minSignedRatio": 0.9491006762633688,
+      "loss": {
+        "contourMm": 0.7153945923485747,
+        "normalDeg": 14.814228730848575,
+        "relativeDepthMm": 2.4158332347869873,
+        "faceDeg": 19.452495063830035,
+        "profileMm": 1.060705864595903,
+        "rimMm": 1.981660507921973
+      },
+      "score": 0.999556156625542
+    },
+    {
+      "alignment": 0.0,
+      "rim": 1.0,
+      "minSignedRatio": 0.8991506403941788,
+      "loss": {
+        "contourMm": 0.7137480729746082,
+        "normalDeg": 14.805296848189279,
+        "relativeDepthMm": 2.418411374092102,
+        "faceDeg": 19.452495025913485,
+        "profileMm": 1.060705864595903,
+        "rimMm": 1.952644053955972
+      },
+      "score": 0.9968399292472733
+    }
+  ],
+  "earSolution": {
+    "alignment": 0.0,
+    "rim": 1.0,
+    "measurements": {
+      "-1": {
+        "observations": 2,
+        "shift": [
+          0.59814453125,
+          0.5
+        ],
+        "peak": 0.5927622225200673
+      },
+      "1": {
+        "observations": 2,
+        "shift": [
+          0.0,
+          0.5
+        ],
+        "peak": 0.6901782271180864
+      }
+    }
+  },
+  "relief": {
+    "rmsMm": 0.4270861886428646,
+    "views": {
+      "front": {
+        "edges": 11083,
+        "beforeDeg": 17.710876378286052,
+        "depthConfidence": 1.0,
+        "afterDeg": 13.916427947007715
+      }
+    },
+    "strain": {
+      "before": 0.9896156586719189,
+      "after": 0.6278892653298356,
+      "constrained": 119
+    }
+  },
+  "reliefSearch": {
+    "selected": 1.0,
+    "trials": [
+      {
+        "gain": 0.0,
+        "safety": {
+          "ok": true,
+          "minSignedRatio": 1.0
+        },
+        "loss": {
+          "contourMm": 0.7137480729746082,
+          "normalDeg": 14.805296848189279,
+          "relativeDepthMm": 2.418411374092102,
+          "faceDeg": 19.452495025913485,
+          "profileMm": 1.060705864595903
+        },
+        "score": 1.0
+      },
+      {
+        "gain": 0.5,
+        "safety": {
+          "ok": true,
+          "minSignedRatio": 0.7548576495901751
+        },
+        "loss": {
+          "contourMm": 0.7138186534418949,
+          "normalDeg": 13.546438984723077,
+          "relativeDepthMm": 2.3001829385757446,
+          "faceDeg": 17.414458640271693,
+          "profileMm": 1.0668652975985535
+        },
+        "score": 0.9544708674204208
+      },
+      {
+        "gain": 1.0,
+        "safety": {
+          "ok": true,
+          "minSignedRatio": 0.5097152991803494
+        },
+        "loss": {
+          "contourMm": 0.7169067612136305,
+          "normalDeg": 12.364118727966826,
+          "relativeDepthMm": 2.2008090019226074,
+          "faceDeg": 15.515397406884015,
+          "profileMm": 1.1178899048006452
+        },
+        "score": 0.9253464170703053
+      }
+    ]
+  },
+  "weights": {
+    "selected": 0.25,
+    "candidates": [
+      {
+        "scale": 0.0,
+        "maxStretch": 37.63605827957858,
+        "change": 0.012544409201925583
+      },
+      {
+        "scale": 0.125,
+        "maxStretch": 3.229398249505683,
+        "change": 0.03872537674517941
+      },
+      {
+        "scale": 0.25,
+        "maxStretch": 2.157476669682833,
+        "change": 0.07285246545036693
+      },
+      {
+        "scale": 0.5,
+        "maxStretch": 2.1080362997003674,
+        "change": 0.12401774057469112
+      }
+    ]
+  },
+  "detail": {
+    "edges": {
+      "front": 10872
+    },
+    "peakMm": 0.880668445719972,
+    "strain": {
+      "before": 0.5974512268686365,
+      "after": 0.5974512268686365,
+      "constrained": 0
+    },
+    "rmsMm": 0.1714273196263024
+  },
+  "detailSearch": {
+    "selected": 1.0,
+    "trials": [
+      {
+        "gain": 0.0,
+        "safety": {
+          "ok": true,
+          "minSignedRatio": 0.9998688235844471,
+          "intersections": 0
+        },
+        "loss": {
+          "contourMm": 0.7680811250226964,
+          "normalDeg": 12.532951509131973,
+          "relativeDepthMm": 2.437305450439453,
+          "faceDeg": 15.957202602426321,
+          "profileMm": 1.1071273522565088
+        },
+        "score": 1.0
+      },
+      {
+        "gain": 0.5,
+        "safety": {
+          "ok": true,
+          "minSignedRatio": 0.7879609757766918,
+          "intersections": 0
+        },
+        "loss": {
+          "contourMm": 0.7693124884763866,
+          "normalDeg": 12.050054395054529,
+          "relativeDepthMm": 2.4369977712631226,
+          "faceDeg": 15.21036790028226,
+          "profileMm": 1.1286519283610958
+        },
+        "score": 0.9874439708802585
+      },
+      {
+        "gain": 1.0,
+        "safety": {
+          "ok": true,
+          "minSignedRatio": 0.575923487612348,
+          "intersections": 0
+        },
+        "loss": {
+          "contourMm": 0.7704904576353864,
+          "normalDeg": 11.582390207840103,
+          "relativeDepthMm": 2.4428067207336426,
+          "faceDeg": 14.536341638049644,
+          "profileMm": 1.1544024444271797
+        },
+        "score": 0.977950353779481
+      }
+    ]
+  },
+  "profile": {
+    "peakMm": 1.6712991880779384,
+    "disagreementMm": 0.8898637609345577
+  },
+  "profileSearch": {
+    "selected": 1.0,
+    "trials": [
+      {
+        "gain": 0.0,
+        "safety": {
+          "ok": true,
+          "minSignedRatio": 0.9998806098417939,
+          "intersections": 0
+        },
+        "loss": {
+          "contourMm": 0.7704904576353864,
+          "normalDeg": 11.582390207840103,
+          "relativeDepthMm": 2.4428067207336426,
+          "faceDeg": 14.536341638049644,
+          "profileMm": 1.1544024444271797
+        },
+        "score": 1.0
+      },
+      {
+        "gain": 0.5,
+        "safety": {
+          "ok": true,
+          "minSignedRatio": 0.9237949882839581,
+          "intersections": 0
+        },
+        "loss": {
+          "contourMm": 0.74928470733442,
+          "normalDeg": 11.640678347190555,
+          "relativeDepthMm": 2.534289240837097,
+          "faceDeg": 14.643366475413206,
+          "profileMm": 0.8307012575877694
+        },
+        "score": 0.9554789842263478
+      },
+      {
+        "gain": 1.0,
+        "safety": {
+          "ok": true,
+          "minSignedRatio": 0.8475897153727333,
+          "intersections": 0
+        },
+        "loss": {
+          "contourMm": 0.7383660351784815,
+          "normalDeg": 11.837959347117033,
+          "relativeDepthMm": 2.6577389240264893,
+          "faceDeg": 15.055214438298004,
+          "profileMm": 0.6539642891573383
+        },
+        "score": 0.9529180314750209
+      }
+    ]
+  },
+  "lid": {
+    "lidErrorMm": [
+      0.21608482465941076,
+      0.3015896470047766
+    ],
+    "peakMm": 0.8789952951965523
+  },
+  "lidSearch": {
+    "selected": 1.0,
+    "trials": [
+      {
+        "gain": 0.0,
+        "safety": {
+          "ok": true,
+          "minSignedRatio": 0.9998827568602899,
+          "intersections": 0
+        },
+        "loss": {
+          "eyeError": 0.15802653660583177,
+          "contourMm": 0.7383660351784815,
+          "normalDeg": 11.837959347117033,
+          "relativeDepthMm": 2.6577389240264893,
+          "faceDeg": 15.055214438298004,
+          "profileMm": 0.6539642891573383
+        },
+        "score": 1.0
+      },
+      {
+        "gain": 0.5,
+        "safety": {
+          "ok": true,
+          "minSignedRatio": 0.8019991054945896,
+          "intersections": 0
+        },
+        "loss": {
+          "eyeError": 0.11549798870155847,
+          "contourMm": 0.7383660351784815,
+          "normalDeg": 11.84382754222584,
+          "relativeDepthMm": 2.6620938777923584,
+          "faceDeg": 15.086496888018388,
+          "profileMm": 0.6539642891573383
+        },
+        "score": 0.96112915233349
+      },
+      {
+        "gain": 1.0,
+        "safety": {
+          "ok": true,
+          "minSignedRatio": 0.6039982622978213,
+          "intersections": 0
+        },
+        "loss": {
+          "eyeError": 0.09235540359874639,
+          "contourMm": 0.7383660351784815,
+          "normalDeg": 11.847555977259752,
+          "relativeDepthMm": 2.6651700735092163,
+          "faceDeg": 15.085637111697332,
+          "profileMm": 0.6539642891573383
+        },
+        "score": 0.9445306255811062
+      }
+    ]
+  },
+  "lipsBefore": {
+    "meanGapMm": 0.6120204925537109,
+    "observedMm": 0.06326835623542057,
+    "meanErrorMm": 0.5487521363182903,
+    "p90GapMm": 0.732421875
+  },
+  "lipSearch": {
+    "selected": 1.0,
+    "trials": [
+      {
+        "gain": 0.0,
+        "safety": {
+          "ok": true,
+          "minSignedRatio": 0.9998827568602899,
+          "intersections": 0
+        },
+        "loss": {
+          "lipErrorMm": 0.5487521363182903,
+          "contourMm": 0.7383660351784815,
+          "normalDeg": 11.847555977259752,
+          "relativeDepthMm": 2.6651700735092163,
+          "faceDeg": 15.085637111697332,
+          "profileMm": 0.6539642891573383
+        },
+        "score": 1.0
+      },
+      {
+        "gain": 0.5,
+        "safety": {
+          "ok": true,
+          "minSignedRatio": 0.9889843675072635,
+          "intersections": 0
+        },
+        "loss": {
+          "lipErrorMm": 0.32118160256584893,
+          "contourMm": 0.7383660251071082,
+          "normalDeg": 11.832946479150156,
+          "relativeDepthMm": 2.6279733180999756,
+          "faceDeg": 15.112165422297531,
+          "profileMm": 0.6570606650656606
+        },
+        "score": 0.9421075150664794
+      },
+      {
+        "gain": 1.0,
+        "safety": {
+          "ok": true,
+          "minSignedRatio": 0.9779496914207033,
+          "intersections": 0
+        },
+        "loss": {
+          "lipErrorMm": 0.09297965812164863,
+          "contourMm": 0.7385355567401566,
+          "normalDeg": 11.812718332411281,
+          "relativeDepthMm": 2.591896891593933,
+          "faceDeg": 15.111654114534431,
+          "profileMm": 0.6573121122769557
+        },
+        "score": 0.9112979619769594
+      }
+    ]
+  },
+  "projection": {
+    "faces": 43628,
+    "peakMm": 1.0641926632077563,
+    "rmsMm": 0.1754725225639946,
+    "strain": {
+      "before": 0.9853750391605974,
+      "after": 0.6414956941338181,
+      "constrained": 213
+    }
+  },
+  "projectionSearch": {
+    "selected": 1.0,
+    "trials": [
+      {
+        "gain": 0.0,
+        "safety": {
+          "ok": true,
+          "minSignedRatio": 0.9998827568602899,
+          "intersections": 0
+        },
+        "loss": {
+          "lipErrorMm": 0.09297965812164863,
+          "eyeError": 0.09235540359874639,
+          "contourMm": 0.7385355567401566,
+          "normalDeg": 11.812718332411281,
+          "relativeDepthMm": 2.591896891593933,
+          "faceDeg": 15.111654114534431,
+          "profileMm": 0.6573121122769557
+        },
+        "score": 1.0
+      },
+      {
+        "gain": 0.5,
+        "safety": {
+          "ok": true,
+          "minSignedRatio": 0.8167810860818963,
+          "intersections": 0
+        },
+        "loss": {
+          "lipErrorMm": 0.09297965812164863,
+          "eyeError": 0.09235540359874639,
+          "contourMm": 0.7385355567401566,
+          "normalDeg": 11.481787512576204,
+          "relativeDepthMm": 2.5941673517227173,
+          "faceDeg": 14.450686818009075,
+          "profileMm": 0.6573121122769557
+        },
+        "score": 0.9900175513500611
+      },
+      {
+        "gain": 1.0,
+        "safety": {
+          "ok": true,
+          "minSignedRatio": 0.6335623311707422,
+          "intersections": 0
+        },
+        "loss": {
+          "lipErrorMm": 0.09297965812164863,
+          "eyeError": 0.09235540359874639,
+          "contourMm": 0.7385355567401566,
+          "normalDeg": 11.154549533894807,
+          "relativeDepthMm": 2.6061501502990723,
+          "faceDeg": 13.864041087861375,
+          "profileMm": 0.6573121122769557
+        },
+        "score": 0.9815727764111534
+      }
+    ]
+  },
+  "lips": {
+    "meanGapMm": 0.15413761138916016,
+    "observedMm": 0.06326835623542057,
+    "meanErrorMm": 0.09297965812164863,
+    "p90GapMm": 0.18310546875
+  },
+  "eyes": [
+    {
+      "iou": 0.9283582089552239,
+      "outsideMm2": 0.0,
+      "missingMm2": 12.228974379562572
+    },
+    {
+      "iou": 0.8869309838472834,
+      "outsideMm2": 6.3692574893555065,
+      "missingMm2": 13.248055577859454
+    }
+  ],
+  "result": {
+    "contourMm": 0.7385355567401566,
+    "normalDeg": 11.154549533894807,
+    "relativeDepthMm": 2.6061501502990723,
+    "faceDeg": 13.864041087861375,
+    "profileMm": 0.6573121122769557
+  },
+  "sha256": "4164d365ab699ce6bacfc0ee1fe692f55850bf4b1ca0fec7a6bd10bcf1ac4c70",
+  "rig": {
+    "joints": 52,
+    "components": 1,
+    "triangles": 139073,
+    "minHeadWeightOnFace": 0.7383744716644287,
+    "poses": {
+      "Rest": {
+        "intersections": 0,
+        "minAreaRatio": 0.999999999999991,
+        "p01AreaRatio": 1.0,
+        "maxAreaRatio": 1.000000000000031
+      },
+      "Left50": {
+        "intersections": 0,
+        "minAreaRatio": 0.8006812068611905,
+        "p01AreaRatio": 0.9191012541070953,
+        "maxAreaRatio": 1.1377932895972245
+      },
+      "Left": {
+        "intersections": 0,
+        "minAreaRatio": 0.5971739961529353,
+        "p01AreaRatio": 0.832915837081782,
+        "maxAreaRatio": 1.3592383203950922
+      },
+      "Right50": {
+        "intersections": 0,
+        "minAreaRatio": 0.8504804340354811,
+        "p01AreaRatio": 0.9270602524232736,
+        "maxAreaRatio": 1.1855077143397668
+      },
+      "Right": {
+        "intersections": 0,
+        "minAreaRatio": 0.6916267508462703,
+        "p01AreaRatio": 0.850173608737055,
+        "maxAreaRatio": 1.380605387108426
+      },
+      "Nod50": {
+        "intersections": 0,
+        "minAreaRatio": 0.814443614653372,
+        "p01AreaRatio": 0.8815763357733193,
+        "maxAreaRatio": 1.1082445624678214
+      },
+      "Nod": {
+        "intersections": 0,
+        "minAreaRatio": 0.6359783229323352,
+        "p01AreaRatio": 0.7702304374487985,
+        "maxAreaRatio": 1.2521564390463957
+      },
+      "Up50": {
+        "intersections": 0,
+        "minAreaRatio": 0.9268730889946326,
+        "p01AreaRatio": 0.9616434692748984,
+        "maxAreaRatio": 1.1976902038638984
+      },
+      "Up": {
+        "intersections": 0,
+        "minAreaRatio": 0.8598221349211103,
+        "p01AreaRatio": 0.9285040137590956,
+        "maxAreaRatio": 1.3973683663414946
+      },
+      "Tilt50": {
+        "intersections": 0,
+        "minAreaRatio": 0.9130402122593103,
+        "p01AreaRatio": 0.9547352380473462,
+        "maxAreaRatio": 1.0865218833069874
+      },
+      "Tilt": {
+        "intersections": 0,
+        "minAreaRatio": 0.8292538552242377,
+        "p01AreaRatio": 0.9112305411234706,
+        "maxAreaRatio": 1.1756312905076338
+      }
+    }
+  },
+  "validation": {
+    "numErrors": 0,
+    "numWarnings": 0,
+    "numInfos": 0,
+    "codes": {}
+  },
+  "code": "a3158f55e3a6f6fc8b73e6f782f139f0b1a290bac015cd07ca13dbd652c8a20a",
+  "templates": "ba9cba0c3792872aedbfd93093d2619ac9cac5a22539830353951229fa11896e",
+  "seconds": [
+    18.52
+  ]
+}

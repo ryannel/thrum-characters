@@ -1,0 +1,171 @@
+{
+  "promptSHA256": "c790688e361322ac9f5fc9c20d3bf34258b9a218466c28692fa4efb5e0bf423e",
+  "model": "gemini-nano-banana-3",
+  "config": {
+    "responseModalities": [
+      "IMAGE"
+    ],
+    "imageConfig": {
+      "aspectRatio": "21:9",
+      "imageSize": "8K"
+    }
+  },
+  "views": [
+    "front",
+    "left45",
+    "left",
+    "left135",
+    "rear",
+    "right135",
+    "right",
+    "right45",
+    "above",
+    "below"
+  ],
+  "fitted": {
+    "sheet": "efefa4cf9dacad179fbc7138455585c1786e0d2105ab66a4fb15b70e128191ba",
+    "absoluteErrorDeg": [
+      {
+        "panel": 2,
+        "template": 1.39,
+        "detector": 11.85
+      },
+      {
+        "panel": 8,
+        "template": 1.86,
+        "detector": 9.27
+      },
+      {
+        "panel": 9,
+        "template": 6.73,
+        "detector": 16.36
+      },
+      {
+        "panel": 10,
+        "template": 1.92,
+        "detector": 6.81
+      }
+    ],
+    "meanErrorDeg": {
+      "template": 2.975,
+      "detector": 11.0725
+    },
+    "guide": "e76d32d12573c28d55a31de266105204318fbad26fc41cb3eea8011f2c4c1f84",
+    "outlineIoU": {
+      "fitted": [
+        0.99078,
+        0.98909,
+        0.98987,
+        0.98819,
+        0.98943,
+        0.98828,
+        0.98756,
+        0.98826,
+        0.99063,
+        0.84547
+      ],
+      "generic": [
+        0.95799,
+        0.84167,
+        0.86769,
+        0.84739,
+        0.94724,
+        0.82319,
+        0.84922,
+        0.82779,
+        0.92832,
+        0.77526
+      ]
+    }
+  },
+  "generic": {
+    "sheet": "3c465fa304f45b00b9a4df4adfb4dc8965abc5a4a93b52c84786cb25572b19f2",
+    "absoluteErrorDeg": [
+      {
+        "panel": 2,
+        "template": 1.11,
+        "detector": 9.37
+      },
+      {
+        "panel": 8,
+        "template": 1.26,
+        "detector": 5.76
+      },
+      {
+        "panel": 9,
+        "template": 1.82,
+        "detector": 12.56
+      },
+      {
+        "panel": 10,
+        "template": 2.45,
+        "detector": 5.2
+      }
+    ],
+    "meanErrorDeg": {
+      "template": 1.66,
+      "detector": 8.2225
+    },
+    "guide": "8d40ef1d67acf4cf6395d553f553c9fa32eb54a171b081c6d180bc63e77568b7",
+    "outlineIoU": {
+      "fitted": [
+        0.95835,
+        0.83098,
+        0.85221,
+        0.82933,
+        0.95961,
+        0.82451,
+        0.84944,
+        0.83886,
+        0.93896,
+        0.81864
+      ],
+      "generic": [
+        0.96956,
+        0.9772,
+        0.98018,
+        0.97538,
+        0.97022,
+        0.97563,
+        0.98088,
+        0.97602,
+        0.97426,
+        0.85787
+      ]
+    }
+  },
+  "frontRatiosToCrownChinHeight": {
+    "fittedClay": {
+      "outerEyeSpan": 0.4219,
+      "cheekWidth": 0.6505,
+      "jawWidth": 0.5192,
+      "mouthWidth": 0.2547,
+      "eyeLineToChin": 0.492,
+      "eyeLineToNoseTip": 0.1816
+    },
+    "fitted": {
+      "outerEyeSpan": 0.4206,
+      "cheekWidth": 0.6422,
+      "jawWidth": 0.5015,
+      "mouthWidth": 0.2499,
+      "eyeLineToChin": 0.4912,
+      "eyeLineToNoseTip": 0.1866
+    },
+    "generic": {
+      "outerEyeSpan": 0.3852,
+      "cheekWidth": 0.6092,
+      "jawWidth": 0.478,
+      "mouthWidth": 0.221,
+      "eyeLineToChin": 0.472,
+      "eyeLineToNoseTip": 0.1713
+    },
+    "genericClay": {
+      "outerEyeSpan": 0.3847,
+      "cheekWidth": 0.6045,
+      "jawWidth": 0.4826,
+      "mouthWidth": 0.2268,
+      "eyeLineToChin": 0.4672,
+      "eyeLineToNoseTip": 0.1611
+    }
+  }
+}

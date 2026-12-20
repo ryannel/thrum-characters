@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Thrum · Reconstruction</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="study.css">
+<script type="importmap">{"imports":{"three":"/three/build/three.module.min.js","three/addons/":"/three/examples/jsm/"}}</script>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 30 30" width="27" height="27" aria-hidden="true"><path d="M3 11v8M9 5v20M15 1v28M21 5v20M27 11v8" stroke="currentColor" stroke-width="2.6" fill="none"/></svg>Thrum<span>Reconstruction</span></div>
+  <nav id="who" aria-label="Character" class="pill"></nav>
+  <a id="download" download>Save GLB <span>↓</span></a>
+</header>
+<main>
+<section id="frames">
+  <figure id="source" hidden><img alt="Turnaround reference"><figcaption>Capture</figcaption></figure>
+  <div id="view">
+    <canvas aria-label="Interactive portrait. Drag to turn, scroll to zoom."></canvas>
+    <div id="badge">Loading portrait…</div>
+    <output id="heading"></output>
+    <div id="error" role="alert" hidden></div>
+    <button id="reset" title="Return to the selected view" aria-label="Reset camera">↺</button>
+  </div>
+</section>
+<aside>
+  <div class="label">Model</div>
+  <nav id="build" class="pill" aria-label="Build"></nav>
+  <p id="subtitle"></p>
+  <div class="row"><div class="label">Camera</div><button id="source-toggle" aria-pressed="false">Compare capture</button></div>
+  <nav id="angles" class="grid" aria-label="Turnaround views"></nav>
+  <nav id="shots" class="grid" aria-label="Details"></nav>
+  <div class="label">Surface</div>
+  <nav id="surface" class="grid" aria-label="Shading"></nav>
+  <div class="row light"><select id="style" aria-label="Lighting"><option>Studio</option><option>Soft</option><option>Raking</option></select>
+    <input type="range" min="-180" max="180" value="0" aria-label="Turn lights" id="light"><output id="rotation">0°</output>
+  </div>
+  <div id="note">Drag to orbit · Scroll to zoom</div>
+</aside>
+</main>
+<footer>
+  <div class="row"><button id="play" aria-label="Play" title="Play or pause (space)">▶</button>
+    <select id="motion" aria-label="Performance"></select>
+  </div>
+  <input id="time" type="range" min="0" max="1000" value="0" aria-label="Frame">
+  <output id="seconds">0.00 s</output>
+  <div id="state">Study 72</div>
+</footer>
+<script type="module" src="viewer.js"></script>
+</body></html>

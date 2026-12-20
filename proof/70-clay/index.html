@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>Thrum · Clay study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e6eceb;background:#141a1d;font:14px/1.35 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+main{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,footer{padding:14px 22px}
+header{border-bottom:1px solid #ffffff0f}footer{border-top:1px solid #ffffff0f;justify-content:center;flex-direction:column;gap:9px}
+h1{font-size:17px;margin:0;font-weight:550;letter-spacing:-.02em}h1 strong{letter-spacing:.15em;font-size:12px;margin-right:14px;color:#aae1cb}
+small,label{color:#acbabd;font-size:12px}#stage{min-height:0;position:relative;background:radial-gradient(ellipse at 50% 40%,#4a5558,#1b252a 80%)}
+canvas{display:block;width:100%;height:100%;cursor:grab}canvas:active{cursor:grabbing}
+nav{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}
+button,a{color:#c3d0d1;background:none;border:1px solid transparent;text-decoration:none;padding:7px 11px;font:inherit;border-radius:20px;cursor:pointer}
+a{border-color:#506065;font-size:13px}button:hover,a:hover{background:#324246;color:white}
+button[aria-pressed=true]{color:#102224;background:#d6e8df}button:disabled{opacity:.42;cursor:default}
+#tools{position:absolute;top:14px;left:16px;background:#142022df;border-radius:20px;padding:3px;gap:5px}
+#tools label{display:flex;align-items:center;gap:6px;padding:0 10px}input{width:93px;accent-color:#c5e1d6}
+#capture{position:absolute;bottom:15px;left:16px;right:16px;pointer-events:none;color:#cad7d8;display:flex;justify-content:space-between;font-size:12px}
+#stage.split:before{content:'';position:absolute;top:0;bottom:0;left:50%;border-left:1px solid #fff3;pointer-events:none}
+#build{margin-right:auto}#version{font-size:11px;letter-spacing:.04em;color:#9cc8bb}
+#azimuth{font-variant-numeric:tabular-nums;position:absolute;top:17px;right:18px;color:#c5e1d6;font-size:12px;pointer-events:none}
+#diagram{background:#101d2a;border:1px solid #53656c;padding:0;border-radius:20px;width:min(94vw,1250px,142vh);color:white}
+#diagram::backdrop{background:#08111ad9}#diagram img{display:block;width:100%;height:auto}
+#diagram form{display:flex;align-items:center;justify-content:space-between;padding:12px 22px 4px;gap:14px}
+#diagram form button{border-color:#506065}
+#mapBody{position:relative}
+#mapBody button{position:absolute;transform:translate(-50%,-50%);width:max(3.55%,24px);aspect-ratio:1;border:2px solid transparent;border-radius:50%;background:transparent;padding:0}
+#mapBody button[aria-current=true]{border-color:#83e5d1}
+#mapBody button:hover,#mapBody button:focus-visible{outline:2px solid white;outline-offset:2px}
+@media(max-width:700px){#azimuth{top:55px;right:10px;font-size:11px}#tools{gap:0}#tools input{width:50px}#guide{font-size:11px}}
+@media(max-width:850px){header,footer{padding:9px;justify-content:center;gap:6px}#build{margin:0}a,button{font-size:12px;padding:5px 8px}#tools{top:6px;left:6px}#capture{font-size:11px;bottom:6px;left:8px}h1{font-size:14px}small{display:none}#tools input{width:62px}#tools label{padding:0 5px}}
+</style>
+<main><header><h1><strong>THRUM</strong>Clay study</h1><nav id="cast" aria-label="Character"></nav>
+<nav id="build" aria-label="Comparison"></nav><span id="version"></span><button id="guide">Camera map</button><a id="download" download>Download GLB ↓</a></header>
+<div id="stage"><canvas></canvas><div class="row" id="tools"><nav id="modes" aria-label="Material"></nav>
+<label>Light <input type="range" id="light" min="-160" max="160" value="-36" aria-label="Key light angle"></label></div>
+<div id="azimuth"></div><div id="capture" role="status"><span id="status">Loading…</span><span id="other"></span></div></div>
+<footer><nav id="pose" aria-label="Rig pose"></nav><nav id="views" aria-label="Camera"></nav><small>Drag to orbit · Scroll to zoom · Right-drag to pan · Neutral face on a skinned template body</small></footer></main>
+<dialog id="diagram" aria-label="Camera map"><form method="dialog"><span>Choose a numbered camera to see the head at rest.</span><button>Close</button></form>
+<div id="mapBody"><img src="/guide.png" alt="The camera moves from the front toward picture right in eight 45 degree steps. Cameras nine and ten look down and up by 30 degrees."></div></dialog>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.min.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module" src="/viewer.js"></script></html>

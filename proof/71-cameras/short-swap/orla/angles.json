@@ -1,0 +1,361 @@
+{
+  "toleranceDeg": 7.5,
+  "cells": [
+    {
+      "name": "front",
+      "targetDeg": [
+        0,
+        0,
+        0
+      ],
+      "reprojectionMedianMm": 0.6413162116946239,
+      "sensitivityDeg": [
+        2.681,
+        2.679,
+        0.693
+      ],
+      "detectorAbsoluteDeg": [
+        0.29,
+        3.09,
+        0.5
+      ],
+      "templateAbsoluteDeg": [
+        0.02,
+        -2.14,
+        0.01
+      ],
+      "detectorRelativeDeg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "templateRelativeDeg": [
+        -0.0,
+        0.0,
+        0.0
+      ],
+      "index": 1,
+      "flags": [],
+      "inspect": [],
+      "errorDeg": [
+        [
+          0.29,
+          3.09,
+          0.5
+        ],
+        [
+          0.02,
+          -2.14,
+          0.01
+        ]
+      ]
+    },
+    {
+      "name": "left45",
+      "targetDeg": [
+        45,
+        0,
+        0
+      ],
+      "reprojectionMedianMm": 2.836851033700186,
+      "sensitivityDeg": [
+        3.827,
+        3.352,
+        2.309
+      ],
+      "detectorAbsoluteDeg": [
+        35.95,
+        3.39,
+        1.03
+      ],
+      "templateAbsoluteDeg": [
+        45.6,
+        -1.34,
+        -1.21
+      ],
+      "detectorRelativeDeg": [
+        35.58,
+        1.17,
+        -1.18
+      ],
+      "templateRelativeDeg": [
+        45.56,
+        0.16,
+        0.31
+      ],
+      "index": 2,
+      "flags": [],
+      "inspect": [
+        "azimuth uncertain"
+      ],
+      "errorDeg": [
+        [
+          -9.42,
+          1.17,
+          -1.18
+        ],
+        [
+          0.56,
+          0.16,
+          0.31
+        ]
+      ]
+    },
+    {
+      "name": "left",
+      "targetDeg": [
+        90,
+        0,
+        0
+      ],
+      "index": 3,
+      "flags": [],
+      "inspect": [
+        "no reliable numerical pose for this view"
+      ],
+      "prominence": [
+        0.0703030303030303,
+        0.0018181818181818182
+      ]
+    },
+    {
+      "name": "left135",
+      "targetDeg": [
+        135,
+        0,
+        0
+      ],
+      "index": 4,
+      "flags": [],
+      "inspect": [
+        "no reliable numerical pose for this view"
+      ],
+      "prominence": [
+        0.025587828492392807,
+        0.0013831258644536654
+      ]
+    },
+    {
+      "name": "rear",
+      "targetDeg": [
+        180,
+        0,
+        0
+      ],
+      "index": 5,
+      "flags": [],
+      "inspect": [
+        "no reliable numerical pose for this view"
+      ],
+      "prominence": [
+        0.053857350800582245,
+        0.05822416302765648
+      ]
+    },
+    {
+      "name": "right135",
+      "targetDeg": [
+        225,
+        0,
+        0
+      ],
+      "index": 6,
+      "flags": [],
+      "inspect": [
+        "no reliable numerical pose for this view"
+      ],
+      "prominence": [
+        0.0027548209366391185,
+        0.025482093663911846
+      ]
+    },
+    {
+      "name": "right",
+      "targetDeg": [
+        270,
+        0,
+        0
+      ],
+      "index": 7,
+      "flags": [],
+      "inspect": [
+        "no reliable numerical pose for this view"
+      ],
+      "prominence": [
+        -0.0006082725060827251,
+        0.07116788321167883
+      ]
+    },
+    {
+      "name": "right45",
+      "targetDeg": [
+        315,
+        0,
+        0
+      ],
+      "reprojectionMedianMm": 2.634584634204834,
+      "sensitivityDeg": [
+        3.906,
+        3.44,
+        2.33
+      ],
+      "detectorAbsoluteDeg": [
+        -37.51,
+        3.8,
+        -2.26
+      ],
+      "templateAbsoluteDeg": [
+        -45.55,
+        -0.27,
+        0.06
+      ],
+      "detectorRelativeDeg": [
+        -37.72,
+        1.05,
+        -0.76
+      ],
+      "templateRelativeDeg": [
+        -45.59,
+        1.22,
+        -1.47
+      ],
+      "index": 8,
+      "flags": [],
+      "inspect": [
+        "azimuth uncertain"
+      ],
+      "errorDeg": [
+        [
+          7.28,
+          1.05,
+          -0.76
+        ],
+        [
+          -0.59,
+          1.22,
+          -1.47
+        ]
+      ]
+    },
+    {
+      "name": "above",
+      "targetDeg": [
+        0,
+        30,
+        0
+      ],
+      "reprojectionMedianMm": 1.53256766999906,
+      "sensitivityDeg": [
+        3.962,
+        3.631,
+        1.351
+      ],
+      "detectorAbsoluteDeg": [
+        0.2,
+        22.8,
+        -0.68
+      ],
+      "templateAbsoluteDeg": [
+        1.07,
+        26.85,
+        -0.46
+      ],
+      "detectorRelativeDeg": [
+        -0.26,
+        19.71,
+        -1.2
+      ],
+      "templateRelativeDeg": [
+        1.06,
+        28.99,
+        -0.42
+      ],
+      "index": 9,
+      "flags": [],
+      "inspect": [
+        "elevation uncertain"
+      ],
+      "errorDeg": [
+        [
+          -0.26,
+          -10.29,
+          -1.2
+        ],
+        [
+          1.06,
+          -1.01,
+          -0.42
+        ]
+      ]
+    },
+    {
+      "name": "below",
+      "targetDeg": [
+        0,
+        -30,
+        0
+      ],
+      "reprojectionMedianMm": 1.3821053660065281,
+      "sensitivityDeg": [
+        3.521,
+        3.416,
+        1.2
+      ],
+      "detectorAbsoluteDeg": [
+        -0.24,
+        -20.9,
+        0.3
+      ],
+      "templateAbsoluteDeg": [
+        1.1,
+        -27.93,
+        -0.34
+      ],
+      "detectorRelativeDeg": [
+        -0.32,
+        -24.0,
+        -0.21
+      ],
+      "templateRelativeDeg": [
+        1.06,
+        -25.79,
+        -0.3
+      ],
+      "index": 10,
+      "flags": [],
+      "inspect": [
+        "elevation uncertain"
+      ],
+      "errorDeg": [
+        [
+          -0.32,
+          6.0,
+          -0.21
+        ],
+        [
+          1.06,
+          4.21,
+          -0.3
+        ]
+      ]
+    }
+  ],
+  "blocked": [],
+  "inspect": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "status": "inspect",
+  "sheet": "797c8c1ed32f21be181f8de423935a6c899dc1d143b4e5bc827f493d6d350a37",
+  "inputs": {
+    "target.jpg": "8d40ef1d67acf4cf6395d553f553c9fa32eb54a171b081c6d180bc63e77568b7"
+  },
+  "recipe": "cc3be65498ad9abdaf0cda6423c5bf4890b4586f11fa540a9c1dc252a431c3d5"
+}

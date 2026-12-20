@@ -1,0 +1,2235 @@
+{
+  "sha": "d0c8e793f3ac9157457ced92ce86744d49b69f6e9bcc3fd29ecb8a9146117314",
+  "toleranceDeg": 7.5,
+  "size": 480,
+  "light": [
+    -0.62,
+    0.68,
+    0.77
+  ],
+  "counts": {
+    "shallow": {
+      "blocked": 10,
+      "inspect": 2
+    },
+    "inTolerance": {
+      "inspect": 11,
+      "clear": 1
+    },
+    "steep": {
+      "inspect": 11,
+      "blocked": 1
+    }
+  },
+  "pointOnly": {
+    "shallow": {
+      "blocked": 12
+    },
+    "inTolerance": {
+      "inspect": 9,
+      "blocked": 1,
+      "clear": 2
+    },
+    "steep": {
+      "inspect": 11,
+      "blocked": 1
+    }
+  },
+  "samples": [
+    {
+      "panel": 2,
+      "actualDeg": [
+        25,
+        0,
+        0
+      ],
+      "offsetDeg": -20,
+      "status": "blocked",
+      "pointOnly": "blocked",
+      "measurement": {
+        "name": "left45",
+        "targetDeg": [
+          45,
+          0,
+          0
+        ],
+        "reprojectionMedianMm": 1.5288924707809892,
+        "sensitivityDeg": [
+          3.557,
+          3.402,
+          1.483
+        ],
+        "detectorAbsoluteDeg": [
+          14.72,
+          0.4,
+          1.48
+        ],
+        "templateAbsoluteDeg": [
+          25.34,
+          0.38,
+          -1.62
+        ],
+        "detectorRelativeDeg": [
+          17.16,
+          -1.72,
+          -0.74
+        ],
+        "templateRelativeDeg": [
+          25.33,
+          0.73,
+          -1.47
+        ],
+        "index": 2,
+        "flags": [
+          "azimuth outside tolerance"
+        ],
+        "inspect": [],
+        "errorDeg": [
+          [
+            -27.84,
+            -1.72,
+            -0.74
+          ],
+          [
+            -19.67,
+            0.73,
+            -1.47
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 8,
+      "actualDeg": [
+        -25,
+        0,
+        0
+      ],
+      "offsetDeg": -20,
+      "status": "blocked",
+      "pointOnly": "blocked",
+      "measurement": {
+        "name": "right45",
+        "targetDeg": [
+          315,
+          0,
+          0
+        ],
+        "reprojectionMedianMm": 2.1217643205985866,
+        "sensitivityDeg": [
+          4.366,
+          4.275,
+          1.527
+        ],
+        "detectorAbsoluteDeg": [
+          -18.82,
+          -2.16,
+          1.96
+        ],
+        "templateAbsoluteDeg": [
+          -21.94,
+          -2.11,
+          0.42
+        ],
+        "detectorRelativeDeg": [
+          -16.36,
+          -5.15,
+          1.28
+        ],
+        "templateRelativeDeg": [
+          -21.95,
+          -1.76,
+          0.26
+        ],
+        "index": 8,
+        "flags": [
+          "azimuth outside tolerance"
+        ],
+        "inspect": [],
+        "errorDeg": [
+          [
+            28.64,
+            -5.15,
+            1.28
+          ],
+          [
+            23.05,
+            -1.76,
+            0.26
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 9,
+      "actualDeg": [
+        0,
+        10,
+        0
+      ],
+      "offsetDeg": -20,
+      "status": "blocked",
+      "pointOnly": "blocked",
+      "measurement": {
+        "name": "above",
+        "targetDeg": [
+          0,
+          30,
+          0
+        ],
+        "reprojectionMedianMm": 1.1952956490156421,
+        "sensitivityDeg": [
+          3.524,
+          3.503,
+          0.913
+        ],
+        "detectorAbsoluteDeg": [
+          -1.39,
+          7.79,
+          2.32
+        ],
+        "templateAbsoluteDeg": [
+          3.07,
+          7.09,
+          0.64
+        ],
+        "detectorRelativeDeg": [
+          0.85,
+          5.13,
+          0.77
+        ],
+        "templateRelativeDeg": [
+          3.06,
+          7.47,
+          0.64
+        ],
+        "index": 9,
+        "flags": [
+          "elevation outside tolerance"
+        ],
+        "inspect": [],
+        "errorDeg": [
+          [
+            0.85,
+            -24.87,
+            0.77
+          ],
+          [
+            3.06,
+            -22.53,
+            0.64
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 10,
+      "actualDeg": [
+        0,
+        -10,
+        0
+      ],
+      "offsetDeg": -20,
+      "status": "blocked",
+      "pointOnly": "blocked",
+      "measurement": {
+        "name": "below",
+        "targetDeg": [
+          0,
+          -30,
+          0
+        ],
+        "reprojectionMedianMm": 1.057879036061852,
+        "sensitivityDeg": [
+          3.304,
+          3.295,
+          0.842
+        ],
+        "detectorAbsoluteDeg": [
+          -2.24,
+          -2.63,
+          2.3
+        ],
+        "templateAbsoluteDeg": [
+          2.36,
+          -6.11,
+          0.5
+        ],
+        "detectorRelativeDeg": [
+          0.28,
+          -5.3,
+          0.79
+        ],
+        "templateRelativeDeg": [
+          2.35,
+          -5.73,
+          0.49
+        ],
+        "index": 10,
+        "flags": [
+          "elevation outside tolerance"
+        ],
+        "inspect": [],
+        "errorDeg": [
+          [
+            0.28,
+            24.7,
+            0.79
+          ],
+          [
+            2.35,
+            24.27,
+            0.49
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 2,
+      "actualDeg": [
+        30,
+        0,
+        0
+      ],
+      "offsetDeg": -15,
+      "status": "blocked",
+      "pointOnly": "blocked",
+      "measurement": {
+        "name": "left45",
+        "targetDeg": [
+          45,
+          0,
+          0
+        ],
+        "reprojectionMedianMm": 1.661432515381173,
+        "sensitivityDeg": [
+          3.526,
+          3.317,
+          1.622
+        ],
+        "detectorAbsoluteDeg": [
+          17.36,
+          1.22,
+          1.65
+        ],
+        "templateAbsoluteDeg": [
+          29.58,
+          0.71,
+          -1.34
+        ],
+        "detectorRelativeDeg": [
+          19.77,
+          -0.79,
+          -0.66
+        ],
+        "templateRelativeDeg": [
+          29.57,
+          1.05,
+          -1.17
+        ],
+        "index": 2,
+        "flags": [
+          "azimuth outside tolerance"
+        ],
+        "inspect": [],
+        "errorDeg": [
+          [
+            -25.23,
+            -0.79,
+            -0.66
+          ],
+          [
+            -15.43,
+            1.05,
+            -1.17
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 8,
+      "actualDeg": [
+        -30,
+        0,
+        0
+      ],
+      "offsetDeg": -15,
+      "status": "blocked",
+      "pointOnly": "blocked",
+      "measurement": {
+        "name": "right45",
+        "targetDeg": [
+          315,
+          0,
+          0
+        ],
+        "reprojectionMedianMm": 2.8966171425304066,
+        "sensitivityDeg": [
+          4.152,
+          3.975,
+          1.776
+        ],
+        "detectorAbsoluteDeg": [
+          -22.99,
+          -1.4,
+          2.08
+        ],
+        "templateAbsoluteDeg": [
+          -30.48,
+          0.21,
+          0.95
+        ],
+        "detectorRelativeDeg": [
+          -20.55,
+          -4.44,
+          1.62
+        ],
+        "templateRelativeDeg": [
+          -30.49,
+          0.53,
+          0.74
+        ],
+        "index": 8,
+        "flags": [
+          "azimuth outside tolerance"
+        ],
+        "inspect": [],
+        "errorDeg": [
+          [
+            24.45,
+            -4.44,
+            1.62
+          ],
+          [
+            14.51,
+            0.53,
+            0.74
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 9,
+      "actualDeg": [
+        0,
+        15,
+        0
+      ],
+      "offsetDeg": -15,
+      "status": "blocked",
+      "pointOnly": "blocked",
+      "measurement": {
+        "name": "above",
+        "targetDeg": [
+          0,
+          30,
+          0
+        ],
+        "reprojectionMedianMm": 1.7180837482950657,
+        "sensitivityDeg": [
+          3.653,
+          3.606,
+          0.984
+        ],
+        "detectorAbsoluteDeg": [
+          -1.61,
+          9.76,
+          2.45
+        ],
+        "templateAbsoluteDeg": [
+          3.54,
+          11.06,
+          0.4
+        ],
+        "detectorRelativeDeg": [
+          0.57,
+          7.1,
+          0.91
+        ],
+        "templateRelativeDeg": [
+          3.53,
+          11.44,
+          0.41
+        ],
+        "index": 9,
+        "flags": [
+          "elevation outside tolerance"
+        ],
+        "inspect": [],
+        "errorDeg": [
+          [
+            0.57,
+            -22.9,
+            0.91
+          ],
+          [
+            3.53,
+            -18.56,
+            0.41
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 10,
+      "actualDeg": [
+        0,
+        -15,
+        0
+      ],
+      "offsetDeg": -15,
+      "status": "blocked",
+      "pointOnly": "blocked",
+      "measurement": {
+        "name": "below",
+        "targetDeg": [
+          0,
+          -30,
+          0
+        ],
+        "reprojectionMedianMm": 1.4257535062869537,
+        "sensitivityDeg": [
+          3.359,
+          3.344,
+          0.858
+        ],
+        "detectorAbsoluteDeg": [
+          -2.07,
+          -6.19,
+          2.0
+        ],
+        "templateAbsoluteDeg": [
+          -0.76,
+          -8.57,
+          1.13
+        ],
+        "detectorRelativeDeg": [
+          0.55,
+          -8.86,
+          0.47
+        ],
+        "templateRelativeDeg": [
+          -0.77,
+          -8.19,
+          1.11
+        ],
+        "index": 10,
+        "flags": [
+          "elevation outside tolerance"
+        ],
+        "inspect": [],
+        "errorDeg": [
+          [
+            0.55,
+            21.14,
+            0.47
+          ],
+          [
+            -0.77,
+            21.81,
+            1.11
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 2,
+      "actualDeg": [
+        35,
+        0,
+        0
+      ],
+      "offsetDeg": -10,
+      "status": "inspect",
+      "pointOnly": "blocked",
+      "measurement": {
+        "name": "left45",
+        "targetDeg": [
+          45,
+          0,
+          0
+        ],
+        "reprojectionMedianMm": 2.0647870282371543,
+        "sensitivityDeg": [
+          3.412,
+          3.112,
+          1.789
+        ],
+        "detectorAbsoluteDeg": [
+          21.66,
+          0.33,
+          2.69
+        ],
+        "templateAbsoluteDeg": [
+          35.37,
+          -0.75,
+          -1.66
+        ],
+        "detectorRelativeDeg": [
+          24.09,
+          -1.5,
+          0.23
+        ],
+        "templateRelativeDeg": [
+          35.36,
+          -0.43,
+          -1.45
+        ],
+        "index": 2,
+        "flags": [],
+        "inspect": [
+          "azimuth uncertain"
+        ],
+        "errorDeg": [
+          [
+            -20.91,
+            -1.5,
+            0.23
+          ],
+          [
+            -9.64,
+            -0.43,
+            -1.45
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 8,
+      "actualDeg": [
+        -35,
+        0,
+        0
+      ],
+      "offsetDeg": -10,
+      "status": "inspect",
+      "pointOnly": "blocked",
+      "measurement": {
+        "name": "right45",
+        "targetDeg": [
+          315,
+          0,
+          0
+        ],
+        "reprojectionMedianMm": 2.726684910920857,
+        "sensitivityDeg": [
+          4.097,
+          3.863,
+          1.932
+        ],
+        "detectorAbsoluteDeg": [
+          -25.8,
+          -0.06,
+          1.96
+        ],
+        "templateAbsoluteDeg": [
+          -35.15,
+          0.03,
+          1.11
+        ],
+        "detectorRelativeDeg": [
+          -23.38,
+          -3.11,
+          1.65
+        ],
+        "templateRelativeDeg": [
+          -35.16,
+          0.33,
+          0.87
+        ],
+        "index": 8,
+        "flags": [],
+        "inspect": [
+          "azimuth uncertain"
+        ],
+        "errorDeg": [
+          [
+            21.62,
+            -3.11,
+            1.65
+          ],
+          [
+            9.84,
+            0.33,
+            0.87
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 9,
+      "actualDeg": [
+        0,
+        20,
+        0
+      ],
+      "offsetDeg": -10,
+      "status": "blocked",
+      "pointOnly": "blocked",
+      "measurement": {
+        "name": "above",
+        "targetDeg": [
+          0,
+          30,
+          0
+        ],
+        "reprojectionMedianMm": 1.7723653270763324,
+        "sensitivityDeg": [
+          3.662,
+          3.58,
+          1.032
+        ],
+        "detectorAbsoluteDeg": [
+          -1.5,
+          12.56,
+          2.51
+        ],
+        "templateAbsoluteDeg": [
+          3.37,
+          15.07,
+          0.64
+        ],
+        "detectorRelativeDeg": [
+          0.61,
+          9.9,
+          0.95
+        ],
+        "templateRelativeDeg": [
+          3.36,
+          15.45,
+          0.65
+        ],
+        "index": 9,
+        "flags": [
+          "elevation outside tolerance"
+        ],
+        "inspect": [],
+        "errorDeg": [
+          [
+            0.61,
+            -20.1,
+            0.95
+          ],
+          [
+            3.36,
+            -14.55,
+            0.65
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 10,
+      "actualDeg": [
+        0,
+        -20,
+        0
+      ],
+      "offsetDeg": -10,
+      "status": "blocked",
+      "pointOnly": "blocked",
+      "measurement": {
+        "name": "below",
+        "targetDeg": [
+          0,
+          -30,
+          0
+        ],
+        "reprojectionMedianMm": 1.071638079668501,
+        "sensitivityDeg": [
+          3.343,
+          3.282,
+          0.924
+        ],
+        "detectorAbsoluteDeg": [
+          -1.98,
+          -11.0,
+          2.56
+        ],
+        "templateAbsoluteDeg": [
+          0.24,
+          -16.47,
+          1.0
+        ],
+        "detectorRelativeDeg": [
+          0.77,
+          -13.67,
+          1.0
+        ],
+        "templateRelativeDeg": [
+          0.23,
+          -16.09,
+          0.98
+        ],
+        "index": 10,
+        "flags": [
+          "elevation outside tolerance"
+        ],
+        "inspect": [],
+        "errorDeg": [
+          [
+            0.77,
+            16.33,
+            1.0
+          ],
+          [
+            0.23,
+            13.91,
+            0.98
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 2,
+      "actualDeg": [
+        40,
+        0,
+        0
+      ],
+      "offsetDeg": -5,
+      "status": "inspect",
+      "pointOnly": "inspect",
+      "measurement": {
+        "name": "left45",
+        "targetDeg": [
+          45,
+          0,
+          0
+        ],
+        "reprojectionMedianMm": 1.9049152451402447,
+        "sensitivityDeg": [
+          3.339,
+          2.949,
+          1.936
+        ],
+        "detectorAbsoluteDeg": [
+          24.7,
+          -2.73,
+          3.54
+        ],
+        "templateAbsoluteDeg": [
+          40.43,
+          -2.83,
+          -1.97
+        ],
+        "detectorRelativeDeg": [
+          27.27,
+          -4.42,
+          0.98
+        ],
+        "templateRelativeDeg": [
+          40.41,
+          -2.53,
+          -1.74
+        ],
+        "index": 2,
+        "flags": [],
+        "inspect": [
+          "azimuth uncertain"
+        ],
+        "errorDeg": [
+          [
+            -17.73,
+            -4.42,
+            0.98
+          ],
+          [
+            -4.59,
+            -2.53,
+            -1.74
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 8,
+      "actualDeg": [
+        -40,
+        0,
+        0
+      ],
+      "offsetDeg": -5,
+      "status": "inspect",
+      "pointOnly": "inspect",
+      "measurement": {
+        "name": "right45",
+        "targetDeg": [
+          315,
+          0,
+          0
+        ],
+        "reprojectionMedianMm": 2.299423697222761,
+        "sensitivityDeg": [
+          4.156,
+          3.878,
+          2.093
+        ],
+        "detectorAbsoluteDeg": [
+          -27.89,
+          -1.42,
+          1.96
+        ],
+        "templateAbsoluteDeg": [
+          -39.07,
+          0.04,
+          1.69
+        ],
+        "detectorRelativeDeg": [
+          -25.47,
+          -4.48,
+          1.76
+        ],
+        "templateRelativeDeg": [
+          -39.08,
+          0.33,
+          1.44
+        ],
+        "index": 8,
+        "flags": [],
+        "inspect": [
+          "azimuth uncertain"
+        ],
+        "errorDeg": [
+          [
+            19.53,
+            -4.48,
+            1.76
+          ],
+          [
+            5.92,
+            0.33,
+            1.44
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 9,
+      "actualDeg": [
+        0,
+        25,
+        0
+      ],
+      "offsetDeg": -5,
+      "status": "inspect",
+      "pointOnly": "blocked",
+      "measurement": {
+        "name": "above",
+        "targetDeg": [
+          0,
+          30,
+          0
+        ],
+        "reprojectionMedianMm": 2.07945407014574,
+        "sensitivityDeg": [
+          3.76,
+          3.61,
+          1.154
+        ],
+        "detectorAbsoluteDeg": [
+          -1.02,
+          16.02,
+          2.61
+        ],
+        "templateAbsoluteDeg": [
+          4.43,
+          20.2,
+          0.99
+        ],
+        "detectorRelativeDeg": [
+          0.99,
+          13.37,
+          1.01
+        ],
+        "templateRelativeDeg": [
+          4.42,
+          20.58,
+          1.0
+        ],
+        "index": 9,
+        "flags": [],
+        "inspect": [
+          "azimuth uncertain",
+          "elevation uncertain"
+        ],
+        "errorDeg": [
+          [
+            0.99,
+            -16.63,
+            1.01
+          ],
+          [
+            4.42,
+            -9.42,
+            1.0
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 10,
+      "actualDeg": [
+        0,
+        -25,
+        0
+      ],
+      "offsetDeg": -5,
+      "status": "inspect",
+      "pointOnly": "inspect",
+      "measurement": {
+        "name": "below",
+        "targetDeg": [
+          0,
+          -30,
+          0
+        ],
+        "reprojectionMedianMm": 1.2364637861109373,
+        "sensitivityDeg": [
+          3.218,
+          3.096,
+          0.996
+        ],
+        "detectorAbsoluteDeg": [
+          -2.15,
+          -16.55,
+          2.53
+        ],
+        "templateAbsoluteDeg": [
+          2.48,
+          -24.52,
+          0.0
+        ],
+        "detectorRelativeDeg": [
+          0.76,
+          -19.21,
+          0.94
+        ],
+        "templateRelativeDeg": [
+          2.46,
+          -24.14,
+          0.0
+        ],
+        "index": 10,
+        "flags": [],
+        "inspect": [
+          "elevation uncertain"
+        ],
+        "errorDeg": [
+          [
+            0.76,
+            10.79,
+            0.94
+          ],
+          [
+            2.46,
+            5.86,
+            0.0
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 2,
+      "actualDeg": [
+        45,
+        0,
+        0
+      ],
+      "offsetDeg": 0,
+      "status": "inspect",
+      "pointOnly": "inspect",
+      "measurement": {
+        "name": "left45",
+        "targetDeg": [
+          45,
+          0,
+          0
+        ],
+        "reprojectionMedianMm": 2.301117938814718,
+        "sensitivityDeg": [
+          3.206,
+          2.707,
+          2.049
+        ],
+        "detectorAbsoluteDeg": [
+          28.38,
+          -3.44,
+          3.11
+        ],
+        "templateAbsoluteDeg": [
+          45.41,
+          -2.89,
+          -2.48
+        ],
+        "detectorRelativeDeg": [
+          30.99,
+          -4.97,
+          0.45
+        ],
+        "templateRelativeDeg": [
+          45.38,
+          -2.61,
+          -2.22
+        ],
+        "index": 2,
+        "flags": [],
+        "inspect": [
+          "azimuth uncertain"
+        ],
+        "errorDeg": [
+          [
+            -14.01,
+            -4.97,
+            0.45
+          ],
+          [
+            0.38,
+            -2.61,
+            -2.22
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 8,
+      "actualDeg": [
+        -45,
+        0,
+        0
+      ],
+      "offsetDeg": 0,
+      "status": "inspect",
+      "pointOnly": "inspect",
+      "measurement": {
+        "name": "right45",
+        "targetDeg": [
+          315,
+          0,
+          0
+        ],
+        "reprojectionMedianMm": 2.659384840809753,
+        "sensitivityDeg": [
+          4.236,
+          3.894,
+          2.316
+        ],
+        "detectorAbsoluteDeg": [
+          -31.23,
+          -0.43,
+          1.21
+        ],
+        "templateAbsoluteDeg": [
+          -44.58,
+          0.44,
+          0.95
+        ],
+        "detectorRelativeDeg": [
+          -28.81,
+          -3.49,
+          1.18
+        ],
+        "templateRelativeDeg": [
+          -44.59,
+          0.7,
+          0.67
+        ],
+        "index": 8,
+        "flags": [],
+        "inspect": [
+          "azimuth uncertain"
+        ],
+        "errorDeg": [
+          [
+            16.19,
+            -3.49,
+            1.18
+          ],
+          [
+            0.41,
+            0.7,
+            0.67
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 9,
+      "actualDeg": [
+        0,
+        30,
+        0
+      ],
+      "offsetDeg": 0,
+      "status": "inspect",
+      "pointOnly": "inspect",
+      "measurement": {
+        "name": "above",
+        "targetDeg": [
+          0,
+          30,
+          0
+        ],
+        "reprojectionMedianMm": 2.200684395390648,
+        "sensitivityDeg": [
+          3.847,
+          3.631,
+          1.246
+        ],
+        "detectorAbsoluteDeg": [
+          -1.29,
+          18.35,
+          3.03
+        ],
+        "templateAbsoluteDeg": [
+          2.1,
+          24.28,
+          1.12
+        ],
+        "detectorRelativeDeg": [
+          0.65,
+          15.7,
+          1.42
+        ],
+        "templateRelativeDeg": [
+          2.09,
+          24.66,
+          1.12
+        ],
+        "index": 9,
+        "flags": [],
+        "inspect": [
+          "elevation uncertain"
+        ],
+        "errorDeg": [
+          [
+            0.65,
+            -14.3,
+            1.42
+          ],
+          [
+            2.09,
+            -5.34,
+            1.12
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 10,
+      "actualDeg": [
+        0,
+        -30,
+        0
+      ],
+      "offsetDeg": 0,
+      "status": "clear",
+      "pointOnly": "clear",
+      "measurement": {
+        "name": "below",
+        "targetDeg": [
+          0,
+          -30,
+          0
+        ],
+        "reprojectionMedianMm": 1.4443253263268454,
+        "sensitivityDeg": [
+          3.271,
+          3.095,
+          1.089
+        ],
+        "detectorAbsoluteDeg": [
+          -2.3,
+          -20.82,
+          3.37
+        ],
+        "templateAbsoluteDeg": [
+          2.77,
+          -28.69,
+          0.23
+        ],
+        "detectorRelativeDeg": [
+          0.73,
+          -23.49,
+          1.74
+        ],
+        "templateRelativeDeg": [
+          2.75,
+          -28.31,
+          0.23
+        ],
+        "index": 10,
+        "flags": [],
+        "inspect": [],
+        "errorDeg": [
+          [
+            0.73,
+            6.51,
+            1.74
+          ],
+          [
+            2.75,
+            1.69,
+            0.23
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 2,
+      "actualDeg": [
+        50,
+        0,
+        0
+      ],
+      "offsetDeg": 5,
+      "status": "inspect",
+      "pointOnly": "inspect",
+      "measurement": {
+        "name": "left45",
+        "targetDeg": [
+          45,
+          0,
+          0
+        ],
+        "reprojectionMedianMm": 2.7540806473889226,
+        "sensitivityDeg": [
+          3.229,
+          2.649,
+          2.191
+        ],
+        "detectorAbsoluteDeg": [
+          32.98,
+          -3.28,
+          3.07
+        ],
+        "templateAbsoluteDeg": [
+          50.09,
+          -2.13,
+          -3.37
+        ],
+        "detectorRelativeDeg": [
+          35.58,
+          -4.59,
+          0.29
+        ],
+        "templateRelativeDeg": [
+          50.06,
+          -1.87,
+          -3.09
+        ],
+        "index": 2,
+        "flags": [],
+        "inspect": [
+          "azimuth uncertain"
+        ],
+        "errorDeg": [
+          [
+            -9.42,
+            -4.59,
+            0.29
+          ],
+          [
+            5.06,
+            -1.87,
+            -3.09
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 8,
+      "actualDeg": [
+        -50,
+        0,
+        0
+      ],
+      "offsetDeg": 5,
+      "status": "inspect",
+      "pointOnly": "inspect",
+      "measurement": {
+        "name": "right45",
+        "targetDeg": [
+          315,
+          0,
+          0
+        ],
+        "reprojectionMedianMm": 2.668328306515176,
+        "sensitivityDeg": [
+          4.008,
+          3.57,
+          2.42
+        ],
+        "detectorAbsoluteDeg": [
+          -34.95,
+          -2.09,
+          0.66
+        ],
+        "templateAbsoluteDeg": [
+          -50.07,
+          -0.8,
+          1.41
+        ],
+        "detectorRelativeDeg": [
+          -32.55,
+          -5.15,
+          0.83
+        ],
+        "templateRelativeDeg": [
+          -50.08,
+          -0.57,
+          1.11
+        ],
+        "index": 8,
+        "flags": [],
+        "inspect": [
+          "azimuth uncertain"
+        ],
+        "errorDeg": [
+          [
+            12.45,
+            -5.15,
+            0.83
+          ],
+          [
+            -5.08,
+            -0.57,
+            1.11
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 9,
+      "actualDeg": [
+        0,
+        35,
+        0
+      ],
+      "offsetDeg": 5,
+      "status": "inspect",
+      "pointOnly": "inspect",
+      "measurement": {
+        "name": "above",
+        "targetDeg": [
+          0,
+          30,
+          0
+        ],
+        "reprojectionMedianMm": 2.4694769995445105,
+        "sensitivityDeg": [
+          3.941,
+          3.615,
+          1.403
+        ],
+        "detectorAbsoluteDeg": [
+          -1.6,
+          20.75,
+          3.23
+        ],
+        "templateAbsoluteDeg": [
+          0.48,
+          29.48,
+          0.96
+        ],
+        "detectorRelativeDeg": [
+          0.28,
+          18.08,
+          1.61
+        ],
+        "templateRelativeDeg": [
+          0.46,
+          29.87,
+          0.95
+        ],
+        "index": 9,
+        "flags": [],
+        "inspect": [
+          "elevation uncertain"
+        ],
+        "errorDeg": [
+          [
+            0.28,
+            -11.92,
+            1.61
+          ],
+          [
+            0.46,
+            -0.13,
+            0.95
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 10,
+      "actualDeg": [
+        0,
+        -35,
+        0
+      ],
+      "offsetDeg": 5,
+      "status": "inspect",
+      "pointOnly": "clear",
+      "measurement": {
+        "name": "below",
+        "targetDeg": [
+          0,
+          -30,
+          0
+        ],
+        "reprojectionMedianMm": 2.050046320739708,
+        "sensitivityDeg": [
+          3.419,
+          3.133,
+          1.29
+        ],
+        "detectorAbsoluteDeg": [
+          -2.09,
+          -25.95,
+          3.72
+        ],
+        "templateAbsoluteDeg": [
+          5.05,
+          -34.04,
+          -0.95
+        ],
+        "detectorRelativeDeg": [
+          1.11,
+          -28.61,
+          2.0
+        ],
+        "templateRelativeDeg": [
+          5.02,
+          -33.66,
+          -0.93
+        ],
+        "index": 10,
+        "flags": [],
+        "inspect": [
+          "azimuth uncertain"
+        ],
+        "errorDeg": [
+          [
+            1.11,
+            1.39,
+            2.0
+          ],
+          [
+            5.02,
+            -3.66,
+            -0.93
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 2,
+      "actualDeg": [
+        55,
+        0,
+        0
+      ],
+      "offsetDeg": 10,
+      "status": "inspect",
+      "pointOnly": "inspect",
+      "measurement": {
+        "name": "left45",
+        "targetDeg": [
+          45,
+          0,
+          0
+        ],
+        "reprojectionMedianMm": 2.774294579978587,
+        "sensitivityDeg": [
+          3.234,
+          2.612,
+          2.258
+        ],
+        "detectorAbsoluteDeg": [
+          35.62,
+          -4.76,
+          3.23
+        ],
+        "templateAbsoluteDeg": [
+          52.51,
+          -1.34,
+          -2.55
+        ],
+        "detectorRelativeDeg": [
+          38.3,
+          -5.94,
+          0.39
+        ],
+        "templateRelativeDeg": [
+          52.49,
+          -1.09,
+          -2.26
+        ],
+        "index": 2,
+        "flags": [],
+        "inspect": [
+          "azimuth uncertain"
+        ],
+        "errorDeg": [
+          [
+            -6.7,
+            -5.94,
+            0.39
+          ],
+          [
+            7.49,
+            -1.09,
+            -2.26
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 8,
+      "actualDeg": [
+        -55,
+        0,
+        0
+      ],
+      "offsetDeg": 10,
+      "status": "inspect",
+      "pointOnly": "inspect",
+      "measurement": {
+        "name": "right45",
+        "targetDeg": [
+          315,
+          0,
+          0
+        ],
+        "reprojectionMedianMm": 3.0577175108695176,
+        "sensitivityDeg": [
+          3.962,
+          3.475,
+          2.497
+        ],
+        "detectorAbsoluteDeg": [
+          -36.81,
+          -1.82,
+          0.17
+        ],
+        "templateAbsoluteDeg": [
+          -53.11,
+          -1.23,
+          0.83
+        ],
+        "detectorRelativeDeg": [
+          -34.41,
+          -4.87,
+          0.45
+        ],
+        "templateRelativeDeg": [
+          -53.12,
+          -1.02,
+          0.51
+        ],
+        "index": 8,
+        "flags": [],
+        "inspect": [
+          "azimuth uncertain"
+        ],
+        "errorDeg": [
+          [
+            10.59,
+            -4.87,
+            0.45
+          ],
+          [
+            -8.12,
+            -1.02,
+            0.51
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 9,
+      "actualDeg": [
+        0,
+        40,
+        0
+      ],
+      "offsetDeg": 10,
+      "status": "inspect",
+      "pointOnly": "inspect",
+      "measurement": {
+        "name": "above",
+        "targetDeg": [
+          0,
+          30,
+          0
+        ],
+        "reprojectionMedianMm": 2.7271127598118667,
+        "sensitivityDeg": [
+          3.92,
+          3.483,
+          1.547
+        ],
+        "detectorAbsoluteDeg": [
+          0.01,
+          23.99,
+          4.47
+        ],
+        "templateAbsoluteDeg": [
+          3.32,
+          34.6,
+          2.79
+        ],
+        "detectorRelativeDeg": [
+          1.76,
+          21.37,
+          2.74
+        ],
+        "templateRelativeDeg": [
+          3.31,
+          34.98,
+          2.79
+        ],
+        "index": 9,
+        "flags": [],
+        "inspect": [
+          "elevation uncertain"
+        ],
+        "errorDeg": [
+          [
+            1.76,
+            -8.63,
+            2.74
+          ],
+          [
+            3.31,
+            4.98,
+            2.79
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 10,
+      "actualDeg": [
+        0,
+        -40,
+        0
+      ],
+      "offsetDeg": 10,
+      "status": "inspect",
+      "pointOnly": "inspect",
+      "measurement": {
+        "name": "below",
+        "targetDeg": [
+          0,
+          -30,
+          0
+        ],
+        "reprojectionMedianMm": 2.252565100008972,
+        "sensitivityDeg": [
+          3.65,
+          3.192,
+          1.558
+        ],
+        "detectorAbsoluteDeg": [
+          -3.92,
+          -29.36,
+          4.71
+        ],
+        "templateAbsoluteDeg": [
+          3.15,
+          -40.32,
+          -0.19
+        ],
+        "detectorRelativeDeg": [
+          -0.64,
+          -32.07,
+          3.02
+        ],
+        "templateRelativeDeg": [
+          3.13,
+          -39.94,
+          -0.19
+        ],
+        "index": 10,
+        "flags": [],
+        "inspect": [
+          "elevation uncertain"
+        ],
+        "errorDeg": [
+          [
+            -0.64,
+            -2.07,
+            3.02
+          ],
+          [
+            3.13,
+            -9.94,
+            -0.19
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 2,
+      "actualDeg": [
+        60,
+        0,
+        0
+      ],
+      "offsetDeg": 15,
+      "status": "inspect",
+      "pointOnly": "inspect",
+      "measurement": {
+        "name": "left45",
+        "targetDeg": [
+          45,
+          0,
+          0
+        ],
+        "reprojectionMedianMm": 2.829904337493217,
+        "sensitivityDeg": [
+          3.348,
+          2.65,
+          2.451
+        ],
+        "detectorAbsoluteDeg": [
+          40.14,
+          -4.3,
+          3.07
+        ],
+        "templateAbsoluteDeg": [
+          58.54,
+          -0.04,
+          -2.86
+        ],
+        "detectorRelativeDeg": [
+          42.8,
+          -5.26,
+          0.14
+        ],
+        "templateRelativeDeg": [
+          58.52,
+          0.17,
+          -2.54
+        ],
+        "index": 2,
+        "flags": [],
+        "inspect": [
+          "azimuth uncertain"
+        ],
+        "errorDeg": [
+          [
+            -2.2,
+            -5.26,
+            0.14
+          ],
+          [
+            13.52,
+            0.17,
+            -2.54
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 8,
+      "actualDeg": [
+        -60,
+        0,
+        0
+      ],
+      "offsetDeg": 15,
+      "status": "inspect",
+      "pointOnly": "inspect",
+      "measurement": {
+        "name": "right45",
+        "targetDeg": [
+          315,
+          0,
+          0
+        ],
+        "reprojectionMedianMm": 3.055225347902562,
+        "sensitivityDeg": [
+          3.596,
+          2.993,
+          2.468
+        ],
+        "detectorAbsoluteDeg": [
+          -39.84,
+          -1.77,
+          -1.07
+        ],
+        "templateAbsoluteDeg": [
+          -56.93,
+          -1.12,
+          1.96
+        ],
+        "detectorRelativeDeg": [
+          -37.45,
+          -4.81,
+          -0.63
+        ],
+        "templateRelativeDeg": [
+          -56.94,
+          -0.93,
+          1.63
+        ],
+        "index": 8,
+        "flags": [],
+        "inspect": [
+          "azimuth uncertain"
+        ],
+        "errorDeg": [
+          [
+            7.55,
+            -4.81,
+            -0.63
+          ],
+          [
+            -11.94,
+            -0.93,
+            1.63
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 9,
+      "actualDeg": [
+        0,
+        45,
+        0
+      ],
+      "offsetDeg": 15,
+      "status": "inspect",
+      "pointOnly": "inspect",
+      "measurement": {
+        "name": "above",
+        "targetDeg": [
+          0,
+          30,
+          0
+        ],
+        "reprojectionMedianMm": 2.7802815370635723,
+        "sensitivityDeg": [
+          4.036,
+          3.443,
+          1.76
+        ],
+        "detectorAbsoluteDeg": [
+          0.49,
+          25.85,
+          3.23
+        ],
+        "templateAbsoluteDeg": [
+          1.79,
+          39.75,
+          0.11
+        ],
+        "detectorRelativeDeg": [
+          2.17,
+          23.24,
+          1.46
+        ],
+        "templateRelativeDeg": [
+          1.77,
+          40.13,
+          0.1
+        ],
+        "index": 9,
+        "flags": [],
+        "inspect": [
+          "elevation uncertain"
+        ],
+        "errorDeg": [
+          [
+            2.17,
+            -6.76,
+            1.46
+          ],
+          [
+            1.77,
+            10.13,
+            0.1
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 10,
+      "actualDeg": [
+        0,
+        -45,
+        0
+      ],
+      "offsetDeg": 15,
+      "status": "inspect",
+      "pointOnly": "inspect",
+      "measurement": {
+        "name": "below",
+        "targetDeg": [
+          0,
+          -30,
+          0
+        ],
+        "reprojectionMedianMm": 2.598983481620333,
+        "sensitivityDeg": [
+          3.806,
+          3.138,
+          1.867
+        ],
+        "detectorAbsoluteDeg": [
+          -3.97,
+          -33.43,
+          5.97
+        ],
+        "templateAbsoluteDeg": [
+          2.3,
+          -47.1,
+          0.71
+        ],
+        "detectorRelativeDeg": [
+          -0.55,
+          -36.13,
+          4.21
+        ],
+        "templateRelativeDeg": [
+          2.29,
+          -46.72,
+          0.7
+        ],
+        "index": 10,
+        "flags": [],
+        "inspect": [
+          "elevation uncertain"
+        ],
+        "errorDeg": [
+          [
+            -0.55,
+            -6.13,
+            4.21
+          ],
+          [
+            2.29,
+            -16.72,
+            0.7
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 2,
+      "actualDeg": [
+        65,
+        0,
+        0
+      ],
+      "offsetDeg": 20,
+      "status": "inspect",
+      "pointOnly": "inspect",
+      "measurement": {
+        "name": "left45",
+        "targetDeg": [
+          45,
+          0,
+          0
+        ],
+        "reprojectionMedianMm": 3.113688351544491,
+        "sensitivityDeg": [
+          3.344,
+          2.603,
+          2.507
+        ],
+        "detectorAbsoluteDeg": [
+          44.33,
+          -4.26,
+          2.99
+        ],
+        "templateAbsoluteDeg": [
+          61.04,
+          0.49,
+          -4.16
+        ],
+        "detectorRelativeDeg": [
+          46.99,
+          -4.99,
+          0.01
+        ],
+        "templateRelativeDeg": [
+          61.03,
+          0.69,
+          -3.83
+        ],
+        "index": 2,
+        "flags": [],
+        "inspect": [
+          "azimuth uncertain"
+        ],
+        "errorDeg": [
+          [
+            1.99,
+            -4.99,
+            0.01
+          ],
+          [
+            16.03,
+            0.69,
+            -3.83
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 8,
+      "actualDeg": [
+        -65,
+        0,
+        0
+      ],
+      "offsetDeg": 20,
+      "status": "inspect",
+      "pointOnly": "inspect",
+      "measurement": {
+        "name": "right45",
+        "targetDeg": [
+          315,
+          0,
+          0
+        ],
+        "reprojectionMedianMm": 3.106408853434232,
+        "sensitivityDeg": [
+          3.494,
+          2.785,
+          2.561
+        ],
+        "detectorAbsoluteDeg": [
+          -44.47,
+          -1.23,
+          -1.79
+        ],
+        "templateAbsoluteDeg": [
+          -62.33,
+          -1.16,
+          3.74
+        ],
+        "detectorRelativeDeg": [
+          -42.09,
+          -4.22,
+          -1.11
+        ],
+        "templateRelativeDeg": [
+          -62.33,
+          -0.99,
+          3.4
+        ],
+        "index": 8,
+        "flags": [],
+        "inspect": [
+          "azimuth uncertain"
+        ],
+        "errorDeg": [
+          [
+            2.91,
+            -4.22,
+            -1.11
+          ],
+          [
+            -17.33,
+            -0.99,
+            3.4
+          ]
+        ]
+      }
+    },
+    {
+      "panel": 9,
+      "actualDeg": [
+        0,
+        50,
+        0
+      ],
+      "offsetDeg": 20,
+      "status": "inspect",
+      "pointOnly": "inspect",
+      "measurement": {
+        "name": "above",
+        "targetDeg": [
+          0,
+          30,
+          0
+        ],
+        "index": 9,
+        "flags": [],
+        "inspect": [
+          "missing face pose"
+        ]
+      }
+    },
+    {
+      "panel": 10,
+      "actualDeg": [
+        0,
+        -50,
+        0
+      ],
+      "offsetDeg": 20,
+      "status": "blocked",
+      "pointOnly": "blocked",
+      "measurement": {
+        "name": "below",
+        "targetDeg": [
+          0,
+          -30,
+          0
+        ],
+        "reprojectionMedianMm": 4.072215866506115,
+        "sensitivityDeg": [
+          4.543,
+          3.363,
+          2.613
+        ],
+        "detectorAbsoluteDeg": [
+          -7.55,
+          -35.69,
+          8.7
+        ],
+        "templateAbsoluteDeg": [
+          3.24,
+          -52.59,
+          0.13
+        ],
+        "detectorRelativeDeg": [
+          -4.17,
+          -38.48,
+          7.1
+        ],
+        "templateRelativeDeg": [
+          3.22,
+          -52.21,
+          0.13
+        ],
+        "index": 10,
+        "flags": [
+          "elevation outside tolerance"
+        ],
+        "inspect": [
+          "azimuth uncertain"
+        ],
+        "errorDeg": [
+          [
+            -4.17,
+            -8.48,
+            7.1
+          ],
+          [
+            3.22,
+            -22.21,
+            0.13
+          ]
+        ]
+      }
+    }
+  ]
+}
