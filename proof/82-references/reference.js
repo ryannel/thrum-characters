@@ -586,6 +586,13 @@ function showH3(){
     pair('Skin samples',pick('pores'),pick('pores'),'Fit',{u:'Cheek',v:'Cheek',r:'obliqueColour'})
   }
   if(f.sample){
+    if([pick('native'),pick('oppositeSkin')].includes(id)){
+      const peer=set[id===pick('native')?'h3-oppositeSkin':'h3-native']
+      if(peer?.views.includes(v)){
+        pair('Other oblique',peer.key,peer.key,'Fit',{u:v,v,l:'fine',r:'obliqueFine'})
+        pair('Both obliques',pick('native'),pick('oppositeSkin'),'Fit',{u:v,v,l:'obliqueColour',r:'obliqueColour'})
+      }
+    }
     for(const [name,l,r] of [['Same rays','colour','obliqueColour'],['Broad','broad','obliqueBroad'],
         ['Fine','fine','obliqueFine'],['Round trip','fine','returnFine'],['Half size','fine','halfFine'],['1 px shift','fine','offsetFine']]){
       if(f.images[r])pair(name,id,id,'Fit',{u:v,v,l,r})

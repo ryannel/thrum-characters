@@ -1,0 +1,1212 @@
+{
+  "cameras": {
+    "Front": {
+      "check": [],
+      "edges": [
+        {
+          "count": 594,
+          "near": 2.83,
+          "p90": 3.59,
+          "ratio": 0.82,
+          "region": "Upper",
+          "turn": 2.47
+        },
+        {
+          "count": 495,
+          "near": 1.51,
+          "p90": 32.64,
+          "ratio": 0.98,
+          "region": "Lower",
+          "turn": 1.46
+        }
+      ],
+      "estimated": {
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "pitch": 0.0,
+        "profile": "Right",
+        "residual": 0.0,
+        "scale": 1.0,
+        "status": "Anchor",
+        "target": [
+          0,
+          0
+        ],
+        "wristSensitivity": 0.0,
+        "yaw": 0.0
+      },
+      "job": "blend48"
+    },
+    "High": {
+      "check": [
+        "yaw",
+        "pitch"
+      ],
+      "edges": [
+        {
+          "count": 645,
+          "near": 2.53,
+          "p90": 3.41,
+          "ratio": 0.84,
+          "region": "Upper",
+          "turn": 2.17
+        },
+        {
+          "count": 483,
+          "near": 1.39,
+          "p90": 36.92,
+          "ratio": 1.1,
+          "region": "Lower",
+          "turn": 1.2
+        }
+      ],
+      "estimated": {
+        "offset": [
+          -0.000666,
+          0.000791
+        ],
+        "pitch": 0.2,
+        "profile": "Right",
+        "residual": 0.0012,
+        "scale": 0.999164,
+        "status": "Off target",
+        "target": [
+          45,
+          35
+        ],
+        "wristSensitivity": 0.0,
+        "yaw": 0.3
+      },
+      "job": "capture48_high2"
+    },
+    "L 135": {
+      "check": [
+        "yaw"
+      ],
+      "edges": [
+        {
+          "count": 697,
+          "near": 1.56,
+          "p90": 2.87,
+          "ratio": 0.85,
+          "region": "Lower",
+          "turn": 1.55
+        }
+      ],
+      "estimated": {
+        "offset": [
+          0.026334,
+          0.004849
+        ],
+        "pitch": 5.5,
+        "profile": "Right",
+        "residual": 0.0217,
+        "scale": 1.038037,
+        "status": "Off target",
+        "target": [
+          135,
+          0
+        ],
+        "wristSensitivity": 0.3,
+        "yaw": 147.3
+      },
+      "job": "capture48_left135"
+    },
+    "L 45": {
+      "check": [
+        "yaw"
+      ],
+      "edges": [
+        {
+          "count": 523,
+          "near": 3.0,
+          "p90": 26.79,
+          "ratio": 0.98,
+          "region": "Upper",
+          "turn": 2.47
+        },
+        {
+          "count": 468,
+          "near": 1.75,
+          "p90": 45.91,
+          "ratio": 1.17,
+          "region": "Lower",
+          "turn": 2.37
+        }
+      ],
+      "estimated": {
+        "offset": [
+          -0.005208,
+          0.000724
+        ],
+        "pitch": 0.9,
+        "profile": "Right",
+        "residual": 0.0115,
+        "scale": 0.997209,
+        "status": "Off target",
+        "target": [
+          45,
+          0
+        ],
+        "wristSensitivity": 0.6,
+        "yaw": 32.3
+      },
+      "job": "capture48_left45"
+    },
+    "Left": {
+      "check": [
+        "yaw"
+      ],
+      "edges": [
+        {
+          "count": 204,
+          "near": 3.34,
+          "p90": 28.83,
+          "ratio": 1.16,
+          "region": "Upper",
+          "turn": 2.8
+        },
+        {
+          "count": 205,
+          "near": 2.76,
+          "p90": 40.51,
+          "ratio": 1.09,
+          "region": "Lower",
+          "turn": 6.99
+        }
+      ],
+      "estimated": {
+        "offset": [
+          -0.004645,
+          -0.003138
+        ],
+        "pitch": 2.2,
+        "profile": "Right",
+        "residual": 0.0152,
+        "scale": 1.006961,
+        "status": "Off target",
+        "target": [
+          90,
+          0
+        ],
+        "wristSensitivity": 1.4,
+        "yaw": 80.7
+      },
+      "job": "capture48_left"
+    },
+    "Low": {
+      "check": [
+        "pitch",
+        "pose"
+      ],
+      "edges": [
+        {
+          "count": 116,
+          "near": 1.77,
+          "p90": 2.16,
+          "ratio": 0.83,
+          "region": "Upper",
+          "turn": 0.69
+        },
+        {
+          "count": 495,
+          "near": 1.19,
+          "p90": 5.6,
+          "ratio": 0.84,
+          "region": "Lower",
+          "turn": 1.03
+        }
+      ],
+      "estimated": {
+        "offset": [
+          -0.061144,
+          -0.0151
+        ],
+        "pitch": -8.7,
+        "profile": "Right",
+        "residual": 0.0286,
+        "scale": 1.080654,
+        "status": "Check pose",
+        "target": [
+          -135,
+          -35
+        ],
+        "wristSensitivity": 2.5,
+        "yaw": -134.6
+      },
+      "job": "capture48_low"
+    },
+    "R 135": {
+      "check": [
+        "pose"
+      ],
+      "edges": [
+        {
+          "count": 613,
+          "near": 2.89,
+          "p90": 12.23,
+          "ratio": 0.85,
+          "region": "Lower",
+          "turn": 3.39
+        }
+      ],
+      "estimated": {
+        "offset": [
+          -0.047349,
+          0.007161
+        ],
+        "pitch": 3.5,
+        "profile": "Right",
+        "residual": 0.0256,
+        "scale": 1.036555,
+        "status": "Check pose",
+        "target": [
+          -135,
+          0
+        ],
+        "wristSensitivity": 2.5,
+        "yaw": -138.5
+      },
+      "job": "capture48_right135"
+    },
+    "R 45": {
+      "check": [
+        "yaw"
+      ],
+      "edges": [
+        {
+          "count": 438,
+          "near": 2.68,
+          "p90": 4.07,
+          "ratio": 0.88,
+          "region": "Upper",
+          "turn": 2.22
+        },
+        {
+          "count": 451,
+          "near": 1.6,
+          "p90": 54.25,
+          "ratio": 1.64,
+          "region": "Lower",
+          "turn": 2.05
+        }
+      ],
+      "estimated": {
+        "offset": [
+          0.006378,
+          -0.002687
+        ],
+        "pitch": 0.8,
+        "profile": "Right",
+        "residual": 0.0129,
+        "scale": 1.003465,
+        "status": "Off target",
+        "target": [
+          -45,
+          0
+        ],
+        "wristSensitivity": 1.1,
+        "yaw": -36.9
+      },
+      "job": "capture48_right45"
+    },
+    "Rear": {
+      "check": [
+        "pitch"
+      ],
+      "edges": [
+        {
+          "count": 559,
+          "near": 1.17,
+          "p90": 1.59,
+          "ratio": 0.75,
+          "region": "Lower",
+          "turn": 1.04
+        }
+      ],
+      "estimated": {
+        "offset": [
+          -0.001592,
+          0.004331
+        ],
+        "pitch": 16.9,
+        "profile": "Right",
+        "residual": 0.0145,
+        "scale": 1.067429,
+        "status": "Off target",
+        "target": [
+          180,
+          0
+        ],
+        "wristSensitivity": 0.1,
+        "yaw": 179.5
+      },
+      "job": "capture48_rear"
+    },
+    "Right": {
+      "check": [],
+      "edges": [
+        {
+          "count": 88,
+          "near": 1.94,
+          "p90": 1.95,
+          "ratio": 0.77,
+          "region": "Upper",
+          "turn": 1.51
+        },
+        {
+          "count": 172,
+          "near": 2.18,
+          "p90": 19.58,
+          "ratio": 0.94,
+          "region": "Lower",
+          "turn": 1.87
+        }
+      ],
+      "estimated": {
+        "offset": [
+          2.3e-05,
+          0.00795
+        ],
+        "pitch": 1.4,
+        "profile": "Right",
+        "residual": 0.0182,
+        "scale": 1.005419,
+        "status": "Anchor",
+        "target": [
+          -90,
+          0
+        ],
+        "wristSensitivity": 0.4,
+        "yaw": -89.0
+      },
+      "job": "capture48_right"
+    }
+  },
+  "costs": {
+    "basis": "Observed image and model seconds at $0.615/h. Excludes startup, idle, downloads, fit and earlier exploration.",
+    "directTen": {
+      "captures": 10,
+      "mapped": 10,
+      "seconds": {
+        "image": 2585.53,
+        "models": 220.47
+      },
+      "workerUSD": 0.4794
+    },
+    "includingComparisons": {
+      "captures": 13,
+      "mapped": 13,
+      "seconds": {
+        "image": 3370.11,
+        "models": 276.5
+      },
+      "workerUSD": 0.623
+    },
+    "jobs": {
+      "blend48": {
+        "image": 218.087,
+        "models": 38.003
+      },
+      "capture48_high": {
+        "image": 261.554,
+        "models": 18.697
+      },
+      "capture48_high2": {
+        "image": 258.543,
+        "models": 18.717
+      },
+      "capture48_left": {
+        "image": 261.525,
+        "models": 19.199
+      },
+      "capture48_left135": {
+        "image": 260.575,
+        "models": 18.638
+      },
+      "capture48_left45": {
+        "image": 258.597,
+        "models": 31.473
+      },
+      "capture48_low": {
+        "image": 260.001,
+        "models": 18.633
+      },
+      "capture48_rear": {
+        "image": 285.85,
+        "models": 19.486
+      },
+      "capture48_rear2": {
+        "image": 261.51,
+        "models": 18.67
+      },
+      "capture48_rear3": {
+        "image": 261.513,
+        "models": 18.662
+      },
+      "capture48_right": {
+        "image": 261.584,
+        "models": 19.171
+      },
+      "capture48_right135": {
+        "image": 260.409,
+        "models": 18.534
+      },
+      "capture48_right45": {
+        "image": 260.36,
+        "models": 18.615
+      }
+    }
+  },
+  "eligible": {
+    "four": {
+      "blocked": 0.03436,
+      "conflict": 0.00234,
+      "eligible": 0.66812,
+      "optimistic": 0.79568,
+      "rear": 0.0,
+      "rearRepeat": 0.0,
+      "repeated": 0.04089,
+      "unmarked": 0.66578
+    },
+    "level": {
+      "blocked": 0.04529,
+      "conflict": 0.01939,
+      "eligible": 0.79131,
+      "optimistic": 0.87483,
+      "rear": 0.0,
+      "rearRepeat": 0.0,
+      "repeated": 0.5868,
+      "unmarked": 0.77192
+    },
+    "six": {
+      "blocked": 0.04209,
+      "conflict": 0.01326,
+      "eligible": 0.71986,
+      "optimistic": 0.83469,
+      "rear": 0.0,
+      "rearRepeat": 0.0,
+      "repeated": 0.35044,
+      "unmarked": 0.7066
+    },
+    "stable": {
+      "blocked": 0.05399,
+      "conflict": 0.03981,
+      "eligible": 0.79123,
+      "optimistic": 0.87353,
+      "rear": 0.0,
+      "rearRepeat": 0.0,
+      "repeated": 0.60546,
+      "unmarked": 0.75143
+    },
+    "ten": {
+      "blocked": 0.04038,
+      "conflict": 0.04713,
+      "eligible": 0.82662,
+      "optimistic": 0.9021,
+      "rear": 0.03921,
+      "rearRepeat": 0.0,
+      "repeated": 0.64398,
+      "unmarked": 0.77949
+    }
+  },
+  "ids": {
+    "final": "aabf397add7c367d99fa2e2cd4ad8925585bd81660ff9ece393b6b044145c502",
+    "native": "2ba7b2ed4a4d44ae8870cd8391507d05d038005089710af730fa383559b93c80",
+    "oppositeSkin": "63f45fa9618360a515a545c46cdb13f8f3f1c45a01eaed7a7eed108f1ccfaca1",
+    "rearFields": "edd08275b4fef2dd51d7b6a39af08b5f2c0e9ece78bcdc9630a63c2b0e73a5f1",
+    "review_final": "eb85408c08f6e9031c1cc9510ce2c0222723de5896e12bba68ea170ee485e91e",
+    "review_pilot": "874c0059f89c393f6277b746f0d4d45b3083d416b98e9ec36c59f078d312e18c",
+    "sources": "c3c49cd5f7fbe2c323d81b0993317dd2f6a855545b0d5525f586951b241c5b90"
+  },
+  "lastCandidate": {
+    "Front": 0.015,
+    "High": 0.01808,
+    "L 135": 0.02444,
+    "L 45": 0.01802,
+    "Left": 0.0053,
+    "Low": 0.01723,
+    "R 135": 0.00462,
+    "R 45": 0.03506,
+    "Rear": 0.03453,
+    "Right": 0.01033
+  },
+  "profiles": {
+    "Left": {
+      "abdomen": 556.5,
+      "blueSpan": 0.01352,
+      "chest": 522.0,
+      "height": 1923,
+      "projection": 0.01794,
+      "top": 0.40822
+    },
+    "Rear": {
+      "blueSpan": 0.10802,
+      "height": 1907,
+      "top": 0.42632
+    },
+    "Right": {
+      "abdomen": 527.0,
+      "blueSpan": 0.03283,
+      "chest": 467.0,
+      "height": 1919,
+      "projection": 0.03127,
+      "top": 0.41376
+    }
+  },
+  "rear": {
+    "Anatomy": {
+      "edges": [
+        {
+          "count": 702,
+          "near": 1.27,
+          "p90": 2.09,
+          "ratio": 0.9,
+          "region": "Lower",
+          "turn": 1.33
+        },
+        {
+          "count": 155,
+          "near": 0.83,
+          "p90": 1.46,
+          "ratio": 0.94,
+          "region": "Rear · top only",
+          "turn": 0.77
+        }
+      ],
+      "shape": {
+        "area": 0.0118922,
+        "height": 1908,
+        "hip": 430,
+        "top": 0.41929,
+        "upper": 0.58372,
+        "width": 0.60698
+      }
+    },
+    "Original": {
+      "edges": [
+        {
+          "count": 559,
+          "near": 1.17,
+          "p90": 1.59,
+          "ratio": 0.75,
+          "region": "Lower",
+          "turn": 1.04
+        },
+        {
+          "count": 153,
+          "near": 1.09,
+          "p90": 1.26,
+          "ratio": 1.03,
+          "region": "Rear · top only",
+          "turn": 0.88
+        }
+      ],
+      "shape": {
+        "area": 0.0077901,
+        "height": 1907,
+        "hip": 429,
+        "top": 0.42632,
+        "upper": 0.47319,
+        "width": 0.48019
+      }
+    },
+    "Positive": {
+      "edges": [
+        {
+          "count": 734,
+          "near": 1.31,
+          "p90": 1.86,
+          "ratio": 1.02,
+          "region": "Lower",
+          "turn": 1.17
+        },
+        {
+          "count": 153,
+          "near": 0.77,
+          "p90": 1.37,
+          "ratio": 1.03,
+          "region": "Rear · top only",
+          "turn": 0.96
+        }
+      ],
+      "shape": {
+        "area": 0.0129596,
+        "height": 1906,
+        "hip": 430,
+        "top": 0.41868,
+        "upper": 0.58605,
+        "width": 0.62093
+      }
+    }
+  },
+  "scope": "Diagnostic only. Camera fits use predicted joints. Held camera masks did not fit the mesh.",
+  "surfaces": {
+    "final": {
+      "builds": {
+        "broad": "9a6a60bd4352addcc76b741b9167f20289620c115b7133b0a36916aa91219131",
+        "carved": "7ee4aad399a6d3977c8c38a4799bdecd94cb3e69e39083ae84dcda26d59d815e",
+        "guard": "5293ffe15bfd5e6c12535cec98f2faf245032361ee10be9093f495101497ba1f",
+        "raw": "717a73d4d6c63032fd2c1c3a0341630ab32ad4e47266bbb104be7b37976d9cb4",
+        "relaxed": "4697e9cd7753d8bcd6eee6c25004b1fa08c96b6fdc0d7a887e734132bc2688e6",
+        "strict": "1d118ce19e97e6048890186303d840ee475a9123c4fd19a939c1314ebf625068",
+        "volume": "3f3bd8c3d25e52c82264fd1e4ad6878143cb19a373bcaea14fc48efecd38440d"
+      },
+      "poseDiagnostic": {
+        "High": {
+          "joints": 0.8362,
+          "requested": 0.5778
+        },
+        "L 45": {
+          "joints": 0.7971,
+          "requested": 0.7644
+        },
+        "Low": {
+          "joints": 0.7486,
+          "requested": 0.4253
+        },
+        "R 45": {
+          "joints": 0.7785,
+          "requested": 0.7635
+        }
+      },
+      "profiles": {
+        "Left": {
+          "broad": {
+            "abdomen": 279.0,
+            "chest": 252.0,
+            "projection": 0.02798
+          },
+          "guard": {
+            "abdomen": 279.0,
+            "chest": 251.0,
+            "projection": 0.02902
+          },
+          "raw": {
+            "abdomen": 279.0,
+            "chest": 252.0,
+            "projection": 0.02798
+          },
+          "reference": {
+            "abdomen": 278.0,
+            "chest": 259.9,
+            "projection": 0.01876
+          },
+          "volume": {
+            "abdomen": 279.0,
+            "chest": 253.0,
+            "projection": 0.02694
+          }
+        },
+        "Right": {
+          "broad": {
+            "abdomen": 259.0,
+            "chest": 233.0,
+            "projection": 0.02697
+          },
+          "guard": {
+            "abdomen": 259.0,
+            "chest": 231.0,
+            "projection": 0.02905
+          },
+          "raw": {
+            "abdomen": 259.0,
+            "chest": 232.0,
+            "projection": 0.02801
+          },
+          "reference": {
+            "abdomen": 262.0,
+            "chest": 232.0,
+            "projection": 0.03112
+          },
+          "volume": {
+            "abdomen": 259.0,
+            "chest": 233.0,
+            "projection": 0.02697
+          }
+        }
+      },
+      "seconds": 62.34927,
+      "stages": {
+        "broad": {
+          "components": 1,
+          "held": {
+            "High": 0.6041,
+            "L 45": 0.7781,
+            "Low": 0.4956,
+            "R 45": 0.7701
+          },
+          "meanHeld": 0.66197,
+          "unsupported": 25017
+        },
+        "carved": {
+          "components": 3,
+          "held": {
+            "High": 0.5752,
+            "L 45": 0.7664,
+            "Low": 0.4187,
+            "R 45": 0.7638
+          },
+          "meanHeld": 0.63103,
+          "unsupported": 4333
+        },
+        "guard": {
+          "components": 1,
+          "held": {
+            "High": 0.6042,
+            "L 45": 0.7777,
+            "Low": 0.4955,
+            "R 45": 0.7697
+          },
+          "meanHeld": 0.66178,
+          "unsupported": 24985
+        },
+        "raw": {
+          "components": 1,
+          "held": {
+            "High": 0.6041,
+            "L 45": 0.7781,
+            "Low": 0.4956,
+            "R 45": 0.77
+          },
+          "meanHeld": 0.66195,
+          "unsupported": 23109
+        },
+        "relaxed": {
+          "components": 1,
+          "held": {
+            "High": 0.6086,
+            "L 45": 0.7719,
+            "Low": 0.4952,
+            "R 45": 0.7603
+          },
+          "meanHeld": 0.659,
+          "unsupported": 25303
+        },
+        "strict": {
+          "components": 3,
+          "held": {
+            "High": 0.6003,
+            "L 45": 0.8141,
+            "Low": 0.4898,
+            "R 45": 0.799
+          },
+          "meanHeld": 0.6758,
+          "unsupported": 20655
+        },
+        "volume": {
+          "components": 3,
+          "held": {
+            "High": 0.5778,
+            "L 45": 0.7644,
+            "Low": 0.4253,
+            "R 45": 0.7635
+          },
+          "meanHeld": 0.63275,
+          "unsupported": 5767
+        }
+      }
+    },
+    "pilot": {
+      "builds": {
+        "broad": "f93b83659c93453deaa31286c77f05a5c8855fb4822ae9a8ca7154969d0cc650",
+        "carved": "b8df934dacd8fc7888e7badd9725cf1bdf5598ecbb4736ee71f01f0195b6b7fe",
+        "guard": "a618cc27299871388e5a4100996dd7e551264be90c4adfc1b39df4e5c4ae26c5",
+        "raw": "e86c4b7e621aa3575579060b2fe8c2cd875192147ccc77df239de8286c2cabcc",
+        "relaxed": "61c3d3107435ef12ee0a29c65599532bdbec51d945d48d49cb3ea75c633ae6a6",
+        "strict": "1740966f0bf5dcfe17ae82ce9da00c88a5dc19632303d9d89cff04cbf3852030",
+        "volume": "b09e57439671cda155f275cc2c0289c07cf00c07df94f7c6069150edf44c4e68"
+      },
+      "poseDiagnostic": {
+        "L 45": {
+          "joints": 0.8201,
+          "requested": 0.774
+        }
+      },
+      "profiles": {
+        "Left": {
+          "broad": {
+            "abdomen": 278.0,
+            "chest": 251.9,
+            "projection": 0.02705
+          },
+          "guard": {
+            "abdomen": 278.0,
+            "chest": 250.0,
+            "projection": 0.02902
+          },
+          "raw": {
+            "abdomen": 278.0,
+            "chest": 251.0,
+            "projection": 0.02798
+          },
+          "reference": {
+            "abdomen": 278.0,
+            "chest": 259.9,
+            "projection": 0.01876
+          },
+          "volume": {
+            "abdomen": 279.0,
+            "chest": 252.0,
+            "projection": 0.02798
+          }
+        },
+        "Right": {
+          "broad": {
+            "abdomen": 258.0,
+            "chest": 232.0,
+            "projection": 0.02697
+          },
+          "guard": {
+            "abdomen": 258.0,
+            "chest": 230.0,
+            "projection": 0.02905
+          },
+          "raw": {
+            "abdomen": 258.0,
+            "chest": 231.0,
+            "projection": 0.02801
+          },
+          "reference": {
+            "abdomen": 262.0,
+            "chest": 232.0,
+            "projection": 0.03112
+          },
+          "volume": {
+            "abdomen": 259.0,
+            "chest": 232.0,
+            "projection": 0.02801
+          }
+        }
+      },
+      "seconds": 36.99728,
+      "stages": {
+        "broad": {
+          "components": 1,
+          "held": {
+            "L 45": 0.7638
+          },
+          "meanHeld": 0.7638,
+          "unsupported": 29248
+        },
+        "carved": {
+          "components": 2,
+          "held": {
+            "L 45": 0.7734
+          },
+          "meanHeld": 0.7734,
+          "unsupported": 10713
+        },
+        "guard": {
+          "components": 1,
+          "held": {
+            "L 45": 0.7631
+          },
+          "meanHeld": 0.7631,
+          "unsupported": 29260
+        },
+        "raw": {
+          "components": 1,
+          "held": {
+            "L 45": 0.7639
+          },
+          "meanHeld": 0.7639,
+          "unsupported": 27427
+        },
+        "relaxed": {
+          "components": 1,
+          "held": {
+            "L 45": 0.7545
+          },
+          "meanHeld": 0.7545,
+          "unsupported": 30561
+        },
+        "strict": {
+          "components": 1,
+          "held": {
+            "L 45": 0.7734
+          },
+          "meanHeld": 0.7734,
+          "unsupported": 27756
+        },
+        "volume": {
+          "components": 2,
+          "held": {
+            "L 45": 0.774
+          },
+          "meanHeld": 0.774,
+          "unsupported": 10991
+        }
+      }
+    }
+  },
+  "texture": {
+    "native": {
+      "downsampled": {
+        "median": 0.60732,
+        "n": 11
+      },
+      "fine": {
+        "median": -0.00464,
+        "n": 11
+      },
+      "missing": {
+        "Elbow": "No clear 64 px square",
+        "Forearm": "No clear 64 px square",
+        "Palm": "No clear 64 px square"
+      },
+      "onePixelOffset": {
+        "median": 0.30288,
+        "n": 11
+      },
+      "readings": {
+        "Calf": {
+          "aligned": -0.02175,
+          "fine": -0.00464,
+          "held": false,
+          "pair": [
+            "Rear",
+            "R 135"
+          ]
+        },
+        "Cheek": {
+          "aligned": 0.02175,
+          "fine": -0.02802,
+          "held": true,
+          "pair": [
+            "Front",
+            "L 45"
+          ]
+        },
+        "Clavicle": {
+          "aligned": -0.02219,
+          "fine": 0.02033,
+          "held": true,
+          "pair": [
+            "Front",
+            "L 45"
+          ]
+        },
+        "Forehead": {
+          "aligned": 0.02898,
+          "fine": 0.00296,
+          "held": true,
+          "pair": [
+            "Front",
+            "L 45"
+          ]
+        },
+        "Lower back": {
+          "aligned": 0.00202,
+          "fine": -0.00985,
+          "held": false,
+          "pair": [
+            "Rear",
+            "R 135"
+          ]
+        },
+        "Rear thigh": {
+          "aligned": 0.00024,
+          "fine": -0.01318,
+          "held": false,
+          "pair": [
+            "Rear",
+            "R 135"
+          ]
+        },
+        "Shin": {
+          "aligned": 0.01121,
+          "fine": -0.03601,
+          "held": true,
+          "pair": [
+            "Front",
+            "L 45"
+          ]
+        },
+        "Thigh": {
+          "aligned": 0.00262,
+          "fine": 0.0242,
+          "held": true,
+          "pair": [
+            "Front",
+            "L 45"
+          ]
+        },
+        "Upper arm": {
+          "aligned": 0.04293,
+          "fine": -0.00851,
+          "held": true,
+          "pair": [
+            "Front",
+            "L 45"
+          ]
+        },
+        "Upper back": {
+          "aligned": 0.00528,
+          "fine": 0.00151,
+          "held": false,
+          "pair": [
+            "Rear",
+            "R 135"
+          ]
+        },
+        "Waist": {
+          "aligned": 0.01725,
+          "fine": 0.0276,
+          "held": true,
+          "pair": [
+            "Front",
+            "L 45"
+          ]
+        }
+      },
+      "samePixelsThroughMesh": {
+        "median": 0.88843,
+        "n": 11
+      },
+      "sites": [
+        "Forehead",
+        "Cheek",
+        "Clavicle",
+        "Upper arm",
+        "Waist",
+        "Thigh",
+        "Shin",
+        "Upper back",
+        "Lower back",
+        "Rear thigh",
+        "Calf"
+      ]
+    },
+    "oppositeSkin": {
+      "downsampled": {
+        "median": 0.62021,
+        "n": 10
+      },
+      "fine": {
+        "median": -0.00364,
+        "n": 10
+      },
+      "missing": {
+        "Calf": "Nearest visible sample too far from site",
+        "Elbow": "No clear 64 px square",
+        "Forearm": "No clear 64 px square",
+        "Palm": "No clear 64 px square"
+      },
+      "onePixelOffset": {
+        "median": 0.26624,
+        "n": 10
+      },
+      "readings": {
+        "Cheek": {
+          "aligned": -0.00094,
+          "fine": -0.0138,
+          "held": true,
+          "pair": [
+            "Front",
+            "R 45"
+          ]
+        },
+        "Clavicle": {
+          "aligned": -0.0095,
+          "fine": -0.01447,
+          "held": true,
+          "pair": [
+            "Front",
+            "R 45"
+          ]
+        },
+        "Forehead": {
+          "aligned": 0.05508,
+          "fine": -0.00525,
+          "held": true,
+          "pair": [
+            "Front",
+            "R 45"
+          ]
+        },
+        "Lower back": {
+          "aligned": -0.01267,
+          "fine": 0.01357,
+          "held": false,
+          "pair": [
+            "Rear",
+            "L 135"
+          ]
+        },
+        "Rear thigh": {
+          "aligned": 0.00283,
+          "fine": 0.00985,
+          "held": false,
+          "pair": [
+            "Rear",
+            "L 135"
+          ]
+        },
+        "Shin": {
+          "aligned": -0.00267,
+          "fine": 0.01796,
+          "held": true,
+          "pair": [
+            "Front",
+            "R 45"
+          ]
+        },
+        "Thigh": {
+          "aligned": 0.02281,
+          "fine": -0.00202,
+          "held": true,
+          "pair": [
+            "Front",
+            "R 45"
+          ]
+        },
+        "Upper arm": {
+          "aligned": -0.00465,
+          "fine": -0.02698,
+          "held": true,
+          "pair": [
+            "Front",
+            "R 45"
+          ]
+        },
+        "Upper back": {
+          "aligned": -0.01629,
+          "fine": 0.00445,
+          "held": false,
+          "pair": [
+            "Rear",
+            "L 135"
+          ]
+        },
+        "Waist": {
+          "aligned": 0.01941,
+          "fine": -0.00625,
+          "held": true,
+          "pair": [
+            "Front",
+            "R 45"
+          ]
+        }
+      },
+      "samePixelsThroughMesh": {
+        "median": 0.89462,
+        "n": 10
+      },
+      "sites": [
+        "Forehead",
+        "Cheek",
+        "Clavicle",
+        "Upper arm",
+        "Waist",
+        "Thigh",
+        "Shin",
+        "Upper back",
+        "Lower back",
+        "Rear thigh"
+      ]
+    }
+  }
+}

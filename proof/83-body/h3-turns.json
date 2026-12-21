@@ -1,4 +1,5 @@
 {
+  "evidence": "37535134417981d506cb9857d9c1e4f74fd5e11365fea1d5e757c8222fa9e772",
   "exports": {
     "blend": {
       "archive": "e5e0a2373a02a9fe88994963ad6312b516db455cdfe9f101d972cb7add9da841",
@@ -8,9 +9,17 @@
       "archive": "56039a0337cb36672e21d4a727b3ba7e55c92f9c692c03d2b28d78e34e0afa37",
       "display": "531c05a7f84783f61d75908f2fbd732cc92890bdd41d85fe4ac27c83b7af3976"
     },
+    "final": {
+      "archive": "4f2bf491e3af3f795c87d29a8d7ef1e35fd0524824eeb9062a290d6edea0a272",
+      "display": "aabf397add7c367d99fa2e2cd4ad8925585bd81660ff9ece393b6b044145c502"
+    },
     "mixed": {
       "archive": "7a3223f1333af9457033bc885314da88ee5cdc99ce67a4dcb9bd48b5c53e07d3",
       "display": "8b8cb4f3497ba92e553d03cebee54207472a9ede474882db87c18f0ae49db515"
+    },
+    "pilot": {
+      "archive": "b848c35d0e276e21bc04a0e16d5b565a7bfee11eac8f4bebdbf4c9224f2adb4c",
+      "display": "8e7cf369ccd5fcd20d052ad8658b0fa473d3beaa51ba10fbcc2645aa30cdca88"
     },
     "volume": {
       "archive": "720becc0b2da36d7ab5166f432a7f01ffa4e2e344239bfa8269f714e33cc0a5f",
@@ -140,9 +149,18 @@
       "receipt.json": "61ea862ad1205903e6145bacd1662277e9d27e89f9cf78534223250185823d72"
     },
     "capture48_high": {
+      "fields.json": "259d684e57b3bbdf8c5166330f12e4f040ea39d357cf37d5b86865eba3c7afb2",
+      "fields.npz": "6fb925bce7c1835bb00c5846b1e1d6708cc902aacc09bc90a517ee6385390a96",
       "graph.json": "91f9166bb93d97edcdb5aa12932c22192af188fa381d3eb4a74d55ae1076f084",
       "image.png": "99b8a5e1837c317e92f4b91bfdbebb00cedb8b3d0b99322cb5c08a8376719bca",
       "receipt.json": "15bd1d4161b0e0eac3c5f002fdfee4849ba2e7fbd85139395add6394492124c7"
+    },
+    "capture48_high2": {
+      "fields.json": "94ac1c7f805a0cde1188d5817202d8460deb4dca304114abe9acd99a1789e83c",
+      "fields.npz": "3c0717f3f5f803a8af64011c4f1a601adec2db6f96dfbaed0bfc8285aea08171",
+      "graph.json": "735a2558dea61b6fed4a3321ed4fba480520dbf66506f61f095ff2adcf9ac06c",
+      "image.png": "9f083f23069896c6605c1aa06a059d51fdf25d1acbbc9271ce468aa1641d169f",
+      "receipt.json": "0a8066bb987a27c515ee1d124db80e0a392e73219099db7854b45420a8fc3b03"
     },
     "capture48_left": {
       "fields.json": "28b858e7e0c828085d5efb76a83499b43df68e7cbe06736ffe5cf33ee1839141",
@@ -152,6 +170,8 @@
       "receipt.json": "d83fc70f9e864524ad044a6b13f9a701ecad369b0c8fd750d32eb14d2553155c"
     },
     "capture48_left135": {
+      "fields.json": "ccd376d85fb589720899caecd557715a6d581e33adf510092fd2175988835029",
+      "fields.npz": "1c14af877697c1af91abf06105c91bf496810e9f8344504969643232946520da",
       "graph.json": "285a42c01c2f5b9dbcd82083d5c01c74741765ee47667e5d7c4541680bb7a4eb",
       "image.png": "93b1f8faa49c388fb55db63f633aa605d5c19459c650dbc47d3ebab46a21ca04",
       "receipt.json": "f72569079b885f0387fc4d2f1c6b1cd1e8d59782ab80404f5d896d6a54c2580e"
@@ -164,36 +184,50 @@
       "receipt.json": "030869b25dae5086d91dad223c43786725cef280a8f86f295c7f5dd8dbea80eb"
     },
     "capture48_low": {
+      "fields.json": "8a8961c3cba09f09488b31e9aa9ba7e0f24066a5833f401cf0091bc5edbe30c7",
+      "fields.npz": "fc01444c74395dc433ace2f3c3d34c684e0ba8c03c423a199e26690c12736d74",
       "graph.json": "d22283317812fe546206f0010f816f02517c6a6c6ca87e900abdee183906e9bf",
       "image.png": "713335e0c48eaad513d37774177148d2948d381b5ced6adcb5a1d61274d04d36",
       "receipt.json": "d161be5adc37412da42282d1c1878449217534461c8452e9ede3b3a01602507a"
     },
     "capture48_rear": {
+      "fields.json": "16d2d73931ae53a42f34454191f19a83f5432d6cdd259d0ce9a9edd8f49e263b",
+      "fields.npz": "8a6367f50d259ddbcb164979912f95dd2433eb6e4d970c454e217bdc8b5ff102",
       "graph.json": "968cf268929dced001d8a078ef5be1313575d5b799b959a42b428368320cb1e0",
       "image.png": "ecd69eeb13644c59d384cfc33bacd314fa109f219b466a21be60dc3813912b0c",
       "receipt.json": "c0b4ef5bf6cb0a8c3a755bb49a2cce1805ee8080fb369daf57169a08e067811b"
     },
     "capture48_rear2": {
+      "fields.json": "85009229a920e2ce95b09d09393ad1f5ee139df824eb410de067ab0fe6b70aa9",
+      "fields.npz": "4ec6cc8978a00716ea99302e0edc8b7994ac9724bd0d5b9972199949173f1764",
       "graph.json": "cf83db5a1d881dc16264a163259a92af8e1af2fe04e50cd4109aacd1cf63c800",
       "image.png": "0b34a85dfd5398610342eed4325fde0d0dfc6559f8096f5ad51390511f07ab27",
       "receipt.json": "10710f6bf37050a7fb69cb74c5d70dd98f284e1c3247c23a748ee05106846198"
     },
     "capture48_rear3": {
+      "fields.json": "15e83f1b6e19feed6b44726ffaa1350fea86f79d1bc572ece0a9d50e51c014da",
+      "fields.npz": "14beeb4f1acc842cc7d5822992c7cb91533de7d51eb350a91e065c797ec5c55e",
       "graph.json": "5b071c40926367ba0ffbecf9246eb006e8d98c223dd29d43eef5448963dec882",
       "image.png": "2dd8a4a86d43185d2f98d01ddc84a778a36d380a3a6fb82c17723182a2ac6bab",
       "receipt.json": "06333f2674a0cf85cad7792f6d404ab30e7744bb52edfd94c7503737aa83dab2"
     },
     "capture48_right": {
+      "fields.json": "9454245e09500ea45db89de25921151f1ae1305bce0f8d7b2bda3dc98384d8fa",
+      "fields.npz": "5d85a14636d2aaed139ea565977f32a7b24fba15fbde826b8a639329b48c9b87",
       "graph.json": "171aa48fd86c7579014642e79833a981cb9967e4708233d35bd734632d2ac294",
       "image.png": "be77eb19c816ac0743dfdad25834be929e17c833ea1b24ea3085cfb90b926a08",
       "receipt.json": "db65b28e177180324b9688766a75d360c52fd4fa0d4a447959219407a0eff4bb"
     },
     "capture48_right135": {
+      "fields.json": "e5feb984ecfd51c714e4f92536a449190f55a3c9026bad4344980da2cea37eb2",
+      "fields.npz": "e5b6423816558c3cf0775959469d42415667d6126c8539591ff55b36bd7498d8",
       "graph.json": "62b55d51a413a03953bf4a9dbdd68afabba9fa0a212632b215fff8b35cee3431",
       "image.png": "177391dde62a25238bc3504552307d7976b73f25fbdb698a2206a322e6fca557",
       "receipt.json": "6519a76a4a5f92b7952a4a965a275ae10f88555559c941464c0be2031e882414"
     },
     "capture48_right45": {
+      "fields.json": "10289bab822f84db3d4376788adbd154ef4b4e9acbe87670cc110e36aca40547",
+      "fields.npz": "bdcff5ca59cf96d7b6b4b7ae61b5ac8e238951b0e7ddb147594180158b09edd8",
       "graph.json": "a4d78f95cb23ca4949b1c1e4d41ba1113daac3ba156209c8baa793a420dca44f",
       "image.png": "9f973aca85f36a2e2ab30b4b14fea08f2f562933538eda0372d8b055016212cc",
       "receipt.json": "4bd8193ab60698029159378eaf9a85914bc39fc8c323b6c0fdc5dae641e38a1c"
@@ -474,11 +508,38 @@
         "L 45"
       ]
     },
+    "final": {
+      "allowMiss": true,
+      "carve": true,
+      "group": "final",
+      "profile": "Right",
+      "protectProfile": true,
+      "step": 0.008,
+      "title": "Low \u00b7 six fitted cameras",
+      "withheld": [
+        "L 45",
+        "R 45",
+        "High",
+        "Low"
+      ]
+    },
     "mixed": {
       "carve": true,
       "group": "mixed",
       "step": 0.008,
       "title": "Separate photos",
+      "withheld": [
+        "L 45"
+      ]
+    },
+    "pilot": {
+      "allowMiss": true,
+      "carve": true,
+      "group": "pilot",
+      "profile": "Right",
+      "protectProfile": true,
+      "step": 0.008,
+      "title": "Low \u00b7 four fitted cameras",
       "withheld": [
         "L 45"
       ]
@@ -498,14 +559,14 @@
       "jobs": [
         "active16"
       ],
-      "title": "Orla · athletic 16 MP"
+      "title": "Orla \u00b7 athletic 16 MP"
     },
     "active48": {
       "finding": "Same direct front, prompt, sampler and seed as 16 MP. Check the lid margin, mouth, wrists and lit cheek.",
       "jobs": [
         "active48"
       ],
-      "title": "Orla · athletic 48 MP"
+      "title": "Orla \u00b7 athletic 48 MP"
     },
     "afterRear": {
       "colourOnly": true,
@@ -516,7 +577,7 @@
         "capture48_rear3"
       ],
       "rearTest": true,
-      "title": "Orla · Rear wording · Colour",
+      "title": "Orla \u00b7 Rear wording \u00b7 Colour",
       "valid": true
     },
     "arc16_left45": {
@@ -524,7 +585,7 @@
       "jobs": [
         "arc16_left45"
       ],
-      "title": "Orla · Euler 16 MP"
+      "title": "Orla \u00b7 Euler 16 MP"
     },
     "back": {
       "colourOnly": true,
@@ -534,7 +595,7 @@
         "capture48_left",
         "capture48_rear"
       ],
-      "title": "Orla · Low · Rear revision",
+      "title": "Orla \u00b7 Low \u00b7 Rear revision",
       "valid": true
     },
     "beforeRear": {
@@ -544,7 +605,7 @@
         "capture48_rear"
       ],
       "profiles": true,
-      "title": "Orla · Back · Original",
+      "title": "Orla \u00b7 Back \u00b7 Original",
       "valid": true
     },
     "blank16": {
@@ -558,7 +619,7 @@
       "jobs": [
         "blend48"
       ],
-      "title": "Orla · Low soft coverage"
+      "title": "Orla \u00b7 Low soft coverage"
     },
     "calibration": {
       "calibrate": true,
@@ -568,7 +629,7 @@
         "capture48_left45",
         "capture48_left"
       ],
-      "title": "Orla · First camera checks",
+      "title": "Orla \u00b7 First camera checks",
       "valid": true
     },
     "cast16": {
@@ -582,77 +643,109 @@
       "jobs": [
         "clean16_rear"
       ],
-      "title": "Orla · Euler rear 16 MP"
+      "title": "Orla \u00b7 Euler rear 16 MP"
     },
     "clean48_rear": {
       "finding": "Compare the same edit with the spectral texture pass. Skin mottling is reduced, the backdrop repeats.",
       "jobs": [
         "clean48_rear"
       ],
-      "title": "Orla · Euler rear"
+      "title": "Orla \u00b7 Euler rear"
     },
     "compact48": {
       "finding": "Soft edges and a smaller chest footprint. The prompt for level corners lifted the entire lower edge.",
       "jobs": [
         "compact48"
       ],
-      "title": "Orla · Single soft edge"
+      "title": "Orla \u00b7 Single soft edge"
     },
     "compact_cast16_left45": {
       "finding": "Discarded shape study. This comparison has no part in the direct reconstruction.",
       "jobs": [
         "compact_cast16_left45"
       ],
-      "title": "45° · smaller front"
+      "title": "45\u00b0 \u00b7 smaller front"
     },
     "crop_cast16_left": {
       "jobs": [
         "crop_cast16_left"
       ],
-      "title": "Profile · face crop"
+      "title": "Profile \u00b7 face crop"
     },
     "crop_cast16_left45": {
       "jobs": [
         "crop_cast16_left45"
       ],
-      "title": "45° · face crop"
+      "title": "45\u00b0 \u00b7 face crop"
     },
     "crop_cast16_rear": {
       "jobs": [
         "crop_cast16_rear"
       ],
-      "title": "Back · face crop"
+      "title": "Back \u00b7 face crop"
     },
     "direct4": {
       "finding": "One render with the signed clothed sheet and supplied face. Native panels are preserved without retouching.",
       "jobs": [
         "direct4"
       ],
-      "title": "Orla · direct sheet"
+      "title": "Orla \u00b7 direct sheet"
+    },
+    "elevation": {
+      "calibrate": true,
+      "finding": "The first high attempt shows a nearly level oblique. Check the shoulder tops and crown.",
+      "jobs": [
+        "blend48",
+        "capture48_right",
+        "capture48_high"
+      ],
+      "poseAnchor": "Right",
+      "title": "Orla \u00b7 First high attempt",
+      "valid": true
     },
     "even48": {
       "finding": "Unbroken grey surround. Both eyes open, very little visible brow hair and ten separated fingertips. Check the chin shadow and lower pigment edge.",
       "jobs": [
         "even48"
       ],
-      "title": "Orla · Front · soft fill"
+      "title": "Orla \u00b7 Front \u00b7 soft fill"
     },
     "fade48": {
       "finding": "Soft edges spread the blue across more of the chest. The upper edge of the pelvic mark sits lower.",
       "jobs": [
         "fade48"
       ],
-      "title": "Orla · Fade outside"
+      "title": "Orla \u00b7 Fade outside"
+    },
+    "final": {
+      "calibrate": true,
+      "finding": "Six level cameras for reconstruction. Both front obliques and both requested elevations are checks. Compare target angles with the pose estimate. The two left-facing baselines precede the revised profile.",
+      "jobs": [
+        "blend48",
+        "capture48_left45",
+        "capture48_left",
+        "capture48_left135",
+        "capture48_rear",
+        "capture48_right135",
+        "capture48_right",
+        "capture48_right45",
+        "capture48_high2",
+        "capture48_low"
+      ],
+      "poseAnchor": "Right",
+      "profiles": true,
+      "title": "Orla \u00b7 Low \u00b7 Ten cameras",
+      "valid": true
     },
     "first3": {
       "colourOnly": true,
-      "finding": "The first oblique looks shallower than 45°. The hands turn differently and the ankles draw closer. Keep this as a test of angle and pose.",
+      "finding": "The first oblique looks shallower than 45\u00b0. The hands turn differently and the ankles draw closer. Keep this as a test of angle and pose.",
       "jobs": [
         "blend48",
         "capture48_left",
         "capture48_left45"
       ],
-      "title": "Orla · Low · First three",
+      "title": "Orla \u00b7 Low \u00b7 First three",
       "valid": true
     },
     "flat16": {
@@ -666,13 +759,13 @@
       "jobs": [
         "fresh48_rear"
       ],
-      "title": "Orla · Euler 48 MP · seed 12346"
+      "title": "Orla \u00b7 Euler 48 MP \u00b7 seed 12346"
     },
     "guided_cast16_high": {
       "jobs": [
         "guided_cast16_high"
       ],
-      "title": "35° · with guide"
+      "title": "35\u00b0 \u00b7 with guide"
     },
     "guided_cast16_left": {
       "jobs": [
@@ -684,17 +777,17 @@
       "jobs": [
         "guided_cast16_left45"
       ],
-      "title": "45° · full front"
+      "title": "45\u00b0 \u00b7 full front"
     },
     "highTest": {
       "colourOnly": true,
-      "finding": "The High photograph should show the crown and tops of the shoulders from 35° above. The pose and camera remain close to the level oblique. Check the hands and feet first.",
+      "finding": "The High photograph should show the crown and tops of the shoulders from 35\u00b0 above. The pose and camera remain close to the level oblique. Check the hands and feet first.",
       "jobs": [
         "blend48",
         "capture48_left45",
         "capture48_high"
       ],
-      "title": "Orla · Requested elevation",
+      "title": "Orla \u00b7 Requested elevation",
       "valid": true
     },
     "ink16": {
@@ -708,7 +801,7 @@
       "jobs": [
         "inset48"
       ],
-      "title": "Orla · Fade inside"
+      "title": "Orla \u00b7 Fade inside"
     },
     "interimRear": {
       "colourOnly": true,
@@ -717,7 +810,7 @@
         "capture48_rear2"
       ],
       "profiles": true,
-      "title": "Orla · Back · Anatomy",
+      "title": "Orla \u00b7 Back \u00b7 Anatomy",
       "valid": true
     },
     "lcm48_rear": {
@@ -725,7 +818,7 @@
       "jobs": [
         "lcm48_rear"
       ],
-      "title": "Orla · Rear 48 MP · LCM"
+      "title": "Orla \u00b7 Rear 48 MP \u00b7 LCM"
     },
     "lowTest": {
       "colourOnly": true,
@@ -734,7 +827,7 @@
         "capture48_right135",
         "capture48_low"
       ],
-      "title": "Orla · Low camera check",
+      "title": "Orla \u00b7 Low camera check",
       "valid": true
     },
     "mixed": {
@@ -746,7 +839,7 @@
         "spin48_left",
         "fresh48_rear"
       ],
-      "title": "Orla · Independent cameras"
+      "title": "Orla \u00b7 Independent cameras"
     },
     "opposite": {
       "colourOnly": true,
@@ -756,7 +849,7 @@
         "capture48_left45",
         "capture48_right45"
       ],
-      "title": "Orla · Front obliques",
+      "title": "Orla \u00b7 Front obliques",
       "valid": true
     },
     "orbit4": {
@@ -764,13 +857,13 @@
       "jobs": [
         "orbit4"
       ],
-      "title": "Orla · missing views trial"
+      "title": "Orla \u00b7 missing views trial"
     },
     "photo16": {
       "jobs": [
         "photo16"
       ],
-      "title": "D · Photo 16 MP"
+      "title": "D \u00b7 Photo 16 MP"
     },
     "photo48": {
       "jobs": [
@@ -778,19 +871,34 @@
       ],
       "title": "LCM 48 MP"
     },
+    "pilot": {
+      "calibrate": true,
+      "finding": "Four cardinal views for the fit. The left oblique is withheld for comparison. Opposite profiles received different projection instructions.",
+      "jobs": [
+        "blend48",
+        "capture48_left45",
+        "capture48_left",
+        "capture48_rear",
+        "capture48_right"
+      ],
+      "poseAnchor": "Right",
+      "profiles": true,
+      "title": "Orla \u00b7 Low \u00b7 Four main views",
+      "valid": true
+    },
     "portrait16": {
       "finding": "Rejected. Both eyes are missing. Pose estimates around the face are invalid.",
       "jobs": [
         "portrait16"
       ],
-      "title": "Orla · portrait only 16 MP"
+      "title": "Orla \u00b7 portrait only 16 MP"
     },
     "portrait48": {
       "finding": "Only the supplied portrait and a description. No previous H3 output or pose guide. This design test changes several variables from the 16 MP attempt.",
       "jobs": [
         "portrait48"
       ],
-      "title": "Orla · Portrait only · LCM 48 MP"
+      "title": "Orla \u00b7 Portrait only \u00b7 LCM 48 MP"
     },
     "primary": {
       "calibrate": true,
@@ -801,7 +909,7 @@
         "direct4_left",
         "direct4_rear"
       ],
-      "title": "Orla · direct four"
+      "title": "Orla \u00b7 direct four"
     },
     "profiles": {
       "colourOnly": true,
@@ -813,7 +921,7 @@
         "capture48_rear"
       ],
       "profiles": true,
-      "title": "Orla · Changes in profile",
+      "title": "Orla \u00b7 Changes in profile",
       "valid": true
     },
     "rearAngles": {
@@ -824,12 +932,24 @@
         "capture48_rear",
         "capture48_right135"
       ],
-      "title": "Orla · Rear angles",
+      "title": "Orla \u00b7 Rear angles",
+      "valid": true
+    },
+    "rearFields": {
+      "colourOnly": false,
+      "finding": "Same front, seed, camera and sampler. Original names a compact shape. Anatomy specifies the covered regions. Positive keeps the landmarks and describes the desired finish in affirmative terms. Compare the upper edge, posture and colour variation.",
+      "jobs": [
+        "capture48_rear",
+        "capture48_rear2",
+        "capture48_rear3"
+      ],
+      "rearTest": true,
+      "title": "Orla \u00b7 Rear wording \u00b7 Geometry",
       "valid": true
     },
     "ring": {
       "calibrate": true,
-      "finding": "Orla · First camera checks. Predicted fields are sensitive to colour, mannequin fields are an inferred shape.",
+      "finding": "Orla \u00b7 First camera checks. Predicted fields are sensitive to colour, mannequin fields are an inferred shape.",
       "jobs": [
         "cast16",
         "guided_cast16_left",
@@ -842,35 +962,35 @@
       "jobs": [
         "scan48"
       ],
-      "title": "Orla · Hairless 48 MP · light tent"
+      "title": "Orla \u00b7 Hairless 48 MP \u00b7 light tent"
     },
     "spin48_left": {
       "finding": "One whole 47.6 MP frame from the same athletic front.",
       "jobs": [
         "spin48_left"
       ],
-      "title": "Orla · left profile 48 MP"
+      "title": "Orla \u00b7 left profile 48 MP"
     },
     "spin48_left45": {
       "jobs": [
         "spin48_left45"
       ],
-      "title": "Orla · weak oblique 48 MP"
+      "title": "Orla \u00b7 weak oblique 48 MP"
     },
     "spin48_rear": {
       "jobs": [
         "spin48_rear"
       ],
-      "title": "Orla · rear 48 MP"
+      "title": "Orla \u00b7 rear 48 MP"
     },
     "starter": {
       "colourOnly": true,
-      "finding": "The profile shows projection and a clear outer hip. Check the visible far hand, offset feet and the circular stage under them. This is a requested 90° view.",
+      "finding": "The profile shows projection and a clear outer hip. Check the visible far hand, offset feet and the circular stage under them. This is a requested 90\u00b0 view.",
       "jobs": [
         "blend48",
         "capture48_left"
       ],
-      "title": "Orla · Low · First profile",
+      "title": "Orla \u00b7 Low \u00b7 First profile",
       "valid": true
     },
     "sweep": {
@@ -882,13 +1002,13 @@
         "spin48_left",
         "spin48_rear"
       ],
-      "title": "Orla · 48 MP pilot"
+      "title": "Orla \u00b7 48 MP pilot"
     },
     "texture16": {
       "jobs": [
         "texture16"
       ],
-      "title": "E · Spectral + texture"
+      "title": "E \u00b7 Spectral + texture"
     },
     "tight16": {
       "jobs": [
@@ -901,20 +1021,20 @@
       "jobs": [
         "trim48_rear"
       ],
-      "title": "Orla · Reduced guide 48 MP"
+      "title": "Orla \u00b7 Reduced guide 48 MP"
     },
     "turn16_left": {
       "finding": "Reject for texture and strict side calibration. The far palm, far foot and background changed.",
       "jobs": [
         "turn16_left"
       ],
-      "title": "Orla · profile trial 16 MP"
+      "title": "Orla \u00b7 profile trial 16 MP"
     },
     "words_cast16_high": {
       "jobs": [
         "words_cast16_high"
       ],
-      "title": "35° · words alone"
+      "title": "35\u00b0 \u00b7 words alone"
     }
   },
   "local48": [
@@ -928,16 +1048,17 @@
     "blank16": "Suppressing facial shading in the dummy reverses the lighting and deepens the chin shadow. The silhouette stays fixed and the portrait smile is still missing.",
     "blend48": "Selected for the camera trial. Look at the clear lower abdomen, the chin shadow and the two softly edged blue circles. The body is a proposal from the portrait and prompt.",
     "capture48_high": "This is the requested high camera. The amount of visible crown, shoulders and soles is incompatible with a steep overhead view. Keep it as a failure even if the image is attractive.",
-    "capture48_left": "The profile shows projection and a clear outer hip. Check the visible far hand, offset feet and the circular stage under them. This is a requested 90° view.",
+    "capture48_high2": "The second high request returns a frontal view. Check the visible top of the shoulders and head against the front before treating the tilt as reliable.",
+    "capture48_left": "The profile shows projection and a clear outer hip. Check the visible far hand, offset feet and the circular stage under them. This is a requested 90\u00b0 view.",
     "capture48_left135": "The camera moved behind her. The top still forms a broad band. The closer hand is spread wide. Inspect the hips and the pedestal under the feet.",
-    "capture48_left45": "The first oblique looks shallower than 45°. The hands turn differently and the ankles draw closer. Keep this as a test of angle and pose.",
+    "capture48_left45": "The first oblique looks shallower than 45\u00b0. The hands turn differently and the ankles draw closer. Keep this as a test of angle and pose.",
     "capture48_low": "The camera is still above the glass instead of beneath it. The floor is visible below the heels. No sole view. Treat the rotated head, different hands and heavy perspective as a failed camera, and keep it outside the fit.",
     "capture48_rear": "Lower, centred opaque blue with a soft top edge and clear outer hips. The top remains broad. Inspect the ankles and both thumbs against the front.",
     "capture48_rear2": "Naming the areas explicitly broadens the upper corners and raises the top. The waist and shoulder outline stay close to the previous rear.",
     "capture48_rear3": "Affirmative wording with the same landmarks and repeated coverage instructions. The patch widens further, especially lower down. Do not select this for a smaller footprint.",
     "capture48_right": "Increased forward projection. The nearer arm now hides the far hand. Both feet still appear at distinct heights. Compare the lower edge of the chest and where the pigment ends behind the hip.",
     "capture48_right135": "The top corner climbs farther onto the near hip. The face turns too far towards profile. The pedestal disappears although the prompt is unchanged apart from direction.",
-    "capture48_right45": "More forward projection requested. The pelvis appears closer to front than the head. Check the wide near palm and the different toe directions before scoring this as a 45° view.",
+    "capture48_right45": "More forward projection requested. The pelvis appears closer to front than the head. Check the wide near palm and the different toe directions before scoring this as a 45\u00b0 view.",
     "cast16": "The fixed guide clears the hip sides and keeps the spacing of the hands. The jaw and expression follow the dummy. A dark patch remains under the chin and the upper blue reads as raised.",
     "clean16_rear": "Only the canvas dimensions differ from the 48 MP Euler baseline. The mottled pattern largely disappears. Check the different back shape and skin markings.",
     "clean48_rear": "Euler at the same seed keeps the hands and feet. The background and arms are still strongly mottled. No texture transfer.",
@@ -968,13 +1089,13 @@
     "portrait48": "Open eyes and sharp freckles. The dark brow hair, lashes, shadow under the chin and bunched fingers fail the capture brief. Body proportions are invented from text.",
     "scan48": "Bare brows and open fingers. H3 made the lighting rig visible. Bright rims around arms, face and ears and a dark centre make this unsuitable for colour capture.",
     "spin48_left": "Occlusion of the far hand improved. The far foot is still high and the head, waist and hand changed relative to the 16 MP trial. The background is speckled.",
-    "spin48_left45": "The face turns farther than the chest. Both feet and the open hands still face the camera. Reject this as 45°. The legs and backdrop have severe mottling.",
+    "spin48_left45": "The face turns farther than the chest. Both feet and the open hands still face the camera. Reject this as 45\u00b0. The legs and backdrop have severe mottling.",
     "spin48_rear": "Back and both heels visible. The noisy pattern on her forearms, legs and the paper background makes this unsuitable as skin colour.",
     "texture16": "Spectral sampling with a texture pass gives more local contrast around the mouth and eyelids. It also invents shine, a waistband, teardrop panels and a visible edge of the backdrop.",
     "tight16": "Removing the competing face from the body input and enlarging the portrait crop brings out cheek variation. The sharp freckle band, bright nose and waist seam remain.",
     "trim48_rear": "Same Euler graph and seed. Crop only the narrow white borders of the guide and reduce its short edge to 1,120 px. The skin is cleaner, with repeated speckling still visible above the head and on the legs.",
     "turn16_left": "The head turns, the far palm remains visible at the hip and the feet land at different heights. The plain backdrop becomes mottled. Excluded from the 48 MP orbit.",
-    "words_cast16_high": "Same front and requested 45° / 35°. The camera looks much closer to level. The surface on the legs and background is mottled."
+    "words_cast16_high": "Same front and requested 45\u00b0 / 35\u00b0. The camera looks much closer to level. The surface on the legs and background is mottled."
   },
   "probes": {
     "active48": {
@@ -993,18 +1114,42 @@
     "blend48": "b757f26c9cd6ecb11527b8b279d86edb2c76dea117797d27ddaabd17528614a8",
     "calibration": "3641c66e30172cf55ec55b6419c71568696926f36062c64c8d3ea7db6102867a",
     "coverage48": "efce427e468f22677078bf7b7b6d40c16e397d01c8c5ab28d64bc58261759534",
+    "elevation": "8a795ccb9a6e59c40c13cb34d0c2af97423d8d63b1988c40414f40cf92877df8",
+    "final": "aabf397add7c367d99fa2e2cd4ad8925585bd81660ff9ece393b6b044145c502",
     "first3": "0537d1ef73a043b46bf11fd04368677b1b761cae2541ad2ab66a1a69b5ce626e",
     "highTest": "d62798b60e4165680900e2591c75384484a04156ebfa063dfd6ea0e37f6a7fff",
     "interimRear": "06d0a471bb5fc593317b3b999b1ebf1a49d94ce9b8ec611f94d0a6b2ea2f8421",
     "local48": "32f36a4edcc770e69847a3adba4f44c5c3518eadc891bae196d80d53c60b7c54",
+    "lowTest": "2c0824b1bd787393dc9a77e0d07d9c8ce07d3cc125845196ce40e733b432512f",
+    "native": "2ba7b2ed4a4d44ae8870cd8391507d05d038005089710af730fa383559b93c80",
     "opposite": "9deb4e95d57bb046c1119b2014dcf237d845c06d29eec3eb2a7d889713a1c670",
+    "oppositeSkin": "63f45fa9618360a515a545c46cdb13f8f3f1c45a01eaed7a7eed108f1ccfaca1",
+    "pilot": "8e7cf369ccd5fcd20d052ad8658b0fa473d3beaa51ba10fbcc2645aa30cdca88",
     "profiles": "590fc1ee39a628b2a99aa78c485f331a057136f5a3596141cc2044972c67f413",
     "rearAngles": "55935538592442a91a9d85de07449913fd83f87206928e173552f868be5e550b",
+    "rearFields": "edd08275b4fef2dd51d7b6a39af08b5f2c0e9ece78bcdc9630a63c2b0e73a5f1",
+    "review_final": "eb85408c08f6e9031c1cc9510ce2c0222723de5896e12bba68ea170ee485e91e",
+    "review_pilot": "874c0059f89c393f6277b746f0d4d45b3083d416b98e9ec36c59f078d312e18c",
     "rims": "790f1ce25baf2e22ef6744f588ff57cd998a1b9e7e9a7d8495a6ed8512c4d075",
-    "starter": "e9c73ee2aef755e742c60cdc87cf5355fe3a970ada043714e659c1b595e9002a",
-    "lowTest": "2c0824b1bd787393dc9a77e0d07d9c8ce07d3cc125845196ce40e733b432512f"
+    "sources": "c3c49cd5f7fbe2c323d81b0993317dd2f6a855545b0d5525f586951b241c5b90",
+    "starter": "e9c73ee2aef755e742c60cdc87cf5355fe3a970ada043714e659c1b595e9002a"
   },
   "windows": {
+    "native": {
+      "fit": "final",
+      "pairs": [
+        [
+          "Front",
+          "L 45"
+        ],
+        [
+          "Rear",
+          "R 135"
+        ]
+      ],
+      "stage": "volume",
+      "title": "Orla \u00b7 Native skin samples"
+    },
     "native4": {
       "fit": "volume",
       "pairs": [
@@ -1014,7 +1159,22 @@
         ]
       ],
       "stage": "volume",
-      "title": "Direct sheet · skin samples"
+      "title": "Direct sheet \u00b7 skin samples"
+    },
+    "oppositeSkin": {
+      "fit": "final",
+      "pairs": [
+        [
+          "Front",
+          "R 45"
+        ],
+        [
+          "Rear",
+          "L 135"
+        ]
+      ],
+      "stage": "volume",
+      "title": "Orla \u00b7 Opposite skin samples"
     }
   }
 }

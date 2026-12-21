@@ -2,6 +2,7 @@
 import argparse
 import json
 import statistics
+import zipfile
 
 from h3_publish import bank, INDEX, ROOT, h3
 from h3_surfaces import HOME, record
@@ -17,6 +18,10 @@ def read_frame(job,pins):
             raise ValueError(f"Pin or restore {job}/{filename}")
         return bank.read(p)
     image=checked("receipt.json")
+    if image["sha256"]!=pins[job]["image.png"] or image["variant"]!=job:
+        raise ValueError("Capture input changed")
+    if "fields.json" not in pins[job]:
+        return dict(image=image["seconds"],models=None)
     fields=checked("fields.json")
     if image["sha256"]!=fields["image"] or fields["sha256"]!=pins[job]["fields.npz"]:
         raise ValueError("Prediction input changed")
@@ -57,22 +62,34 @@ def report(book):
             raise ValueError("Check pinned report "+name)
         return item
     final=read("final")
-    rear=read("rearFields")
+    rear=read("singleFields" if "singleFields" in ids else "rearFields")
+    rear_photos=read("singleRear") if "singleRear" in ids else rear
     profiles=read("profiles")
     sources=read("sources")
     production=book["groups"]["final"]["jobs"]
     controlled=set(book["groups"]["rearFields"]["jobs"])
+    controlled.update(f["job"] for f in rear_photos["frames"].values())
     controlled.update(book["groups"]["highTest"]["jobs"])
     controlled.update(book["groups"]["elevation"]["jobs"])
     jobs=sorted(controlled|set(production))
     costs={job:read_frame(job,book["files"]) for job in jobs}
     def total(names):
-        timing={stage:round(sum(costs[job][stage] for job in names),2) for stage in ("image","models")}
-        return dict(captures=len(names),seconds=timing,workerUSD=round(sum(timing.values())*HOURLY/3600,4))
+        timing={stage:round(sum(costs[job][stage] or 0 for job in names),2) for stage in ("image","models")}
+        return dict(captures=len(names),mapped=sum(costs[j]["models"] is not None for j in names),
+                    seconds=timing,workerUSD=round(sum(timing.values())*HOURLY/3600,4))
     surfaces={}
     for name in ("pilot","final"):
         raw=read("review_"+name)
-        build=bank.read(HOME/(name+".jsonl"))
+        archive=ROOT/(name+".zip")
+        if h3.digest(archive)!=book["exports"][name]["archive"]:
+            raise ValueError("Unexpected surface archive")
+        with zipfile.ZipFile(archive) as z:
+            data=z.read("run.json")
+        if data!=(HOME/(name+".jsonl")).read_bytes():
+            raise ValueError("Reload the reviewed surface run")
+        build=json.loads(data)
+        if any(f["result"]["builds"]!=build["builds"] for f in raw["frames"].values()):
+            raise ValueError("Review and solver disagree about build")
         held=[k for k in raw["views"] if not raw["frames"][k]["result"]["used"]]
         if set(held)!=set(book["fits"][name]["withheld"]):
             raise ValueError("Review and solver disagree about unused views")
@@ -91,11 +108,13 @@ def report(book):
                    jobs=costs),
         cameras={k:dict(job=f["job"],estimated=f["camera"],check=camera_flags(f["camera"]),
                         edges=f.get("edge",[])) for k,f in final["frames"].items()},
-        rear={k:dict(shape=f["posterior"],edges=f["edge"]) for k,f in rear["frames"].items()},
+        rear={k:dict(shape=f["posterior"],edges=rear["frames"].get(k,{}).get("edge"))
+              for k,f in rear_photos["frames"].items()},
         profiles={k:f["profile"] for k,f in profiles["frames"].items() if "profile" in f},
         surfaces=surfaces,eligible=sources["sourceArea"],lastCandidate=sources["uniqueArea"],
         texture={name:samples(read(name)) for name in ("native","oppositeSkin")},
-        ids={k:ids[k] for k in ("final","rearFields","sources","review_pilot","review_final","native","oppositeSkin")})
+        ids={k:ids[k] for k in ("final","rearFields","singleRear","singleFields","sources","review_pilot",
+                              "review_final","native","oppositeSkin") if k in ids})
 
 
 def main():

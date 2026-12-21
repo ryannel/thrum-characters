@@ -13,7 +13,7 @@ LEVEL={
 }
 TILT={
     "high":"A front three-quarter view facing image left, seen from 35 degrees above. The crown, tops of the shoulders and insteps are visible.",
-    "low":"A rear three-quarter view facing away towards image right, seen from 35 degrees below. Both soles, heels and the back of her head are visible.",
+    "low":"From 35 degrees below, looking up from a rear three-quarter angle. Both soles are visible against continuous light grey, with the toes pointing away towards image right.",
 }
 BACK="Opaque cobalt pigment covers a compact area low on the gluteal midline, tapering down towards the perineum."
 EDGE="Its edges fade softly into the surrounding skin."

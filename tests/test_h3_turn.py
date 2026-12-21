@@ -232,12 +232,16 @@ class Audit(unittest.TestCase):
             clean=h3_turn.prescribed("capture48_rear4")
         for view in h3_turn.VIEWS:
             p=brief(view)
+            self.assertNotRegex(p.lower(),r"turntable|rotating table|platform|glass|floor|pedestal|\bseat\b")
             self.assertEqual(p.count(coverage(view)),1)
             self.assertEqual(p.count("cobalt"),1)
             if view in {"rear","low","left135","right135"}:
                 self.assertNotRegex(p,r"nipple|areola|chest|pubic|bust|eyes|navel|cleft")
             elif view in {"front","left45","right45","high"}:
                 self.assertNotRegex(p,r"buttock|perineum|cleft|back of")
+        self.assertIn("Both soles",brief("low"))
+        self.assertIn("gluteal midline",clean["prompt"])
+        self.assertEqual(clean["prompt"].count("perineum"),1)
         self.assertEqual(clean["prompt"],brief("rear"))
         original=h3_turn.prescribed("capture48_rear")
         self.assertEqual([k for k in clean if clean[k]!=original[k]],["prompt"])
