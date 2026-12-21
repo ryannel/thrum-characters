@@ -75,7 +75,13 @@ def from_result(name, method):
 
 
 def design(name):
-    if name.startswith(("turn16_", "turn48_", "base16_", "base48_")):
+    if name.startswith(("clean48_", "light48_", "plain48_")):
+        # Isolate resampling from the camera instruction and anchor. The
+        # earlier texture pass repeated a speckled pattern behind the subject.
+        family, view = name.split("_")
+        spec = design("spin48_" + view)
+        return dict(spec, sampler={"clean48":"euler", "light48":"lcm", "plain48":"spectral"}[family])
+    if name.startswith(("turn16_", "turn48_", "base16_", "base48_", "spin16_", "spin48_")):
         # A single common Orla anchor for the entire sweep. No chained edits.
         family,view=name.split("_")
         base="active16" if family.startswith("turn") else "active48"
@@ -114,6 +120,23 @@ def design(name):
             "covered rounded seat. Clear outer hips and back above the seat. The blue has zero thickness with "
             "smooth uninterrupted shading across its edges. No seams, ridges or straps. "
             "One subject, same magnification, long lens, crown to soles, all fingertips inside the frame. "+FLAT)
+        if family.startswith("spin"):
+            direction=DIRECTIONS[view]
+            if view in ("left","right"):
+                direction+=(" The lens is exactly perpendicular to her side. The two heels align at one point "
+                            "and her two feet appear as just one. Only the near arm and near hand are visible. "
+                            "The far hand is completely hidden behind her thigh.")
+            prompt=(
+                "The woman in <Picture 1> is <Subject 1>. Show <Subject 1> in one new photograph. "
+                +direction+" "+change+" "
+                "She is the same adult athlete frozen in precisely the same low A pose. Keep the same face and "
+                "expression, entirely hairless head, bare brows and lashless eyelids. Keep her exact curves and "
+                "muscle tone, straight arms angled out, open palms facing the same way as her chest, feet parallel. "
+                "Keep the opaque blue markings exactly flush on the surface, fully covering chest, pelvis and seat, "
+                "with clear outer hips. Only the colour changes. The same even diffuse illumination from all sides, "
+                "matte skin, neutral daylight and smooth plain white cyclorama. Unretouched photograph from a "
+                "distant telephoto camera. Show the entire figure from crown to toes with clear space all around. "
+                "No lettering.")
         return dict(prompt=prompt,guides=[filename],sampler="texture",size=size,view=view,
                     angle=[yaw,pitch],source="direct")
     if name in ("active16","active48"):

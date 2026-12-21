@@ -131,6 +131,7 @@ The completed 2.1–2.7 trials below used the earlier inputs. Their approvals co
 Use the shared design from Phase 1 and the references chosen in Phase 2. Rebuild the solver if the evidence calls for it. The person should look natural from every angle, including regions where separate references meet.
 
 - [ ] **3.1** One complete sculpt preserves the intended proportions without copying garment pressure into anatomy.
+  - 21 December 2026 · [Three photographic views and one unused angle](../proof/83-body/DIRECT.md#the-first-sculpt) · The shared rough solver reached 80.0% unused outline overlap. [Gradual filtering](http://127.0.0.1:5204/references/?person=orla&a=7a8a79181743d1a99ed952ed83fc3206bcd9c75320988b4148d3b213e97f7613&b=7a8a79181743d1a99ed952ed83fc3206bcd9c75320988b4148d3b213e97f7613&region=Torso&l=guardNormal&r=broadNormal) makes the circular edges fainter. The silhouette seed still leaves a shelf across both arms. No technical approval.
 - [ ] **3.2** The person remains recognisable in close-up, with a natural transition from face to shoulders.
 - [ ] **3.3** Hands, feet and partially hidden surfaces hold up on inspection. Inferred regions are identifiable.
 - [ ] **3.4** A macro zoom in the shared viewer reveals natural pores and fine creases under moving light, without visible seams, repeated patterns or surface noise.

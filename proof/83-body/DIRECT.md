@@ -18,14 +18,36 @@ In a second copy of the exact torso crop, [add one opaque disk](h3_colour.py) on
 
 On the first direct front the median change at the test boundary was **3.12°** against 0.69° in distant foreground. The 90th percentile was 7.74°. Aligning global scale and offset on distant pixels alone gives **2.125%** vs 0.472% of the original 1st–99th percentile depth span. This is a relative scale, without a metric depth guarantee. Some of the change reaches well outside the disk. In the actual image, chords across the upper pigment turn 4.96° vs 3.43° nearby. At the lower boundary they turn 10.39° vs 3.57°. This last measurement includes any real curvature and a visible shaded edge in RGB. Only the added disk isolates an appearance change on fixed geometry.
 
+## The first sculpt
+
+[Compare hard exclusion and gradual filtering](http://127.0.0.1:5204/references/?person=orla&a=7a8a79181743d1a99ed952ed83fc3206bcd9c75320988b4148d3b213e97f7613&b=7a8a79181743d1a99ed952ed83fc3206bcd9c75320988b4148d3b213e97f7613&region=Torso&l=guardNormal&r=broadNormal) · [Turn the clay](http://127.0.0.1:5204/sculpt/?a=51bf41cbfbc24569772af0ae1cdbe40a7da946d708d3dd4c43f3e0ff3774d8d6&b=879a77c7cd11c56aed137f3eed5904f3d25f8ff1a18d2fced5fc298e45afa18b&z=2.7&y=-0.20&source=normal) · [Unused left oblique](http://127.0.0.1:5204/sculpt/?a=dd9c6bad18b66b19e547f886b7c017b2c1a7a75027b33d1999565fbbaaaef873&b=879a77c7cd11c56aed137f3eed5904f3d25f8ff1a18d2fced5fc298e45afa18b&v=1&mode=errors&source=mask)
+
+[The adapter](h3_body.py) feeds the [Phase 1 solver](../../pipeline/sculpt/job.py) using only the photographic panels. Scale comes from an assumed 1.71 m height. Fit a shared front and left silhouette proxy. Convert relative point ranges with their vertical extent and allow a single plane per used image to compensate for tilt. Check the direction of both predicted normal axes against the depth gradients. Zero depth in each used view comes from median visible overlap with the original intersection. No per-region offset fitting. The oblique contributes neither pixels nor camera adjustments. It is an unseen view of the same generated sheet, with its own pose errors.
+
+The 8 mm grid run on the pod CPU took 10.1 s for four stages, before transfer. At each stage load the exported GLB again, project into the original cameras and measure on the same full reference masks.
+
+| Three fit views | Unused outline overlap | Upper edge / nearby | Lower edge / nearby |
+| --- | ---: | ---: | ---: |
+| Silhouettes | 78.21% | — | — |
+| All valid fields | 80.02% | 1.842 / 1.291 | 0.617 / 0.576 |
+| Exclude blue and 10 px | 80.00% | 1.080 / 1.310 | 0.495 / 0.393 |
+| Gradual filtering | 80.01% | 0.968 / 1.088 | 0.403 / 0.494 |
+
+Last two columns give median absolute second depth differences in mm along a 10 px chord across the colour edge, with the same test repeated 13 px to either side. They compare discretised surfaces and do not imply submillimetre accuracy. Hard exclusion cuts an obvious circular region out of the updates. [Gradual filtering](h3_colour.py) interpolates coarse estimates through a strip on either side of the border. Report all blue and its margin as untrusted for support. Coarse estimates inside blue can still bias shape. Pressure in the source silhouette cannot be undone by this filter.
+
+Prefer the gradual transition for further tests. It reduces the visible border without a clear loss in unused overlap. The original seed extrudes the arms across the torso, the fingers and face have little useful shape and the feet disagree. No stage is approved.
+
 ## Replay
 
 Start the [shared server](../81-sculpt/HANDOFF.md#inspect-saved-work-first). Use the private archive, including the original receipts and derived guides, under `.cache/body83/turn`. From the repository root run
 
 ```sh
 export THRUM_OFFLINE=1
-.venv/bin/python proof/83-body/h3_publish.py --only direct4 primary orbit4 active16
+.venv/bin/python proof/83-body/h3_publish.py --only direct4 primary orbit4 active16 active48 turn16_left spin48_left
+.venv/bin/python proof/83-body/h3_surfaces.py --validate direct blend
 .venv/bin/python proof/83-body/pod_spend.py
 ```
 
 [The index](h3-turns.json) pins originals, graphs, predictions and camera groups. The viewer keeps the original defect link as well as the new independent depth and normal comparisons. Click a channel, mark the pixel and copy the link. Prompt, seed, guide order, source and field hashes are below the comparison. The same seed cannot restore a missing original. Restore its private bytes before replay. See the [session procedure](../../.agents/skills/thrum-runpod/SKILL.md) for GPU work and the [operating limits](H3-IMAGE.md) before considering new images.
+
+The surface replay checks the matching `.zip` under the same private directory, restores the content-addressed GLBs and reprojects them. For a fresh fit from pinned images and arrays use `.venv/bin/python proof/83-body/h3_body.py blend --plan` first, then omit `--plan` in the designated solve environment. A revised adapter can produce new build IDs. Keep the original ZIPs for older links.

@@ -170,6 +170,17 @@ def channels(cache, f, working, arrays, fields, source=None):
             f["placement"][key] = [x,y,r-x,b-y]
         if not suffix:
             f["blue"] = round(float((blue&mask).sum()/mask.sum()),4)
+            if source:
+                from h3_colour import exclude, pigment
+                from PIL import Image
+                with Image.open(source) as full:
+                    same=np.asarray(full.convert("RGB").resize(tuple(region["size"]),Image.Resampling.LANCZOS))
+                veto=exclude(same)
+                marked=same.copy()
+                marked[veto]=[237,154,38]
+                marked[pigment(same)]=[41,60,159]
+                f["images"]["excluded"]=bank.image(cache,marked)
+                f["placement"]["excluded"]=[x,y,r-x,b-y]
             continue
         yy,xx = np.indices(z.shape)
         upper = yy < len(z)*.525

@@ -27,6 +27,43 @@ def sphere():
 
 
 class StudyTest(unittest.TestCase):
+    def test_fit_exclusion_preserves_observations_and_validation(self):
+        import json
+        from sculpt.job import run
+
+        anchors = sphere()[::2]
+        def capture(recipe):
+            for o in anchors:
+                yield o, np.zeros((*o.z.shape, 3), "uint8"), {}
+        called = []
+        def omit(rgb, name):
+            called.append(name)
+            rgb[:] = 255
+            return np.indices(rgb.shape[:2])[0] > 28
+        spec = dict(
+            subject="sphere", title="sphere", task="unit", inputs={}, layout=[4, 1],
+            pixels=[65, 65], range=1., step=.04, bounds=[.56]*3, rights="test", scale="test",
+            decision="test", cameras=[dict(name=o.name) for o in anchors],
+            fit=[o.name for o in anchors[:3]], stages=[
+                dict(id="seed", label="Seed", settings={}, note=""),
+                dict(id="raw", label="Raw", parent="seed", settings={}, note=""),
+                dict(id="guard", label="Guard", parent="seed", settings={}, note="", exclude="x")
+            ])
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d)
+            trial = run(spec, path, adapter=capture, exclusions={"x": omit})
+            def load(stage):
+                return json.loads((path/"review"/(trial["builds"][stage]+".json")).read_bytes())
+            raw, guard = load("raw"), load("guard")
+            self.assertEqual(raw["frames"], guard["frames"])
+            self.assertEqual(raw["calibration"], guard["calibration"])
+            self.assertEqual(called, spec["fit"])
+            self.assertGreater(min(guard["excludedPixels"].values()), 0)
+            self.assertNotEqual(raw["solver"], guard["solver"])
+            self.assertFalse(guard["frames"][-1]["used"])
+            self.assertEqual(set(guard["stats"]["views"]), {o.name for o in anchors})
+            self.assertTrue(all(o.valid.sum() == anchors[0].valid.sum() for o in anchors))
+
     def test_local_damping_propagates_down_a_strip(self):
         # A long shared edge in the four-view gatehouse exhausted ten local
         # attempts. A short strip reproduces the travelling fold without images.

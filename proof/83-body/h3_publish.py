@@ -126,7 +126,7 @@ def box_for(im):
     return np.rint(stats[i, :4] * (np.array(im.size*2) / np.array(small.size*2))).astype(int).tolist()
 
 
-def prepare_frame(cache, name, pin, book, *, legacy=False):
+def prepare_frame(cache, name, pin, book):
     base = ROOT / name
     r = checked(name, pin)
     spec = r["study"]
@@ -153,7 +153,7 @@ def prepare_frame(cache, name, pin, book, *, legacy=False):
             raise ValueError("Check field registration")
         with np.load(base / "fields.npz", allow_pickle=False) as arrays:
             channels(cache, frame, working, arrays, fields,
-                     base/"image.png" if not legacy and spec.get("source") in {"direct","signed"} else None)
+                     base/"image.png" if spec.get("source") in {"direct","signed"} else None)
         frame["maps"] = fields["sha256"]
     if name in book.get("eyes", {}):
         frame["focusEyes"] = book["eyes"][name]
@@ -188,7 +188,6 @@ def publish(book, only=None):
         if only and key not in only:
             continue
         selected = {}
-        original = {} if key=="primary" else None
         for name in group["jobs"]:
             if name not in frames:
                 frames[name] = prepare_frame(cache, name, book["files"][name], book)
@@ -197,23 +196,36 @@ def publish(book, only=None):
             if angle in selected:
                 raise ValueError("Duplicate view")
             selected[angle] = f
-            if original is not None:
-                # Preserve the first torso report, including its exact source and framing.
-                prior = prepare_frame(cache,name,book["files"][name],book,legacy=True) if "controlZ" in f["images"] else f
-                original[angle]=prior
         if group.get("calibrate"):
             from h3_metrics import evaluate
             selected = evaluate(selected)
-            if original is not None:
-                original=evaluate(original)
         role = "h3-" + key
         data = dict(name="orla", role=role, kind="body", h3Study=group["title"], frames=selected,
                     inputs={"seed":h3.SEED, "design":h3.DESIGN}, stats={}, views=list(selected),
                     finding=group.get("finding", "Unapproved reference study"))
-        if original is not None:
-            old=cache.blob(bank.encode(dict(data,frames=original)), "json").split(".")[0]
+        if key in {"primary","active16","active48"}:
+            import copy
+            # Keep previous marked links reproducible as new channels are added.
+            legacy=copy.deepcopy(data)
+            for f in legacy["frames"].values():
+                for d in ("images","placement"):
+                    f.get(d,{}).pop("excluded",None)
+            cache.blob(bank.encode(legacy),"json")
+        if key=="primary":
+            for f in legacy["frames"].values():
+                for d in ("images","placement"):
+                    for ch in ("spot","controlZ"):
+                        f.get(d,{}).pop(ch,None)
+            old=cache.blob(bank.encode(legacy), "json").split(".")[0]
             if old!="5a877071f3d4e45f8d9f51ae1e7a08d8f4e44553a9aad8a611144976f5967895":
                 raise ValueError("Original torso report changed")
+        elif key in {"active16","active48","spin48_left"} and "fields.json" in book["files"][key]:
+            if key=="spin48_left":
+                import copy
+                legacy=copy.deepcopy(data)
+            before={k:v for k,v in book["files"][key].items() if not k.startswith("fields.")}
+            legacy["frames"]={"Front":prepare_frame(cache,key,before,book)}
+            cache.blob(bank.encode(legacy),"json")
         ident = cache.blob(bank.encode(data), "json").split(".")[0]
         updates[role] = dict(title="H3 · " + group["title"], key=ident, views=data["views"], kind="body")
         print(key, ident)

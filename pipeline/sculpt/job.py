@@ -67,6 +67,8 @@ def run(
     adapter=None,
     constraints=None,
     witnesses=None,
+    exclusions=None,
+    field_filters=None,
 ):
     start = time.perf_counter()
     cache = Cache(home, plan)
@@ -193,6 +195,33 @@ def run(
             raise ValueError("Duplicate stage")
         plugin = item.get("constraint")
         witness = item.get("witness")
+        # A fit-only exclusion may suppress suspect fields. It may never change
+        # the registration, the silhouette, a withheld camera or the score domain.
+        exclude = item.get("exclude")
+        filtering = item.get("fieldFilter")
+        if filtering and (not parent or not field_filters or filtering not in field_filters):
+            raise ValueError("Missing fit-only field filter")
+        if exclude and (not parent or not exclusions or exclude not in exclusions):
+            raise ValueError("Field exclusions require a named refinement filter")
+        if parent and not plan:
+            fit_views = calibrated
+            if exclude:
+                rgb_by_name = {o.name: rgb for o, rgb in pairs if o.name in used}
+                fit_views = []
+                for o in calibrated:
+                    drop = exclusions[exclude](rgb_by_name[o.name].copy(), o.name)
+                    if drop.dtype != bool or drop.shape != o.valid.shape:
+                        raise ValueError("Expected a boolean field exclusion per pixel")
+                    fit_views.append(replace(o, valid=o.valid & ~drop))
+            support_views = fit_views
+            if filtering:
+                # Filtered estimates can move the mesh. Only unmodified, trusted
+                # measurements are allowed to contribute to the support count.
+                rgb_by_name = {o.name: rgb for o, rgb in pairs if o.name in used}
+                fit_views = []
+                for o in calibrated:
+                    z, normal = field_filters[filtering](rgb_by_name[o.name].copy(), o)
+                    fit_views.append(replace(o, z=z, normal=normal))
         if witness and (parent or not stages):
             raise ValueError("Witnesses cannot seed a solve")
         if parent and any(
@@ -207,7 +236,7 @@ def run(
                 info = dict(witness=witness)
             elif parent:
                 mesh, info = fit.refine(
-                    load_mesh(stages[parent]), calibrated, step, **options
+                    load_mesh(stages[parent]), fit_views, step, **options
                 )
             else:
                 axes, field = hull.sample_grid(
@@ -226,6 +255,10 @@ def run(
         if witness:
             deps.update(witness=witness, generator=provider_code(witnesses[witness]))
         elif parent:
+            if filtering:
+                deps.update(fieldFilter=filtering, algorithm=provider_code(field_filters[filtering]))
+            if exclude:
+                deps.update(exclude=exclude, filter=provider_code(exclusions[exclude]))
             deps.update(
                 parent=stages[parent].name,
                 ranges=base.name,
@@ -272,7 +305,7 @@ def run(
 
         def verify(out):
             mesh = load_mesh(folder)
-            support = fit.support(mesh, calibrated, limit)
+            support = fit.support(mesh, support_views if parent else calibrated, limit)
             path = out / "surface.glb"
             mesh.export(path, support)
             reloaded, counts = Surface.reload(path)
@@ -336,6 +369,13 @@ def run(
             prior=recipe.get("priors", {}).get(plugin),
             source=recipe.get("source", "AI prediction"),
         )
+        if filtering:
+            record.update(fieldFilter=filtering)
+        if exclude:
+            record.update(exclude=exclude, excludedPixels={
+                o.name:int(o.valid.sum()-v.valid.sum())
+                for o,v in zip(calibrated,support_views,strict=True)
+            })
         build_id = cache.blob(encode(record), "json").split(".")[0]
         report["builds"][label] = build_id
         catalog.append(

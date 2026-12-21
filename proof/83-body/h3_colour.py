@@ -9,3 +9,49 @@ def spot(img):
     disk = ((x-.5*img.width)**2 + (y-.53*img.height)**2) < (.05*img.width)**2
     rgb[disk] = (rgb[disk].mean(1)[:,None] * [.12,.36,.95]).astype("uint8")
     return Image.fromarray(rgb)
+
+
+def pigment(rgb):
+    a = np.asarray(rgb, dtype=np.int16)
+    return (a[:,:,2]-a[:,:,0]>35) & (a[:,:,2]-a[:,:,1]>20)
+
+
+def exclude(rgb, name=None):
+    """Include the interior and a margin of ~1% of the full capture height."""
+    import cv2
+    blue=pigment(rgb)
+    radius=max(1,round(.01*len(blue)))
+    size=2*radius+1
+    return cv2.dilate(blue.astype('uint8'),cv2.getStructuringElement(
+        cv2.MORPH_ELLIPSE,(size,size))).astype(bool)
+
+
+def broad(rgb,view):
+    """Reject sharp steps at colour contours. Preserve only coarse inferred shape inside."""
+    import cv2
+    blue=pigment(rgb)
+    if not blue.any():
+        return view.z,view.normal
+    def dist(mask):
+        return cv2.distanceTransform(mask.astype('uint8'),cv2.DIST_L2,5)
+    signed=dist(blue)-dist(~blue)
+    radius=max(2.,.01*len(rgb))
+    # Smoothstep from full filtering under blue to raw data two radii away.
+    a=np.clip((signed+2*radius)/(2*radius),0,1)
+    ramp=a*a*(3-2*a)
+    use=(view.valid&(np.abs(signed)>.42*radius)).astype('f')
+    def blur(img):
+        return cv2.GaussianBlur(img,(0,0),radius*.78)
+    mass=blur(use)
+    # Limit smoothing to patches supported on at least one side. Do not mix
+    # foreground arms with unrelated, substantially more distant surfaces.
+    mean=blur(use*view.z)/np.maximum(mass,1e-6)
+    use*=np.abs(view.z-mean)<.042
+    mass=blur(use)
+    blend=np.where(mass>.08,ramp,0)
+    def filtered(raw):
+        estimate=blur(use*raw)/np.maximum(mass,1e-6)
+        return raw+blend*(estimate-raw)
+    n=np.stack([filtered(v) for v in view.normal.transpose(2,0,1)],axis=-1)
+    n/=np.maximum(np.linalg.norm(n,axis=2,keepdims=True),1e-7)
+    return filtered(view.z),n

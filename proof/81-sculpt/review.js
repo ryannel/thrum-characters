@@ -265,7 +265,11 @@ async function start(){
     task(a).localeCompare(task(b),undefined,{numeric:true})||a.localeCompare(b))){
     const row=catalog.find(r=>r.subject===subject)
     if(row.task.startsWith('2.') && subject!==current.subject)continue
-    const tab=button('subjects',row.task+' '+row.title,()=>{location.search='?subject='+encodeURIComponent(subject)})
+    const study=subject.replace(/^orla-h3-/,'')
+    if(study==='direct'&&subject!==current.subject&&catalog.some(r=>r.subject==='orla-h3-blend'))continue
+    const label=study===subject?row.title:({'direct':'First fit','blend':'Colour test',
+      'sweep':'Orla · level views','final':'Orla · full turn','volume':'Orla · depth test'})[study]||'Orla · '+study
+    const tab=button('subjects',row.task+' '+label,()=>{location.search='?subject='+encodeURIComponent(subject)})
     if(row.task.localeCompare('1.4',undefined,{numeric:true})<0)findings.before(tab)
     selected(tab,subject===current.subject)
   }

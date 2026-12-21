@@ -13,12 +13,55 @@ from PIL import Image
 WORKERS = Path(__file__).resolve().parents[1] / "proof/83-body"
 with patch.object(sys, "path", [str(WORKERS), *sys.path]):
     import h3_colour
+    import h3_probe
     import h3_panels
     import h3_session
     import pod_spend
 
 
 class Coverage(unittest.TestCase):
+    def test_equal_brightness_controls(self):
+        image=Image.new("RGB",(300,400),(210,147,125))
+        image.paste((20,40,185),(108,106,131,172))
+        original=np.asarray(image)
+        painted=h3_colour.pigment(original)
+        blue=np.asarray(h3_colour.spot(image))
+        disk=np.any(blue!=original,axis=2)
+        self.assertFalse((disk&painted).any())
+        for kind,changed,reference in (("grey",disk,blue),("bright",disk,original),
+                                       ("neutral",painted,original)):
+            controlled,error=h3_probe.control(image,kind)
+            sample=np.asarray(controlled)
+            self.assertLess(error,.005)
+            self.assertTrue(np.array_equal(sample[~changed],original[~changed]))
+            self.assertTrue(np.all(np.any(sample[changed]!=original[changed],axis=1)))
+            difference=(h3_probe.decode(sample[changed])-h3_probe.decode(reference[changed]))@h3_probe.LUMA
+            self.assertLess(float(np.max(abs(difference))),.005)
+        self.assertTrue(np.array_equal(np.asarray(h3_probe.control(image,"repeat")[0]),original))
+
+    def test_broad_filter_preserves_an_affine_plane_across_zero_thickness_mark(self):
+        from types import SimpleNamespace
+        y,x=np.indices((400,300),dtype="f")
+        z=.001*x+.0005*y
+        normal=np.broadcast_to(np.array([0,0,1.],dtype="f"),(*x.shape,3))
+        view=SimpleNamespace(z=z,normal=normal,valid=np.ones_like(z,dtype=bool))
+        rgb=np.full((*x.shape,3),170,np.uint8)
+        rgb[140:240,100:200]=[15,55,176]
+        changed,direction=h3_colour.broad(rgb,view)
+        self.assertLess(float(np.max(abs(changed-z))),.0015)
+        self.assertTrue(np.array_equal(direction,normal))
+        self.assertTrue(np.array_equal(changed[:100],z[:100]))
+        self.assertFalse(np.shares_memory(changed,z))
+
+    def test_boundary_includes_blue_and_margin(self):
+        rgb=np.full((1023,682,3),190,np.uint8)
+        rgb[490:530,300:370]=[15,55,176]
+        excluded=h3_colour.exclude(rgb)
+        self.assertTrue(excluded[489:531,300:370].all())
+        self.assertTrue(excluded[480,338])
+        self.assertFalse(excluded[479,338])
+        self.assertFalse(excluded[110,340])
+
     def test_control_only_changes_the_disk(self):
         source = Image.new("RGB",(150,200),(210,143,120))
         y,x = np.indices((200,150))

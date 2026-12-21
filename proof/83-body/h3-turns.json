@@ -1,4 +1,14 @@
 {
+  "exports": {
+    "blend": {
+      "archive": "e5e0a2373a02a9fe88994963ad6312b516db455cdfe9f101d972cb7add9da841",
+      "display": "531c05a7f84783f61d75908f2fbd732cc92890bdd41d85fe4ac27c83b7af3976"
+    },
+    "direct": {
+      "archive": "56039a0337cb36672e21d4a727b3ba7e55c92f9c692c03d2b28d78e34e0afa37",
+      "display": "531c05a7f84783f61d75908f2fbd732cc92890bdd41d85fe4ac27c83b7af3976"
+    }
+  },
   "eyes": {
     "active16": [
       1688,
@@ -53,11 +63,15 @@
   },
   "files": {
     "active16": {
+      "fields.json": "561e353f78af22f488ab339d0ffd47f879e0acef1e6ab4e2ad964baabdd976e4",
+      "fields.npz": "320491673c7ffcc33e794c488874886cefbfe29353b4bb953d814059033c0ed5",
       "graph.json": "85eee5f7f3fbe6593fe82ff90b7b2da65676601c9f9bacb5a19395f25f81d467",
       "image.png": "90483b43f69c331c1361641fed7bd27efba96ade8c14a461981b815ea27204a7",
       "receipt.json": "2669a80807d7bbc2f8d8b4fa2f17aaf2590f398c02690ef03138b8b2de858336"
     },
     "active48": {
+      "fields.json": "55d2c1326699bc227741193d7cbde697de7d8c6812f62920aac42cbb8521a770",
+      "fields.npz": "1ee71eec0c7c75e132ed4b8dbd9798abcb184f68ad8528d4ce4b6d0e3720d168",
       "graph.json": "110393d96f436519ea4893f3916ba435e7d7777877f2eabb565e87de98ad1204",
       "image.png": "5763ba8dc75c4024fc7457ed56eb06b8b44cbfedd0745f642f55d1bb6b558a49",
       "receipt.json": "61a6bc03c399fcdfe29045574ffa96b8e53ae46c4e060d5097dbae3ba5e89a22"
@@ -198,6 +212,27 @@
       "image.png": "1e8d0013322ae925592e23230d7e865cd757dbf6607bb836403fec72d5836923",
       "receipt.json": "db0502a4fe521522d7fcb48b04a06cd4cb0eb8da735fe2621992660d4de52530"
     },
+    "spin48_left": {
+      "fields.json": "249d2731884b8edbe4baed90439d0a71a19196eb44c744ad1d46c5bf24f7a547",
+      "fields.npz": "79eadf96bded086b3c33e42ec39ebdb8420fa09e507a97f9bde2bb3e4d154d71",
+      "graph.json": "4e666afa4a3750fc8b7db02f2a820031d22887b7f39bb2b1e2921dec956491a8",
+      "image.png": "7adfdc2e7df81cefa0d0f8a95651a237de5c6cbcaa734ed051a316c44a4cf102",
+      "receipt.json": "9f4c30350c9908f5366c868fa8c6ea433467827dbddbcab0416767b8dfffd021"
+    },
+    "spin48_left45": {
+      "fields.json": "204effcb34ebc440f134f85baf00424ed2178feca08c56f24607a2f1381b9425",
+      "fields.npz": "fbe11445d45c79816d7354dc1562967f9d9292086b13930d6810ff958c316e54",
+      "graph.json": "22f85234d961205bbb1bbaed0f5913a6dca26469afe2fd5222e0c0e7e6a3939b",
+      "image.png": "5e524fd2c2999a1a6b538ccfb24a04bdb2d5b174e581a179025b958e4e65a4d3",
+      "receipt.json": "61849bd9ac9df99413a96d93f5df91272c95ece45a72eebef982daa4515c5b9a"
+    },
+    "spin48_rear": {
+      "fields.json": "6c7a3eb34111f57ee5d4cf528c8d6f1e2988aaf0710d615bab0474183445047b",
+      "fields.npz": "1a68514ce16da7f8d030e72de1c7f716a24284f516c886f53da0988c8d54c4b0",
+      "graph.json": "8c81cd1955da3d9f237be423d6e92c5e5fd5173cae74fd183a5da18dfd5d5393",
+      "image.png": "5dbc7775641b5f0974847ce58fc0db7e209fea805687517b9c9d20ba71a28d96",
+      "receipt.json": "c538cf45e56dd42f3f7008d0ac8c5324f3306507dd1d28e74186e8bea74212b2"
+    },
     "texture16": {
       "fields.json": "80eb705c4100d84b708aefbcfa59d36b68ef6c857254cc839ea8651c3f6b7942",
       "fields.npz": "083d69197b854e6a55aea8e379ebe8695ca07bcf744ed1956b377c68937b8580",
@@ -212,12 +247,44 @@
       "image.png": "a024391fc50013ba5f8aa54eeaa3a82b6c8022ac9eb47141447f8275eb525298",
       "receipt.json": "29a4559421f269cb7f0c7a0377e9f901f9a180f46226159ee4485e6fbc873e3e"
     },
+    "turn16_left": {
+      "fields.json": "9ef17ba35ccbd43e5628374a9ee74d1ef61489eb28dc60c2ec6b59e1800157de",
+      "fields.npz": "ab2dd64b4fb2b1e773c20dff5be0716c348fa64421d3a7c2f72ff1add263ec8d",
+      "graph.json": "dc86d9926bf511ce316a7044f75513bf0f70c2e7b5b2149dbc44d115662aedaf",
+      "image.png": "ec7cc22eb3b5bfad060665c6b2dc69eb5929607981401a18829f13ce6b6d6c57",
+      "receipt.json": "976f369947c57e4a952fb5752643f282e90b7b3a865f3d0201c0d933710f36fc"
+    },
     "words_cast16_high": {
       "fields.json": "5b44f326b6da4885abe32d1fea0f0b332016e6464b6fcc17f90d69a97b6d6b69",
       "fields.npz": "303b830f1cb43652dc361c6c6a6a174cc0c4c915369bfb257aa67b095e7a2df5",
       "graph.json": "9b325aba23dcad3e958a48ef0e8c787a21c95c2a658589283f7b2cb609bffa74",
       "image.png": "f39ee5dd8dfd019eec59ee61fc13de1e47fcf05e1b3fdca8a915a24757033131",
       "receipt.json": "b3f7072ae7d9659efddaeea07bf6c4e326554c92fc36138bed644b6d71fe2afb"
+    }
+  },
+  "fits": {
+    "blend": {
+      "group": "primary",
+      "step": 0.008,
+      "title": "Three views",
+      "withheld": [
+        "L 45"
+      ]
+    },
+    "direct": {
+      "group": "primary",
+      "step": 0.008,
+      "withheld": [
+        "L 45"
+      ]
+    },
+    "sweep": {
+      "group": "sweep",
+      "step": 0.008,
+      "title": "Pilot",
+      "withheld": [
+        "L 45"
+      ]
     }
   },
   "groups": {
@@ -348,6 +415,36 @@
       ],
       "title": "Guided turn"
     },
+    "spin48_left": {
+      "finding": "One whole 47.6 MP frame from the same athletic front.",
+      "jobs": [
+        "spin48_left"
+      ],
+      "title": "Orla \u00b7 left profile 48 MP"
+    },
+    "spin48_left45": {
+      "jobs": [
+        "spin48_left45"
+      ],
+      "title": "Orla \u00b7 weak oblique 48 MP"
+    },
+    "spin48_rear": {
+      "jobs": [
+        "spin48_rear"
+      ],
+      "title": "Orla \u00b7 rear 48 MP"
+    },
+    "sweep": {
+      "calibrate": true,
+      "finding": "Assess the attempted oblique against the frontal pose. The head turns more than the feet. No skin transfer from the mottled views.",
+      "jobs": [
+        "active48",
+        "spin48_left45",
+        "spin48_left",
+        "spin48_rear"
+      ],
+      "title": "Orla \u00b7 48 MP pilot"
+    },
     "texture16": {
       "jobs": [
         "texture16"
@@ -359,6 +456,13 @@
         "tight16"
       ],
       "title": "Flat light + crops"
+    },
+    "turn16_left": {
+      "finding": "Reject for texture and strict side calibration. The far palm, far foot and background changed.",
+      "jobs": [
+        "turn16_left"
+      ],
+      "title": "Orla \u00b7 profile trial 16 MP"
     },
     "words_cast16_high": {
       "jobs": [
@@ -389,8 +493,12 @@
     "orbit4": "Requested L 135, R 135, Right, R 45. The first and last views returned to the back and front. Background detail also appeared. Excluded from the fit.",
     "photo16": "LCM smooths the cheeks and leaves a distinct band of freckles below the former hairline. Round chest panels have a dark lower edge.",
     "photo48": "The larger output keeps the smile and smooths transitions. A white highlight on the forehead and a dark right cheek are baked into the colour. The high waist covers the navel.",
+    "spin48_left": "Occlusion of the far hand improved. The far foot is still high and the head, waist and hand changed relative to the 16 MP trial. The background is speckled.",
+    "spin48_left45": "The face turns farther than the chest. Both feet and the open hands still face the camera. Reject this as 45\u00b0. The legs and backdrop have severe mottling.",
+    "spin48_rear": "Back and both heels visible. The noisy pattern on her forearms, legs and the paper background makes this unsuitable as skin colour.",
     "texture16": "Spectral sampling with a texture pass gives more local contrast around the mouth and eyelids. It also invents shine, a waistband, teardrop panels and a visible edge of the backdrop.",
     "tight16": "Removing the competing face from the body input and enlarging the portrait crop brings out cheek variation. The sharp freckle band, bright nose and waist seam remain.",
+    "turn16_left": "The head turns, the far palm remains visible at the hip and the feet land at different heights. The plain backdrop becomes mottled. Excluded from the 48 MP orbit.",
     "words_cast16_high": "Same front and requested 45\u00b0 / 35\u00b0. The camera looks much closer to level. The surface on the legs and background is mottled."
   }
 }

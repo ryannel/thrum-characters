@@ -13,6 +13,7 @@ export function defaultPair(rows) {
   }
   const pool=group.filter(r=>r.calibration===first.calibration)
   const stage=name=>pool.find(r=>r.stage===name)
+  if(stage('raw')&&stage('guard'))return {a:stage('raw').key,b:(stage('volume')||stage('broad')||stage('guard')).key}
   if(stage('4-both')&&stage('8-fit'))return {a:stage('4-both').key,b:stage('8-fit').key}
   const right=stage('guided')||stage('planes')||stage('fit')||stage('both')||pool[0]
   const left=(right.stage!=='fit'&&stage('fit'))||stage('strict')||pool[0]

@@ -24,8 +24,13 @@ MAX_MINUTES = 225   # $2.31 at $0.615/h, leaving room for stop lag and the origi
 REMOTE = "/root/orla"
 BODY = "59e8b457526833eeddd3e45c1ac42b4336f6a8a01542d41b8d2f33e926a2c293"
 CODE = ["h3.py", "h3_setup.py", "h3-models.json", "h3-turn-models.json", "h3-photo.txt",
-        "h3_turn.py", "h3_block.py", "h3_fields.py", "h3_panels.py", "h3_colour.py"]
+        "h3_turn.py", "h3_block.py", "h3_fields.py", "h3_panels.py", "h3_colour.py", "h3_probe.py"]
 FORM_INPUTS={"cast16":"form","blank16":"blank","pale16":"pale"}
+SCULPT_MODULES = {
+    "": ["base.py", "native_build.py", "raster.py", "raster.cpp"],
+    "depth/": ["rays.py", "camera.py", "fusion.py", "evaluate.py"],
+    "sculpt/": ["fit.py", "surface.py", "evidence.py", "store.py", "checks.py", "hull.py", "calibrate.py", "job.py"],
+}
 
 
 def uses_form(name):
@@ -152,7 +157,7 @@ def validate(name):
 def connect(action, items, after=None):
     for name in items:
         validate(name)
-    endpoint = verify(active=action in {"setup", "submit", "geometry", "weights", "renew","form"},
+    endpoint = verify(active=action in {"setup", "submit", "geometry", "weights", "renew","form","solver","sculpt","probe"},
                       renew=action == "renew")
     if action == "renew":
         return
@@ -193,6 +198,47 @@ def connect(action, items, after=None):
         send([CACHE / "portrait.png", CACHE / "body.png"], "ComfyUI/input/")
     elif action == "weights":
         launch("h3_setup.py fields", action)
+    elif action == "solver":
+        if items:
+            raise ValueError("No inputs needed to stage the solver")
+        # Isolate these wheels from the live ComfyUI environment.
+        call("command -v c++ && mkdir -p pipeline/depth pipeline/sculpt .cache && "
+             "env/bin/python -m pip install --target sculpt_tools --only-binary=:all: --no-deps -q "
+             "opencv-python-headless==5.1.0.95 scikit-image==0.26.0 lazy-loader==0.6 "
+             "imageio==2.38.2 tifffile==2026.12.12")
+        for folder,files in SCULPT_MODULES.items():
+            send([HERE.parents[1]/"pipeline"/folder/f for f in files], "pipeline/"+folder)
+        call("PYTHONPATH=sculpt_tools:pipeline env/bin/python -c 'from sculpt import job; "
+             "print(job.cv2.__version__,job.skimage.__version__)'")
+    elif action in {"sculpt","surface"}:
+        from h3_archive import restore
+        book=read(HERE/"h3-turns.json")
+        study,=items
+        spec=book["fits"][study]
+        if action=="sculpt":
+            # Only the named inputs already present on the worker may enter.
+            group=spec["group"]
+            selection=book["groups"][group]
+            minimal=dict(groups={group:selection},fits={study:spec},
+                         files={k:book["files"][k] for k in selection["jobs"]})
+            for name,pins in minimal["files"].items():
+                validate(name)
+                for f in ("image.png","receipt.json","fields.npz","fields.json"):
+                    if digest(ROOT/name/f)!=pins[f]:
+                        raise ValueError("Unverified source "+name)
+            send([HERE.parents[1]/"pipeline/sculpt/job.py"],"pipeline/sculpt/")
+            with tempfile.TemporaryDirectory() as tmp:
+                deck=Path(tmp)/"h3-turns.json"
+                write(deck,minimal)
+                send([HERE/"h3_body.py",HERE/"h3_archive.py",HERE/"h3_colour.py",deck])
+            cmd="env/bin/python h3_body.py "+study
+            call("export PYTHONPATH=sculpt_tools:pipeline OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 THRUM_OFFLINE=1; "
+                 +cmd+" --plan > "+study+".plan && "+cmd+" > "+study+".run && env/bin/python h3_archive.py "+study)
+        dest=ROOT/(study+".zip")
+        sp.run(scp+[host+":"+REMOTE+"/"+study+".zip",dest],check=True)
+        home=ROOT.parents[1]/"sculpt81"
+        print(restore(study,dest,book,home))
+        sp.run(["node",HERE.parent/"81-sculpt/validate.mjs",home/(study+".jsonl"),home],check=True)
     elif action == "form":
         from form_source import ROOT as form
         source = form / "source.npz"
@@ -225,7 +271,7 @@ def connect(action, items, after=None):
             if digest(dest/"image.png")!=manifest["sha256"] or digest(dest/"graph.json")!=manifest["graph"]:
                 raise ValueError("Check panel")
             print("Panel",job,flush=True)
-    elif action in {"submit", "geometry"}:
+    elif action in {"submit", "geometry", "probe"}:
         if not items:
             raise ValueError("Explicit variant list required")
         # Snapshot dependencies before waiting. A controller edit while queued
@@ -273,8 +319,8 @@ def connect(action, items, after=None):
             for name,data in modules.items():
                 (Path(tmp)/name).write_bytes(data)
             send([Path(tmp)/name for name in modules])
-        worker = "h3_turn.py" if action == "submit" else "h3_fields.py"
-        launch(shlex.join([worker, *items]), action + "_" + items[0])
+        worker={"submit":["h3_turn.py"],"geometry":["h3_fields.py"],"probe":["h3_probe.py","--measure"]}[action]
+        launch(shlex.join([*worker, *items]), action + "_" + items[0])
     elif action=="inputs":
         # Retrieve only derived guide files explicitly named by pinned graphs.
         allowed={"shoulders_down.png","face_crop.png","cast16_guide.png","cast16_face.png","cast16_small.png","direct4_small.png"}
@@ -308,18 +354,19 @@ def connect(action, items, after=None):
         if any(digest(dest/f)!=sha for f,sha in refs.items()):
             raise ValueError("Incorrect derived guide")
         print("Verified",sorted(refs))
-    elif action in {"fetch", "maps", "preview", "inspect", "collect"}:
+    elif action in {"fetch", "maps", "preview", "inspect", "collect", "controls"}:
         for name in items:
             dest = ROOT / name
             dest.mkdir(exist_ok=True)
             take = {"preview": ["preview.png", "face.png"], "fetch": ["receipt.json", "graph.json", "image.png"],
+                    "controls":["probe.json","probe.npz"],
                     "maps": ["fields.json", "fields.npz"], "inspect": ["guide.png"],
                     "collect": ["receipt.json", "graph.json", "image.png", "preview.png", "face.png"]}[action]
-            if action in ("collect","maps"):
+            if action in ("collect","maps","controls"):
                 if action == "collect" and (uses_form(name) or name.startswith("block_")):
                     take.append("guide.png")
                 # Wait only for this exact submission. A timeout never queues work.
-                ready = take[0] if action == "maps" else take[-1]
+                ready = take[0] if action != "collect" else take[-1]
                 call("timeout 720 sh -c 'until test -s " + name + "/" + ready +
                      "; do sleep 3; done; sleep 1'")
             paths = [host + ":" + REMOTE + "/" + name + "/" + file for file in take]
@@ -334,6 +381,12 @@ def connect(action, items, after=None):
                 rec = read(dest / "fields.json")
                 if rec["sha256"] != digest(dest / "fields.npz") or rec["image"] != digest(dest / "image.png"):
                     raise ValueError("Map transfer or source mismatch")
+            if action == "controls":
+                rec=read(dest/"probe.json")
+                if (rec["sha256"]!=digest(dest/"probe.npz") or rec["image"]!=digest(dest/"image.png")
+                        or rec["fields"]!=digest(dest/"fields.npz")):
+                    raise ValueError("Check probe source and measurements")
+                print("Verified",name,rec["seconds"])
         if action in {"fetch", "collect"} and not (ROOT / "versions.txt").exists():
             sp.run(scp + [host + ":" + REMOTE + "/versions.txt", ROOT], check=True)
 
@@ -342,7 +395,8 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("action", choices=["quote", "create", "recover", "status", "renew", "setup", "weights",
                                         "upload", "submit", "geometry", "logs", "progress", "fetch",
-                                        "maps", "preview", "inspect", "collect", "inputs", "panels", "form", "terminate"])
+                                        "maps", "preview", "inspect", "collect", "inputs", "panels", "form", "solver",
+                                        "sculpt", "surface", "probe", "controls", "terminate"])
     cli.add_argument("items", nargs="*")
     cli.add_argument("--after", help="Require FINISHED in the named pod log before a planned batch")
     args = cli.parse_args()
