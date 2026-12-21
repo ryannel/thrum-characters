@@ -56,6 +56,74 @@ def coverage(view, appearance=ORLA):
     raise ValueError("Unknown camera")
 
 
+def rear_turn(view, appearance=ORLA):
+    """The selected rear photograph supplies identity and the back marking."""
+    if view not in ("left135","right135"):
+        raise ValueError("Rear guide only for rear obliques")
+    side = "left" if view=="left135" else "right"
+    return " ".join((f"The adult {appearance.subject} in <Picture 1> is <Subject 1>.",
+        "The target image is a new full-length photograph of <Subject 1> from a rear three-quarter "
+        "camera exactly halfway between the back and the side.",
+        f"Rotate the entire figure in <Picture 1> through 45 degrees towards image {side}. "
+        f"The head, shoulders, hips, hands and feet turn together towards the {side} edge. "
+        "The near flank is clearly visible. The near shoulder partially hides the far shoulder. "
+        "One ear and both heels are visible.",
+        f"Keep {appearance.pronoun} build, smooth hairless scalp, {appearance.markings} and relaxed A pose.",
+        coverage(view,appearance),
+        "Level waist-height lens, diffuse studio illumination, matte skin and a light grey background. "
+        "Sharp focus throughout with a small margin around the whole body."))
+
+
+def between(view, appearance=ORLA):
+    """Request an intermediate camera between two existing photos of one subject."""
+    if view not in ("left135","right135"):
+        raise ValueError("Bracket an oblique with a profile and a back")
+    side = "left" if view=="left135" else "right"
+    return " ".join((
+        f"<Picture 1> and <Picture 2> show the same adult {appearance.subject} in one fixed stance.",
+        "The target is one full-length studio photograph taken exactly halfway between these two cameras.",
+        "The camera moves 45 degrees from the side in <Picture 1> towards the back in <Picture 2>.",
+        f"A rear three-quarter view. The whole figure faces diagonally away towards image {side}. "
+        "The side and back are equally visible. The near ear, near flank and both heels are in view.",
+        f"Preserve {appearance.pronoun} build, smooth hairless head, skin colour and {appearance.markings}. "
+        "The relaxed A pose stays fixed from head to toes.",
+        coverage(view,appearance),
+        "Level, waist-height lens. Even diffuse light, matte skin, seamless light grey background. "
+        "Sharp focus throughout with a small margin around the whole body."))
+
+
+def turn(view, appearance=ORLA):
+    """A single photograph and a rotation of the whole subject, including the feet."""
+    if view not in LEVEL or view in {"front","rear"}:
+        raise ValueError("Choose a level oblique or profile")
+    side,other = ("left","right") if view.startswith("left") else ("right","left")
+    if view.endswith("135"):
+        angle = 135
+        look = ("The camera sees the back and the near side in equal measure. "
+                f"The head, shoulders, hips and feet face diagonally away towards the {side} edge. "
+                "Both heels and one ear are visible. The near shoulder partially hides the far one.")
+    elif view.endswith("45"):
+        angle = 45
+        look = (f"A front three-quarter photograph, exactly halfway between the front and the side. "
+                f"The nose, sternum, knees and toes all face diagonally towards the {side} edge.")
+    else:
+        angle = 90
+        look = (f"An exact side view. The tip of the nose and the toes point towards the {side} "
+                f"edge of the photograph, the back of the head and heels towards the {other}. "
+                "One eye and one ear are visible. The near wrist hides the far wrist. "
+                "The near ankle hides the far ankle.")
+    preserve=(f"Keep {appearance.pronoun} original proportions, muscle tone, "
+              f"skin colour, {appearance.markings} and smooth hairless scalp.")
+    if angle<135:
+        preserve+=" Keep the same face and expression, smooth bare brow ridges and bare eyelid margins."
+    return " ".join((f"The adult {appearance.subject} in <Picture 1> is <Subject 1>.",
+        f"The target image is a new full-length photograph of <Subject 1> rotated as a single "
+        f"rigid figure through {angle} degrees towards image {side}.",look,
+        "The relaxed A pose stays fixed from head to toes.",preserve,coverage(view,appearance),
+        "Level waist-height lens. Even diffuse light, matte skin and a seamless light grey background. "
+        "The entire figure is in sharp focus with a small margin around it."))
+
+
 def brief(view,*,inward=False,appearance=ORLA,projection=False,camera_first=False,frame=False):
     if inward and view!="rear":
         raise ValueError("The edge test is a single rear comparison")

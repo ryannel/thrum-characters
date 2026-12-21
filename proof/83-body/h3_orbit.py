@@ -4,9 +4,9 @@ import json
 import re
 from pathlib import Path
 
-from h3 import SIZE, EDIT_SEED, digest
+from h3 import SIZE, SEED, EDIT_SEED, digest
 from h3_block import VIEWS
-from h3_brief import Appearance, brief
+from h3_brief import Appearance, brief, turn, rear_turn, between
 
 HERE = Path(__file__).resolve().parent
 ORDER = ("front", "left45", "high", "right45", "left", "right", "rear", "left135", "right135", "low")
@@ -24,20 +24,20 @@ def validate(cast):
     selection = cast.get("selection", {})
     if set(selection) - set(order) or len(set(selection.values())) != len(selection):
         raise ValueError("Unknown camera or duplicate source")
-    for key in ("front", "rear", "profile"):
+    for key in ("front", "rear", "profile", "leftProfile"):
         if key != "front" and key not in cast:
             continue
         ref = cast[key]
         if (not re.fullmatch("[a-z][a-z0-9_]{0,40}", ref["job"])
                 or not re.fullmatch("[a-f0-9]{64}", ref["sha256"])):
             raise ValueError("Specify a named and pinned image")
-        if key != "profile" and selection.get(key, ref["job"]) != ref["job"]:
+        if key in ("front","rear") and selection.get(key, ref["job"]) != ref["job"]:
             raise ValueError("Selection replaces an anchor")
     return Appearance(**cast["appearance"])
 
 
 def plan(cast, pins=None):
-    """One direct source for likeness. A projection, if present, only guides the camera."""
+    """Direct photo anchors. A projection, if present, only guides the camera."""
     appearance = validate(cast)
     front = cast["front"]
     jobs = []
@@ -69,6 +69,31 @@ def plan(cast, pins=None):
                                             frame=job in cast.get("framing",[])),
                                guides=list(guides), sampler="lcm", size=list(SIZE), view=view,
                                angle=row["angle"], source="direct", anchor=front["sha256"], seed=EDIT_SEED)
+            if job in cast.get("rigid",[]):
+                if control or not job.startswith("shot_"):
+                    raise ValueError("Whole-body turns use only the selected photograph")
+                row["spec"]["prompt"] = turn(view,appearance)
+            if job in cast.get("fromRear",[]):
+                if control or job in cast.get("rigid",[]) or not job.startswith("shot_") or "rear" not in cast:
+                    raise ValueError("Choose exactly one signed rear for a short turn")
+                back = cast["rear"]
+                row["inputs"] = {back["job"]+".png":back["sha256"]}
+                row["spec"].update(prompt=rear_turn(view,appearance),guides=list(row["inputs"]),
+                                   anchor=back["sha256"],seed=SEED)
+            if job in cast.get("between",[]):
+                flank = "leftProfile" if view=="left135" else "profile"
+                if (control or not job.startswith("shot_") or "rear" not in cast or flank not in cast or
+                        any(job in cast.get(k,[]) for k in ("rigid","fromRear","cameraFirst","framing"))):
+                    raise ValueError("Choose only a matching profile and rear photograph")
+                refs = [cast[flank],cast["rear"]]
+                if len({r["job"] for r in refs}|{job})!=3 or len({r["sha256"] for r in refs})!=2:
+                    raise ValueError("Use distinct photos")
+                if pins is not None and any(pins.get(r["job"],{}).get("image.png")!=r["sha256"] for r in refs):
+                    raise ValueError("Changed bracketing photograph")
+                row["inputs"] = {r["job"]+".png":r["sha256"] for r in refs}
+                row["spec"].update(prompt=between(view,appearance),guides=list(row["inputs"]),
+                                   anchors=list(row["inputs"].values()),seed=SEED)
+                del row["spec"]["anchor"]
             if job.startswith("capture48_") and not job.startswith("capture48_clean_"):
                 # Legacy photographs can enter a control set. Never attribute a
                 # newer prompt to the older photographs, or order them again.
@@ -117,16 +142,18 @@ def worker(row, folder):
 
 
 def on_pod(subject, job, folder):
-    """Use only the existing front and a digest-checked optional projection."""
+    """Use an existing, pinned anchor. Never feed an earlier attempt back."""
     import shutil
     row = attempt(subject, job)
-    front = subject["front"]
-    src = HERE / front["job"] / "image.png"
-    if digest(src) != front["sha256"]:
-        raise ValueError("Restore the pinned front original")
-    dst = folder / (front["job"]+".png")
-    if not dst.exists():
-        shutil.copyfile(src, dst)
+    for filename,sha in row["inputs"].items():
+        if filename==job+"_rays.png":
+            continue
+        src = HERE / Path(filename).stem / "image.png"
+        if digest(src) != sha:
+            raise ValueError("Restore the pinned original")
+        dst = folder / filename
+        if not dst.exists():
+            shutil.copyfile(src, dst)
     return worker(row, folder)
 
 

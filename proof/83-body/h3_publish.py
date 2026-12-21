@@ -102,7 +102,16 @@ def checked(name, pinned):
     for g, sha in r["inputs"].items():
         if g in ("body.png", "portrait.png"):
             path=ROOT.parent/"h3"/g
-        elif g in ("direct4_front.png","active16.png","active48.png","portrait48.png","scan48.png","even48.png","fade48.png","inset48.png","compact48.png","blend48.png"):
+        elif name.startswith("shot_") and "anchors" in spec:
+            stem=Path(g).stem
+            if (bank.read(INDEX)["files"][stem]["image.png"]!=sha or
+                    spec["anchors"][guides.index(g)]!=sha or spec.get("source")!="direct" or
+                    r["seed"]==bank.read(ROOT/stem/"receipt.json")["seed"]):
+                raise ValueError("Changed bracket input or seed")
+            path=ROOT/stem/"image.png"
+        elif g in ("direct4_front.png","active16.png","active48.png","portrait48.png","scan48.png","even48.png","fade48.png","inset48.png","compact48.png","blend48.png") or (
+                g=="capture48_rear4.png" and name.startswith("shot_") and
+                name in bank.read(h3.HERE/"orla-orbit.json").get("fromRear",[])):
             anchor=Path(g).stem
             saved=bank.read(INDEX)["files"][anchor]
             if saved["image.png"]!=sha or spec.get("source")!="direct":

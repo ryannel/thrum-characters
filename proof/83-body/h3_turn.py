@@ -706,7 +706,7 @@ def main(names):
         previews(name)
         if name.startswith("block_") or spec.get("source")=="form":
             shutil.copyfile(INPUT / spec["guides"][0], HERE / name / "guide.png")
-        if name.startswith("shot_") and len(spec["guides"])==2:
+        if name.startswith("shot_") and name+"_rays.png" in spec["guides"]:
             file, = [g for g in spec["guides"] if g==name+"_rays.png"]
             shutil.copyfile(INPUT / file, HERE / name / "guide.png")
     print("FINISHED", flush=True)

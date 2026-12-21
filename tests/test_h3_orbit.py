@@ -22,6 +22,38 @@ class Cameras(unittest.TestCase):
     def setUp(self):
         self.cast=json.loads((HERE/"orla-orbit.json").read_bytes())
 
+    def test_map_return_is_complete_before_publication_and_never_replaces(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dest=Path(tmp)
+            incoming=dest/"download"
+            incoming.mkdir()
+            (dest/"image.png").write_bytes(b"photo")
+            maps=incoming/"fields.npz"
+            maps.write_bytes(b"complete")
+            record=incoming/"fields.json"
+            def receive():
+                h3_session.install_return(dest, ["fields.json","fields.npz"], "maps", "view", incoming)
+            def sign():
+                record.write_text(json.dumps({"sha256":h3_session.digest(maps),
+                                              "image":h3_session.digest(dest/"image.png")}))
+            sign()
+            maps.write_bytes(b"partial")
+            with self.assertRaisesRegex(ValueError,"mismatch"):
+                receive()
+            self.assertFalse((dest/"fields.npz").exists())
+            self.assertFalse((dest/"fields.json").exists())
+            maps.write_bytes(b"complete")
+            receive()
+            receive()
+            self.assertEqual((dest/"fields.json").read_bytes(),record.read_bytes())
+            maps.unlink()
+            record.unlink()
+            maps.write_bytes(b"replacement")
+            sign()
+            with self.assertRaisesRegex(ValueError,"refusing to replace"):
+                receive()
+            self.assertEqual((dest/"fields.npz").read_bytes(),b"complete")
+
     def test_selected_originals_and_worker_match_the_planning_view(self):
         with patch.object(sys,"path",[str(HERE),*sys.path]):
             for name in orbit.ORDER:
@@ -70,6 +102,19 @@ class Cameras(unittest.TestCase):
             files={name:orbit.digest(root/name) for name in row["inputs"]}
             self.assertEqual(orbit.worker(dict(row,inputs=files),root),row["spec"])
 
+    def test_intermediate_camera_binds_each_neighbour_in_order(self):
+        key="shot_orla_right135_between"
+        cast=dict(self.cast,attempts={key:"right135"},between=[key])
+        row=orbit.attempt(cast,key)
+        self.assertEqual(row["spec"]["guides"],["capture48_right.png","capture48_rear4.png"])
+        self.assertEqual(row["spec"]["anchors"],[cast["profile"]["sha256"],cast["rear"]["sha256"]])
+        self.assertNotIn("anchor",row["spec"])
+        self.assertEqual(row["spec"]["prompt"].count("cobalt"),1)
+        with self.assertRaises(ValueError):
+            orbit.attempt(dict(cast,rigid=[key]),key)
+        with self.assertRaises(ValueError):
+            orbit.attempt(dict(cast,profile=cast["rear"]),key)
+
     def test_ineligible_transfers_are_blocked_before_connecting(self):
         with patch.object(h3_session,"ROOT",h3_session.ORBIT),patch.object(h3_session,"verify") as verify:
             for action,items in (("upload",[]),("form",[]),("submit",["shot_someone_left"]),
@@ -111,6 +156,19 @@ class Cameras(unittest.TestCase):
         self.assertIn("person in <Picture 2>",prompt)
         with self.assertRaises(ValueError):
             brief("right135",frame=True)
+
+    def test_short_turn_uses_only_the_pinned_rear(self):
+        for side in ('left','right'):
+            name='shot_orla_'+side+'135_back'
+            row=orbit.attempt(self.cast,name)
+            self.assertEqual(row["inputs"],{"capture48_rear4.png":self.cast['rear']['sha256']})
+            self.assertEqual(row['spec']['anchor'],self.cast['rear']['sha256'])
+            self.assertEqual(row['spec']['prompt'].count('cobalt'),1)
+            self.assertIn('45 degrees towards image '+side,row['spec']['prompt'])
+            self.assertEqual(abs(row['spec']['angle'][0]),135)
+            self.assertNotEqual(row["spec"]["seed"],orbit.EDIT_SEED)
+        with self.assertRaises(ValueError):
+            orbit.attempt(dict(self.cast,fromRear=['shot_orla_left_pivot']),'shot_orla_left_pivot')
 
     def test_bilateral_sign_and_elevation_without_requested_pose(self):
         body=np.zeros((63,3))

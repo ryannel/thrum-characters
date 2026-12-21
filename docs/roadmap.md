@@ -140,6 +140,8 @@ Start with Nano Banana and keep the base hairless until Phase 7. Judge [candidat
 
   - 21 December 2026 · [First ten distinct directions](../proof/83-body/ORBIT.md#first-ten-views) are a control for the ordered sculpt. Both [unmodified MakeHuman tests](../proof/83-body/ORBIT.md#stock-camera-test) returned the front. Reject them. The left profile and rear obliques remain open. Measure the value of each image against unused views before choosing a count.
 
+  - 21 December 2026 · [Changing the starting photograph](../proof/83-body/ORBIT.md#changing-the-starting-photograph) improved the left profile to 83° by joint fit and 89° by outline. Apparent projection still differs across profiles. Turning directly from the back gave 159° and −147° against the requested ±135°. Check head and torso separately.
+
 ### Earlier Phase 2 evidence
 
 The completed 2.1–2.7 trials below used the earlier inputs. Their approvals cover the recorded technical experiments only. Keep both holdouts reserved.

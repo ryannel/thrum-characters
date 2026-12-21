@@ -9,27 +9,39 @@
     "shot_orla_high_camera": "high",
     "shot_orla_high_guide": "high",
     "shot_orla_high_standard": "high",
+    "shot_orla_left135_back": "left135",
+    "shot_orla_left135_between": "left135",
     "shot_orla_left135_camera": "left135",
     "shot_orla_left135_guide": "left135",
     "shot_orla_left135_standard": "left135",
     "shot_orla_left45_camera": "left45",
     "shot_orla_left45_frame": "left45",
     "shot_orla_left45_guide": "left45",
+    "shot_orla_left45_pivot": "left45",
     "shot_orla_left45_standard": "left45",
     "shot_orla_left_camera": "left",
     "shot_orla_left_guide": "left",
+    "shot_orla_left_pivot": "left",
     "shot_orla_left_standard": "left",
     "shot_orla_low_camera": "low",
     "shot_orla_low_guide": "low",
     "shot_orla_low_standard": "low",
+    "shot_orla_right135_back": "right135",
+    "shot_orla_right135_between": "right135",
     "shot_orla_right135_camera": "right135",
     "shot_orla_right135_frame": "right135",
     "shot_orla_right135_guide": "right135",
+    "shot_orla_right135_pivot": "right135",
     "shot_orla_right135_standard": "right135",
     "shot_orla_right45_camera": "right45",
     "shot_orla_right45_guide": "right45",
+    "shot_orla_right45_pivot": "right45",
     "shot_orla_right45_standard": "right45"
   },
+  "between": [
+    "shot_orla_left135_between",
+    "shot_orla_right135_between"
+  ],
   "cameraFirst": [
     "shot_orla_high_camera",
     "shot_orla_low_camera",
@@ -52,12 +64,20 @@
     "shot_orla_right135_frame",
     "shot_orla_left45_frame"
   ],
+  "fromRear": [
+    "shot_orla_left135_back",
+    "shot_orla_right135_back"
+  ],
   "front": {
     "job": "blend48",
     "sha256": "e1ecf502d168e24dd19a8a085963e5971d4d2984b7d27353f51ab8a95bbd70b9"
   },
   "heightMetres": 1.71,
   "id": "orla",
+  "leftProfile": {
+    "job": "shot_orla_left_pivot",
+    "sha256": "fb7b70e30cca824f27b0a0c73f107a7588f654e197b8d0325bc1d06a582466a5"
+  },
   "order": [
     "front",
     "left45",
@@ -103,6 +123,12 @@
     "job": "capture48_rear4",
     "sha256": "cfbcb66c155beb9ebd5cfbdef362266176971776057764fdc9b5594b02637259"
   },
+  "rigid": [
+    "shot_orla_left_pivot",
+    "shot_orla_right135_pivot",
+    "shot_orla_left45_pivot",
+    "shot_orla_right45_pivot"
+  ],
   "selection": {
     "front": "blend48",
     "high": "capture48_clean_high",

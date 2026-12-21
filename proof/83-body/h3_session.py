@@ -204,6 +204,42 @@ def wait_budget(action, items):
     return 1200 if ROOT==ORBIT and action in {"submit","geometry","collect","maps"} else 720
 
 
+def install_return(dest, take, action, name, received):
+    """Validate in staging. A receipt becomes visible only after its complete data."""
+    for file in take:
+        value = received / file
+        if not value.is_file() or value.stat().st_size == 0:
+            raise ValueError(f"{name}: incomplete {file}")
+        old = dest / file
+        if old.exists() and digest(old) != digest(value):
+            raise ValueError(f"{name}: refusing to replace {file}")
+    if action in {"fetch", "collect"}:
+        receipt = read(received / "receipt.json")
+        if (digest(received / "image.png") != receipt["sha256"]
+                or digest(received / "graph.json") != receipt["graph"] or receipt["variant"] != name):
+            raise ValueError(name)
+    if action == "maps":
+        rec = read(received / "fields.json")
+        if rec["sha256"] != digest(received / "fields.npz") or rec["image"] != digest(dest / "image.png"):
+            raise ValueError("Map transfer or source mismatch")
+    if action == "controls":
+        rec = read(received / "probe.json")
+        if (rec["sha256"] != digest(received / "probe.npz") or rec["image"] != digest(dest / "image.png")
+                or rec["fields"] != digest(dest / "fields.npz")):
+            raise ValueError("Check probe source and measurements")
+    for file in sorted(take, key=lambda x: x in {"receipt.json", "fields.json", "probe.json"}):
+        # Staging lives under dest on the same filesystem. Never clobber another fetch.
+        try:
+            (dest / file).hardlink_to(received / file)
+        except FileExistsError:
+            if digest(dest / file) != digest(received / file):
+                raise ValueError(f"{name}: conflicting transfer of {file}")
+    if action in {"fetch", "collect"}:
+        print(name, receipt["seconds"], receipt["sha256"], flush=True)
+    if action == "controls":
+        print("Verified", name, rec["seconds"])
+
+
 def connect(action, items, after=None):
     for name in items:
         validate(name)
@@ -374,6 +410,15 @@ def connect(action, items, after=None):
                 for filename,sha in row["inputs"].items():
                     if filename==ANCHOR+".png" and sha==ANCHOR_SHA:
                         continue
+                    if (name in cast.get("between",[]) and filename in
+                            ("capture48_rear4.png","capture48_right.png","shot_orla_left_pivot.png")
+                            and sha==read(HERE/"h3-turns.json")["files"][Path(filename).stem]["image.png"]):
+                        # The left candidate was generated here. No new pixel transfers.
+                        continue
+                    if (filename=="capture48_rear4.png" and name in cast.get("fromRear",[])
+                            and sha==read(HERE/"h3-turns.json")["files"]["capture48_rear4"]["image.png"]):
+                        # Already on this pod. No other guide or upload.
+                        continue
                     if filename!=name+"_rays.png":
                         raise ValueError("Unexpected additional guide")
                     extra[filename]=(ART/"inputs"/filename).read_bytes()
@@ -481,23 +526,9 @@ def connect(action, items, after=None):
                 call(f"timeout {wait_budget(action,items)} sh -c 'until test -s " + name + "/" + ready +
                      "; do sleep 3; done; sleep 1'")
             paths = [host + ":" + REMOTE + "/" + name + "/" + file for file in take]
-            sp.run(scp + paths + [dest], check=True)
-            if action in {"fetch","collect"}:
-                receipt = read(dest / "receipt.json")
-                if (digest(dest / "image.png") != receipt["sha256"]
-                        or digest(dest / "graph.json") != receipt["graph"] or receipt["variant"] != name):
-                    raise ValueError(name)
-                print(name, receipt["seconds"], receipt["sha256"], flush=True)
-            if action == "maps":
-                rec = read(dest / "fields.json")
-                if rec["sha256"] != digest(dest / "fields.npz") or rec["image"] != digest(dest / "image.png"):
-                    raise ValueError("Map transfer or source mismatch")
-            if action == "controls":
-                rec=read(dest/"probe.json")
-                if (rec["sha256"]!=digest(dest/"probe.npz") or rec["image"]!=digest(dest/"image.png")
-                        or rec["fields"]!=digest(dest/"fields.npz")):
-                    raise ValueError("Check probe source and measurements")
-                print("Verified",name,rec["seconds"])
+            with tempfile.TemporaryDirectory(dir=dest) as tmp:
+                sp.run(scp + paths + [tmp], check=True)
+                install_return(dest, take, action, name, Path(tmp))
         if action in {"fetch", "collect"} and not (ROOT / "versions.txt").exists():
             sp.run(scp + [host + ":" + REMOTE + "/versions.txt", ROOT], check=True)
 
