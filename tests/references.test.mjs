@@ -20,6 +20,20 @@ test('native scale accounts for pixel ratio and the two eyes align at matched sc
   assert.ok(Math.abs(a.scale/b.scale-3)<1e-8)
   assert.ok(Math.abs((a.top+30*a.scale)-(b.top+90*b.scale))<1e-8)
 })
+
+test('a reflected panel keeps original pixel coordinates through scale, pan and copy',()=>{
+  const frame={box:[10,5,280,830],face:{eyes:[151,69],pupil:22}}
+  const state=parse('?region=Face&X=-.15&Z=2&on=b&mx=100&my=42')
+  const shot=viewport(parse(url(state)),1,{...frame,reflected:true},'body',640,510,2)
+  const normal=viewport(state,1,frame,'body',640,510,2)
+  const anchor=f=>151*f.sx+f.left
+  assert.ok(Math.abs(anchor(shot)-anchor(normal))<1e-8)
+  const displayX=(state.mx+.5)*shot.sx+shot.left
+  assert.ok(displayX>anchor(shot))
+  assert.equal(Math.floor((displayX-shot.left)/shot.sx),100)
+  const cheek=reflected=>focus({...frame,reflected},'Cheek','body')[0]
+  assert.equal(cheek(true)+cheek(false),302)
+})
 test('angle lock and different regions survive a review link',()=>{
   const s=parse('?free=1&u=Front&v=Back+of+hand&r=canonical&region=Hand')
   assert.deepEqual(parse(url(s)),s)

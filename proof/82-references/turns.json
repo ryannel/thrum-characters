@@ -1,0 +1,1317 @@
+{
+  "head": {
+    "orla": {
+      "source": "8bac2d98f021787642e6de28dc345b2ab3b6f5759acb971d31dcf6f1fe7746f5",
+      "keys": {
+        "turn-head-sample": "dc08ae62db50a4cd4c1fc02b7211b7ff7c70977c8ddd7f5775c712a29c0584a2",
+        "turn-head-match": "fd12a1778f0a0a7d74d86aa1a1a2e293ef1dc6051b625ab773bf98e178bbfede",
+        "turn-head-peer": "5945f79f893307c0fcc4743cee2c112a46255f0ab52756f47f23afa02ec7d3a6"
+      },
+      "scores": {
+        "L 45": {
+          "own": 0.8918,
+          "closestAlternative": "mara",
+          "scores": {
+            "orla": 0.8918,
+            "arun": 0.6811,
+            "mara": 0.8135,
+            "ivar": 0.6771,
+            "ren": 0.793,
+            "sanaa": 0.5941,
+            "lev": 0.6961
+          },
+          "gap": 0.0783,
+          "available": 6
+        },
+        "R 45": {
+          "own": 0.8919,
+          "closestAlternative": "mara",
+          "scores": {
+            "orla": 0.8919,
+            "arun": 0.7701,
+            "mara": 0.8321,
+            "ivar": 0.679,
+            "ren": 0.727,
+            "sanaa": 0.4281,
+            "lev": 0.736
+          },
+          "gap": 0.0598,
+          "available": 6
+        }
+      }
+    },
+    "arun": {
+      "source": "4dce63a51d1a3bb0ff3435c8b18d677b8309766900aa0bb5b6918bf364f2e02c",
+      "keys": {
+        "turn-head-sample": "6c837809126724ca6286a71198d3ebf737ddc617cfd3e68fab10b04de8480067",
+        "turn-head-match": "5e781494a8362d95ef537b55203d3d15df78be5227ee1385815345293ec7987f",
+        "turn-head-peer": "76082fa66afbf0c86b6ac1b65f061ba620a96d9bcf9b0dc58aa0c7a2b99b62d5"
+      },
+      "scores": {
+        "L 45": {
+          "own": 0.8476,
+          "closestAlternative": "orla",
+          "scores": {
+            "orla": 0.77,
+            "arun": 0.8476,
+            "mara": 0.7554,
+            "ivar": 0.7231,
+            "ren": 0.661,
+            "sanaa": 0.5524,
+            "lev": 0.7477
+          },
+          "gap": 0.0776,
+          "available": 6
+        },
+        "R 45": {
+          "own": 0.8478,
+          "closestAlternative": "ivar",
+          "scores": {
+            "orla": 0.6815,
+            "arun": 0.8478,
+            "mara": 0.6884,
+            "ivar": 0.7154,
+            "ren": 0.6496,
+            "sanaa": 0.561,
+            "lev": 0.6452
+          },
+          "gap": 0.1324,
+          "available": 6
+        }
+      }
+    },
+    "mara": {
+      "source": "f84da7a0d5be2ca07e1e8bd51d1b08255d2f353ba2a0eb848e718fb203aa04f6",
+      "keys": {
+        "turn-head-sample": "830213ef03df8ff13c60327f20420bbe2578b6b31fd88655ad86b30f37417d64",
+        "turn-head-match": "341d63f0a08abc4b50a8eb8876b96f65e3993b8409b0a317dce84cdfb91cbeb0",
+        "turn-head-peer": "03e60bf1bde55ff5bd77ddd90e6a99a5fb8d6c9a8a43718dad7f484afe60b5f7"
+      },
+      "scores": {
+        "L 45": {
+          "own": 0.9365,
+          "closestAlternative": "orla",
+          "scores": {
+            "orla": 0.8319,
+            "arun": 0.6881,
+            "mara": 0.9365,
+            "ivar": 0.5969,
+            "ren": 0.7761,
+            "sanaa": 0.6631,
+            "lev": 0.7083
+          },
+          "gap": 0.1046,
+          "available": 6
+        },
+        "R 45": {
+          "own": 0.9365,
+          "closestAlternative": "orla",
+          "scores": {
+            "orla": 0.8136,
+            "arun": 0.7556,
+            "mara": 0.9365,
+            "ivar": 0.6246,
+            "ren": 0.7636,
+            "sanaa": 0.4926,
+            "lev": 0.6785
+          },
+          "gap": 0.1229,
+          "available": 6
+        }
+      }
+    },
+    "ivar": {
+      "source": "246c1077761a6573adfd90d267cfc70dea492b2184e7e47914e9bf9580c36847",
+      "keys": {
+        "turn-head-sample": "7762892b066db21c8b94246b26a7f28f8b5f52734d2fcc20d405987aa3163c7c",
+        "turn-head-match": "72021ccedbe51d24b9c9c03ba00915268e20ac765ef80ca8cc589e8a55c48e9a",
+        "turn-head-peer": "73632d457652c305d6ce7ba2e9d998630e83102bf9a1214462b2c483ae0691d9"
+      },
+      "scores": {
+        "L 45": {
+          "own": 0.9328,
+          "closestAlternative": "arun",
+          "scores": {
+            "orla": 0.6788,
+            "arun": 0.7152,
+            "mara": 0.6243,
+            "ivar": 0.9328,
+            "ren": 0.6341,
+            "sanaa": 0.4702,
+            "lev": 0.7119
+          },
+          "gap": 0.2176,
+          "available": 6
+        },
+        "R 45": {
+          "own": 0.9329,
+          "closestAlternative": "lev",
+          "scores": {
+            "orla": 0.6774,
+            "arun": 0.7233,
+            "mara": 0.5973,
+            "ivar": 0.9329,
+            "ren": 0.5493,
+            "sanaa": 0.4525,
+            "lev": 0.8169
+          },
+          "gap": 0.116,
+          "available": 6
+        }
+      }
+    },
+    "ren": {
+      "source": "979c68565c6972584b8240a19f2a8e7fee607e5d71d91c77beb1ad77e6b4684b",
+      "keys": {
+        "turn-head-sample": "3ad74b8c2f11d8ae3b7d37287ea3383893532be255b836dd6ee49fcf41016de4",
+        "turn-head-match": "573a91985f7577342fa7a5721356140e5007494f05d655b4f54079b1f05aeb86",
+        "turn-head-peer": "a89a138fb1fc30f98f39aaca1a21066865fbde61f2458805f8f662b46a41923f"
+      },
+      "scores": {
+        "L 45": {
+          "own": 0.917,
+          "closestAlternative": "mara",
+          "scores": {
+            "orla": 0.7267,
+            "arun": 0.6493,
+            "mara": 0.7634,
+            "ivar": 0.5488,
+            "ren": 0.917,
+            "sanaa": 0.6473,
+            "lev": 0.5392
+          },
+          "gap": 0.1536,
+          "available": 6
+        },
+        "R 45": {
+          "own": 0.9171,
+          "closestAlternative": "orla",
+          "scores": {
+            "orla": 0.7932,
+            "arun": 0.6612,
+            "mara": 0.7762,
+            "ivar": 0.6344,
+            "ren": 0.9171,
+            "sanaa": 0.5729,
+            "lev": 0.5727
+          },
+          "gap": 0.1239,
+          "available": 6
+        }
+      }
+    },
+    "sanaa": {
+      "source": "d36e20276f348d8743244bc50be8501813ca7439e9bd99091922a9cb64384268",
+      "keys": {
+        "turn-head-sample": "8364cae2ca3506aa3bc149923e861328137bc0a023e1f4779a750a538e7465ef",
+        "turn-head-match": "bfa250344e613aebc84793af71538051b52b6ebb02819533527902db2b759dfb",
+        "turn-head-peer": "88854d5dc005e06df834b95429bbec00676a64b52e0e0ddeacb9990b0943b702"
+      },
+      "scores": {
+        "L 45": {
+          "own": 0.7515,
+          "closestAlternative": "ren",
+          "scores": {
+            "orla": 0.4265,
+            "arun": 0.5601,
+            "mara": 0.4911,
+            "ivar": 0.4507,
+            "ren": 0.5718,
+            "sanaa": 0.7515,
+            "lev": 0.385
+          },
+          "gap": 0.1797,
+          "available": 6
+        },
+        "R 45": {
+          "own": 0.7519,
+          "closestAlternative": "mara",
+          "scores": {
+            "orla": 0.5947,
+            "arun": 0.5529,
+            "mara": 0.6636,
+            "ivar": 0.4712,
+            "ren": 0.6476,
+            "sanaa": 0.7519,
+            "lev": 0.5107
+          },
+          "gap": 0.0883,
+          "available": 6
+        }
+      }
+    },
+    "lev": {
+      "source": "a5c4bc061723c117730eb14f360d71b64c9448f9791b1104707cca5d4be7fec8",
+      "keys": {
+        "turn-head-sample": "6314a62a1eac62dcf7132915403f02de5832f79f2ad70b345b8d5c77b612f1f8",
+        "turn-head-match": "097c9ba9eb25a829ffec90bf38c0d6b1dac46aeb2d963010cbc23488dd2f0461",
+        "turn-head-peer": "b087103a7e9005481e6e793776bddea80974989f9c638fe3785d33644ea0eb54"
+      },
+      "scores": {
+        "L 45": {
+          "own": 0.8111,
+          "closestAlternative": "ivar",
+          "scores": {
+            "orla": 0.7358,
+            "arun": 0.6447,
+            "mara": 0.6783,
+            "ivar": 0.8168,
+            "ren": 0.5724,
+            "sanaa": 0.5097,
+            "lev": 0.8111
+          },
+          "gap": -0.0057,
+          "available": 6
+        },
+        "R 45": {
+          "own": 0.8112,
+          "closestAlternative": "arun",
+          "scores": {
+            "orla": 0.6964,
+            "arun": 0.7479,
+            "mara": 0.7086,
+            "ivar": 0.7121,
+            "ren": 0.5398,
+            "sanaa": 0.3867,
+            "lev": 0.8112
+          },
+          "gap": 0.0633,
+          "available": 6
+        }
+      }
+    }
+  },
+  "contour": {
+    "orla": {
+      "source": "28d1fcbc1510abab89f634c4674131cacf795e19649329dc4c77b99b537b9169",
+      "keys": {
+        "turn-contour-sample": "37038b2b8ee460f9b091c2a58b356cdb646e812c2181c52f950601c2a09e20cf",
+        "turn-contour-match": "9a953292e7253063fb781bfa241a2dd0e9bf7d26bd1b22aef68a0c2ed1673b50",
+        "turn-contour-peer": "21b113d1e9e036d9ad3936b6a09d8b6e4469c03ac92d4687e54fcd0201233deb"
+      },
+      "scores": {
+        "L 45": {
+          "own": 0.9086,
+          "closestAlternative": "mara",
+          "scores": {
+            "orla": 0.9086,
+            "arun": 0.5164,
+            "mara": 0.7424,
+            "ivar": 0.5746,
+            "ren": 0.6034,
+            "sanaa": 0.5637,
+            "lev": 0.7044
+          },
+          "gap": 0.1662,
+          "available": 6
+        },
+        "R 45": {
+          "own": 0.9087,
+          "closestAlternative": "mara",
+          "scores": {
+            "orla": 0.9087,
+            "arun": 0.6661,
+            "mara": 0.7975,
+            "ivar": 0.6126,
+            "ren": 0.742,
+            "sanaa": 0.5863,
+            "lev": 0.6121
+          },
+          "gap": 0.1112,
+          "available": 6
+        }
+      }
+    },
+    "arun": {
+      "source": "30b428c14730f056f0db258ed4c30f77ee5a1afd70b4828980ec2463441f5812",
+      "keys": {
+        "turn-contour-sample": "3fb65a86538de9c32dcfe92afe5765d426ad9f415a3e341d64d17dfcbd592cd2",
+        "turn-contour-match": "12e8211ae69c82046c8520287dcc1036dd9e091a0e4915417795bcb0ba89dbb3",
+        "turn-contour-peer": "17cce7d05b2e9c8cbaa026d936e57c8cab8d06fe371fd8a7e1966af4dfa6bcb9"
+      },
+      "scores": {
+        "L 45": {
+          "own": 0.8886,
+          "closestAlternative": "lev",
+          "scores": {
+            "orla": 0.6657,
+            "arun": 0.8886,
+            "mara": 0.7099,
+            "ivar": 0.733,
+            "ren": 0.7264,
+            "sanaa": 0.6261,
+            "lev": 0.7419
+          },
+          "gap": 0.1467,
+          "available": 6
+        },
+        "R 45": {
+          "own": 0.8887,
+          "closestAlternative": "ivar",
+          "scores": {
+            "orla": 0.5171,
+            "arun": 0.8887,
+            "mara": 0.6997,
+            "ivar": 0.7325,
+            "ren": 0.5729,
+            "sanaa": 0.5396,
+            "lev": 0.7006
+          },
+          "gap": 0.1562,
+          "available": 6
+        }
+      }
+    },
+    "mara": {
+      "source": "37e2b724a0041a0475bcb9e131e16a0b7863c6ff9aad22ec95031bb1752557ba",
+      "keys": {
+        "turn-contour-sample": "ac540e1af92e9d848801705b278ce7bffde58573a9507d3f1daa96ea8da0ec88",
+        "turn-contour-match": "8784f9a44bfbf2e0ec37538957f43426dbb5b201519cdb32029623832edab44a",
+        "turn-contour-peer": "ca64d9ff742af553e07ceb950bf0619cddfdbe1a00bc83ff0e8082e9cd46796f"
+      },
+      "scores": {
+        "L 45": {
+          "own": 0.8659,
+          "closestAlternative": "orla",
+          "scores": {
+            "orla": 0.7974,
+            "arun": 0.6994,
+            "mara": 0.8659,
+            "ivar": 0.5948,
+            "ren": 0.7695,
+            "sanaa": 0.645,
+            "lev": 0.6707
+          },
+          "gap": 0.0685,
+          "available": 6
+        },
+        "R 45": {
+          "own": 0.866,
+          "closestAlternative": "orla",
+          "scores": {
+            "orla": 0.7426,
+            "arun": 0.7104,
+            "mara": 0.866,
+            "ivar": 0.5824,
+            "ren": 0.6988,
+            "sanaa": 0.6518,
+            "lev": 0.5497
+          },
+          "gap": 0.1234,
+          "available": 6
+        }
+      }
+    },
+    "ivar": {
+      "source": "18b3ec4a4efa934e33ac16e23db58ffd1db54d530c972495acf5d6d65dce5a00",
+      "keys": {
+        "turn-contour-sample": "1ae80f1d548c12e569c01aeeda3a3755e790564b7540172b2ab8bf6a844cb37f",
+        "turn-contour-match": "01ec51a0c35892b789814beeee2853516b6a009583d7e8782d8625c7aa0d3330",
+        "turn-contour-peer": "5733e7ddb421171c54475e1098999a1daae117b0684adad96953ad9b5564f13f"
+      },
+      "scores": {
+        "L 45": {
+          "own": 0.9068,
+          "closestAlternative": "lev",
+          "scores": {
+            "orla": 0.6123,
+            "arun": 0.7321,
+            "mara": 0.5819,
+            "ivar": 0.9068,
+            "ren": 0.6603,
+            "sanaa": 0.5367,
+            "lev": 0.7758
+          },
+          "gap": 0.131,
+          "available": 6
+        },
+        "R 45": {
+          "own": 0.9069,
+          "closestAlternative": "lev",
+          "scores": {
+            "orla": 0.575,
+            "arun": 0.7332,
+            "mara": 0.5952,
+            "ivar": 0.9069,
+            "ren": 0.4599,
+            "sanaa": 0.5209,
+            "lev": 0.7742
+          },
+          "gap": 0.1327,
+          "available": 6
+        }
+      }
+    },
+    "ren": {
+      "source": "0d4cd0337b3cb67b1a9606fb762adf70ac0b838c86cfcebb1549ac4de9f85b17",
+      "keys": {
+        "turn-contour-sample": "80590837e5a7738830a963b5ca28b35f4568e1748133891950a7872c29d7d1e8",
+        "turn-contour-match": "fc3100d93ab726cb0c0012b034b5a58e8de6f484fda951f5abd3b3ebd81ed6c1",
+        "turn-contour-peer": "4d757c620150b77a7748a0faf74e5f84bd4b9102e5d8e6d2c7cb8a07ea53371b"
+      },
+      "scores": {
+        "L 45": {
+          "own": 0.7944,
+          "closestAlternative": "orla",
+          "scores": {
+            "orla": 0.7417,
+            "arun": 0.5727,
+            "mara": 0.6982,
+            "ivar": 0.4595,
+            "ren": 0.7944,
+            "sanaa": 0.6218,
+            "lev": 0.4875
+          },
+          "gap": 0.0527,
+          "available": 6
+        },
+        "R 45": {
+          "own": 0.7945,
+          "closestAlternative": "mara",
+          "scores": {
+            "orla": 0.6037,
+            "arun": 0.7265,
+            "mara": 0.7696,
+            "ivar": 0.6606,
+            "ren": 0.7945,
+            "sanaa": 0.5881,
+            "lev": 0.5144
+          },
+          "gap": 0.0249,
+          "available": 6
+        }
+      }
+    },
+    "sanaa": {
+      "source": "b273fa54602d5ea0853a7dd4803279902af44b887eaf1ecd0d28da73dcd33948",
+      "keys": {
+        "turn-contour-sample": "2657fd1538ed236ad3ee9d0c1dd3d7159666967c8028de13bff78852b30117f3",
+        "turn-contour-match": "485bd41b9405f2bb9ee8ff999bf8023c6115efa527a55ddfa5a86346b64338e2",
+        "turn-contour-peer": "6fa9916548242b5a8ed0a95aae858bd74f99b39d1954a6aa4bfdb2f46707db9d"
+      },
+      "scores": {
+        "L 45": {
+          "own": 0.8968,
+          "closestAlternative": "mara",
+          "scores": {
+            "orla": 0.5858,
+            "arun": 0.539,
+            "mara": 0.6513,
+            "ivar": 0.5202,
+            "ren": 0.5879,
+            "sanaa": 0.8968,
+            "lev": 0.5414
+          },
+          "gap": 0.2455,
+          "available": 6
+        },
+        "R 45": {
+          "own": 0.8969,
+          "closestAlternative": "mara",
+          "scores": {
+            "orla": 0.5645,
+            "arun": 0.6265,
+            "mara": 0.6454,
+            "ivar": 0.5376,
+            "ren": 0.6217,
+            "sanaa": 0.8969,
+            "lev": 0.4944
+          },
+          "gap": 0.2515,
+          "available": 6
+        }
+      }
+    },
+    "lev": {
+      "source": "66560a84019533f90786124fe6d0f562917f81aed3cba3c531e05273e3bd99da",
+      "keys": {
+        "turn-contour-sample": "469259459086d10fc95dfef5019c4ed8ebae1c89fb8189165a62989fe66e606c",
+        "turn-contour-match": "41467b699c4f4827775c7c640d0c0915d7871d672ac21f7e5e005481f3e63527",
+        "turn-contour-peer": "e24dbeb6e696331538c2de3a73b86077cf8b488c3decd1c0a76bea2a41cb2c3f"
+      },
+      "scores": {
+        "L 45": {
+          "own": 0.8654,
+          "closestAlternative": "ivar",
+          "scores": {
+            "orla": 0.6118,
+            "arun": 0.7,
+            "mara": 0.5493,
+            "ivar": 0.774,
+            "ren": 0.514,
+            "sanaa": 0.4935,
+            "lev": 0.8654
+          },
+          "gap": 0.0914,
+          "available": 6
+        },
+        "R 45": {
+          "own": 0.8654,
+          "closestAlternative": "ivar",
+          "scores": {
+            "orla": 0.7045,
+            "arun": 0.7423,
+            "mara": 0.6711,
+            "ivar": 0.776,
+            "ren": 0.4883,
+            "sanaa": 0.5421,
+            "lev": 0.8654
+          },
+          "gap": 0.0894,
+          "available": 6
+        }
+      }
+    }
+  },
+  "fine": {
+    "orla": {
+      "source": "bf04d2e3cbce1bfaba700e3ebd7461d8d4c5366df64da30d6f423abd0542e552",
+      "keys": {
+        "turn-fine-sample": "ababb135119029931e6a1de5bedd41c97626b83e0df38dbfead78c70b5cc48ea",
+        "turn-fine-match": "836e47ca1341f80b413728becf8a239be96ee587dcf35d6f3a58362bfd868fdc",
+        "turn-fine-peer": "7d6cc92f7d514b5e34205da8bf21f0c676014fd9c8e91eabe59bfd92aa301b99"
+      },
+      "scores": {
+        "L 45": {
+          "own": 0.7786,
+          "closestAlternative": "ren",
+          "scores": {
+            "orla": 0.7786,
+            "arun": 0.6551,
+            "mara": 0.6868,
+            "ivar": 0.5487,
+            "ren": 0.7136
+          },
+          "gap": 0.065,
+          "available": 4
+        },
+        "R 45": {
+          "own": 0.7788,
+          "closestAlternative": "mara",
+          "scores": {
+            "orla": 0.7788,
+            "arun": 0.7277,
+            "mara": 0.8135,
+            "ivar": 0.6215,
+            "ren": 0.706
+          },
+          "gap": -0.0347,
+          "available": 4
+        }
+      }
+    },
+    "arun": {
+      "source": "6bc12ef8649ed1157ce97d4175319473608f04fbeae068160ef476bc739c4798",
+      "keys": {
+        "turn-fine-sample": "34c934fd52f3f146c72effe7336767b51119e33b6d1903b974b59db516f15aa8",
+        "turn-fine-match": "804384305c27968b16fc403bb4b32d6157087f92afa1f663b3d2adc30ab13704",
+        "turn-fine-peer": "4ebbb387151798abd5e2059d222b14bf3bb456f2fe44837c90206e10c1f84465"
+      },
+      "scores": {
+        "L 45": {
+          "own": 0.9159,
+          "closestAlternative": "orla",
+          "scores": {
+            "orla": 0.7275,
+            "arun": 0.9159,
+            "mara": 0.6099,
+            "ivar": 0.7139,
+            "ren": 0.6709
+          },
+          "gap": 0.1884,
+          "available": 4
+        },
+        "R 45": {
+          "own": 0.916,
+          "closestAlternative": "ivar",
+          "scores": {
+            "orla": 0.6553,
+            "arun": 0.916,
+            "mara": 0.6705,
+            "ivar": 0.7892,
+            "ren": 0.6549
+          },
+          "gap": 0.1268,
+          "available": 4
+        }
+      }
+    },
+    "mara": {
+      "source": "1a189e21272b1211d15eb07c54901828f2a54e9d043c047568fb985de96a8da9",
+      "keys": {
+        "turn-fine-sample": "7a8fbbd7ca8859412dd77636c1fb383246559db797e597c75b6b02a5a5d11a8d",
+        "turn-fine-match": "9e93572c9c383b42eae83f04f71ba52e3f7629037d92e1ae2dccd4c3cecdf03a",
+        "turn-fine-peer": "d5cf61cc0f5723b4807dc9185524f83d0eef550b06c89b5979a28557fc08ceed"
+      },
+      "scores": {
+        "L 45": {
+          "own": 0.8934,
+          "closestAlternative": "orla",
+          "scores": {
+            "orla": 0.8134,
+            "arun": 0.6701,
+            "mara": 0.8934,
+            "ivar": 0.4942,
+            "ren": 0.7072
+          },
+          "gap": 0.08,
+          "available": 4
+        },
+        "R 45": {
+          "own": 0.8935,
+          "closestAlternative": "orla",
+          "scores": {
+            "orla": 0.6872,
+            "arun": 0.6103,
+            "mara": 0.8935,
+            "ivar": 0.4251,
+            "ren": 0.6377
+          },
+          "gap": 0.2063,
+          "available": 4
+        }
+      }
+    },
+    "ivar": {
+      "source": "a93cf319eb9e86baca11f6fe28f1961a7dcb5e60e10c9fd0408f8ce51a1bf205",
+      "keys": {
+        "turn-fine-sample": "9b39dea6abab95fb828c961895ae0c4c92b44f611deddf73ea105558b9e7bd0c",
+        "turn-fine-match": "2ec02bead4185517255487c9e2ac0c4dce2f463075aeb0b484d56d6645ff4826",
+        "turn-fine-peer": "1c6fe89d50d3a3424ebbb5d39bcecab59f8e2224cb49aeaceaeeea6527f47fc7"
+      },
+      "scores": {
+        "L 45": {
+          "own": 0.8171,
+          "closestAlternative": "arun",
+          "scores": {
+            "orla": 0.6211,
+            "arun": 0.789,
+            "mara": 0.4244,
+            "ivar": 0.8171,
+            "ren": 0.6847
+          },
+          "gap": 0.0281,
+          "available": 4
+        },
+        "R 45": {
+          "own": 0.8174,
+          "closestAlternative": "arun",
+          "scores": {
+            "orla": 0.549,
+            "arun": 0.7143,
+            "mara": 0.4947,
+            "ivar": 0.8174,
+            "ren": 0.5379
+          },
+          "gap": 0.1031,
+          "available": 4
+        }
+      }
+    },
+    "ren": {
+      "source": "cd353d002b000c9061b06f8fe37f5d07618143d756b362876dd987f43975168c",
+      "keys": {
+        "turn-fine-sample": "e85ede6ff9884a50e442ff0edf959053cea7baad47f9f3b20f3a7d6a0f4857b2",
+        "turn-fine-match": "e854771cec77dfd2a99043f80524524abc900d8d7206a4f5c0c9fbb7259f45bc",
+        "turn-fine-peer": "978f4da5b86d757f4c5a61e936e96640db675d7d129b5648e8e934457efa5139"
+      },
+      "scores": {
+        "L 45": {
+          "own": 0.9257,
+          "closestAlternative": "orla",
+          "scores": {
+            "orla": 0.7056,
+            "arun": 0.6546,
+            "mara": 0.6371,
+            "ivar": 0.5375,
+            "ren": 0.9257
+          },
+          "gap": 0.2201,
+          "available": 4
+        },
+        "R 45": {
+          "own": 0.9258,
+          "closestAlternative": "orla",
+          "scores": {
+            "orla": 0.7138,
+            "arun": 0.6713,
+            "mara": 0.7077,
+            "ivar": 0.6848,
+            "ren": 0.9258
+          },
+          "gap": 0.212,
+          "available": 4
+        }
+      }
+    }
+  },
+  "multi": {
+    "orla": {
+      "source": "d3c209579a00967a18c71afb32eefcb782280aa02a17dd74cb956324cc06c775",
+      "keys": {
+        "turn-multi-sample": "5e6cd712d9a1c22f795e9107eee56d4e358ba8d3ca3d486b29e1f47624d94763",
+        "turn-multi-match": "fea8f1a7d8f47762b1f9bcd24651b4fc196f04400571c68587fcd108f38ee226",
+        "turn-multi-peer": "0adfdef1920f4d596179a9cbad8ba05f9d6129ea996b62cb6725877fe9fb7549"
+      },
+      "scores": {
+        "L 45": {
+          "own": 0.766,
+          "closestAlternative": "mara",
+          "scores": {
+            "orla": 0.766,
+            "arun": 0.5933,
+            "mara": 0.642,
+            "ivar": 0.6143,
+            "ren": 0.6327
+          },
+          "gap": 0.124,
+          "available": 4
+        },
+        "R 45": {
+          "own": 0.7663,
+          "closestAlternative": "mara",
+          "scores": {
+            "orla": 0.7663,
+            "arun": 0.7056,
+            "mara": 0.8256,
+            "ivar": 0.596,
+            "ren": 0.6849
+          },
+          "gap": -0.0593,
+          "available": 4
+        }
+      }
+    },
+    "arun": {
+      "source": "5406720648576aafd96eb362f1ef18c9af11d464e885640645ff0a686c105947",
+      "keys": {
+        "turn-multi-sample": "cb79ad8e835c4e3ffe40a938879ba45d54cbc1cb0f7107ce929dc14cb00cc6ce",
+        "turn-multi-match": "2c90b151cf3343bc5ee69f8dde4bb44eec06a090faadb9bbb2a94be1bfd2fb88",
+        "turn-multi-peer": "c49359ed3058057b9b0465e3bd8bc067daf2cdc15d9d0f1b0bdfd7d1c3a932cc"
+      },
+      "scores": {
+        "L 45": {
+          "own": 0.8717,
+          "closestAlternative": "ivar",
+          "scores": {
+            "orla": 0.7053,
+            "arun": 0.8717,
+            "mara": 0.7338,
+            "ivar": 0.7626,
+            "ren": 0.6431
+          },
+          "gap": 0.1091,
+          "available": 4
+        },
+        "R 45": {
+          "own": 0.8717,
+          "closestAlternative": "ivar",
+          "scores": {
+            "orla": 0.5938,
+            "arun": 0.8717,
+            "mara": 0.6119,
+            "ivar": 0.8094,
+            "ren": 0.4867
+          },
+          "gap": 0.0623,
+          "available": 4
+        }
+      }
+    },
+    "mara": {
+      "source": "d5e9cc74bbe63bd54736509aa0195a0cdaea2f73e3177192ef4f96f43a05cd56",
+      "keys": {
+        "turn-multi-sample": "c626f7d0c5882b50018a3690105a69d5aaf2a0d7b892626b133ee575cbfd6a69",
+        "turn-multi-match": "e96554974f6c5d12d88c353a4b0e98aa210ab333637fd4ab970ded2c3bff30c9",
+        "turn-multi-peer": "93d34cd9d364291e11677ca93c22b3bfaadd239f2afbc2e85dddaad4c0c0374f"
+      },
+      "scores": {
+        "L 45": {
+          "own": 0.8418,
+          "closestAlternative": "orla",
+          "scores": {
+            "orla": 0.8254,
+            "arun": 0.6115,
+            "mara": 0.8418,
+            "ivar": 0.567,
+            "ren": 0.6674
+          },
+          "gap": 0.0164,
+          "available": 4
+        },
+        "R 45": {
+          "own": 0.8419,
+          "closestAlternative": "arun",
+          "scores": {
+            "orla": 0.6424,
+            "arun": 0.734,
+            "mara": 0.8419,
+            "ivar": 0.6528,
+            "ren": 0.6193
+          },
+          "gap": 0.1079,
+          "available": 4
+        }
+      }
+    },
+    "ivar": {
+      "source": "e9a6f4759b65b57a46d96610147efb51f3b8dcc2644d8ba19c8ac09aad8e7fb4",
+      "keys": {
+        "turn-multi-sample": "f89aaf28b6935213c29675b423f7dd2555eb53799526f63fd9783f5af5141132",
+        "turn-multi-match": "066234bc1cd83e4fded59d27b60e1ba3c0f48b98903b8ac1a994b3f9f7e11a9f",
+        "turn-multi-peer": "e3e473c2a0672b176ab803f11ef81e76e09121787ffa1cc5b8db030b7ddc7201"
+      },
+      "scores": {
+        "L 45": {
+          "own": 0.8284,
+          "closestAlternative": "arun",
+          "scores": {
+            "orla": 0.5955,
+            "arun": 0.8091,
+            "mara": 0.6524,
+            "ivar": 0.8284,
+            "ren": 0.689
+          },
+          "gap": 0.0193,
+          "available": 4
+        },
+        "R 45": {
+          "own": 0.8286,
+          "closestAlternative": "arun",
+          "scores": {
+            "orla": 0.6147,
+            "arun": 0.7627,
+            "mara": 0.5673,
+            "ivar": 0.8286,
+            "ren": 0.4741
+          },
+          "gap": 0.0659,
+          "available": 4
+        }
+      }
+    },
+    "ren": {
+      "source": "859ff05f9fb402feba59b4ffca88b5b163d3683419acb5c6574617cb5380bb35",
+      "keys": {
+        "turn-multi-sample": "9d479e9b1a64ba985bf77a78fa9bcbff97129da5a788274e828823741b6eba35",
+        "turn-multi-match": "a0a3957d30953834d7d1598b261468b598c45388ae49d130703539916bdf23e3",
+        "turn-multi-peer": "aefcc38c392db6a504c086aa13c190662ce43d3b462e6c15fe3195fe2ce6c430"
+      },
+      "scores": {
+        "L 45": {
+          "own": 0.771,
+          "closestAlternative": "orla",
+          "scores": {
+            "orla": 0.6844,
+            "arun": 0.4863,
+            "mara": 0.6188,
+            "ivar": 0.4737,
+            "ren": 0.771
+          },
+          "gap": 0.0866,
+          "available": 4
+        },
+        "R 45": {
+          "own": 0.771,
+          "closestAlternative": "ivar",
+          "scores": {
+            "orla": 0.6331,
+            "arun": 0.6435,
+            "mara": 0.668,
+            "ivar": 0.6892,
+            "ren": 0.771
+          },
+          "gap": 0.0818,
+          "available": 4
+        }
+      }
+    }
+  },
+  "guide": {
+    "orla": {
+      "source": "28d1fcbc1510abab89f634c4674131cacf795e19649329dc4c77b99b537b9169",
+      "keys": {
+        "turn-guide-sample": "a24eda59d56c23929f6b0c93c9d44b7d69061958ca9960fa2d754d67596f1b6c",
+        "turn-guide-match": "2f09f7e4f4282dd82a6c34058df60f7f26fc152bb752b0940975f34367a3cb36",
+        "turn-guide-peer": "18af042b54dfba2ab4bc70d5ce138e856981534ed1b16bcec0dd980b27100633"
+      },
+      "scores": {
+        "Front": {
+          "own": 0.9144,
+          "closestAlternative": "mara",
+          "scores": {
+            "orla": 0.9144,
+            "arun": 0.5199,
+            "mara": 0.7748,
+            "ivar": 0.493,
+            "ren": 0.7518,
+            "sanaa": 0.4677,
+            "lev": 0.4937
+          },
+          "gap": 0.1396,
+          "available": 6
+        },
+        "L 45": {
+          "own": 0.8307,
+          "closestAlternative": "ren",
+          "scores": {
+            "orla": 0.8307,
+            "arun": 0.678,
+            "mara": 0.7405,
+            "ivar": 0.6503,
+            "ren": 0.762,
+            "sanaa": 0.5329,
+            "lev": 0.7053
+          },
+          "gap": 0.0687,
+          "available": 6
+        },
+        "R 45": {
+          "own": 0.8081,
+          "closestAlternative": "mara",
+          "scores": {
+            "orla": 0.8081,
+            "arun": 0.5927,
+            "mara": 0.7825,
+            "ivar": 0.6352,
+            "ren": 0.7355,
+            "sanaa": 0.5981,
+            "lev": 0.6869
+          },
+          "gap": 0.0256,
+          "available": 6
+        }
+      }
+    },
+    "arun": {
+      "source": "30b428c14730f056f0db258ed4c30f77ee5a1afd70b4828980ec2463441f5812",
+      "keys": {
+        "turn-guide-sample": "37ff9c64f4304a3393824ff1bd1945ae7e8d641baa58812fea526f061195171f",
+        "turn-guide-match": "f91a639fa87d08ed14a60af6b7eed74116d35f003f53a66a1b2bedb246a5b4eb",
+        "turn-guide-peer": "36c202b343a935534273cd1b3ba956f54791778f6bf03404b0dbc6257e21071d"
+      },
+      "scores": {
+        "Front": {
+          "own": 0.9334,
+          "closestAlternative": "mara",
+          "scores": {
+            "orla": 0.6306,
+            "arun": 0.9334,
+            "mara": 0.6911,
+            "ivar": 0.579,
+            "ren": 0.6707,
+            "sanaa": 0.4782,
+            "lev": 0.6503
+          },
+          "gap": 0.2423,
+          "available": 6
+        },
+        "L 45": {
+          "own": 0.847,
+          "closestAlternative": "mara",
+          "scores": {
+            "orla": 0.7334,
+            "arun": 0.847,
+            "mara": 0.7575,
+            "ivar": 0.6943,
+            "ren": 0.6952,
+            "sanaa": 0.6492,
+            "lev": 0.6089
+          },
+          "gap": 0.0895,
+          "available": 6
+        },
+        "R 45": {
+          "own": 0.8965,
+          "closestAlternative": "ren",
+          "scores": {
+            "orla": 0.5453,
+            "arun": 0.8965,
+            "mara": 0.5843,
+            "ivar": 0.59,
+            "ren": 0.5987,
+            "sanaa": 0.5047,
+            "lev": 0.5335
+          },
+          "gap": 0.2978,
+          "available": 6
+        }
+      }
+    },
+    "mara": {
+      "source": "37e2b724a0041a0475bcb9e131e16a0b7863c6ff9aad22ec95031bb1752557ba",
+      "keys": {
+        "turn-guide-sample": "c6fa559f571a0640d644281ed66e1b82fc457980a1356dfdf0c8b4bf1169f080",
+        "turn-guide-match": "c65f56890b020d7d6aa2c9abb421a048876caedf961d40a18b3c0db470e05a8f",
+        "turn-guide-peer": "6e121eeab8f93842e88935e4a2a932bda4183ec5ad1d64c65c66be34ffddc09c"
+      },
+      "scores": {
+        "Front": {
+          "own": 0.9704,
+          "closestAlternative": "ren",
+          "scores": {
+            "orla": 0.7252,
+            "arun": 0.5801,
+            "mara": 0.9704,
+            "ivar": 0.3931,
+            "ren": 0.7665,
+            "sanaa": 0.6231,
+            "lev": 0.6151
+          },
+          "gap": 0.2039,
+          "available": 6
+        },
+        "L 45": {
+          "own": 0.9014,
+          "closestAlternative": "orla",
+          "scores": {
+            "orla": 0.8127,
+            "arun": 0.7405,
+            "mara": 0.9014,
+            "ivar": 0.6124,
+            "ren": 0.7978,
+            "sanaa": 0.6469,
+            "lev": 0.6127
+          },
+          "gap": 0.0887,
+          "available": 6
+        },
+        "R 45": {
+          "own": 0.9124,
+          "closestAlternative": "ren",
+          "scores": {
+            "orla": 0.7643,
+            "arun": 0.6359,
+            "mara": 0.9124,
+            "ivar": 0.5409,
+            "ren": 0.7874,
+            "sanaa": 0.6766,
+            "lev": 0.6316
+          },
+          "gap": 0.125,
+          "available": 6
+        }
+      }
+    },
+    "ivar": {
+      "source": "18b3ec4a4efa934e33ac16e23db58ffd1db54d530c972495acf5d6d65dce5a00",
+      "keys": {
+        "turn-guide-sample": "4b8352852533fb8775fe8651f36b5543b587b35764d99dd6114afbb134d81c36",
+        "turn-guide-match": "202b298d9329a2b94e662af8f1219f17247b896763d8c183ec71fd893a7ef3ad",
+        "turn-guide-peer": "04a312824a3a812868532dfc5c87eadd7d6b225262e7e81fc0b1b8e97a0ea4b1"
+      },
+      "scores": {
+        "Front": {
+          "own": 0.9352,
+          "closestAlternative": "arun",
+          "scores": {
+            "orla": 0.542,
+            "arun": 0.6194,
+            "mara": 0.4383,
+            "ivar": 0.9352,
+            "ren": 0.5272,
+            "sanaa": 0.3559,
+            "lev": 0.5182
+          },
+          "gap": 0.3158,
+          "available": 6
+        },
+        "L 45": {
+          "own": 0.928,
+          "closestAlternative": "arun",
+          "scores": {
+            "orla": 0.6864,
+            "arun": 0.764,
+            "mara": 0.6554,
+            "ivar": 0.928,
+            "ren": 0.6378,
+            "sanaa": 0.5486,
+            "lev": 0.6951
+          },
+          "gap": 0.164,
+          "available": 6
+        },
+        "R 45": {
+          "own": 0.8442,
+          "closestAlternative": "arun",
+          "scores": {
+            "orla": 0.6169,
+            "arun": 0.7336,
+            "mara": 0.5942,
+            "ivar": 0.8442,
+            "ren": 0.6148,
+            "sanaa": 0.5125,
+            "lev": 0.6396
+          },
+          "gap": 0.1106,
+          "available": 6
+        }
+      }
+    },
+    "ren": {
+      "source": "0d4cd0337b3cb67b1a9606fb762adf70ac0b838c86cfcebb1549ac4de9f85b17",
+      "keys": {
+        "turn-guide-sample": "3efc8a4044e89f7edf023d72f4eba8ac946637ce4be8a65f69bdc4a2b091dc23",
+        "turn-guide-match": "092091c57ade57eaa065cd3350fde830c86f2eeafffbec1f0486efe6d8ddb9fe",
+        "turn-guide-peer": "385c9e5d3d3947cce01ab7cbff8924299cb6b27c75c35c8a7bf27a30564dc7d6"
+      },
+      "scores": {
+        "Front": {
+          "own": 0.9684,
+          "closestAlternative": "orla",
+          "scores": {
+            "orla": 0.8257,
+            "arun": 0.6237,
+            "mara": 0.8244,
+            "ivar": 0.5017,
+            "ren": 0.9684,
+            "sanaa": 0.5567,
+            "lev": 0.4853
+          },
+          "gap": 0.1427,
+          "available": 6
+        },
+        "L 45": {
+          "own": 0.8837,
+          "closestAlternative": "orla",
+          "scores": {
+            "orla": 0.6895,
+            "arun": 0.557,
+            "mara": 0.6599,
+            "ivar": 0.4879,
+            "ren": 0.8837,
+            "sanaa": 0.669,
+            "lev": 0.4542
+          },
+          "gap": 0.1942,
+          "available": 6
+        },
+        "R 45": {
+          "own": 0.9151,
+          "closestAlternative": "mara",
+          "scores": {
+            "orla": 0.7342,
+            "arun": 0.6892,
+            "mara": 0.7495,
+            "ivar": 0.5277,
+            "ren": 0.9151,
+            "sanaa": 0.5725,
+            "lev": 0.465
+          },
+          "gap": 0.1656,
+          "available": 6
+        }
+      }
+    },
+    "sanaa": {
+      "source": "b273fa54602d5ea0853a7dd4803279902af44b887eaf1ecd0d28da73dcd33948",
+      "keys": {
+        "turn-guide-sample": "97e72d06029d9ae0ca77cb157c86e85431418bde7467f0147f0256da887919e8",
+        "turn-guide-match": "8dec39582f4d94f3b6c0f01d02f183ea684136a9631d3b8ab9a89b3d2b940b27",
+        "turn-guide-peer": "c17bfc63e8f283ec8fc09311bb67d4ffa117918c00e2c00a11a353431b0a67a8"
+      },
+      "scores": {
+        "Front": {
+          "own": 0.9403,
+          "closestAlternative": "mara",
+          "scores": {
+            "orla": 0.4073,
+            "arun": 0.4351,
+            "mara": 0.5861,
+            "ivar": 0.3356,
+            "ren": 0.4846,
+            "sanaa": 0.9403,
+            "lev": 0.511
+          },
+          "gap": 0.3542,
+          "available": 6
+        },
+        "L 45": {
+          "own": 0.8106,
+          "closestAlternative": "ren",
+          "scores": {
+            "orla": 0.5778,
+            "arun": 0.5627,
+            "mara": 0.6353,
+            "ivar": 0.51,
+            "ren": 0.6582,
+            "sanaa": 0.8106,
+            "lev": 0.5221
+          },
+          "gap": 0.1524,
+          "available": 6
+        },
+        "R 45": {
+          "own": 0.8987,
+          "closestAlternative": "ren",
+          "scores": {
+            "orla": 0.4709,
+            "arun": 0.5556,
+            "mara": 0.5251,
+            "ivar": 0.4388,
+            "ren": 0.5907,
+            "sanaa": 0.8987,
+            "lev": 0.4099
+          },
+          "gap": 0.308,
+          "available": 6
+        }
+      }
+    },
+    "lev": {
+      "source": "66560a84019533f90786124fe6d0f562917f81aed3cba3c531e05273e3bd99da",
+      "keys": {
+        "turn-guide-sample": "00af663d695104e262c3fb5a502e5f1936679a692d3d439c839dc39e59e87df9",
+        "turn-guide-match": "d2d8d81cc935ccb9d49132ac57f216fcfe4ea60b568518945eee463ceec29c66",
+        "turn-guide-peer": "8a550da66eff65184182338b199d28efcac1c390a93c7ea2efcb0db35e91789b"
+      },
+      "scores": {
+        "Front": {
+          "own": 0.9025,
+          "closestAlternative": "arun",
+          "scores": {
+            "orla": 0.4041,
+            "arun": 0.5637,
+            "mara": 0.5442,
+            "ivar": 0.5431,
+            "ren": 0.4104,
+            "sanaa": 0.4662,
+            "lev": 0.9025
+          },
+          "gap": 0.3388,
+          "available": 6
+        },
+        "L 45": {
+          "own": 0.8337,
+          "closestAlternative": "ivar",
+          "scores": {
+            "orla": 0.6605,
+            "arun": 0.745,
+            "mara": 0.6153,
+            "ivar": 0.8232,
+            "ren": 0.5732,
+            "sanaa": 0.5099,
+            "lev": 0.8337
+          },
+          "gap": 0.0105,
+          "available": 6
+        },
+        "R 45": {
+          "own": 0.8455,
+          "closestAlternative": "ivar",
+          "scores": {
+            "orla": 0.6777,
+            "arun": 0.745,
+            "mara": 0.6803,
+            "ivar": 0.7957,
+            "ren": 0.6075,
+            "sanaa": 0.5252,
+            "lev": 0.8455
+          },
+          "gap": 0.0498,
+          "available": 6
+        }
+      }
+    }
+  }
+}

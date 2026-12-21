@@ -241,6 +241,22 @@ The [contract](freeze.json) was committed in `a42e04d` before either test. Both 
 - [Lev](http://127.0.0.1:5204/references/?study=selected&person=lev) has good coverage of the upper back (98.1%) and hip sides (35.8%). Only 5.7% of the centre front qualifies. The [right oblique](http://127.0.0.1:5204/references/?study=offset&person=lev&u=R+45&v=R+45) improves from 64.0% to 80.8% below the head on a 14.5 px translation. The [underside head field](http://127.0.0.1:5204/references/?study=headtrust&person=lev) loses 9.0% to back-facing directions. This pre-existing input produced the largest rejection in the seven. Exclude these samples. The separate [thumb-edge check](http://127.0.0.1:5204/references/?study=parttrust&person=sanaa) rejects 1.6% on Sanaa.
 - Repeating the identity ranking against **all seven** retains the top match for 21/21 faces. [Lev's left oblique](http://127.0.0.1:5204/references/?set=c9919b157bd0045c73dd5cfa38a6ba1c6eda90c2e934c4b9b25d9fbf759e8ff6&tab=face&u=L+45&v=L+45) beats Ivar by only .0105. The minimum gap for Sanaa is .1524. The score uses registered luminance structure. It can reward similar lighting, expression or camera. Median fine correlation between the two head angles is .105 over 14 pairs, falling to −.0025 on the finest quiet residual. The exact registration control yields .979, dropping to .088 one pixel away.
 
+### Identity within a turn
+
+[Closest selected pair](http://127.0.0.1:5204/references/?study=contourmatch&person=ren&u=R+45&v=R+45) · [Other person at the same angle](http://127.0.0.1:5204/references/?study=contourpeer&person=ren&u=R+45&v=R+45) · [Scores](turns.json) · [Script](turns.py)
+
+The earlier head is a useful anchor. The production need is for the body to depict a stable person across views. As a supplementary check, ignore the guide and compare each forward oblique on the same body sheet to a horizontal reflection from the other side. Compare that same query to every other person's reflected opposite view in the trial. Use the same registered central ellipse and filtered luminance as the guide screen. Reverse the query direction too. These two rankings share the same face pair. Shared lighting, asymmetry and differing yaw can all move the scores.
+
+| Test | Candidates per query | Own face ranked highest | Smallest gap over a different face |
+| --- | ---: | ---: | ---: |
+| [One tile · original experiment](http://127.0.0.1:5204/references/?study=finematch&person=orla&u=R+45&v=R+45) | 5 | 9 / 10 | −.0347 |
+| [Eight tiles · original experiment](http://127.0.0.1:5204/references/?study=multimatch&person=orla&u=R+45&v=R+45) | 5 | 9 / 10 | −.0593 |
+| Selected bodies | 7 | 14 / 14 | +.0249 |
+| [Original head turns](http://127.0.0.1:5204/references/?study=headmatch&person=lev) | 7 | 13 / 14 | −.0057 |
+| [Selected bodies against their actual head guides](http://127.0.0.1:5204/references/?study=guidematch&person=lev) | 7 | 21 / 21 | +.0105 |
+
+The final row repeats the frozen same-angle guide comparison, including the front. It agrees with the full cast report. Only the four rows above it compare opposite views. The original one- and eight-tile conditions both put Mara ahead of Orla in one direction, even though eight tiles improved the guide score. The final sheets involve fresh draws and a new coverage brief. Keep eight anchors because they cost no extra request and improved correspondence with the design. This comparison alone gives no evidence that they improve consistency within a turn. In the [head control](http://127.0.0.1:5204/references/?study=headpeer&person=lev), Ivar narrowly beats Lev despite obvious visual differences. Use the rank as a prompt to inspect the two images. Avoid automatic rejection or transferring marks between sides.
+
 ### Body samples
 
 [Upper back](http://127.0.0.1:5204/references/?study=bodyskin&person=orla) · [Reduction control](http://127.0.0.1:5204/references/?study=bodycontrol&person=orla) · [Sanaa’s forearm](http://127.0.0.1:5204/references/?study=bodyskin&person=sanaa&u=Forearm&v=Forearm) · [Measurements](skin_overlaps.json) · [Script](body_samples.py)

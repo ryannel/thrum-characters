@@ -101,6 +101,7 @@ th:first-child,td:first-child{text-align:left}
 #guide[open] summary{font-weight:600}
 #sampling{margin:0 0 12px;font-variant-numeric:tabular-nums;font-size:13px}
 #bandscore{color:var(--quiet);flex:1 1 540px}
+#bandscore.alert{color:var(--gold)}
 #origin{border:1px solid var(--line);border-radius:6px;padding:7px 10px}
 #bend{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:10px 0;color:var(--quiet);font-size:13px}
 #bend span{display:inline-flex;gap:5px;align-items:center}

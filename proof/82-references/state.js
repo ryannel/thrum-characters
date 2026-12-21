@@ -50,7 +50,7 @@ export function focus(frame,region,kind){
   const [x,y,w,h]=frame.box,mid=x+w/2
   if(frame.face&&['Face','Cheek'].includes(region)){
     const {eyes:[a,b],pupil:p}=frame.face
-    return region==='Face'?[a,b+.05*p,p*3.95]:[a+.59*p,b+.39*p,p*.84]
+    return region==='Face'?[a,b+.05*p,p*3.95]:[a+(frame.reflected?-.59:.59)*p,b+.39*p,p*.84]
   }
   if(kind==='body'){
     const [dx,t,span]=({Face:[0,.075,.19],Cheek:[0,.09,.07],Torso:[0,.285,.34],
@@ -63,7 +63,8 @@ export function viewport(s,i,f,kind,w,h,ratio){
   const [cx,cy,span]=focus(f,s.region,kind)
   const [x,y,z]=i?[s.X,s.Y,s.Z]:[s.x,s.y,s.z]
   const scale=(s.native?1/ratio:Math.min(w,h)/span)*z
-  return {scale,left:w/2-(cx+x*span)*scale,top:h/2-(cy+y*span)*scale,span}
+  const sx=f.reflected?-scale:scale
+  return {scale,sx,left:w/2-cx*sx-x*span*scale,top:h/2-(cy+y*span)*scale,span}
 }
 export function conflictQuery(person,survey,region){
   const {pair,triangle}=survey.probes.relaxed.examples[region]

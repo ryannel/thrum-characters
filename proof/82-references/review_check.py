@@ -172,6 +172,30 @@ def check(browser, names, full=False):
             page = visit("references/?study=offset&person=" + name)
             assert "below head" in page.locator(".readout").first.inner_text()
             page.close()
+        if "turn-contour-sample" in index[name]:
+            page = visit("references/?study=contourmatch&person=" + name)
+            assert "7 characters" in page.locator("#bandscore").inner_text()
+            assert "reflected" in page.locator(".readout").last.inner_text()
+            other = page.locator("#origin").get_attribute("href")
+            page.locator("#mark").click()
+            page.locator("canvas").last.click(position={"x": 298, "y": 192})
+            query = parse_qs(urlsplit(page.url).query)
+            assert query["on"] == ["b"]
+            original = page.url[len(URL) :]
+            dot = page.locator("figure i").last
+            assert dot.is_visible()
+            box = dot.bounding_box()
+            page.close()
+            page = visit(original)
+            assert page.locator("figure i").last.bounding_box() == box
+            page.close()
+            page = visit("references/" + other, 390)
+            assert "Control only" in page.locator("#topic").inner_text()
+            assert (
+                page.locator("article strong").last.inner_text()
+                != "B · " + name.title()
+            )
+            page.close()
         if "mask-edges" in index[name]:
             page = visit("references/?study=edges&person=" + name, 390)
             assert page.locator("#bend").is_visible()

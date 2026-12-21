@@ -535,6 +535,19 @@ class RegistryTest(unittest.TestCase):
 
 
 class TransferTest(unittest.TestCase):
+    def test_reflection_follows_pixel_centres_and_does_not_force_a_win(self):
+        study = local("turns")
+        face = dict(eyes=[211, 195], axis=[0.8, 0.6], pupil=58)
+        reflected = study.reflection(face, 422)
+        self.assertEqual(reflected["eyes"], [210, 195])
+        self.assertEqual(reflected["axis"], [0.8, -0.6])
+        self.assertEqual(study.reflection(reflected, 422), face)
+        a = np.arange(7, dtype="f")
+        ranked = study.rank("first", a, {"first": -a, "other": a})
+        self.assertEqual(ranked["own"], -1)
+        self.assertEqual(ranked["gap"], -2)
+        self.assertEqual(ranked["closestAlternative"], "other")
+
     def test_matched_material_edge_reports_a_known_turn_and_rejects_occlusion(self):
         study = local("seam_review")
         # A 60-degree crease is exactly on the upper blue edge. The reverse
