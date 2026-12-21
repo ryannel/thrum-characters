@@ -1,5 +1,7 @@
 # Orla • individual cameras after sign-off
 
+Start with [the selected ten photographs, supplementary maps and calibration comparisons](ORBIT.md#selected-inputs-and-remaining-contradictions). All three GPU rentals are closed. No more AI calls are necessary for the recorded trials. Check the original file hashes with `THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_sensors.py --check`. The current selection is a development fit. The user asked for a solid Orla result before involving the rest of the cast.
+
 Start with the [ordered capture and sculpt](ORBIT.md#a-locked-surface-from-one-view-at-a-time). Use the control manifest for reproduction and the working manifest for the current plan. The exact [first stamp](ORBIT.md#first-stamp) and [closed fits](ORBIT.md#closing-the-surface-separately) answer different questions. Never swap in a closed fit for a locked stage. Keep earlier records, cameras and source bytes intact. The newest experiments are restricted to Orla. Both holdouts remain reserved.
 
 Run `THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_replay.py --history --check` to audit the private bank before a replay. Recreate a screenshot with `.venv/bin/python proof/83-body/h3_review_check.py --browser '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' 'study=URL'` using a pinned local URL. This check allows only the loopback viewer.

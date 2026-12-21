@@ -39,9 +39,13 @@ def inspect(browser, url, path):
         print(page.locator('#statsA').inner_text(),page.locator('#statsB').inner_text())
     else:
         have = parse_qs(urlsplit(page.url).query)
-        for k in ('a','b','u','v'):
+        for k in ('a','b','keepA','keepB','mx','my','cause','note'):
             if k in args and args[k]!=have.get(k):
                 raise ValueError(f'Wrong reference {k} in {page.url}')
+        for pair,selector in [('uv','.view'),('lr','.channel')]:
+            for i,k in enumerate(pair):
+                if k in args and page.locator('select'+selector).nth(i).input_value()!=args[k][0]:
+                    raise ValueError(f'Wrong active control {k} in {page.url}')
     if errors:
         raise ValueError(errors)
     path.parent.mkdir(parents=True,exist_ok=True)

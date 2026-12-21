@@ -8,7 +8,7 @@ import numpy as np
 import cv2
 from PIL import Image
 
-from h3_body import RAW, read
+from h3_body import RAW, HERE, read
 from h3_colour import detail_boxes
 from h3_outline import silhouette
 
@@ -80,11 +80,11 @@ def coordinates(box, field_shape, target_shape, size):
     return (slice(top,bottom),slice(left,right)),u,v
 
 
-def improve(normal, valid, native, ranges, box, size):
+def improve(normal, valid, native, ranges, box, size, *, original=None, weights=None):
     """Transfer local gradients only where both signals agree on coarse form."""
     tile,u,v = coordinates(box,native.shape[:2],valid.shape,size)
     h,w = native.shape[:2]
-    base = normal[tile]
+    base = (normal if original is None else original)[tile]
     truth = valid[tile]
     local = unit(native.astype('f'))
     ok = (local[:,:,2]>.1)&(ranges>0)&np.isfinite(ranges)
@@ -103,12 +103,35 @@ def improve(normal, valid, native, ranges, box, size):
     target = unit(fine+.57*(base-slow))
     revised = unit(base+weight[:,:,None]*(target-base))
     active = weight>.05
+    if weights is not None:
+        # Two foot windows can share pixels. Select the most reliable
+        # prediction at a pixel, never stack gradients from the same photo.
+        active &= weight>weights[tile]
+        weights[tile][active] = weight[active]
     stats = dict(samples=int(active.sum()),fraction=float(active.sum()/max(1,truth.sum())))
     if active.any():
         diff = np.degrees(np.arccos(np.clip(np.sum(revised[active]*base[active],axis=1),-1,1)))
         stats['medianDeg'],stats['p95Deg'] = np.percentile(diff,[50,95]).tolist()
-    normal[tile] = np.where(active[:,:,None],revised,base)
+    normal[tile] = np.where(active[:,:,None],revised,normal[tile])
     return stats
+
+
+def bind(photo):
+    """Include the exact supplementary predictions in this stage's dependency key."""
+    job = photo.meta["job"]
+    tiles = read(HERE/"h3-sensors.json").get(job)
+    if not tiles:
+        raise ValueError("Missing native-window pins for "+job)
+    return replace(photo,meta=dict(photo.meta,tiles=tiles))
+
+
+def extra(job, tiles):
+    from h3_sensors import plan, check
+    root = RAW/job
+    jobs = plan(RAW,[job],read(HERE/'h3-turns.json')['files'])
+    if tiles!=read(HERE/'h3-sensors.json')[job] or check(root,jobs[job])!=tiles:
+        raise ValueError("Native windows changed since selection")
+    return jobs[job]["regions"]
 
 
 def local_normals(photo, normal):
@@ -119,6 +142,8 @@ def local_normals(photo, normal):
     data = normal.copy()
     info = {}
     size = tuple(regions['full']['box'][2:])
+    tiles = photo.meta.get("tiles")
+    weight = np.zeros(data.shape[:2],'f') if tiles else None
     with np.load(root/'fields.npz',allow_pickle=False) as arrays:
         for name,box in detail_boxes(size,arrays['pose']).items():
             if name not in regions:
@@ -128,5 +153,12 @@ def local_normals(photo, normal):
             n,z = arrays['normal'+name],arrays['pointmap'+name][:,:,2]
             if n.shape[:2]!=z.shape or n.shape[:2][::-1]!=tuple(regions[name]['size']):
                 raise ValueError("Mismatched sensor sizes")
-            info[name]=improve(data,photo.view.valid,n,z,box,size)
+            info[name]=improve(data,photo.view.valid,n,z,box,size,original=normal if tiles else None,weights=weight)
+    if tiles:
+        supplementary = extra(photo.meta['job'],tiles)
+        with np.load(root/'tiles.npz',allow_pickle=False) as arrays:
+            for name,region in supplementary.items():
+                n,z = arrays['normal'+name],arrays['pointmap'+name][:,:,2]
+                info[name]=improve(data,photo.view.valid,n,z,region['box'],size,
+                                   original=normal,weights=weight)
     return data,info

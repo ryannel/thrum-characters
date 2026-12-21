@@ -24,6 +24,51 @@ def ball(yaw=0, pitch=0):
 
 
 class SequenceTest(unittest.TestCase):
+    def test_antipode_recovers_shared_outline_without_fitting_its_depth(self):
+        from sculpt.opposite import antipode
+        front,back=ball(),ball(180)
+        wrong=replace(back,camera=Camera(orbit(177,1),48.,[36.8,35.6,2.4]))
+        fitted,stats=antipode(front,wrong)
+        self.assertTrue(stats['accepted'])
+        self.assertLess(stats['after']['p95']*fitted.scale,.1)
+        self.assertLess(abs(fitted.scale-47.321),.04)
+        self.assertEqual(fitted.offset[2],2.4)
+        with self.assertRaises(ValueError):
+            antipode(front,ball(90))
+
+    def test_held_depth_offsets_keep_every_projected_pixel(self):
+        from sculpt.opposite import range_origin
+        a,b=ball(),ball(42)
+        incoming=replace(b,camera=replace(b.camera,offset=b.camera.offset+[0,0,.026]))
+        changed,check=range_origin([a],incoming)
+        self.assertTrue(check['accepted'])
+        self.assertLess(abs(changed.offset[2]),.003)
+        np.testing.assert_array_equal(changed.R,incoming.camera.R)
+        np.testing.assert_array_equal(changed.offset[:2],incoming.camera.offset[:2])
+        self.assertEqual(changed.scale,incoming.camera.scale)
+        unmodified,check=range_origin([a],incoming,max_step=.01)
+        self.assertFalse(check['accepted'])
+        self.assertIs(unmodified,incoming.camera)
+
+    def test_silhouette_witness_ignores_depth_and_accepts_substep_hits(self):
+        from sculpt.consistency import impossible
+        front = ball()
+        peers = [ball(85,10),ball(-90),ball(155,-15)]
+        self.assertFalse(impossible(front,peers,1.,step=.023,tolerance=.5).any())
+        thin = np.zeros_like(front.foreground)
+        thin[28:41,36]=True
+        back = replace(ball(180),foreground=thin,valid=thin)
+        shifted=replace(peers[1],foreground=thin,valid=thin,
+                        camera=Camera(orbit(-90,0),47.321,[36.55,36,0]))
+        rejects=impossible(front,[back,shifted],1.,step=.05,tolerance=.5)
+        self.assertFalse(rejects[30:39,36].any())
+        self.assertTrue(rejects[36,16])
+        self.assertFalse((rejects&~front.foreground).any())
+        with self.assertRaises(ValueError):
+            impossible(front,[front],1.)
+        with self.assertRaises(ValueError):
+            impossible(front,[replace(back,foreground=np.ones_like(thin))],1.)
+
     def test_paired_closure_welds_rim_and_keeps_real_front_hits(self):
         from sculpt import paired
         from depth.shell.surface import topology

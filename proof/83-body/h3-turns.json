@@ -511,6 +511,13 @@
       "image.png": "58b3d8557e3eb43ca4264c342e13b3c72776ec23493f415459b0b1934f6f178a",
       "receipt.json": "fc23cff65cdb0156ac949b26282fbc77d236b4590d25d3a35b6e89b79cc24f4a"
     },
+    "shot_orla_left135_side": {
+      "fields.json": "1ee3265626e591fbd4c5805497eb737d2494d6dcf8aaf4dd93a3b15e71dc2556",
+      "fields.npz": "c3680653b6e4d51e0325c07559d437f6b6d6fced2ad99f7ed1756845a0dc8154",
+      "graph.json": "9dce8f010942e74aef65f77c5c662dabd48b06f6b6c3b3b5ad0499c3a2145a98",
+      "image.png": "da99c82746ce52f8553e56182b626f7a17c027646f0eb6dc189d90ba233d4c4d",
+      "receipt.json": "bd20fbaf53b2011bb160a155b8a60c0d7dd000884dabc9f600371f6fa3b9b188"
+    },
     "shot_orla_left45_frame": {
       "fields.json": "910a0bd32411d7402184ecc930609e6e54d38e8b8938904dc286f29faa606bcd",
       "fields.npz": "71d126abb9058fe7f4633105debcd624a2befcb73185fc4de2078c3490bd13e0",
@@ -593,6 +600,13 @@
       "graph.json": "ddbec800182b998d6246c1a254a960c5975db1e0ff4a2745140eb5b3562523ad",
       "image.png": "682fb7659a713b16fc6913395bed67ce6e65be4ac8178dba194774dd85d785fe",
       "receipt.json": "c50acf3238e76858de0329c4dca5c5837c1f87293b7808698c29cc42f9a20094"
+    },
+    "shot_orla_right135_side": {
+      "fields.json": "494bd15d8253f43e81e0e122b3e6b2e3c802eddff3465d6954349692f7a277a1",
+      "fields.npz": "c274cb2b28ed93cbcaec25b7e21de6d2a92afc6218fe71e91f01715c0de2214a",
+      "graph.json": "959bcef60335fee5fb8336e5ec800979baf48789e004ed37e469560fffa7d8eb",
+      "image.png": "c845c48c4c3683967191a559e1798e01c3f56f5f67134c0e8bf4e60b6a68e972",
+      "receipt.json": "99704c35c51d1d83894a082cd075d497233afe537dd9b0f576886f95c1b35110"
     },
     "shot_orla_right45_pivot": {
       "fields.json": "bcff441837bd9cadb0609e94827147202c4633e2f96bc8256e451e67fab1b669",
@@ -1023,6 +1037,30 @@
       ],
       "title": "Orla \u00b7 missing views trial"
     },
+    "orbitAudit": {
+      "arcs": true,
+      "bilateral": true,
+      "calibrate": true,
+      "finding": "The two 45\u00b0 photos, Left and L 135 stayed out of the selected shape fits. Use the same Front and Rear to compare transferred colour. Right supplies the second axis only in this angle report.",
+      "jobs": [
+        "blend48",
+        "capture48_left45",
+        "capture48_right45",
+        "capture48_left",
+        "shot_orla_left135_back",
+        "capture48_right",
+        "capture48_rear4"
+      ],
+      "notes": {
+        "capture48_rear4": "Selected coverage. The median normal change at the upper edge is 0.58\u00b0 against 0.76\u00b0 nearby. Its depth step is 1.03\u00d7 nearby. No clear hard upper seam in these predictions. Check the leg gap, thumbs and ankles against the front."
+      },
+      "outline": "violet",
+      "poseAnchor": "Right",
+      "profiles": true,
+      "rangeAxes": true,
+      "title": "Orla \u00b7 Unused photos and anchors",
+      "valid": true
+    },
     "orbitBack": {
       "arcs": true,
       "bilateral": true,
@@ -1315,6 +1353,56 @@
       "title": "Orla \u00b7 Complete candidate",
       "valid": true
     },
+    "orbitSelected": {
+      "arcs": true,
+      "bilateral": true,
+      "calibrate": true,
+      "finding": "Ten individual 47.6 MP photographs for the ordered sculpt. Six supply the initial shape. Keep the high and low views for visibility. Inspect hand spread, head rotation and the blue edges. The 45\u00b0 and 135\u00b0 labels are requests. Use the measured cameras.",
+      "jobs": [
+        "blend48",
+        "shot_orla_left45_guide",
+        "shot_orla_high_camera",
+        "shot_orla_right45_pivot",
+        "shot_orla_left_pivot",
+        "capture48_right",
+        "capture48_rear4",
+        "shot_orla_left135_guide",
+        "shot_orla_right135_back",
+        "shot_orla_low_camera"
+      ],
+      "notes": {
+        "capture48_rear4": "Selected coverage. The median normal change at the upper edge is 0.58\u00b0 against 0.76\u00b0 nearby. Its depth step is 1.03\u00d7 nearby. No clear hard upper seam in these predictions. Check the leg gap, thumbs and ankles against the front."
+      },
+      "outline": "violet",
+      "poseAnchor": "Right",
+      "profiles": true,
+      "rangeAxes": true,
+      "title": "Orla \u00b7 Selected turn \u00b7 Orla",
+      "valid": true
+    },
+    "orbitSide": {
+      "arcs": true,
+      "bilateral": true,
+      "calibrate": true,
+      "finding": "Profile references gave two changes in arm pose. The left attempt faces almost straight back and the right has a wider, higher mark. Reject both for measurement.",
+      "jobs": [
+        "blend48",
+        "shot_orla_left45_guide",
+        "shot_orla_left135_side",
+        "capture48_right",
+        "shot_orla_right135_side",
+        "capture48_rear4"
+      ],
+      "notes": {
+        "capture48_rear4": "Selected coverage. The median normal change at the upper edge is 0.58\u00b0 against 0.76\u00b0 nearby. Its depth step is 1.03\u00d7 nearby. No clear hard upper seam in these predictions. Check the leg gap, thumbs and ankles against the front."
+      },
+      "outline": "violet",
+      "poseAnchor": "Right",
+      "profiles": true,
+      "rangeAxes": true,
+      "title": "Orla \u00b7 Starting from profiles",
+      "valid": true
+    },
     "orbitStandard": {
       "arcs": true,
       "bilateral": true,
@@ -1589,6 +1677,10 @@
       "title": "35\u00b0 \u00b7 words alone"
     }
   },
+  "limbWindows": [
+    "orbitLimbs",
+    "orbitSelectedDetail"
+  ],
   "local48": [
     "blend48",
     "capture48_left45"
@@ -1598,6 +1690,24 @@
       "blend48",
       "shot_orla_left45_guide",
       "shot_orla_high_camera",
+      "shot_orla_low_camera"
+    ],
+    "orbitLimbs": [
+      "blend48",
+      "capture48_right",
+      "shot_orla_left_pivot",
+      "capture48_rear4"
+    ],
+    "orbitSelectedDetail": [
+      "blend48",
+      "shot_orla_left45_guide",
+      "shot_orla_high_camera",
+      "shot_orla_right45_pivot",
+      "shot_orla_left_pivot",
+      "capture48_right",
+      "capture48_rear4",
+      "shot_orla_left135_guide",
+      "shot_orla_right135_back",
       "shot_orla_low_camera"
     ]
   },
@@ -1685,6 +1795,7 @@
     "native": "2ba7b2ed4a4d44ae8870cd8391507d05d038005089710af730fa383559b93c80",
     "opposite": "9deb4e95d57bb046c1119b2014dcf237d845c06d29eec3eb2a7d889713a1c670",
     "oppositeSkin": "63f45fa9618360a515a545c46cdb13f8f3f1c45a01eaed7a7eed108f1ccfaca1",
+    "orbitAudit": "ea4f40889ff260a00f844db0897e03a4eee67bc3b1b9f1e465ab7d9cee650a52",
     "orbitBack": "5b3a85e0dc9f840d209488ec939a6a9f242b76bf42e3f8686db31b91614632f2",
     "orbitBetween": "bd1303a044ec718827022f2caed11f2c5c3b89cdcf9e7f7759215b25e10abfd0",
     "orbitDetail": "dd27cd9abb3d844f0a8af9e2b58c8c463de359b4a67ad68de517eb4deac42c35",
@@ -1693,12 +1804,16 @@
     "orbitFrame": "ad4ef93b5ea65e19527c47e640e2613fc30c756d676e6441f43fb0214e9ba1a1",
     "orbitGuides": "7965b849d998cced095217061c81dd803cdf3f2436ebd0f0dcae63e7b6e5ab8c",
     "orbitLevel": "4e44f18e4cf21f83ec50bb9cae0c467318a308d2bc04be1715ac513f72c6da39",
+    "orbitLimbs": "efde9aa27562424b1cd2f8f2d0314a09be8a19e897d65262183bf93f1ba99b45",
     "orbitMasks": "61da368da9a2f37f51cf855d8d8127c06a5043a48f013da6518a0ef8c82979a5",
     "orbitOutline": "e559bd6cfbc12b9938795944c73e70b602be38d3ae8a780413db0d55b1e23973",
     "orbitPitch": "8ff88be7daa9722d056717abf0c73d939ace6bfe8a959a6eb1345e3ce6e5de27",
     "orbitPivot": "2978d4173738cd41598f9cadf4b8e0ff77e7b24f4da3deb15db4072d9e35fa4f",
     "orbitPose": "68aa4110a3964b456bf3a6b4eaa25294d398db549e04b3e9264c947368ac7187",
     "orbitReserve": "7895743209d4f26a7a52f21c9ca199c1459e7171fbe3e928217f313e58fb680e",
+    "orbitSelected": "d54e90dcc9887ca12371ceacc7b68bf39fa8d2ca1eab859b22ac9fdb2d6b8bd1",
+    "orbitSelectedDetail": "793623a3b9fefabbe610e58b197583e61ee0f482fdf867b9546ecb619cef23c9",
+    "orbitSide": "193576fb288115da2aae0399a18d6fd67eecd5e5c141fea72e0f2a6bbe77b672",
     "orbitStandard": "25fb4f37ad2139499d960000fa57556b693be287f51899e9fa0d0dc214f421ca",
     "orbitStart": "13e100ef408c427a91184dbe584d73c3f12e1732930c6f4591bf4fd4d5c90bca",
     "orbitTen": "da8e9ef33dd3c9334e2c721ea960316fe4f1917d3b8b7263664f14b2517caa56",

@@ -85,12 +85,36 @@ def publish(key):
     import json
     with zipfile.ZipFile(ROOT/(name+".zip")) as z:
         build=json.loads(z.read("run.json"))["builds"][cfg["stage"]]
+    return inspect(key,book,cfg,build,out["display"])
+
+
+def ordered(key,build,pairs,title,display):
+    """Keep held photographs distinct from fit photographs with the same requested angle."""
+    book=bank.read(INDEX)
+    if not key.startswith('orbit') or not key.isalnum():
+        raise ValueError("Choose a named study")
+    return inspect(key,book,dict(pairs=pairs,title=title),build,book["published"][display],ordered=True)
+
+
+def inspect(key,book,cfg,build,display,*,ordered=False):
     data=record(REVIEW,build)
     path=REVIEW/data["glb"]
     if h3.digest(path)!=path.stem:
         raise ValueError("Restore the pinned mesh")
     mesh,_=Surface.reload(path)
     views={f["name"]:f for f in data["frames"]}
+    if ordered:
+        if not data.get("closure") or not data["diagnostic"]["audit"]["closed"]:
+            raise ValueError("Choose a reloaded closed surface")
+        source=bank.read(bank.REVIEW/(display+".json"))
+        for name in {v for pair in cfg["pairs"] for v in pair}:
+            row=views[name]
+            angle=name.partition(" · ")[2] if name.startswith("Check ") else name
+            ref=source["frames"][angle]
+            if (ref["job"]!=row["job"] or ref["source"]!=book["files"][row["job"]]["image.png"]
+                    or (name.startswith("Check ") and row["used"])):
+                raise ValueError("Incorrect comparison photograph")
+            views[name]=dict(row,name=angle)
     frames,capacity,missing={},{},{}
     cache=bank.Cache(bank.BANK,False)
     for start,end in cfg["pairs"]:
@@ -113,7 +137,7 @@ def publish(key):
                 m["pixels"]=[(xy+v["origin"]).tolist() for xy,v in zip(m["pixels"],(first,second),strict=True)]
                 m["used"]=[views[v]["used"] for v in (start,end)]
                 m["fit"]=build
-                m["display"]=out["display"]
+                m["display"]=display
                 # The nearest clear window may be on a different feature,
                 # especially at sheet resolution. Never count that as skin
                 # from the proposed site, or count one patch twice.
@@ -137,6 +161,7 @@ def publish(key):
     with bank.updating(bank.REVIEW/"catalog.json") as catalog:
         catalog["orla"][role]=dict(title="H3 · "+cfg["title"],key=ident,views=list(frames),kind="detail")
     print(key,ident)
+    return ident
 
 
 if __name__=="__main__":

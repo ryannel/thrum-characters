@@ -188,3 +188,34 @@ Each entry is the mean over the four unseen cameras. [The two six-view sets](htt
 ### Another way to miss 135 degrees
 
 [Profile and back together](http://127.0.0.1:5204/references/?person=orla&a=bd1303a044ec718827022f2caed11f2c5c3b89cdcf9e7f7759215b25e10abfd0&b=5b3a85e0dc9f840d209488ec939a6a9f242b76bf42e3f8686db31b91614632f2&u=R+135&v=R+135&l=colour&r=colour) gave almost straight back views. Point-map wrist axes read −179° and −174°. The joint check could not resolve the first camera and read −166° on the second. Reject both. A symmetric head-to-body span alone would accept these images. Check the target as well.
+
+## Selected inputs and remaining contradictions
+
+[Inspect the ten originals](http://127.0.0.1:5204/references/?person=orla&a=d54e90dcc9887ca12371ceacc7b68bf39fa8d2ca1eab859b22ac9fdb2d6b8bd1&b=d54e90dcc9887ca12371ceacc7b68bf39fa8d2ca1eab859b22ac9fdb2d6b8bd1&u=Front&v=L+45&free=1&l=colour&r=colour). [The selected study](orla-orbit.json) pins Orla's working front, the selected rear and the actual job names. These are development photos, not a second sign-off on identity or proportions. The guide made from the early three-camera estimate survives in the left obliques and both elevations. The later unmodified MakeHuman control failed to hold the requested cameras. No guide supplies geometry to this sculpt.
+
+[Starting from one profile](http://127.0.0.1:5204/references/?person=orla&a=193576fb288115da2aae0399a18d6fd67eecd5e5c141fea72e0f2a6bbe77b672&b=d54e90dcc9887ca12371ceacc7b68bf39fa8d2ca1eab859b22ac9fdb2d6b8bd1&u=L+135&v=L+135&l=colour&r=colour) gave joint estimates of 135.3° and −131.6°. Both have inconsistent limb spans. The point map reports 163.9° and −152.4°. Arm positions and the right pigment contour also change. Reject both. Keep a second measurement of direction and compare the whole pose to the source before buying the next angle.
+
+The latest dedicated A40 in CA-MTL-1 was confirmed deleted at 23:57 UTC, 21 December 2026. Its 145.4 minutes at $0.615/h including disk cost approximately US$1.491. The provider checks for all three rentals indicate **$4.316 of $10**, subject to invoice rounding. No open rental remains. Check with `.venv/bin/python proof/83-body/pod_spend.py --closed`. Reservation, fetching, waiting and debugging are all in this estimate.
+
+### Test the silhouettes before carving
+
+[Find incompatible rays](http://127.0.0.1:5204/references/?person=orla&a=e1d67ce2e7614977e8cf39cec54fed22cc60a000d83f11a551ae8640a088cfcc&b=e1d67ce2e7614977e8cf39cec54fed22cc60a000d83f11a551ae8640a088cfcc&u=L+45&v=L+45&l=conflict6&r=conflict10) by reusing the head solver's ray search. For each foreground pixel centre, test a line extending one design height each side of the camera's origin plane. Other silhouettes receive a pixel of latitude plus the maximum displacement between 3 mm samples and rounding. An orange ray misses the expanded supports even with these allowances. Grey is inconclusive. The masks belong to the registered parallel cameras. Different perspective, pose and segmentation can all explain the failure.
+
+At a 180° turn the opposing depth measurements see almost nothing in common. At that angle the silhouettes should mirror each other. Fit only the incoming sensor to half-pixel contour crossings in the opposite camera, retaining part of each contour for validation. Never resample the source to match. The rear's mean test error fell from 6.06 mm to 3.46 mm at design scale. [Pairing additional directions](http://127.0.0.1:5204/references/?person=orla&a=e1d67ce2e7614977e8cf39cec54fed22cc60a000d83f11a551ae8640a088cfcc&b=023bc07f72808e8742dbd672eb6467e070b0d6eed5abd369c65d785f165652a9&u=L+45&v=L+45&l=conflict10&r=conflict10) reduced incompatible front rays from 31,470 to 12,607 but increased the rear share from 2.1 to 3.0%. The six-camera held outline fell from 88.1 to 87.2%. The ten-camera figure rose from 86.3 to 87.0%. Adjusting only range origins with the head solver's shared patches then changed the ten-camera withheld depth agreement from 54.0 to 54.2%. Preserve this as a sensitivity check.
+
+[Changing carving votes](http://127.0.0.1:5204/sculpt/?a=a1bb3e6a6e86eb400350faa0d1373f93df251085c79e4bf38b70e40c6c16d064&b=69c81e0a1f7b06191be1badf64a5c72513ec938dda4c9a31ca39fef35065624a&v=0) lets only the original six silhouettes remove material. The other four supply range and directions at 35% weight. On the original calibration this recovered the missing hand and 87.9% withheld outline, without recovering individual fingers. Euler characteristic −2 and the forearm ridges remain warnings.
+
+### Local maps from one original
+
+[Inspect all fifty windows](http://127.0.0.1:5204/references/?person=orla&a=793623a3b9fefabbe610e58b197583e61ee0f482fdf867b9546ecb619cef23c9&b=793623a3b9fefabbe610e58b197583e61ee0f482fdf867b9546ecb619cef23c9&u=Front+other+hand&v=Front+other+hand&l=normal&r=nearNormal) and [the second hand in clay](http://127.0.0.1:5204/sculpt/?a=fe35c426684d805dbd51599332f67240897e249c5026c3c128f57fd7f3898fcf&b=cd260bf0bbd64a58715dcd0b57c47e76f83626cb4cf58257cf203cba27258ae3&v=0&z=7&x=.343&y=.039). The new predictions add 34 native windows to the original 16. The GPU measured normals and point maps separately. Pixel-centre mapping, camera, scale and whole-photo depth are shared. Where two foot crops overlap use only the stronger supported normal. No RGB is composited. Ignore apparently detailed background and check for straight bands at the finger joints.
+
+The [fourteen independent colour checks](http://127.0.0.1:5204/references/?person=orla&a=ca00fc4358a7658105d34e78f799e13c18ba23a3751a92d6e3dd7ac107768254&b=ca00fc4358a7658105d34e78f799e13c18ba23a3751a92d6e3dd7ac107768254&u=Cheek&v=Cheek&l=fine&r=obliqueFine) on the six-camera closure produced median fine-band correlation 0.014 across views, 0.941 for the same photograph after round-trip resampling, 0.626 after halving resolution and 0.239 for a single pixel shift. Each chip has 64 × 64 native pixels. These observations cannot establish pore correspondence. The result combines pose error, model inconsistency, light and registration.
+
+```sh
+export THRUM_OFFLINE=1
+.venv/bin/python proof/83-body/h3_sensors.py --check
+.venv/bin/python proof/83-body/h3_local.py --chapter orbitSelectedDetail
+.venv/bin/python proof/83-body/h3_sequence.py --profile opposingPairs --order front left45 right45 rear right left left135 right135 high low --held capture48_left45 capture48_right45 capture48_left shot_orla_left135_back --out .cache/body83/sequence/pairedAxis.json
+.venv/bin/python proof/83-body/h3_conflict.py .cache/body83/sequence/pairedAxis.json
+.venv/bin/python proof/83-body/h3_closure.py .cache/body83/sequence/pairedAxis.json --counts 6 10 --policy core --out .cache/body83/sequence/pairedAxis-core.json
+```

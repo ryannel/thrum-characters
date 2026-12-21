@@ -38,12 +38,19 @@ LIMIT = .02
 PROFILES["hybrid"] = dict(PROFILES["rim"],profiles=True)
 PROFILES["dense"] = dict(PROFILES["hybrid"],factor=2)
 PROFILES["detail"] = dict(PROFILES["dense"],local=True)
+PROFILES["supplement"] = dict(PROFILES["detail"],tiles=True)
+PROFILES["opposite"] = dict(PROFILES["detail"],opposite=True)
+PROFILES["oppositeTiles"] = dict(PROFILES["supplement"],opposite=True)
+PROFILES["opposingPairs"] = dict(PROFILES["opposite"],pairs=True)
+PROFILES["regional"] = dict(PROFILES["oppositeTiles"],pairs=True)
+PROFILES["balanced"] = dict(PROFILES["opposingPairs"],origin=True)
+PROFILES["balancedTiles"] = dict(PROFILES["regional"],origin=True)
 
 
 def fingerprint():
     import scipy
     files = [HERE/name for name in ('h3_body.py','h3_cameras.py','h3_colour.py','h3_angles.py',
-                                    'h3_outline.py','h3_sequence.py','h3_local_relief.py')]
+                                    'h3_outline.py','h3_sequence.py','h3_local_relief.py','h3_sensors.py')]
     for d in ('sculpt','depth','depth/shell'):
         files += [f for f in (ROOT/'pipeline'/d).iterdir() if f.suffix in ('.py','.cpp','.h')]
     files += list((ROOT/'pipeline').glob('raster.*'))
@@ -75,12 +82,33 @@ def prepare(photo, first, sequence, options):
         if not options['correct']:
             # Re-anchor the uncorrected range at the image centre.
             raw = replace(raw,meta=dict(raw.meta,slope=0.))
-        if options['align']:
+        if options.get("opposite") and photo.meta['angle']==[180,0]:
+            from sculpt.opposite import aligned
+            camera,info=aligned(first.view,raw.view)
+            raw=replace(raw,view=replace(raw.view,camera=camera),
+                        meta=dict(raw.meta,fit="opposite" if info["accepted"] else "no outline gain",opposite=info))
+        elif options['align']:
             use_bundle = ((options.get('fixed') and len(sequence.views)>=2) or
                           (options.get("profiles") and abs(photo.meta["angle"][0])==90))
             method = corroborate if use_bundle else refine
             raw = method(first,raw,sequence,working_view(raw,options['length'],mute=options['mute']))
-    return raw, working_view(raw,options['length'],mute=options['mute'])
+        if options.get("pairs") and photo.meta['angle']!=[180,0]:
+            from sculpt.opposite import antipode
+            peer = min(sequence.views,key=lambda p: p.camera.R[2]@raw.view.camera.R[2])
+            if peer.camera.R[2]@raw.view.camera.R[2] < -np.cos(np.deg2rad(10.)):
+                guess,trace = antipode(peer,raw.view)
+                previous = raw.meta.get('fit')
+                if trace['accepted']:
+                    raw = replace(raw,view=replace(raw.view,camera=guess))
+                raw=replace(raw,meta=dict(raw.meta,priorFit=previous,opposite=trace,
+                            fit="opposite" if trace["accepted"] else previous))
+    prepared = working_view(raw,options['length'],mute=options['mute'])
+    if options.get("origin") and first is not None:
+        from sculpt.opposite import range_origin
+        cam,trace=range_origin(sequence.views,prepared)
+        raw=replace(raw,view=replace(raw.view,camera=cam),meta=dict(raw.meta,rangeOrigin=trace))
+        prepared=replace(prepared,camera=cam)
+    return raw, prepared
 
 
 def save_stage(directory, seq, accepted):
@@ -163,7 +191,7 @@ def frames_for(cache, readings, span):
 def reference_for(cast,book,order):
     """Only point to a native review containing the actual ordered photographs."""
     jobs = {row["job"] for row in inputs(cast,book["files"],order)}
-    for role in ("orbitSelected","orbitTen"):
+    for role in ("orbitSelected","orbitReserve","orbitTen"):
         if jobs<=set(book["groups"].get(role,{}).get("jobs",())):
             return book["published"].get(role)
     return None
@@ -231,6 +259,9 @@ def run(cast, pins, profile, *, order=None, held=(), dry=False, reference=None, 
     cache = Cache(home,False)
     photos = [read_photo(r["job"],pins,span,factor=options.get('factor',1) if i==0 else 1)
               for i,r in enumerate(rows)]
+    if options.get('tiles'):
+        from h3_local_relief import bind
+        photos = [bind(p) for p in photos]
     history,accepted = solve(cache,rows,photos,options,fingerprint())
     controls = []
     for i,h in enumerate(held,1):

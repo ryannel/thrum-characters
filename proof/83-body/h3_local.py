@@ -1,6 +1,7 @@
 """What reaches the geometry models from one high-resolution full-body image?"""
 import argparse
 import copy
+from contextlib import ExitStack
 import re
 import cv2
 import numpy as np
@@ -66,22 +67,30 @@ def fields(cache,n,z,mask):
     return bank.image(cache,grey),bank.image(cache,vector)
 
 
-def report(cache,book,job):
+def report(cache,book,job,*,limbs=False):
     pins=book["files"][job]
     source=prepare_frame(cache,job,pins,book,current=True)
     label=NAMES[source["study"]["view"]]
     base=ROOT/job
     boxes=bank.read(base/"fields.json")["regions"]
     result={}
-    with np.load(base/"fields.npz",allow_pickle=False) as data, Image.open(base/"image.png") as original:
+    with np.load(base/"fields.npz",allow_pickle=False) as data, Image.open(base/"image.png") as original, ExitStack() as stack:
         n,z=unit(data["normal"]),data["pointmap"][:,:,2]
-        for suffix,box in detail_boxes(original.size,data["pose"]).items():
-            region=boxes[suffix]
+        targets = detail_boxes(original.size,data["pose"])
+        extra = {}
+        if limbs:
+            from h3_local_relief import extra as validate
+            extra = validate(job,bank.read(INDEX.with_name("h3-sensors.json"))[job])
+            tiles = stack.enter_context(np.load(base/'tiles.npz',allow_pickle=False))
+            targets.update({k:v['box'] for k,v in extra.items()})
+        for suffix,box in targets.items():
+            region = extra[suffix] if suffix in extra else boxes[suffix]
+            source_data = tiles if suffix in extra else data
             x,y,r,b=box
             if (list(box)!=region["box"] or region["input"]!=[r-x,b-y] or
                     region["size"]!=[768,1024]):
                 raise ValueError("Check registered native windows")
-            local=unit(data["normal"+suffix]),data["pointmap"+suffix][:,:,2]
+            local=unit(source_data["normal"+suffix]),source_data["pointmap"+suffix][:,:,2]
             shape=local[1].shape
             whole=unit(sample(n,box,shape,original.size)),sample(z,box,shape,original.size)
             rgb=original.crop(box).convert("RGB")
@@ -103,7 +112,7 @@ def report(cache,book,job):
                 round((r-x)*z.shape[1]/original.width),round((b-y)*z.shape[0]/original.height)])
             for k in ("edge","camera","focusEyes","blue","light","control"):
                 d.pop(k,None)
-            name=label+" "+suffix[1:]
+            name=label+" "+({"_other":"other hand","_footA":"foot A","_footB":"foot B"}.get(suffix,suffix[1:]))
             d["note"]="Same photo. Whole-frame fields resampled to this region versus an independent prediction on only this crop. Check the visible features before using either."
             result[name]=d
             print(name,d["window"])
@@ -120,10 +129,12 @@ def publish():
              "No new photograph. Each pair uses the identical area of one source image. Compare the features and the outline. Agreement is not anatomical ground truth.")
 
 
-def windows(name,jobs=None):
+def windows(name,jobs=None,*,limbs=False):
     """Same-photo detail. Require original pixels and separate crop predictions."""
     book = bank.read(INDEX)
     groups = book.setdefault("nativeWindows",{})
+    if not jobs:
+        limbs = name in book.get("limbWindows",[])
     if not re.fullmatch("orbit[A-Z][A-Za-z0-9]{0,20}",name):
         raise ValueError("Invalid name for native-window comparison")
     if jobs and (name in book["published"] or name in groups):
@@ -133,13 +144,15 @@ def windows(name,jobs=None):
     for job in jobs or groups[name]:
         if job not in book["files"] or not re.fullmatch("[a-z][a-z0-9_]{0,40}",job):
             raise ValueError("Expected a pinned photograph")
-        pair = report(cache,book,job)
+        pair = report(cache,book,job,limbs=limbs)
         if set(frames)&set(pair):
             raise ValueError("Pick one image per camera")
         frames.update(pair)
     seeds = " / ".join(map(str,sorted({h3.job_seed(f["study"]) for f in frames.values()})))
-    key = register(cache,frames,name,"Head and hand detail · "+name.removeprefix('orbit'),
-                   "One photograph per view. Compare the full-frame field with a separate prediction on its original head or hand pixels. Overlap can include background and hidden joints. Neither estimate establishes pore geometry.",
+    title = "Head, hands and feet" if limbs else "Head and hand detail"
+    area = "head, hand or foot" if limbs else "head or hand"
+    key = register(cache,frames,name,title+" · "+name.removeprefix('orbit'),
+                   f"One photograph per view. Compare the full-frame field with a separate prediction on its original {area} pixels. Overlap can include background and hidden joints. Neither estimate establishes pore geometry.",
                    seed=seeds)
     if jobs:
         # Preserve other comparison updates made while windows were built.
@@ -147,6 +160,8 @@ def windows(name,jobs=None):
         if name in current["published"] or any(current['files'][j]!=book['files'][j] for j in jobs):
             raise ValueError("Input changed while preparing windows")
         current.setdefault("nativeWindows",{})[name]=jobs
+        if limbs:
+            current.setdefault("limbWindows",[]).append(name)
         current["published"][name]=key
         h3.write(INDEX,current)
     elif key!=book["published"][name]:
@@ -157,10 +172,11 @@ def windows(name,jobs=None):
 if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--chapter")
+    cli.add_argument("--limbs",action="store_true",help="Include verified second-hand and foot predictions")
     cli.add_argument("--pin",nargs="+")
     args=cli.parse_args()
     if args.chapter:
-        windows(args.chapter,args.pin)
+        windows(args.chapter,args.pin,limbs=args.limbs)
     elif args.pin:
         cli.error("--pin requires --chapter")
     else:

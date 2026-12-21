@@ -64,15 +64,34 @@ def movement(before,after,views):
     return out
 
 
-def close(exposures,step,*,span=.38,blur=.86,passes=4,steps=2):
+def voting(exposures,policy):
+    """Keep the original fields. Limit which cameras can carve the outline."""
+    if policy=='full':
+        return exposures
+    if policy not in ('level','core','axes'):
+        raise ValueError("Unknown camera weighting")
+    selected=[]
+    for frame in exposures:
+        x,y,z=frame.camera.R[2]
+        # A profile yaw can differ from 90° after alignment. Use the actual axis.
+        axial=abs(y)<.26 and min(abs(x),abs(z))<.38
+        decisive=abs(y)<.26 and (policy=='level' or axial or (policy=='core' and z>0))
+        selected.append(frame if decisive else replace(frame,silhouette=False,gain=.35*frame.gain))
+    if sum(f.silhouette for f in selected)<2:
+        raise ValueError("At least two outline observations are required")
+    return selected
+
+
+def close(exposures,step,*,span=.38,blur=.86,passes=4,steps=2,policy='full'):
     """Use the head field at a physical scale suitable for body parts.
 
     Span here sets local integration lengths, not the character's height.
     """
+    exposures = voting(exposures,policy)
     data,origin = field.field(exposures,step,span,truncation=.16,slack=.04)
     v,t = surface.exterior(data,origin,step,blur=blur,close=1)
     del data
-    v = outline.fit_outline(v,t,exposures,span,step,passes=passes)
+    v = outline.fit_outline(v,t,[e for e in exposures if e.silhouette],span,step,passes=passes)
     v = normal_fit.refine(v,t,exposures,span,step,steps=steps)
     return Surface(v.astype('f').astype(float),t,np.zeros(len(v),'f'))
 
@@ -125,6 +144,10 @@ def one(cache, series, accepted, raw, exposures, count, settings, environment):
         diagnostic=result,settings=settings,
         stats=dict(topology=result['topology'],views=stats,unsupported=result['unknown'],supplied=result['unknown']))
     record['closure'] = record.pop('sequence')
+    if settings.get('policy','full')!='full':
+        record['label']+=' · '+settings['policy']
+        record['stage']+='-'+settings['policy']
+        record['decision']+=' Only the selected outlines carve the field. Other views supply lower-weight range and normals.'
     if keep:
         record.update(stage=f"paired-{count:02d}-{settings['step']}",
             label=f"{count:02d} · Front retained · {1000*settings['step']:g} mm",
@@ -164,8 +187,9 @@ if __name__=='__main__':
     cli.add_argument('--counts',nargs='+',type=int,required=True)
     cli.add_argument('--step',type=float,default=.006)
     cli.add_argument('--paired',action='store_true',help="Keep a rim stamp and estimate its far side")
+    cli.add_argument('--policy',choices=['full','level','core','axes'],default='full')
     cli.add_argument('--out',type=Path)
     args = cli.parse_args()
-    output = build(read(args.history),args.counts,dict(step=args.step,paired=args.paired))
+    output = build(read(args.history),args.counts,dict(step=args.step,paired=args.paired,policy=args.policy))
     suffix = '-paired' if args.paired else '-closed'
     atomic(args.out or OUTPUT/(args.history.stem+suffix+'.json'),encode(output))

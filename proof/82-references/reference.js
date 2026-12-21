@@ -290,6 +290,10 @@ function draw(){
       else if(s[channels[i]].startsWith('mesh'))label.push('Mannequin · inferred')
       else if(f.rearRead&&s[channels[i]]==='textureMargin')label.push('Candidate colour · '+(100*f.rearRead.clear[10]).toFixed(2)+'%')
       else if(f.result&&/^(requested|joints)Error$/.test(s[channels[i]]))label.push('Withheld outline · '+pct(f.result.diagnostic[s[channels[i]].replace('Error','')]))
+      else if(rows[i].conflicts&&s[channels[i]].startsWith('conflict')){
+        const score=rows[i].conflicts.observations[s[angles[i]]][s[channels[i]]]
+        label.push(pct(score.fraction)+' incompatible · '+score.rejected.toLocaleString('en')+' rays')
+      }
       else if(rows[i].selection&&s[channels[i]]==='eligible'){
         const score=rows[i].selection.area.Body[s[subsetKey(i)]]
         label.push(pct(score[2])+' clear · '+pct(score[3])+' repeated')
@@ -555,6 +559,10 @@ function showH3(){
           {u:target,v:target,l:'eligible',r:'eligible'})
       }
       const angle=orbit.views.includes(v)?v:'L 45'
+      const conflict=pick('orbitConflicts')||pick('orbitFirstConflicts')
+      pair('Outline conflicts',conflict,conflict,'Fit',{u:angle,v:angle,l:'conflict6',r:'conflict10'})
+      const limbs=pick('orbitSelectedDetail')||pick('orbitLimbs')
+      pair('Hands & feet',limbs,limbs,'Fit',{u:'Front other hand',v:'Front other hand',l:'normal',r:'nearNormal'})
       if(set['h3-final']?.views.includes(angle))pair('Previous turn',pick('final'),orbit.key,s.region,{u:angle,v:angle})
       if(f.images.guide&&rows[i].role.startsWith('h3-orbit')){
         pair('Camera guide',id,id,'Fit',{u:v,v,l:'guide',r:'colour'})
@@ -564,13 +572,15 @@ function showH3(){
     if(f.images.arcSamples)pair('Edge samples',id,id,'Hips',{u:v,v,l:'arcSamples',r:'nearNormal'})
     if(f.images.outlineFit)pair('Fitted outline',id,id,'Fit',{u:v,v,l:'colour',r:'outlineFit'})
     if(!f.window&&rows[i].role.startsWith('h3-orbit')){
-      const local=set['h3-orbitSelectedDetail']||set['h3-orbitDetail']
-      for(const site of ['head','hand']){
+      for(const site of ['head','hand','other hand','foot A','foot B']){
         const label=v+' '+site
-        if(local?.views.includes(label)&&local.sources?.[label]===f.source)
+        const local=['orbitSelectedDetail','orbitLimbs','orbitDetail'].map(k=>set['h3-'+k])
+          .find(c=>c?.views.includes(label)&&c.sources?.[label]===f.source)
+        if(local)
           pair('Local '+site,local.key,local.key,'Fit',{u:label,v:label,l:'normal',r:'nearNormal'})
       }
     }
+    if(rows.some(r=>r.role.startsWith('h3-orbit')))destination=history
     pair('Design',set['signed-design']?.key,anchor,'Fit')
     pair('Face',pick('guide'),anchor)
     pair('Projection',pick('profiles'),pick('profiles'),'Torso',{u:'Left',v:'Right',free:1})
@@ -952,7 +962,16 @@ function showH3(){
         return [k,m.change,(row.size[0]*row.size[1]/1e6).toFixed(1),m.seed,Math.round(row.seconds)+' s',m.rms,m.tail,m.repeat]
       }))
   }
-  if(rows.every(r=>r.selection)&&[s.l,s.r].includes('eligible')){
+  if(rows.every(r=>r.conflicts)&&[s.l,s.r].every(c=>c.startsWith('conflict'))){
+    const [a,b]=rows.map(r=>r.conflicts)
+    $('reason').textContent='Orange marks pixels with no position along the camera ray that fits the other outlines. The grey area may still contain conflicts. These checks use the registered silhouettes alone.'
+    $('angleTable').hidden=false
+    table('angleNumbers','The selected camera never tests itself. Each check allows one extra pixel in every other view, plus a margin for the 3 mm ray spacing. Compare pose and camera placement before changing the surface.',
+      ['Photo','A other views','A conflicts','A share','B other views','B conflicts','B share'],rows[0].views.map(k=>{
+        const x=a.observations[k][s.l],y=b.observations[k][s.r]
+        return [k,...[x,y].flatMap(d=>[d.peers.length,d.rejected.toLocaleString('en'),pct(d.fraction)])]
+      }))
+  }else if(rows.every(r=>r.selection)&&[s.l,s.r].includes('eligible')){
     const [a,b]=rows.map(r=>r.selection)
     $('reason').textContent='Each camera button adds or removes a colour source. Green has at least two clear sources, amber one and grey none. Blue marks pigment in any of the ten photos. Pink marks a conflict between pigment and a selected colour source. Both are excluded.'
     $('angleTable').hidden=false
@@ -1040,6 +1059,8 @@ async function update(){
     channelLabels.bend='Normal change'
     channelLabels.arcSamples='Upper edge samples'
     channelLabels.outlineFit='Fitted outline'
+    if(row.conflicts)for(const [ch,cameras] of Object.entries(row.conflicts.sets))
+      channelLabels[ch]=cameras.length+' outlines · conflicts'
     if(f.result){
       for(const [k,text] of Object.entries({raw:'Raw fit',guard:'Hard exclusion',broad:'Gradual',volume:'Depth seed'})){
         channelLabels[k+'Normal']=text+' · normals'
