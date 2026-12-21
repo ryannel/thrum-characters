@@ -97,12 +97,6 @@ def catalog():
                             variant.get('growth')==groom.get('growth')):
                         card['hair'].setdefault('variants',{})[style]=hair_card(variant)
         card['pipeline']=build_route(ROOT/'sources'/name,item,card.get('hair'))
-        # A display role can change without altering the fitting recipe,
-        # regeneration receipts, sampled geometry or expression controls.
-        rolefile=ROOT/'sources'/name/'role.txt'
-        if rolefile.is_file() and not rolefile.is_symlink():
-            label=' '.join(rolefile.read_text(encoding='utf-8').split())
-            if label:card['role']=label[:64]
         actors.append(card)
     # Keep the published cast in production order as new subjects are added.
     # Additional private or batch builds follow in deterministic ID order.

@@ -2,7 +2,7 @@
 
 [Open the interactive study](study/arun/index.html) · [Casting portrait](arun.png) · [Turnaround](../../sources/arun/views.png) · [Observed density and direction](study/arun.jpg)
 
-Arun is a fictional 38-year-old Indian sound recordist. The [text-only prompt](prompt.txt) produced the casting photo. His [recipe](recipe.json) uses the stock head and dental settings. No hand-painted mask, edited portrait, mesh fix or person-specific threshold went into the build. The earlier motion prior is unchanged. The four-character [checkpoint](../60-photographic/README.md) remains in the main viewer.
+Arun is a fictional 38-year-old Indian man. The [text-only prompt](prompt.txt) produced the casting photo. His [recipe](recipe.json) uses the stock head and dental settings. No hand-painted mask, edited portrait, mesh fix or person-specific threshold went into the build. The earlier motion prior is unchanged. The four-character [checkpoint](../60-photographic/README.md) remains in the main viewer.
 
 ## What to inspect
 

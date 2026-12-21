@@ -8,7 +8,7 @@ Work at the repository root with the Python environment active and Node packages
 
 For [editable hair](hair.md), add `--hair recipe --hair-study-rgb --hair-roots` to the plan and execution commands. On a new ID this selects the reference solver. It requests a hair-only turnaround, a Tripo Studio volume and two fitted scalp images. Use `--hair-study` instead of `--hair-study-rgb` if depth and normal estimates are also wanted. Local presets `--hair swept`, `--hair crop`, `--hair curls` and `--hair knot` need no extra provider outputs. Keep `--hair recipe` on offline rebuilds so the head and groom are published together.
 
-Use a lowercase subject ID beginning with a letter. The ID stays in filenames and links. The display name, role and styling can change. Replace `june` and the example path with your own inputs. The command below decodes the image header, checks the recipe and reports the missing stages as JSON. It does not create the subject, read provider secrets or make requests.
+Use a lowercase subject ID beginning with a letter. The ID stays in filenames and links. The display name and styling can change. Replace `june` and the example path with your own inputs. The command below decodes the image header, checks the recipe and reports the missing stages as JSON. It does not create the subject, read provider secrets or make requests.
 
 ```sh
 python thrum.py create june --image /path/to/portrait.png --fitted --plan
@@ -43,10 +43,10 @@ The `create` command builds into a private work directory and promotes verified 
 
 1. Choose a well-resolved portrait with visible features and a usable licence. Provide an original or authorised likeness. A near-frontal image with neutral lips and readable brows is easiest to fit. The process reconstructs hidden anatomy from references and assumptions. It supports human proportions.
 2. Run `python thrum.py init june /path/to/portrait.png`. This stores an sRGB 2048-square concept with aspect-preserving borders, its hash and `sources/june/recipe.json`. It refuses to overwrite a subject. Use a new ID when changing the concept. Passing `--recipe /path/to/my.json` copies a preset at import time.
-3. The default recipe builds a portrait with a capped neck. You can leave the defaults intact. To steer the body prior, edit the display name, role, height in metres, age in years, normalised age and build controls. `frame` and `macro` select the CC0 base morphs using their original asset keys. The macro weights sum to one. The operator chooses these priors. `pupilSpanMm` sets the assumed pupil spacing for registration. `style` can retain its default for face studies.
+3. The default recipe builds a portrait with a capped neck. You can leave the defaults intact. To steer the body prior, edit the display name, height in metres, age in years, normalised age and build controls. `frame` and `macro` select the CC0 base morphs using their original asset keys. The macro weights sum to one. The operator chooses these priors. `pupilSpanMm` sets the assumed pupil spacing for registration. `style` can retain its default for face studies.
 4. Save `GEMINI_API_KEY` in a private `.env` using the layout of `.env.example`, or supply it in the process environment. Only capture commands require it. Keep paid Studio access in the authorised MCP host. The scripts do not extract browser credentials.
 
-For a public cast subtitle, save one short line in `sources/june/role.txt`. The catalog uses at most 64 characters. This label is independent of the fit and display name. Run the normal build to publish it.
+The viewer subtitle shows age and the design height in centimetres. Describe visible features, proportions, hair, garments and materials in the asset brief.
 
 ### Paid stages and the Studio handoff
 

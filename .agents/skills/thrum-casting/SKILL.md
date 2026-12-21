@@ -1,15 +1,15 @@
 ---
 name: thrum-casting
-description: Propose and inspect one clothed full-body character design from an existing Thrum portrait before any technical capture. Use for character art direction, likeness checks and body design sign-off.
+description: Describe a Thrum asset and inspect one clothed full-body proposal against its source portrait before technical capture. Use for silhouette, wardrobe and likeness review.
 ---
 
-# Thrum casting
+# Thrum asset review
 
-Start with the original portrait and the user's character brief. Agree on the role, wardrobe and silhouette. A portrait does not establish body proportions. An old technical turn is not a body design approval.
+Use only visible design attributes and supplied measurements. Keep the description to the face, hair, skin, build, garments and materials. Skip biographies, occupations, props and scene development. A portrait alone leaves the body unspecified. Keep design proposals distinct from measured features and approved technical shots.
 
-Use a fresh development slot in a copy of `proof/82-references/orla-look.json`. Pin the SHA-256 of `sources/<subject>/concept.png` and use only that portrait. Keep the existing Orla brief intact for replay.
+For a new development asset, copy the visual fields of `proof/82-references/orla-look.json`. Omit `archive`, choose a fresh `slot` such as `fieldlook2`, set `subject` and pin the SHA-256 of `sources/<subject>/concept.png` in `portrait`. Supply `identity`, `build` and `wardrobe`. The [five asset proposals](../../../proof/82-references/wardrobe.md) are options for review.
 
-- Plan with `.venv/bin/python proof/82-references/character_look.py BRIEF`. Check the prompt, one call, zero retries and spend estimate. Keep mockups at 2K. Discuss higher resolution first.
-- Only for an authorized generation, pass the printed pin with `--submit PIN`. Respect the local generation pause. A saved request is never an invitation to resubmit.
-- Replay offline with `.venv/bin/python proof/82-references/look_review.py BRIEF` and open its link on the shared viewer. Compare Fit, Face and native Cheek. Check expression, proportions, freckle placement and actual resolved detail. Landmark distance alone cannot establish likeness.
-- Show the full shot, comparison link and cost. Wait for the user's design decision. Preserve the original portrait for facial identity and the accepted full shot for silhouette and styling. Never promote a mockup to a sculpting reference automatically.
+- Plan with `.venv/bin/python proof/82-references/character_look.py BRIEF`. Inspect the prompt, one call, zero retries and spend estimate. Use 2K for mockups.
+- Only for an authorized generation, pass the printed pin with `--submit PIN`. Respect the local generation pause. Do not retry a saved request.
+- Replay offline with `.venv/bin/python proof/82-references/look_review.py BRIEF`. Open the printed link. Compare Fit, Face and native Cheek. Check expression, proportions, freckle placement and resolved detail. A still cannot verify cloth or soft tissue in motion.
+- Show the full shot, comparison link and cost. Wait for design sign-off. Keep the original portrait for facial identity and the accepted full shot for silhouette and styling. Never promote a mockup to a sculpting reference automatically.

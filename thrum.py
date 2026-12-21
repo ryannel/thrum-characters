@@ -37,10 +37,11 @@ def validated(data):
     from skin_relief import use_luminance
     from portrait_capture import use_pigment, local_atlas
     data=resolve_recipe(data)
+    data.pop('role', None)  # Legacy labels do not change asset identity.
     use_luminance(data)
     use_pigment(data)
     local_atlas(data)
-    for k in ('frame','name','role','ageYears','age','height','athletic','macro','style'):
+    for k in ('frame','name','ageYears','age','height','athletic','macro','style'):
         if k not in data:raise ValueError('Missing recipe field '+k)
     if data['frame'] not in ['female','male']:raise ValueError('Unknown frame')
     if not all(0<=data[k]<=1 for k in ('age','athletic')):raise ValueError('Age and athletic are normalized weights')
@@ -56,6 +57,7 @@ def new_recipe(name,path,photographic=False):
     cfg=json.loads(path.read_text())
     if path.resolve() in {(ROOT/'templates'/p).resolve() for p in ('recipe.json','recipe-wardrobe.json')}:
         cfg['name']=name.title()
+    cfg.pop('role', None)
     cfg.setdefault('faceOnly',True)
     if photographic:cfg['captureProfile']='photographic'
     validated(cfg)
@@ -118,7 +120,7 @@ def check_captures(d,*,fitted=False):
 def status(who):
     d=SOURCES/who
     cfg=recipe(d)
-    print(who,cfg['name'],'·',cfg.get('role',''))
+    print(who,cfg['name'],'·',cfg['ageYears'],'years ·',round(cfg['height']*100),'cm')
     receipt=ROOT/'exports'/who/'run.json'
     if receipt.is_file():
         job=json.loads(receipt.read_text())

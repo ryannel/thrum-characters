@@ -7,33 +7,35 @@ from pathlib import Path
 import capture
 
 
-def plan(brief, size="2K"):
-    name, role = brief["subject"], brief["role"]
-    if (
-        not re.fullmatch("[a-z]+", name)
-        or not re.fullmatch("fieldlook[0-9]*", role)
-        or name in ("sanaa", "lev")
-    ):
-        raise ValueError("Use a fresh development look slot")
+def portrait(brief):
+    name, slot = brief["subject"], brief["slot"]
+    if name not in capture.DEV or not re.fullmatch("fieldlook[0-9]*", slot):
+        raise ValueError("Use a development look slot")
     image = (capture.ROOT / "sources" / name / "concept.png").read_bytes()
     if capture.digest(image) != brief["portrait"]:
         raise ValueError("Portrait changed")
+    return image
+
+
+def plan(brief):
+    if set(brief) != {"subject", "slot", "portrait", "identity", "build", "wardrobe"}:
+        raise ValueError("Use a fresh visual brief with identity, build and wardrobe")
+    image = portrait(brief)
     prompt = "\n\n".join(
         [
-            "Create a single highly photorealistic full-length character portrait for a grounded narrative video game. The attached portrait is the definitive face of this fictional adult. Extend the shot to show this exact person in her world, as if photographed on location with the same camera. Her identity and the photographic detail in her face are the highest priority.",
+            "One photorealistic full-length image of the same fictional adult as the attached portrait. Preserve the exact facial proportions, skin detail and expression.",
             brief["identity"],
-            brief["brief"],
+            brief["build"],
             brief["wardrobe"],
-            brief["setting"],
-            "One vertical frame, one person. Fill about 92 percent of the image height from the top of the hair to the soles. Show the complete silhouette with clear room above the curls and below the boots. A natural 70 mm portrait perspective from chest height, level lens. Crisp focal detail from face to boots, natural fine skin texture and individual curls at full resolution. No face inset, text, labels, logos or borders.",
+            "Stand facing the camera, weight evenly distributed, arms slightly clear of the waist, hands and feet visible. Relaxed shoulders, head level. Plain light grey background, even soft daylight. One vertical frame, hair to soles with clear margins. Level 70 mm lens at mid-height. No text or insets.",
         ]
     )
     return dict(
-        subject=name,
-        role=role,
+        subject=brief["subject"],
+        role=brief["slot"],
         model=capture.MODEL,
         config=dict(
-            type="image", mime_type="image/png", image_size=size, aspect_ratio="9:16"
+            type="image", mime_type="image/png", image_size="2K", aspect_ratio="9:16"
         ),
         thinking="high",
         prompt=prompt,
@@ -41,7 +43,7 @@ def plan(brief, size="2K"):
         input=brief["portrait"],
         calls=1,
         retries=0,
-        forecastUSD=0.5 if size == "8K" else 0.18,
+        forecastUSD=0.18,
         attempt="first",
     ), image
 

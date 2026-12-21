@@ -67,7 +67,7 @@ def build(name,lods=(0,),rebake=False,folds=False,guide_only=False):
     shutil.copyfile(maps/'wrinkles.png',out/'wrinkles.png')
     ground=fit.v[:13380,1].min()-.035
     scale=fit.cfg['height']/(fit.v[:13380,1].max()-ground)
-    public={k:fit.cfg[k] for k in ('name','age','ageYears','role','height','style','accent','faceOnly','performance') if k in fit.cfg}
+    public={k:fit.cfg[k] for k in ('name','age','ageYears','height','style','accent','faceOnly','performance') if k in fit.cfg}
     info={'springs':chains,'subject':public,'eye':((np.mean([eye[0] for eye in fit.eyes],0)-[0,ground,0])*scale).tolist(),
           'ipd':scale*(fit.eyes[0][0][0]-fit.eyes[1][0][0]),'levels':{}}
     info['pupilSpanMm']=fit.cfg.get('pupilSpanMm',62.5)

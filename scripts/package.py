@@ -234,7 +234,7 @@ separately. See docs/provenance.md for rights and source information.
                 add(file,replace=public_receipt(file))
             else:
                 add(file)
-        for extra in ('overrides.json','role.txt','hair.json'):
+        for extra in ('overrides.json','hair.json'):
             if (d/extra).is_file():add(d/extra)
         if (d/'hair.json').is_file():
             from hair import config

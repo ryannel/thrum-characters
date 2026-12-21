@@ -140,6 +140,12 @@ class Create(unittest.TestCase):
         self.assertEqual(job.read(self.d/'recipe.json')['name'],'Demo')
         self.calls.assert_not_called()
 
+    def test_asset_recipe_ignores_legacy_cast_label(self):
+        self.init()
+        cfg=job.read(self.d/'recipe.json')
+        self.assertNotIn('role',cfg)
+        self.assertEqual(thrum.validated(dict(cfg,role='legacy')),thrum.validated(cfg))
+
     def test_resume_cannot_change_existing_profile_by_flag(self):
         self.init()
         with self.assertRaisesRegex(ValueError,'standard capture profile'):

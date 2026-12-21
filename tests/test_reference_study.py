@@ -38,6 +38,32 @@ capture = local("capture")
 diagnostics = local("measure")
 
 
+class LookTest(unittest.TestCase):
+    def test_only_visual_descriptions_and_one_portrait(self):
+        look = local("character_look")
+        brief = bank.read(STUDY / "orla-look.json")
+        with self.assertRaisesRegex(ValueError, "fresh visual brief"):
+            look.plan(brief)
+        brief.pop("archive")
+        with tempfile.TemporaryDirectory() as tmp, patch.object(
+            look.capture, "ROOT", Path(tmp)
+        ):
+            path = Path(tmp) / "sources/orla/concept.png"
+            path.parent.mkdir(parents=True)
+            path.write_bytes(b"portrait")
+            brief.update(slot="fieldlook2", portrait=look.capture.digest(b"portrait"))
+            data, image = look.plan(brief)
+            self.assertEqual(image, b"portrait")
+            self.assertEqual(data["config"]["image_size"], "2K")
+            self.assertEqual((data["calls"], data["retries"]), (1, 0))
+            for key in ("identity", "build", "wardrobe"):
+                self.assertIn(brief[key], data["prompt"])
+            with self.assertRaises(ValueError):
+                look.plan(dict(brief, setting="extra"))
+            with self.assertRaisesRegex(ValueError, "Portrait changed"):
+                look.plan(dict(brief, portrait="changed"))
+
+
 class CutTest(unittest.TestCase):
     def test_direct_conditioning(self):
         mod = local("direct")

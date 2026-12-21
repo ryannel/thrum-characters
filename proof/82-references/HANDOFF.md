@@ -4,9 +4,9 @@ Start with the [reviewed cast](http://127.0.0.1:5204/references/?batch=approved)
 
 ## Character design
 
-Orla’s garage look is a separate, unapproved design proposal. The earlier technical sets do not establish her likeness. With the original portrait and private `inputs/orla/fieldlook/first` receipt and image in place, run `.venv/bin/python proof/82-references/look_review.py proof/82-references/orla-look.json` offline and open the printed link. Check Fit, Face and Cheek at 1∶1. The source and result have 474 and 385 pixels between pupils respectively. Finer eye and skin features visibly soften. This single draw cannot isolate the cause.
+Orla’s jacket and jeans image is a separate, unapproved design proposal. The earlier technical sets do not establish her likeness. With the original portrait and private `inputs/orla/fieldlook/first` receipt and image in place, run `.venv/bin/python proof/82-references/look_review.py proof/82-references/orla-look.json` offline and open the printed link. Check Fit, Face and Cheek at 1∶1. The source and result have 474 and 385 pixels between pupils respectively. Finer eye and skin features visibly soften. This single draw cannot isolate the cause.
 
-Follow the [casting skill](../../.agents/skills/thrum-casting/SKILL.md) before any new work. The original 8K request cost an estimated $0.379. The CLI now plans 2K only. Wait for sign-off on the full-body design before technical turns. Keep the original portrait as the face reference.
+Use the [five asset descriptions and silhouette checks](wardrobe.md) to compare the proposed wardrobe with the original Phase 2 silhouettes. The archived jacket proposal pins its private request and output by hash. Describe only visible attributes in new briefs. Follow the [casting skill](../../.agents/skills/thrum-casting/SKILL.md) before any new work. The original 8K request cost an estimated $0.379. The CLI now plans 2K only. Wait for sign-off on the full-body design before technical turns. Keep the original portrait as the face reference.
 
 ## Reopen
 

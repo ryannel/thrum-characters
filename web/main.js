@@ -450,8 +450,7 @@ async function changeSubject(id){
     history.replaceState(null,'',url)
     el('subjectNo').textContent='SUBJECT  /  '+String(cast.findIndex(c=>c.id===id)+1).padStart(2,'0')
     el('subject').textContent=meta.name
-    const role=cast.find(c=>c.id===id)?.role||meta.role
-    el('subtitle').textContent=role+'  ·  '+meta.ageYears
+    el('subtitle').textContent=[meta.ageYears+' years',meta.height && Math.round(meta.height*100)+' cm'].filter(Boolean).join('  ·  ')
     const samples=active.info.surfaces||[]
     const localAtlas=cast.find(c=>c.id===id)?.pipeline?.registeredUV
     for(const field of ['surface','rightSide']){

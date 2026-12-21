@@ -12,20 +12,34 @@ from ledger import price
 
 
 def review(brief):
-    name, role = brief["subject"], brief["role"]
-    character_look.plan(brief)
+    name, role = brief["subject"], brief["slot"]
+    character_look.portrait(brief)
     folder = bank.BANK / "inputs" / name / role / "first"
     data = bank.read(folder / "submission.json")
     outcome = bank.read(folder / "outcome.json")
     path = folder / "image.png"
-    expected, _ = character_look.plan(brief, data["config"]["image_size"])
+    if "archive" in brief:
+        # Keep the original request private. The public description is editable.
+        if brief["archive"] != dict(
+            submission=bank.filehash(folder / "submission.json"),
+            image=outcome["sha256"],
+        ):
+            raise ValueError("Archived request or result changed")
+    elif data != character_look.plan(brief)[0]:
+        raise ValueError("Visual brief changed")
     if (
-        data != expected
+        data["subject"] != name
+        or data["role"] != role
+        or data["input"] != brief["portrait"]
+        or data["parent"] != brief["portrait"]
         or outcome["status"] != "received"
         or outcome["sha256"] != bank.filehash(path)
     ):
         raise ValueError("Look or original reference changed")
-    spec = bank.read(bank.LOCK)[name]["portrait"]
+    source = bank.read(bank.LOCK)[name]
+    spec = source.get("portrait") or dict(
+        files=dict(colour=brief["portrait"]), height=source["contour"]["height"]
+    )
     if spec["files"]["colour"] != brief["portrait"]:
         raise ValueError("Wrong baseline portrait")
     portrait, a, _ = bank.registered(name, "portrait", spec)
@@ -62,7 +76,12 @@ def review(brief):
     )
     b = cache.blob(bank.encode(row), "json").split(".")[0]
     with bank.updating(bank.REVIEW / "catalog.json") as index:
-        index[name][role] = dict(
+        catalog = index.setdefault(name, {})
+        catalog.setdefault(
+            "portrait",
+            dict(key=a, kind="face", title="Original concept", views=["Front"]),
+        )
+        catalog[role] = dict(
             key=b, kind="body", title="Clothed concept", views=["Front"]
         )
     base = portrait["frames"]["Front"]["face"]
