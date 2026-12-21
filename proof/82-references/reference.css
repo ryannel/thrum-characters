@@ -54,9 +54,9 @@ label,input{flex:1}
 #tabs{margin-left:auto}
 #report{font-size:13px;font-variant-numeric:tabular-nums}
 #report p{max-width:107ch;margin:12px 0}
-#legend,#examples{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:10px 0;font-size:13px}
-#legend span{display:inline-flex;align-items:center;gap:6px}
-#legend span::before{content:"";background:var(--swatch);width:12px;height:12px;border-radius:3px}
+#legend,#support,#examples{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:10px 0;font-size:13px}
+#legend span,#support span{display:inline-flex;align-items:center;gap:6px}
+#legend span::before,#support span::before{content:"";background:var(--swatch);width:12px;height:12px;border-radius:3px}
 #legend span:nth-child(1){--swatch:#4cceb0}
 #legend span:nth-child(2){--swatch:#fbb851}
 #legend span:nth-child(3){--swatch:#6f95da}
@@ -87,3 +87,18 @@ th:first-child,td:first-child{text-align:left}
 #batch #browse{display:flex;gap:6px;flex-wrap:wrap}
 #batch #browse button[aria-pressed=true]{color:var(--mint)}
 @media(max-width:500px){#gallery{grid-template-columns:repeat(2,minmax(0,1fr))}#totals{margin:0 0 12px}}
+
+#support span:nth-child(1){--swatch:#93b9ad}
+#support span:nth-child(2){--swatch:#feb146}
+#support span:nth-child(3){--swatch:#ff336a}
+#support span:nth-child(4){--swatch:#4b83fc}
+#findings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:10px;margin-bottom:8px}
+#findings a{display:flex;flex-flow:column;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;font-size:13px}
+#findings strong{color:#f4f6f7;font-size:15px}
+#findings p{flex:1;margin:7px 0 12px}
+#findings a:hover{border-color:var(--mint);text-decoration:none}
+#guide>p{max-width:110ch}
+#guide[open] summary{font-weight:600}
+#sampling{margin:0 0 12px;font-variant-numeric:tabular-nums;font-size:13px}
+#bandscore{color:var(--quiet);flex:1 1 540px}
+#origin{border:1px solid var(--line);border-radius:6px;padding:7px 10px}

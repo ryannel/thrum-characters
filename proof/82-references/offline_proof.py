@@ -11,7 +11,7 @@ import tempfile
 import time
 from sets import inputs, required, reviewed, ROOT, HERE
 from recipe import BODY
-from bank import sources
+from bank import sources, key, filehash, REVIEW
 
 GUARD = """import os,runpy,sys
 def reject(event,args):
@@ -100,6 +100,10 @@ def prove(name):
 
         body = dest / sources(name, BODY)["colour"].relative_to(ROOT)
         execute("cold", "replay")
+        # A first-attempt link should still work after an approval and a clean replay.
+        original = key(dict(name=name, report=approved["report"], review=None))
+        if filehash(dest / REVIEW.relative_to(ROOT) / (original + ".json")) != original:
+            raise AssertionError("Original evaluation missing after replay")
         for i in range(3):
             execute(f"cached{i + 1}", "replay")
         hidden = body.with_suffix(".missing")
@@ -115,6 +119,7 @@ def prove(name):
             name=name,
             inputs=len(checks),
             source=approved["sources"],
+            first=original,
             results=results,
             providerRequests=0,
             reviewCalls=0,

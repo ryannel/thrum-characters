@@ -104,6 +104,22 @@ def check(browser, names, full=False):
         assert page.locator("#note").input_value().startswith("Candidate colour")
         assert page.locator(".readout").first.inner_text().find("1.00×") >= 0
         page.close()
+    if full and all(
+        index.get(n, {}).get("contour", {}).get("review")
+        for n in ("orla", "arun", "mara", "ivar", "ren")
+    ):
+        page = visit("references/?batch=development&guide=1", 390)
+        assert page.locator("#guide").evaluate("el=>el.open")
+        chapter_links = page.locator("#findings a").evaluate_all(
+            "els=>els.map(el=>el.href)"
+        )
+        assert len(chapter_links) >= 9
+        page.close()
+        for href in chapter_links:
+            assert href.startswith(URL)
+            if href.startswith(URL + "references/"):
+                page = visit(href[len(URL) :])
+                page.close()
     for name in names:
         pointer = index[name]["contour"]["review"]
         expected = json.loads((STORE / "review" / (pointer + ".json")).read_text())
@@ -124,6 +140,32 @@ def check(browser, names, full=False):
         assert page.locator(".channel").first.input_value() == "depth"
         assert page.locator(".view").first.input_value() == "Palm"
         page.close()
+        if "confidence-body" in index[name]:
+            page = visit("references/?study=headtrust&person=" + name, 390)
+            assert page.locator("#support").is_visible()
+            assert "retained" in page.locator(".readout").last.inner_text()
+            page.close()
+        if "projection" in index[name]:
+            page = visit("references/?study=offset&person=" + name)
+            assert "below head" in page.locator(".readout").first.inner_text()
+            page.close()
+        if "survey-approved" in index[name]:
+            page = visit("references/?study=selected&person=" + name)
+            assert page.locator("#survey tbody tr").count() == 9
+            page.close()
+        if "skin-turned" in index[name]:
+            page = visit("references/?study=cheekturn&person=" + name)
+            old = page.locator("#origin").get_attribute("href")
+            page.locator("#mark").click()
+            page.locator("canvas").first.click(position={"x": 249, "y": 149})
+            link = page.locator("#origin").get_attribute("href")
+            assert old != link
+            page.close()
+            page = visit("references/" + link)
+            assert "cheek correspondence" in page.locator("#note").input_value()
+            assert page.locator("figure i").first.is_visible()
+            assert "1.00×" in page.locator(".readout").last.inner_text()
+            page.close()
         for w in [390, 768, 1280] if full else [390]:
             mobile = visit("references/?set=" + pointer, w)
             mobile.screenshot(path=STORE / f"review-{name}-{w}.png", full_page=True)

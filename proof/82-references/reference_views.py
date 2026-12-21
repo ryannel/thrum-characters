@@ -78,7 +78,13 @@ def decode(row, angle, signs=None):
     if set(signs) != {"x", "y"} or set(signs.values()) - {"keep", "invert"}:
         raise ValueError("Unknown normal axes")
     normals = rgb(f, "normal")
-    valid = foreground & depth_ok & (normals[:, :, 2] > 96)
+    # The loose >96 support threshold includes antialiased boundary pixels.
+    # A first hit on an opaque surface still needs to face the camera.
+    registered = foreground & depth_ok & (normals[:, :, 2] > 96)
+    back_facing = registered & (normals[:, :, 2] <= 127)
+    valid = registered & ~back_facing
+    if not valid.any():
+        raise ValueError(f"No forward-facing samples for {angle}")
     basis = np.array(
         [1 if signs["x"] == "invert" else -1, -1 if signs["y"] == "invert" else 1, 1],
         "f",
@@ -106,6 +112,7 @@ def decode(row, angle, signs=None):
         depth=z,
         normal=directions,
         valid=valid,
+        backFacing=back_facing,
         lowConfidence=reduced,
         derivedNormals=np.array("normalSource" in row["inputs"]),
     )

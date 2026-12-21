@@ -31,17 +31,17 @@ from Phase 2 onwards. Reserve Sanaa and Lev for each phase’s final test.
 ## Choosing tests
 
 Start with the smallest check that exercises the change. For routine regression
-coverage, both unit suites together took about **76 seconds** on the development
-Mac during Phase 1. Run from the repository root.
+coverage, both unit suites together took about **79 seconds** on the development
+Mac during Phase 2. Run from the repository root.
 
 | Scope | Command | Observed time |
 | --- | --- | ---: |
-| Viewer and JavaScript | `npm test` | 0.9 s · 87 tests |
-| Reference registration, budget and coverage | `THRUM_OFFLINE=1 .venv/bin/python -m unittest tests/test_reference_study.py` | 0.3 s · 24 tests |
+| Viewer and JavaScript | `npm test` | 0.8 s · 89 tests |
+| Reference registration, budget and coverage | `THRUM_OFFLINE=1 .venv/bin/python -m unittest tests/test_reference_study.py` | 0.5 s · 27 tests |
 | Rough surfaces, study cache and public control | `THRUM_OFFLINE=1 .venv/bin/python -m unittest tests/test_sculpt_study.py tests/test_sculpt_control.py` | 3.9 s · 13 tests |
 | Focused Python example for camera and comparison changes | `THRUM_OFFLINE=1 .venv/bin/python -m unittest tests/test_groom_camera.py tests/test_comparisons.py` | 2.9 s · 13 tests |
 | Capture lighting, skin, crown and portrait outline | `THRUM_OFFLINE=1 .venv/bin/python -m unittest tests/test_capture_light.py tests/test_surface_light.py tests/test_hair_crown.py tests/test_portrait_outline.py` | 3.7 s · 34 tests |
-| Full Python unit suite | `THRUM_OFFLINE=1 .venv/bin/python -m unittest discover -s tests -p 'test_*.py'` | 74.7 s · 1,128 tests |
+| Full Python unit suite | `THRUM_OFFLINE=1 .venv/bin/python -m unittest discover -s tests -p 'test_*.py'` | 78.0 s · 1,155 tests |
 
 For visual changes, inspect the affected view or motion on saved assets first.
 Unit tests alone cannot establish likeness, clipping in motion or export quality.

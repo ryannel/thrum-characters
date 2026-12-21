@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery} from '../proof/82-references/state.js'
+import {patchQuery,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery} from '../proof/82-references/state.js'
 
 test('native observations restore the exact pair, mismatched angles and a pixel report',()=>{
   const keys={a:'a'.repeat(64),b:'b'.repeat(64)}
@@ -68,4 +68,23 @@ test('batch links retain all seven wrappers in order without losing the last has
   assert.throws(()=>parse('?batch='+keys+'.'+'a'.repeat(64)))
   assert.throws(()=>parse('?batch=current&set='+'a'.repeat(64)))
   assert.throws(()=>parse('?batch=../data'))
+})
+
+test('named review groups expand into immutable keys before sharing',()=>{
+  const s=parse('?batch=development&guide=1')
+  assert.equal(s.batch.split('.').length,5)
+  assert.ok(!url(s).includes('development'))
+  assert.deepEqual(parse(url(s)),s)
+  assert.throws(()=>parse('?batch=constructor'))
+})
+
+test('cheek trace returns both native source coordinates after affine registration',()=>{
+  const front={angle:'Front',box:[0,0,500,700],transform:[[1,0,8],[0,1,6]]}
+  const other={angle:'L 45',box:[70,5,500,610],transform:[[1.2,.1,17],[0,1,8]]}
+  const p={head:'2'.repeat(64),trim:36,scores:{'L 45':{pair:[front,other],oblique:{offset:[7,3]},landmarkResidualPx:6}}}
+  const s=parse(url(patchQuery('orla',p,'L 45',[38,41])))
+  assert.deepEqual([s.mx,s.my,s.u,s.v],[82,83,'Front','L 45'])
+  const grid=viewport(s,1,other,'face',500,400,1)
+  assert.ok(Math.abs((122.5+grid.left)-250)<1e-7)
+  assert.ok(Math.abs((88.5+grid.top)-200)<1e-7)
 })

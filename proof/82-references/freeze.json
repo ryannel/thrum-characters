@@ -1,0 +1,115 @@
+{
+  "budget": {
+    "forecastUSD": 1.75,
+    "optional": "contourmaps-normal",
+    "requests": 6,
+    "retries": 0,
+    "slotsUSD": {
+      "contour": 0.5,
+      "contour-detail": 0.25,
+      "contour-detail-depth": 0.25,
+      "contour-detail-normal": 0.25,
+      "contourmaps-depth": 0.25,
+      "contourmaps-normal": 0.25
+    }
+  },
+  "checks": "evaluation-1",
+  "development": {
+    "arun": {
+      "evidence": "218b772f848d8bf550febe375119390267396f7820291d72e779be31876aa0c0",
+      "report": "563fa6ddd7938dbf8ab6acb2e3367699e9ac3f48eebcf83bc7454fef5ea6bd38",
+      "set": "2162fdbcd05b8bf45897cd2746cb62c4c591ad3c2b1c022aa7d1b5a85a99e233"
+    },
+    "ivar": {
+      "evidence": "ef18c7e33eb2cf27a68d3e924ce12caa4d91a28e1b67ee77a00d9d0414c14ffa",
+      "report": "ca6879d108fe929dc649cfce332241ce0237c4605d720f4d0a43cab8f8ff2396",
+      "set": "3cab4abc01eb286f948e31430f71f83a675cbae291f50ab03a7d4e37b3e7a882"
+    },
+    "mara": {
+      "evidence": "89fbbff851034d0538822b1fff28b6b4551d972d9aea4fc492665696a4dc1451",
+      "report": "279bde0b477a95a55b715b509fe5a800fa60014a7653a9771ace316a5b7a3d6c",
+      "set": "a7814a214b2f889cf538a171663d152e06080af01fe497ea819a86e2f01b6163"
+    },
+    "orla": {
+      "evidence": "20f017a8389c8eef905c1acce35825ec58c0782e712bdf9ca21ba688816d0308",
+      "report": "c4edf1a9a8d578be2a872a31bb24b0923f375c8a7aa4795eb8a63ea6b8288161",
+      "set": "2b7f55e07ae73c67b333b9ad75b8817ff8621a42d977e0fbd3007c4b63a076f4"
+    },
+    "ren": {
+      "evidence": "52643be24c9cbaeba6b32c8c74ebaf264a8833e9f8f9987c030f2e044691756f",
+      "report": "e0e70c0004fbd16e819bbc5b4c200b60935ba66d7494f08547f4f561a539001b",
+      "set": "4cbaa77d123f6ff7494308f91a23b14461fe29daf0d96fefa6d0fd25884cef35"
+    }
+  },
+  "parents": {
+    "contour": "head",
+    "contour-detail": "contour",
+    "contour-detail-depth": "contour-detail",
+    "contour-detail-normal": "contour-detail",
+    "contourmaps-depth": "contour",
+    "contourmaps-normal": "contour"
+  },
+  "sha256": {
+    "pipeline/banana.py": "825dbe3b162c5bf7d8d3b74eefc78f7104db2b1658a1a9a9a95fbd065a25f840",
+    "pipeline/capture_light.py": "ccb6d38953842c07cb83b41d7c9c65e006a341a8fd74e0f4fcdd3004315d357d",
+    "pipeline/depth/camera.py": "685393742593b1865cc918ff8708c61e5d95eb70f3078bba883cb35e4798e98c",
+    "pipeline/depth/fusion.py": "7291ca7598efb33c4c8cb2fdfb047c1e21ab09d4d9ae366b60bc816199de9f1e",
+    "pipeline/depth/palette.py": "fb67f2e76bf1aa5e2655eff200681bf530109c7732965c6a5853f9dc6dd0b7e9",
+    "pipeline/depth/rays.py": "b7b587e2f19d6bd5ed58eaff876e70fe37caa1c178de63e487ec5405a4a97ec2",
+    "pipeline/landmarks.py": "7d0daf5a6d3c0dd092f667820d44afae69ef1eb4c8973ff5721348adf1020f52",
+    "pipeline/raster.cpp": "60e5072c5aaf26b73abe9d33613d5ad522699c513fcd73f459d5e89f90cdab26",
+    "pipeline/raster.py": "8cacfe7141fd425c490cd71566d46ea8f291923aeec53d0b08c5fcdba5f50f71",
+    "pipeline/sculpt/__init__.py": "64947c9dac38e375240f5c998e4f91e11d638fa72a3755b6940e84e95864d5f7",
+    "pipeline/sculpt/calibrate.py": "ebddd86bdfeb7925dcc8ecb3174858ab3a440d81e3a08d1874777801f72a78f8",
+    "pipeline/sculpt/checks.py": "091033d76dd0d0c958cf8c1a4b45daad6cb58faf10de21454fdc7307ad5bb16d",
+    "pipeline/sculpt/evidence.py": "4a04e8870d0402790027dbe9b98e0368df45af0c10469bc01f68b42fa57bf18c",
+    "pipeline/sculpt/finish.py": "fca90959cf8e749a3ad2fa2b48be5e1117e406512db41378ced9f1586a9e07a8",
+    "pipeline/sculpt/fit.py": "edf5b713d17927f53f7e2b05c0b4a4822f1376142c76f2508eafa4c8d1cbc656",
+    "pipeline/sculpt/hull.py": "10bab76e6f815c3c34a71ce8a619665feaf68da3db65523f3d089b16c670ef3b",
+    "pipeline/sculpt/job.py": "8bb0928dad4f8f773eeca351a17725b5cfb87b309f75ed1696fba1fab87efc0b",
+    "pipeline/sculpt/sockets.py": "70bd01fe703e035cda255f6b856b0446262b66e2885024a026b67b6737d43777",
+    "pipeline/sculpt/store.py": "b845c076cf51b791d6ba889e50211514a5cf5564f7b01d8efa152dd7ad92f738",
+    "pipeline/sculpt/surface.py": "c5f4ac0447d8ab2cf1723c58858383ac594c77bd2565a19f6025571d6b8096cc",
+    "proof/82-references/bank.py": "618d39f0a17fdf555425da493b46302107a53f0a2345d2778ddec8945ca36f9a",
+    "proof/82-references/capture.py": "052c7a70b2d4e8b1b12db5fc4572b6e29b47ba4d52a50a3f16b163ee24888a39",
+    "proof/82-references/challenge.py": "2fc567aa1b8a1caceb7f8ddda592e1b992e6d97f068b2bdc3ca30c56492a915b",
+    "proof/82-references/contract.py": "8e66da1317fd18299727b238aaab4241bc703fec4a6998f16f8066f37922b1f1",
+    "proof/82-references/fields.py": "9270f06132f6a4c7a3c9f89c565cb3137b67eb07d3a1fb18d66c3786b118afa1",
+    "proof/82-references/footprint.py": "200b25c4a6e977a39b45b75b41e546557d1b06bdf2016f60c93b09daf15f6684",
+    "proof/82-references/framing.py": "70cb0c623841530af2c68449d590cf5639442d352ca0e60c3e6e3e8298bd6ced",
+    "proof/82-references/freeze.md": "76a8450c18c3f56b630c0258364b9d4ec0e7c938c8246ddb7a5569fd8bc87d4c",
+    "proof/82-references/generate.py": "0e64223e3afa61cf1df7689cd37d35b22b7af0d5048e9e26b6cd76e3876d5d1f",
+    "proof/82-references/intake.py": "f9ae6b561986294b93db6d5209a5a549574c11f883c4d3cb5fa50d5491f63768",
+    "proof/82-references/layouts.py": "65397d61eaff02759a238c39c45531e1fadf19f554ce798031f1f44d74960539",
+    "proof/82-references/ledger.py": "5d7059d01bd48b8385cfaabaf2aec40563f462abdeb7c1f0c8a9cfe78387e95a",
+    "proof/82-references/likeness.py": "5de162d829cc9099a6ab54c5d1ce94c276feabe83e5d74196bd1e20a05e0af71",
+    "proof/82-references/measure.py": "c8a603d198238081647867a5ef7e2190acfe8685fae4792c1dd40a283a4aeeda",
+    "proof/82-references/offline_proof.py": "51b92ddafe2210c794ca2084f9056c8121a175b7438afb46422f02fe82ec5183",
+    "proof/82-references/parts.py": "5c7fd05e2a2f86e18311af2115ec9e342a7996ccbef13942feab01e06861cbbf",
+    "proof/82-references/patches.py": "23ab2a9cdf9b4a845e921806dfc41b71c8f47abdcaf738a02af7ec2fec9ce9c6",
+    "proof/82-references/recipe.py": "d8392b5fc171e086517896fb03d514662c4b02bc3f351ee89b017fefbd03be56",
+    "proof/82-references/reference_views.py": "25da2cc3eda006f147f462b0cbbe0eab3ac3835cac8f8ebf706958e864af9689",
+    "proof/82-references/refits.py": "408ec6778192f9bd8f9ed36489df269e0f3af518409015df4e384328f640bd35",
+    "proof/82-references/rough.py": "7a4dcafcb5468e8e8bb1ef6c6f9a634dce51c8a9ace5f6ce0b8f374f15d5d07e",
+    "proof/82-references/sampling.py": "ea85553a54e0f3cfc66bc9fe0a7615b252333025714f1c66f145fb63c60baa37",
+    "proof/82-references/sets.py": "f28dc633c5cceed7fd560849153faeaf3631b904360ee0f550345e46c4ded053",
+    "proof/82-references/slopes.py": "f6bfa4117e224bd31a9a71688f38a84bb8f364dd1aba4dc7e90a320177eea61f",
+    "proof/82-references/suite.py": "8bd882d8eb33513733d10ae3a05fbfe91c4073d2efd0656218e9e57165679342",
+    "proof/82-references/texture.py": "799aa535105cc586685d9d9f6228efed1d14d5852704cbb5bc7bc2f5ae660748",
+    "proof/82-references/validate_views.py": "0684aafd3315a296cc285c4b4dab314ae4bd5609fe663874e4414fc37511c35b"
+  },
+  "tests": [
+    "sanaa",
+    "lev"
+  ],
+  "thresholds": {
+    "maxHeightSpread": 0.06,
+    "minFrontRear": 0.76,
+    "minFrontStructure": 0.49,
+    "minMapIoU": 0.95,
+    "minMouthPixels": 70,
+    "minObliqueStructure": 0.32,
+    "minSides": 0.8
+  },
+  "version": "opaque-v1"
+}

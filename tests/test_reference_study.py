@@ -221,6 +221,42 @@ class SlopeTest(unittest.TestCase):
 
 
 class ContractTest(unittest.TestCase):
+    def test_registered_normals_must_face_the_camera_for_export(self):
+        views = local("reference_views")
+        export_check = local("validate_views")
+        grid = (44, 48)
+        images = {
+            k: np.full((*grid, 3), 140, "uint8")
+            for k in ("colour", "depth", "normal", "mask")
+        }
+        images["normal"][11, 10] = [151, 170, 127]
+        images["normal"][12, 10] = [211, 170, 128]
+        images["normal"][13, 10] = [0, 0, 0]
+        row = dict(
+            kind="detail",
+            frames={"Palm": dict(box=[0, 0, 48, 44])},
+            inputs=dict(axes=dict(x="keep", y="keep")),
+        )
+        with patch.object(views, "rgb", side_effect=lambda f, k="colour": images[k]):
+            data = views.decode(row, "Palm")
+        self.assertTrue(data["backFacing"][11, 10])
+        self.assertTrue(np.isnan(data["depth"][11, 10]))
+        self.assertTrue(data["valid"][12, 10])
+        self.assertFalse(data["valid"][13, 10])
+        self.assertFalse(data["backFacing"][13, 10])
+        self.assertFalse(data["normal"][11, 10].any())
+        data.update(angle=np.array("Palm"), report=np.array("digest"))
+        args = (
+            data,
+            "detail",
+            dict(name="Palm", crop=[0, 0, 48, 44], normals="predicted"),
+            "digest",
+        )
+        self.assertGreater(export_check.check(*args)["rejected"], 0)
+        data["normal"][12, 10, 2] *= -1
+        with self.assertRaisesRegex(ValueError, "Back-facing"):
+            export_check.check(*args)
+
     def test_mask_excludes_accessory_region_and_blue_boundaries(self):
         views = local("reference_views")
         col = np.full((1000, 500, 3), [74, 48, 36], dtype="uint8")
@@ -496,3 +532,31 @@ class RegistryTest(unittest.TestCase):
                         change.clear()
                         raise RuntimeError("interrupted publication")
                 self.assertEqual(catalog.read_bytes(), before)
+
+
+class TransferTest(unittest.TestCase):
+    def test_freeze_identifies_a_changed_setting_and_program(self):
+        module = local("contract")
+        prior = {"sha256": {"file": "a"}, "budget": 6}
+        module.verify(prior, prior.copy())
+        with self.assertRaisesRegex(ValueError, "budget, file"):
+            module.verify(prior, {"sha256": {"file": "b"}, "budget": 7})
+
+    def test_head_transform_preserves_orientation_and_detects_resampling(self):
+        module = local("patches")
+        rng = np.random.default_rng(59)
+        source = rng.random((35, 2)) * 180 + 40
+        dst = np.array([[1.1, -0.05, 9], [0.1, 1.04, 21]])
+        other = source @ dst[:, :2].T + dst[:, 2]
+        matrix, residual = module.towards(np.eye(2, 3), source, other)
+        self.assertEqual(residual, 0)
+        np.testing.assert_allclose(matrix, dst, atol=1e-8)
+        with self.assertRaisesRegex(ValueError, "Degenerate"):
+            module.towards(np.eye(2, 3), source, other[:, ::-1])
+        fields = rng.random((256, 256, 3)).astype("f") * 225
+        report, _ = module.inspect(fields, fields, fields[:, ::-1].copy(), matrix)
+        self.assertAlmostEqual(report["oblique"]["high"][0], 1, places=4)
+        control = report["sameResampled"]["high"]
+        self.assertGreater(control[0], 0.85)
+        self.assertLess(control[1], 0.2)
+        self.assertLess(abs(report["opposite"]["high"][0]), 0.04)

@@ -7,6 +7,10 @@
 <p id="error" role="alert" hidden></p>
 <section id="batch" hidden>
   <div class="line"><h1>Reference sets</h1><span id="totals"></span></div>
+  <details id="guide"><summary>Why this recipe?</summary>
+    <p>Start from a reviewed hairless head turn. Use eight of its angles to guide one 8K body sheet. Request body depth, body normals and one sheet of right-hand and foot close-ups at 4K. Request the two close-up fields from that sheet. Preserve all originals and their dependencies.</p>
+    <div id="findings"></div>
+  </details>
   <nav id="browse" aria-label="Compare reference sets"></nav>
   <div id="gallery"></div>
   <div class="table"><table id="numbers"></table></div>
@@ -24,11 +28,15 @@
 <section id="legend" hidden aria-label="Surface colour evidence">
 <span>Two or more views</span><span>One view</span><span>Blue only</span><span>Conflicting views</span><span>No usable colour</span><span>Head excluded</span>
 </section>
+<section id="support" hidden aria-label="Exported field support">
+<span>Retained</span><span>Retained with low confidence</span><span>Rejected · faces away</span><span>Missing field</span>
+</section>
 <section id="cards"></section>
 <div id="annotation" hidden><label>Observed <input id="note" maxlength="220"></label>
 <label>Possible cause <input id="cause" maxlength="220"></label><button id="clear">Clear mark</button></div>
 <div class="line" id="foot"><span>Drag to pan · Wheel to zoom · Shift for one side</span><span id="status"></span></div>
 <section id="explain"><div><strong id="topic"></strong><p id="reason"></p></div><nav id="links"></nav></section>
+<section id="sampling" hidden class="line"><span id="bandscore"></span><a id="origin">Trace to native pixels ↗</a></section>
 <section id="surface" hidden>
 <nav id="examples" aria-label="Conflicting source pixels"></nav>
 <div class="table"><table id="survey"></table></div>

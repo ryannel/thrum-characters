@@ -1290,5 +1290,328 @@
       }
     },
     "version": "opaque-v1"
+  },
+  "ren": {
+    "head": {
+      "colour": {
+        "file": "c8e360ae4bf0f6916d1a28a12eee2c0d4fd8a6f000f89898206320c198e1e71f",
+        "model": null,
+        "process": {
+          "format": "JPEG",
+          "method": "ungroomed-v3",
+          "optimize": true,
+          "quality": 97,
+          "subsampling": 0
+        },
+        "prompt": null
+      },
+      "depth": {
+        "file": "eb80575321444c1c708dff4238a8972157c1048e978d2ba539dec813778e022d",
+        "model": "gemini-nano-banana-3",
+        "prompt": "221d2b77421584f8e723687d13272bfdd48c63d5ea56a2abd7753a3c749d44c3"
+      },
+      "normal": {
+        "file": "4f87fca0fbbc4c6cec6eeb72b1e72e83104bbf83271b991d3448564c7064e1fe",
+        "model": "gemini-nano-banana-3",
+        "prompt": "9e0db0f6c3dbc8e362c43fb2b1dd17303239a9549ef71c4e5894b8b6a5aa12ae"
+      }
+    },
+    "name": "ren",
+    "reason": null,
+    "registry": {
+      "contour": "4df3c956deb37e06bcc80091e3aacb5bf8bc642ee31fe06978a5735cabb59f13",
+      "contour-detail": "0c3768481212f3d982f2e770d1e67f387e9f32aec174e9d6800f966718f1fd05",
+      "contourmaps": "cec504b834c0c86f8095790f1e3d70c8598391d9401c45c36803bd34feb2c9fd",
+      "head": "8f51197c9e281cac189ee243f6cd37aae18d2f47a6b9305b34c54911e7ee8018"
+    },
+    "roles": [
+      "head",
+      "contour",
+      "contourmaps",
+      "contour-detail"
+    ],
+    "rotations": {
+      "above": [
+        [
+          0.9996394083768829,
+          0.0018829281727418031,
+          0.026786336095318594
+        ],
+        [
+          0.024487477984341026,
+          0.3454183478650325,
+          -0.9381292706126151
+        ],
+        [
+          -0.011018921992712654,
+          0.9384469188716468,
+          0.3452476847401454
+        ]
+      ],
+      "below": [
+        [
+          0.9984982528326324,
+          -0.05314190255106875,
+          0.013310795747559166
+        ],
+        [
+          0.015221672305963026,
+          0.5025235559196539,
+          0.8644295092360489
+        ],
+        [
+          -0.05262641715327393,
+          -0.8629287420981637,
+          0.5025778012193638
+        ]
+      ],
+      "front": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          -0.0
+        ],
+        [
+          -0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "left": [
+        [
+          0.12333003364748699,
+          0.024111681646264982,
+          -0.9920727441113878
+        ],
+        [
+          -0.020660855447469064,
+          0.9995504765863478,
+          0.021724958186010144
+        ],
+        [
+          0.9921506094604229,
+          0.01781773173538847,
+          0.12377276187884484
+        ]
+      ],
+      "left135": [
+        [
+          -0.7031863916947929,
+          0.014329584076347478,
+          -0.7108611408393739
+        ],
+        [
+          -0.06909473487503177,
+          0.9936875605683171,
+          0.08837957673770545
+        ],
+        [
+          0.7076403155189832,
+          0.11126407772495932,
+          -0.6977574713754112
+        ]
+      ],
+      "left45": [
+        [
+          0.8310750500507046,
+          0.00767746193421313,
+          -0.5561072897934961
+        ],
+        [
+          -0.0033229754213662784,
+          0.9999554132423155,
+          0.008839081498597693
+        ],
+        [
+          0.5561503564842584,
+          -0.005498009243222933,
+          0.8310635071261363
+        ]
+      ],
+      "rear": [
+        [
+          -0.999986053387195,
+          -0.0050850672295818305,
+          0.0014265771526751458
+        ],
+        [
+          -0.004961803982271943,
+          0.9970894672691587,
+          0.07607874053996502
+        ],
+        [
+          -0.0018092905635668458,
+          0.07607060110303088,
+          -0.9971007923552566
+        ]
+      ],
+      "right": [
+        [
+          0.14395385120197574,
+          -0.009619128600872946,
+          0.9895376501624783
+        ],
+        [
+          0.03859020011289675,
+          0.9992467112858614,
+          0.004099565786390809
+        ],
+        [
+          -0.9888316768689027,
+          0.03759630765580885,
+          0.14421661648812786
+        ]
+      ],
+      "right135": [
+        [
+          -0.7932053403008031,
+          -0.005721699660993747,
+          0.6089273768449537
+        ],
+        [
+          -0.016522823453773,
+          0.9997899234711922,
+          -0.012128694512729273
+        ],
+        [
+          -0.6087300587480483,
+          -0.01968174480215218,
+          -0.7931332451096351
+        ]
+      ],
+      "right45": [
+        [
+          0.8319340274380109,
+          0.002425349877385175,
+          0.5548692563737365
+        ],
+        [
+          0.012859492111003673,
+          0.9996375871650958,
+          -0.02365011182622845
+        ],
+        [
+          -0.5547255244293506,
+          0.026810669605930103,
+          0.8316013351010592
+        ]
+      ]
+    },
+    "slots": {
+      "contour": {
+        "conditioning": "c4aee12b2a4ea90bc94d74ae391a3a98e6c429f66cc14a5767e557b9b94604b1",
+        "config": {
+          "aspect_ratio": "5:4",
+          "image_size": "8K",
+          "mime_type": "image/png",
+          "type": "image"
+        },
+        "http": 200,
+        "model": "gemini-nano-banana-3",
+        "parent": "c8e360ae4bf0f6916d1a28a12eee2c0d4fd8a6f000f89898206320c198e1e71f",
+        "prompt": "55792d8e688f1cb17a1246ecbd2a9df49fedfbbb825905962adaecf4a158a879",
+        "request": "b5445530d43e2fd6a8f410377aeee05baa0703df537a5da26cbe11d36cdfd089",
+        "response": "2c8704eebf14fff15763b124c8b9de62dd8379d666aa392299bedcd9c575e835",
+        "seconds": 57.257,
+        "status": "ready",
+        "usd": 0.389502
+      },
+      "contour-detail": {
+        "conditioning": "41752b11dad32ca6ba30ef0edeb17a9b52998a80c4ec9793334f6057195c3095",
+        "config": {
+          "aspect_ratio": "3:2",
+          "image_size": "4K",
+          "mime_type": "image/png",
+          "type": "image"
+        },
+        "http": 200,
+        "model": "gemini-nano-banana-3",
+        "parent": "2c8704eebf14fff15763b124c8b9de62dd8379d666aa392299bedcd9c575e835",
+        "prompt": "8bee2be6cf8f8bfd83210842e760e904057a07e2f02e20365a24766ed13ac1e8",
+        "request": "0cfb41ee1e18e0a983f159becfab2235af6beaad47bce3c81d6f467ec4be7807",
+        "response": "4773ccc0a182d2946e26d1509b94ae8becfae6cdf1e5662bebafd2fb45983d1a",
+        "seconds": 76.05,
+        "status": "ready",
+        "usd": 0.1900965
+      },
+      "contour-detail-depth": {
+        "conditioning": "fb23cb92be3f73a85e95dd0f01d9babb62a6f8d12d2806935664d1c5b3fd33df",
+        "config": {
+          "aspect_ratio": "3:2",
+          "image_size": "4K",
+          "mime_type": "image/png",
+          "type": "image"
+        },
+        "http": 200,
+        "model": "gemini-nano-banana-3",
+        "parent": "4773ccc0a182d2946e26d1509b94ae8becfae6cdf1e5662bebafd2fb45983d1a",
+        "prompt": "f1fe0359acea3cce8322d770bbdd41d6b8e45dac2729be2d713ac3156f0a73d3",
+        "request": "df4431e27c447b9b8aeb525efd8cbe3e2ee8040ec5f980897ab712a5575662a9",
+        "response": "ec67b89eaa6e3c2b765864ba89d7a650e2afae7c5920fea70b5cc293fccc40b6",
+        "seconds": 100.858,
+        "status": "ready",
+        "usd": 0.2280555
+      },
+      "contour-detail-normal": {
+        "conditioning": "fb23cb92be3f73a85e95dd0f01d9babb62a6f8d12d2806935664d1c5b3fd33df",
+        "config": {
+          "aspect_ratio": "3:2",
+          "image_size": "4K",
+          "mime_type": "image/png",
+          "type": "image"
+        },
+        "http": 200,
+        "model": "gemini-nano-banana-3",
+        "parent": "4773ccc0a182d2946e26d1509b94ae8becfae6cdf1e5662bebafd2fb45983d1a",
+        "prompt": "c7941d7ce7e2c7481ce9323510412b7f598ffa8cd58f38c7a82513dab5444d09",
+        "request": "7c96ea1f926ad04f22b97dcd197c0f4f65f224b7979ec8fd0d8c58c2128253c9",
+        "response": "df2ee469ce09b5611ea717824a6c3aea4044c09e52eedcb7e063f0f643ff5bbd",
+        "seconds": 108.345,
+        "status": "ready",
+        "usd": 0.227592
+      },
+      "contourmaps-depth": {
+        "conditioning": "41752b11dad32ca6ba30ef0edeb17a9b52998a80c4ec9793334f6057195c3095",
+        "config": {
+          "aspect_ratio": "5:4",
+          "image_size": "4K",
+          "mime_type": "image/png",
+          "type": "image"
+        },
+        "http": 200,
+        "model": "gemini-nano-banana-3",
+        "parent": "2c8704eebf14fff15763b124c8b9de62dd8379d666aa392299bedcd9c575e835",
+        "prompt": "f1fb0b402962dfcf3e648619976f33685f96dd71c84fee1d111b03b97d8b7748",
+        "request": "6b92050dbe66b4196b05cc0b61bff53981f27158bb90254bbcb947d6e4eeafa3",
+        "response": "0b848d78595277b16bdc0d97450b51e82fecd56f76f209be8a52be31b9e38501",
+        "seconds": 51.299,
+        "status": "ready",
+        "usd": 0.16221
+      },
+      "contourmaps-normal": {
+        "conditioning": "41752b11dad32ca6ba30ef0edeb17a9b52998a80c4ec9793334f6057195c3095",
+        "config": {
+          "aspect_ratio": "5:4",
+          "image_size": "4K",
+          "mime_type": "image/png",
+          "type": "image"
+        },
+        "http": 200,
+        "model": "gemini-nano-banana-3",
+        "parent": "2c8704eebf14fff15763b124c8b9de62dd8379d666aa392299bedcd9c575e835",
+        "prompt": "92df4e1fc0f401ecfc637678578440c416e07b6fa1c6f1e9c626cdcf0f0509da",
+        "request": "dca5f58cf8896549e22bce1f816452900c07621110f0c49be34ca667c433c401",
+        "response": "3490c049a45162793138ebc41fa95dc10818635c8ba251f63602917cc38cf553",
+        "seconds": 63.939,
+        "status": "ready",
+        "usd": 0.181101
+      }
+    },
+    "version": "opaque-v1"
   }
 }

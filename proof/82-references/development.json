@@ -1,0 +1,6536 @@
+{
+  "views": 120,
+  "gltf": {
+    "exports": 25,
+    "errors": 0,
+    "warnings": 0,
+    "projections": 0
+  },
+  "subjects": {
+    "orla": {
+      "set": "2b7f55e07ae73c67b333b9ad75b8817ff8621a42d977e0fbd3007c4b63a076f4",
+      "report": "c4edf1a9a8d578be2a872a31bb24b0923f375c8a7aa4795eb8a63ea6b8288161",
+      "cost": {
+        "forecast": 1.75,
+        "images": 5,
+        "requests": 6,
+        "retries": 0,
+        "seconds": 399.724,
+        "unpriced": 1,
+        "usd": 1.157214
+      },
+      "bodyNormals": "plane-6mm-v1",
+      "fields": {
+        "body": {
+          "axes": {
+            "x": "keep",
+            "y": "keep"
+          },
+          "minIoU": 0.99303,
+          "views": {
+            "Front": [
+              0.9949,
+              0.9949
+            ],
+            "L 135": [
+              0.99303,
+              0.99303
+            ],
+            "L 45": [
+              0.99356,
+              0.99356
+            ],
+            "Left": [
+              0.99549,
+              0.99549
+            ],
+            "R 135": [
+              0.99344,
+              0.99344
+            ],
+            "R 45": [
+              0.99382,
+              0.99382
+            ],
+            "Rear": [
+              0.9945,
+              0.9945
+            ],
+            "Right": [
+              0.99458,
+              0.99458
+            ]
+          }
+        },
+        "detail": {
+          "axes": {
+            "x": "keep",
+            "y": "keep"
+          },
+          "minIoU": 0.99425,
+          "views": {
+            "Back of hand": [
+              0.99627,
+              0.99518
+            ],
+            "Instep": [
+              0.99807,
+              0.99581
+            ],
+            "Outside": [
+              0.99815,
+              0.99709
+            ],
+            "Palm": [
+              0.997,
+              0.99457
+            ],
+            "Sole": [
+              0.99754,
+              0.99565
+            ],
+            "Thumb edge": [
+              0.99618,
+              0.99425
+            ]
+          }
+        },
+        "head": {
+          "axes": {
+            "x": "keep",
+            "y": "keep"
+          },
+          "minIoU": 0.9955,
+          "views": {
+            "Front": [
+              0.9963,
+              0.9964
+            ],
+            "High": [
+              0.9955,
+              0.9957
+            ],
+            "L 135": [
+              0.9956,
+              0.9973
+            ],
+            "L 45": [
+              0.9962,
+              0.9963
+            ],
+            "Left": [
+              0.9964,
+              0.9968
+            ],
+            "Low": [
+              0.9962,
+              0.9961
+            ],
+            "R 135": [
+              0.996,
+              0.9968
+            ],
+            "R 45": [
+              0.9956,
+              0.9965
+            ],
+            "Rear": [
+              0.9961,
+              0.9961
+            ],
+            "Right": [
+              0.9963,
+              0.9971
+            ]
+          }
+        }
+      },
+      "mouth": 116.52,
+      "body": {
+        "facing": 0.9262,
+        "minMargin": 90,
+        "sides": 0.9778,
+        "spread": 0.0036,
+        "warm": 0.8931
+      },
+      "parts": {
+        "armDegrees": [
+          22.75,
+          23.0
+        ],
+        "bodyFootPx": 475,
+        "bodyWrist": {
+          "edge": false,
+          "length": 348,
+          "width": 109.2,
+          "wrist": [
+            391.4,
+            1785.21
+          ]
+        },
+        "detailFootPx": 1430,
+        "detailWrist": {
+          "edge": false,
+          "length": 1294,
+          "width": 424.4,
+          "wrist": [
+            891.48,
+            276.15
+          ]
+        },
+        "footIoU": 0.7985,
+        "nominalPalmRangeMm": 35.9,
+        "palm": {
+          "degrees": -1,
+          "iou": 0.865
+        },
+        "projectedFootMm": 240.7,
+        "projectedHandMm": 176.3,
+        "thumbEdgeWidthMm": 55.0,
+        "wristUncertain": false
+      },
+      "rough": {
+        "4-both": {
+          "components": 1,
+          "extraOuter": 0.0254,
+          "glb": "307a142c3d7635f5ab4a50b10039f95d1f35e36739705412ae558f17d742a781.glb",
+          "inputLeftMAEmm": 3.52,
+          "key": "b1ff8cfdac0c68b664766c05e5c8753f9868adc999fe8b31532e8441c05e4cf8",
+          "missingOuter": 0.3247,
+          "unusedFront": [
+            0.70986,
+            0.15258,
+            0.38723
+          ]
+        },
+        "8-both": {
+          "components": 5,
+          "extraOuter": 0.0,
+          "glb": "36a778c57e192622fb9b587d9a7bd72b88354806ed693e605cc6cc6e0414d6b1.glb",
+          "inputLeftMAEmm": 2.5,
+          "key": "1cd645406c3225d1d9e3b9b8e7d188717aa774a6d89ba653e2099d11e175c459",
+          "missingOuter": 0.7701,
+          "unusedFront": null
+        },
+        "8-fit": {
+          "components": 4,
+          "extraOuter": 0.0163,
+          "glb": "9ee40b4be6fdbac0e58283f9eb7b990331e3e186a84384d408e716ee78dc27e5.glb",
+          "inputLeftMAEmm": 4.06,
+          "key": "33a16ab6f5183e067ed33b8d2bfda1446f081397144ec088e32d5eaea6bc4435",
+          "missingOuter": 0.2991,
+          "unusedFront": null
+        },
+        "rear6-both": {
+          "components": 8,
+          "extraOuter": 0.0021,
+          "glb": "90a551aa66c9c3838d5e5661ef671463bba03b4f2efbb684447ed52585f83803.glb",
+          "inputLeftMAEmm": 2.62,
+          "key": "0d54c6da67cbd8e66ae4dbb75c9a346bec1d25853748cfec9723b3b01f80c0d6",
+          "missingOuter": 0.6184,
+          "unusedFront": [
+            0.7745,
+            0.19002,
+            0.38144
+          ]
+        },
+        "rear6-fit": {
+          "components": 3,
+          "extraOuter": 0.0599,
+          "glb": "678664b48bd10379821879aca6a5bcd88be22024eca8cc1b8eb28be98d07a5e3.glb",
+          "inputLeftMAEmm": 3.45,
+          "key": "08fa12047869f3d02778f4d5caa9ff393cc92a0ce40050ace8643a90af915356",
+          "missingOuter": 0.1127,
+          "unusedFront": [
+            0.70934,
+            0.16128,
+            0.36386
+          ]
+        }
+      },
+      "exports": {
+        "subject": "orla",
+        "report": "c4edf1a9a8d578be2a872a31bb24b0923f375c8a7aa4795eb8a63ea6b8288161",
+        "issues": [],
+        "views": {
+          "body": {
+            "Front": {
+              "valid": 0.998936,
+              "low": 0.200927,
+              "rejected": 0.0,
+              "pixels": 524102
+            },
+            "L 45": {
+              "valid": 0.998429,
+              "low": 0.190866,
+              "rejected": 0.0,
+              "pixels": 499025
+            },
+            "Left": {
+              "valid": 0.998953,
+              "low": 0.175728,
+              "rejected": 0.0,
+              "pixels": 294802
+            },
+            "L 135": {
+              "valid": 0.998083,
+              "low": 0.147556,
+              "rejected": 0.0,
+              "pixels": 490370
+            },
+            "Rear": {
+              "valid": 0.999522,
+              "low": 0.179114,
+              "rejected": 0.0,
+              "pixels": 514120
+            },
+            "R 135": {
+              "valid": 0.99912,
+              "low": 0.142871,
+              "rejected": 0.0,
+              "pixels": 498168
+            },
+            "Right": {
+              "valid": 0.999619,
+              "low": 0.171403,
+              "rejected": 0.0,
+              "pixels": 293758
+            },
+            "R 45": {
+              "valid": 0.998856,
+              "low": 0.189892,
+              "rejected": 0.0,
+              "pixels": 499258
+            }
+          },
+          "head": {
+            "Front": {
+              "valid": 0.985692,
+              "low": 0.016978,
+              "rejected": 0.01179,
+              "pixels": 2996433
+            },
+            "L 45": {
+              "valid": 0.987953,
+              "low": 0.012715,
+              "rejected": 0.009571,
+              "pixels": 3231586
+            },
+            "Left": {
+              "valid": 0.99237,
+              "low": 0.011425,
+              "rejected": 0.005449,
+              "pixels": 3598379
+            },
+            "L 135": {
+              "valid": 0.987755,
+              "low": 0.010406,
+              "rejected": 0.010298,
+              "pixels": 3236693
+            },
+            "Rear": {
+              "valid": 0.989079,
+              "low": 0.008951,
+              "rejected": 0.008254,
+              "pixels": 2967190
+            },
+            "R 135": {
+              "valid": 0.994405,
+              "low": 0.007395,
+              "rejected": 0.003258,
+              "pixels": 3270535
+            },
+            "Right": {
+              "valid": 0.993518,
+              "low": 0.009109,
+              "rejected": 0.004412,
+              "pixels": 3604203
+            },
+            "R 45": {
+              "valid": 0.990803,
+              "low": 0.010689,
+              "rejected": 0.007069,
+              "pixels": 3257943
+            },
+            "High": {
+              "valid": 0.978373,
+              "low": 0.016239,
+              "rejected": 0.017952,
+              "pixels": 2429520
+            },
+            "Low": {
+              "valid": 0.966004,
+              "low": 0.016243,
+              "rejected": 0.030932,
+              "pixels": 2879952
+            }
+          },
+          "detail": {
+            "Palm": {
+              "valid": 0.991337,
+              "low": 0.021738,
+              "rejected": 0.003271,
+              "pixels": 809062
+            },
+            "Back of hand": {
+              "valid": 0.991163,
+              "low": 0.021989,
+              "rejected": 0.004052,
+              "pixels": 811129
+            },
+            "Thumb edge": {
+              "valid": 0.980574,
+              "low": 0.034712,
+              "rejected": 0.013792,
+              "pixels": 431033
+            },
+            "Instep": {
+              "valid": 0.993419,
+              "low": 0.018324,
+              "rejected": 0.002414,
+              "pixels": 706104
+            },
+            "Outside": {
+              "valid": 0.995526,
+              "low": 0.01487,
+              "rejected": 0.001576,
+              "pixels": 976610
+            },
+            "Sole": {
+              "valid": 0.98826,
+              "low": 0.020755,
+              "rejected": 0.007439,
+              "pixels": 703979
+            }
+          }
+        },
+        "support": {
+          "body": "5bfe31297a4cb24ca5bc30bb99c7116cd9937f631cf95aa8db2f4a6fcd66e6ee",
+          "head": "9ce8d390f5ad0179726632426317cd166ca9df659443389b6cf2068b165e4872",
+          "detail": "a9b681999734ecccaf4dfcd2d930bfbbc66e311c3ceb628046451beac56fafce"
+        },
+        "builds": {
+          "4-both": "b1ff8cfdac0c68b664766c05e5c8753f9868adc999fe8b31532e8441c05e4cf8",
+          "8-both": "1cd645406c3225d1d9e3b9b8e7d188717aa774a6d89ba653e2099d11e175c459",
+          "8-fit": "33a16ab6f5183e067ed33b8d2bfda1446f081397144ec088e32d5eaea6bc4435",
+          "rear6-both": "0d54c6da67cbd8e66ae4dbb75c9a346bec1d25853748cfec9723b3b01f80c0d6",
+          "rear6-fit": "08fa12047869f3d02778f4d5caa9ff393cc92a0ce40050ace8643a90af915356"
+        }
+      },
+      "sampling": {
+        "set": "2b7f55e07ae73c67b333b9ad75b8817ff8621a42d977e0fbd3007c4b63a076f4",
+        "report": "c4edf1a9a8d578be2a872a31bb24b0923f375c8a7aa4795eb8a63ea6b8288161",
+        "mmPerPixel": {
+          "body": 0.5067,
+          "bodyFields": 1.0133,
+          "head": 0.1137,
+          "hand": 0.1362,
+          "foot": 0.1683
+        },
+        "guide": {
+          "Front": {
+            "own": 0.9144,
+            "closestAlternative": "mara",
+            "gap": 0.1396,
+            "available": 4,
+            "scores": {
+              "orla": 0.9144,
+              "arun": 0.5199,
+              "mara": 0.7748,
+              "ivar": 0.493,
+              "ren": 0.7518
+            }
+          },
+          "L 45": {
+            "own": 0.8307,
+            "closestAlternative": "ren",
+            "gap": 0.0687,
+            "available": 4,
+            "scores": {
+              "orla": 0.8307,
+              "arun": 0.678,
+              "mara": 0.7405,
+              "ivar": 0.6503,
+              "ren": 0.762
+            }
+          },
+          "R 45": {
+            "own": 0.8081,
+            "closestAlternative": "mara",
+            "gap": 0.0256,
+            "available": 4,
+            "scores": {
+              "orla": 0.8081,
+              "arun": 0.5927,
+              "mara": 0.7825,
+              "ivar": 0.6352,
+              "ren": 0.7355
+            }
+          }
+        },
+        "headToBody": {
+          "broad": 0.7007,
+          "middle": 0.1677,
+          "fine": 0.009
+        },
+        "headToHalf": {
+          "broad": 0.7025,
+          "middle": 0.1908,
+          "fine": 0.0208
+        },
+        "bodyToHalf": {
+          "broad": 0.9996,
+          "middle": 0.9445,
+          "fine": 0.5268
+        },
+        "oppositeCheek": {
+          "broad": 0.604,
+          "middle": 0.2097,
+          "fine": 0.0237
+        },
+        "downsampledGuide": {
+          "broad": 1.0,
+          "middle": 0.9991,
+          "fine": 0.8564
+        },
+        "medianCheekDifference": [
+          4.06,
+          3.39,
+          1.87
+        ]
+      },
+      "camera": {
+        "key": "cefae8bf9bac26a20967ea589bddf6226a6252bd42160af3af95fdf83bd55ae8",
+        "report": "c4edf1a9a8d578be2a872a31bb24b0923f375c8a7aa4795eb8a63ea6b8288161",
+        "views": {
+          "L 45": {
+            "offsetPx": 8.5,
+            "zoom": 0.925,
+            "estimated": [
+              22.0,
+              -1.5
+            ],
+            "scores": {
+              "4-both": {
+                "nominal": {
+                  "overall": 0.70353,
+                  "below": 0.70455,
+                  "missed": 2437,
+                  "outside": 19694
+                },
+                "shift": {
+                  "overall": 0.73677,
+                  "below": 0.73828,
+                  "missed": 1003,
+                  "outside": 18273
+                },
+                "search": {
+                  "overall": 0.78748,
+                  "below": 0.80086,
+                  "missed": 4166,
+                  "outside": 9541
+                }
+              },
+              "rear6-both": {
+                "nominal": {
+                  "overall": 0.74357,
+                  "below": 0.74292,
+                  "missed": 8093,
+                  "outside": 8068
+                },
+                "shift": {
+                  "overall": 0.83496,
+                  "below": 0.82641,
+                  "missed": 4944,
+                  "outside": 4941
+                },
+                "search": {
+                  "overall": 0.78934,
+                  "below": 0.79918,
+                  "missed": 8586,
+                  "outside": 3789
+                }
+              },
+              "rear6-fit": {
+                "nominal": {
+                  "overall": 0.70235,
+                  "below": 0.70318,
+                  "missed": 3274,
+                  "outside": 18628
+                },
+                "shift": {
+                  "overall": 0.7396,
+                  "below": 0.74056,
+                  "missed": 1686,
+                  "outside": 17069
+                },
+                "search": {
+                  "overall": 0.79285,
+                  "below": 0.80598,
+                  "missed": 4065,
+                  "outside": 9231
+                }
+              }
+            }
+          },
+          "R 45": {
+            "offsetPx": -5.5,
+            "zoom": 0.95,
+            "estimated": [
+              336.0,
+              -1.5
+            ],
+            "scores": {
+              "4-both": {
+                "nominal": {
+                  "overall": 0.71619,
+                  "below": 0.71609,
+                  "missed": 1910,
+                  "outside": 19122
+                },
+                "shift": {
+                  "overall": 0.73441,
+                  "below": 0.73557,
+                  "missed": 1129,
+                  "outside": 18347
+                },
+                "search": {
+                  "overall": 0.78082,
+                  "below": 0.7869,
+                  "missed": 2575,
+                  "outside": 12136
+                }
+              },
+              "rear6-both": {
+                "nominal": {
+                  "overall": 0.80543,
+                  "below": 0.79783,
+                  "missed": 6266,
+                  "outside": 5503
+                },
+                "shift": {
+                  "overall": 0.8371,
+                  "below": 0.83155,
+                  "missed": 5225,
+                  "outside": 4458
+                },
+                "search": {
+                  "overall": 0.80745,
+                  "below": 0.81224,
+                  "missed": 7048,
+                  "outside": 4383
+                }
+              },
+              "rear6-fit": {
+                "nominal": {
+                  "overall": 0.71634,
+                  "below": 0.71499,
+                  "missed": 2782,
+                  "outside": 17889
+                },
+                "shift": {
+                  "overall": 0.73357,
+                  "below": 0.73337,
+                  "missed": 2048,
+                  "outside": 17178
+                },
+                "search": {
+                  "overall": 0.7928,
+                  "below": 0.79792,
+                  "missed": 2482,
+                  "outside": 11239
+                }
+              }
+            }
+          }
+        },
+        "models": {
+          "4-both": "b1ff8cfdac0c68b664766c05e5c8753f9868adc999fe8b31532e8441c05e4cf8",
+          "rear6-both": "0d54c6da67cbd8e66ae4dbb75c9a346bec1d25853748cfec9723b3b01f80c0d6",
+          "rear6-fit": "08fa12047869f3d02778f4d5caa9ff393cc92a0ce40050ace8643a90af915356"
+        }
+      },
+      "cheeks": {
+        "head": "8bac2d98f021787642e6de28dc345b2ab3b6f5759acb971d31dcf6f1fe7746f5",
+        "keys": {
+          "skin-facing": "3e2a5fb0193a139768e068054cf0d105bba73a50aeec9aaf76f031e2a087c4c4",
+          "skin-turned": "129f15ebfdad639c0714c390d1a11fdcaeace97c7d65bab09bc677bfc0e4542e",
+          "skin-repeat": "bedee0dac100663864bc7c280d818e7580559344f6de6883aa606190790d7726"
+        },
+        "scores": {
+          "L 45": {
+            "oblique": {
+              "offset": [
+                -9,
+                0
+              ],
+              "broad": 0.76469,
+              "middle": 0.6033,
+              "fine": 0.15388,
+              "high": [
+                0.00084,
+                0.01212,
+                0.0123
+              ]
+            },
+            "opposite": {
+              "offset": [
+                10,
+                2
+              ],
+              "broad": 0.43241,
+              "middle": 0.19249,
+              "fine": 0.00691,
+              "high": [
+                0.00883,
+                0.00101,
+                -0.00478
+              ]
+            },
+            "sameResampled": {
+              "offset": [
+                0,
+                0
+              ],
+              "broad": 1.0,
+              "middle": 0.99999,
+              "fine": 0.99921,
+              "high": [
+                0.98943,
+                0.07806,
+                -0.21697
+              ]
+            },
+            "landmarkResidualPx": 6.29,
+            "boundary": false,
+            "pair": [
+              {
+                "angle": "Front",
+                "box": [
+                  222,
+                  131,
+                  1986,
+                  2493
+                ],
+                "pixel": [
+                  1575,
+                  1423
+                ],
+                "transform": [
+                  [
+                    1.21559,
+                    -0.039489,
+                    1424.611827
+                  ],
+                  [
+                    0.039489,
+                    1.21559,
+                    1262.362719
+                  ]
+                ]
+              },
+              {
+                "angle": "L 45",
+                "box": [
+                  435,
+                  132,
+                  1887,
+                  2492
+                ],
+                "pixel": [
+                  1105,
+                  1427
+                ],
+                "transform": [
+                  [
+                    1.347077,
+                    -0.154744,
+                    964.620367
+                  ],
+                  [
+                    0.052973,
+                    1.236514,
+                    1262.487984
+                  ]
+                ]
+              }
+            ]
+          },
+          "R 45": {
+            "oblique": {
+              "offset": [
+                19,
+                -3
+              ],
+              "broad": 0.90293,
+              "middle": 0.50203,
+              "fine": 0.15162,
+              "high": [
+                -0.01711,
+                0.00196,
+                0.01566
+              ]
+            },
+            "opposite": {
+              "offset": [
+                23,
+                -7
+              ],
+              "broad": 0.62848,
+              "middle": 0.2111,
+              "fine": -0.012,
+              "high": [
+                -0.00261,
+                0.00837,
+                0.01031
+              ]
+            },
+            "sameResampled": {
+              "offset": [
+                0,
+                0
+              ],
+              "broad": 1.0,
+              "middle": 0.99999,
+              "fine": 0.99931,
+              "high": [
+                0.98731,
+                0.11405,
+                -0.1946
+              ]
+            },
+            "landmarkResidualPx": 6.38,
+            "boundary": false,
+            "pair": [
+              {
+                "angle": "Front",
+                "box": [
+                  222,
+                  131,
+                  1986,
+                  2493
+                ],
+                "pixel": [
+                  891,
+                  1401
+                ],
+                "transform": [
+                  [
+                    1.21559,
+                    -0.039489,
+                    739.991812
+                  ],
+                  [
+                    0.039489,
+                    1.21559,
+                    1240.122756
+                  ]
+                ]
+              },
+              {
+                "angle": "R 45",
+                "box": [
+                  130,
+                  131,
+                  1897,
+                  2493
+                ],
+                "pixel": [
+                  1379,
+                  1425
+                ],
+                "transform": [
+                  [
+                    1.377636,
+                    0.063699,
+                    1168.868249
+                  ],
+                  [
+                    -0.014031,
+                    1.208525,
+                    1275.510165
+                  ]
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "coverage": {
+        "key": "34374738d4019221884e909dc1d7663bbf6a507ca6b496a730423afaedd148d6",
+        "inputs": {
+          "colour": "28d1fcbc1510abab89f634c4674131cacf795e19649329dc4c77b99b537b9169",
+          "relaxed": "45d3a75c5da803a903054007adf8163439f5826aa1b907049f58abe04895b17a",
+          "strict": "a8a0010d9169763cb863c05ad15fde0b5e9b98e9dd4957ee51dc4ee841cb7737",
+          "cameraFit": "0af3930f83bcbf965f7fcbbb83e73a03179d949a888a7beaf3c150a4be39cb76"
+        },
+        "groups": {
+          "four": [
+            "Front",
+            "Left",
+            "Rear",
+            "Right"
+          ],
+          "six": [
+            "Front",
+            "Left",
+            "Rear",
+            "Right",
+            "L 135",
+            "R 135"
+          ],
+          "eight": [
+            "Front",
+            "L 45",
+            "Left",
+            "L 135",
+            "Rear",
+            "R 135",
+            "Right",
+            "R 45"
+          ]
+        },
+        "probes": {
+          "relaxed": {
+            "four": {
+              "observed": 0.52243,
+              "conflict": 0.00409,
+              "blueOnly": 0.08318,
+              "none": 0.39439,
+              "single": 0.50579,
+              "supported": 0.51834,
+              "repeated": 0.01255,
+              "medianRgbGap": 7.67,
+              "p90RgbGap": 17.33
+            },
+            "six": {
+              "observed": 0.61975,
+              "conflict": 0.01051,
+              "blueOnly": 0.08958,
+              "none": 0.29066,
+              "single": 0.34011,
+              "supported": 0.60924,
+              "repeated": 0.26913,
+              "medianRgbGap": 7.33,
+              "p90RgbGap": 18.33
+            },
+            "eight": {
+              "observed": 0.72383,
+              "conflict": 0.02843,
+              "blueOnly": 0.09103,
+              "none": 0.18514,
+              "single": 0.24691,
+              "supported": 0.69539,
+              "repeated": 0.44848,
+              "medianRgbGap": 7.0,
+              "p90RgbGap": 18.67
+            },
+            "bands": {
+              "centreFront": {
+                "observed": 0.6788,
+                "conflict": 0.29845,
+                "blueOnly": 0.3212,
+                "none": 0.0,
+                "single": 0.01518,
+                "supported": 0.38035,
+                "repeated": 0.36517,
+                "medianRgbGap": 10.67,
+                "p90RgbGap": 23.0
+              },
+              "upperBack": {
+                "observed": 0.88976,
+                "conflict": 0.0,
+                "blueOnly": 0.00058,
+                "none": 0.10966,
+                "single": 0.09521,
+                "supported": 0.88976,
+                "repeated": 0.79455,
+                "medianRgbGap": 6.33,
+                "p90RgbGap": 17.67
+              },
+              "sidesAtHip": {
+                "observed": 0.4268,
+                "conflict": 0.04003,
+                "blueOnly": 0.4548,
+                "none": 0.1184,
+                "single": 0.16167,
+                "supported": 0.38677,
+                "repeated": 0.2251,
+                "medianRgbGap": 8.67,
+                "p90RgbGap": 17.67
+              },
+              "outerWristBand": {
+                "observed": 0.51322,
+                "conflict": 0.05366,
+                "blueOnly": 0.03596,
+                "none": 0.45082,
+                "single": 0.33861,
+                "supported": 0.45956,
+                "repeated": 0.12095,
+                "medianRgbGap": 9.67,
+                "p90RgbGap": 29.67
+              },
+              "ankleAndFoot": {
+                "observed": 0.67286,
+                "conflict": 0.0,
+                "blueOnly": 0.0,
+                "none": 0.32714,
+                "single": 0.34875,
+                "supported": 0.67286,
+                "repeated": 0.32411,
+                "medianRgbGap": 8.67,
+                "p90RgbGap": 19.67
+              }
+            },
+            "examples": {
+              "centreFront": {
+                "triangle": 41503,
+                "pair": [
+                  {
+                    "angle": "Front",
+                    "pixel": [
+                      1147,
+                      1116
+                    ],
+                    "rgb": [
+                      207,
+                      170,
+                      153
+                    ]
+                  },
+                  {
+                    "angle": "L 45",
+                    "pixel": [
+                      1067,
+                      1150
+                    ],
+                    "rgb": [
+                      6,
+                      66,
+                      235
+                    ]
+                  }
+                ]
+              },
+              "sidesAtHip": {
+                "triangle": 18508,
+                "pair": [
+                  {
+                    "angle": "Front",
+                    "pixel": [
+                      805,
+                      1769
+                    ],
+                    "rgb": [
+                      203,
+                      162,
+                      134
+                    ]
+                  },
+                  {
+                    "angle": "R 45",
+                    "pixel": [
+                      909,
+                      1745
+                    ],
+                    "rgb": [
+                      0,
+                      56,
+                      218
+                    ]
+                  }
+                ]
+              },
+              "outerWristBand": {
+                "triangle": 78683,
+                "pair": [
+                  {
+                    "angle": "L 135",
+                    "pixel": [
+                      572,
+                      1722
+                    ],
+                    "rgb": [
+                      223,
+                      176,
+                      160
+                    ]
+                  },
+                  {
+                    "angle": "Left",
+                    "pixel": [
+                      1083,
+                      1685
+                    ],
+                    "rgb": [
+                      4,
+                      68,
+                      235
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "strict": {
+            "four": {
+              "observed": 0.63915,
+              "conflict": 0.01105,
+              "blueOnly": 0.09238,
+              "none": 0.26847,
+              "single": 0.56914,
+              "supported": 0.6281,
+              "repeated": 0.05896,
+              "medianRgbGap": 5.67,
+              "p90RgbGap": 14.33
+            },
+            "six": {
+              "observed": 0.70056,
+              "conflict": 0.01639,
+              "blueOnly": 0.09552,
+              "none": 0.20391,
+              "single": 0.30209,
+              "supported": 0.68417,
+              "repeated": 0.38208,
+              "medianRgbGap": 7.0,
+              "p90RgbGap": 18.67
+            },
+            "eight": {
+              "observed": 0.76993,
+              "conflict": 0.02563,
+              "blueOnly": 0.10118,
+              "none": 0.12889,
+              "single": 0.15459,
+              "supported": 0.7443,
+              "repeated": 0.58972,
+              "medianRgbGap": 6.67,
+              "p90RgbGap": 18.33
+            },
+            "bands": {
+              "centreFront": {
+                "observed": 0.67686,
+                "conflict": 0.31923,
+                "blueOnly": 0.32314,
+                "none": 0.0,
+                "single": 0.02007,
+                "supported": 0.35763,
+                "repeated": 0.33756,
+                "medianRgbGap": 12.0,
+                "p90RgbGap": 23.33
+              },
+              "upperBack": {
+                "observed": 0.88697,
+                "conflict": 0.0,
+                "blueOnly": 0.00557,
+                "none": 0.10746,
+                "single": 0.07707,
+                "supported": 0.88697,
+                "repeated": 0.8099,
+                "medianRgbGap": 6.33,
+                "p90RgbGap": 17.67
+              },
+              "sidesAtHip": {
+                "observed": 0.52651,
+                "conflict": 0.08258,
+                "blueOnly": 0.45382,
+                "none": 0.01967,
+                "single": 0.03273,
+                "supported": 0.44393,
+                "repeated": 0.4112,
+                "medianRgbGap": 8.33,
+                "p90RgbGap": 19.0
+              },
+              "outerWristBand": {
+                "observed": 0.71289,
+                "conflict": 0.01921,
+                "blueOnly": 0.02823,
+                "none": 0.25888,
+                "single": 0.3683,
+                "supported": 0.69368,
+                "repeated": 0.32538,
+                "medianRgbGap": 11.67,
+                "p90RgbGap": 47.0
+              },
+              "ankleAndFoot": {
+                "observed": 0.76571,
+                "conflict": 0.0,
+                "blueOnly": 0.0,
+                "none": 0.23429,
+                "single": 0.28001,
+                "supported": 0.76571,
+                "repeated": 0.4857,
+                "medianRgbGap": 8.33,
+                "p90RgbGap": 19.67
+              }
+            }
+          }
+        },
+        "boxes": {
+          "Front": [
+            196,
+            166,
+            1884,
+            3375
+          ],
+          "L 135": [
+            334,
+            167,
+            1424,
+            3368
+          ],
+          "L 45": [
+            313,
+            167,
+            1565,
+            3377
+          ],
+          "Left": [
+            850,
+            166,
+            585,
+            3373
+          ],
+          "R 135": [
+            483,
+            160,
+            1462,
+            3373
+          ],
+          "R 45": [
+            377,
+            161,
+            1580,
+            3376
+          ],
+          "Rear": [
+            250,
+            161,
+            1774,
+            3365
+          ],
+          "Right": [
+            848,
+            161,
+            580,
+            3374
+          ]
+        },
+        "report": "c4edf1a9a8d578be2a872a31bb24b0923f375c8a7aa4795eb8a63ea6b8288161",
+        "normals": "plane-6mm-v1"
+      },
+      "replay": {
+        "name": "orla",
+        "inputs": 9,
+        "source": "20f017a8389c8eef905c1acce35825ec58c0782e712bdf9ca21ba688816d0308",
+        "first": "341c0bc4ba8c593a1456b80d69b862622d00a1c8f7838a05e05fff137cc9bf67",
+        "results": {
+          "cold": {
+            "elapsed": 70.843,
+            "peakMiB": 1602.8,
+            "report": "c4edf1a9a8d578be2a872a31bb24b0923f375c8a7aa4795eb8a63ea6b8288161",
+            "review": "2b7f55e07ae73c67b333b9ad75b8817ff8621a42d977e0fbd3007c4b63a076f4",
+            "stages": {
+              "evidence": "build",
+              "rough checks": "build",
+              "colour selector": "build"
+            },
+            "issues": []
+          },
+          "cached1": {
+            "elapsed": 1.624,
+            "peakMiB": 317.6,
+            "report": "c4edf1a9a8d578be2a872a31bb24b0923f375c8a7aa4795eb8a63ea6b8288161",
+            "review": "2b7f55e07ae73c67b333b9ad75b8817ff8621a42d977e0fbd3007c4b63a076f4",
+            "stages": {
+              "evidence": "reuse",
+              "rough checks": "reuse",
+              "colour selector": "reuse"
+            },
+            "issues": []
+          },
+          "cached2": {
+            "elapsed": 1.215,
+            "peakMiB": 315.8,
+            "report": "c4edf1a9a8d578be2a872a31bb24b0923f375c8a7aa4795eb8a63ea6b8288161",
+            "review": "2b7f55e07ae73c67b333b9ad75b8817ff8621a42d977e0fbd3007c4b63a076f4",
+            "stages": {
+              "evidence": "reuse",
+              "rough checks": "reuse",
+              "colour selector": "reuse"
+            },
+            "issues": []
+          },
+          "cached3": {
+            "elapsed": 1.338,
+            "peakMiB": 317.6,
+            "report": "c4edf1a9a8d578be2a872a31bb24b0923f375c8a7aa4795eb8a63ea6b8288161",
+            "review": "2b7f55e07ae73c67b333b9ad75b8817ff8621a42d977e0fbd3007c4b63a076f4",
+            "stages": {
+              "evidence": "reuse",
+              "rough checks": "reuse",
+              "colour selector": "reuse"
+            },
+            "issues": []
+          },
+          "missing": {
+            "elapsed": 0.809,
+            "peakMiB": null,
+            "report": null,
+            "review": null,
+            "stages": {},
+            "issues": [
+              "Missing .cache/references82/inputs/orla/contour/first/image.png"
+            ]
+          },
+          "damaged": {
+            "elapsed": 0.746,
+            "peakMiB": null,
+            "report": null,
+            "review": null,
+            "stages": {},
+            "issues": [
+              "Changed .cache/references82/inputs/orla/contour/first/image.png"
+            ]
+          },
+          "restored": {
+            "elapsed": 2.375,
+            "peakMiB": 956.9,
+            "report": "c4edf1a9a8d578be2a872a31bb24b0923f375c8a7aa4795eb8a63ea6b8288161",
+            "review": "2b7f55e07ae73c67b333b9ad75b8817ff8621a42d977e0fbd3007c4b63a076f4",
+            "stages": {
+              "evidence": "reuse",
+              "rough checks": "reuse",
+              "colour selector": "reuse"
+            },
+            "issues": []
+          }
+        },
+        "providerRequests": 0,
+        "reviewCalls": 0,
+        "retries": 0,
+        "python": "3.13.17",
+        "environment": "Copied scripts and source bytes, empty home and no provider entry points or payment receipts. Python audit hook rejects network calls."
+      }
+    },
+    "arun": {
+      "set": "2162fdbcd05b8bf45897cd2746cb62c4c591ad3c2b1c022aa7d1b5a85a99e233",
+      "report": "563fa6ddd7938dbf8ab6acb2e3367699e9ac3f48eebcf83bc7454fef5ea6bd38",
+      "cost": {
+        "forecast": 1.75,
+        "images": 6,
+        "requests": 6,
+        "retries": 0,
+        "seconds": 351.487,
+        "unpriced": 0,
+        "usd": 1.269939
+      },
+      "bodyNormals": "colour prediction",
+      "fields": {
+        "body": {
+          "axes": {
+            "x": "keep",
+            "y": "keep"
+          },
+          "minIoU": 0.98594,
+          "views": {
+            "Front": [
+              0.99568,
+              0.98952
+            ],
+            "L 135": [
+              0.99426,
+              0.98962
+            ],
+            "L 45": [
+              0.99415,
+              0.98908
+            ],
+            "Left": [
+              0.99548,
+              0.98752
+            ],
+            "R 135": [
+              0.99419,
+              0.98938
+            ],
+            "R 45": [
+              0.99471,
+              0.98896
+            ],
+            "Rear": [
+              0.99559,
+              0.98885
+            ],
+            "Right": [
+              0.99518,
+              0.98594
+            ]
+          }
+        },
+        "detail": {
+          "axes": {
+            "x": "keep",
+            "y": "keep"
+          },
+          "minIoU": 0.99442,
+          "views": {
+            "Back of hand": [
+              0.99678,
+              0.9953
+            ],
+            "Instep": [
+              0.99838,
+              0.99603
+            ],
+            "Outside": [
+              0.9982,
+              0.99702
+            ],
+            "Palm": [
+              0.99764,
+              0.99446
+            ],
+            "Sole": [
+              0.99832,
+              0.99632
+            ],
+            "Thumb edge": [
+              0.99664,
+              0.99442
+            ]
+          }
+        },
+        "head": {
+          "axes": {
+            "x": "keep",
+            "y": "keep"
+          },
+          "minIoU": 0.9944,
+          "views": {
+            "Front": [
+              0.9954,
+              0.9972
+            ],
+            "High": [
+              0.9951,
+              0.9954
+            ],
+            "L 135": [
+              0.9953,
+              0.9958
+            ],
+            "L 45": [
+              0.9959,
+              0.9967
+            ],
+            "Left": [
+              0.9956,
+              0.9964
+            ],
+            "Low": [
+              0.9944,
+              0.9955
+            ],
+            "R 135": [
+              0.9954,
+              0.9955
+            ],
+            "R 45": [
+              0.9956,
+              0.9959
+            ],
+            "Rear": [
+              0.9948,
+              0.9961
+            ],
+            "Right": [
+              0.996,
+              0.996
+            ]
+          }
+        }
+      },
+      "mouth": 115.29,
+      "body": {
+        "facing": 0.9606,
+        "minMargin": 76,
+        "sides": 0.9812,
+        "spread": 0.0027,
+        "warm": 0.8766
+      },
+      "parts": {
+        "armDegrees": [
+          28.36,
+          28.37
+        ],
+        "bodyFootPx": 510,
+        "bodyWrist": {
+          "edge": false,
+          "length": 354,
+          "width": 119.1,
+          "wrist": [
+            301.49,
+            1752.01
+          ]
+        },
+        "detailFootPx": 1504,
+        "detailWrist": {
+          "edge": false,
+          "length": 1287,
+          "width": 434.6,
+          "wrist": [
+            920.05,
+            290.23
+          ]
+        },
+        "footIoU": 0.8567,
+        "nominalPalmRangeMm": 43.7,
+        "palm": {
+          "degrees": 1,
+          "iou": 0.8354
+        },
+        "projectedFootMm": 261.1,
+        "projectedHandMm": 181.7,
+        "thumbEdgeWidthMm": 63.4,
+        "wristUncertain": false
+      },
+      "rough": {
+        "4-both": {
+          "components": 1,
+          "extraOuter": 0.0116,
+          "glb": "518d2a31f614981a525e69a0cc6b236412f7e7e8824355cf94cf8ca88470a730.glb",
+          "inputLeftMAEmm": 2.72,
+          "key": "c85dc1d75c5eef462ecb555278a82783fad22965a00223f0472bb9169025fbb8",
+          "missingOuter": 0.0855,
+          "unusedFront": [
+            0.63566,
+            0.02164,
+            0.30001
+          ]
+        },
+        "8-both": {
+          "components": 2,
+          "extraOuter": 0.0265,
+          "glb": "adc8248b19b12d9a7f890b5a5ce94cf2fc87ce7adbbb31d930b097dc161df80f.glb",
+          "inputLeftMAEmm": 0.85,
+          "key": "f858f652b468ca1cf9ce2327f5acbe356f5a9d12464602b8f9554ccd44cec4df",
+          "missingOuter": 0.6845,
+          "unusedFront": null
+        },
+        "8-fit": {
+          "components": 3,
+          "extraOuter": 0.0834,
+          "glb": "ab9e51a57c3e48e263d3f3cab7d910b40738ff503a0749244c0d045ee534674a.glb",
+          "inputLeftMAEmm": 1.44,
+          "key": "fc51dcd89dd973501e80f964f1138aa0b12e674d3e7b9a7f25ff92ba00c618c7",
+          "missingOuter": 0.3682,
+          "unusedFront": null
+        },
+        "rear6-both": {
+          "components": 4,
+          "extraOuter": 0.0062,
+          "glb": "780579ca5113f5d2af318f15fd5caf8632bd39f5b9d093402398050c15816f7c.glb",
+          "inputLeftMAEmm": 1.05,
+          "key": "47d6917efefc0281f6f80548dc87eb2a3cc3abaabb380bb1ce4352145b9298fe",
+          "missingOuter": 0.5261,
+          "unusedFront": [
+            0.66905,
+            0.0227,
+            0.31783
+          ]
+        },
+        "rear6-fit": {
+          "components": 3,
+          "extraOuter": 0.06,
+          "glb": "87653a5e2f398806ede34585097951341947299102e07640ef2a0bd5cacd867b.glb",
+          "inputLeftMAEmm": 1.78,
+          "key": "b526deb3ba68d8d1b10530b7de800874d69067d0c13e8a2c5418a421e051896c",
+          "missingOuter": 0.0274,
+          "unusedFront": [
+            0.63958,
+            0.0199,
+            0.30141
+          ]
+        }
+      },
+      "exports": {
+        "subject": "arun",
+        "report": "563fa6ddd7938dbf8ab6acb2e3367699e9ac3f48eebcf83bc7454fef5ea6bd38",
+        "issues": [],
+        "views": {
+          "body": {
+            "Front": {
+              "valid": 0.980739,
+              "low": 0.243005,
+              "rejected": 0.00899,
+              "pixels": 540244
+            },
+            "L 45": {
+              "valid": 0.978279,
+              "low": 0.226218,
+              "rejected": 0.01096,
+              "pixels": 511643
+            },
+            "Left": {
+              "valid": 0.98167,
+              "low": 0.170351,
+              "rejected": 0.005979,
+              "pixels": 307723
+            },
+            "L 135": {
+              "valid": 0.982625,
+              "low": 0.148549,
+              "rejected": 0.00708,
+              "pixels": 507275
+            },
+            "Rear": {
+              "valid": 0.982553,
+              "low": 0.168225,
+              "rejected": 0.006445,
+              "pixels": 544645
+            },
+            "R 135": {
+              "valid": 0.98169,
+              "low": 0.147954,
+              "rejected": 0.007842,
+              "pixels": 507346
+            },
+            "Right": {
+              "valid": 0.976792,
+              "low": 0.165657,
+              "rejected": 0.009289,
+              "pixels": 305897
+            },
+            "R 45": {
+              "valid": 0.982578,
+              "low": 0.220407,
+              "rejected": 0.006521,
+              "pixels": 512326
+            }
+          },
+          "head": {
+            "Front": {
+              "valid": 0.981362,
+              "low": 0.021537,
+              "rejected": 0.016243,
+              "pixels": 2509939
+            },
+            "L 45": {
+              "valid": 0.987148,
+              "low": 0.014724,
+              "rejected": 0.010267,
+              "pixels": 2681919
+            },
+            "Left": {
+              "valid": 0.989282,
+              "low": 0.01359,
+              "rejected": 0.008023,
+              "pixels": 2846495
+            },
+            "L 135": {
+              "valid": 0.983437,
+              "low": 0.016924,
+              "rejected": 0.012636,
+              "pixels": 2467376
+            },
+            "Rear": {
+              "valid": 0.985827,
+              "low": 0.012568,
+              "rejected": 0.011012,
+              "pixels": 2219758
+            },
+            "R 135": {
+              "valid": 0.991032,
+              "low": 0.011209,
+              "rejected": 0.005249,
+              "pixels": 2464989
+            },
+            "Right": {
+              "valid": 0.991702,
+              "low": 0.01158,
+              "rejected": 0.005417,
+              "pixels": 2846736
+            },
+            "R 45": {
+              "valid": 0.99185,
+              "low": 0.011836,
+              "rejected": 0.005644,
+              "pixels": 2694169
+            },
+            "High": {
+              "valid": 0.979484,
+              "low": 0.016894,
+              "rejected": 0.016654,
+              "pixels": 1986703
+            },
+            "Low": {
+              "valid": 0.971108,
+              "low": 0.023701,
+              "rejected": 0.024861,
+              "pixels": 2060671
+            }
+          },
+          "detail": {
+            "Palm": {
+              "valid": 0.991402,
+              "low": 0.019724,
+              "rejected": 0.003082,
+              "pixels": 870358
+            },
+            "Back of hand": {
+              "valid": 0.99116,
+              "low": 0.020442,
+              "rejected": 0.004168,
+              "pixels": 870166
+            },
+            "Thumb edge": {
+              "valid": 0.980019,
+              "low": 0.029894,
+              "rejected": 0.014503,
+              "pixels": 463302
+            },
+            "Instep": {
+              "valid": 0.988315,
+              "low": 0.019222,
+              "rejected": 0.007747,
+              "pixels": 739398
+            },
+            "Outside": {
+              "valid": 0.992918,
+              "low": 0.014673,
+              "rejected": 0.004115,
+              "pixels": 1088522
+            },
+            "Sole": {
+              "valid": 0.983183,
+              "low": 0.020976,
+              "rejected": 0.013211,
+              "pixels": 729322
+            }
+          }
+        },
+        "support": {
+          "body": "ca9472a3b8481c6a97c6591c043da8d262ead96d640a2c8d5d27f98c9a12edee",
+          "head": "93926fb9b4d869fd607c960d8940df80a897bb96c5c6a1b5b0a07c8a3fdcc68d",
+          "detail": "59c3d8ed126c44fcda312cb53db76453fa7ed84ec2810f1e2d98230cbcb5495c"
+        },
+        "builds": {
+          "4-both": "c85dc1d75c5eef462ecb555278a82783fad22965a00223f0472bb9169025fbb8",
+          "8-both": "f858f652b468ca1cf9ce2327f5acbe356f5a9d12464602b8f9554ccd44cec4df",
+          "8-fit": "fc51dcd89dd973501e80f964f1138aa0b12e674d3e7b9a7f25ff92ba00c618c7",
+          "rear6-both": "47d6917efefc0281f6f80548dc87eb2a3cc3abaabb380bb1ce4352145b9298fe",
+          "rear6-fit": "b526deb3ba68d8d1b10530b7de800874d69067d0c13e8a2c5418a421e051896c"
+        }
+      },
+      "sampling": {
+        "set": "2162fdbcd05b8bf45897cd2746cb62c4c591ad3c2b1c022aa7d1b5a85a99e233",
+        "report": "563fa6ddd7938dbf8ab6acb2e3367699e9ac3f48eebcf83bc7454fef5ea6bd38",
+        "mmPerPixel": {
+          "body": 0.5134,
+          "bodyFields": 1.0267,
+          "head": 0.135,
+          "hand": 0.1412,
+          "foot": 0.1736
+        },
+        "guide": {
+          "Front": {
+            "own": 0.9334,
+            "closestAlternative": "mara",
+            "gap": 0.2423,
+            "available": 4,
+            "scores": {
+              "orla": 0.6306,
+              "arun": 0.9334,
+              "mara": 0.6911,
+              "ivar": 0.579,
+              "ren": 0.6707
+            }
+          },
+          "L 45": {
+            "own": 0.847,
+            "closestAlternative": "mara",
+            "gap": 0.0895,
+            "available": 4,
+            "scores": {
+              "orla": 0.7334,
+              "arun": 0.847,
+              "mara": 0.7575,
+              "ivar": 0.6943,
+              "ren": 0.6952
+            }
+          },
+          "R 45": {
+            "own": 0.8965,
+            "closestAlternative": "ren",
+            "gap": 0.2978,
+            "available": 4,
+            "scores": {
+              "orla": 0.5453,
+              "arun": 0.8965,
+              "mara": 0.5843,
+              "ivar": 0.59,
+              "ren": 0.5987
+            }
+          }
+        },
+        "headToBody": {
+          "broad": 0.8711,
+          "middle": 0.4749,
+          "fine": 0.0347
+        },
+        "headToHalf": {
+          "broad": 0.871,
+          "middle": 0.5194,
+          "fine": 0.0842
+        },
+        "bodyToHalf": {
+          "broad": 0.9998,
+          "middle": 0.9611,
+          "fine": 0.552
+        },
+        "oppositeCheek": {
+          "broad": 0.6985,
+          "middle": 0.3831,
+          "fine": 0.0368
+        },
+        "downsampledGuide": {
+          "broad": 1.0,
+          "middle": 0.9991,
+          "fine": 0.803
+        },
+        "medianCheekDifference": [
+          4.54,
+          -1.99,
+          -3.14
+        ]
+      },
+      "camera": {
+        "key": "ed6f8eb24728dcbe65dd88ad0b9b9aa0553e6141f327987e2ab6b444c4e43341",
+        "report": "563fa6ddd7938dbf8ab6acb2e3367699e9ac3f48eebcf83bc7454fef5ea6bd38",
+        "views": {
+          "L 45": {
+            "offsetPx": 16.0,
+            "zoom": 0.9875,
+            "estimated": [
+              43.5,
+              1.5
+            ],
+            "scores": {
+              "4-both": {
+                "nominal": {
+                  "overall": 0.63738,
+                  "below": 0.64243,
+                  "missed": 4267,
+                  "outside": 26060
+                },
+                "shift": {
+                  "overall": 0.71151,
+                  "below": 0.71182,
+                  "missed": 645,
+                  "outside": 22438
+                },
+                "search": {
+                  "overall": 0.73094,
+                  "below": 0.7329,
+                  "missed": 376,
+                  "outside": 20679
+                }
+              },
+              "rear6-both": {
+                "nominal": {
+                  "overall": 0.65648,
+                  "below": 0.6639,
+                  "missed": 11770,
+                  "outside": 12198
+                },
+                "shift": {
+                  "overall": 0.83825,
+                  "below": 0.83324,
+                  "missed": 4871,
+                  "outside": 5299
+                },
+                "search": {
+                  "overall": 0.87731,
+                  "below": 0.87751,
+                  "missed": 3949,
+                  "outside": 3550
+                }
+              },
+              "rear6-fit": {
+                "nominal": {
+                  "overall": 0.63814,
+                  "below": 0.6427,
+                  "missed": 5158,
+                  "outside": 24565
+                },
+                "shift": {
+                  "overall": 0.72715,
+                  "below": 0.72873,
+                  "missed": 925,
+                  "outside": 20332
+                },
+                "search": {
+                  "overall": 0.74521,
+                  "below": 0.74771,
+                  "missed": 721,
+                  "outside": 18717
+                }
+              }
+            }
+          },
+          "R 45": {
+            "offsetPx": -14.0,
+            "zoom": 0.9875,
+            "estimated": [
+              318.0,
+              1.5
+            ],
+            "scores": {
+              "4-both": {
+                "nominal": {
+                  "overall": 0.63395,
+                  "below": 0.63486,
+                  "missed": 4266,
+                  "outside": 26434
+                },
+                "shift": {
+                  "overall": 0.71411,
+                  "below": 0.71524,
+                  "missed": 344,
+                  "outside": 22512
+                },
+                "search": {
+                  "overall": 0.72378,
+                  "below": 0.72565,
+                  "missed": 328,
+                  "outside": 21466
+                }
+              },
+              "rear6-both": {
+                "nominal": {
+                  "overall": 0.68162,
+                  "below": 0.68039,
+                  "missed": 11046,
+                  "outside": 10622
+                },
+                "shift": {
+                  "overall": 0.85296,
+                  "below": 0.85266,
+                  "missed": 4753,
+                  "outside": 4329
+                },
+                "search": {
+                  "overall": 0.88041,
+                  "below": 0.87945,
+                  "missed": 4000,
+                  "outside": 3258
+                }
+              },
+              "rear6-fit": {
+                "nominal": {
+                  "overall": 0.64101,
+                  "below": 0.64322,
+                  "missed": 4884,
+                  "outside": 24547
+                },
+                "shift": {
+                  "overall": 0.73108,
+                  "below": 0.73222,
+                  "missed": 618,
+                  "outside": 20281
+                },
+                "search": {
+                  "overall": 0.74443,
+                  "below": 0.7463,
+                  "missed": 442,
+                  "outside": 19124
+                }
+              }
+            }
+          }
+        },
+        "models": {
+          "4-both": "c85dc1d75c5eef462ecb555278a82783fad22965a00223f0472bb9169025fbb8",
+          "rear6-both": "47d6917efefc0281f6f80548dc87eb2a3cc3abaabb380bb1ce4352145b9298fe",
+          "rear6-fit": "b526deb3ba68d8d1b10530b7de800874d69067d0c13e8a2c5418a421e051896c"
+        }
+      },
+      "cheeks": {
+        "head": "4dce63a51d1a3bb0ff3435c8b18d677b8309766900aa0bb5b6918bf364f2e02c",
+        "keys": {
+          "skin-facing": "13a95d06320a4ca19244dbc62ad5f5ae7dc8eaf4d4fd11edecc34f010db5f1b7",
+          "skin-turned": "c9cc39015bd0c39af665b082641fc62d53f165302ca9136a55816f45b69a7294",
+          "skin-repeat": "3240551d92b3809d0ec532ec90dac1d9613afed4975f0f2462b274b4342e8357"
+        },
+        "scores": {
+          "L 45": {
+            "oblique": {
+              "offset": [
+                -16,
+                -6
+              ],
+              "broad": 0.7754,
+              "middle": 0.51775,
+              "fine": 0.13927,
+              "high": [
+                -0.02024,
+                0.00051,
+                0.01574
+              ]
+            },
+            "opposite": {
+              "offset": [
+                19,
+                7
+              ],
+              "broad": 0.63995,
+              "middle": 0.37035,
+              "fine": 0.06451,
+              "high": [
+                -0.01667,
+                -0.00786,
+                0.00592
+              ]
+            },
+            "sameResampled": {
+              "offset": [
+                0,
+                0
+              ],
+              "broad": 1.0,
+              "middle": 0.99999,
+              "fine": 0.9993,
+              "high": [
+                0.96467,
+                0.23255,
+                -0.2332
+              ]
+            },
+            "landmarkResidualPx": 3.59,
+            "boundary": false,
+            "pair": [
+              {
+                "angle": "Front",
+                "box": [
+                  505,
+                  272,
+                  1447,
+                  2352
+                ],
+                "pixel": [
+                  1489,
+                  1256
+                ],
+                "transform": [
+                  [
+                    0.987903,
+                    0.009539,
+                    1361.024436
+                  ],
+                  [
+                    -0.009539,
+                    0.987903,
+                    1130.925797
+                  ]
+                ]
+              },
+              {
+                "angle": "L 45",
+                "box": [
+                  490,
+                  276,
+                  1459,
+                  2348
+                ],
+                "pixel": [
+                  1010,
+                  1283
+                ],
+                "transform": [
+                  [
+                    1.07936,
+                    -0.317689,
+                    927.528328
+                  ],
+                  [
+                    0.050127,
+                    0.997593,
+                    1155.27008
+                  ]
+                ]
+              }
+            ]
+          },
+          "R 45": {
+            "oblique": {
+              "offset": [
+                19,
+                -12
+              ],
+              "broad": 0.82184,
+              "middle": 0.6452,
+              "fine": 0.11392,
+              "high": [
+                -0.00254,
+                -0.02377,
+                -0.01282
+              ]
+            },
+            "opposite": {
+              "offset": [
+                9,
+                -10
+              ],
+              "broad": 0.70578,
+              "middle": 0.39226,
+              "fine": 0.0595,
+              "high": [
+                -0.01565,
+                0.02042,
+                0.00428
+              ]
+            },
+            "sameResampled": {
+              "offset": [
+                0,
+                0
+              ],
+              "broad": 1.0,
+              "middle": 0.99999,
+              "fine": 0.99935,
+              "high": [
+                0.97359,
+                0.09793,
+                -0.27933
+              ]
+            },
+            "landmarkResidualPx": 5.73,
+            "boundary": false,
+            "pair": [
+              {
+                "angle": "Front",
+                "box": [
+                  505,
+                  272,
+                  1447,
+                  2352
+                ],
+                "pixel": [
+                  932,
+                  1262
+                ],
+                "transform": [
+                  [
+                    0.987903,
+                    0.009539,
+                    804.637588
+                  ],
+                  [
+                    -0.009539,
+                    0.987903,
+                    1136.297965
+                  ]
+                ]
+              },
+              {
+                "angle": "R 45",
+                "box": [
+                  488,
+                  274,
+                  1468,
+                  2350
+                ],
+                "pixel": [
+                  1382,
+                  1273
+                ],
+                "transform": [
+                  [
+                    1.211724,
+                    0.151319,
+                    1185.921008
+                  ],
+                  [
+                    0.029683,
+                    1.008074,
+                    1152.062535
+                  ]
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "coverage": {
+        "key": "730519a95ae643bb39b9fa1ec727fcacd48277061d8db2ea87685f7c7a632fba",
+        "inputs": {
+          "colour": "30b428c14730f056f0db258ed4c30f77ee5a1afd70b4828980ec2463441f5812",
+          "relaxed": "49c5483e7fff31ca406849e7f46163c00a3a178b983a537d4909baceefee925a",
+          "strict": "b953e028d5ea5d82787e9d523c8f59b2cc8af94c073c120dde2b40d1eac726b2",
+          "cameraFit": "aa8ce37aa15bcdefb2c4dabcd59ff0b68805950c948100796fd0f2c6cca3cf04"
+        },
+        "groups": {
+          "four": [
+            "Front",
+            "Left",
+            "Rear",
+            "Right"
+          ],
+          "six": [
+            "Front",
+            "Left",
+            "Rear",
+            "Right",
+            "L 135",
+            "R 135"
+          ],
+          "eight": [
+            "Front",
+            "L 45",
+            "Left",
+            "L 135",
+            "Rear",
+            "R 135",
+            "Right",
+            "R 45"
+          ]
+        },
+        "probes": {
+          "relaxed": {
+            "four": {
+              "observed": 0.50328,
+              "conflict": 0.00854,
+              "blueOnly": 0.0891,
+              "none": 0.40762,
+              "single": 0.48924,
+              "supported": 0.49474,
+              "repeated": 0.0055,
+              "medianRgbGap": 15.67,
+              "p90RgbGap": 35.0
+            },
+            "six": {
+              "observed": 0.57885,
+              "conflict": 0.01185,
+              "blueOnly": 0.10187,
+              "none": 0.31929,
+              "single": 0.29925,
+              "supported": 0.567,
+              "repeated": 0.26776,
+              "medianRgbGap": 10.67,
+              "p90RgbGap": 24.0
+            },
+            "eight": {
+              "observed": 0.69787,
+              "conflict": 0.04532,
+              "blueOnly": 0.09376,
+              "none": 0.20837,
+              "single": 0.22876,
+              "supported": 0.65256,
+              "repeated": 0.42379,
+              "medianRgbGap": 11.0,
+              "p90RgbGap": 25.67
+            },
+            "bands": {
+              "centreFront": {
+                "observed": 0.05846,
+                "conflict": 0.02994,
+                "blueOnly": 0.93276,
+                "none": 0.00878,
+                "single": 0.02216,
+                "supported": 0.02852,
+                "repeated": 0.00636,
+                "medianRgbGap": 20.33,
+                "p90RgbGap": 23.67
+              },
+              "upperBack": {
+                "observed": 0.99465,
+                "conflict": 0.0,
+                "blueOnly": 0.0,
+                "none": 0.00535,
+                "single": 0.03382,
+                "supported": 0.99465,
+                "repeated": 0.96083,
+                "medianRgbGap": 9.0,
+                "p90RgbGap": 21.67
+              },
+              "sidesAtHip": {
+                "observed": 0.30852,
+                "conflict": 0.04589,
+                "blueOnly": 0.55043,
+                "none": 0.14105,
+                "single": 0.14605,
+                "supported": 0.26263,
+                "repeated": 0.11658,
+                "medianRgbGap": 14.33,
+                "p90RgbGap": 28.0
+              },
+              "outerWristBand": {
+                "observed": 0.47252,
+                "conflict": 0.07366,
+                "blueOnly": 0.02707,
+                "none": 0.50042,
+                "single": 0.2694,
+                "supported": 0.39886,
+                "repeated": 0.12946,
+                "medianRgbGap": 10.33,
+                "p90RgbGap": 31.33
+              },
+              "ankleAndFoot": {
+                "observed": 0.63672,
+                "conflict": 0.0,
+                "blueOnly": 0.0,
+                "none": 0.36328,
+                "single": 0.29052,
+                "supported": 0.63672,
+                "repeated": 0.3462,
+                "medianRgbGap": 9.67,
+                "p90RgbGap": 21.67
+              }
+            },
+            "examples": {
+              "centreFront": {
+                "triangle": 43446,
+                "pair": [
+                  {
+                    "angle": "R 45",
+                    "pixel": [
+                      1261,
+                      1179
+                    ],
+                    "rgb": [
+                      217,
+                      151,
+                      116
+                    ]
+                  },
+                  {
+                    "angle": "Front",
+                    "pixel": [
+                      1081,
+                      1163
+                    ],
+                    "rgb": [
+                      31,
+                      90,
+                      202
+                    ]
+                  }
+                ]
+              },
+              "sidesAtHip": {
+                "triangle": 26150,
+                "pair": [
+                  {
+                    "angle": "Front",
+                    "pixel": [
+                      823,
+                      1848
+                    ],
+                    "rgb": [
+                      182,
+                      126,
+                      98
+                    ]
+                  },
+                  {
+                    "angle": "R 45",
+                    "pixel": [
+                      1065,
+                      1861
+                    ],
+                    "rgb": [
+                      32,
+                      89,
+                      201
+                    ]
+                  }
+                ]
+              },
+              "outerWristBand": {
+                "triangle": 1663,
+                "pair": [
+                  {
+                    "angle": "R 135",
+                    "pixel": [
+                      1939,
+                      1874
+                    ],
+                    "rgb": [
+                      170,
+                      106,
+                      75
+                    ]
+                  },
+                  {
+                    "angle": "Right",
+                    "pixel": [
+                      1347,
+                      1862
+                    ],
+                    "rgb": [
+                      32,
+                      85,
+                      186
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "strict": {
+            "four": {
+              "observed": 0.61412,
+              "conflict": 0.01933,
+              "blueOnly": 0.09808,
+              "none": 0.2878,
+              "single": 0.5349,
+              "supported": 0.59479,
+              "repeated": 0.05989,
+              "medianRgbGap": 8.0,
+              "p90RgbGap": 23.33
+            },
+            "six": {
+              "observed": 0.66252,
+              "conflict": 0.02208,
+              "blueOnly": 0.10252,
+              "none": 0.23497,
+              "single": 0.26365,
+              "supported": 0.64044,
+              "repeated": 0.37678,
+              "medianRgbGap": 10.33,
+              "p90RgbGap": 23.33
+            },
+            "eight": {
+              "observed": 0.74174,
+              "conflict": 0.04177,
+              "blueOnly": 0.09555,
+              "none": 0.16271,
+              "single": 0.14642,
+              "supported": 0.69996,
+              "repeated": 0.55355,
+              "medianRgbGap": 10.67,
+              "p90RgbGap": 25.0
+            },
+            "bands": {
+              "centreFront": {
+                "observed": 0.06113,
+                "conflict": 0.03153,
+                "blueOnly": 0.93037,
+                "none": 0.0085,
+                "single": 0.0296,
+                "supported": 0.0296,
+                "repeated": 0.0,
+                "medianRgbGap": null,
+                "p90RgbGap": null
+              },
+              "upperBack": {
+                "observed": 0.97729,
+                "conflict": 0.0,
+                "blueOnly": 0.0,
+                "none": 0.02271,
+                "single": 0.03047,
+                "supported": 0.97729,
+                "repeated": 0.94681,
+                "medianRgbGap": 8.67,
+                "p90RgbGap": 21.67
+              },
+              "sidesAtHip": {
+                "observed": 0.4456,
+                "conflict": 0.12057,
+                "blueOnly": 0.52511,
+                "none": 0.02929,
+                "single": 0.0465,
+                "supported": 0.32503,
+                "repeated": 0.27853,
+                "medianRgbGap": 14.33,
+                "p90RgbGap": 33.0
+              },
+              "outerWristBand": {
+                "observed": 0.75685,
+                "conflict": 0.02075,
+                "blueOnly": 0.00832,
+                "none": 0.23482,
+                "single": 0.34532,
+                "supported": 0.7361,
+                "repeated": 0.39078,
+                "medianRgbGap": 11.33,
+                "p90RgbGap": 30.0
+              },
+              "ankleAndFoot": {
+                "observed": 0.69588,
+                "conflict": 0.0,
+                "blueOnly": 0.0,
+                "none": 0.30412,
+                "single": 0.1638,
+                "supported": 0.69588,
+                "repeated": 0.53209,
+                "medianRgbGap": 9.33,
+                "p90RgbGap": 21.0
+              }
+            }
+          }
+        },
+        "boxes": {
+          "Front": [
+            82,
+            166,
+            2114,
+            3331
+          ],
+          "L 135": [
+            193,
+            168,
+            1655,
+            3333
+          ],
+          "L 45": [
+            216,
+            167,
+            1697,
+            3336
+          ],
+          "Left": [
+            821,
+            168,
+            614,
+            3336
+          ],
+          "R 135": [
+            448,
+            164,
+            1607,
+            3337
+          ],
+          "R 45": [
+            381,
+            164,
+            1690,
+            3340
+          ],
+          "Rear": [
+            82,
+            163,
+            2105,
+            3337
+          ],
+          "Right": [
+            842,
+            164,
+            616,
+            3340
+          ]
+        },
+        "report": "563fa6ddd7938dbf8ab6acb2e3367699e9ac3f48eebcf83bc7454fef5ea6bd38",
+        "normals": "colour prediction"
+      },
+      "replay": {
+        "name": "arun",
+        "inputs": 10,
+        "source": "218b772f848d8bf550febe375119390267396f7820291d72e779be31876aa0c0",
+        "first": "51bd73a6ae8d9ff4757d524569f6d052c64707a0e3375d3108ca7a3384c6fac9",
+        "results": {
+          "cold": {
+            "elapsed": 67.299,
+            "peakMiB": 1539.6,
+            "report": "563fa6ddd7938dbf8ab6acb2e3367699e9ac3f48eebcf83bc7454fef5ea6bd38",
+            "review": "2162fdbcd05b8bf45897cd2746cb62c4c591ad3c2b1c022aa7d1b5a85a99e233",
+            "stages": {
+              "evidence": "build",
+              "rough checks": "build",
+              "colour selector": "build"
+            },
+            "issues": []
+          },
+          "cached1": {
+            "elapsed": 1.421,
+            "peakMiB": 338.5,
+            "report": "563fa6ddd7938dbf8ab6acb2e3367699e9ac3f48eebcf83bc7454fef5ea6bd38",
+            "review": "2162fdbcd05b8bf45897cd2746cb62c4c591ad3c2b1c022aa7d1b5a85a99e233",
+            "stages": {
+              "evidence": "reuse",
+              "rough checks": "reuse",
+              "colour selector": "reuse"
+            },
+            "issues": []
+          },
+          "cached2": {
+            "elapsed": 1.333,
+            "peakMiB": 335.3,
+            "report": "563fa6ddd7938dbf8ab6acb2e3367699e9ac3f48eebcf83bc7454fef5ea6bd38",
+            "review": "2162fdbcd05b8bf45897cd2746cb62c4c591ad3c2b1c022aa7d1b5a85a99e233",
+            "stages": {
+              "evidence": "reuse",
+              "rough checks": "reuse",
+              "colour selector": "reuse"
+            },
+            "issues": []
+          },
+          "cached3": {
+            "elapsed": 1.217,
+            "peakMiB": 335.4,
+            "report": "563fa6ddd7938dbf8ab6acb2e3367699e9ac3f48eebcf83bc7454fef5ea6bd38",
+            "review": "2162fdbcd05b8bf45897cd2746cb62c4c591ad3c2b1c022aa7d1b5a85a99e233",
+            "stages": {
+              "evidence": "reuse",
+              "rough checks": "reuse",
+              "colour selector": "reuse"
+            },
+            "issues": []
+          },
+          "missing": {
+            "elapsed": 0.741,
+            "peakMiB": null,
+            "report": null,
+            "review": null,
+            "stages": {},
+            "issues": [
+              "Missing .cache/references82/inputs/arun/contour/first/image.png"
+            ]
+          },
+          "damaged": {
+            "elapsed": 0.736,
+            "peakMiB": null,
+            "report": null,
+            "review": null,
+            "stages": {},
+            "issues": [
+              "Changed .cache/references82/inputs/arun/contour/first/image.png"
+            ]
+          },
+          "restored": {
+            "elapsed": 2.362,
+            "peakMiB": 959.2,
+            "report": "563fa6ddd7938dbf8ab6acb2e3367699e9ac3f48eebcf83bc7454fef5ea6bd38",
+            "review": "2162fdbcd05b8bf45897cd2746cb62c4c591ad3c2b1c022aa7d1b5a85a99e233",
+            "stages": {
+              "evidence": "reuse",
+              "rough checks": "reuse",
+              "colour selector": "reuse"
+            },
+            "issues": []
+          }
+        },
+        "providerRequests": 0,
+        "reviewCalls": 0,
+        "retries": 0,
+        "python": "3.13.17",
+        "environment": "Copied scripts and source bytes, empty home and no provider entry points or payment receipts. Python audit hook rejects network calls."
+      }
+    },
+    "mara": {
+      "set": "a7814a214b2f889cf538a171663d152e06080af01fe497ea819a86e2f01b6163",
+      "report": "279bde0b477a95a55b715b509fe5a800fa60014a7653a9771ace316a5b7a3d6c",
+      "cost": {
+        "forecast": 1.75,
+        "images": 6,
+        "requests": 6,
+        "retries": 0,
+        "seconds": 380.129,
+        "unpriced": 0,
+        "usd": 1.271964
+      },
+      "bodyNormals": "colour prediction",
+      "fields": {
+        "body": {
+          "axes": {
+            "x": "invert",
+            "y": "keep"
+          },
+          "minIoU": 0.98871,
+          "views": {
+            "Front": [
+              0.99603,
+              0.98871
+            ],
+            "L 135": [
+              0.99418,
+              0.98958
+            ],
+            "L 45": [
+              0.9945,
+              0.99014
+            ],
+            "Left": [
+              0.99564,
+              0.98893
+            ],
+            "R 135": [
+              0.99423,
+              0.98913
+            ],
+            "R 45": [
+              0.99309,
+              0.98916
+            ],
+            "Rear": [
+              0.99553,
+              0.9894
+            ],
+            "Right": [
+              0.99552,
+              0.98877
+            ]
+          }
+        },
+        "detail": {
+          "axes": {
+            "x": "keep",
+            "y": "keep"
+          },
+          "minIoU": 0.99334,
+          "views": {
+            "Back of hand": [
+              0.99696,
+              0.99484
+            ],
+            "Instep": [
+              0.99853,
+              0.99597
+            ],
+            "Outside": [
+              0.99833,
+              0.99665
+            ],
+            "Palm": [
+              0.9971,
+              0.99406
+            ],
+            "Sole": [
+              0.99784,
+              0.99581
+            ],
+            "Thumb edge": [
+              0.99596,
+              0.99334
+            ]
+          }
+        },
+        "head": {
+          "axes": {
+            "x": "keep",
+            "y": "keep"
+          },
+          "minIoU": 0.9941,
+          "views": {
+            "Front": [
+              0.9977,
+              0.9941
+            ],
+            "High": [
+              0.9955,
+              0.9958
+            ],
+            "L 135": [
+              0.9964,
+              0.9956
+            ],
+            "L 45": [
+              0.9967,
+              0.9955
+            ],
+            "Left": [
+              0.997,
+              0.9961
+            ],
+            "Low": [
+              0.9953,
+              0.9944
+            ],
+            "R 135": [
+              0.9944,
+              0.9956
+            ],
+            "R 45": [
+              0.9966,
+              0.9961
+            ],
+            "Rear": [
+              0.9966,
+              0.9952
+            ],
+            "Right": [
+              0.9967,
+              0.9961
+            ]
+          }
+        }
+      },
+      "mouth": 120.26,
+      "body": {
+        "facing": 0.9738,
+        "minMargin": 67,
+        "sides": 0.9737,
+        "spread": 0.0038,
+        "warm": 0.8991
+      },
+      "parts": {
+        "armDegrees": [
+          22.5,
+          22.57
+        ],
+        "bodyFootPx": 514,
+        "bodyWrist": {
+          "edge": false,
+          "length": 367,
+          "width": 113.1,
+          "wrist": [
+            350.98,
+            1796.53
+          ]
+        },
+        "detailFootPx": 1443,
+        "detailWrist": {
+          "edge": false,
+          "length": 1400,
+          "width": 413.9,
+          "wrist": [
+            909.49,
+            171.53
+          ]
+        },
+        "footIoU": 0.8165,
+        "nominalPalmRangeMm": 33.7,
+        "palm": {
+          "degrees": -5,
+          "iou": 0.8081
+        },
+        "projectedFootMm": 258.1,
+        "projectedHandMm": 184.7,
+        "thumbEdgeWidthMm": 59.1,
+        "wristUncertain": false
+      },
+      "rough": {
+        "4-both": {
+          "components": 1,
+          "extraOuter": 0.0267,
+          "glb": "51af8de24a95f4e1b03d139e04b79264bf38cc1646e869ee168ea1d1c1e9dbc6.glb",
+          "inputLeftMAEmm": 3.86,
+          "key": "be0ec107ab633101a4ab89502adc51e5c4c3e17ca8ff0627c812e7ab9ba6c5ea",
+          "missingOuter": 0.0507,
+          "unusedFront": [
+            0.71562,
+            0.0621,
+            0.38862
+          ]
+        },
+        "8-both": {
+          "components": 4,
+          "extraOuter": 0.0745,
+          "glb": "eb85f82003dae4a0b256ddf479da459eabc0809b428f66514d307b657e577402.glb",
+          "inputLeftMAEmm": 1.04,
+          "key": "bf63e1a81adb656f3acf427b3f04b0820241ed17f71ec7f48da9ab86a6b88dfc",
+          "missingOuter": 0.5957,
+          "unusedFront": null
+        },
+        "8-fit": {
+          "components": 8,
+          "extraOuter": 0.1248,
+          "glb": "2f095fa6661fa89a0083c7409f3465834b7997e5b438750c7448c9bf7c5a1f6c.glb",
+          "inputLeftMAEmm": 3.05,
+          "key": "6118b11642151297ef7bd324974571070f47e6182d8ca120e346613747739e0b",
+          "missingOuter": 0.2076,
+          "unusedFront": null
+        },
+        "rear6-both": {
+          "components": 4,
+          "extraOuter": 0.0243,
+          "glb": "c0fb5ac9de60325dd7c49443ce1389298ef81abf01f76892b3adfb381ee10ad8.glb",
+          "inputLeftMAEmm": 1.82,
+          "key": "4645322db1aa6fc8b37d36ea070fc975dbe8d1cbf595f820fedceb4f16a2c19e",
+          "missingOuter": 0.2746,
+          "unusedFront": [
+            0.81201,
+            0.08566,
+            0.44129
+          ]
+        },
+        "rear6-fit": {
+          "components": 2,
+          "extraOuter": 0.1322,
+          "glb": "a4d50b6df8311c11181b9dc2843391b3a46af6d4d4cdc653824c281ecbeb51e3.glb",
+          "inputLeftMAEmm": 4.12,
+          "key": "69b8c680a779b6aa1c7be58ef6f1826de1b87d307c0617bc2dba9252a2167cc7",
+          "missingOuter": 0.0323,
+          "unusedFront": [
+            0.71664,
+            0.06716,
+            0.38187
+          ]
+        }
+      },
+      "exports": {
+        "subject": "mara",
+        "report": "279bde0b477a95a55b715b509fe5a800fa60014a7653a9771ace316a5b7a3d6c",
+        "issues": [],
+        "views": {
+          "body": {
+            "Front": {
+              "valid": 0.976927,
+              "low": 0.196346,
+              "rejected": 0.012018,
+              "pixels": 541025
+            },
+            "L 45": {
+              "valid": 0.983435,
+              "low": 0.188414,
+              "rejected": 0.006947,
+              "pixels": 520589
+            },
+            "Left": {
+              "valid": 0.977129,
+              "low": 0.168155,
+              "rejected": 0.012028,
+              "pixels": 303000
+            },
+            "L 135": {
+              "valid": 0.98345,
+              "low": 0.14296,
+              "rejected": 0.006547,
+              "pixels": 510788
+            },
+            "Rear": {
+              "valid": 0.981098,
+              "low": 0.162179,
+              "rejected": 0.008472,
+              "pixels": 543024
+            },
+            "R 135": {
+              "valid": 0.980879,
+              "low": 0.134152,
+              "rejected": 0.008537,
+              "pixels": 507639
+            },
+            "Right": {
+              "valid": 0.980398,
+              "low": 0.160356,
+              "rejected": 0.008658,
+              "pixels": 307540
+            },
+            "R 45": {
+              "valid": 0.981529,
+              "low": 0.189848,
+              "rejected": 0.0083,
+              "pixels": 518790
+            }
+          },
+          "head": {
+            "Front": {
+              "valid": 0.96013,
+              "low": 0.021739,
+              "rejected": 0.035317,
+              "pixels": 2837437
+            },
+            "L 45": {
+              "valid": 0.97305,
+              "low": 0.013391,
+              "rejected": 0.023447,
+              "pixels": 3173404
+            },
+            "Left": {
+              "valid": 0.984064,
+              "low": 0.011399,
+              "rejected": 0.013233,
+              "pixels": 3497981
+            },
+            "L 135": {
+              "valid": 0.961272,
+              "low": 0.01224,
+              "rejected": 0.035577,
+              "pixels": 3120533
+            },
+            "Rear": {
+              "valid": 0.970116,
+              "low": 0.0126,
+              "rejected": 0.02538,
+              "pixels": 2869122
+            },
+            "R 135": {
+              "valid": 0.98099,
+              "low": 0.010241,
+              "rejected": 0.016031,
+              "pixels": 3204944
+            },
+            "Right": {
+              "valid": 0.980678,
+              "low": 0.011082,
+              "rejected": 0.016918,
+              "pixels": 3500747
+            },
+            "R 45": {
+              "valid": 0.973336,
+              "low": 0.014572,
+              "rejected": 0.024181,
+              "pixels": 3192208
+            },
+            "High": {
+              "valid": 0.957075,
+              "low": 0.019856,
+              "rejected": 0.034686,
+              "pixels": 2197612
+            },
+            "Low": {
+              "valid": 0.937842,
+              "low": 0.0203,
+              "rejected": 0.058077,
+              "pixels": 2241873
+            }
+          },
+          "detail": {
+            "Palm": {
+              "valid": 0.987346,
+              "low": 0.022901,
+              "rejected": 0.006748,
+              "pixels": 836735
+            },
+            "Back of hand": {
+              "valid": 0.980081,
+              "low": 0.024485,
+              "rejected": 0.014838,
+              "pixels": 820221
+            },
+            "Thumb edge": {
+              "valid": 0.97011,
+              "low": 0.033482,
+              "rejected": 0.02341,
+              "pixels": 452178
+            },
+            "Instep": {
+              "valid": 0.985772,
+              "low": 0.022624,
+              "rejected": 0.010243,
+              "pixels": 731267
+            },
+            "Outside": {
+              "valid": 0.992526,
+              "low": 0.01598,
+              "rejected": 0.004142,
+              "pixels": 948013
+            },
+            "Sole": {
+              "valid": 0.976437,
+              "low": 0.023035,
+              "rejected": 0.019483,
+              "pixels": 718258
+            }
+          }
+        },
+        "support": {
+          "body": "445adc0d5cfb4c7bce5bb6f54a762449e67d1c2a4984c57413c8925829039daa",
+          "head": "2ba87f7d9f5bad211f2d1c439b0feca66729681e3e101f4e8ac8c2e88189a148",
+          "detail": "1bf900b6c77a1ee3abba12e3dd86f853e9783a6fe1e93372904216beeecb3227"
+        },
+        "builds": {
+          "4-both": "be0ec107ab633101a4ab89502adc51e5c4c3e17ca8ff0627c812e7ab9ba6c5ea",
+          "8-both": "bf63e1a81adb656f3acf427b3f04b0820241ed17f71ec7f48da9ab86a6b88dfc",
+          "8-fit": "6118b11642151297ef7bd324974571070f47e6182d8ca120e346613747739e0b",
+          "rear6-both": "4645322db1aa6fc8b37d36ea070fc975dbe8d1cbf595f820fedceb4f16a2c19e",
+          "rear6-fit": "69b8c680a779b6aa1c7be58ef6f1826de1b87d307c0617bc2dba9252a2167cc7"
+        }
+      },
+      "sampling": {
+        "set": "a7814a214b2f889cf538a171663d152e06080af01fe497ea819a86e2f01b6163",
+        "report": "279bde0b477a95a55b715b509fe5a800fa60014a7653a9771ace316a5b7a3d6c",
+        "mmPerPixel": {
+          "body": 0.5032,
+          "bodyFields": 1.0064,
+          "head": 0.1204,
+          "hand": 0.1319,
+          "foot": 0.1789
+        },
+        "guide": {
+          "Front": {
+            "own": 0.9704,
+            "closestAlternative": "ren",
+            "gap": 0.2039,
+            "available": 4,
+            "scores": {
+              "orla": 0.7252,
+              "arun": 0.5801,
+              "mara": 0.9704,
+              "ivar": 0.3931,
+              "ren": 0.7665
+            }
+          },
+          "L 45": {
+            "own": 0.9014,
+            "closestAlternative": "orla",
+            "gap": 0.0887,
+            "available": 4,
+            "scores": {
+              "orla": 0.8127,
+              "arun": 0.7405,
+              "mara": 0.9014,
+              "ivar": 0.6124,
+              "ren": 0.7978
+            }
+          },
+          "R 45": {
+            "own": 0.9124,
+            "closestAlternative": "ren",
+            "gap": 0.125,
+            "available": 4,
+            "scores": {
+              "orla": 0.7643,
+              "arun": 0.6359,
+              "mara": 0.9124,
+              "ivar": 0.5409,
+              "ren": 0.7874
+            }
+          }
+        },
+        "headToBody": {
+          "broad": 0.819,
+          "middle": 0.1713,
+          "fine": 0.0064
+        },
+        "headToHalf": {
+          "broad": 0.8194,
+          "middle": 0.1968,
+          "fine": 0.0369
+        },
+        "bodyToHalf": {
+          "broad": 0.9998,
+          "middle": 0.9474,
+          "fine": 0.5416
+        },
+        "oppositeCheek": {
+          "broad": 0.74,
+          "middle": 0.1284,
+          "fine": -0.0015
+        },
+        "downsampledGuide": {
+          "broad": 1.0,
+          "middle": 0.9992,
+          "fine": 0.8891
+        },
+        "medianCheekDifference": [
+          0.21,
+          -1.62,
+          -1.89
+        ]
+      },
+      "camera": {
+        "key": "87e6a80d52bd8ce46773eb6f7200026787787577be2711ed144e5c949149feab",
+        "report": "279bde0b477a95a55b715b509fe5a800fa60014a7653a9771ace316a5b7a3d6c",
+        "views": {
+          "L 45": {
+            "offsetPx": 9.75,
+            "zoom": 1.0,
+            "estimated": [
+              46.5,
+              -1.5
+            ],
+            "scores": {
+              "4-both": {
+                "nominal": {
+                  "overall": 0.70105,
+                  "below": 0.70253,
+                  "missed": 2372,
+                  "outside": 21481
+                },
+                "shift": {
+                  "overall": 0.7394,
+                  "below": 0.74096,
+                  "missed": 627,
+                  "outside": 19703
+                },
+                "search": {
+                  "overall": 0.74266,
+                  "below": 0.74494,
+                  "missed": 786,
+                  "outside": 19146
+                }
+              },
+              "rear6-both": {
+                "nominal": {
+                  "overall": 0.76127,
+                  "below": 0.76034,
+                  "missed": 7326,
+                  "outside": 8662
+                },
+                "shift": {
+                  "overall": 0.82465,
+                  "below": 0.81773,
+                  "missed": 4990,
+                  "outside": 6347
+                },
+                "search": {
+                  "overall": 0.84843,
+                  "below": 0.84165,
+                  "missed": 4536,
+                  "outside": 5070
+                }
+              },
+              "rear6-fit": {
+                "nominal": {
+                  "overall": 0.7009,
+                  "below": 0.7021,
+                  "missed": 3292,
+                  "outside": 20185
+                },
+                "shift": {
+                  "overall": 0.748,
+                  "below": 0.74923,
+                  "missed": 1174,
+                  "outside": 18074
+                },
+                "search": {
+                  "overall": 0.74449,
+                  "below": 0.74571,
+                  "missed": 1674,
+                  "outside": 17763
+                }
+              }
+            }
+          },
+          "R 45": {
+            "offsetPx": -4.5,
+            "zoom": 0.975,
+            "estimated": [
+              318.0,
+              0.0
+            ],
+            "scores": {
+              "4-both": {
+                "nominal": {
+                  "overall": 0.7302,
+                  "below": 0.73002,
+                  "missed": 920,
+                  "outside": 20264
+                },
+                "shift": {
+                  "overall": 0.74122,
+                  "below": 0.74185,
+                  "missed": 423,
+                  "outside": 19767
+                },
+                "search": {
+                  "overall": 0.74947,
+                  "below": 0.75205,
+                  "missed": 1220,
+                  "outside": 17845
+                }
+              },
+              "rear6-both": {
+                "nominal": {
+                  "overall": 0.86275,
+                  "below": 0.85446,
+                  "missed": 4082,
+                  "outside": 4536
+                },
+                "shift": {
+                  "overall": 0.84016,
+                  "below": 0.8384,
+                  "missed": 4846,
+                  "outside": 5315
+                },
+                "search": {
+                  "overall": 0.83607,
+                  "below": 0.8396,
+                  "missed": 5699,
+                  "outside": 4605
+                }
+              },
+              "rear6-fit": {
+                "nominal": {
+                  "overall": 0.73238,
+                  "below": 0.73141,
+                  "missed": 1289,
+                  "outside": 19526
+                },
+                "shift": {
+                  "overall": 0.73966,
+                  "below": 0.73913,
+                  "missed": 983,
+                  "outside": 19174
+                },
+                "search": {
+                  "overall": 0.75073,
+                  "below": 0.75264,
+                  "missed": 1623,
+                  "outside": 17180
+                }
+              }
+            }
+          }
+        },
+        "models": {
+          "4-both": "be0ec107ab633101a4ab89502adc51e5c4c3e17ca8ff0627c812e7ab9ba6c5ea",
+          "rear6-both": "4645322db1aa6fc8b37d36ea070fc975dbe8d1cbf595f820fedceb4f16a2c19e",
+          "rear6-fit": "69b8c680a779b6aa1c7be58ef6f1826de1b87d307c0617bc2dba9252a2167cc7"
+        }
+      },
+      "cheeks": {
+        "head": "f84da7a0d5be2ca07e1e8bd51d1b08255d2f353ba2a0eb848e718fb203aa04f6",
+        "keys": {
+          "skin-facing": "157bad75563800f6debdbc0eaaf04d416044a48169c703c7f49a8e3f82335bc0",
+          "skin-turned": "fba12d8280800e6bcf1eef96c97bfd96f8b24eee2779c2075153c79f83d07ace",
+          "skin-repeat": "b0fbc5e605dacec021f4b4132f7515c99094117037c9fcada148dbf0299ca6b5"
+        },
+        "scores": {
+          "L 45": {
+            "oblique": {
+              "offset": [
+                -23,
+                -5
+              ],
+              "broad": 0.84061,
+              "middle": 0.40792,
+              "fine": 0.04845,
+              "high": [
+                -0.00768,
+                0.00173,
+                0.02118
+              ]
+            },
+            "opposite": {
+              "offset": [
+                20,
+                13
+              ],
+              "broad": 0.7333,
+              "middle": 0.1615,
+              "fine": 0.05613,
+              "high": [
+                -0.00962,
+                0.00038,
+                0.01643
+              ]
+            },
+            "sameResampled": {
+              "offset": [
+                0,
+                0
+              ],
+              "broad": 1.0,
+              "middle": 0.99998,
+              "fine": 0.99939,
+              "high": [
+                0.98919,
+                -0.04455,
+                -0.12774
+              ]
+            },
+            "landmarkResidualPx": 5.68,
+            "boundary": true,
+            "pair": [
+              {
+                "angle": "Front",
+                "box": [
+                  282,
+                  161,
+                  1868,
+                  2463
+                ],
+                "pixel": [
+                  1557,
+                  1420
+                ],
+                "transform": [
+                  [
+                    1.216365,
+                    -0.002621,
+                    1401.342313
+                  ],
+                  [
+                    0.002621,
+                    1.216365,
+                    1263.85944
+                  ]
+                ]
+              },
+              {
+                "angle": "L 45",
+                "box": [
+                  418,
+                  159,
+                  1900,
+                  2465
+                ],
+                "pixel": [
+                  1056,
+                  1423
+                ],
+                "transform": [
+                  [
+                    1.416829,
+                    -0.150883,
+                    925.969059
+                  ],
+                  [
+                    0.033925,
+                    1.259924,
+                    1264.427503
+                  ]
+                ]
+              }
+            ]
+          },
+          "R 45": {
+            "oblique": {
+              "offset": [
+                22,
+                -3
+              ],
+              "broad": 0.72429,
+              "middle": 0.51113,
+              "fine": 0.14807,
+              "high": [
+                0.01484,
+                -0.00879,
+                -0.0071
+              ]
+            },
+            "opposite": {
+              "offset": [
+                15,
+                -8
+              ],
+              "broad": 0.69066,
+              "middle": 0.22304,
+              "fine": 0.02851,
+              "high": [
+                -0.00558,
+                0.01389,
+                -0.00637
+              ]
+            },
+            "sameResampled": {
+              "offset": [
+                0,
+                0
+              ],
+              "broad": 1.0,
+              "middle": 0.99999,
+              "fine": 0.99944,
+              "high": [
+                0.99079,
+                0.02107,
+                -0.1441
+              ]
+            },
+            "landmarkResidualPx": 6.9,
+            "boundary": false,
+            "pair": [
+              {
+                "angle": "Front",
+                "box": [
+                  282,
+                  161,
+                  1868,
+                  2463
+                ],
+                "pixel": [
+                  872,
+                  1418
+                ],
+                "transform": [
+                  [
+                    1.216365,
+                    -0.002621,
+                    716.285683
+                  ],
+                  [
+                    0.002621,
+                    1.216365,
+                    1262.38314
+                  ]
+                ]
+              },
+              {
+                "angle": "R 45",
+                "box": [
+                  117,
+                  159,
+                  1911,
+                  2465
+                ],
+                "pixel": [
+                  1388,
+                  1437
+                ],
+                "transform": [
+                  [
+                    1.465989,
+                    0.125618,
+                    1152.290402
+                  ],
+                  [
+                    -0.031873,
+                    1.250497,
+                    1285.376852
+                  ]
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "coverage": {
+        "key": "74130cfb932b478c585cc69aee1a5d48aa1a38068e3fac083ca487960d7459f4",
+        "inputs": {
+          "colour": "37e2b724a0041a0475bcb9e131e16a0b7863c6ff9aad22ec95031bb1752557ba",
+          "relaxed": "d9e445cca571ee18412f98b64a6b4e31d3cd328967e39c28681ec0c7667ec608",
+          "strict": "de6d973d1662ac47c4bcf01576aa82019b1af747c859823d6b0f704322545794",
+          "cameraFit": "29e2567e806b6534775af5b2e86d47f1425f53db6ee5672fc7218f2197e91e54"
+        },
+        "groups": {
+          "four": [
+            "Front",
+            "Left",
+            "Rear",
+            "Right"
+          ],
+          "six": [
+            "Front",
+            "Left",
+            "Rear",
+            "Right",
+            "L 135",
+            "R 135"
+          ],
+          "eight": [
+            "Front",
+            "L 45",
+            "Left",
+            "L 135",
+            "Rear",
+            "R 135",
+            "Right",
+            "R 45"
+          ]
+        },
+        "probes": {
+          "relaxed": {
+            "four": {
+              "observed": 0.50959,
+              "conflict": 0.00324,
+              "blueOnly": 0.07693,
+              "none": 0.41348,
+              "single": 0.49859,
+              "supported": 0.50635,
+              "repeated": 0.00776,
+              "medianRgbGap": 13.67,
+              "p90RgbGap": 30.33
+            },
+            "six": {
+              "observed": 0.59256,
+              "conflict": 0.00896,
+              "blueOnly": 0.08371,
+              "none": 0.32374,
+              "single": 0.32244,
+              "supported": 0.5836,
+              "repeated": 0.26116,
+              "medianRgbGap": 10.67,
+              "p90RgbGap": 27.67
+            },
+            "eight": {
+              "observed": 0.70222,
+              "conflict": 0.04414,
+              "blueOnly": 0.07714,
+              "none": 0.22065,
+              "single": 0.22354,
+              "supported": 0.65808,
+              "repeated": 0.43454,
+              "medianRgbGap": 10.67,
+              "p90RgbGap": 28.67
+            },
+            "bands": {
+              "centreFront": {
+                "observed": 0.63324,
+                "conflict": 0.14697,
+                "blueOnly": 0.36676,
+                "none": 0.0,
+                "single": 0.00612,
+                "supported": 0.48626,
+                "repeated": 0.48014,
+                "medianRgbGap": 8.67,
+                "p90RgbGap": 23.33
+              },
+              "upperBack": {
+                "observed": 0.91399,
+                "conflict": 0.0,
+                "blueOnly": 0.0,
+                "none": 0.08601,
+                "single": 0.09044,
+                "supported": 0.91399,
+                "repeated": 0.82355,
+                "medianRgbGap": 10.0,
+                "p90RgbGap": 21.67
+              },
+              "sidesAtHip": {
+                "observed": 0.49394,
+                "conflict": 0.11693,
+                "blueOnly": 0.37812,
+                "none": 0.12794,
+                "single": 0.20854,
+                "supported": 0.37701,
+                "repeated": 0.16847,
+                "medianRgbGap": 19.0,
+                "p90RgbGap": 35.33
+              },
+              "outerWristBand": {
+                "observed": 0.48755,
+                "conflict": 0.04717,
+                "blueOnly": 0.03139,
+                "none": 0.48106,
+                "single": 0.29137,
+                "supported": 0.44039,
+                "repeated": 0.14902,
+                "medianRgbGap": 13.0,
+                "p90RgbGap": 35.33
+              },
+              "ankleAndFoot": {
+                "observed": 0.61733,
+                "conflict": 0.0,
+                "blueOnly": 0.0,
+                "none": 0.38267,
+                "single": 0.29738,
+                "supported": 0.61733,
+                "repeated": 0.31994,
+                "medianRgbGap": 10.67,
+                "p90RgbGap": 28.0
+              }
+            },
+            "examples": {
+              "centreFront": {
+                "triangle": 47768,
+                "pair": [
+                  {
+                    "angle": "Front",
+                    "pixel": [
+                      1174,
+                      1048
+                    ],
+                    "rgb": [
+                      206,
+                      146,
+                      112
+                    ]
+                  },
+                  {
+                    "angle": "R 45",
+                    "pixel": [
+                      1327,
+                      1065
+                    ],
+                    "rgb": [
+                      29,
+                      82,
+                      177
+                    ]
+                  }
+                ]
+              },
+              "sidesAtHip": {
+                "triangle": 65312,
+                "pair": [
+                  {
+                    "angle": "L 45",
+                    "pixel": [
+                      1160,
+                      1641
+                    ],
+                    "rgb": [
+                      189,
+                      126,
+                      95
+                    ]
+                  },
+                  {
+                    "angle": "Front",
+                    "pixel": [
+                      1426,
+                      1650
+                    ],
+                    "rgb": [
+                      20,
+                      77,
+                      168
+                    ]
+                  }
+                ]
+              },
+              "outerWristBand": {
+                "triangle": 81447,
+                "pair": [
+                  {
+                    "angle": "L 45",
+                    "pixel": [
+                      1756,
+                      1715
+                    ],
+                    "rgb": [
+                      199,
+                      131,
+                      99
+                    ]
+                  },
+                  {
+                    "angle": "Left",
+                    "pixel": [
+                      1401,
+                      1720
+                    ],
+                    "rgb": [
+                      35,
+                      82,
+                      181
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "strict": {
+            "four": {
+              "observed": 0.6071,
+              "conflict": 0.01658,
+              "blueOnly": 0.08138,
+              "none": 0.31152,
+              "single": 0.54019,
+              "supported": 0.59052,
+              "repeated": 0.05033,
+              "medianRgbGap": 10.67,
+              "p90RgbGap": 31.0
+            },
+            "six": {
+              "observed": 0.66147,
+              "conflict": 0.02109,
+              "blueOnly": 0.08464,
+              "none": 0.25389,
+              "single": 0.27816,
+              "supported": 0.64038,
+              "repeated": 0.36222,
+              "medianRgbGap": 10.0,
+              "p90RgbGap": 27.67
+            },
+            "eight": {
+              "observed": 0.74293,
+              "conflict": 0.04567,
+              "blueOnly": 0.07807,
+              "none": 0.179,
+              "single": 0.16157,
+              "supported": 0.69726,
+              "repeated": 0.53569,
+              "medianRgbGap": 10.33,
+              "p90RgbGap": 27.67
+            },
+            "bands": {
+              "centreFront": {
+                "observed": 0.63563,
+                "conflict": 0.13247,
+                "blueOnly": 0.36437,
+                "none": 0.0,
+                "single": 0.01207,
+                "supported": 0.50317,
+                "repeated": 0.4911,
+                "medianRgbGap": 9.0,
+                "p90RgbGap": 24.67
+              },
+              "upperBack": {
+                "observed": 0.91414,
+                "conflict": 0.0,
+                "blueOnly": 0.0,
+                "none": 0.08586,
+                "single": 0.07223,
+                "supported": 0.91414,
+                "repeated": 0.84192,
+                "medianRgbGap": 9.33,
+                "p90RgbGap": 21.0
+              },
+              "sidesAtHip": {
+                "observed": 0.59596,
+                "conflict": 0.12956,
+                "blueOnly": 0.38259,
+                "none": 0.02145,
+                "single": 0.06037,
+                "supported": 0.4664,
+                "repeated": 0.40603,
+                "medianRgbGap": 13.67,
+                "p90RgbGap": 33.33
+              },
+              "outerWristBand": {
+                "observed": 0.743,
+                "conflict": 0.09166,
+                "blueOnly": 0.01965,
+                "none": 0.23735,
+                "single": 0.41323,
+                "supported": 0.65133,
+                "repeated": 0.2381,
+                "medianRgbGap": 16.0,
+                "p90RgbGap": 38.0
+              },
+              "ankleAndFoot": {
+                "observed": 0.64576,
+                "conflict": 0.0,
+                "blueOnly": 0.0,
+                "none": 0.35424,
+                "single": 0.21446,
+                "supported": 0.64576,
+                "repeated": 0.43129,
+                "medianRgbGap": 11.33,
+                "p90RgbGap": 27.33
+              }
+            }
+          }
+        },
+        "boxes": {
+          "Front": [
+            137,
+            121,
+            2003,
+            3438
+          ],
+          "L 135": [
+            254,
+            120,
+            1535,
+            3435
+          ],
+          "L 45": [
+            275,
+            123,
+            1618,
+            3439
+          ],
+          "Left": [
+            862,
+            120,
+            592,
+            3438
+          ],
+          "R 135": [
+            498,
+            119,
+            1500,
+            3440
+          ],
+          "R 45": [
+            338,
+            119,
+            1644,
+            3448
+          ],
+          "Rear": [
+            146,
+            119,
+            1981,
+            3436
+          ],
+          "Right": [
+            814,
+            118,
+            608,
+            3445
+          ]
+        },
+        "report": "279bde0b477a95a55b715b509fe5a800fa60014a7653a9771ace316a5b7a3d6c",
+        "normals": "colour prediction"
+      },
+      "replay": {
+        "name": "mara",
+        "inputs": 10,
+        "source": "89fbbff851034d0538822b1fff28b6b4551d972d9aea4fc492665696a4dc1451",
+        "first": "4be7f4b9390f840afff2032e7f3e96778372c4f1dba4a2f543bd13ed373687b7",
+        "results": {
+          "cold": {
+            "elapsed": 69.736,
+            "peakMiB": 1541.6,
+            "report": "279bde0b477a95a55b715b509fe5a800fa60014a7653a9771ace316a5b7a3d6c",
+            "review": "a7814a214b2f889cf538a171663d152e06080af01fe497ea819a86e2f01b6163",
+            "stages": {
+              "evidence": "build",
+              "rough checks": "build",
+              "colour selector": "build"
+            },
+            "issues": []
+          },
+          "cached1": {
+            "elapsed": 1.538,
+            "peakMiB": 339.3,
+            "report": "279bde0b477a95a55b715b509fe5a800fa60014a7653a9771ace316a5b7a3d6c",
+            "review": "a7814a214b2f889cf538a171663d152e06080af01fe497ea819a86e2f01b6163",
+            "stages": {
+              "evidence": "reuse",
+              "rough checks": "reuse",
+              "colour selector": "reuse"
+            },
+            "issues": []
+          },
+          "cached2": {
+            "elapsed": 1.347,
+            "peakMiB": 339.4,
+            "report": "279bde0b477a95a55b715b509fe5a800fa60014a7653a9771ace316a5b7a3d6c",
+            "review": "a7814a214b2f889cf538a171663d152e06080af01fe497ea819a86e2f01b6163",
+            "stages": {
+              "evidence": "reuse",
+              "rough checks": "reuse",
+              "colour selector": "reuse"
+            },
+            "issues": []
+          },
+          "cached3": {
+            "elapsed": 1.275,
+            "peakMiB": 339.6,
+            "report": "279bde0b477a95a55b715b509fe5a800fa60014a7653a9771ace316a5b7a3d6c",
+            "review": "a7814a214b2f889cf538a171663d152e06080af01fe497ea819a86e2f01b6163",
+            "stages": {
+              "evidence": "reuse",
+              "rough checks": "reuse",
+              "colour selector": "reuse"
+            },
+            "issues": []
+          },
+          "missing": {
+            "elapsed": 0.758,
+            "peakMiB": null,
+            "report": null,
+            "review": null,
+            "stages": {},
+            "issues": [
+              "Missing .cache/references82/inputs/mara/contour/first/image.png"
+            ]
+          },
+          "damaged": {
+            "elapsed": 0.771,
+            "peakMiB": null,
+            "report": null,
+            "review": null,
+            "stages": {},
+            "issues": [
+              "Changed .cache/references82/inputs/mara/contour/first/image.png"
+            ]
+          },
+          "restored": {
+            "elapsed": 2.479,
+            "peakMiB": 947.1,
+            "report": "279bde0b477a95a55b715b509fe5a800fa60014a7653a9771ace316a5b7a3d6c",
+            "review": "a7814a214b2f889cf538a171663d152e06080af01fe497ea819a86e2f01b6163",
+            "stages": {
+              "evidence": "reuse",
+              "rough checks": "reuse",
+              "colour selector": "reuse"
+            },
+            "issues": []
+          }
+        },
+        "providerRequests": 0,
+        "reviewCalls": 0,
+        "retries": 0,
+        "python": "3.13.17",
+        "environment": "Copied scripts and source bytes, empty home and no provider entry points or payment receipts. Python audit hook rejects network calls."
+      }
+    },
+    "ivar": {
+      "set": "3cab4abc01eb286f948e31430f71f83a675cbae291f50ab03a7d4e37b3e7a882",
+      "report": "ca6879d108fe929dc649cfce332241ce0237c4605d720f4d0a43cab8f8ff2396",
+      "cost": {
+        "forecast": 1.75,
+        "images": 6,
+        "requests": 6,
+        "retries": 0,
+        "seconds": 377.555,
+        "unpriced": 0,
+        "usd": 1.287627
+      },
+      "bodyNormals": "colour prediction",
+      "fields": {
+        "body": {
+          "axes": {
+            "x": "keep",
+            "y": "keep"
+          },
+          "minIoU": 0.98852,
+          "views": {
+            "Front": [
+              0.99472,
+              0.99062
+            ],
+            "L 135": [
+              0.99373,
+              0.99058
+            ],
+            "L 45": [
+              0.99365,
+              0.99016
+            ],
+            "Left": [
+              0.99525,
+              0.98852
+            ],
+            "R 135": [
+              0.99318,
+              0.99114
+            ],
+            "R 45": [
+              0.99353,
+              0.99095
+            ],
+            "Rear": [
+              0.99425,
+              0.99052
+            ],
+            "Right": [
+              0.9946,
+              0.98885
+            ]
+          }
+        },
+        "detail": {
+          "axes": {
+            "x": "keep",
+            "y": "keep"
+          },
+          "minIoU": 0.99466,
+          "views": {
+            "Back of hand": [
+              0.99597,
+              0.99477
+            ],
+            "Instep": [
+              0.99847,
+              0.99661
+            ],
+            "Outside": [
+              0.99828,
+              0.99697
+            ],
+            "Palm": [
+              0.99688,
+              0.99466
+            ],
+            "Sole": [
+              0.99806,
+              0.99635
+            ],
+            "Thumb edge": [
+              0.99706,
+              0.99523
+            ]
+          }
+        },
+        "head": {
+          "axes": {
+            "x": "keep",
+            "y": "keep"
+          },
+          "minIoU": 0.9929,
+          "views": {
+            "Front": [
+              0.9959,
+              0.9967
+            ],
+            "High": [
+              0.9945,
+              0.9957
+            ],
+            "L 135": [
+              0.9951,
+              0.9965
+            ],
+            "L 45": [
+              0.9957,
+              0.9966
+            ],
+            "Left": [
+              0.9954,
+              0.9971
+            ],
+            "Low": [
+              0.9929,
+              0.9953
+            ],
+            "R 135": [
+              0.9953,
+              0.9964
+            ],
+            "R 45": [
+              0.9953,
+              0.9969
+            ],
+            "Rear": [
+              0.9942,
+              0.9961
+            ],
+            "Right": [
+              0.996,
+              0.9965
+            ]
+          }
+        }
+      },
+      "mouth": 110.15,
+      "body": {
+        "facing": 0.9808,
+        "minMargin": 87,
+        "sides": 0.9673,
+        "spread": 0.0018,
+        "warm": 0.8788
+      },
+      "parts": {
+        "armDegrees": [
+          27.97,
+          27.94
+        ],
+        "bodyFootPx": 510,
+        "bodyWrist": {
+          "edge": false,
+          "length": 366,
+          "width": 122.1,
+          "wrist": [
+            316.92,
+            1742.13
+          ]
+        },
+        "detailFootPx": 1465,
+        "detailWrist": {
+          "edge": false,
+          "length": 1218,
+          "width": 422.7,
+          "wrist": [
+            919.96,
+            360.72
+          ]
+        },
+        "footIoU": 0.9076,
+        "nominalPalmRangeMm": 40.7,
+        "palm": {
+          "degrees": -1,
+          "iou": 0.872
+        },
+        "projectedFootMm": 281.1,
+        "projectedHandMm": 201.9,
+        "thumbEdgeWidthMm": 68.5,
+        "wristUncertain": false
+      },
+      "rough": {
+        "4-both": {
+          "components": 1,
+          "extraOuter": 0.0093,
+          "glb": "8c6fdac99e3d9f0a51ab85ededc4cbd657d512763e86939933be5c17f823e892.glb",
+          "inputLeftMAEmm": 2.26,
+          "key": "8f52820a8ed4e0fdfb84b82379c3cfd735b25d5b6228c204561a2180840c4c2b",
+          "missingOuter": 0.0407,
+          "unusedFront": [
+            0.61569,
+            0.21182,
+            0.2776
+          ]
+        },
+        "8-both": {
+          "components": 1,
+          "extraOuter": 0.002,
+          "glb": "0ea3ae212a783450d61b754162f37c26cb6dd6e39e4b2ddbcc4a56185c555839.glb",
+          "inputLeftMAEmm": 1.21,
+          "key": "3ac597a32c601fe235be61b216d0a6f034f2d751a72046e282b97f9550eb47a1",
+          "missingOuter": 0.4135,
+          "unusedFront": null
+        },
+        "8-fit": {
+          "components": 8,
+          "extraOuter": 0.0316,
+          "glb": "32039c421b11918302ba036fea20635aedac9a3f84230e9b047f6558de521519.glb",
+          "inputLeftMAEmm": 2.3,
+          "key": "6b056ee7f9a3d5e3b3390c2aa59a2e0c90cd16898d755fa3f7cb44080b4ab7a7",
+          "missingOuter": 0.0605,
+          "unusedFront": null
+        },
+        "rear6-both": {
+          "components": 3,
+          "extraOuter": 0.0142,
+          "glb": "546313ba67cc79a0eba0dcc2bf8f6ccab378a4abdce278cace28562afc7b5673.glb",
+          "inputLeftMAEmm": 1.42,
+          "key": "c39240452007a2cbc10fe9f952d15efd60c541bd60c8ba691b06a753f5f3963b",
+          "missingOuter": 0.1708,
+          "unusedFront": [
+            0.61758,
+            0.20551,
+            0.27095
+          ]
+        },
+        "rear6-fit": {
+          "components": 6,
+          "extraOuter": 0.1283,
+          "glb": "c71f2085fec2c7bebd6298a21b56e4664b16a4da3c512ec9b50ec78f8f57e9b0.glb",
+          "inputLeftMAEmm": 2.55,
+          "key": "1a2ee3c5fbb23218a41e8a8388d6d73475d67463d865f7ad6e2b9a4a54daf3f3",
+          "missingOuter": 0.0225,
+          "unusedFront": [
+            0.62532,
+            0.22028,
+            0.27831
+          ]
+        }
+      },
+      "exports": {
+        "subject": "ivar",
+        "report": "ca6879d108fe929dc649cfce332241ce0237c4605d720f4d0a43cab8f8ff2396",
+        "issues": [],
+        "views": {
+          "body": {
+            "Front": {
+              "valid": 0.985811,
+              "low": 0.237876,
+              "rejected": 0.005024,
+              "pixels": 538920
+            },
+            "L 45": {
+              "valid": 0.98517,
+              "low": 0.221037,
+              "rejected": 0.005116,
+              "pixels": 517045
+            },
+            "Left": {
+              "valid": 0.984067,
+              "low": 0.169343,
+              "rejected": 0.00453,
+              "pixels": 299989
+            },
+            "L 135": {
+              "valid": 0.985239,
+              "low": 0.146494,
+              "rejected": 0.005532,
+              "pixels": 503132
+            },
+            "Rear": {
+              "valid": 0.985981,
+              "low": 0.166803,
+              "rejected": 0.004673,
+              "pixels": 537203
+            },
+            "R 135": {
+              "valid": 0.986226,
+              "low": 0.145404,
+              "rejected": 0.005065,
+              "pixels": 507791
+            },
+            "Right": {
+              "valid": 0.98408,
+              "low": 0.163656,
+              "rejected": 0.00497,
+              "pixels": 302336
+            },
+            "R 45": {
+              "valid": 0.986462,
+              "low": 0.220152,
+              "rejected": 0.00463,
+              "pixels": 509112
+            }
+          },
+          "head": {
+            "Front": {
+              "valid": 0.986744,
+              "low": 0.022389,
+              "rejected": 0.010342,
+              "pixels": 2565078
+            },
+            "L 45": {
+              "valid": 0.992024,
+              "low": 0.015603,
+              "rejected": 0.005623,
+              "pixels": 2743807
+            },
+            "Left": {
+              "valid": 0.994304,
+              "low": 0.012454,
+              "rejected": 0.003396,
+              "pixels": 2992449
+            },
+            "L 135": {
+              "valid": 0.99324,
+              "low": 0.01382,
+              "rejected": 0.004251,
+              "pixels": 2588483
+            },
+            "Rear": {
+              "valid": 0.992084,
+              "low": 0.011834,
+              "rejected": 0.004975,
+              "pixels": 2247895
+            },
+            "R 135": {
+              "valid": 0.992062,
+              "low": 0.010832,
+              "rejected": 0.001958,
+              "pixels": 2587165
+            },
+            "Right": {
+              "valid": 0.995073,
+              "low": 0.011541,
+              "rejected": 0.002297,
+              "pixels": 3013310
+            },
+            "R 45": {
+              "valid": 0.995347,
+              "low": 0.012461,
+              "rejected": 0.002639,
+              "pixels": 2780943
+            },
+            "High": {
+              "valid": 0.979023,
+              "low": 0.020947,
+              "rejected": 0.008779,
+              "pixels": 1983997
+            },
+            "Low": {
+              "valid": 0.982986,
+              "low": 0.027165,
+              "rejected": 0.013556,
+              "pixels": 2028036
+            }
+          },
+          "detail": {
+            "Palm": {
+              "valid": 0.992602,
+              "low": 0.020051,
+              "rejected": 0.002089,
+              "pixels": 839504
+            },
+            "Back of hand": {
+              "valid": 0.992756,
+              "low": 0.020465,
+              "rejected": 0.002044,
+              "pixels": 838314
+            },
+            "Thumb edge": {
+              "valid": 0.988666,
+              "low": 0.036178,
+              "rejected": 0.006776,
+              "pixels": 453338
+            },
+            "Instep": {
+              "valid": 0.99521,
+              "low": 0.015215,
+              "rejected": 0.001405,
+              "pixels": 721968
+            },
+            "Outside": {
+              "valid": 0.995702,
+              "low": 0.015747,
+              "rejected": 0.001297,
+              "pixels": 951079
+            },
+            "Sole": {
+              "valid": 0.993938,
+              "low": 0.018767,
+              "rejected": 0.002412,
+              "pixels": 722849
+            }
+          }
+        },
+        "support": {
+          "body": "e47962095ccd67fb4456307617abadcf1c359712bb2befa245285b5a5060510d",
+          "head": "c3654775b2e67a879c72c64e1e2f855d7f327bd27a4fa5381906155931c9faf3",
+          "detail": "cbd08c8152f8817d643f6159d2c3e286843c74ca6f7306fbd9d2a17e26d325d8"
+        },
+        "builds": {
+          "4-both": "8f52820a8ed4e0fdfb84b82379c3cfd735b25d5b6228c204561a2180840c4c2b",
+          "8-both": "3ac597a32c601fe235be61b216d0a6f034f2d751a72046e282b97f9550eb47a1",
+          "8-fit": "6b056ee7f9a3d5e3b3390c2aa59a2e0c90cd16898d755fa3f7cb44080b4ab7a7",
+          "rear6-both": "c39240452007a2cbc10fe9f952d15efd60c541bd60c8ba691b06a753f5f3963b",
+          "rear6-fit": "1a2ee3c5fbb23218a41e8a8388d6d73475d67463d865f7ad6e2b9a4a54daf3f3"
+        }
+      },
+      "sampling": {
+        "set": "3cab4abc01eb286f948e31430f71f83a675cbae291f50ab03a7d4e37b3e7a882",
+        "report": "ca6879d108fe929dc649cfce332241ce0237c4605d720f4d0a43cab8f8ff2396",
+        "mmPerPixel": {
+          "body": 0.5516,
+          "bodyFields": 1.1031,
+          "head": 0.1412,
+          "hand": 0.1658,
+          "foot": 0.1919
+        },
+        "guide": {
+          "Front": {
+            "own": 0.9352,
+            "closestAlternative": "arun",
+            "gap": 0.3158,
+            "available": 4,
+            "scores": {
+              "orla": 0.542,
+              "arun": 0.6194,
+              "mara": 0.4383,
+              "ivar": 0.9352,
+              "ren": 0.5272
+            }
+          },
+          "L 45": {
+            "own": 0.928,
+            "closestAlternative": "arun",
+            "gap": 0.164,
+            "available": 4,
+            "scores": {
+              "orla": 0.6864,
+              "arun": 0.764,
+              "mara": 0.6554,
+              "ivar": 0.928,
+              "ren": 0.6378
+            }
+          },
+          "R 45": {
+            "own": 0.8442,
+            "closestAlternative": "arun",
+            "gap": 0.1106,
+            "available": 4,
+            "scores": {
+              "orla": 0.6169,
+              "arun": 0.7336,
+              "mara": 0.5942,
+              "ivar": 0.8442,
+              "ren": 0.6148
+            }
+          }
+        },
+        "headToBody": {
+          "broad": 0.8632,
+          "middle": 0.2727,
+          "fine": 0.031
+        },
+        "headToHalf": {
+          "broad": 0.8633,
+          "middle": 0.2919,
+          "fine": 0.0332
+        },
+        "bodyToHalf": {
+          "broad": 0.9999,
+          "middle": 0.9754,
+          "fine": 0.5906
+        },
+        "oppositeCheek": {
+          "broad": 0.8146,
+          "middle": 0.2383,
+          "fine": 0.0057
+        },
+        "downsampledGuide": {
+          "broad": 1.0,
+          "middle": 0.9994,
+          "fine": 0.8586
+        },
+        "medianCheekDifference": [
+          4.89,
+          2.97,
+          1.84
+        ]
+      },
+      "camera": {
+        "key": "79bc7f8116dbded89bc5893afc2b43cf5a9a92b8023a1ceac3a697f58e7ec389",
+        "report": "ca6879d108fe929dc649cfce332241ce0237c4605d720f4d0a43cab8f8ff2396",
+        "views": {
+          "L 45": {
+            "offsetPx": 19.0,
+            "zoom": 0.9625,
+            "estimated": [
+              27.0,
+              0
+            ],
+            "scores": {
+              "4-both": {
+                "nominal": {
+                  "overall": 0.61765,
+                  "below": 0.62584,
+                  "missed": 5970,
+                  "outside": 26087
+                },
+                "shift": {
+                  "overall": 0.70441,
+                  "below": 0.70509,
+                  "missed": 1702,
+                  "outside": 21819
+                },
+                "search": {
+                  "overall": 0.75856,
+                  "below": 0.76319,
+                  "missed": 1851,
+                  "outside": 15942
+                }
+              },
+              "rear6-both": {
+                "nominal": {
+                  "overall": 0.61509,
+                  "below": 0.62633,
+                  "missed": 13172,
+                  "outside": 14727
+                },
+                "shift": {
+                  "overall": 0.77778,
+                  "below": 0.77194,
+                  "missed": 6539,
+                  "outside": 8094
+                },
+                "search": {
+                  "overall": 0.88091,
+                  "below": 0.88588,
+                  "missed": 4265,
+                  "outside": 2966
+                }
+              },
+              "rear6-fit": {
+                "nominal": {
+                  "overall": 0.62556,
+                  "below": 0.63414,
+                  "missed": 6140,
+                  "outside": 24755
+                },
+                "shift": {
+                  "overall": 0.71125,
+                  "below": 0.71221,
+                  "missed": 2008,
+                  "outside": 20623
+                },
+                "search": {
+                  "overall": 0.77037,
+                  "below": 0.77496,
+                  "missed": 1783,
+                  "outside": 14901
+                }
+              }
+            }
+          },
+          "R 45": {
+            "offsetPx": -15.0,
+            "zoom": 0.975,
+            "estimated": [
+              324.0,
+              0.0
+            ],
+            "scores": {
+              "4-both": {
+                "nominal": {
+                  "overall": 0.61373,
+                  "below": 0.61627,
+                  "missed": 5593,
+                  "outside": 26636
+                },
+                "shift": {
+                  "overall": 0.71842,
+                  "below": 0.72049,
+                  "missed": 510,
+                  "outside": 21553
+                },
+                "search": {
+                  "overall": 0.73363,
+                  "below": 0.7369,
+                  "missed": 853,
+                  "outside": 19460
+                }
+              },
+              "rear6-both": {
+                "nominal": {
+                  "overall": 0.62006,
+                  "below": 0.62646,
+                  "missed": 10709,
+                  "outside": 17533
+                },
+                "shift": {
+                  "overall": 0.77666,
+                  "below": 0.77556,
+                  "missed": 4157,
+                  "outside": 10981
+                },
+                "search": {
+                  "overall": 0.85875,
+                  "below": 0.86385,
+                  "missed": 2881,
+                  "outside": 5988
+                }
+              },
+              "rear6-fit": {
+                "nominal": {
+                  "overall": 0.62509,
+                  "below": 0.62872,
+                  "missed": 5658,
+                  "outside": 25016
+                },
+                "shift": {
+                  "overall": 0.72965,
+                  "below": 0.73264,
+                  "missed": 712,
+                  "outside": 20070
+                },
+                "search": {
+                  "overall": 0.74988,
+                  "below": 0.75331,
+                  "missed": 768,
+                  "outside": 17921
+                }
+              }
+            }
+          }
+        },
+        "models": {
+          "4-both": "8f52820a8ed4e0fdfb84b82379c3cfd735b25d5b6228c204561a2180840c4c2b",
+          "rear6-both": "c39240452007a2cbc10fe9f952d15efd60c541bd60c8ba691b06a753f5f3963b",
+          "rear6-fit": "1a2ee3c5fbb23218a41e8a8388d6d73475d67463d865f7ad6e2b9a4a54daf3f3"
+        }
+      },
+      "cheeks": {
+        "head": "246c1077761a6573adfd90d267cfc70dea492b2184e7e47914e9bf9580c36847",
+        "keys": {
+          "skin-facing": "752006c5ce0af337395c38f95e64212c2e8c50f56d79ead3bdc6160ea4154299",
+          "skin-turned": "d55d9a2a30212a984c2f7e431204b5049b8bcc83f3b02148ba3c738296163440",
+          "skin-repeat": "7287885fe9816145a3b39010799311aea219d20038d3737a86c645ebd75d4395"
+        },
+        "scores": {
+          "L 45": {
+            "oblique": {
+              "offset": [
+                7,
+                0
+              ],
+              "broad": 0.94377,
+              "middle": 0.74673,
+              "fine": 0.28806,
+              "high": [
+                -0.00248,
+                0.0009,
+                -0.00134
+              ]
+            },
+            "opposite": {
+              "offset": [
+                -1,
+                -1
+              ],
+              "broad": 0.83148,
+              "middle": 0.23769,
+              "fine": 0.02628,
+              "high": [
+                -0.00064,
+                0.00986,
+                -0.01221
+              ]
+            },
+            "sameResampled": {
+              "offset": [
+                0,
+                0
+              ],
+              "broad": 1.0,
+              "middle": 0.99999,
+              "fine": 0.99948,
+              "high": [
+                0.97375,
+                0.0611,
+                -0.28945
+              ]
+            },
+            "landmarkResidualPx": 6.01,
+            "boundary": false,
+            "pair": [
+              {
+                "angle": "Front",
+                "box": [
+                  483,
+                  160,
+                  1491,
+                  2381
+                ],
+                "pixel": [
+                  1523,
+                  1268
+                ],
+                "transform": [
+                  [
+                    1.071383,
+                    0.00708,
+                    1385.068112
+                  ],
+                  [
+                    -0.00708,
+                    1.071383,
+                    1131.554724
+                  ]
+                ]
+              },
+              {
+                "angle": "L 45",
+                "box": [
+                  486,
+                  160,
+                  1545,
+                  2380
+                ],
+                "pixel": [
+                  1103,
+                  1271
+                ],
+                "transform": [
+                  [
+                    1.170996,
+                    -0.117574,
+                    959.521085
+                  ],
+                  [
+                    0.065504,
+                    1.024867,
+                    1131.044125
+                  ]
+                ]
+              }
+            ]
+          },
+          "R 45": {
+            "oblique": {
+              "offset": [
+                14,
+                -5
+              ],
+              "broad": 0.93864,
+              "middle": 0.63455,
+              "fine": 0.11994,
+              "high": [
+                0.00217,
+                -0.0052,
+                -7e-05
+              ]
+            },
+            "opposite": {
+              "offset": [
+                3,
+                -2
+              ],
+              "broad": 0.8342,
+              "middle": 0.18228,
+              "fine": -0.02569,
+              "high": [
+                -0.00636,
+                0.00846,
+                -0.00085
+              ]
+            },
+            "sameResampled": {
+              "offset": [
+                0,
+                0
+              ],
+              "broad": 1.0,
+              "middle": 0.99999,
+              "fine": 0.99936,
+              "high": [
+                0.97805,
+                0.05495,
+                -0.29981
+              ]
+            },
+            "landmarkResidualPx": 4.04,
+            "boundary": false,
+            "pair": [
+              {
+                "angle": "Front",
+                "box": [
+                  483,
+                  160,
+                  1491,
+                  2381
+                ],
+                "pixel": [
+                  920,
+                  1272
+                ],
+                "transform": [
+                  [
+                    1.071383,
+                    0.00708,
+                    781.665387
+                  ],
+                  [
+                    -0.00708,
+                    1.071383,
+                    1135.542097
+                  ]
+                ]
+              },
+              {
+                "angle": "R 45",
+                "box": [
+                  397,
+                  158,
+                  1574,
+                  2383
+                ],
+                "pixel": [
+                  1376,
+                  1276
+                ],
+                "transform": [
+                  [
+                    1.243211,
+                    0.124903,
+                    1183.997353
+                  ],
+                  [
+                    -0.06228,
+                    1.052722,
+                    1155.689123
+                  ]
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "coverage": {
+        "key": "38f41a93d3c4932f21f7b8fe6315dda5fd78b5b11116f14f80bf55217298ef94",
+        "inputs": {
+          "colour": "18b3ec4a4efa934e33ac16e23db58ffd1db54d530c972495acf5d6d65dce5a00",
+          "relaxed": "f518be792de05bc8b8b22d77171adec5a798b767402153042b874bdebccb36cb",
+          "strict": "5254437d804d684228714ef6d91eef7ca2f082682209c257d468993baadfab40",
+          "cameraFit": "58a35f19d2668dcf082a5edeb4eef93ff0fbb749b5e0de9b7bcd9d8d808681dd"
+        },
+        "groups": {
+          "four": [
+            "Front",
+            "Left",
+            "Rear",
+            "Right"
+          ],
+          "six": [
+            "Front",
+            "Left",
+            "Rear",
+            "Right",
+            "L 135",
+            "R 135"
+          ],
+          "eight": [
+            "Front",
+            "L 45",
+            "Left",
+            "L 135",
+            "Rear",
+            "R 135",
+            "Right",
+            "R 45"
+          ]
+        },
+        "probes": {
+          "relaxed": {
+            "four": {
+              "observed": 0.50036,
+              "conflict": 0.00095,
+              "blueOnly": 0.09123,
+              "none": 0.40841,
+              "single": 0.49481,
+              "supported": 0.4994,
+              "repeated": 0.00459,
+              "medianRgbGap": 7.67,
+              "p90RgbGap": 15.0
+            },
+            "six": {
+              "observed": 0.60268,
+              "conflict": 0.00914,
+              "blueOnly": 0.09578,
+              "none": 0.30155,
+              "single": 0.36277,
+              "supported": 0.59354,
+              "repeated": 0.23077,
+              "medianRgbGap": 7.0,
+              "p90RgbGap": 17.0
+            },
+            "eight": {
+              "observed": 0.72856,
+              "conflict": 0.02699,
+              "blueOnly": 0.09257,
+              "none": 0.17886,
+              "single": 0.2799,
+              "supported": 0.70157,
+              "repeated": 0.42167,
+              "medianRgbGap": 6.67,
+              "p90RgbGap": 18.0
+            },
+            "bands": {
+              "centreFront": {
+                "observed": 0.03482,
+                "conflict": 0.02534,
+                "blueOnly": 0.96518,
+                "none": 0.0,
+                "single": 0.00236,
+                "supported": 0.00948,
+                "repeated": 0.00712,
+                "medianRgbGap": 6.0,
+                "p90RgbGap": 6.0
+              },
+              "upperBack": {
+                "observed": 0.9914,
+                "conflict": 0.0,
+                "blueOnly": 0.0,
+                "none": 0.0086,
+                "single": 0.03698,
+                "supported": 0.9914,
+                "repeated": 0.95442,
+                "medianRgbGap": 5.67,
+                "p90RgbGap": 14.33
+              },
+              "sidesAtHip": {
+                "observed": 0.37551,
+                "conflict": 0.03057,
+                "blueOnly": 0.52075,
+                "none": 0.10373,
+                "single": 0.23507,
+                "supported": 0.34494,
+                "repeated": 0.10987,
+                "medianRgbGap": 7.67,
+                "p90RgbGap": 15.67
+              },
+              "outerWristBand": {
+                "observed": 0.49639,
+                "conflict": 0.04771,
+                "blueOnly": 0.03279,
+                "none": 0.47083,
+                "single": 0.33029,
+                "supported": 0.44867,
+                "repeated": 0.11838,
+                "medianRgbGap": 9.67,
+                "p90RgbGap": 37.0
+              },
+              "ankleAndFoot": {
+                "observed": 0.68332,
+                "conflict": 0.0,
+                "blueOnly": 0.0,
+                "none": 0.31668,
+                "single": 0.34912,
+                "supported": 0.68332,
+                "repeated": 0.3342,
+                "medianRgbGap": 8.33,
+                "p90RgbGap": 17.67
+              }
+            },
+            "examples": {
+              "centreFront": {
+                "triangle": 51233,
+                "pair": [
+                  {
+                    "angle": "L 45",
+                    "pixel": [
+                      1021,
+                      1166
+                    ],
+                    "rgb": [
+                      217,
+                      164,
+                      148
+                    ]
+                  },
+                  {
+                    "angle": "Front",
+                    "pixel": [
+                      1117,
+                      1139
+                    ],
+                    "rgb": [
+                      0,
+                      63,
+                      202
+                    ]
+                  }
+                ]
+              },
+              "sidesAtHip": {
+                "triangle": 30773,
+                "pair": [
+                  {
+                    "angle": "Rear",
+                    "pixel": [
+                      1435,
+                      1871
+                    ],
+                    "rgb": [
+                      202,
+                      152,
+                      131
+                    ]
+                  },
+                  {
+                    "angle": "R 135",
+                    "pixel": [
+                      1210,
+                      1869
+                    ],
+                    "rgb": [
+                      4,
+                      63,
+                      199
+                    ]
+                  }
+                ]
+              },
+              "outerWristBand": {
+                "triangle": 1299,
+                "pair": [
+                  {
+                    "angle": "R 135",
+                    "pixel": [
+                      1783,
+                      1803
+                    ],
+                    "rgb": [
+                      174,
+                      118,
+                      106
+                    ]
+                  },
+                  {
+                    "angle": "Right",
+                    "pixel": [
+                      942,
+                      1799
+                    ],
+                    "rgb": [
+                      4,
+                      64,
+                      200
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "strict": {
+            "four": {
+              "observed": 0.63254,
+              "conflict": 0.01782,
+              "blueOnly": 0.09807,
+              "none": 0.26939,
+              "single": 0.51879,
+              "supported": 0.61472,
+              "repeated": 0.09593,
+              "medianRgbGap": 7.0,
+              "p90RgbGap": 23.33
+            },
+            "six": {
+              "observed": 0.7146,
+              "conflict": 0.01876,
+              "blueOnly": 0.10515,
+              "none": 0.18025,
+              "single": 0.34348,
+              "supported": 0.69584,
+              "repeated": 0.35236,
+              "medianRgbGap": 6.67,
+              "p90RgbGap": 17.33
+            },
+            "eight": {
+              "observed": 0.78876,
+              "conflict": 0.02944,
+              "blueOnly": 0.10546,
+              "none": 0.10578,
+              "single": 0.16924,
+              "supported": 0.75931,
+              "repeated": 0.59007,
+              "medianRgbGap": 6.33,
+              "p90RgbGap": 17.0
+            },
+            "bands": {
+              "centreFront": {
+                "observed": 0.03177,
+                "conflict": 0.02185,
+                "blueOnly": 0.96493,
+                "none": 0.0033,
+                "single": 0.00332,
+                "supported": 0.00992,
+                "repeated": 0.0066,
+                "medianRgbGap": 8.67,
+                "p90RgbGap": 8.67
+              },
+              "upperBack": {
+                "observed": 0.97503,
+                "conflict": 0.0,
+                "blueOnly": 0.0,
+                "none": 0.02497,
+                "single": 0.04107,
+                "supported": 0.97503,
+                "repeated": 0.93397,
+                "medianRgbGap": 5.33,
+                "p90RgbGap": 14.33
+              },
+              "sidesAtHip": {
+                "observed": 0.39381,
+                "conflict": 0.0424,
+                "blueOnly": 0.55118,
+                "none": 0.05501,
+                "single": 0.11812,
+                "supported": 0.35141,
+                "repeated": 0.23329,
+                "medianRgbGap": 6.0,
+                "p90RgbGap": 12.33
+              },
+              "outerWristBand": {
+                "observed": 0.72915,
+                "conflict": 0.04692,
+                "blueOnly": 0.0173,
+                "none": 0.25355,
+                "single": 0.29255,
+                "supported": 0.68223,
+                "repeated": 0.38968,
+                "medianRgbGap": 8.0,
+                "p90RgbGap": 26.67
+              },
+              "ankleAndFoot": {
+                "observed": 0.78643,
+                "conflict": 0.0,
+                "blueOnly": 0.0,
+                "none": 0.21357,
+                "single": 0.24994,
+                "supported": 0.78643,
+                "repeated": 0.53649,
+                "medianRgbGap": 8.0,
+                "p90RgbGap": 18.67
+              }
+            }
+          }
+        },
+        "boxes": {
+          "Front": [
+            95,
+            152,
+            2090,
+            3336
+          ],
+          "L 135": [
+            198,
+            154,
+            1664,
+            3335
+          ],
+          "L 45": [
+            163,
+            153,
+            1760,
+            3338
+          ],
+          "Left": [
+            842,
+            153,
+            589,
+            3336
+          ],
+          "R 135": [
+            394,
+            151,
+            1669,
+            3338
+          ],
+          "R 45": [
+            376,
+            151,
+            1694,
+            3340
+          ],
+          "Rear": [
+            102,
+            152,
+            2067,
+            3334
+          ],
+          "Right": [
+            841,
+            150,
+            598,
+            3338
+          ]
+        },
+        "report": "ca6879d108fe929dc649cfce332241ce0237c4605d720f4d0a43cab8f8ff2396",
+        "normals": "colour prediction"
+      },
+      "replay": {
+        "name": "ivar",
+        "inputs": 10,
+        "source": "ef18c7e33eb2cf27a68d3e924ce12caa4d91a28e1b67ee77a00d9d0414c14ffa",
+        "first": "ed328244c6e684843db68b895cfbc7938b9ed7cd1225781f05e3c2f119ad21c0",
+        "results": {
+          "cold": {
+            "elapsed": 69.836,
+            "peakMiB": 1599.1,
+            "report": "ca6879d108fe929dc649cfce332241ce0237c4605d720f4d0a43cab8f8ff2396",
+            "review": "3cab4abc01eb286f948e31430f71f83a675cbae291f50ab03a7d4e37b3e7a882",
+            "stages": {
+              "evidence": "build",
+              "rough checks": "build",
+              "colour selector": "build"
+            },
+            "issues": []
+          },
+          "cached1": {
+            "elapsed": 1.599,
+            "peakMiB": 345.3,
+            "report": "ca6879d108fe929dc649cfce332241ce0237c4605d720f4d0a43cab8f8ff2396",
+            "review": "3cab4abc01eb286f948e31430f71f83a675cbae291f50ab03a7d4e37b3e7a882",
+            "stages": {
+              "evidence": "reuse",
+              "rough checks": "reuse",
+              "colour selector": "reuse"
+            },
+            "issues": []
+          },
+          "cached2": {
+            "elapsed": 1.32,
+            "peakMiB": 345.1,
+            "report": "ca6879d108fe929dc649cfce332241ce0237c4605d720f4d0a43cab8f8ff2396",
+            "review": "3cab4abc01eb286f948e31430f71f83a675cbae291f50ab03a7d4e37b3e7a882",
+            "stages": {
+              "evidence": "reuse",
+              "rough checks": "reuse",
+              "colour selector": "reuse"
+            },
+            "issues": []
+          },
+          "cached3": {
+            "elapsed": 1.4,
+            "peakMiB": 346.6,
+            "report": "ca6879d108fe929dc649cfce332241ce0237c4605d720f4d0a43cab8f8ff2396",
+            "review": "3cab4abc01eb286f948e31430f71f83a675cbae291f50ab03a7d4e37b3e7a882",
+            "stages": {
+              "evidence": "reuse",
+              "rough checks": "reuse",
+              "colour selector": "reuse"
+            },
+            "issues": []
+          },
+          "missing": {
+            "elapsed": 0.741,
+            "peakMiB": null,
+            "report": null,
+            "review": null,
+            "stages": {},
+            "issues": [
+              "Missing .cache/references82/inputs/ivar/contour/first/image.png"
+            ]
+          },
+          "damaged": {
+            "elapsed": 0.825,
+            "peakMiB": null,
+            "report": null,
+            "review": null,
+            "stages": {},
+            "issues": [
+              "Changed .cache/references82/inputs/ivar/contour/first/image.png"
+            ]
+          },
+          "restored": {
+            "elapsed": 2.372,
+            "peakMiB": 969.2,
+            "report": "ca6879d108fe929dc649cfce332241ce0237c4605d720f4d0a43cab8f8ff2396",
+            "review": "3cab4abc01eb286f948e31430f71f83a675cbae291f50ab03a7d4e37b3e7a882",
+            "stages": {
+              "evidence": "reuse",
+              "rough checks": "reuse",
+              "colour selector": "reuse"
+            },
+            "issues": []
+          }
+        },
+        "providerRequests": 0,
+        "reviewCalls": 0,
+        "retries": 0,
+        "python": "3.13.17",
+        "environment": "Copied scripts and source bytes, empty home and no provider entry points or payment receipts. Python audit hook rejects network calls."
+      }
+    },
+    "ren": {
+      "set": "4cbaa77d123f6ff7494308f91a23b14461fe29daf0d96fefa6d0fd25884cef35",
+      "report": "e0e70c0004fbd16e819bbc5b4c200b60935ba66d7494f08547f4f561a539001b",
+      "cost": {
+        "forecast": 1.75,
+        "images": 6,
+        "requests": 6,
+        "retries": 0,
+        "seconds": 457.748,
+        "unpriced": 0,
+        "usd": 1.378557
+      },
+      "bodyNormals": "colour prediction",
+      "fields": {
+        "body": {
+          "axes": {
+            "x": "keep",
+            "y": "keep"
+          },
+          "minIoU": 0.98949,
+          "views": {
+            "Front": [
+              0.99544,
+              0.98949
+            ],
+            "L 135": [
+              0.99376,
+              0.98985
+            ],
+            "L 45": [
+              0.99385,
+              0.99018
+            ],
+            "Left": [
+              0.99476,
+              0.98975
+            ],
+            "R 135": [
+              0.9946,
+              0.99039
+            ],
+            "R 45": [
+              0.99377,
+              0.99079
+            ],
+            "Rear": [
+              0.99476,
+              0.98984
+            ],
+            "Right": [
+              0.99567,
+              0.99053
+            ]
+          }
+        },
+        "detail": {
+          "axes": {
+            "x": "keep",
+            "y": "keep"
+          },
+          "minIoU": 0.99385,
+          "views": {
+            "Back of hand": [
+              0.99739,
+              0.99451
+            ],
+            "Instep": [
+              0.99852,
+              0.99599
+            ],
+            "Outside": [
+              0.99864,
+              0.99705
+            ],
+            "Palm": [
+              0.99756,
+              0.99457
+            ],
+            "Sole": [
+              0.99769,
+              0.99608
+            ],
+            "Thumb edge": [
+              0.99665,
+              0.99385
+            ]
+          }
+        },
+        "head": {
+          "axes": {
+            "x": "keep",
+            "y": "keep"
+          },
+          "minIoU": 0.9946,
+          "views": {
+            "Front": [
+              0.9956,
+              0.9964
+            ],
+            "High": [
+              0.995,
+              0.9956
+            ],
+            "L 135": [
+              0.9954,
+              0.9959
+            ],
+            "L 45": [
+              0.9958,
+              0.9964
+            ],
+            "Left": [
+              0.995,
+              0.9961
+            ],
+            "Low": [
+              0.9946,
+              0.9952
+            ],
+            "R 135": [
+              0.9956,
+              0.9961
+            ],
+            "R 45": [
+              0.9953,
+              0.9961
+            ],
+            "Rear": [
+              0.9948,
+              0.996
+            ],
+            "Right": [
+              0.9957,
+              0.9957
+            ]
+          }
+        }
+      },
+      "mouth": 118.83,
+      "body": {
+        "facing": 0.9417,
+        "minMargin": 92,
+        "sides": 0.9719,
+        "spread": 0.0045,
+        "warm": 0.8963
+      },
+      "parts": {
+        "armDegrees": [
+          23.82,
+          24.0
+        ],
+        "bodyFootPx": 480,
+        "bodyWrist": {
+          "edge": false,
+          "length": 362,
+          "width": 111.7,
+          "wrist": [
+            385.0,
+            1764.5
+          ]
+        },
+        "detailFootPx": 1505,
+        "detailWrist": {
+          "edge": false,
+          "length": 1407,
+          "width": 416.8,
+          "wrist": [
+            917.0,
+            175.03
+          ]
+        },
+        "footIoU": 0.7228,
+        "nominalPalmRangeMm": 41.9,
+        "palm": {
+          "degrees": 1,
+          "iou": 0.837
+        },
+        "projectedFootMm": 243.8,
+        "projectedHandMm": 184.2,
+        "thumbEdgeWidthMm": 52.4,
+        "wristUncertain": false
+      },
+      "rough": {
+        "4-both": {
+          "components": 1,
+          "extraOuter": 0.0447,
+          "glb": "3ab973c2ff927a82840a735322d29ce513bf0e873e7a6c01d30cb10a3c583769.glb",
+          "inputLeftMAEmm": 5.36,
+          "key": "7fde61cae59445f0605c606fd5c115d4887317a205152b0f9e484a285af652b4",
+          "missingOuter": 0.1296,
+          "unusedFront": [
+            0.69233,
+            0.07032,
+            0.37556
+          ]
+        },
+        "8-both": {
+          "components": 4,
+          "extraOuter": 0.0119,
+          "glb": "08d1f71d77bcd40130425c87a70599ac14bfa4dc1709f1f5bc7ded4a2332d4dd.glb",
+          "inputLeftMAEmm": 1.23,
+          "key": "7d6460bdc769cb347c4a0b8bcde082fbd341c07d27a2d76e85be7d9d50b36ddc",
+          "missingOuter": 0.6352,
+          "unusedFront": null
+        },
+        "8-fit": {
+          "components": 9,
+          "extraOuter": 0.0883,
+          "glb": "15b824e37565b759533d82116dbed0505f7ee3c4fa99fc19ecd9153fca78aad3.glb",
+          "inputLeftMAEmm": 3.86,
+          "key": "e23ce718deef1e6b8effa19f320cc7af57b3685cdd4c12a3cf693c77c67b78ec",
+          "missingOuter": 0.2711,
+          "unusedFront": null
+        },
+        "rear6-both": {
+          "components": 3,
+          "extraOuter": 0.0048,
+          "glb": "d40cf1aec6a9bef1cc3d57284c3f03f52b2c2e5aa7f0140dfafa89b218e502e6.glb",
+          "inputLeftMAEmm": 2.55,
+          "key": "e831984b793b456e338070694beb7fa4246a407c0f3007beef2ba7124202b3e1",
+          "missingOuter": 0.4503,
+          "unusedFront": [
+            0.73406,
+            0.07667,
+            0.37676
+          ]
+        },
+        "rear6-fit": {
+          "components": 1,
+          "extraOuter": 0.1112,
+          "glb": "726e8e14d63dbbc61329b4173bfee8e5ec83ab15adb6b9b368e727cafb7a5788.glb",
+          "inputLeftMAEmm": 5.79,
+          "key": "7c504a47bea936ddfbec0e46f14bd12339880d008728562be757e22926f07d01",
+          "missingOuter": 0.0438,
+          "unusedFront": [
+            0.70118,
+            0.06832,
+            0.36076
+          ]
+        }
+      },
+      "exports": {
+        "subject": "ren",
+        "report": "e0e70c0004fbd16e819bbc5b4c200b60935ba66d7494f08547f4f561a539001b",
+        "issues": [],
+        "views": {
+          "body": {
+            "Front": {
+              "valid": 0.98278,
+              "low": 0.191101,
+              "rejected": 0.006834,
+              "pixels": 509657
+            },
+            "L 45": {
+              "valid": 0.983122,
+              "low": 0.18655,
+              "rejected": 0.007215,
+              "pixels": 479667
+            },
+            "Left": {
+              "valid": 0.983898,
+              "low": 0.165116,
+              "rejected": 0.005948,
+              "pixels": 289626
+            },
+            "L 135": {
+              "valid": 0.982335,
+              "low": 0.145637,
+              "rejected": 0.007661,
+              "pixels": 479412
+            },
+            "Rear": {
+              "valid": 0.984749,
+              "low": 0.167892,
+              "rejected": 0.005196,
+              "pixels": 512360
+            },
+            "R 135": {
+              "valid": 0.985109,
+              "low": 0.142115,
+              "rejected": 0.005355,
+              "pixels": 480491
+            },
+            "Right": {
+              "valid": 0.984912,
+              "low": 0.160511,
+              "rejected": 0.005775,
+              "pixels": 289905
+            },
+            "R 45": {
+              "valid": 0.985039,
+              "low": 0.186452,
+              "rejected": 0.005893,
+              "pixels": 481293
+            }
+          },
+          "head": {
+            "Front": {
+              "valid": 0.990003,
+              "low": 0.014477,
+              "rejected": 0.007048,
+              "pixels": 2488606
+            },
+            "L 45": {
+              "valid": 0.99047,
+              "low": 0.012292,
+              "rejected": 0.006623,
+              "pixels": 2585736
+            },
+            "Left": {
+              "valid": 0.99102,
+              "low": 0.01288,
+              "rejected": 0.006336,
+              "pixels": 2623093
+            },
+            "L 135": {
+              "valid": 0.986306,
+              "low": 0.012046,
+              "rejected": 0.011024,
+              "pixels": 2452779
+            },
+            "Rear": {
+              "valid": 0.991386,
+              "low": 0.010533,
+              "rejected": 0.005406,
+              "pixels": 2387787
+            },
+            "R 135": {
+              "valid": 0.99361,
+              "low": 0.01019,
+              "rejected": 0.003565,
+              "pixels": 2473775
+            },
+            "Right": {
+              "valid": 0.991873,
+              "low": 0.010234,
+              "rejected": 0.005065,
+              "pixels": 2647132
+            },
+            "R 45": {
+              "valid": 0.990424,
+              "low": 0.011319,
+              "rejected": 0.006784,
+              "pixels": 2564351
+            },
+            "High": {
+              "valid": 0.970367,
+              "low": 0.017523,
+              "rejected": 0.022327,
+              "pixels": 1893744
+            },
+            "Low": {
+              "valid": 0.957143,
+              "low": 0.021695,
+              "rejected": 0.031402,
+              "pixels": 1888971
+            }
+          },
+          "detail": {
+            "Palm": {
+              "valid": 0.989581,
+              "low": 0.022512,
+              "rejected": 0.005025,
+              "pixels": 821767
+            },
+            "Back of hand": {
+              "valid": 0.985241,
+              "low": 0.023034,
+              "rejected": 0.009345,
+              "pixels": 821750
+            },
+            "Thumb edge": {
+              "valid": 0.969749,
+              "low": 0.040136,
+              "rejected": 0.024248,
+              "pixels": 426105
+            },
+            "Instep": {
+              "valid": 0.988545,
+              "low": 0.019778,
+              "rejected": 0.007477,
+              "pixels": 750547
+            },
+            "Outside": {
+              "valid": 0.992321,
+              "low": 0.014411,
+              "rejected": 0.004745,
+              "pixels": 1052003
+            },
+            "Sole": {
+              "valid": 0.982557,
+              "low": 0.021898,
+              "rejected": 0.013603,
+              "pixels": 744772
+            }
+          }
+        },
+        "support": {
+          "body": "3492ac9ee9d0b23feda74cc479c958fb40021d616491bb4be5c0fc815a4974b4",
+          "head": "1191990350884c35e841cdb8bdb36747b29f383066631de7decb9a24db3bc6a3",
+          "detail": "8805403147a79aba5dfeffdc9a67dfa85a7c78717031eba88b9171bb7392b191"
+        },
+        "builds": {
+          "4-both": "7fde61cae59445f0605c606fd5c115d4887317a205152b0f9e484a285af652b4",
+          "8-both": "7d6460bdc769cb347c4a0b8bcde082fbd341c07d27a2d76e85be7d9d50b36ddc",
+          "8-fit": "e23ce718deef1e6b8effa19f320cc7af57b3685cdd4c12a3cf693c77c67b78ec",
+          "rear6-both": "e831984b793b456e338070694beb7fa4246a407c0f3007beef2ba7124202b3e1",
+          "rear6-fit": "7c504a47bea936ddfbec0e46f14bd12339880d008728562be757e22926f07d01"
+        }
+      },
+      "sampling": {
+        "set": "4cbaa77d123f6ff7494308f91a23b14461fe29daf0d96fefa6d0fd25884cef35",
+        "report": "e0e70c0004fbd16e819bbc5b4c200b60935ba66d7494f08547f4f561a539001b",
+        "mmPerPixel": {
+          "body": 0.5089,
+          "bodyFields": 1.0179,
+          "head": 0.1378,
+          "hand": 0.1309,
+          "foot": 0.162
+        },
+        "guide": {
+          "Front": {
+            "own": 0.9684,
+            "closestAlternative": "orla",
+            "gap": 0.1427,
+            "available": 4,
+            "scores": {
+              "orla": 0.8257,
+              "arun": 0.6237,
+              "mara": 0.8244,
+              "ivar": 0.5017,
+              "ren": 0.9684
+            }
+          },
+          "L 45": {
+            "own": 0.8837,
+            "closestAlternative": "orla",
+            "gap": 0.1942,
+            "available": 4,
+            "scores": {
+              "orla": 0.6895,
+              "arun": 0.557,
+              "mara": 0.6599,
+              "ivar": 0.4879,
+              "ren": 0.8837
+            }
+          },
+          "R 45": {
+            "own": 0.9151,
+            "closestAlternative": "mara",
+            "gap": 0.1656,
+            "available": 4,
+            "scores": {
+              "orla": 0.7342,
+              "arun": 0.6892,
+              "mara": 0.7495,
+              "ivar": 0.5277,
+              "ren": 0.9151
+            }
+          }
+        },
+        "headToBody": {
+          "broad": 0.5853,
+          "middle": 0.0625,
+          "fine": -0.0009
+        },
+        "headToHalf": {
+          "broad": 0.5857,
+          "middle": 0.0682,
+          "fine": 0.0122
+        },
+        "bodyToHalf": {
+          "broad": 0.9997,
+          "middle": 0.9484,
+          "fine": 0.5291
+        },
+        "oppositeCheek": {
+          "broad": 0.5479,
+          "middle": 0.0622,
+          "fine": -0.0119
+        },
+        "downsampledGuide": {
+          "broad": 1.0,
+          "middle": 0.9993,
+          "fine": 0.8317
+        },
+        "medianCheekDifference": [
+          1.47,
+          -0.26,
+          -1.06
+        ]
+      },
+      "camera": {
+        "key": "33b9b9d4422f6003a5cc3dfefeaa1c791cf4311a313e0ad23c98d0ca1a6db1df",
+        "report": "e0e70c0004fbd16e819bbc5b4c200b60935ba66d7494f08547f4f561a539001b",
+        "views": {
+          "L 45": {
+            "offsetPx": 10.5,
+            "zoom": 1.0,
+            "estimated": [
+              54.0,
+              3.0
+            ],
+            "scores": {
+              "4-both": {
+                "nominal": {
+                  "overall": 0.68968,
+                  "below": 0.68972,
+                  "missed": 2204,
+                  "outside": 20981
+                },
+                "shift": {
+                  "overall": 0.73145,
+                  "below": 0.73221,
+                  "missed": 403,
+                  "outside": 19177
+                },
+                "search": {
+                  "overall": 0.75528,
+                  "below": 0.75905,
+                  "missed": 1522,
+                  "outside": 15395
+                }
+              },
+              "rear6-both": {
+                "nominal": {
+                  "overall": 0.71127,
+                  "below": 0.70694,
+                  "missed": 8382,
+                  "outside": 10028
+                },
+                "shift": {
+                  "overall": 0.82352,
+                  "below": 0.81695,
+                  "missed": 4452,
+                  "outside": 6109
+                },
+                "search": {
+                  "overall": 0.81881,
+                  "below": 0.81074,
+                  "missed": 6184,
+                  "outside": 4338
+                }
+              },
+              "rear6-fit": {
+                "nominal": {
+                  "overall": 0.69587,
+                  "below": 0.69561,
+                  "missed": 2502,
+                  "outside": 19888
+                },
+                "shift": {
+                  "overall": 0.73825,
+                  "below": 0.73888,
+                  "missed": 706,
+                  "outside": 18095
+                },
+                "search": {
+                  "overall": 0.75954,
+                  "below": 0.7624,
+                  "missed": 2044,
+                  "outside": 14320
+                }
+              }
+            }
+          },
+          "R 45": {
+            "offsetPx": -6.0,
+            "zoom": 0.9875,
+            "estimated": [
+              313.5,
+              0.0
+            ],
+            "scores": {
+              "4-both": {
+                "nominal": {
+                  "overall": 0.69498,
+                  "below": 0.69337,
+                  "missed": 1900,
+                  "outside": 20890
+                },
+                "shift": {
+                  "overall": 0.73375,
+                  "below": 0.73524,
+                  "missed": 229,
+                  "outside": 19219
+                },
+                "search": {
+                  "overall": 0.74412,
+                  "below": 0.74553,
+                  "missed": 839,
+                  "outside": 17382
+                }
+              },
+              "rear6-both": {
+                "nominal": {
+                  "overall": 0.75685,
+                  "below": 0.7519,
+                  "missed": 6737,
+                  "outside": 8391
+                },
+                "shift": {
+                  "overall": 0.85343,
+                  "below": 0.84518,
+                  "missed": 3495,
+                  "outside": 5149
+                },
+                "search": {
+                  "overall": 0.8635,
+                  "below": 0.85854,
+                  "missed": 4134,
+                  "outside": 3721
+                }
+              },
+              "rear6-fit": {
+                "nominal": {
+                  "overall": 0.70649,
+                  "below": 0.7042,
+                  "missed": 1852,
+                  "outside": 19741
+                },
+                "shift": {
+                  "overall": 0.74029,
+                  "below": 0.73999,
+                  "missed": 423,
+                  "outside": 18312
+                },
+                "search": {
+                  "overall": 0.7537,
+                  "below": 0.75373,
+                  "missed": 964,
+                  "outside": 16311
+                }
+              }
+            }
+          }
+        },
+        "models": {
+          "4-both": "7fde61cae59445f0605c606fd5c115d4887317a205152b0f9e484a285af652b4",
+          "rear6-both": "e831984b793b456e338070694beb7fa4246a407c0f3007beef2ba7124202b3e1",
+          "rear6-fit": "7c504a47bea936ddfbec0e46f14bd12339880d008728562be757e22926f07d01"
+        }
+      },
+      "cheeks": {
+        "head": "979c68565c6972584b8240a19f2a8e7fee607e5d71d91c77beb1ad77e6b4684b",
+        "keys": {
+          "skin-facing": "db23508ea4f25c4bea552beaaaafedd735d24beb63b80b8f5f61bdbaf000e854",
+          "skin-turned": "1b95e08ed668b6d0c6885074ea567854940f8b80505beeee06591eb2a3939188",
+          "skin-repeat": "cc3a4ad3fd7358c226ee29508bfc7b5390e98b5a9961d81649e8a33f88dc94fd"
+        },
+        "scores": {
+          "L 45": {
+            "oblique": {
+              "offset": [
+                -12,
+                2
+              ],
+              "broad": 0.86612,
+              "middle": 0.49198,
+              "fine": 0.09579,
+              "high": [
+                0.00369,
+                0.00735,
+                -0.00087
+              ]
+            },
+            "opposite": {
+              "offset": [
+                11,
+                -3
+              ],
+              "broad": 0.6591,
+              "middle": 0.12753,
+              "fine": -0.01367,
+              "high": [
+                -0.01691,
+                0.00206,
+                0.00023
+              ]
+            },
+            "sameResampled": {
+              "offset": [
+                0,
+                0
+              ],
+              "broad": 1.0,
+              "middle": 0.99999,
+              "fine": 0.99934,
+              "high": [
+                0.97283,
+                0.1894,
+                -0.26693
+              ]
+            },
+            "landmarkResidualPx": 4.7,
+            "boundary": false,
+            "pair": [
+              {
+                "angle": "Front",
+                "box": [
+                  493,
+                  212,
+                  1468,
+                  2320
+                ],
+                "pixel": [
+                  1518,
+                  1320
+                ],
+                "transform": [
+                  [
+                    1.050329,
+                    -0.002516,
+                    1384.307322
+                  ],
+                  [
+                    0.002516,
+                    1.050329,
+                    1185.311646
+                  ]
+                ]
+              },
+              {
+                "angle": "L 45",
+                "box": [
+                  497,
+                  212,
+                  1535,
+                  2310
+                ],
+                "pixel": [
+                  1097,
+                  1314
+                ],
+                "transform": [
+                  [
+                    1.100224,
+                    -0.061172,
+                    977.048122
+                  ],
+                  [
+                    0.049776,
+                    1.035597,
+                    1173.866601
+                  ]
+                ]
+              }
+            ]
+          },
+          "R 45": {
+            "oblique": {
+              "offset": [
+                13,
+                3
+              ],
+              "broad": 0.71534,
+              "middle": 0.29626,
+              "fine": 0.01003,
+              "high": [
+                -0.00185,
+                0.01485,
+                0.00147
+              ]
+            },
+            "opposite": {
+              "offset": [
+                10,
+                4
+              ],
+              "broad": 0.64348,
+              "middle": 0.11628,
+              "fine": -0.00768,
+              "high": [
+                -0.00455,
+                -0.01787,
+                -0.00919
+              ]
+            },
+            "sameResampled": {
+              "offset": [
+                0,
+                0
+              ],
+              "broad": 1.0,
+              "middle": 0.99999,
+              "fine": 0.99934,
+              "high": [
+                0.97507,
+                0.22439,
+                -0.2498
+              ]
+            },
+            "landmarkResidualPx": 4.4,
+            "boundary": false,
+            "pair": [
+              {
+                "angle": "Front",
+                "box": [
+                  493,
+                  212,
+                  1468,
+                  2320
+                ],
+                "pixel": [
+                  927,
+                  1319
+                ],
+                "transform": [
+                  [
+                    1.050329,
+                    -0.002516,
+                    792.762097
+                  ],
+                  [
+                    0.002516,
+                    1.050329,
+                    1183.894891
+                  ]
+                ]
+              },
+              {
+                "angle": "R 45",
+                "box": [
+                  411,
+                  208,
+                  1538,
+                  2306
+                ],
+                "pixel": [
+                  1356,
+                  1315
+                ],
+                "transform": [
+                  [
+                    1.158829,
+                    0.074286,
+                    1183.237635
+                  ],
+                  [
+                    -0.040833,
+                    1.034059,
+                    1185.621083
+                  ]
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "coverage": {
+        "key": "ae710fc0943d501c11936a0db4aa25116633f5d8c454798b6a4e160a51395d3b",
+        "inputs": {
+          "colour": "0d4cd0337b3cb67b1a9606fb762adf70ac0b838c86cfcebb1549ac4de9f85b17",
+          "relaxed": "f3259f60e6327a1af6497c43099c6c3e7bb4a4f906622e1063fb74c48a7083f4",
+          "strict": "f0eb5b074fd9110d4f0b67261e735c4e0a6a88c643ef2f3e31d0aea042d52dac",
+          "cameraFit": "49babdda9cc08139166d0d14fa591ff799f4a1b0635a48b90aa39b672f3dbc72"
+        },
+        "groups": {
+          "four": [
+            "Front",
+            "Left",
+            "Rear",
+            "Right"
+          ],
+          "six": [
+            "Front",
+            "Left",
+            "Rear",
+            "Right",
+            "L 135",
+            "R 135"
+          ],
+          "eight": [
+            "Front",
+            "L 45",
+            "Left",
+            "L 135",
+            "Rear",
+            "R 135",
+            "Right",
+            "R 45"
+          ]
+        },
+        "probes": {
+          "relaxed": {
+            "four": {
+              "observed": 0.50982,
+              "conflict": 0.00163,
+              "blueOnly": 0.08113,
+              "none": 0.40905,
+              "single": 0.50259,
+              "supported": 0.5082,
+              "repeated": 0.00561,
+              "medianRgbGap": 9.0,
+              "p90RgbGap": 34.67
+            },
+            "six": {
+              "observed": 0.59195,
+              "conflict": 0.01119,
+              "blueOnly": 0.0877,
+              "none": 0.32035,
+              "single": 0.31051,
+              "supported": 0.58075,
+              "repeated": 0.27024,
+              "medianRgbGap": 6.67,
+              "p90RgbGap": 19.33
+            },
+            "eight": {
+              "observed": 0.68424,
+              "conflict": 0.0441,
+              "blueOnly": 0.08362,
+              "none": 0.23214,
+              "single": 0.20356,
+              "supported": 0.64014,
+              "repeated": 0.43659,
+              "medianRgbGap": 7.0,
+              "p90RgbGap": 20.67
+            },
+            "bands": {
+              "centreFront": {
+                "observed": 0.69611,
+                "conflict": 0.17371,
+                "blueOnly": 0.30389,
+                "none": 0.0,
+                "single": 0.00679,
+                "supported": 0.5224,
+                "repeated": 0.5156,
+                "medianRgbGap": 4.33,
+                "p90RgbGap": 9.0
+              },
+              "upperBack": {
+                "observed": 0.9282,
+                "conflict": 0.0,
+                "blueOnly": 0.0,
+                "none": 0.0718,
+                "single": 0.07235,
+                "supported": 0.9282,
+                "repeated": 0.85585,
+                "medianRgbGap": 5.33,
+                "p90RgbGap": 16.0
+              },
+              "sidesAtHip": {
+                "observed": 0.4757,
+                "conflict": 0.13047,
+                "blueOnly": 0.41666,
+                "none": 0.10764,
+                "single": 0.23559,
+                "supported": 0.34523,
+                "repeated": 0.10964,
+                "medianRgbGap": 11.67,
+                "p90RgbGap": 20.33
+              },
+              "outerWristBand": {
+                "observed": 0.46183,
+                "conflict": 0.06895,
+                "blueOnly": 0.04554,
+                "none": 0.49263,
+                "single": 0.25798,
+                "supported": 0.39288,
+                "repeated": 0.13491,
+                "medianRgbGap": 9.0,
+                "p90RgbGap": 28.0
+              },
+              "ankleAndFoot": {
+                "observed": 0.55123,
+                "conflict": 0.0,
+                "blueOnly": 0.0,
+                "none": 0.44877,
+                "single": 0.29189,
+                "supported": 0.55123,
+                "repeated": 0.25934,
+                "medianRgbGap": 7.67,
+                "p90RgbGap": 18.33
+              }
+            },
+            "examples": {
+              "centreFront": {
+                "triangle": 44090,
+                "pair": [
+                  {
+                    "angle": "Front",
+                    "pixel": [
+                      1159,
+                      1101
+                    ],
+                    "rgb": [
+                      208,
+                      162,
+                      130
+                    ]
+                  },
+                  {
+                    "angle": "R 45",
+                    "pixel": [
+                      1337,
+                      1095
+                    ],
+                    "rgb": [
+                      3,
+                      72,
+                      166
+                    ]
+                  }
+                ]
+              },
+              "sidesAtHip": {
+                "triangle": 20138,
+                "pair": [
+                  {
+                    "angle": "R 45",
+                    "pixel": [
+                      1076,
+                      1702
+                    ],
+                    "rgb": [
+                      207,
+                      165,
+                      133
+                    ]
+                  },
+                  {
+                    "angle": "Front",
+                    "pixel": [
+                      830,
+                      1713
+                    ],
+                    "rgb": [
+                      1,
+                      69,
+                      164
+                    ]
+                  }
+                ]
+              },
+              "outerWristBand": {
+                "triangle": 79023,
+                "pair": [
+                  {
+                    "angle": "L 45",
+                    "pixel": [
+                      1743,
+                      1793
+                    ],
+                    "rgb": [
+                      200,
+                      145,
+                      120
+                    ]
+                  },
+                  {
+                    "angle": "Left",
+                    "pixel": [
+                      1364,
+                      1764
+                    ],
+                    "rgb": [
+                      15,
+                      74,
+                      171
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "strict": {
+            "four": {
+              "observed": 0.61465,
+              "conflict": 0.01503,
+              "blueOnly": 0.08641,
+              "none": 0.29893,
+              "single": 0.55195,
+              "supported": 0.59963,
+              "repeated": 0.04768,
+              "medianRgbGap": 6.33,
+              "p90RgbGap": 17.67
+            },
+            "six": {
+              "observed": 0.66277,
+              "conflict": 0.02369,
+              "blueOnly": 0.08609,
+              "none": 0.25115,
+              "single": 0.27135,
+              "supported": 0.63908,
+              "repeated": 0.36773,
+              "medianRgbGap": 6.33,
+              "p90RgbGap": 18.67
+            },
+            "eight": {
+              "observed": 0.73244,
+              "conflict": 0.04892,
+              "blueOnly": 0.08043,
+              "none": 0.18713,
+              "single": 0.14359,
+              "supported": 0.68352,
+              "repeated": 0.53992,
+              "medianRgbGap": 7.0,
+              "p90RgbGap": 20.33
+            },
+            "bands": {
+              "centreFront": {
+                "observed": 0.69158,
+                "conflict": 0.1668,
+                "blueOnly": 0.30842,
+                "none": 0.0,
+                "single": 0.01107,
+                "supported": 0.52478,
+                "repeated": 0.51371,
+                "medianRgbGap": 4.0,
+                "p90RgbGap": 10.0
+              },
+              "upperBack": {
+                "observed": 0.91884,
+                "conflict": 0.0,
+                "blueOnly": 0.0,
+                "none": 0.08116,
+                "single": 0.05288,
+                "supported": 0.91884,
+                "repeated": 0.86595,
+                "medianRgbGap": 5.33,
+                "p90RgbGap": 15.67
+              },
+              "sidesAtHip": {
+                "observed": 0.57421,
+                "conflict": 0.17405,
+                "blueOnly": 0.39978,
+                "none": 0.02602,
+                "single": 0.05438,
+                "supported": 0.40016,
+                "repeated": 0.34578,
+                "medianRgbGap": 8.33,
+                "p90RgbGap": 19.0
+              },
+              "outerWristBand": {
+                "observed": 0.80463,
+                "conflict": 0.15119,
+                "blueOnly": 0.02143,
+                "none": 0.17394,
+                "single": 0.40445,
+                "supported": 0.65344,
+                "repeated": 0.24899,
+                "medianRgbGap": 8.67,
+                "p90RgbGap": 29.0
+              },
+              "ankleAndFoot": {
+                "observed": 0.61262,
+                "conflict": 0.0,
+                "blueOnly": 0.0,
+                "none": 0.38738,
+                "single": 0.24353,
+                "supported": 0.61262,
+                "repeated": 0.36909,
+                "medianRgbGap": 9.33,
+                "p90RgbGap": 22.33
+              }
+            }
+          }
+        },
+        "boxes": {
+          "Front": [
+            184,
+            171,
+            1909,
+            3360
+          ],
+          "L 135": [
+            298,
+            172,
+            1478,
+            3358
+          ],
+          "L 45": [
+            361,
+            172,
+            1451,
+            3370
+          ],
+          "Left": [
+            859,
+            172,
+            556,
+            3358
+          ],
+          "R 135": [
+            513,
+            167,
+            1442,
+            3361
+          ],
+          "R 45": [
+            417,
+            167,
+            1526,
+            3373
+          ],
+          "Rear": [
+            212,
+            167,
+            1843,
+            3361
+          ],
+          "Right": [
+            853,
+            167,
+            559,
+            3367
+          ]
+        },
+        "report": "e0e70c0004fbd16e819bbc5b4c200b60935ba66d7494f08547f4f561a539001b",
+        "normals": "colour prediction"
+      },
+      "replay": {
+        "name": "ren",
+        "inputs": 10,
+        "source": "52643be24c9cbaeba6b32c8c74ebaf264a8833e9f8f9987c030f2e044691756f",
+        "first": "49b388e2f8b0d63ed1bb646f8a1431815c5318ed165268d1dde07eaedc08ab36",
+        "results": {
+          "cold": {
+            "elapsed": 66.456,
+            "peakMiB": 1596.1,
+            "report": "e0e70c0004fbd16e819bbc5b4c200b60935ba66d7494f08547f4f561a539001b",
+            "review": "4cbaa77d123f6ff7494308f91a23b14461fe29daf0d96fefa6d0fd25884cef35",
+            "stages": {
+              "evidence": "build",
+              "rough checks": "build",
+              "colour selector": "build"
+            },
+            "issues": []
+          },
+          "cached1": {
+            "elapsed": 1.609,
+            "peakMiB": 315.7,
+            "report": "e0e70c0004fbd16e819bbc5b4c200b60935ba66d7494f08547f4f561a539001b",
+            "review": "4cbaa77d123f6ff7494308f91a23b14461fe29daf0d96fefa6d0fd25884cef35",
+            "stages": {
+              "evidence": "reuse",
+              "rough checks": "reuse",
+              "colour selector": "reuse"
+            },
+            "issues": []
+          },
+          "cached2": {
+            "elapsed": 1.258,
+            "peakMiB": 314.7,
+            "report": "e0e70c0004fbd16e819bbc5b4c200b60935ba66d7494f08547f4f561a539001b",
+            "review": "4cbaa77d123f6ff7494308f91a23b14461fe29daf0d96fefa6d0fd25884cef35",
+            "stages": {
+              "evidence": "reuse",
+              "rough checks": "reuse",
+              "colour selector": "reuse"
+            },
+            "issues": []
+          },
+          "cached3": {
+            "elapsed": 1.277,
+            "peakMiB": 316.2,
+            "report": "e0e70c0004fbd16e819bbc5b4c200b60935ba66d7494f08547f4f561a539001b",
+            "review": "4cbaa77d123f6ff7494308f91a23b14461fe29daf0d96fefa6d0fd25884cef35",
+            "stages": {
+              "evidence": "reuse",
+              "rough checks": "reuse",
+              "colour selector": "reuse"
+            },
+            "issues": []
+          },
+          "missing": {
+            "elapsed": 0.719,
+            "peakMiB": null,
+            "report": null,
+            "review": null,
+            "stages": {},
+            "issues": [
+              "Missing .cache/references82/inputs/ren/contour/first/image.png"
+            ]
+          },
+          "damaged": {
+            "elapsed": 0.868,
+            "peakMiB": null,
+            "report": null,
+            "review": null,
+            "stages": {},
+            "issues": [
+              "Changed .cache/references82/inputs/ren/contour/first/image.png"
+            ]
+          },
+          "restored": {
+            "elapsed": 2.312,
+            "peakMiB": 939.2,
+            "report": "e0e70c0004fbd16e819bbc5b4c200b60935ba66d7494f08547f4f561a539001b",
+            "review": "4cbaa77d123f6ff7494308f91a23b14461fe29daf0d96fefa6d0fd25884cef35",
+            "stages": {
+              "evidence": "reuse",
+              "rough checks": "reuse",
+              "colour selector": "reuse"
+            },
+            "issues": []
+          }
+        },
+        "providerRequests": 0,
+        "reviewCalls": 0,
+        "retries": 0,
+        "python": "3.13.17",
+        "environment": "Copied scripts and source bytes, empty home and no provider entry points or payment receipts. Python audit hook rejects network calls."
+      }
+    }
+  }
+}

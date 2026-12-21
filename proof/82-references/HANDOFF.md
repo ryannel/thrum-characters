@@ -1,6 +1,6 @@
 # Phase 2 · private reference studies
 
-Start at the [comparison desk](http://127.0.0.1:5204/references/?study=contour&areas=1). The [roadmap](../../docs/roadmap.md#phase-2-human-reference-generation) tracks completion. Stay within reference evaluation. Sanaa and Lev are reserved until development is demonstrated and a test contract is committed.
+Start with the [development group](http://127.0.0.1:5204/references/?batch=development) or the [recipe and alternatives](http://127.0.0.1:5204/references/?batch=development&guide=1). The [roadmap](../../docs/roadmap.md#phase-2-human-reference-generation) tracks completion. Stay within reference evaluation. Sanaa and Lev are reserved until development is demonstrated and a test contract is committed.
 
 ## Reopen
 
@@ -29,7 +29,7 @@ export THRUM_OFFLINE=1
 
 Replay accepts several names. It reports each missing file, attempts the other names and returns failure for unresolved gaps. Restore the exact input and rerun. `offline_proof.py` tests this in a temporary copy. It needs the local environment, native build tools, the archived landmarker and only the originals in the plan. It excludes submission credentials, the generation program, provider receipts and the viewer cache. The browser check needs Playwright, Chromium (or `--chrome /path/to/executable`), the running viewer and the archived early Orla cut study for the historical-link test. The browser only connects to loopback.
 
-Use a fresh output filename for each export. Other examples are `--group head --view Front` and `--group detail --view Sole`. Read the NPZ with `allow_pickle=False`. `colour`, `foreground`, `valid`, `depth`, `normal`, `blueCoverage`, `colourCandidate` and `lowConfidence` all share a grid. The body export includes `nativeColour` and `nativeColourCandidate` at double resolution. Map a field pixel centre to the mean centre of its 2 × 2 source samples. Normal vectors use camera X right, Y up, Z towards lens. Unsupported samples have NaN depth and zero normal. `derivedNormals` marks slopes computed locally. Preserve this dependency even at points outside the uncertainty band.
+Use a fresh output filename for each export. Other examples are `--group head --view Front` and `--group detail --view Sole`. Read the NPZ with `allow_pickle=False`. `colour`, `foreground`, `valid`, `depth`, `normal`, `blueCoverage`, `colourCandidate`, `backFacing` and `lowConfidence` all share a grid. The body export includes `nativeColour` and `nativeColourCandidate` at double resolution. Map a field pixel centre to the mean centre of its 2 × 2 source samples. Normal vectors use camera X right, Y up, Z towards lens. Unsupported samples have NaN depth and zero normal. Use `valid & ~lowConfidence` to select the most reliable first hits. A colour candidate alone says nothing about the matching depth. Rejected back-facing directions have their own flag. `derivedNormals` marks slopes computed locally. Preserve this dependency even at points outside the uncertainty band.
 
 Body grey values use (grey − 128) / 224, the hand and foot atlas (grey − 128) / 900, both nominal metres towards the lens. The head uses the earlier inverse distance palette and the prior fit's orientation only. Each source has its own local frame and estimated scale. Treat all depth as relative. The reported body cameras are effective estimates on the 600 px fit grid. Cardinal orientations stay fixed. Do not copy offsets into another grid unscaled. The three hand and three foot views describe a requested anatomical right side. A visible wrist or ankle cut is intentional. Check pose and actual handedness before any left-side inference.
 
@@ -134,3 +134,24 @@ export THRUM_OFFLINE=1
 ```
 
 Open **Centring** from the set to see camera errors. The test holds the rough mesh fixed and changes how the camera lines up with the image. Full mask search fits to the target it scores. The angle selector switches between the two unused obliques. **Surface coverage** compares projection from four, six or all eight original colour cameras. Publishing either diagnostic uses a short lock on the shared catalogue. Independent character jobs may finish in either order. The catalogue points at the current decision. A cold replay also restores the link to the same report before approval.
+
+## Regenerate the supporting studies
+
+For a single character, ordinary `sets.py replay` restores the measurements, colour selectors, reloaded rough comparisons and the decision. To add the optional diagnostics to a clean review store, run the following. They use the same local originals. A whole group can use the last command alone. Budget roughly one minute per subject for exporting and reopening all 24 full-size NPZs. Only one temporary NPZ is needed at a time. Add a further 70–90 seconds per person for the isolated copies. A previously unseen cache also incurs the initial rough fit.
+
+```sh
+export THRUM_OFFLINE=1
+.venv/bin/python proof/82-references/sets.py replay orla
+.venv/bin/python proof/82-references/validate_views.py orla > .cache/references82/orla-check.jsonl
+node proof/81-sculpt/validate.mjs .cache/references82/orla-check.jsonl
+.venv/bin/python proof/82-references/patches.py orla
+.venv/bin/python proof/82-references/framing.py orla
+.venv/bin/python proof/82-references/footprint.py orla approved
+.venv/bin/python proof/82-references/suite.py development --isolated > .cache/references82/check-development.json
+```
+
+[The group report](development.json) includes the approved report keys, camera and overlap measurements, normal conventions, upper bounds on colour coverage, field support, patch tests, prices and replay evidence. Compare content keys independently of elapsed time. The GLB validator checks the reloaded files for structural errors. Its projection counter is zero for this check. [Framing](framing.py) separately verifies the baseline raster overlaps in the two unused angles. The clean replay omits provider scripts and receipts. The extra study runner needs the installed Python dependencies, Node dependencies and archived detector, with no API credentials.
+
+- **Field support** shows grey green on valid directions, amber on low confidence, pink on rejected directions and blue on missing fields. Front-facing Z is positive. Preserve the source and uncertainty flags.
+- **Cheek angles** uses aligned 184-pixel windows. Switch both panels to **Fine** and then **Finest residual**. Select the same oblique on both sides. A always shows the front patch. Mark it to change the destination of **Trace to native pixels**. The two originals open at 1∶1, centred at approximate correspondences. Keep the patch URL with the original note. The native link makes a separate annotation.
+- **Surface coverage** on an approved set uses that exact approval’s GLBs. **Coverage and normals** compares them against the same colour projected with the common filtered slopes. To recreate the alternative, publish `contourplane` and run `footprint.py NAME contourplane` separately. The historical alternatives under **Why this recipe?** require the study originals and their own diagnostics.

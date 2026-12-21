@@ -1,3 +1,12 @@
+// Named bookmarks expand once. Copy link always serialises every full digest.
+const development = [
+  "2b7f55e07ae73c67b333b9ad75b8817ff8621a42d977e0fbd3007c4b63a076f4",
+  "2162fdbcd05b8bf45897cd2746cb62c4c591ad3c2b1c022aa7d1b5a85a99e233",
+  "a7814a214b2f889cf538a171663d152e06080af01fe497ea819a86e2f01b6163",
+  "3cab4abc01eb286f948e31430f71f83a675cbae291f50ab03a7d4e37b3e7a882",
+  "4cbaa77d123f6ff7494308f91a23b14461fe29daf0d96fefa6d0fd25884cef35"
+]
+export const groups={development:development.join('.')}
 export const regions=['Fit','Face','Cheek','Torso','Neckline','Waist','Hips','Hand','Other hand','Feet']
 export const clamp=(n,a,b)=>Math.max(a,Math.min(b,n))
 export const defaults={region:'Fit',u:'Front',v:'Front',l:'colour',r:'colour',x:0,y:0,z:1,X:0,Y:0,Z:1}
@@ -9,9 +18,9 @@ export function parse(query){
       if(!v||!Number.isFinite(n)||(zoom?(n<.05||n>250):Math.abs(n)>20000))throw Error('Invalid coordinate '+k)
       s[k]=n
     }else if(k==='batch'){
-      if(v!=='current'&&!/^[a-f0-9]{64}(\.[a-f0-9]{64}){0,6}$/.test(v))throw Error('Invalid set list')
-      s.batch=v
-    }else if(['a','b','person','u','v','region','l','r','on','note','cause','study','native','free','areas','set','tab','evidence'].includes(k))s[k]=v.slice(0,220)
+      if(v!=='current'&&!Object.hasOwn(groups,v)&&!/^[a-f0-9]{64}(\.[a-f0-9]{64}){0,6}$/.test(v))throw Error('Invalid set list')
+      s.batch=Object.hasOwn(groups,v)?groups[v]:v
+    }else if(['a','b','person','u','v','region','l','r','on','note','cause','study','native','free','areas','set','tab','evidence','guide'].includes(k))s[k]=v.slice(0,220)
   }
   if(!regions.includes(s.region)||[s.a,s.b,s.set].some(k=>k!==undefined&&!/^[a-f0-9]{64}$/.test(k))||
     (s.a===undefined)!==(s.b===undefined))throw Error('Invalid reference key or region')
@@ -81,4 +90,24 @@ export function countCoverage(bytes){
     if(r>b+5&&r>=g-6)visible++
   }
   return {visible,total}
+}
+
+// A marked point in a registered comparison is a sample on a derived grid.
+// Return to the two original cameras. Never imply subpixel correspondence.
+export function patchQuery(person,patch,angle,point=[92,92]){
+  const item=patch.scores[angle]
+  const state={a:patch.head,b:patch.head,person,native:'1',free:'1',on:'a',
+    note:'Approximate cheek correspondence from front to '+angle+'. Both samples are centred.',
+    cause:'Check the original creases and light. Affine fit residual '+item.landmarkResidualPx+' px. Registration cannot certify pores.'}
+  item.pair.forEach((v,i)=>{
+    const {box,transform}=v
+    const [dx,dy]=i?item.oblique.offset:[0,0]
+    const [x,y]=transform.map(([a,b,c])=>Math.round(a*(point[0]+patch.trim+dx)+b*(point[1]+patch.trim+dy)+c))
+    const [cx,cy,span]=focus({box},'Fit','face')
+    if(!i){state.mx=x;state.my=y}
+    state[i?'v':'u']=v.angle
+    state[i?'X':'x']=(x+.5-cx)/span
+    state[i?'Y':'y']=(y+.5-cy)/span
+  })
+  return state
 }

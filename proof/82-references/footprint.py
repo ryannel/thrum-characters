@@ -8,7 +8,7 @@ from challenge import mesh
 from layouts import PARENTS
 from measure import ORBIT, CARDINAL
 from refits import record, study
-from reference_views import mask, material_masks
+from reference_views import mask, material_masks, load
 from texture import sheet, rgb
 from depth.rays import face_geometry
 from depth.camera import Camera
@@ -204,12 +204,12 @@ def plot(surface, frames, labels):
     return out
 
 
-def evaluate(name, role):
+def evaluate(name, role, approved=None):
     parent = PARENTS[role]
     colour, code = sheet(name, parent)
     if colour["views"] != ORBIT[:8]:
         raise ValueError("An eight-view body ring is required")
-    registered, _ = sheet(name, role)
+    registered, fields = sheet(name, role)
     if registered["inputs"]["parent"] != colour["inputs"]["files"]["colour"]:
         raise ValueError("Unmatched colour source")
     rings = [study(name, role, n) for n in ("rear6", 8)]
@@ -243,6 +243,24 @@ def evaluate(name, role):
         probes=surveys,
         boxes={k: f["box"] for k, f in colour["frames"].items()},
     )
+    if approved:
+        report = load(approved)
+        if (
+            report["name"] != name
+            or report["keys"][parent] != code
+            or report["keys"][role] != fields
+            or report["roles"][2] != role
+        ):
+            raise ValueError("Selected references differ")
+        for variant, tag in [
+            ("strict", "rear6-both"),
+            ("relaxed", "rear6-fit"),
+            ("cameraFit", "8-fit"),
+        ]:
+            if record(inputs[variant])["glb"] != report["rough"]["models"][tag]["glb"]:
+                raise ValueError("Different rough mesh")
+        label = "survey-approved"
+        analysis.update(report=approved, normals=report["bodyNormal"])
     row = dict(
         role=label,
         name=name,
@@ -263,14 +281,25 @@ def evaluate(name, role):
             key=stamp,
             kind="body",
             views=ORBIT[:8],
-            title="Surface coverage · " + parent,
+            title="Surface coverage · " + ("approved" if approved else parent),
         )
+        if approved:
+            catalog[name][label]["report"] = approved
     return dict(key=stamp, **analysis)
 
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("name")
-    cli.add_argument("roles", nargs="+", choices=list(PARENTS))
+    cli.add_argument("roles", nargs="+", choices=[*PARENTS, "approved"])
     args = cli.parse_args()
-    print(json.dumps({r: evaluate(args.name, r) for r in args.roles}, indent=2))
+    results = {}
+    for role in args.roles:
+        if role == "approved":
+            from sets import reviewed
+
+            stamp = reviewed()[args.name]["report"]
+            results[role] = evaluate(args.name, load(stamp)["roles"][2], approved=stamp)
+        else:
+            results[role] = evaluate(args.name, role)
+    print(json.dumps(results, indent=2))
