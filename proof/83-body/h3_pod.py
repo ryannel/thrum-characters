@@ -78,8 +78,8 @@ def status():
     return (data.get("ssh") or {}).get("direct")
 
 
-def terminate():
-    p = pod()
+def terminate(folder=CACHE):
+    p = json.loads((folder / "pod.json").read_bytes())
     path = "pods/" + p["id"]
     details = api("GET", path)
     if details is not None:
@@ -88,24 +88,28 @@ def terminate():
         api("DELETE", path)
     for _ in range(20):
         if api("GET", path) is None:
-            write(CACHE / "deleted.json", dict(id=p["id"], verified=datetime.now(timezone.utc).isoformat()))
+            write(folder / "deleted.json", dict(id=p["id"], verified=datetime.now(timezone.utc).isoformat()))
             print("Confirmed deleted")
             return
         time.sleep(3)
     raise RuntimeError("Termination pending. Check exact Pod ID.")
 
 
-def connect(action):
-    endpoint = status()
+def transport(endpoint, folder=CACHE):
     if not endpoint:
         raise RuntimeError("Waiting for direct SSH")
     host = "root@" + str(ipaddress.ip_address(endpoint["host"]))
     port = str(int(endpoint["port"]))
-    auth = ["-i", str(CACHE / "ssh"), "-o", "IdentitiesOnly=yes", "-o", "BatchMode=yes",
+    auth = ["-i", str(folder / "ssh"), "-o", "IdentitiesOnly=yes", "-o", "BatchMode=yes",
             "-o", "ConnectTimeout=12", "-o", "StrictHostKeyChecking=accept-new",
-            "-o", "UserKnownHostsFile=" + str(CACHE / "hosts")]
+            "-o", "UserKnownHostsFile=" + str(folder / "hosts")]
     ssh = ["ssh", *auth, "-p", port, host]
     scp = ["scp", "-q", *auth, "-P", port]
+    return ssh, scp, host
+
+
+def connect(action):
+    ssh, scp, host = transport(status())
     base = "/root/orla"
     def run(command):
         sp.run(ssh + ["cd " + base + " && " + command], check=True)

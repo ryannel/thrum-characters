@@ -1,5 +1,7 @@
 # MiniMax H3 Image with ComfyScript
 
+Follow-up study · [Photographic comparisons, camera control and RunPod leases](H3-TURN.md).
+
 [Prompting skill](../../.agents/skills/minimax-h3-image/SKILL.md) · [Graph and exact prompts](h3.py) · [Weight manifest](h3-models.json) · [Model choice and licensing](open-weights.md)
 
 ## A controlled edit

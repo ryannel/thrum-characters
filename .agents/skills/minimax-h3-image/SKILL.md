@@ -31,9 +31,23 @@ Write what reached the camera. Describe one source of light, what fills the shad
 
 Compare against the donor and the last result separately. Check at matched eye spacing first, then at native resolution. A believable photograph can still be the wrong person. If the change improves skin but shifts the eyes, mouth or silhouette, keep it as a lighting study. Never count newly drawn speckles as measured texture.
 
+## Building a turn
+
+Read [the evidence and sources](../../../proof/83-body/H3-TURN.md) before choosing a recipe. Distinguish the **H3 Image** checkpoint from H3 video workflows even when the titles overlap. Use the [official still instructions](https://github.com/MiniMax-AI/MiniMax-H3-Image/tree/main/skills/h3-image-prompt-writing) first. Preserve a base frame, original portrait, order, crops and the exact submitted graph. For a face donor try a native crop with scalp and jaw included. If two guides contain competing faces, keep a separate experiment that excludes the face from the body input. Check body proportions after cropping.
+
+Try a single sheet for continuity and separate frames for detail. State the reading order in words. In a single-view edit use one fixed anchor for the entire orbit. Each successive re-edit can accumulate a new identity, new fingers and a new camera. Use image-left or image-right for the nose and toes, identify the visible ear, palm or back of hand and state which limb hides the other. Specify azimuth separately from height and elevation. A named bearing in a prompt is a target.
+
+For difficult cameras test an orthographic dummy with nose, hands and feet. Assign the dummy only the camera and pose, then the photographic guide the actual person. Compare against the same target requested in words. Check for borrowed proportions, material, camera scale and altered colour coverage. Use independent projected landmarks and a second view to check correspondence. If other views fail, retain the first good frame as a proposal and the failures as evidence.
+
+## Choosing a sampler
+
+Run a same-size comparison first. The pinned [community sampler](https://github.com/igorls/comfyui-h3-sampler/tree/b50253713a8ae0936f88083c59cb3cdaadf752b4) offers six spectral evaluations or eight with a late texture step. Both keep six distilled intervals. Its classic texture setting uses a different noise schedule. Record which was used. A 16 MP baseline is useful before a 48 MP trial. Compare within a canvas at one seed. Changing resolution, GPU or quantisation can change composition. A new realism LoRA adds another variable. Check that the adapter is for stills and loaded successfully, then inspect the same face and hand without it. Preserve raw frames and all failures.
+
 ## Running and reviewing
 
 Use [the ComfyScript study](../../../proof/83-body/h3.py) and [operating notes](../../../proof/83-body/H3-IMAGE.md). Keep the controller key off the pod. Budget before renting and respect the approved data transfer, region and stop time. Check current [licence and acceptable use](https://huggingface.co/MiniMaxAI/MiniMax-H3-Image/blob/main/LICENSE) and any applicable written waiver before reuse or publication.
+
+For a rolling two-hour stop use the [bounded session controller](../../../proof/83-body/h3_session.py). Read the [rental checklist](../../../proof/83-body/H3-TURN.md#rental-and-provenance). The provider must report a valid stop before upload. Refresh during active work only and keep an absolute cost limit. Fetch, verify and terminate promptly. Never deploy a background process that can renew itself indefinitely.
 
 - Use the image DiT, image VAE, MiniMax Qwen3-VL encoder and `MiniMaxH3ImageConditioning`. Connect the VAE for image anchors. The pinned node takes `images.image_1`, `images.image_2` and so on. Its vision input uses a 1,024 px short edge and its VAE guide a 1,024–2,048 px short edge. Set both output dimensions explicitly on a 32 px grid.
 - [ComfyUI's edit template](https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_minimax_h3_image_edit.json) uses six steps, CFG 1, Euler and simple. Treat LCM and larger canvases as experiments. Freeze the final prompt or store the exact expansion. Do not expand an already authored edit silently.

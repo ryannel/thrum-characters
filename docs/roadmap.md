@@ -95,6 +95,8 @@ Start with Nano Banana and keep the base hairless until Phase 7. Judge [candidat
 
   - 21 December 2026 · [H3 Image on RunPod](http://127.0.0.1:5204/references/?person=orla&a=d786710769e5f82e1cd1eb3889629683027de4ca13a5b25ebcc528b3923d8bdd&b=5dc434bc10d5018c358a141c825d9f2c06ad507a2d67daa260be5da413712ea8&region=Face&native=1) returned two 47.58 MP fronts for about US$0.44 together. Adding [Ciara’s portrait](http://127.0.0.1:5204/references/?person=orla&a=cf8c553178f5325d7050bc587848d1f06029c49db739c78d3497a173472dcc9f&b=5dc434bc10d5018c358a141c825d9f2c06ad507a2d67daa260be5da413712ea8&region=Face) brought eye colour and freckling closer without obvious general softening. Both have stylised brows and even skin. One seed, no other angles or maps. This proposed change of identity remains unsigned. [Offline replay and photographic prompt proposal](../proof/83-body/H3-IMAGE.md#orla-results).
 
+  - 21 December 2026 · [H3 Image controls and camera study](../proof/83-body/H3-TURN.md) · The Canadian A40 reported a two-hour provider stop at creation. The [bounded controller](../proof/83-body/h3_session.py) limits renewals and keeps credentials off the GPU. Compare native results with one fixed portrait, then measure pose and surface fields before accepting cameras.
+
 ### Earlier Phase 2 evidence
 
 The completed 2.1–2.7 trials below used the earlier inputs. Their approvals cover the recorded technical experiments only. Keep both holdouts reserved.

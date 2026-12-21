@@ -46,21 +46,36 @@ def prepare(folder):
         print(v, prompt(v))
 
 
-def graph(variant, nodes):
+def graph(variant, nodes, spec=None):
     from comfy_script.runtime import Workflow
     files = {Path(p).parent.name: Path(p).name for p in LOCK["files"]}
     model = nodes["UNETLoader"](unet_name=files["diffusion_models"], weight_dtype="default")
     clip = nodes["CLIPLoader"](clip_name=files["text_encoders"], type="minimax", device="default")
     vae = nodes["VAELoader"](vae_name=files["vae"])
-    inputs = {"images.image_1": nodes["LoadImage"](image="body.png")[0]}
-    if variant == "portrait":
-        inputs["images.image_2"] = nodes["LoadImage"](image="portrait.png")[0]
+    if spec is None:
+        spec = dict(guides=["body.png"] + (["portrait.png"] if variant == "portrait" else []),
+                    prompt=prompt(variant), size=SIZE, sampler="lcm")
+    if spec.get("lora"):
+        model = nodes["LoraLoaderModelOnly"](model=model, lora_name="H3_Image_Fidelity_E10.safetensors",
+                                             strength_model=spec["lora"])
+    inputs = {f"images.image_{i}": nodes["LoadImage"](image=name)[0]
+              for i, name in enumerate(spec["guides"], 1)}
     cond, latent = nodes["MiniMaxH3ImageConditioning"](
-        clip=clip, vae=vae, prompt=prompt(variant), width=SIZE[0], height=SIZE[1], **inputs)
+        clip=clip, vae=vae, prompt=spec["prompt"], width=spec["size"][0], height=spec["size"][1], **inputs)
+    if spec["sampler"] == "lcm":
+        sampler = nodes["SamplerLCM"](s_noise=1.1, s_noise_end=0.9, noise_clip_std=0.0)
+    elif spec["sampler"] == "euler":
+        sampler = nodes["KSamplerSelect"](sampler_name="euler")
+    else:
+        mode = {"spectral": "spectral 6 (fast, highest likeness)",
+                "texture": "spectral + texture 8 (richest detail)",
+                "classic": "texture 8 (v1.1 classic)"}[spec["sampler"]]
+        sampler = nodes["H3RealismSampler"](mode=mode, eta=.65 if spec["sampler"] == "classic" else .85,
+                                            spectral_cutoff=.25, hf_scale=1., detail=.07, texture_from=.55)
     samples, _ = nodes["SamplerCustomAdvanced"](
         noise=nodes["RandomNoise"](noise_seed=SEED),
         guider=nodes["BasicGuider"](model=model, conditioning=cond),
-        sampler=nodes["SamplerLCM"](s_noise=1.1, s_noise_end=0.9, noise_clip_std=0.0),
+        sampler=sampler,
         sigmas=nodes["BasicScheduler"](model=model, scheduler="simple", steps=6, denoise=1.0),
         latent_image=latent)
     rgb = nodes["VAEDecode"](samples=samples, vae=vae)
@@ -78,7 +93,7 @@ def write(path, data):
     path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
 
 
-def render(variant, data):
+def render(variant, data, spec=None):
     import requests
     from PIL import Image
     dest = HERE / variant
@@ -108,15 +123,19 @@ def render(variant, data):
     image, = [im for v in history["outputs"].values() for im in v.get("images", [])]
     path = HERE / "ComfyUI/output" / image["subfolder"] / image["filename"]
     with Image.open(path) as im:
-        if im.size != SIZE or im.format != "PNG":
+        size = tuple(spec["size"]) if spec else SIZE
+        if im.size != size or im.format != "PNG":
             raise ValueError("Unexpected output dimensions or encoding")
         im.verify()
     path.rename(dest / "image.png")
-    files = ["body.png"] + (["portrait.png"] if variant == "portrait" else [])
+    files = spec["guides"] if spec else ["body.png"] + (["portrait.png"] if variant == "portrait" else [])
     meta = dict(variant=variant, seconds=round(time.monotonic()-start, 3), design=DESIGN,
-                seed=SEED, size=SIZE, crop=CROP, modelLock=digest(HERE / "h3-models.json"),
+                seed=SEED, size=size, crop=CROP, modelLock=digest(HERE / "h3-models.json"),
                 inputs={p: digest(HERE / "ComfyUI/input" / p) for p in files},
                 graph=digest(dest / "graph.json"), sha256=digest(dest / "image.png"))
+    if spec:
+        meta["study"] = spec
+        meta["extensions"] = digest(HERE / "h3-turn-models.json")
     write(dest / "receipt.json", meta)
     print(variant, meta, flush=True)
 

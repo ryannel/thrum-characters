@@ -2,6 +2,8 @@
 
 21 December 2026 · [Current production path](../../docs/roadmap.md#current-production-path) · [Open weights and RunPod](open-weights.md)
 
+For the H3 Image study continue with [Orla’s controlled edits](H3-TURN.md) and its single-use rental controller. Keep the two original graphs readable through [offline replay](H3-IMAGE.md#offline-replay). Do not resume a stopped pod or use the old creation script to repeat the new study.
+
 **New design branch** · [Orla with Ciara's facial reference](H3-IMAGE.md) explores a user-requested change of likeness and build with MiniMax H3 Image. The portrait supplements the approved front panel for this experiment. Keep these candidates separate from the signed design and the earlier Nano Banana views below.
 
 The [signed clothed sheet](http://127.0.0.1:5204/references/?person=orla&a=e1500060353774322cdf16159c74497290ba22641c4b762b8ea0773cd5b08303&b=e1500060353774322cdf16159c74497290ba22641c4b762b8ea0773cd5b08303&v=Left&free=1) remains the design. Keep all four views together. Its front, three-quarter, profile and rear are the only authority for this subject. A crop can show a feature more clearly to an encoder but adds no new evidence. Height 171 cm is a design input.

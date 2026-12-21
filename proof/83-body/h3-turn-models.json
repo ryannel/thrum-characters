@@ -1,0 +1,45 @@
+{
+  "sampler": {
+    "repo": "igorls/comfyui-h3-sampler",
+    "revision": "b50253713a8ae0936f88083c59cb3cdaadf752b4",
+    "files": {
+      "__init__.py": "c222ad151562acb05c6106f19571b1d8eab514b3b6985995b90ade6ef1489716",
+      "nodes.py": "0a42068c3006e965e91363f14c09e567db4e6453ec9194018063b2c136470fdf",
+      "h3_sampler.py": "61f970fcf7c1941034a0f549e7ab62c9a762b1892a2f874a70b78b14a62bc697"
+    }
+  },
+  "fidelity": {
+    "repo": "banyenbkk/H3_Image_Reference_Fidelity",
+    "revision": "7672768a1e39058e2c93c28322a8f651ac321200",
+    "files": {
+      "H3_Image_Fidelity_E10.safetensors": "4d4487dddc3b61f11765e963b6b24afafa8820a7de72bb08c2bcf7cea4ec3844"
+    }
+  },
+  "pose": {
+    "repo": "facebook/sapiens2-pose-1b",
+    "revision": "f5fed8b97b99698d5eea1d14ff0855d0b4c3f000",
+    "files": {
+      "model.safetensors": "2dab7014a17e99e460c18817325a71dd7a81ce48d87027f01c2ee7d7b3af969f",
+      "config.json": "7c7cbfe722c167c3d6b3dc9e269667103d7ef57ccc19dd821b11d5d554599bb9",
+      "preprocessor_config.json": "c63123e8d940368bb27f2011cfb45e23f5add5d0a73c10b717f114b2ec1dc858"
+    }
+  },
+  "normal": {
+    "repo": "facebook/sapiens2-normal-5b",
+    "revision": "898f7c3a0273d3132028789d242257a0aa87314e",
+    "files": {
+      "model.safetensors": "e1dead56bd46180f052f23d1e04fa6372d5b27efcc820bab2c5a3bb2eaca3a3a",
+      "config.json": "e4e060c4d128fcf72c46ce2e5bbadf2174247884630304d3ba45d8908a035a10",
+      "preprocessor_config.json": "680b7a391a611be5999f961c99226daa3d79c2f9081d43ec50746d4830728506"
+    }
+  },
+  "pointmap": {
+    "repo": "facebook/sapiens2-pointmap-5b",
+    "revision": "75ccdf5a89f5d7e75c498dfd08c4b333a56a11ec",
+    "files": {
+      "model.safetensors": "90515ff234b4dca1da1ce3744d03670fb1b5bb985b6554d8e6e358c37ad218d2",
+      "config.json": "2da563755500b9d3e1d240a8aa02413f93a5ff36020562d9d0d735ea92858c12",
+      "preprocessor_config.json": "680b7a391a611be5999f961c99226daa3d79c2f9081d43ec50746d4830728506"
+    }
+  }
+}
