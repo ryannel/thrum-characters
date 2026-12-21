@@ -23,6 +23,14 @@ For example, “The ceramic jug in <Picture 1> is <Subject 1>. The blue glaze in
 
 For a human capture keep the adult figure opaque and covered. A colour instruction cannot certify that a covering is flush. Inspect edges, compression, bands and seams in the colour, depth and normals before fitting. [Orla's archived failure](../../../proof/83-body/HANDOFF.md) shows why. Do not copy prompts or sampler settings from H3 video or Krea training recipes.
 
+## When faces look synthetic
+
+Start with the [photographic brief and comparison](../../../proof/83-body/H3-IMAGE.md#photographic-brief). Give the portrait sole responsibility for likeness. If another guide supplies the body, say where its influence ends. Preserve the small differences between the eyes and corners of the mouth. Omit a second verbal casting of the face, especially intensified colour, arch and symmetry.
+
+Write what reached the camera. Describe one source of light, what fills the shadows and how the light changes across the skin. A faint shine along the nose, quieter cheeks and a soft shadow under the chin give the model different things to draw. Skip “photorealistic”, rendering terminology and blanket demands for sharp pores. Those are practitioner findings to check on the actual subject. For a turn, keep the camera level, the floor visible, the light fixed and the whole figure in focus. Film grain, defocus and retouching can hide failure.
+
+Compare against the donor and the last result separately. Check at matched eye spacing first, then at native resolution. A believable photograph can still be the wrong person. If the change improves skin but shifts the eyes, mouth or silhouette, keep it as a lighting study. Never count newly drawn speckles as measured texture.
+
 ## Running and reviewing
 
 Use [the ComfyScript study](../../../proof/83-body/h3.py) and [operating notes](../../../proof/83-body/H3-IMAGE.md). Keep the controller key off the pod. Budget before renting and respect the approved data transfer, region and stop time. Check current [licence and acceptable use](https://huggingface.co/MiniMaxAI/MiniMax-H3-Image/blob/main/LICENSE) and any applicable written waiver before reuse or publication.

@@ -46,6 +46,47 @@ The following commands describe the paid path for a fresh approved allocation. D
 
 On failure, retrieve any completed outputs and logs and terminate the exact pod. The server-side stop is a safety net. Temporary storage disappears on stop. Regional stock and price vary. Check the API readback including expiry before uploading any art. The base image marks system Python as externally managed. Use a pod-only virtual environment. Weights stay outside the Git repository.
 
+## Orla results
+
+21 December 2026 · [Both fronts](http://127.0.0.1:5204/references/?person=orla&a=d786710769e5f82e1cd1eb3889629683027de4ca13a5b25ebcc528b3923d8bdd&b=5dc434bc10d5018c358a141c825d9f2c06ad507a2d67daa260be5da413712ea8&region=Fit) · [Faces](http://127.0.0.1:5204/references/?person=orla&a=d786710769e5f82e1cd1eb3889629683027de4ca13a5b25ebcc528b3923d8bdd&b=5dc434bc10d5018c358a141c825d9f2c06ad507a2d67daa260be5da413712ea8&region=Face) · [Native detail](http://127.0.0.1:5204/references/?person=orla&a=d786710769e5f82e1cd1eb3889629683027de4ca13a5b25ebcc528b3923d8bdd&b=5dc434bc10d5018c358a141c825d9f2c06ad507a2d67daa260be5da413712ea8&region=Face&native=1) · [Hands](http://127.0.0.1:5204/references/?person=orla&a=d786710769e5f82e1cd1eb3889629683027de4ca13a5b25ebcc528b3923d8bdd&b=5dc434bc10d5018c358a141c825d9f2c06ad507a2d67daa260be5da413712ea8&region=Hand) · [Signed sheet vs B](http://127.0.0.1:5204/references/?person=orla&a=e1500060353774322cdf16159c74497290ba22641c4b762b8ea0773cd5b08303&b=5dc434bc10d5018c358a141c825d9f2c06ad507a2d67daa260be5da413712ea8&region=Fit)
+
+**Keep B as the comparison for the next prompt. Neither front is approved.** With [A beside the portrait](http://127.0.0.1:5204/references/?person=orla&a=cf8c553178f5325d7050bc587848d1f06029c49db739c78d3497a173472dcc9f&b=d786710769e5f82e1cd1eb3889629683027de4ca13a5b25ebcc528b3923d8bdd&region=Face), the green irises and field of dark freckles are exaggerated. [B beside the portrait](http://127.0.0.1:5204/references/?person=orla&a=cf8c553178f5325d7050bc587848d1f06029c49db739c78d3497a173472dcc9f&b=5dc434bc10d5018c358a141c825d9f2c06ad507a2d67daa260be5da413712ea8&region=Face) has a closer iris colour and fewer conspicuous freckles. The sharply outlined brow arches, even lash lines, smooth cheeks and more symmetrical smile still look designed. The change to a level head and the different lighting also affect the comparison. I see no broad collapse of sharpness in B at the eyes or hands. This is one seed and a visual judgement. The original signed panel still contains another face. Neither run establishes faithful transfer of individual marks.
+
+The front silhouettes are similar. The blue pelvic panel still reaches the outer hips. The rounded blue chest edges need a side view and corresponding depth and normal checks before any fit. A convincing face cannot settle that question. Neither run supplies a second angle or an independent measurement of pore layout.
+
+| Returned original | Guides in order | Time to receipt |
+| --- | --- | ---: |
+| A · 5,632 × 8,448 | Signed front panel | 174.342 s |
+| B · 5,632 × 8,448 | Same panel, supplied portrait | 177.357 s |
+
+Two submissions, no generation retries. A included model loading, so the difference does not measure overhead per guide. One A100 in CA-MTL-3, 754.47 seconds from request to confirmed deletion at US$2.09/h plus a 160 GB temporary disk estimated at US$0.10/GB/month. **About US$0.44 combined**, including setup and download, before any billing adjustments. The pod was deleted after retrieval. The original allocation is closed.
+
+### Offline replay
+
+With the existing private review bank and signed design in place, keep `body.png`, `portrait.png` and both `description/` and `portrait/` directories under `.cache/body83/h3/`. Each output directory needs `image.png`, `graph.json` and `receipt.json`. The [publisher](h3_review.py) checks the [pinned files](h3-review.json), guide slots, graph, prompts and output sizes, then restores the viewer records without inference.
+
+```sh
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_review.py
+```
+
+In the viewer use **Guide vs B** for likeness, **Faces** for matched framing and **1∶1 detail** for sampling. Eye positions and boxes are manual framing aids. Open **Inputs, measurements and limitations** below the images to read the prompts. Mark a spot and copy the link to share the source pixel and framing. The recipient needs the same private cache. These portraits and generated originals stay outside Git.
+
+## Photographic brief
+
+[Candidate C, one paragraph ready to copy](h3-photo.txt) is **unrendered**. Keep the two guides in B's order, seed 12345, 5,632 × 8,448, graph, weights and sampler unchanged. Change only the prompt. Leave the historical A and B strings in `h3.py` intact for replay. This compares two briefs as a whole. It will not identify the effect of any single word.
+
+| Problem in B | Change for C | Reason to reject C |
+| --- | --- | --- |
+| “Photorealistic” and “3D modelling studio” suggest a style of illustration. | Describe a single unretouched photograph, camera height, floor contact and the paper sweep. | Cropped fingers, tilted camera, drifting proportions or foreground equipment. |
+| The instructions assign the portrait, then prescribe bright eyes and arched brows again. | Give the portrait the whole face. Ask to retain its small left/right differences and iris colour. | Polished brows remain, or the mouth, lids or apparent age shift further from the portrait. |
+| Even light and crisp focus leave skin response unspecified. | Describe broad daylight, a white bounce, a highlight along the nose and less reflective cheeks. Keep shadows shallow. | Waxy blur, a regular grain pattern, sharp halos, blocked shadows or invented age lines. |
+
+[MiniMax’s edit guide](https://github.com/MiniMax-AI/MiniMax-H3-Image/blob/main/skills/h3-image-prompt-writing/references/edit-en.txt) explains how to assign each guide a role and describe the changes. [PixlStash’s comparison](https://pixlstash.dev/minimax-h3-image.html) reports a rendered look from the quality adjective and older-looking faces from stressing pores. In its [same-seed skin grid](https://pixlstash.dev/assets/minimax-h3-image/fig6_photo_look.jpg), the shape of the mouth and eyelids also varies across columns. The light examples change scenes and people, so they illustrate possibilities without isolating a camera effect. Camera settings in a prompt are suggestions, never calibrated intrinsics.
+
+The same author found higher reference likeness with LCM in 16 paired sheet comparisons, with somewhat sharper fine marks from Euler. [Pixel AI Labs](https://pixelailabs.com/blog/minimax-h3-image-comfyui-realistic-photos) shows cases where changing from 4 to 16 MP improved face shape while skin still looked over-sharpened until the sampler changed. Our A and B already used six-step simple LCM with noise 1.10 to 0.90. Neither source establishes a best resolution for this 47.58 MP edit. Keep sampling fixed first. Skip artificial grain, blur and glamour lighting that could disguise defects or interfere with colour sampling.
+
+If C still resembles A more than the portrait, a later comparison could remove the face from the first guide with a crop while keeping C's words fixed. That would also change framing. Assess the whole figure again. Repeating pigmentation at corresponding locations in independently posed views would be stronger evidence than a detailed single frame. Keep the signed sheet unchanged until the user chooses a revision.
+
 ## What to check on a new installation
 
 The provisioner reported RUNNING for more than two minutes before direct SSH appeared. Wait for the mapped SSH endpoint. If the machine is still unpacking the container, watch the system log for changing layers. Do not send a second create request.

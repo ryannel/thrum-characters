@@ -4,6 +4,7 @@ const names=['a','b'],angles=['u','v'],channels=['l','r']
 const pct=n=>(100*n).toFixed(1)+'%'
 const title=s=>s[0].toUpperCase()+s.slice(1)
 const coverageMap=r=>r.survey||r.combinations||r.tolerance||r.cut
+const panelLabel=i=>rows.some(r=>r.h3)?({guide:'Guide',description:'A',portrait:'B'}[rows[i].h3]||'Source'):names[i].toUpperCase()
 let s,catalog,archive,rows,panels,report,wrapper,mark=false,revision=0
 const isBriefs=data=>data.version==='swimmer-v2'
 const sourceRole=role=>role.replace(/^v[12]-/,'')
@@ -317,7 +318,7 @@ function draw(){
   bodyEvidence()
   rankEvidence()
   edgeLegend()
-  $('status').textContent=s.on?s.on.toUpperCase()+' · pixel '+s.mx+', '+s.my:s.native?'Source pixels · display zoom':'Linked framing · '+s.region
+  $('status').textContent=s.on?panelLabel(names.indexOf(s.on))+' · pixel '+s.mx+', '+s.my:s.native?'Source pixels · display zoom':'Linked framing · '+s.region
   save()
 }
 function setup(i){
@@ -326,7 +327,7 @@ function setup(i){
   const get=sel=>el.querySelector(sel),canvas=get('canvas')
   const p={get,canvas,dot:get('i')}
   if(rows[i].combinations)setupAngles(i,p)
-  get('strong').textContent=names[i].toUpperCase()
+  get('strong').textContent=panelLabel(i)
   get('a').textContent=s[names[i]].slice(0,8)+' ↗'
   get('a').href='data/'+s[names[i]]+'.json'
   const label=cutLabels[s.study]?.[i]
@@ -1389,7 +1390,35 @@ async function start(){
   options($('finding'),[['','Choose a comparison'],...available.map(k=>[k,studies[k][0]])],s.study,k=>{if(k)openStudy(k)})
   $('topic').textContent=study?.[5]||'Inspect the source pixels'
   $('reason').textContent=study?.[6]||'Pick any two references. Selecting an angle changes both panels when available. Choose different channels to check registration. All map values are predictions.'
-  if(design){
+  if(rows.some(row=>row.h3)){
+    $('set').hidden=false
+    $('set').dataset.approved='false'
+    $('verdict').textContent='Orla · H3 Image · candidates'
+    $('tabs').replaceChildren()
+    const key=role=>{
+      const i=rows.findIndex(r=>r.role===role)
+      return i<0?set[role]?.key:s[names[i]]
+    }
+    for(const [text,a,b,region,native] of [
+      ['Full figures','h3-description','h3-portrait','Fit'],
+      ['Faces','h3-description','h3-portrait','Face'],
+      ['1∶1 detail','h3-description','h3-portrait','Face',true],
+      ['Guide vs A','h3-guide','h3-description','Face'],
+      ['Guide vs B','h3-guide','h3-portrait','Face'],
+      ['Hands','h3-description','h3-portrait','Hand'],
+      ['Signed vs B','signed-design','h3-portrait','Fit']
+    ]){
+      if(!key(a)||!key(b))continue
+      const link=document.createElement('a')
+      const q=new URLSearchParams({person:s.person,a:key(a),b:key(b),region})
+      if(native)q.set('native','1')
+      link.href='?'+q
+      link.textContent=text
+      $('tabs').append(link)
+    }
+    $('topic').textContent='What changes when the portrait is added?'
+    $('reason').textContent='Both use the signed body panel and the same seed. A describes the face in words. B adds the portrait and its instructions. B comes closer on eye colour and freckles, but both have sharply arched brows and unusually even skin. Compare the eyelids and smile against the guide. Eyes marked by hand. Colour only, no geometry checks yet.'
+  }else if(design){
     $('set').hidden=false
     $('verdict').textContent=title(s.person)+' · Signed design'
     $('tabs').replaceChildren()
@@ -1439,6 +1468,19 @@ async function start(){
   for(const r of regions)button($('regions'),r,()=>{reset(r);draw()})
   for(const row of rows){
     const p=document.createElement('p'),t=row.stats
+    if(row.h3){
+      const div=document.createElement('div'),{prompt,seconds,seed,files}=row.inputs
+      p.textContent=row.size.join(' × ')+' · '+(prompt?'Seed '+seed+' · '+seconds+' s · AI-generated':'User-supplied face guide')+' · SHA-256 '+files.colour
+      div.append(p)
+      if(prompt){
+        const details=document.createElement('details'),summary=document.createElement('summary')
+        summary.textContent='Read the '+(row.h3==='description'?'A':'B')+' prompt'
+        details.append(summary,document.createTextNode(prompt))
+        div.append(details)
+      }
+      $('metrics').append(div)
+      continue
+    }
     if(row.cut){
       p.textContent='Alternate colour projected on the unchanged six-view fit. A repeat requires two angles from one sheet. Gaps are estimates and new colour is generated. No pixels were blended. Colour record '+row.cut.source
       $('metrics').append(p)

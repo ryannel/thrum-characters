@@ -96,6 +96,10 @@ export function url(s){
 }
 export function focus(frame,region,kind){
   const [x,y,w,h]=frame.box,mid=x+w/2
+  if(frame.focusEyes&&['Face','Cheek'].includes(region)){
+    const [a,b,p]=frame.focusEyes
+    return region==='Face'?[a,b+.05*p,p*3.95]:[a+.59*p,b+.39*p,p*.84]
+  }
   if(frame.face&&['Face','Cheek'].includes(region)){
     const {eyes:[a,b],pupil:p}=frame.face
     return region==='Face'?[a,b+.05*p,p*3.95]:[a+(frame.reflected?-.59:.59)*p,b+.39*p,p*.84]

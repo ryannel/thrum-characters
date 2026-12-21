@@ -1,6 +1,6 @@
 # A first RunPod comparison for Orla
 
-Research and a proposed budget, 21 December 2026. **No rental, upload, H3 render or GPU benchmark has been made for this comparison.** See the [archived failure](HANDOFF.md) and [roadmap](../../docs/roadmap.md#current-production-path).
+Research and initial budget, 21 December 2026. The user chose the [H3 Image colour comparison](H3-IMAGE.md) in place of the proposed geometry-only rental. See the [archived failure](HANDOFF.md) and [roadmap](../../docs/roadmap.md#current-production-path). The larger geometry models below remain untested here.
 
 ## What 48 MP buys
 
