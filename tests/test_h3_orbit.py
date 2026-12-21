@@ -14,7 +14,7 @@ with patch.object(sys,"path",[str(HERE),*sys.path]):
     import h3_session
     import h3_turn
     from h3_brief import Appearance, brief
-    from h3_angles import bilateral, assess, range_axes
+    from h3_angles import bilateral, assess, range_axes, rotation_check
     from h3_block import axes
 
 
@@ -99,6 +99,43 @@ class Cameras(unittest.TestCase):
         mixed=capture(-90,0)
         mixed[0]=capture(90,0)[0]
         self.assertEqual(bilateral(front,mixed)["status"],"Head and feet differ")
+
+    def test_turning_only_the_head_is_not_a_profile(self):
+        front = np.zeros((63,3))
+        front[[1,3,5,7,62],0] = [.04,.08,.23,.33,.41]
+        head = front.copy()
+        head[:5,0] *= .04
+        self.assertEqual(rotation_check(front,head)['status'],'Head only')
+        self.assertEqual(rotation_check(front,front-head)['status'],'Body only')
+        for angle in [0,45,90,135,180]:
+            obs = front*np.cos(np.deg2rad(angle))
+            self.assertEqual(rotation_check(front,obs)['status'],'Consistent spans')
+
+    def test_soft_pigment_cannot_cut_a_hole_or_close_an_arm_gap(self):
+        with patch.object(sys,"path",[str(HERE),*sys.path]):
+            from h3_outline import silhouette
+        rgb = np.full((300,200,3),235,np.uint8)
+        rgb[20:280,40:160] = (231,176,145)
+        rgb[50:104,73:127] = (159,154,158)
+        rgb[50:53,73:127] = (205,189,204)
+        rgb[54:100,77:123] = (47,71,190)
+        rgb[90:150,132:147] = 235
+        self.assertFalse(silhouette(rgb,legacy=True)[65,81])
+        result = silhouette(rgb)
+        self.assertTrue(result[50:104,73:127].all())
+        self.assertFalse(result[90:150,132:147].any())
+
+    def test_registered_mask_error_counts_both_directions(self):
+        with patch.object(sys,"path",[str(HERE),*sys.path]):
+            from h3_outline import outline_error
+        a = np.zeros((120,100),bool)
+        a[25:100,18:64] = True
+        b = np.roll(a,5,axis=1)
+        self.assertEqual(outline_error(a,a)['p90Px'],0)
+        self.assertEqual(outline_error(a,b),outline_error(b,a))
+        self.assertEqual(outline_error(a,b)['p90Px'],5)
+        with self.assertRaises(ValueError):
+            outline_error(a, a&False)
 
     def test_top_sample_is_independent_of_the_leg_fold(self):
         with patch.object(sys,"path",[str(HERE),*sys.path]):

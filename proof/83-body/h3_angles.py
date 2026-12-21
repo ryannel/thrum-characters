@@ -57,6 +57,30 @@ def assess(frame, front):
     return result
 
 
+def rotation_check(front, observation):
+    """Detect a profile head above a frontal torso, or its converse.
+
+    Compare fractional spans in a single photo using the same front for
+    scale. A rigid turn reduces all lateral baselines in the same proportion.
+    Occlusion can fool the detector, so this is a reason to inspect the shot.
+    """
+    def spans(points):
+        p = np.asarray(points,dtype=float)
+        if p.shape!=(63,3) or not np.isfinite(p).all():
+            raise ValueError("Check pose convention")
+        return p[[1,3,5,7,62],0]-p[[2,4,6,8,41],0]
+    reference = spans(front)
+    if (np.abs(reference)<1e-6).any():
+        raise ValueError("Need a frontal landmark baseline")
+    ratios = spans(observation)/reference
+    head = float(np.mean(ratios[:2]))
+    body = float(np.median(ratios[2:]))
+    result = ("Head only" if abs(head)<.45 and abs(body)>.75 else
+              "Body only" if abs(body)<.45 and abs(head)>.75 else
+              "Check rotation" if abs(head-body)>.3 else "Consistent spans")
+    return dict(head=round(head,3),body=round(body,3),status=result)
+
+
 def range_axes(pointmap,pose):
     """Estimate tilt from visible 3D surface points, independent of the target.
 

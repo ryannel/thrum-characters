@@ -272,11 +272,16 @@ def publish(book, only=None):
             for f in selected.values():
                 with np.load(ROOT/f["job"]/"fields.npz",allow_pickle=False) as data:
                     f["rangeAxes"]=range_axes(data["pointmap"],data["pose"])
+        if group.get("outline"):
+            from h3_outline import diagnose
+            diagnose(selected,book,cache,legacy=group["outline"])
         if group.get("profiles"):
             from h3_profile import dimensions
             for label,f in list(selected.items()):
                 view=f["study"]["view"]
                 if view not in ("left","right","rear") or f.get("bilateral",{}).get("status")=="Wrong direction":
+                    continue
+                if f.get("turnCheck",{}).get("status") in {"Head only","Body only"}:
                     continue
                 with Image.open(ROOT/f["job"]/"image.png") as original:
                     rgb=np.asarray(original.resize((1364,2046),Image.Resampling.LANCZOS))

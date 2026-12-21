@@ -295,7 +295,7 @@ function draw(){
       else if(f.probe&&['before','colour'].includes(s[channels[i]]))label.push(s[channels[i]]==='before'?'First input':'Second input')
       else if(s[channels[i]]!=='colour')label.push(({guide:'Camera guide',deviation:'Fixed camera',candidate:'Interior only',
         spot:'Input · extra colour',control:'Normal change · 0–12°',controlZ:'Depth change · 0–5%',
-        excluded:'Blue + amber excluded'})[s[channels[i]]]||'Predicted · RGB coordinates')
+        outlineFit:'Refitted outline',excluded:'Blue + amber excluded'})[s[channels[i]]]||'Predicted · RGB coordinates')
       if(f.projectionFit)label.push('Outline '+f.projectionFit.yaw+'° / '+f.projectionFit.pitch+'°')
       else if(f.camera)label.push('Joints '+f.camera.yaw+'° / '+f.camera.pitch+'°')
     }
@@ -547,6 +547,7 @@ function showH3(){
       }
     }
     if(f.images.arcSamples)pair('Edge samples',id,id,'Hips',{u:v,v,l:'arcSamples',r:'nearNormal'})
+    if(f.images.outlineFit)pair('Fitted outline',id,id,'Fit',{u:v,v,l:'colour',r:'outlineFit'})
     pair('Design',set['signed-design']?.key,anchor,'Fit')
     pair('Face',pick('guide'),anchor)
     pair('Projection',pick('profiles'),pick('profiles'),'Torso',{u:'Left',v:'Right',free:1})
@@ -770,17 +771,25 @@ function showH3(){
     $('angleTable').hidden=false
     const showRange=Object.hasOwn(f,'rangeAxes')
     const axisNote=showRange?' Range estimates tilt between shoulders and ankles in the point map. Overlapping wrists cannot supply yaw. All estimates are uncertain.':' Front and rear views give too little evidence for a second estimate of elevation.'
-    table('angleNumbers','Yaw / elevation in degrees. Joints use the front and right profile. Spans use the front and paired shoulders, elbows and wrists. Both use the same predicted landmarks.'+axisNote,
-      ['View','Target','Joints','Spans',...showRange?['Range']:[],'Residual','Assessment'],rows[i].views.map(k=>{
-        const {camera:c,bilateral:b,rangeAxes:r}=rows[i].frames[k]
+    const showFit=!!f.shapeFit
+    const fitNote=showFit?' Shape fits the colour outline to a coarse volume from the front, right and rear. Overlap is intersection over union after alignment. These three inputs also define the volume.':''
+    if(showFit&&[s.l,s.r].includes('outlineFit')){
+      const m=f.shapeFit
+      $('reason').textContent+=' Green is shared. Orange extends beyond the estimate. Blue is missing. '+pct(m.iou)+' overlap after fitting, median edge error '+m.medianPx+' px and 90th percentile '+m.p90Px+' px at '+m.height+' px subject height.'
+    }
+    table('angleNumbers','Yaw / elevation in degrees. Joints use the front and right profile. Spans use the front and paired shoulders, elbows and wrists. Both use the same predicted landmarks.'+axisNote+fitNote,
+      ['View','Target','Joints','Spans',...showRange?['Range']:[],...showFit?['Shape','Overlap']:[],'Residual','Assessment'],rows[i].views.map(k=>{
+        const {camera:c,bilateral:b,rangeAxes:r,shapeFit:m,turnCheck:t}=rows[i].frames[k]
         const degrees=q=>q.yaw==null?'—':q.yaw+' / '+q.pitch
         let label=b.status==='Measured'?c.status:b.status
         if(b.status==='In line'&&c.status==='Off target')label='Verify elevation'
         if(c.status==='Anchor'&&b.status!=='Wrong direction')label='Anchor'
         if(r&&Math.abs(r.pitch-c.pitch)>8&&label!=='Wrong direction')label='Verify elevation'
-        return [k,c.target.join(' / '),degrees(c),degrees(b),...showRange?[r?(r.yaw??'—')+' / '+r.pitch:'—']:[],pct(c.residual),label]
+        if(t&&t.status!=='Consistent spans'&&label!=='Wrong direction')label=t.status
+        return [k,c.target.join(' / '),degrees(c),degrees(b),...showRange?[r?(r.yaw??'—')+' / '+r.pitch:'—']:[],...showFit?[degrees(m),pct(m.iou)]:[],pct(c.residual),label]
       }))
     if(f.bilateral.status==='Wrong direction')$('reason').textContent+=' Rejected. Both nose and toes face the other way. The camera name records the request.'
+    if(f.turnCheck&&f.turnCheck.status!=='Consistent spans')$('reason').textContent+=' '+f.turnCheck.status+'. Width relative to the front is '+pct(Math.abs(f.turnCheck.head))+' across facial landmarks and '+pct(Math.abs(f.turnCheck.body))+' across the upper body.'
   }else if(f.camera){
     $('angleTable').hidden=false
     table('angleNumbers','Target and fitted yaw / elevation in degrees. Front and '+(f.camera.profile||'Left')+' supply reference joints. Wrist sensitivity is the yaw change when both wrists are omitted. Residual is a fraction of body height. A fit can absorb pose changes.',
@@ -986,6 +995,7 @@ async function update(){
     const channelLabels={micro:'Finest residual',broad:'Broad structures',middle:'Middle band',fine:'Fine band',confidence:'Export support',skin:'Skin proxy',transfer:'Colour eligibility',canonical:'Decoded normals',four:'4 cardinal views',six:'6 with rear angles',eight:'All 8 views',nominal:'Centred on outline',shift:'Centred on skull',search:'Full mask search'}
     channelLabels.bend='Normal change'
     channelLabels.arcSamples='Upper edge samples'
+    channelLabels.outlineFit='Fitted outline'
     if(f.result){
       for(const [k,text] of Object.entries({raw:'Raw fit',guard:'Hard exclusion',broad:'Gradual',volume:'Depth seed'})){
         channelLabels[k+'Normal']=text+' · normals'

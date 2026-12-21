@@ -473,6 +473,14 @@
       "image.png": "c7f1cfcbcd49ee0b02b220afcb03b75516cdc8467b16834464263c733cd02e6d",
       "receipt.json": "82d78ef9b98e44c828558a18b2a0ffccf076cd263ee6e0ea7a3f6915c19efdf1"
     },
+    "shot_orla_left135_guide": {
+      "fields.json": "e7895d1a0db9ef24125918c00ca0922ed20938f9d22227e03e2a2fc7cc875860",
+      "fields.npz": "3068827de4e55cfc1f6960f7e16983ca5365d52e2e676ba8ad9d333e22b79a91",
+      "graph.json": "e92132468ec21e0f55cb3c4f53121e2370cae2215500cf1780d1f7b0aa54dc7b",
+      "guide.png": "8b48f2bc1ece5dda5adef86ae20a4cf66fb4493fb147ab24c3010fab7ddbca4d",
+      "image.png": "58b3d8557e3eb43ca4264c342e13b3c72776ec23493f415459b0b1934f6f178a",
+      "receipt.json": "fc23cff65cdb0156ac949b26282fbc77d236b4590d25d3a35b6e89b79cc24f4a"
+    },
     "shot_orla_left45_guide": {
       "fields.json": "80c9bacfb70d06491fbbe6b5499fa6038940df11f4a18882468cfc3b551332f3",
       "fields.npz": "7c0284580f5b24ef7bb31ea3d1256128645d8a4ce14175c2d404c4a5b74eb295",
@@ -480,6 +488,14 @@
       "guide.png": "6c2244de4a275e8a0e15befc0aaa73dda92c1ced1420f58a53a6d17b49377b21",
       "image.png": "b15179983d47a94426d7b81105c15427a10280a76fef5caea8b40e628b66c36a",
       "receipt.json": "ea77c6de8de5c26c99f9ab434282ec705751dc8ee8d9a3be615717ed3238c752"
+    },
+    "shot_orla_left_guide": {
+      "fields.json": "49b91d475ab0a9fee68f7096b6f6f8a0ee2afb1a90494f93816ae9e4b710e6c5",
+      "fields.npz": "ef3873af1ab796caa835ae0323b23f4705d55adce7bd8867e6e4e9be330f8247",
+      "graph.json": "fabce6001ac428b7e6359b154ebc66024744b65eaeadc9deca9283c56025ee67",
+      "guide.png": "ec38fdad804defad38f70156736deed72bbf5bacfa20f62bbeff013cf5c9f2a4",
+      "image.png": "77241c0a4d40cfd158c67fbf00aec54e6efb4f096f0577b87fd67e8d905ea38b",
+      "receipt.json": "81513d2b95097c4699f39a25a9247bebd7d8da9be48d5b6fb3f3108a59506aec"
     },
     "spin48_left": {
       "fields.json": "249d2731884b8edbe4baed90439d0a71a19196eb44c744ad1d46c5bf24f7a547",
@@ -964,6 +980,73 @@
       "title": "Orla \u00b7 Short prompts \u00b7 level cameras",
       "valid": true
     },
+    "orbitMasks": {
+      "arcs": true,
+      "bilateral": true,
+      "calibrate": true,
+      "finding": "The soft transition crosses grey. Keep all of the opaque colour and the shaded transition in the shape test. Continue to exclude them from skin transfer. Use Fitted outline to see what the camera can explain.",
+      "jobs": [
+        "blend48",
+        "shot_orla_left45_guide",
+        "shot_orla_high_guide",
+        "capture48_right",
+        "capture48_rear4"
+      ],
+      "notes": {
+        "capture48_rear4": "Selected coverage. The median normal change at the upper edge is 0.58\u00b0 against 0.76\u00b0 nearby. Its depth step is 1.03\u00d7 nearby. No clear hard upper seam in these predictions. Check the leg gap, thumbs and ankles against the front."
+      },
+      "outline": "pigment",
+      "poseAnchor": "Right",
+      "profiles": true,
+      "rangeAxes": true,
+      "title": "Orla \u00b7 Keep the pigment in the outline",
+      "valid": true
+    },
+    "orbitOutline": {
+      "arcs": true,
+      "bilateral": true,
+      "calibrate": true,
+      "finding": "The colour silhouette tests the projection independently of the joint residual. Compare the upper view with the level oblique. The points and outline agree that the high camera stayed near level. The front, right and rear supplied the coarse shape.",
+      "jobs": [
+        "blend48",
+        "shot_orla_left45_guide",
+        "shot_orla_high_guide",
+        "capture48_right",
+        "capture48_rear4"
+      ],
+      "notes": {
+        "capture48_rear4": "Selected coverage. The median normal change at the upper edge is 0.58\u00b0 against 0.76\u00b0 nearby. Its depth step is 1.03\u00d7 nearby. No clear hard upper seam in these predictions. Check the leg gap, thumbs and ankles against the front."
+      },
+      "outline": true,
+      "poseAnchor": "Right",
+      "profiles": true,
+      "rangeAxes": true,
+      "title": "Orla \u00b7 Check the outline",
+      "valid": true
+    },
+    "orbitPose": {
+      "arcs": true,
+      "bilateral": true,
+      "calibrate": true,
+      "finding": "Reject Left. The head turns and the body stays frontal. Compare the rear oblique with Single for pose and the height of the blue. The mask now includes the bright violet transition without filling the open background between legs.",
+      "jobs": [
+        "blend48",
+        "shot_orla_left45_guide",
+        "shot_orla_left_guide",
+        "shot_orla_left135_guide",
+        "capture48_right",
+        "capture48_rear4"
+      ],
+      "notes": {
+        "capture48_rear4": "Selected coverage. The median normal change at the upper edge is 0.58\u00b0 against 0.76\u00b0 nearby. Its depth step is 1.03\u00d7 nearby. No clear hard upper seam in these predictions. Check the leg gap, thumbs and ankles against the front."
+      },
+      "outline": "violet",
+      "poseAnchor": "Right",
+      "profiles": true,
+      "rangeAxes": true,
+      "title": "Orla \u00b7 Head versus body",
+      "valid": true
+    },
     "orbitStart": {
       "calibrate": true,
       "finding": "Same selected front, right profile and rear. Compare the new left oblique against the body axes. The requested 45 degrees is a target. The measured angle is inferred from predicted joints. Right sets the second axis.",
@@ -1279,6 +1362,9 @@
     "orbitEdges": "2c4982c6b65746e8afed34dded6c1e6004566b729c3cea3f27a707aeea9619a7",
     "orbitGuides": "7965b849d998cced095217061c81dd803cdf3f2436ebd0f0dcae63e7b6e5ab8c",
     "orbitLevel": "4e44f18e4cf21f83ec50bb9cae0c467318a308d2bc04be1715ac513f72c6da39",
+    "orbitMasks": "61da368da9a2f37f51cf855d8d8127c06a5043a48f013da6518a0ef8c82979a5",
+    "orbitOutline": "e559bd6cfbc12b9938795944c73e70b602be38d3ae8a780413db0d55b1e23973",
+    "orbitPose": "68aa4110a3964b456bf3a6b4eaa25294d398db549e04b3e9264c947368ac7187",
     "orbitStart": "13e100ef408c427a91184dbe584d73c3f12e1732930c6f4591bf4fd4d5c90bca",
     "pilot": "8e7cf369ccd5fcd20d052ad8658b0fa473d3beaa51ba10fbcc2645aa30cdca88",
     "profiles": "590fc1ee39a628b2a99aa78c485f331a057136f5a3596141cc2044972c67f413",
