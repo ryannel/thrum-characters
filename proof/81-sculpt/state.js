@@ -27,6 +27,7 @@ export function defaultPair(rows) {
 
 export function historyLabel(rows) {
   const r=rows[0]
+  if(r.subject?.endsWith('-checks'))return r.views+' unused photos'
   if(r.subject?.endsWith('-sequence')){
     const final=rows.filter(s=>!s.stage.startsWith('shell-')).reduce((a,b)=>a.fitCount>=b.fitCount?a:b,r)
     return final.fitCount===1?'Hollow front':final.fitCount+' steps · '+final.stage.split('-')[0]

@@ -49,6 +49,9 @@ export function parse(query){
       const n=Number(v),zoom=k.toLowerCase()==='z'
       if(!v||!Number.isFinite(n)||(zoom?(n<.05||n>250):Math.abs(n)>20000))throw Error('Invalid coordinate '+k)
       s[k]=n
+    }else if(k==='keepA'||k==='keepB'){
+      if(!/^\d{1,4}$/.test(v)||Number(v)>1023)throw Error('Invalid body camera subset')
+      s[k]=Number(v)
     }else if(k==='chooseA'||k==='chooseB'){
       if(!/^\d{1,3}$/.test(v)||Number(v)>255)throw Error('Invalid camera subset')
       s[k]=Number(v)
@@ -90,6 +93,17 @@ export function parse(query){
     if([s.drop,s.dropB].some(n=>n!=null&&(n<p.min||n>p.max)))throw Error('Opening outside the measurement range')
   }else if(s.drop!=null||s.dropB!=null)throw Error('Choose an opening')
   return s
+}
+export function paintBodySources(out,packed,mask){
+  if(packed.length!==out.length||out.length%4||!Number.isInteger(mask)||mask<0||mask>1023)
+    throw Error('Invalid source mask')
+  const palette=[[18,18,18],[82,86,100],[238,166,59],[44,197,158],[59,116,218],[221,88,153]]
+  for(let i=0;i<out.length;i+=4){
+    const code=packed[i+2],keep=(packed[i]|(packed[i+1]<<8))&mask
+    const index=!code?0:code===2?(keep?5:4):!keep?1:keep&(keep-1)?3:2
+    const c=palette[index]
+    out[i]=c[0];out[i+1]=c[1];out[i+2]=c[2];out[i+3]=255
+  }
 }
 export function url(s){
   const q=new URLSearchParams()

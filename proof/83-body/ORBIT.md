@@ -165,3 +165,26 @@ Compare the [same face](http://127.0.0.1:5204/sculpt/?a=a278377c7ff4cebe9ad79a1a
 The first stamp has 653,464 occupied samples, 1,319,090 triangles and one component. The 8,372 occupied samples without valid range take neighbouring depth at the rim. Exact agreement with this **accepted** field says nothing about hidden form. The higher grid density and the crop predictions add no independent observation. The [closed alternative](http://127.0.0.1:5204/sculpt/?a=d594ccd8a12d08d53571f37cda37de72b726385bd0dd6bcd8625168a3c2cc46e&b=c75c9f93d3d99484c1e0e602d65ac7ed297eba156533b550e07946ecb6dd30ff&v=4) with the same front has Euler characteristic 2 at six inputs and a volume of 61.6 L at the design scale. Look for side ridges.
 
 Only re-fit a newly added profile against earlier cameras. Freezing the earlier transforms in the head bundle raised right outline overlap from 74.1% to 82.4% on the six-camera control, while retaining the right oblique at 93.4%. Doing this for every incoming camera after the first two hurt that oblique (90.8%). This is a choice made on development data.
+
+## How many cameras
+
+Compare [the second ten-frame set](http://127.0.0.1:5204/references/?person=orla&a=7895743209d4f26a7a52f21c9ca199c1459e7171fbe3e928217f313e58fb680e&b=7895743209d4f26a7a52f21c9ca199c1459e7171fbe3e928217f313e58fb680e&u=L+45&v=R+45&free=1&l=colour&r=colour) using the head solver and four other generated photographs. The check photographs never enter registration of a fitted camera, construction of the mesh or depth integration. Their cameras and free depth origins are estimated once from the same front. These comparisons measure agreement with outer shape and other predictions. They cannot establish real-world depth accuracy. The four checks are development diagnostics, separate from the two reserved characters.
+
+| Cameras used in order | Open outline | Closed outline | Closed depth within 20 mm | Closed normals within 25° |
+| --- | ---: | ---: | ---: | ---: |
+| Front, L 45, R 45, Rear | 86.1% | 86.1% | 58.2% | 81.5% |
+| Add Right | 86.1% | 87.6% | 57.4% | 83.0% |
+| Add Left | 86.1% | **88.1%** | 56.1% | 84.3% |
+| Add L 135 | 86.1% | 87.9% | 57.6% | 84.4% |
+| Add R 135 | 86.1% | 86.9% | 57.5% | 84.0% |
+| Add High | 86.1% | 87.2% | 57.2% | 85.0% |
+| Add Low | 86.1% | 86.3% | 56.7% | 84.6% |
+| Front, L 45, R 45, L 135, R 135, Low | 85.4% | 86.4% | 58.2% | 82.3% |
+
+Each entry is the mean over the four unseen cameras. [The two six-view sets](http://127.0.0.1:5204/sculpt/?a=68a1ebbb8694d4b6a1a18b42547cf0f797ac5c580ec5e3c9aa77deec20875893&b=9de2f9f44ec08be5700f83ab09658d27e86ff45943f212fdcc2850910d0dd3ae&v=2&mode=errors&source=mask) differ around the head, waist and legs. [Six and ten](http://127.0.0.1:5204/sculpt/?a=68a1ebbb8694d4b6a1a18b42547cf0f797ac5c580ec5e3c9aa77deec20875893&b=fbdd33380363165b7a147c10dc0e705c4b5416f74ed692d4436aef8bdf81ffda&v=3) use the same calibration on the check set. Closed estimates use the same 6 mm settings, independently of the exact open sequence. The dense front and each accepted field remain unchanged on both raster grids of the open series. This includes earlier **misses**. The resulting 2,074 components in the ten-step surface are unsuitable as one editable sculpt. The six-view closed shape is one piece but sacrifices 26,278 occupied front samples.
+
+[Toggle all ten sources](http://127.0.0.1:5204/references/?person=orla&a=7e14f7d561f7e49b77cc511aa6facc041419a9a78e3d572689237c5bd54a5716&b=7e14f7d561f7e49b77cc511aa6facc041419a9a78e3d572689237c5bd54a5716&u=R+45&v=R+45&l=eligible&r=eligible&keepA=63&keepB=1023) on one fixed six-view closed surface. The 1,024 possible subsets include an empty control. Recommendations retain the front. Weight each triangle by area and discount occlusion, grazing angles, proximity to the silhouette or pigment and every patch identified as blue by any camera under either registration. This is potential coverage. It does not measure fine texture agreement. The hands, feet and head are approximate spatial regions. In the first six views 77.7% of the body has an eligible colour and 36.2% has two. The last row of the table maximises eligible area at six (84.0%, with 46.9% repeated). Ten yield 88.6%, with 72.3% repeated. Allowing only readings that also survive initial camera placement leaves 85.8%. Even at ten the upper bounds for hands and feet are 76.4% and 74.9%.
+
+### Another way to miss 135 degrees
+
+[Profile and back together](http://127.0.0.1:5204/references/?person=orla&a=bd1303a044ec718827022f2caed11f2c5c3b89cdcf9e7f7759215b25e10abfd0&b=5b3a85e0dc9f840d209488ec939a6a9f242b76bf42e3f8686db31b91614632f2&u=R+135&v=R+135&l=colour&r=colour) gave almost straight back views. Point-map wrist axes read −179° and −174°. The joint check could not resolve the first camera and read −166° on the second. Reject both. A symmetric head-to-body span alone would accept these images. Check the target as well.

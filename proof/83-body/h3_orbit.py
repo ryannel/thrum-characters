@@ -6,7 +6,7 @@ from pathlib import Path
 
 from h3 import SIZE, SEED, EDIT_SEED, digest
 from h3_block import VIEWS
-from h3_brief import Appearance, brief, turn, rear_turn, between
+from h3_brief import Appearance, brief, turn, rear_turn, between, from_profile
 
 HERE = Path(__file__).resolve().parent
 ORDER = ("front", "left45", "high", "right45", "left", "right", "rear", "left135", "right135", "low")
@@ -80,18 +80,21 @@ def plan(cast, pins=None):
                 row["inputs"] = {back["job"]+".png":back["sha256"]}
                 row["spec"].update(prompt=rear_turn(view,appearance),guides=list(row["inputs"]),
                                    anchor=back["sha256"],seed=SEED)
-            if job in cast.get("between",[]):
+            dual = job in cast.get("between",[])
+            side = job in cast.get("fromProfile",[])
+            if dual or side:
                 flank = "leftProfile" if view=="left135" else "profile"
-                if (control or not job.startswith("shot_") or "rear" not in cast or flank not in cast or
+                if (control or not job.startswith("shot_") or dual and ("rear" not in cast or side) or flank not in cast or
                         any(job in cast.get(k,[]) for k in ("rigid","fromRear","cameraFirst","framing"))):
                     raise ValueError("Choose only a matching profile and rear photograph")
-                refs = [cast[flank],cast["rear"]]
-                if len({r["job"] for r in refs}|{job})!=3 or len({r["sha256"] for r in refs})!=2:
+                refs = [cast[flank],cast["rear"]] if dual else [cast[flank]]
+                if len({r["job"] for r in refs}|{job})!=len(refs)+1 or len({r["sha256"] for r in refs})!=len(refs):
                     raise ValueError("Use distinct photos")
                 if pins is not None and any(pins.get(r["job"],{}).get("image.png")!=r["sha256"] for r in refs):
                     raise ValueError("Changed bracketing photograph")
                 row["inputs"] = {r["job"]+".png":r["sha256"] for r in refs}
-                row["spec"].update(prompt=between(view,appearance),guides=list(row["inputs"]),
+                text = between(view,appearance) if dual else from_profile(view,appearance)
+                row["spec"].update(prompt=text,guides=list(row["inputs"]),
                                    anchors=list(row["inputs"].values()),seed=SEED)
                 del row["spec"]["anchor"]
             if job.startswith("capture48_") and not job.startswith("capture48_clean_"):

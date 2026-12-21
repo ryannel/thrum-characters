@@ -1,8 +1,20 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {nativeSampleQuery,comparePrompts,rearComparison} from '../proof/82-references/state.js'
+import {nativeSampleQuery,comparePrompts,rearComparison,paintBodySources} from '../proof/82-references/state.js'
 import {editionIndex,edgeQuery,bodySampleQuery,patchQuery,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery,pairedDecision,subsets,sumRays,paintRays,openingGuide,scoreOpening} from '../proof/82-references/state.js'
+
+test('body coverage retains both ten-camera masks and the exact marked ray',()=>{
+  const saved=parse('?u=Low&v=Low&keepA=0&keepB=1023&on=b&mx=501&my=1234&z=2.5&note=crease')
+  assert.deepEqual(parse(url(saved)),saved)
+  for(const s of ['keepB=1024','keepA=3.5','keepA=-1','chooseA=1023'])assert.throws(()=>parse('?'+s))
+  const packed=Uint8Array.of(0,0,0,255,0,2,1,255,1,2,1,255,1,0,2,255)
+  const rgb=new Uint8Array(packed.length)
+  paintBodySources(rgb,packed,513)
+  assert.deepEqual([...rgb],[18,18,18,255,238,166,59,255,44,197,158,255,221,88,153,255])
+  paintBodySources(rgb,packed,0)
+  assert.deepEqual([...rgb.slice(-4)],[59,116,218,255])
+})
 
 test('submitted prompt comparisons keep decimal values and exact text through a bookmarked change',()=>{
   const texts=['Keep <Picture 1>.  A 1.5 m panel.\nOne photograph.', 'One photograph. A 1.5 m panel.']

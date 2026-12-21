@@ -13,6 +13,7 @@
     "shot_orla_left135_between": "left135",
     "shot_orla_left135_camera": "left135",
     "shot_orla_left135_guide": "left135",
+    "shot_orla_left135_side": "left135",
     "shot_orla_left135_standard": "left135",
     "shot_orla_left45_camera": "left45",
     "shot_orla_left45_frame": "left45",
@@ -32,6 +33,7 @@
     "shot_orla_right135_frame": "right135",
     "shot_orla_right135_guide": "right135",
     "shot_orla_right135_pivot": "right135",
+    "shot_orla_right135_side": "right135",
     "shot_orla_right135_standard": "right135",
     "shot_orla_right45_camera": "right45",
     "shot_orla_right45_guide": "right45",
@@ -63,6 +65,10 @@
   "framing": [
     "shot_orla_right135_frame",
     "shot_orla_left45_frame"
+  ],
+  "fromProfile": [
+    "shot_orla_left135_side",
+    "shot_orla_right135_side"
   ],
   "fromRear": [
     "shot_orla_left135_back",

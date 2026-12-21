@@ -178,7 +178,7 @@ function progress(f){
   $('gain').textContent=stage.view+' · '+(first?
     pct(first.iou)+' → '+pct(here.iou)+' overlap · '+here.gained.toLocaleString('en')+' new hits':
     'Hollow · '+stage.support.toLocaleString('en')+' pixels lack depth')+
-    ' · '+current.stats.topology.components+' components'
+    ' · '+current.stats.topology.components+' component'+(current.stats.topology.components===1?'':'s')
 }
 function display(){
   const f=current.frames[s.v]
@@ -217,6 +217,8 @@ function display(){
     current.decision+' '+f.name+pose+'. The selected view shows the original field. Scores use the same camera as the ordered fit.':
     current.sequence?
     'Frame '+f.name+pose+'. The left panel shows the original field. Scores use all valid samples, including misses, within '+mm(current.stats.views[f.name].depth.tolerance)+' and 25°. The depth origin is estimated. A lock preserves the first triangle, range and empty rays at 1× and 2×. It does not certify agreement with the photograph.':
+    current.trial?
+    f.name+pose+'. These two fits use identical check cameras. The silhouettes come from the original photos. Predicted depth and normals depend on model assumptions.':
     current.subject.startsWith('orla-h3-')&&!f.used?
     'Only outline overlap is comparable on this unused view. Its monocular depth origin is arbitrary. '+f.name+pose+'. '+current.rights+'.':
     current.outlineOnly&&f.newOutlineIoU==null?
@@ -330,7 +332,7 @@ async function start(){
     const study=subject.replace(/^orla-h3-/,'')
     if(study==='direct'&&subject!==current.subject&&catalog.some(r=>r.subject==='orla-h3-blend'))continue
     const label=study===subject?row.title:({'direct':'First fit','blend':'Colour test','sequence':'Orla · View locks',
-      'sweep':'Orla · level views','final':'Orla · full turn','volume':'Orla · depth test'})[study]||'Orla · '+study
+      'checks':'Orla · Unused photos','sweep':'Orla · level views','final':'Orla · full turn','volume':'Orla · depth test'})[study]||'Orla · '+study
     const tab=button('subjects',row.task+' '+label,()=>{location.search='?subject='+encodeURIComponent(subject)})
     if(row.task.localeCompare('1.4',undefined,{numeric:true})<0)findings.before(tab)
     selected(tab,subject===current.subject)

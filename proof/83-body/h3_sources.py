@@ -59,7 +59,7 @@ def candidate(frame, mesh, centres, normal, root):
     clean = warm & ~ink & mask
     safe = cv2.distanceTransform(clean.astype("uint8"), cv2.DIST_L2, 5)[y, x]
     body_height = 1 + np.ptp(np.where(mask)[0])
-    return dict(hit=hit, ink=seen & ink[y, x], clean=seen & clean[y, x],
+    return dict(hit=hit, seen=seen, ink=seen & ink[y, x], clean=seen & clean[y, x],
                 margin=np.where(seen, safe / body_height, 0.))
 
 

@@ -201,7 +201,7 @@ def validate(name):
 
 def wait_budget(action, items):
     """Controller-only wait. A timeout does not retry, renew or cancel a GPU job."""
-    return 1200 if ROOT==ORBIT and action in {"submit","geometry","collect","maps"} else 720
+    return 1200 if ROOT==ORBIT and action in {"submit","geometry","collect","maps","regions","tiles"} else 720
 
 
 def install_return(dest, take, action, name, received):
@@ -222,12 +222,16 @@ def install_return(dest, take, action, name, received):
         rec = read(received / "fields.json")
         if rec["sha256"] != digest(received / "fields.npz") or rec["image"] != digest(dest / "image.png"):
             raise ValueError("Map transfer or source mismatch")
+    if action == "tiles":
+        from h3_sensors import plan,check
+        job = plan(ART,[name],read(HERE/"h3-turns.json")["files"])[name]
+        check(received,job)
     if action == "controls":
         rec = read(received / "probe.json")
         if (rec["sha256"] != digest(received / "probe.npz") or rec["image"] != digest(dest / "image.png")
                 or rec["fields"] != digest(dest / "fields.npz")):
             raise ValueError("Check probe source and measurements")
-    for file in sorted(take, key=lambda x: x in {"receipt.json", "fields.json", "probe.json"}):
+    for file in sorted(take, key=lambda x: x in {"receipt.json", "fields.json", "probe.json", "tiles.json"}):
         # Staging lives under dest on the same filesystem. Never clobber another fetch.
         try:
             (dest / file).hardlink_to(received / file)
@@ -243,6 +247,11 @@ def install_return(dest, take, action, name, received):
 def connect(action, items, after=None):
     for name in items:
         validate(name)
+    if action in ("regions","tiles"):
+        if (ROOT!=ORBIT or not 1<=len(items)<=5 or len(set(items))!=len(items) or
+                any(n not in ("blend48","capture48_right","capture48_rear4") and
+                    not n.startswith(("shot_orla_","capture48_clean_")) for n in items)):
+            raise ValueError("Choose only existing Orla photographs on the turn pod")
     single=action if (len(items)==1 and items[0].startswith(("capture48_", "shot_"))
                       and action in {"submit","geometry"}) else None
     if ROOT==ORBIT:
@@ -254,7 +263,7 @@ def connect(action, items, after=None):
                 name.startswith(("capture48_clean_","shot_orla_")) or
                 (action in ("geometry","maps") and name=="capture48_rear4") for name in items):
             raise ValueError("Outside this turn")
-    endpoint = verify(active=action in {"setup", "submit", "geometry", "weights", "renew","form","solver","sculpt","probe"},
+    endpoint = verify(active=action in {"setup", "submit", "geometry", "regions", "weights", "renew","form","solver","sculpt","probe"},
                       renew=action == "renew", fit=action == "sculpt",single=single)
     if action == "renew":
         return
@@ -387,13 +396,20 @@ def connect(action, items, after=None):
             if digest(dest/"image.png")!=manifest["sha256"] or digest(dest/"graph.json")!=manifest["graph"]:
                 raise ValueError("Check panel")
             print("Panel",job,flush=True)
-    elif action in {"submit", "geometry", "probe"}:
+    elif action in {"submit", "geometry", "probe", "regions"}:
         if not items:
             raise ValueError("Explicit variant list required")
         # Snapshot dependencies before waiting. A controller edit while queued
         # must not leave the remote worker with a partial revision.
         modules={name:(HERE/name).read_bytes() for name in CODE if name.endswith(".py")}
         extra={}
+        if action=="regions":
+            from h3_sensors import plan
+            jobs=plan(ART,items,read(HERE/"h3-turns.json")["files"])
+            if any((ART/item/"tiles.json").exists() for item in items):
+                raise ValueError("Reuse existing crop predictions")
+            modules={"h3_sensors.py":(HERE/"h3_sensors.py").read_bytes(),
+                     "regions_"+items[0]+".json":json.dumps(jobs).encode()}
         if action=="submit" and any(n.startswith("shot_") for n in items):
             if ROOT!=ORBIT:
                 raise ValueError("Only on the separate turn worker")
@@ -410,7 +426,7 @@ def connect(action, items, after=None):
                 for filename,sha in row["inputs"].items():
                     if filename==ANCHOR+".png" and sha==ANCHOR_SHA:
                         continue
-                    if (name in cast.get("between",[]) and filename in
+                    if (any(name in cast.get(k,[]) for k in ("between","fromProfile")) and filename in
                             ("capture48_rear4.png","capture48_right.png","shot_orla_left_pivot.png")
                             and sha==read(HERE/"h3-turns.json")["files"][Path(filename).stem]["image.png"]):
                         # The left candidate was generated here. No new pixel transfers.
@@ -474,8 +490,11 @@ def connect(action, items, after=None):
             for name,data in modules.items():
                 (Path(tmp)/name).write_bytes(data)
             send([Path(tmp)/name for name in modules])
-        worker={"submit":["h3_turn.py"],"geometry":["h3_fields.py"],"probe":["h3_probe.py","--measure"]}[action]
-        launch(shlex.join([*worker, *items]), action + "_" + items[0])
+        if action=="regions":
+            launch(shlex.join(["h3_sensors.py","--worker","regions_"+items[0]+".json"]),action+"_"+items[0])
+        else:
+            worker={"submit":["h3_turn.py"],"geometry":["h3_fields.py"],"probe":["h3_probe.py","--measure"]}[action]
+            launch(shlex.join([*worker, *items]), action + "_" + items[0])
     elif action=="inputs":
         # Retrieve only derived guide files explicitly named by pinned graphs.
         allowed={"shoulders_down.png","face_crop.png","cast16_guide.png","cast16_face.png","cast16_small.png","direct4_small.png","athlete.png"}
@@ -509,15 +528,15 @@ def connect(action, items, after=None):
         if any(digest(dest/f)!=sha for f,sha in refs.items()):
             raise ValueError("Incorrect derived guide")
         print("Verified",sorted(refs))
-    elif action in {"fetch", "maps", "preview", "inspect", "collect", "controls"}:
+    elif action in {"fetch", "maps", "preview", "inspect", "collect", "controls", "tiles"}:
         for name in items:
             dest = ART / name if ROOT==ORBIT else ROOT / name
             dest.mkdir(exist_ok=True)
             take = {"preview": ["preview.png", "face.png"], "fetch": ["receipt.json", "graph.json", "image.png"],
-                    "controls":["probe.json","probe.npz"],
+                    "controls":["probe.json","probe.npz"],"tiles":["tiles.json","tiles.npz"],
                     "maps": ["fields.json", "fields.npz"], "inspect": ["guide.png"],
                     "collect": ["receipt.json", "graph.json", "image.png", "preview.png", "face.png"]}[action]
-            if action in ("collect","maps","controls"):
+            if action in ("collect","maps","controls","tiles"):
                 if action == "collect" and (uses_form(name) or name.startswith("block_")
                         or name.startswith("shot_") and name in read(HERE/"orla-orbit.json").get("projections",{})):
                     take.append("guide.png")
@@ -538,7 +557,7 @@ if __name__ == "__main__":
     cli.add_argument("action", choices=["quote", "create", "recover", "status", "renew", "setup", "weights",
                                         "upload", "anchors", "submit", "geometry", "logs", "progress", "fetch",
                                         "maps", "preview", "inspect", "collect", "inputs", "panels", "form", "solver",
-                                        "sculpt", "surface", "probe", "controls", "terminate"])
+                                        "sculpt", "surface", "probe", "controls", "regions", "tiles", "terminate"])
     cli.add_argument("items", nargs="*")
     cli.add_argument("--orbit",action="store_true",help="Use the separate Orla turnaround rental")
     cli.add_argument("--after", help="Require FINISHED in the named pod log before a planned batch")

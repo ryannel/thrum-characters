@@ -74,6 +74,22 @@ def rear_turn(view, appearance=ORLA):
         "Sharp focus throughout with a small margin around the whole body."))
 
 
+def from_profile(view, appearance=ORLA):
+    if view not in ("left135","right135"):
+        raise ValueError("Choose the back diagonal matching the profile")
+    side = "left" if view=="left135" else "right"
+    return " ".join((f"The adult {appearance.subject} in <Picture 1> is <Subject 1>.",
+        "The target is a new full-length photograph of <Subject 1> from a rear three-quarter angle. "
+        "Move the camera 45 degrees around the subject from the profile in <Picture 1> towards the back. "
+        "Photograph the near side and the back in equal measure.",
+        f"The entire body faces diagonally away towards image {side}. The back of the head, one ear, "
+        "the near shoulder blade, the near flank and both heels are visible.",
+        f"Keep {appearance.pronoun} proportions, smooth hairless scalp, {appearance.markings} and relaxed A pose.",
+        coverage(view,appearance),
+        "Even diffuse studio light, matte skin and a seamless light grey background. "
+        "Level waist-height lens. The whole figure is sharp with a small margin around it."))
+
+
 def between(view, appearance=ORLA):
     """Request an intermediate camera between two existing photos of one subject."""
     if view not in ("left135","right135"):

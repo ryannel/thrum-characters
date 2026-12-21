@@ -142,6 +142,8 @@ Start with Nano Banana and keep the base hairless until Phase 7. Judge [candidat
 
   - 21 December 2026 · [Changing the starting photograph](../proof/83-body/ORBIT.md#changing-the-starting-photograph) improved the left profile to 83° by joint fit and 89° by outline. Apparent projection still differs across profiles. Turning directly from the back gave 159° and −147° against the requested ±135°. Check head and torso separately.
 
+  - 21 December 2026 · [How many cameras](../proof/83-body/ORBIT.md#how-many-cameras) · Six selected for shape reach 88.1% mean outline on four other generated photos. Six selected for colour reach 86.4%. Ten raise potential colour coverage to 88.6% but lower closed outline to 86.3%. Neither closure keeps every front hit. [Explore all subsets](http://127.0.0.1:5204/references/?person=orla&a=7e14f7d561f7e49b77cc511aa6facc041419a9a78e3d572689237c5bd54a5716&b=7e14f7d561f7e49b77cc511aa6facc041419a9a78e3d572689237c5bd54a5716&u=R+45&v=R+45&l=eligible&r=eligible&keepA=63&keepB=1023).
+
 ### Earlier Phase 2 evidence
 
 The completed 2.1–2.7 trials below used the earlier inputs. Their approvals cover the recorded technical experiments only. Keep both holdouts reserved.

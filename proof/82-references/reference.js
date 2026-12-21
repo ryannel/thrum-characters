@@ -1,5 +1,5 @@
 import {editionIndex,edgeQuery,bodySampleQuery,patchQuery,groups,chapters,pairedDecision,regions,clamp,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery,subsets,paintRays,sumRays,openings,openingGuide,scoreOpening} from './state.js'
-import {nativeSampleQuery,comparePrompts,rearComparison} from './state.js'
+import {nativeSampleQuery,comparePrompts,rearComparison,paintBodySources} from './state.js'
 const nativeReports=new Map()
 const $=id=>document.getElementById(id)
 const names=['a','b'],angles=['u','v'],channels=['l','r']
@@ -290,6 +290,10 @@ function draw(){
       else if(s[channels[i]].startsWith('mesh'))label.push('Mannequin · inferred')
       else if(f.rearRead&&s[channels[i]]==='textureMargin')label.push('Candidate colour · '+(100*f.rearRead.clear[10]).toFixed(2)+'%')
       else if(f.result&&/^(requested|joints)Error$/.test(s[channels[i]]))label.push('Withheld outline · '+pct(f.result.diagnostic[s[channels[i]].replace('Error','')]))
+      else if(rows[i].selection&&s[channels[i]]==='eligible'){
+        const score=rows[i].selection.area.Body[s[subsetKey(i)]]
+        label.push(pct(score[2])+' clear · '+pct(score[3])+' repeated')
+      }
       else if(f.sources&&s[channels[i]].startsWith('skin'))label.push('Projected sources · reloaded GLB')
       else if(f.result&&/^(raw|guard|broad|volume|surfaceSupport)/.test(s[channels[i]]))label.push('Reloaded GLB · '+(f.result.used?'fit':'withheld'))
       else if(f.probe&&['before','colour'].includes(s[channels[i]]))label.push(s[channels[i]]==='before'?'First input':'Second input')
@@ -353,7 +357,7 @@ function setup(i){
   $('cards').append(el)
   const get=sel=>el.querySelector(sel),canvas=get('canvas')
   const p={get,canvas,dot:get('i')}
-  if(rows[i].combinations)setupAngles(i,p)
+  if(rows[i].combinations||rows[i].selection)setupAngles(i,p)
   get('strong').textContent=panelLabel(i)
   get('a').textContent=s[names[i]].slice(0,8)+' ↗'
   get('a').href='data/'+s[names[i]]+'.json'
@@ -412,12 +416,14 @@ function setup(i){
   }
   return p
 }
-const subsetKey=i=>i?'chooseB':'chooseA'
+const subsetKey=i=>(rows[i].selection?'keep':'choose')+(i?'B':'A')
 function setupAngles(i,p){
   const key=subsetKey(i)
-  s[key]??=i?255:125
+  const selection=rows[i].selection
+  s[key]??=selection?(i?1023:selection.best[6].colour.mask):(i?255:125)
   const group=p.get('.angles')
   group.hidden=false
+  group.classList.toggle('ten',!!selection)
   const title=document.createElement('strong')
   p.get('.preset').append(title)
   const select=value=>{
@@ -426,7 +432,9 @@ function setupAngles(i,p){
     draw()
     angleEvidence()
   }
-  const sets=Object.entries(subsets).map(([label,mask])=>[button(p.get('.preset'),label,()=>select(mask)),mask])
+  const choices=selection?{'First 4':15,'First 6':63,'Best 6':selection.best[6].colour.mask,
+    'Best 8':selection.best[8].colour.mask,'All 10':1023}:subsets
+  const sets=Object.entries(choices).map(([label,mask])=>[button(p.get('.preset'),label,()=>select(mask)),mask])
   const sources=rows[i].views.map((view,n)=>button(p.get('.sources'),view,()=>select(s[key]^(1<<n))))
   p.reflect=value=>{
     for(const [b,mask] of sets)b.setAttribute('aria-pressed',String(value===mask))
@@ -439,7 +447,8 @@ function paint(panel,i){
   panel.reflect(mask)
   if(!panel.packed)return
   const {buffer,image,packed}=panel
-  paintRays(buffer.data,packed,mask)
+  const colour=rows[i].selection?paintBodySources:paintRays
+  colour(buffer.data,packed,mask)
   image.getContext('2d').putImageData(buffer,0,0)
 }
 // Browsers can apply different downsampling filters to an <img> and a canvas.
@@ -522,6 +531,7 @@ function showH3(){
   const fresh=['direct','signed'].includes(f.study?.source)||!!f.sample?.fit
   const surfaces=set['h3-review_final']||set['h3-review_pilot']||set['h3-review_mixed']||set['h3-review_volume']||set['h3-review_blend']
   const orbit=orbitStudy(set)
+  const candidates=set['h3-orbitSubset']||set['h3-orbitReserveSubset']
   const turn=orbit?.key||pick('final')||pick('pilot')||pick('mixed')||pick('sweep')||pick('primary')
   const anchor=pick('final')||pick('pilot')||pick('blend48')||pick('even48')||pick('active48')||pick('active16')||pick('primary')
   const proof=pick('sensitivity48')
@@ -539,6 +549,11 @@ function showH3(){
   if(turn){
     if(turn!==pick('primary'))pair('Rotation',turn,turn,'Fit',{u:'Front',v:orbit?'L 45':set['h3-final']?'Right':'Left',free:1})
     if(orbit){
+      if(candidates){
+        const target=candidates.views.includes(v)?v:'Front'
+        pair('Camera subsets',candidates.key,candidates.key,'Fit',
+          {u:target,v:target,l:'eligible',r:'eligible'})
+      }
       const angle=orbit.views.includes(v)?v:'L 45'
       if(set['h3-final']?.views.includes(angle))pair('Previous turn',pick('final'),orbit.key,s.region,{u:angle,v:angle})
       if(f.images.guide&&rows[i].role.startsWith('h3-orbit')){
@@ -937,7 +952,23 @@ function showH3(){
         return [k,m.change,(row.size[0]*row.size[1]/1e6).toFixed(1),m.seed,Math.round(row.seconds)+' s',m.rms,m.tail,m.repeat]
       }))
   }
-  if(f.result?.diagnostic&&[s.l,s.r].some(c=>/^(requested|joints)Error$/.test(c))){
+  if(rows.every(r=>r.selection)&&[s.l,s.r].includes('eligible')){
+    const [a,b]=rows.map(r=>r.selection)
+    $('reason').textContent='Each camera button adds or removes a colour source. Green has at least two clear sources, amber one and grey none. Blue marks pigment in any of the ten photos. Pink marks a conflict between pigment and a selected colour source. Both are excluded.'
+    $('angleTable').hidden=false
+    const lines=Object.keys(a.area).map(region=>{
+      const j=a.area[region][s.keepA],k=b.area[region][s.keepB]
+      return [region,pct(j[0]),pct(k[0]),pct(j[2]),pct(k[2]),pct(j[3]),pct(k[3]),pct(j[5]),pct(k[5])]
+    })
+    table('angleNumbers','Fractions of area on the fixed '+a.count+'-view closed fit. Clear samples must lie 1% of image body height inside the usable colour. Stable samples also survive the initial camera estimate. Regions use approximate body coordinates.',
+      ['Region','A visible','B visible','A clear','B clear','A repeated','B repeated','A stable','B stable'],lines)
+    $('edgeTable').hidden=false
+    table('edgeNumbers','Best clear area at each count, retaining the front. Each row describes one subset. Geometry and pigment vetoes stay fixed. These colour sources still need a consistency check.',
+      ['Count','Sources','Clear','Repeated','Stable'],Object.entries(b.best).map(([k,entry])=>{
+        const e=entry.colour
+        return [k,e.views.join(' · '),...[2,3,5].map(i=>pct(e.scores[i]))]
+      }))
+  }else if(f.result?.diagnostic&&[s.l,s.r].some(c=>/^(requested|joints)Error$/.test(c))){
     $('reason').textContent='Same mesh at two camera settings. Teal overlaps. Blue is missing geometry, orange is extra. The joint estimate uses landmarks from the held photograph. Pose changes can look like camera errors.'
     $('angleTable').hidden=false
     table('angleNumbers','These views were excluded from the shape fit. The joint estimate changes orientation, scale and centring without fitting the outline.',
@@ -1027,6 +1058,10 @@ async function update(){
     if(f.sample)for(const [prefix,label] of [['oblique',f.sample.views[1]],['half','Half size'],['offset','1 px shift'],['return','Round trip']])
       for(const band of ['Colour','Broad','Middle','Fine'])channelLabels[prefix+band]=label+' · '+band.toLowerCase()
     channelLabels.visibility='Source coverage'
+    if(row.selection){
+      channelLabels.eligible='Selected colour sources'
+      p.get('.angles').hidden=s[channels[i]]!=='eligible'
+    }
     if(row.cut)Object.assign(channelLabels,{edit:'Edited sheet alone',union:'Either sheet · upper bound',repeat:'Add repeated samples',guard:'Add repeats · ±0.5%'})
     if(row.tolerance)Object.assign(channelLabels,{base:'No extra shift',quarter:'±0.25% height',half:'±0.5% height',one:'±1% height',two:'±2% height'})
     options(p.get('.channel'),Object.keys(f.images).map(k=>[k,channelLabels[k]||title(k)]),s[channels[i]],v=>{
@@ -1047,7 +1082,8 @@ async function update(){
     const image=new Image()
     image.src='data/'+f.images[s[channels[i]]]
     await image.decode().catch(()=>{throw Error('Missing pixels '+image.src)})
-    if(row.combinations)return bitGrid(image)
+    if(row.combinations||(row.selection&&s[channels[i]]==='eligible'))return bitGrid(image)
+    if(row.selection)return {image,windows:null,buffer:null,packed:null}
     if(coverageMap(row))return {image:coverageCanvas(image),windows:null,buffer:null}
     return {image,windows:await measureWindows(f,s[angles[i]])}
   }))
@@ -1563,7 +1599,7 @@ const sheetViews={
   shift:['±1% shift','colour-tolerance','Front','one','tolerance']
 }
 function orbitStudy(set){
-  return ['orbitSelected','orbitTen','orbitPitch','orbitPose','orbitGuides','orbitLevel','orbitStart'].map(k=>set?.['h3-'+k]).find(r=>r?.views.includes('L 45'))
+  return ['orbitSelected','orbitReserve','orbitTen','orbitPitch','orbitPose','orbitGuides','orbitLevel','orbitStart'].map(k=>set?.['h3-'+k]).find(r=>r?.views.includes('L 45'))
 }
 function menu(current){
   const h3=orbitStudy(catalog.orla)||catalog.orla?.['h3-final']||catalog.orla?.['h3-pilot']||catalog.orla?.['h3-mixed']||catalog.orla?.['h3-sweep']||catalog.orla?.['h3-active16']||

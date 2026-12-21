@@ -22,6 +22,20 @@ class Cameras(unittest.TestCase):
     def setUp(self):
         self.cast=json.loads((HERE/"orla-orbit.json").read_bytes())
 
+    def test_check_cameras_exclude_aliases_of_fitted_photographs(self):
+        with patch.object(sys,"path",[str(HERE),*sys.path]):
+            from h3_hold import common
+        rec = dict(sequence=dict(control=["Check"]),subject="example",span=1.,units="m",
+                   inputs=dict(front="a",side="b"),
+                   frames=[dict(name="Front",job="front",used=True),
+                           dict(name="Check",job="side",used=False)])
+        self.assertEqual(common(rec)["inputs"],dict(side="b"))
+        with self.assertRaises(ValueError):
+            common(dict(rec,inputs=dict(front="b",side="b")))
+        rec["frames"][-1]["used"]=True
+        with self.assertRaises(ValueError):
+            common(rec)
+
     def test_map_return_is_complete_before_publication_and_never_replaces(self):
         with tempfile.TemporaryDirectory() as tmp:
             dest=Path(tmp)
@@ -118,7 +132,8 @@ class Cameras(unittest.TestCase):
     def test_ineligible_transfers_are_blocked_before_connecting(self):
         with patch.object(h3_session,"ROOT",h3_session.ORBIT),patch.object(h3_session,"verify") as verify:
             for action,items in (("upload",[]),("form",[]),("submit",["shot_someone_left"]),
-                                 ("geometry",["portrait48"]),("collect",["../file"])):
+                                 ("geometry",["portrait48"]),("collect",["../file"]),
+                                 ("tiles",["portrait48"]),("regions",["blend48","blend48"])):
                 with self.assertRaises(ValueError):
                     h3_session.connect(action,items)
             verify.assert_not_called()
@@ -126,6 +141,72 @@ class Cameras(unittest.TestCase):
             limit=h3_session.remaining_deadline(start,.59)
             self.assertLessEqual(limit-start,timedelta(hours=7/.615))
             self.assertEqual(h3_session.lease(start,start),start+timedelta(hours=2))
+
+    def test_supplementary_boxes_use_the_original_image_bounds(self):
+        with patch.object(sys,"path",[str(HERE),*sys.path]):
+            from h3_sensors import boxes
+        pose=np.zeros((63,3))
+        pose[42:63,:2]=[.99,.65]
+        pose[13:21,:2]=[.49,.97]
+        got=boxes((5632,8448),pose)
+        self.assertEqual(set(got),{"_head","_hand","_other","_footA","_footB"})
+        self.assertEqual(got["_other"][2],5632)
+        self.assertEqual(got["_footA"][3],8448)
+        for x,y,r,b in got.values():
+            self.assertTrue(0<=x<r<=5632 and 0<=y<b<=8448)
+            self.assertEqual(4*(r-x),3*(b-y))
+
+    def test_native_sampling_uses_pixel_centres_and_only_compatible_normals(self):
+        with patch.object(sys,"path",[str(HERE),str(HERE.parents[1]/"pipeline"),*sys.path]):
+            from h3_local_relief import coordinates,improve
+        tile,u,v=coordinates([8,6,24,30],(24,16),(40,32),(32,40))
+        y,x=np.indices((40,32))
+        np.testing.assert_array_equal(x[tile]-8,u)
+        np.testing.assert_array_equal(y[tile]-6,v)
+        normal=np.zeros((80,80,3),'f')
+        normal[:,:,2]=1.
+        original=normal.copy()
+        local=normal[:60,:60].copy()
+        local[28:31,26:33,0]=.4
+        valid=np.ones((80,80),bool)
+        valid[:40]=False
+        depth=np.ones((60,60),'f')
+        def transfer():
+            return improve(normal,valid,local,depth,[10,10,70,70],(80,80))
+        self.assertGreater(transfer()['samples'],0)
+        self.assertGreater(normal[40,39,0],.1)
+        np.testing.assert_array_equal(normal[:40],original[:40])
+        np.testing.assert_array_equal(normal[70:],original[70:])
+        local[:,:,2]=-1.
+        self.assertEqual(transfer()['samples'],0)
+
+    def test_iris_recovery_does_not_close_bright_or_unsupported_openings(self):
+        with patch.object(sys,"path",[str(HERE),str(HERE.parents[1]/"pipeline"),*sys.path]):
+            from h3_local_relief import enclosed
+        m=np.ones((64,64),bool)
+        rgb=np.full((64,64,3),79,'uint8')
+        mass=np.ones_like(m,dtype='f')
+        for x in (0,10,20,30):
+            m[20:26,x:x+6]=False
+        rgb[20:26,20:26]=243
+        mass[20:26,30:36]=.3
+        fixed=enclosed(m,mass,rgb,2)
+        self.assertEqual([bool(fixed[22,k]) for k in (3,13,23,33)],[False,True,False,False])
+
+    def test_subset_histograms_match_explicit_area_with_global_veto(self):
+        with patch.object(sys,"path",[str(HERE),str(HERE.parents[1]/"pipeline"),*sys.path]):
+            from h3_choice import pack,enumerate_sets,frontier
+        area=np.array([.1,.2,.3,.4])
+        only=np.array([[True,False,True,False],[False,True,True,False],[True,True,False,True]])
+        veto=np.array([True,False,False,False])
+        code=pack(only)
+        score=enumerate_sets(dict(all=area>0),area,code,veto,code,code,3)["all"]
+        for mask in range(8):
+            use=only[(mask&np.array([1,2,4]))>0].sum(axis=0)
+            self.assertAlmostEqual(score[mask,2],area[(use>0)&~veto].sum())
+            self.assertAlmostEqual(score[mask,3],area[(use>1)&~veto].sum())
+        best=frontier(["Front","Rear","Side"],score)
+        self.assertEqual(best["2"]["colour"]["views"],["Front","Side"])
 
     def test_standard_guide_is_grey_and_unmodified(self):
         with patch.object(sys,"path",[str(HERE),str(HERE.parents[1]/"pipeline"),*sys.path]):

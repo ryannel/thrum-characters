@@ -156,6 +156,8 @@ th:first-child,td:first-child{text-align:left}
 .angles nav{gap:4px}
 .angles button{font-size:12px;padding:5px 8px;white-space:nowrap}
 .angles .sources{display:grid;grid-template-columns:repeat(8,1fr);margin-top:5px}
+.angles.ten .sources{grid-template-columns:repeat(5,1fr)}
+.angles.ten .preset{flex-wrap:wrap}
 .angles .sources button{padding:5px 1px}
 .angles .preset strong{font-size:12px;margin:0 auto 0 0;color:var(--quiet)}
 .angles .sources button[aria-pressed=false]{color:var(--quiet)}
