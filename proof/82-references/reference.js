@@ -490,6 +490,12 @@ function showH3(){
     pair('Design',set['signed-design']?.key,anchor,'Fit')
     pair('Face',pick('guide'),anchor)
     pair('Projection',pick('profiles'),pick('profiles'),'Torso',{u:'Left',v:'Right',free:1})
+    const rear=pick('rearFields')||pick('afterRear')
+    pair('Rear change',rear,rear,'Hips',{u:'Anatomy',v:'Positive',free:1})
+    if(pick('sources')){
+      const angle=set['h3-sources'].views.includes(v)?v:'Rear'
+      pair('Colour sources',pick('sources'),pick('sources'),'Fit',{u:angle,v:angle,l:'skinFour',r:'skinTen'})
+    }
     pair('Light',pick('lighting'),pick('lighting'),'Face',{u:'Tent',v:'Fill',free:1})
     pair('Edit settings',pick('settings'),pick('settings'),'Fit',{u:'Euler',v:'New seed',free:1})
     pair('Euler vs LCM',pick('samplers'),pick('samplers'),'Hand',{u:'Euler',v:'LCM',free:1,native:1})
@@ -593,6 +599,11 @@ function showH3(){
       pair('Normals vs mesh',id,id,'Torso',{u:v,v,l:'nearNormal',r:'meshNormal'})
       pair('Depth vs mesh',id,id,'Torso',{u:v,v,l:'nearDepth',r:'meshDepth'})
     }
+  }
+  if(f.sources){
+    pair('4 vs 6 cameras',id,id,'Fit',{u:v,v,l:'skinFour',r:'skinSix'})
+    pair('8 vs 10 cameras',id,id,'Fit',{u:v,v,l:'skinLevel',r:'skinTen'})
+    pair('Original vs sources',id,id,'Hips',{u:'Rear',v:'Rear',r:'skinTen'})
   }
   if(f.result){
     const {index,builds,stage}=f.result
@@ -738,6 +749,15 @@ function showH3(){
         return [k,e.gap,e.corner,e.width,relative(e.lower,ref.lower),relative(e.upper,ref.upper)]
       }))
   }
+  if(f.posterior){
+    $('angleTable').hidden=false
+    const first=rows[i].frames.Original.posterior
+    table('angleNumbers','Same seed, source and camera request. Upper width is the widest row in the top fifth of the blue. Widths are relative to the hip silhouette. Area is adjusted for figure height. A smaller area alone cannot establish coverage.',
+      ['Rear wording','Top from crown','Upper width','Widest row','Area vs original'],rows[i].views.map(k=>{
+        const d=rows[i].frames[k].posterior
+        return [k,...[d.top,d.upper,d.width,d.area/first.area].map(n=>(100*n).toFixed(2)+'%')]
+      }))
+  }
   if(Number.isFinite(f.profile?.blueSpan)&&!f.camera){
     $('angleTable').hidden=false
     table('angleNumbers','Fractions of image height from scalp to soles. Projection measures how far the chest extends past the upper abdomen. The first rear blue row is measured down from the crown. Compare side views only. A turned torso or leaning posture can bias the differences.',
@@ -764,7 +784,21 @@ function showH3(){
         return [k,m.change,(row.size[0]*row.size[1]/1e6).toFixed(1),m.seed,Math.round(row.seconds)+' s',m.rms,m.tail,m.repeat]
       }))
   }
-  if(f.result){
+  if(f.sources&&[s.l,s.r].some(c=>/^skin(Four|Six|Level|Ten)$/.test(c))){
+    const stats=rows[i].sourceArea
+    const menu={four:'4 cardinal',six:'6 with rear angles',level:'8 level targets',ten:'All 10'}
+    $('reason').textContent='Colour sources on the same rough mesh. Green has at least two clear views, amber one, grey none. Blue is covered. Pink means clear in one view and covered in another. Check alignment before using those pixels.'
+    $('angleTable').hidden=false
+    table('angleNumbers','Fractions of mesh area. The 1% margin around rejected pixels tests sensitivity to misregistration. Rear overlap is the share of the rear blue area with a possible clear source elsewhere. It cannot confirm matching skin.',
+      ['Sources','No margin','With 1% margin','Two or more','Conflicts','Clear without conflicts','Rear overlap'],
+      Object.entries(menu).map(([k,name])=>{
+        const d=stats[k]
+        return [name,...[d.optimistic,d.eligible,d.repeated,d.conflict,d.unmarked,d.rear].map(n=>n==null?'—':pct(n))]
+      }))
+    $('edgeTable').hidden=false
+    table('edgeNumbers','Area that would lose its last clear colour candidate if one camera were removed. All ten use the same fitted geometry. Elevations and front obliques were excluded from the geometry fit.',
+      ['Camera','Used in fit','Only source for'],rows[i].views.map(k=>[k,rows[i].frames[k].result.used?'Yes':'No',pct(rows[i].uniqueArea[k])]))
+  }else if(f.result){
     const d=f.result
     $('reason').textContent+=' The surface cameras use '+d.angle.map(a=>a+'°').join(' / ')+'. '+(d.used?'Used for fitting.':'Withheld from fitting.')+
       ' Blue and its margin count as inferred in the gradual fit. Amber means no agreeing camera, blue one and green at least two.'
@@ -812,6 +846,7 @@ async function update(){
         channelLabels[k+'Depth']=text+' · depth'
       }
       channelLabels.surfaceSupport='Surface support'
+      Object.assign(channelLabels,{skinFour:'Colour sources · 4',skinSix:'Colour sources · 6',skinLevel:'Colour sources · 8',skinTen:'Colour sources · 10'})
     }
     if(row.h3Study)Object.assign(channelLabels,{guide:'3D camera guide',nearNormal:'Torso normals',nearDepth:'Torso depth',nearBend:'Torso change',normal:'Normals',depth:'Relative depth',control:'Normal change · spot',controlZ:'Depth change · spot',spot:'Test input',excluded:'Fit exclusions',deviation:'Guide mismatch',candidate:'Interior colour'})
     if(f.probe)Object.assign(channelLabels,{before:'First input',colour:'Second input',control:'Normal change',controlZ:'Depth change'})

@@ -219,6 +219,19 @@ def publish(book, only=None):
                 collection[name] = prepare_frame(cache,name,pins,book,current=current)
             f = collection[name]
             angle = NAMES[f["study"]["view"]]
+            if group.get("rearTest"):
+                from h3_profile import BACK, posterior
+                from h3_quality import compare
+                if list(BACK)!=group["jobs"] or angle!="Rear":
+                    raise ValueError("Require the three matched rear cameras")
+                angle=BACK[name]
+                base=next(iter(BACK))
+                changes=compare(bank.read(ROOT/base/"graph.json"),bank.read(ROOT/name/"graph.json"))
+                if changes!=([] if name==base else ["other"]):
+                    raise ValueError("Check the matched prompt comparison")
+                with Image.open(ROOT/name/"image.png") as original:
+                    rgb=np.asarray(original.resize((1364,2046),Image.Resampling.LANCZOS))
+                    f=dict(f,posterior=posterior(rgb))
             if angle in selected:
                 raise ValueError("Duplicate view")
             selected[angle] = f

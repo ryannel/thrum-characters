@@ -1,7 +1,46 @@
 """Visible profile and coverage comparisons. All distances are image measurements."""
 import numpy as np
+import cv2
 from h3_colour import pigment
+from h3_publish import bank  # Initialise the shared gallery import path.
 from h3_metrics import masks
+
+
+BACK={"capture48_rear":"Original","capture48_rear2":"Anatomy","capture48_rear3":"Positive"}
+
+
+def posterior(rgb):
+    """Normalise a matched rear colour patch by body height and by hip width."""
+    body,ink=masks(rgb)
+    ys=np.nonzero(body)[0]
+    crown=ys.min()
+    height=np.ptp(ys)+1
+    ratio=(np.arange(len(body))-crown)/height
+    middle=(ratio>.365)&(ratio<.58)
+    _,labels,boxes,_=cv2.connectedComponentsWithStats((ink&middle[:,None]).astype("uint8"))
+    if len(boxes)<2:
+        raise ValueError("Check central rear coverage manually")
+    core=labels==(1+boxes[1:,4].argmax())
+    counts=core.sum(1)
+    rows=np.flatnonzero(counts>.0015*height)
+    if not len(rows):
+        raise ValueError("Insufficient pigment")
+    # Include the central connected component of the silhouette only, excluding hands.
+    mid=body.shape[1]//2
+    def span(line):
+        if not line[mid]:
+            raise ValueError("Expected centred rear subject")
+        lo=np.flatnonzero(~line[:mid])
+        hi=np.flatnonzero(~line[mid:])
+        if not len(lo) or not len(hi):
+            raise ValueError("Clipped hip")
+        return int(mid+hi[0]-lo[-1]-1)
+    hip=max(span(line) for line in body[(ratio>.43)&(ratio<.5)])
+    top=rows[0]
+    width=counts[top:top+max(1,round(.2*(rows[-1]-top+1)))].max()
+    return dict(height=int(height),hip=int(hip),top=round(float(ratio[top]),5),
+                upper=round(float(width/hip),5),width=round(float(counts.max()/hip),5),
+                area=round(float(core.sum()/height**2),7))
 
 
 def dimensions(rgb,view):

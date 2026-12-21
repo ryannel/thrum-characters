@@ -146,6 +146,11 @@
       "image.png": "295330d18b5c7ab5a9fa4c2a4da2b46eff7cacb15ee37d142d7180f3ef3562c3",
       "receipt.json": "d83fc70f9e864524ad044a6b13f9a701ecad369b0c8fd750d32eb14d2553155c"
     },
+    "capture48_left135": {
+      "graph.json": "285a42c01c2f5b9dbcd82083d5c01c74741765ee47667e5d7c4541680bb7a4eb",
+      "image.png": "93b1f8faa49c388fb55db63f633aa605d5c19459c650dbc47d3ebab46a21ca04",
+      "receipt.json": "f72569079b885f0387fc4d2f1c6b1cd1e8d59782ab80404f5d896d6a54c2580e"
+    },
     "capture48_left45": {
       "fields.json": "13551d5105307a2852884baa6055913819d44ef52b7f505a4456694c118d2e75",
       "fields.npz": "3e94c79597f56fe6f9f120c4cda72b6d1cc7d1832cf1b0fe733a1281d1065c81",
@@ -162,6 +167,11 @@
       "graph.json": "171aa48fd86c7579014642e79833a981cb9967e4708233d35bd734632d2ac294",
       "image.png": "be77eb19c816ac0743dfdad25834be929e17c833ea1b24ea3085cfb90b926a08",
       "receipt.json": "db65b28e177180324b9688766a75d360c52fd4fa0d4a447959219407a0eff4bb"
+    },
+    "capture48_right135": {
+      "graph.json": "62b55d51a413a03953bf4a9dbdd68afabba9fa0a212632b215fff8b35cee3431",
+      "image.png": "177391dde62a25238bc3504552307d7976b73f25fbdb698a2206a322e6fca557",
+      "receipt.json": "6519a76a4a5f92b7952a4a965a275ae10f88555559c941464c0be2031e882414"
     },
     "cast16": {
       "fields.json": "92bf9c34257b7682da92fc731ffc94167e41d3e8cad8842aa776d1a2e29edfdc",
@@ -490,6 +500,16 @@
       "title": "Orla · Low · Rear revision",
       "valid": true
     },
+    "beforeRear": {
+      "colourOnly": true,
+      "finding": "The starting coverage on the Low rear. Compare every revision at the same camera target, seed, resolution and guide.",
+      "jobs": [
+        "capture48_rear"
+      ],
+      "profiles": true,
+      "title": "Orla · Back · Original",
+      "valid": true
+    },
     "blank16": {
       "jobs": [
         "blank16"
@@ -717,6 +737,17 @@
       "title": "Orla · Changes in profile",
       "valid": true
     },
+    "rearAngles": {
+      "colourOnly": true,
+      "finding": "The prompt for the oblique views tried to round off both upper corners. They still extend up and out, especially on the right. Check the rotation of the head and the supporting surface under the feet.",
+      "jobs": [
+        "capture48_left135",
+        "capture48_rear",
+        "capture48_right135"
+      ],
+      "title": "Orla · Rear angles",
+      "valid": true
+    },
     "ring": {
       "calibrate": true,
       "finding": "Orla · First camera checks. Predicted fields are sensitive to colour, mannequin fields are an inferred shape.",
@@ -818,9 +849,11 @@
     "blank16": "Suppressing facial shading in the dummy reverses the lighting and deepens the chin shadow. The silhouette stays fixed and the portrait smile is still missing.",
     "blend48": "Selected for the camera trial. Look at the clear lower abdomen, the chin shadow and the two softly edged blue circles. The body is a proposal from the portrait and prompt.",
     "capture48_left": "The profile shows projection and a clear outer hip. Check the visible far hand, offset feet and the circular stage under them. This is a requested 90° view.",
+    "capture48_left135": "The camera moved behind her. The top still forms a broad band. The closer hand is spread wide. Inspect the hips and the pedestal under the feet.",
     "capture48_left45": "The first oblique looks shallower than 45°. The hands turn differently and the ankles draw closer. Keep this as a test of angle and pose.",
     "capture48_rear": "Lower, centred opaque blue with a soft top edge and clear outer hips. The top remains broad. Inspect the ankles and both thumbs against the front.",
     "capture48_right": "Increased forward projection. The nearer arm now hides the far hand. Both feet still appear at distinct heights. Compare the lower edge of the chest and where the pigment ends behind the hip.",
+    "capture48_right135": "The top corner climbs farther onto the near hip. The face turns too far towards profile. The pedestal disappears although the prompt is unchanged apart from direction.",
     "cast16": "The fixed guide clears the hip sides and keeps the spacing of the hands. The jaw and expression follow the dummy. A dark patch remains under the chin and the upper blue reads as raised.",
     "clean16_rear": "Only the canvas dimensions differ from the 48 MP Euler baseline. The mottled pattern largely disappears. Check the different back shape and skin markings.",
     "clean48_rear": "Euler at the same seed keeps the hands and feet. The background and arms are still strongly mottled. No texture transfer.",
@@ -870,15 +903,17 @@
     }
   },
   "published": {
+    "back": "fea7daff57c1235481ab9879f622df1ffa4575059b292f85b651babdee126c4e",
     "blend48": "b757f26c9cd6ecb11527b8b279d86edb2c76dea117797d27ddaabd17528614a8",
     "calibration": "3641c66e30172cf55ec55b6419c71568696926f36062c64c8d3ea7db6102867a",
     "coverage48": "efce427e468f22677078bf7b7b6d40c16e397d01c8c5ab28d64bc58261759534",
     "first3": "0537d1ef73a043b46bf11fd04368677b1b761cae2541ad2ab66a1a69b5ce626e",
     "local48": "32f36a4edcc770e69847a3adba4f44c5c3518eadc891bae196d80d53c60b7c54",
+    "profiles": "590fc1ee39a628b2a99aa78c485f331a057136f5a3596141cc2044972c67f413",
     "rims": "790f1ce25baf2e22ef6744f588ff57cd998a1b9e7e9a7d8495a6ed8512c4d075",
     "starter": "e9c73ee2aef755e742c60cdc87cf5355fe3a970ada043714e659c1b595e9002a",
-    "profiles": "590fc1ee39a628b2a99aa78c485f331a057136f5a3596141cc2044972c67f413",
-    "back": "fea7daff57c1235481ab9879f622df1ffa4575059b292f85b651babdee126c4e"
+    "rearAngles": "55935538592442a91a9d85de07449913fd83f87206928e173552f868be5e550b",
+    "beforeRear": "7cd5c9ee1f94c29488dd012f3d5de5f18cde349b8f872bf3c84cacf41c7a8db2"
   },
   "windows": {
     "native4": {

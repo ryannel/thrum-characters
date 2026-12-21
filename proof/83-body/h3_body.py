@@ -130,10 +130,12 @@ def read_view(spec):
     return v, rgb, meta
 
 
-def registration(views,bounds):
+def registration(views,bounds,axes=("Front","Left")):
     """Common low frequency depth calibration from cardinal silhouettes only."""
     from dataclasses import replace
-    anchors=[v for v,rgb,m in views if v.name in ("Front","Left")]
+    anchors=[v for v,rgb,m in views if v.name in axes]
+    if len(anchors)!=2:
+        raise ValueError("Both cardinal anchors must be in the fit")
     proxy,_=hull.extract(*hull.sample_grid(anchors,bounds,.012),.012)
     for v,rgb,meta in views:
         # Tilt in a monocular depth map can be larger than the depth of the
@@ -164,7 +166,8 @@ def adapter(recipe):
     # zero is retained, so use silhouettes rather than held depth to compare.
     fit={s for s in recipe["fit"]}
     calibrated={o.name:(o,rgb,m) for o,rgb,m in registration(
-        [p for p in views if p[0].name in fit],recipe["bounds"])}
+        [p for p in views if p[0].name in fit],recipe["bounds"],
+        recipe.get("alignment",{}).get("anchors",("Front","Left")))}
     for view in views:
         yield calibrated.get(view[0].name,view)
 
@@ -230,21 +233,23 @@ def recipe(name,book):
     names=[s["name"] for s in cameras]
     withheld=set(config["withheld"])
     used=[k for k in names if k not in withheld]
-    if (not withheld<=set(names) or not {"Front","Left"}<=set(used)
+    anchors=["Front",config.get("profile","Left")]
+    if (anchors[1] not in {"Left","Right"} or not withheld<=set(names) or not set(anchors)<=set(used)
             or len(names)!=len(set(names)) or len(used)<3):
         raise ValueError("Check fit and validation cameras")
     inputs={k:{f:book["files"][k][f] for f in PINS} for k in group["jobs"]}
-    inputs["selection"]=key([used,BOUNDS])
+    inputs["selection"]=key([used,BOUNDS,anchors] if "profile" in config else [used,BOUNDS])
     inputs["coverage"]=digest(HERE/"h3_colour.py")
     # Range correction depends on this coarse proxy. Include it in registration.
     inputs["calibration"]=job.code("sculpt/hull.py")
     stages=[dict(id="strict",label="Silhouette intersection",settings={},
                  note="Only the common visual hull. Missing limbs indicate conflicting silhouettes.")]
     parent="strict"
-    if len(used)>=5:
+    if len(used)>=5 or config.get("allowMiss"):
         parent="relaxed"
-        stages.append(dict(id=parent,label="Allow one miss",settings=dict(rank=1,protect=["Front"]),
-                           note="Retain the front and allow one other silhouette to disagree."))
+        protect=anchors if config.get("protectProfile") else ["Front"]
+        stages.append(dict(id=parent,label="Allow one miss",settings=dict(rank=1,protect=protect),
+                           note="Keep "+" and ".join(protect)+" fixed. Allow one other silhouette to disagree."))
     settings=dict(iterations=5)
     stages.extend([
         dict(id="raw",label="All valid fields",parent=parent,settings=settings,
@@ -271,8 +276,8 @@ def recipe(name,book):
                  fieldFilter="broad",exclude="pigment",
                  note="Same gradual filter on the depth seed. Measure the unused outlines again.")
         ])
-    if len(used)>3:
-        out["alignment"]=dict(anchors=["Front","Left"],step=.014)
+    if len(used)>3 or "profile" in config:
+        out["alignment"]=dict(anchors=anchors,step=.014)
     return out
 
 

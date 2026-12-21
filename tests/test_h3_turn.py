@@ -92,6 +92,21 @@ class Audit(unittest.TestCase):
             self.assertEqual("rounded and lower" in d["prompt"],view in ("left135","right135","low"))
             self.assertIn("fully covering chest, pelvis and seat", d["prompt"])
 
+    def test_rear_change_preserves_every_other_setting(self):
+        baseline=h3_turn.prescribed("capture48_rear")
+        revised=h3_turn.prescribed("capture48_rear2")
+        positive=h3_turn.prescribed("capture48_rear3")
+        self.assertEqual([k for k in positive if revised[k]!=positive[k]],["prompt"])
+        self.assertNotRegex(positive["prompt"],r"\b(no|not|without|avoid|never|compression|waistband|seam)\b")
+        self.assertEqual([k for k in baseline if revised[k]!=baseline[k]],["prompt"])
+        for item in (revised,positive,h3_turn.prescribed("capture48_low")):
+            self.assertIn("entire underside from every angle", item["prompt"])
+            self.assertIn("fully covering chest, pelvis and seat", item["prompt"])
+            self.assertIn("central gluteal cleft",item["prompt"])
+            self.assertIn("perineum",item["prompt"])
+        self.assertEqual(revised["angle"],[180,0])
+        self.assertNotIn("perineum",baseline["prompt"])
+
     def test_profile_measurement_is_independent_of_facing_direction(self):
         with patch.object(sys,"path",[str(WORKERS),*sys.path]):
             import h3_publish
@@ -104,6 +119,62 @@ class Audit(unittest.TestCase):
         self.assertEqual(left,dimensions(a[:,::-1],"right"))
         self.assertAlmostEqual(left["projection"],.042)
         self.assertAlmostEqual(left["top"],.45)
+
+    def test_rear_comparison_separates_a_higher_corner_from_larger_area(self):
+        with patch.object(sys,"path",[str(WORKERS),*sys.path]):
+            from h3_profile import posterior
+        image=np.full((1100,600,3),245,dtype=np.uint8)
+        image[50:1050,200:400]=[210,156,132]
+        image[480:580,250:350]=[37,68,181]
+        image[480:520,50:100]=[205,123,101]  # hand never adds hip width
+        measure=posterior(image)
+        self.assertEqual((measure["top"],measure["width"],measure["hip"]),(.43,.5,200))
+        image[450:484,275:325]=[37,68,181]
+        tip=posterior(image)
+        self.assertEqual((tip["top"],tip["upper"]),(.40,.25))
+        self.assertGreater(tip["area"],measure["area"])
+
+    def test_possible_skin_sources_count_triangles_once_and_separate_conflicts(self):
+        with patch.object(sys,"path",[str(WORKERS),*sys.path]):
+            from h3_sources import TEN, table
+        def view(margin):
+            return dict(margin=np.array(margin),ink=np.zeros(5,bool),clean=np.array(margin)>0)
+        views={k:view([0]*5) for k in TEN}
+        views["Front"]=view([.02,0,0,.005,0])
+        views["Rear"]["ink"][1:3]=True
+        views["L 135"]=view([.025,.04,0,0,0])
+        views["High"]=view([0,0,0,0,.05])
+        result,images,only=table(views,np.array([.1,.2,.3,.2,.2]))
+        self.assertEqual(result["four"]["eligible"],.1)
+        self.assertEqual(result["four"]["optimistic"],.3)
+        self.assertEqual(result["six"]["repeated"],.1)
+        self.assertEqual(result["ten"]["rear"],.4)
+        self.assertEqual(result["ten"]["conflict"],.2)
+        self.assertEqual(result["ten"]["unmarked"],.3)
+        self.assertEqual(only["High"],.2)
+        self.assertEqual(only["Front"],0.)
+        self.assertEqual(images["ten"].tolist(),[2,4,3,0,1])
+
+    def test_preferred_profile_is_an_anchor_and_never_held(self):
+        with patch.object(sys,"path",[str(WORKERS),*sys.path]):
+            import h3_body
+        names=["Front","Left","Right","Rear","L 45"]
+        pins={k:dict.fromkeys(h3_body.PINS,"0"*64) for k in names}
+        config=dict(group="set",step=.008,withheld=["L 45"],profile="Right",
+                    protectProfile=True, allowMiss=True, carve=True)
+        book=dict(groups={"set":dict(jobs=names,title="Control")},fits={"trial":config},files=pins)
+        with patch.object(h3_body,"describe",side_effect=lambda n,p:dict(name=n)):
+            target=h3_body.recipe("trial",book)
+            self.assertEqual(target["alignment"]["anchors"],["Front","Right"])
+            self.assertNotIn("L 45",target["fit"])
+            stages={s["id"]:s for s in target["stages"]}
+            for stage in ("relaxed","carved"):
+                self.assertEqual(stages[stage]["settings"],dict(rank=1,protect=["Front","Right"]))
+            config["profile"]="Left"
+            self.assertNotEqual(target["inputs"]["selection"],h3_body.recipe("trial",book)["inputs"]["selection"])
+            config["withheld"]=["Left"]
+            with self.assertRaises(ValueError):
+                h3_body.recipe("trial",book)
 
     def test_graph_requires_a_connected_sampler_and_conditioning(self):
         def node(kind,**links):
@@ -315,6 +386,21 @@ class Expenses(unittest.TestCase):
         self.assertTrue(totals["verifiedClosed"])
         self.assertEqual(totals["throughStopsUSD"],.615)
 
+    def test_cpu_fit_may_use_the_tail_without_a_new_lease(self):
+        stop=self.start+timedelta(minutes=h3_session.MAX_MINUTES)
+        self.remote["stopAt"]=stop.isoformat()
+        self.now=stop-timedelta(minutes=6)
+        with patch.object(h3_session,"ROOT",self.root), patch.object(h3_session,"api",return_value=self.remote) as api, \
+                patch.object(h3_session,"now",lambda:self.now),patch("builtins.print"):
+            with self.assertRaises(RuntimeError):
+                h3_session.verify(active=True)
+            h3_session.verify(active=True,fit=True)
+            self.now=stop-timedelta(minutes=3)
+            with self.assertRaises(RuntimeError):
+                h3_session.verify(active=True,fit=True)
+            h3_session.verify()
+            self.assertEqual([c.args[0] for c in api.call_args_list],["GET"]*4)
+
     def test_read_only_then_bounded_renewal(self):
         calls=[]
         def fake(verb,path,data=None):
@@ -329,7 +415,8 @@ class Expenses(unittest.TestCase):
             self.assertEqual(calls,["GET","GET","PATCH","GET"])
             self.now+=timedelta(hours=1)
             h3_session.verify(active=True,renew=True)
-            self.assertEqual(self.remote["stopAt"],(self.start+timedelta(minutes=225)).isoformat())
+            self.assertEqual(self.remote["stopAt"],(self.start+timedelta(minutes=235)).isoformat())
+            self.assertLess(h3_session.remaining_deadline(self.start,.62), self.start+timedelta(minutes=225))
             self.remote["id"]="wrong"
             with self.assertRaises(RuntimeError):
                 h3_session.verify(active=True)

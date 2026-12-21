@@ -203,12 +203,41 @@ def projection_prompt(view):
     return prompt
 
 
+def compact_rear(view):
+    """Keep the back test matched and require continuous coverage on the low camera."""
+    prompt=projection_prompt(view)
+    start=prompt.index("From behind the opaque cobalt coverage")
+    end=prompt.index("Continuous skin shading.",start)
+    return (prompt[:start]+
+        "Opaque cobalt covers the pubic region, continues beneath the pelvis across the perineum "
+        "and fully covers the central gluteal cleft. Keep the sacrum, lower back and outer hips clear. "
+        "The colour lies flush, with no waistband, seam or compression. Keep the low, short, narrow "
+        "upper edge rounded and lower. The centre of the seat and the entire underside from every angle "
+        "remain fully covered by solid blue. A soft fade surrounds this opaque core. "
+        +prompt[end:])
+
+
+def positive_rear():
+    """Matched language comparison on the same anatomical coverage."""
+    return (compact_rear("rear")
+            .replace("The blue lies flush with no seam.", "The blue follows the skin exactly.")
+            .replace("The colour lies flush, with no waistband, seam or compression.",
+                     "The colour is a flush, smooth change of hue following the natural contours.")
+            .replace("An unretouched scan photograph without text.", "A plain photographic scan."))
+
+
 def prescribed(name):
     view=name.removeprefix("capture48_")
+    if name in {"capture48_rear2","capture48_rear3"}:
+        view="rear"
     if name==view or view not in VIEWS or view=="front":
         raise ValueError("Unknown camera")
     spec=camera_spec(view,ANCHOR,ANCHOR_SHA)
-    if view not in {"left","left45"}:
+    if name=="capture48_rear3":
+        spec["prompt"]=positive_rear()
+    elif name in {"capture48_rear2","capture48_low"}:
+        spec["prompt"]=compact_rear(view)
+    elif view not in {"left","left45"}:
         spec["prompt"]=projection_prompt(view)
     return spec
 

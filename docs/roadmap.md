@@ -116,6 +116,8 @@ Start with Nano Banana and keep the base hairless until Phase 7. Judge [candidat
 
   - 21 December 2026 · [Same-photo detail](../proof/83-body/DIRECT.md#measurements-from-a-single-frame) · A native window gives sharper hand and eyelid predictions. Front normals differ by 6.23° on the hand and 9.56° on the head. [Profile revision](http://127.0.0.1:5204/references/?person=orla&a=590fc1ee39a628b2a99aa78c485f331a057136f5a3596141cc2044972c67f413&b=590fc1ee39a628b2a99aa78c485f331a057136f5a3596141cc2044972c67f413&region=Torso&u=Left&v=Right&free=1) increases apparent chest projection from 1.79% to 3.13% of body height. Camera and posture changed too. The [replay](../proof/83-body/h3_replay.py) checks original files and report hashes.
 
+  - 21 December 2026 · [Rear obliques](http://127.0.0.1:5204/references/?person=orla&a=55935538592442a91a9d85de07449913fd83f87206928e173552f868be5e550b&b=55935538592442a91a9d85de07449913fd83f87206928e173552f868be5e550b&u=L+135&v=R+135&region=Fit&free=1) still show a broad upper edge and inconsistent side coverage. The user prefers the new right profile. For the next fit keep Front and Right as the two anchors and check the same unused left oblique.
+
 ### Earlier Phase 2 evidence
 
 The completed 2.1–2.7 trials below used the earlier inputs. Their approvals cover the recorded technical experiments only. Keep both holdouts reserved.

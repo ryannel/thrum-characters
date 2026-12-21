@@ -15,12 +15,13 @@ import time
 
 from h3 import digest, HERE, PORTRAIT, write
 from h3_pod import api, CACHE, IMAGE, transport, terminate
-from pod_spend import estimate, display
+from pod_spend import CAP, MONTHLY, estimate, display
 
 ROOT = CACHE.parent / "turn"
 GPU, DC = "NVIDIA A40", "CA-MTL-1"
 DISK, LIMIT, HOURS = 180, .59, 2
-MAX_MINUTES = 225   # $2.31 at $0.615/h, leaving room for stop lag and the original $0.44 job
+MAX_MINUTES = 235   # includes the requested matched rear comparison
+RESERVE = .14       # leave more than 13 minutes of stop/transfer contingency at $0.615/h
 REMOTE = "/root/orla"
 BODY = "59e8b457526833eeddd3e45c1ac42b4336f6a8a01542d41b8d2f33e926a2c293"
 CODE = ["h3.py", "h3_setup.py", "h3-models.json", "h3-turn-models.json", "h3-photo.txt",
@@ -47,6 +48,24 @@ def read(path):
 
 def lease(start, current):
     return min(current + timedelta(hours=HOURS), start + timedelta(minutes=MAX_MINUTES))
+
+
+def remaining_deadline(start, cost):
+    """Keep earlier session charges and storage inside the same permission."""
+    earlier = ROOT.parent / "h3"
+    prior = .45
+    if (earlier / "requested.json").is_file():
+        if not (earlier / "deleted.json").is_file():
+            raise RuntimeError("Resolve the earlier rental before extending")
+        # A first readback can precede this pod's own local billing receipt.
+        from pod_spend import at
+        b, d = read(earlier / "billing.json"), read(earlier / "deleted.json")
+        if d["id"] != read(earlier / "pod.json")["id"]:
+            raise ValueError("Check prior rental")
+        hours = (at(d["verified"]) - at(b["createdAt"])).total_seconds() / 3600
+        prior = max(prior, hours * (float(b["cost"]) + 160 * MONTHLY / 720))
+    seconds = int(3600 * (CAP - prior - RESERVE) / (float(cost) + DISK * MONTHLY / 720))
+    return start + timedelta(seconds=seconds)
 
 
 def quote():
@@ -102,15 +121,15 @@ def recover():
     register(req, matches[0]["id"])
 
 
-def verify(active=False, renew=False):
+def verify(active=False, renew=False, *, fit=False):
     # Concurrent transfers and jobs can observe opposite sides of a renewal.
     # Serialise the GET/PATCH/readback so a late GET cannot shorten the ledger.
     with (ROOT / "billing.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        return _verify(active,renew)
+        return _verify(active,renew,fit=fit)
 
 
-def _verify(active=False, renew=False):
+def _verify(active=False, renew=False, *, fit=False):
     p = read(ROOT / "pod.json")
     path = "pods/" + p["id"]
     data = api("GET", path)
@@ -125,6 +144,10 @@ def _verify(active=False, renew=False):
     target = lease(start, now())
     if stop > target:
         raise ValueError("Provider timer exceeds the session ceiling")
+    if active:
+        target = min(target, remaining_deadline(start, data["cost"]))
+        if stop > target:
+            raise RuntimeError("Cost ceiling reached. Retrieve results and terminate.")
     if active and (renew or target - stop >= timedelta(minutes=10)) and target > stop:
         if data.get("status") != "RUNNING":
             raise RuntimeError("Cannot renew an inactive pod")
@@ -133,7 +156,9 @@ def _verify(active=False, renew=False):
         if datetime.fromisoformat(read(ROOT / "billing.json")["stopAt"]) != target:
             raise RuntimeError("Server did not confirm the requested expiry")
         return verified
-    if active and stop - now() < timedelta(minutes=8):
+    # A cached-input CPU rough fit has no model startup or diffusion. Keep
+    # time for its archive to come down. Neither class may extend the cap.
+    if active and stop - now() < timedelta(minutes=4 if fit else 8):
         raise RuntimeError("Session exhausted. Retrieve results and terminate.")
     summary = {k: data.get(k) for k in ("name", "status", "dataCenterId", "cost", "createdAt", "stopAt")}
     direct = (data.get("ssh") or {}).get("direct")
@@ -158,7 +183,7 @@ def connect(action, items, after=None):
     for name in items:
         validate(name)
     endpoint = verify(active=action in {"setup", "submit", "geometry", "weights", "renew","form","solver","sculpt","probe"},
-                      renew=action == "renew")
+                      renew=action == "renew", fit=action == "sculpt")
     if action == "renew":
         return
     if action == "setup":

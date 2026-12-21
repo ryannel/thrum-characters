@@ -42,7 +42,7 @@ def verify(pins):
 
 def direct(book,history):
     groups=["even48","fade48","inset48","compact48","blend48","starter","first3","calibration",
-            "profiles","back","pilot","final"]
+            "profiles","back","beforeRear","afterRear","rearAngles","rearFields","pilot","final"]
     names=list(book["groups"]) if history else [g for g in groups if g in book["groups"]]
     exports=list(book["exports"]) if history else [k for k in ("pilot","final") if k in book["exports"]]
     windows=[w for w,s in book["windows"].items() if s["fit"] in exports]
@@ -60,6 +60,8 @@ def direct(book,history):
         tasks.append(["h3_surfaces","--validate",*exports])
     if windows:
         tasks.append(["h3_material",*windows])
+    if "sources" in book.get("published",{}):
+        tasks.append(["h3_sources"])
     return tasks
 
 
