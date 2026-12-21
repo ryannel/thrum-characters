@@ -54,6 +54,17 @@ label,input{flex:1}
 #tabs{margin-left:auto}
 #report{font-size:13px;font-variant-numeric:tabular-nums}
 #report p{max-width:107ch;margin:12px 0}
+#legend,#examples{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:10px 0;font-size:13px}
+#legend span{display:inline-flex;align-items:center;gap:6px}
+#legend span::before{content:"";background:var(--swatch);width:12px;height:12px;border-radius:3px}
+#legend span:nth-child(1){--swatch:#4cceb0}
+#legend span:nth-child(2){--swatch:#fbb851}
+#legend span:nth-child(3){--swatch:#6f95da}
+#legend span:nth-child(4){--swatch:#e5628d}
+#legend span:nth-child(5){--swatch:#42515c}
+#legend span:nth-child(6){--swatch:#696e7c}
+#surface{border-top:1px solid var(--line);font-size:13px;font-variant-numeric:tabular-nums}
+#examples a{border:1px solid var(--line);border-radius:6px;padding:5px 10px}
 .table{max-width:100%;overflow:auto}
 table{width:100%;border-spacing:0;border-collapse:collapse;white-space:nowrap;margin:10px 0 16px}
 caption{text-align:left;color:var(--quiet);font-weight:500;white-space:normal;margin-bottom:8px}

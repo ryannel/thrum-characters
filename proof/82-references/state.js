@@ -40,6 +40,21 @@ export function viewport(s,i,f,kind,w,h,ratio){
   const scale=(s.native?1/ratio:Math.min(w,h)/span)*z
   return {scale,left:w/2-(cx+x*span)*scale,top:h/2-(cy+y*span)*scale,span}
 }
+export function conflictQuery(person,survey,region){
+  const {pair,triangle}=survey.probes.relaxed.examples[region]
+  const colour=survey.inputs.colour
+  const state={a:colour,b:colour,person,native:'1',free:'1',on:'a',
+    mx:pair[0].pixel[0],my:pair[0].pixel[1],
+    note:'Candidate colour on A projects to blue on B. Both samples are centred.',
+    cause:'Check occlusion, garment drift and camera alignment. Rough triangle '+triangle+' in '+survey.inputs.relaxed+'.'}
+  for(const [i,p] of pair.entries()){
+    const [cx,cy,span]=focus({box:survey.boxes[p.angle]},'Fit','body')
+    state[i?'v':'u']=p.angle
+    state[i?'X':'x']=(p.pixel[0]+.5-cx)/span
+    state[i?'Y':'y']=(p.pixel[1]+.5-cy)/span
+  }
+  return state
+}
 
 // Pixel centres selected by the same half-open intervals as coverage_study.py.
 export function coverageBoxes([x,y,w,h]){

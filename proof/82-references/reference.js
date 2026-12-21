@@ -1,4 +1,4 @@
-import {regions,clamp,parse,url,viewport,coverageBoxes,countCoverage} from './state.js'
+import {regions,clamp,parse,url,viewport,coverageBoxes,countCoverage,conflictQuery} from './state.js'
 const $=id=>document.getElementById(id)
 const names=['a','b'],angles=['u','v'],channels=['l','r']
 const pct=n=>(100*n).toFixed(1)+'%'
@@ -43,7 +43,7 @@ function choose(i,key){
   let angle=s[view]
   if(!catalog[s.person][key].views.includes(angle))angle=catalog[s.person][key].views[0]
   clear()
-  navigate({...s,[names[i]]:catalog[s.person][key].key,[view]:angle,[channels[i]]:'colour',study:null,tab:null})
+  navigate({...s,[names[i]]:catalog[s.person][key].key,[view]:angle,[channels[i]]:key.startsWith('survey-')?'eight':'colour',study:null,tab:null})
 }
 function frame(i){return rows[i].frames[s[angles[i]]]}
 function useView(i,v){
@@ -115,7 +115,7 @@ function draw(){
     c.height=Math.round(h*ratio)
     const v=p.v=viewport(s,i,f,rows[i].kind,w,h,ratio)
     const ctx=c.getContext('2d')
-    ctx.fillStyle=['colour','skin'].includes(s[channels[i]])?'white':'black'
+    ctx.fillStyle=rows[i].survey?'#0e1518':['colour','skin'].includes(s[channels[i]])?'white':'black'
     ctx.fillRect(0,0,c.width,c.height)
     ctx.imageSmoothingEnabled=v.scale*ratio<1
     ctx.imageSmoothingQuality='high'
@@ -129,6 +129,10 @@ function draw(){
       p.dot.style.top=v.top+(s.my+.5)*v.scale+'px'
     }
     const label=[p.image.width+' × '+p.image.height+' px',(ratio*v.scale).toFixed(2)+'×']
+    if(rows[i].survey){
+      const score=rows[i].survey.probes.relaxed[s[channels[i]]]
+      label.push(pct(score.supported)+' eligible',pct(score.repeated)+' repeated',pct(score.conflict)+' conflict')
+    }
     if(f.face)label.push('Mouth '+Math.round(f.face.mouth)+' px','Eyes '+Math.round(f.face.pupil)+' px')
     if(s[channels[i]]==='transfer')label.push(pct(report.transfer[s[angles[i]]].portion)+' eligible colours')
     else if(f.skin)label.push(pct(f.skin)+' warm pixels')
@@ -204,7 +208,8 @@ async function update(){
     const p=panels[i],f=frame(i)
     if(!f||!Object.hasOwn(f.images,s[channels[i]]))throw Error('Unavailable view or channel')
     options(p.get('.view'),row.views.map(k=>[k,k]),s[angles[i]],v=>useView(i,v))
-    options(p.get('.channel'),Object.keys(f.images).map(k=>[k,k==='skin'?'Skin proxy':k==='transfer'?'Colour eligibility':k==='canonical'?'Decoded normals':title(k)]),s[channels[i]],v=>{
+    const channelLabels={skin:'Skin proxy',transfer:'Colour eligibility',canonical:'Decoded normals',four:'4 cardinal views',six:'6 with rear angles',eight:'All 8 views'}
+    options(p.get('.channel'),Object.keys(f.images).map(k=>[k,channelLabels[k]||title(k)]),s[channels[i]],v=>{
       s[channels[i]]=v
       update().catch(fail)
     })
@@ -229,6 +234,14 @@ async function update(){
   $('copy').disabled=false
 }
 const studies={
+  footprint:['2.4   /   Surface coverage','survey-contour','survey-contour','Front','Fit','How many views can supply a colour sample?',
+    'Both maps use the same rough six-view fit. A tests the four cardinal images. B adds the four obliques. Turn the model or select a region. A pink triangle sees blue material in one view and eligible colour in another.','four','eight'],
+  cutsurface:['2.1   /   Cut and surface area','survey-recut','survey-contour','Front','Fit','Which cut supplies more usable colour?',
+    'A shows the edited swimwear. B shows the V-shaped masks. Each has its own six-view fit. Inspect the neckline, then the back and hips. Select a conflict below to open both original pixels at native resolution.','eight','eight'],
+  broadsurface:['2.1   /   Leg openings','survey-zones','survey-contour','Rear','Hips','What does raising the leg opening buy?',
+    'Eight camera projections on each rough fit. Compare broad masks and V masks. Blue only, conflicting projections and missing surfaces are all unsuitable for automatic sampling.','eight','eight'],
+  visibility:['2.4   /   Visible colour','contour','survey-contour','Front','Fit','Native colour and potential coverage',
+    'The map on B estimates whether 0, 1 or several views see colour at each triangle. Shadows, wrong correspondences and errors in the rough shape can still mislead this test.','colour','eight'],
   palm:['2.4   /   Right palm','contour','contour-detail','Front','Hand','Is the palm facing the same way?',
     'Compare the thumb, finger spread and wrist width. The body determines scale. The detail sheet has its own wrist rotation and illumination. A new spot on that sheet is unconfirmed.','colour','colour','Palm'],
   sole:['2.4   /   Outside of foot','contour','contour-detail','Right','Feet','How close are the two foot profiles?',
@@ -376,6 +389,36 @@ function table(id,caption,columns,lines){
     for(const value of cells)r.insertCell().textContent=value
   }
 }
+function showSurvey(){
+  const areas={centreFront:'Neckline',upperBack:'Upper back',sidesAtHip:'Hip sides',outerWristBand:'Wrist band',ankleAndFoot:'Ankle and foot'}
+  const lines=[]
+  const added=new Set()
+  for(const [i,row] of rows.entries()){
+    if(!row.survey||added.has(s[names[i]]))continue
+    added.add(s[names[i]])
+    const tag=({'survey-recut':'Swimwear','survey-zones':'Broad mask','survey-contour':'V mask'})[row.role]||title(row.role.slice(7))
+    const d=row.survey.probes.relaxed
+    const line=(label,r)=>{
+      if(r)lines.push([tag+' · '+label,...[r.supported,r.repeated,r.conflict,r.blueOnly,r.none].map(pct),r.medianRgbGap??'—',r.p90RgbGap??'—'])
+    }
+    for(const [n,k] of [[4,'four'],[6,'six'],[8,'eight']])line(n+' views',d[k])
+    line('8 on strict fit',row.survey.probes.strict.eight)
+    for(const [k,v] of Object.entries(areas)){
+      line(v,d.bands[k])
+      if(d.examples[k]){
+        const a=document.createElement('a')
+        a.href=url(conflictQuery(s.person,row.survey,k))
+        a.textContent=tag+' · '+v+' ↗'
+        $('examples').append(a)
+      }
+    }
+  }
+  if(!lines.length)return
+  $('legend').hidden=$('surface').hidden=false
+  if($('examples').childElementCount)$('examples').prepend('Trace a conflict')
+  table('survey','Area below the head on the rough fit. Eligible means one or more views and no blue contradiction. Repeated means at least two such views. Region rows use all eight views and the relaxed fit. RGB gaps are mean absolute channel differences out of 255 for the two most frontal eligible samples. Lighting and projection both contribute.',
+    ['Source','Eligible','Repeated','Conflict','Blue only','Missing','Median gap','90th pct. gap'],lines)
+}
 function renderReport(){
   const m=report.metrics,c=report.cost,r=report.rough
   const ok=Boolean(wrapper.review)
@@ -386,6 +429,7 @@ function renderReport(){
   $('stamp').href='data/'+wrapper.report+'.json'
   $('stamp').textContent=wrapper.report.slice(0,8)+' ↗'
   for(const [k,v] of Object.entries(sections))if(k!=='transfer'||report.transfer)button($('tabs'),v,()=>navigate({set:s.set,person:s.person,...preset(k)}),k===(s.tab||(!s.a?'turn':null)))
+  if(catalog[s.person]['survey-contour']&&catalog[s.person].contour?.key===report.keys.contour)button($('tabs'),'Surface coverage ↗',()=>openStudy('footprint'))
   const links=[
     ['Wrist loss','rear6-both','rear6-fit',0,'errors'],
     ['Chest profile','rear6-both','rear6-fit',2,'clay'],
@@ -480,7 +524,7 @@ async function start(){
       $('set').dataset.approved='false'
       $('verdict').textContent=title(s.person)+' · Mixed comparison'
     }
-  }else if(s.person==='orla'){
+  }else if(s.person==='orla'&&!rows.some(r=>r.survey)){
     for(const [text,href] of [
       ['Filtered slopes','/sculpt/?a=a316f22c3ea79eac02c61c665071fc105ea5db5c13d3f7ef40d9fa2277162dec&b=7162f35137a8fe1b4668343dbf042112e4d25797daffe9bca51ee9bcd6ccaf92&v=1&mode=errors&source=mask'],
       ['Known directions','/sculpt/?a=831717675b307525476b143938bd6a360328c9c0927db50fbbdd6ba1a2c6dc9c&b=bdc3350146b60c9aeef801447f5541dcc4e0088614db3d9e7aacbf510aa3f570&v=11&mode=normal&source=normal'],
@@ -497,6 +541,7 @@ async function start(){
       $('links').append(a)
     }
   }
+  showSurvey()
   $('sync').setAttribute('aria-pressed',String(!s.free))
   $('sync').onclick=()=>{
     s.free=s.free?null:'1'
@@ -506,6 +551,11 @@ async function start(){
   for(const r of regions)button($('regions'),r,()=>{reset(r);draw()})
   for(const row of rows){
     const p=document.createElement('p'),t=row.stats
+    if(row.survey){
+      p.textContent='Diagnostic projected from the reloaded six-view fit. Exclude the upper 14% of height, blue material and borders. Check one centroid per triangle, reject occluded or grazing samples beyond 70°. Geometry and registration are approximate. Original colour SHA-256 '+row.inputs.files.colour
+      $('metrics').append(p)
+      continue
+    }
     const a=Object.hasOwn(t,'spread')?'Height spread '+pct(t.spread)+' · Front / reflected rear '+pct(t.facing)+' · Mirrored profiles '+pct(t.sides)+'. *Projection is the maximum forward extent between 24 and 33.5% down the body measured from the front contour at 38%, scaled by design height. Pose, perspective and abdomen shape all affect it.':'Face comparisons centre on detected pupils where available. Poses and scale can drift.'
     const source=row.inputs.normalSource?' Normal map calculated from depth · '+row.inputs.normalSource+'.':''
     p.textContent=row.size.join(' × ')+' original · '+a+source+' Source SHA-256 '+row.inputs.files.colour

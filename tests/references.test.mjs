@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {parse,url,viewport,focus,coverageBoxes,countCoverage} from '../proof/82-references/state.js'
+import {parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery} from '../proof/82-references/state.js'
 
 test('native observations restore the exact pair, mismatched angles and a pixel report',()=>{
   const keys={a:'a'.repeat(64),b:'b'.repeat(64)}
@@ -42,4 +42,20 @@ test('set, selector and evidence visibility stay pinned to a saved link',()=>{
   assert.equal(s.tab,'transfer')
   assert.equal(s.set,key)
   assert.throws(()=>parse('?set=bad-path'))
+})
+
+test('a surface conflict reopens both corresponding native pixel centres',()=>{
+  const pair=[{angle:'Front',pixel:[1341,1413]},{angle:'L 45',pixel:[760,1103]}]
+  const survey={boxes:{Front:[20,40,1700,3125],'L 45':[430,70,1000,3250]},
+    inputs:{colour:'a'.repeat(64),relaxed:'b'.repeat(64)},probes:{relaxed:{examples:{test:{pair,triangle:321}}}}}
+  const s=parse(url(conflictQuery('orla',survey,'test')))
+  assert.equal(s.mx,1341)
+  assert.equal(s.v,'L 45')
+  assert.equal(s.on,'a')
+  for(const [i,p] of pair.entries()){
+    const v=viewport(s,i,{box:survey.boxes[p.angle]},'body',620,450,2)
+    assert.equal(v.scale,.5)
+    assert.ok(Math.abs((p.pixel[0]+.5)*v.scale+v.left-310)<1e-8)
+    assert.ok(Math.abs((p.pixel[1]+.5)*v.scale+v.top-225)<1e-8)
+  }
 })

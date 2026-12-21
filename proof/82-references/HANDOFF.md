@@ -98,3 +98,14 @@ export THRUM_OFFLINE=1
 [Sources](sources.json) is a study registry, including intentionally unsuccessful comparisons. Intake records exact existing bytes after inspection. It never grants production approval. A source from the API has the raw PNG, submission and outcome side by side. The colour half-size grids are local 2 × 2 box reductions. Every field request uses the full parent, transferred as a high-quality JPEG if over 14 MB. Its exact conditioning hash is in the receipt. An unexpected HTTP result stops submission. The first shaped-mask request (local) returned 400 with unknown cause. The V-mask normal pass also returned HTTP 400. Google reported a block for unspecified reasons. These two failures and the two earlier limit responses have no usage data. The registry marks the local slope diagnosis explicitly. No failed request is resubmitted by the replay. Keep failures even when a subsequent plan succeeds.
 
 Set a single subject in the optional private file `.cache/references82/limit-to` to fence submissions during focused experiments. This restriction applies only to paid calls.
+
+## Inspect colour coverage in three dimensions
+
+Run the following offline after publishing the three candidate colours, their registered fields and the filtered slope variants. This supplementary study has separate keys and never changes the approval. It reuses Phase 1 exports or rebuilds them from the registered fields.
+
+```sh
+THRUM_OFFLINE=1 .venv/bin/python proof/82-references/footprint.py orla zoneplane recutplane contourplane > .cache/references82/footprint.json
+cmp .cache/references82/footprint.json proof/82-references/footprint.json
+```
+
+Open [the surface study](http://127.0.0.1:5204/references/?study=cutsurface). Choose 4, 6 or 8 colour views in either channel menu. The filmstrip rotates the inspection camera. It leaves the chosen observations fixed. Follow **Trace a conflict** to see a candidate and a conflicting blue sample in the centres of their native images. Check the adjacent angles before attributing a pink region to a change in cut. A bad rough wrist can hit the hip in profile. The saved source evidence is valid even if the rough correspondence is wrong.

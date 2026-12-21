@@ -14,11 +14,18 @@
 <nav id="regions" aria-label="Inspect region"></nav>
 <button id="pixels" title="One source pixel per display pixel">1∶1</button><button id="areas" title="Measure visible warm pixels in fixed windows on the front and back">Coverage</button><button id="sync" aria-pressed="true" title="Change the angles together">Link angles</button><button id="mark">Mark a spot</button>
 <button id="reset">Reset</button></div>
+<section id="legend" hidden aria-label="Surface colour evidence">
+<span>Two or more views</span><span>One view</span><span>Blue only</span><span>Conflicting views</span><span>No usable colour</span><span>Head excluded</span>
+</section>
 <section id="cards"></section>
 <div id="annotation" hidden><label>Observed <input id="note" maxlength="220"></label>
 <label>Possible cause <input id="cause" maxlength="220"></label><button id="clear">Clear mark</button></div>
 <div class="line" id="foot"><span>Drag to pan · Wheel to zoom · Shift for one side</span><span id="status"></span></div>
 <section id="explain"><div><strong id="topic"></strong><p id="reason"></p></div><nav id="links"></nav></section>
+<section id="surface" hidden>
+<nav id="examples" aria-label="Conflicting source pixels"></nav>
+<div class="table"><table id="survey"></table></div>
+</section>
 <details id="report" hidden><summary>Reconstruction, camera and texture evidence</summary>
 <div id="assessment"></div>
 <div class="table"><table id="evidence"></table></div>

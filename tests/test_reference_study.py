@@ -309,3 +309,84 @@ class ContractTest(unittest.TestCase):
             gen.generate("orla", new["pin"])
             self.assertEqual(new["remainingCalls"], 0)
             self.assertEqual(counts, {r: 1 for r in gen.SLOTS})
+
+
+class SurfaceCoverageTest(unittest.TestCase):
+    def test_triangle_facing_occlusion_and_blue_exclusions(self):
+        fp = local("footprint")
+        cam = fp.Camera(np.eye(3), 100, [4, 4, 0])
+        xyz = np.array(
+            [[0, 0, 0], [0.01, 0, 0], [0.02, 0, 0], [0.03, 0, 0], [-0.10, 0, 0]]
+        )
+        n = np.tile([0.0, 0.0, 1.0], (5, 1))
+        n[2] *= -1
+        z = np.zeros((9, 9))
+        z[4, 5] = 0.03
+        blue = z > 0
+        blue[4, 7] = True
+        a, b, _ = fp.projected(
+            xyz,
+            n,
+            cam,
+            z.shape,
+            np.array([9, 9]),
+            z,
+            ~blue,
+            blue,
+            np.zeros((9, 9, 3), "uint8"),
+        )
+        np.testing.assert_array_equal(a, [1, 0, 0, 0, 0])
+        np.testing.assert_array_equal(b, [False, False, False, True, False])
+
+    def test_area_weights_are_independent_of_sample_and_camera_count(self):
+        fp = local("footprint")
+        w = np.array([1.0, 2.0, 4.0, 3.0, 1.0, 9.0])
+        ratings = np.array(
+            [[1.0, 1.0, 1.0, 0, 0, 1.0], [0, 1.0, 0, 0, 0, 1.0], [0, 0, 0, 0, 0, 0]]
+        )
+        blue = np.zeros_like(ratings, bool)
+        blue[2, [2, 3]] = True
+        colours = np.zeros((3, 6, 3), "uint8")
+        colours[0, 1] = [90, 140, 130]
+        colours[1, 5] = [24, 24, 24]
+        result, cls = fp.summaries(w, ratings, blue, colours)
+        np.testing.assert_array_equal(cls, [1, 2, 3, 4, 0, 2])
+        self.assertAlmostEqual(result["observed"], 0.8)
+        self.assertAlmostEqual(result["supported"], 0.6)
+        self.assertAlmostEqual(result["repeated"], 0.55)
+        self.assertEqual(result["medianRgbGap"], 24)
+        self.assertEqual(result["p90RgbGap"], 120)
+
+    def test_analytic_cylinder_cardinal_redundancy(self):
+        # A cylinder with no caps. Four level views each cover 140 degrees.
+        # Coverage should be complete, with 200 / 360 degrees seen twice.
+        fp = local("footprint")
+        from types import SimpleNamespace
+
+        count = 360
+        theta = np.radians(np.arange(count))
+        ring = np.stack(
+            [0.2 * np.sin(theta), np.zeros(count), 0.2 * np.cos(theta)], axis=1
+        )
+        points = np.vstack([ring + [0, y, 0] for y in [-0.15, 0.15]])
+        faces = []
+        for i in range(count):
+            j = (i + 1) % count
+            faces.extend([[i, j, i + count], [j, j + count, i + count]])
+        surf = SimpleNamespace(xyz=points, faces=np.array(faces))
+        views = []
+        samples = []
+        for angle in range(0, 360, 45):
+            t = np.radians(angle)
+            cam = fp.Camera(
+                [[np.cos(t), 0, -np.sin(t)], [0, 1, 0], [np.sin(t), 0, np.cos(t)]],
+                600,
+                [150, 150, 0],
+            )
+            views.append(dict(camera=cam.record(), shape=[301, 301]))
+            valid = np.ones((301, 301), bool)
+            samples.append((np.zeros((301, 301, 3), "uint8"), valid, ~valid))
+        stats, _ = fp.inspect(surf, views, samples, 2)
+        self.assertEqual(stats["four"]["supported"], 1)
+        self.assertAlmostEqual(stats["four"]["repeated"], 200 / 360, places=3)
+        self.assertAlmostEqual(stats["eight"]["repeated"], 1)

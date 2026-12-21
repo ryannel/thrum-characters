@@ -73,6 +73,21 @@ def check(browser, names, full=False):
     missing.close()
     with (STORE / "review/catalog.json").open() as f:
         index = json.load(f)
+    if "survey-recut" in index.get("orla", {}) and "survey-contour" in index["orla"]:
+        page = visit("references/?study=cutsurface", 390)
+        assert page.locator("#legend").is_visible()
+        assert page.locator("#survey tbody tr").count() == 18
+        trace = page.locator("#examples a", has_text="V mask · Neckline").get_attribute(
+            "href"
+        )
+        page.close()
+        page = visit("references/" + trace)
+        assert page.locator(".view").first.input_value() == "Front"
+        assert page.locator(".view").last.input_value() == "L 45"
+        assert page.locator("figure i").first.is_visible()
+        assert page.locator("#note").input_value().startswith("Candidate colour")
+        assert page.locator(".readout").first.inner_text().find("1.00×") >= 0
+        page.close()
     for name in names:
         pointer = index[name]["contour"]["review"]
         expected = json.loads((STORE / "review" / (pointer + ".json")).read_text())
