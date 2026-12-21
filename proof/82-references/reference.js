@@ -4,7 +4,7 @@ const names=['a','b'],angles=['u','v'],channels=['l','r']
 const pct=n=>(100*n).toFixed(1)+'%'
 const title=s=>s[0].toUpperCase()+s.slice(1)
 const coverageMap=r=>r.survey||r.combinations||r.tolerance||r.cut
-const panelLabel=i=>rows.some(r=>r.h3)?({guide:'Guide',description:'A',portrait:'B'}[rows[i].h3]||'Source'):names[i].toUpperCase()
+const panelLabel=i=>rows.some(r=>r.h3)&&!rows.some(r=>r.h3Study)?({guide:'Guide',description:'A',portrait:'B'}[rows[i].h3]||'Source'):names[i].toUpperCase()
 let s,catalog,archive,rows,panels,report,wrapper,mark=false,revision=0
 const isBriefs=data=>data.version==='swimmer-v2'
 const sourceRole=role=>role.replace(/^v[12]-/,'')
@@ -268,7 +268,10 @@ function draw(){
     ctx.imageSmoothingQuality='high'
     if(s.native){v.left=Math.round(v.left*ratio)/ratio;v.top=Math.round(v.top*ratio)/ratio}
     ctx.setTransform(ratio*v.sx,0,0,ratio*v.scale,v.left*ratio,v.top*ratio)
-    ctx.drawImage(p.image,0,0)
+    if(f.size&&rows[i].h3Study){
+      const box=f.placement?.[s[channels[i]]]||[0,0,...f.size]
+      ctx.drawImage(p.image,...box)
+    }else ctx.drawImage(p.image,0,0)
     showWindows(ctx,p,ratio*v.scale)
     showOpening(ctx,p,i,v.scale)
     p.dot.hidden=s.on!==names[i]
@@ -277,6 +280,13 @@ function draw(){
       p.dot.style.top=v.top+(s.my+.5)*v.scale+'px'
     }
     const label=[p.image.width+' × '+p.image.height+' px',(ratio*v.scale).toFixed(2)+'×']
+    if(rows[i].h3Study){
+      const box=f.placement?.[s[channels[i]]]||[0,0,...f.size]
+      label[1]=(ratio*v.scale*box[2]/p.image.width).toFixed(2)+'×'
+      if(f.form)label.push(f.angle.join('° / ')+'° · '+(s[channels[i]]==='design'?'Signed sheet':'Prescribed camera'))
+      else if(s[channels[i]]!=='colour')label.push(s[channels[i]]==='guide'?'Camera guide':'Predicted · RGB coordinates')
+      if(f.camera)label.push('Fit '+f.camera.yaw+'° / '+f.camera.pitch+'°')
+    }
     if(rows[i].ranking){
       p.get('strong').textContent=names[i].toUpperCase()+' · '+title(f.actor)
       label.unshift(title(f.actor)+' · '+f.original+(f.reflected?' reflected':''))
@@ -347,7 +357,8 @@ function setup(i){
   canvas.onpointerdown=e=>{
     if(mark){
       const x=Math.floor((e.offsetX-p.v.left)/p.v.sx), y=Math.floor((e.offsetY-p.v.top)/p.v.scale)
-      if(x<0||y<0||x>=p.image.width||y>=p.image.height)return
+      const [w,h]=rows[i].h3Study?frame(i).size:[p.image.width,p.image.height]
+      if(x<0||y<0||x>=w||y>=h)return
       clear()
       Object.assign(s,{mx:x,my:y,on:names[i]})
       markMode(false)
@@ -429,7 +440,87 @@ function bitGrid(original){
   const packed=ctx.getImageData(0,0,image.width,image.height).data
   return {image,packed,buffer:ctx.createImageData(image.width,image.height),windows:null}
 }
+function showH3(){
+  const set=catalog.orla,tabs=$('tabs')
+  tabs.replaceChildren()
+  function pair(label,a,b,region='Face',q={}){
+    if(!a||!b)return
+    const link=document.createElement('a')
+    link.href=url({person:'orla',a,b,region,...q})
+    link.textContent=label
+    tabs.append(link)
+  }
+  const pick=k=>set['h3-'+k]?.key
+  const i=rows[1].h3Study?1:0,f=frame(i),id=s[names[i]],v=s[angles[i]]
+  const at=f.form?v:'Front'
+  pair('Design fit',pick('shape'),pick('shape'),'Fit',{u:'Left',v:'Left',l:'design'})
+  pair('Withheld',pick('rest'),pick('shape'),'Fit',{u:'L 45',v:'L 45',l:'difference',r:'difference'})
+  pair('Mannequin',pick('form'),pick('form'),'Fit',{u:at,v:at,r:'labels'})
+  pair('Layer vs normals',pick('form'),pick('form'),'Torso',{u:at,v:at,l:'labels',r:'normal'})
+  pair('Layer vs depth',pick('form'),pick('form'),'Torso',{u:at,v:at,l:'bands',r:'depth'})
+  pair('Portrait',pick('guide'),f.form?pick('ink16'):id,'Face',{v:f.form?'Front':v})
+  pair('Prompt',pick('portrait'),pick('photo48'))
+  pair('Resolution',pick('photo16'),pick('photo48'))
+  pair('Sampler',pick('photo16'),pick('texture16'))
+  if(pick('flat16')){
+    pair('Light',pick('texture16'),pick('flat16'))
+    pair('Crops',pick('flat16'),pick('tight16'))
+  }else pair('Light + crops',pick('texture16'),pick('tight16'))
+  pair('Colour',pick('tight16'),pick('ink16'),'Torso')
+  pair('First guided front',pick('cast16'),pick('cast16'),'Fit',{l:'guide'})
+  pair('Turn',pick('ring'),pick('ring'),'Fit',{u:'Front',v:'Left',free:1})
+  if(f.images.guide)pair('Target vs result',id,id,'Fit',{u:v,v,l:'guide'})
+  if(f.maps){
+    pair('Depth',id,id,'Torso',{u:v,v,r:'nearDepth'})
+    pair('Normals',id,id,'Torso',{u:v,v,r:'nearNormal'})
+    pair('Edges',id,id,'Torso',{u:v,v,r:'nearBend'})
+  }
+  const notes=rows.flatMap((r,j)=>r.h3Study?[frame(j).note]:[])
+  $('topic').textContent=rows[i].h3Study+' · '+v
+  $('reason').textContent=[...new Set(notes)].join(' ')
+  $('angleTable').hidden=true
+  $('angleNumbers').replaceChildren()
+  $('edgeTable').hidden=true
+  $('edgeNumbers').replaceChildren()
+  const lights=rows.flatMap((r,j)=>{
+    const g=frame(j).light
+    if(!g||j===1&&s.a===s.b&&s.u===s.v)return []
+    return [[r.h3Study,g.pairs.forehead,g.pairs.temple,g.pairs.cheek,g.side+(g.flag?' · check':''),g.tail,pct(g.clipped)]]
+  })
+  $('lightNumbers').replaceChildren()
+  $('lightTable').hidden=!lights.length||s.region!=='Face'
+  if(lights.length)table('lightNumbers','Face exposure in stops. Negative means image right is darker. Check a median difference over ⅓ stop. Local brightening is the 99th percentile over a soft neighbourhood. Pigment and shape also contribute.',
+    ['Front','Forehead','Temple','Cheek','Median','Local brightening','Clipped'],lights)
+  if(f.camera){
+    $('angleTable').hidden=false
+    table('angleNumbers','Yaw / elevation in degrees. Fit uses estimated joints against fixed front and side anchors. Residual is measured as a fraction of body height. A fit can absorb pose changes.',
+      ['View','Target','Fit','Residual','Assessment'],rows[i].views.map(k=>{
+        const c=rows[i].frames[k].camera
+        return [k,c.target.join(' / '),c.yaw+' / '+c.pitch,pct(c.residual),c.status]
+      }))
+  }
+  if(f.form&&f.score){
+    $('angleTable').hidden=false
+    table('angleNumbers','Overlap excluding hair and feet, rows 290–1149. Middle includes the arms, rows 355–742. Both compare with the dressed outer silhouette. Withheld views are from the same sheet.',
+      ['View','Use','Outline','Middle','Forward shortfall'],rows[i].views.map(k=>{
+        const c=rows[i].frames[k].score
+        return [k,c.held?'Withheld':'Fit',pct(c.overlap),pct(c.middle),c.profile?c.profile.chest+' px at chest · '+c.profile.abdomen+' px at waist':'—']
+      }))
+  }
+  if(f.changed)$('reason').textContent+=' Small and broad colour layers affect '+f.changed.map(n=>n.toLocaleString()).join(' and ')+' pixels. Geometry replay changed 0 depth and 0 normal samples.'
+  if(rows.some((_,k)=>frame(k).edge?.length)){
+    $('edgeTable').hidden=false
+    table('edgeNumbers','Blue boundary compared with neighbouring strips in the torso prediction. Larger ratios indicate stronger changes at the edge. A natural crease can also cause this.',
+      ['Panel','Region','Samples','Normal turn','Nearby','Depth step ratio'],rows.flatMap((row,k)=>
+        k&&s.a===s.b&&s.u===s.v?[]:(frame(k).edge||[]).map(e=>[names[k].toUpperCase(),e.region,e.count,e.turn+'°',e.near+'°',e.ratio+'×'])))
+  }
+  if(f.control?.clear){
+    $('reason').textContent+=' Adding a flat blue test mark to the abdomen changed the predicted normals at its edge by '+f.control.median+'° median and '+f.control.p90+'° at the 90th percentile.'
+    if(f.control.outer!=null)$('reason').textContent+=' Distant foreground changed by '+f.control.outer+'°. Median depth change at the mark was '+pct(f.control.zMedian)+' of the depth span.'
+  }
+}
 function angleEvidence(){
+  if(rows.some(r=>r.h3Study))return showH3()
   const {combinations,tolerance}=rows[0]
   if(!(combinations||tolerance)||s.a!==s.b)return
   const bands={body:'Below head',centreFront:'Neckline',upperBack:'Upper back',sidesAtHip:'Hip sides',outerWristBand:'Wrist band',ankleAndFoot:'Ankle and foot'}
@@ -449,11 +540,14 @@ async function update(){
   $('copy').disabled=true
   const images=await Promise.all(rows.map(async(row,i)=>{
     const p=panels[i],f=frame(i)
+    if(f&&row.h3Study&&!Object.hasOwn(f.images,s[channels[i]]))s[channels[i]]='colour'
     if(!f||!Object.hasOwn(f.images,s[channels[i]]))throw Error('Unavailable view or channel')
     const display=k=>row.frames[k].reflected?row.frames[k].original+' reflected':k
     options(p.get('.view'),row.views.map(k=>[k,display(k)]),s[angles[i]],v=>useView(i,v))
     const channelLabels={micro:'Finest residual',broad:'Broad structures',middle:'Middle band',fine:'Fine band',confidence:'Export support',skin:'Skin proxy',transfer:'Colour eligibility',canonical:'Decoded normals',four:'4 cardinal views',six:'6 with rear angles',eight:'All 8 views',nominal:'Centred on outline',shift:'Centred on skull',search:'Full mask search'}
     channelLabels.bend='Normal change'
+    if(row.h3Study)Object.assign(channelLabels,{guide:'3D camera guide',nearNormal:'Torso normals',nearDepth:'Torso depth',nearBend:'Torso change',normal:'Normals',depth:'Relative depth',control:'Added colour test'})
+    if(row.form)Object.assign(channelLabels,{colour:'Plain surface',normal:'Mesh normals',depth:'Mesh depth',labels:'Small colour layer',bands:'Wide colour layer',design:'Signed sheet',difference:'Outline error',blocking:'H3 position guide'})
     channelLabels.visibility='Source coverage'
     if(row.cut)Object.assign(channelLabels,{edit:'Edited sheet alone',union:'Either sheet · upper bound',repeat:'Add repeated samples',guard:'Add repeats · ±0.5%'})
     if(row.tolerance)Object.assign(channelLabels,{base:'No extra shift',quarter:'±0.25% height',half:'±0.5% height',one:'±1% height',two:'±2% height'})
@@ -991,6 +1085,8 @@ const sheetViews={
   shift:['±1% shift','colour-tolerance','Front','one','tolerance']
 }
 function menu(current){
+  const h3=catalog.orla?.['h3-ring']||catalog.orla?.['h3-photo16']
+  if(h3)button($('people'),'H3 Image',()=>navigate({person:'orla',a:catalog.orla['h3-guide'].key,b:h3.key,region:'Face'}),s.b===h3.key)
   const signed=catalog.orla?.['signed-design']?.lineup
   if(signed)button($('people'),'Signed designs',()=>navigate({looks:signed}),s.looks===signed)
   const looks=catalog.orla?.fieldlook2?.revised||catalog.orla?.fieldlook2?.lineup
@@ -1390,7 +1486,16 @@ async function start(){
   options($('finding'),[['','Choose a comparison'],...available.map(k=>[k,studies[k][0]])],s.study,k=>{if(k)openStudy(k)})
   $('topic').textContent=study?.[5]||'Inspect the source pixels'
   $('reason').textContent=study?.[6]||'Pick any two references. Selecting an angle changes both panels when available. Choose different channels to check registration. All map values are predictions.'
-  if(rows.some(row=>row.h3)){
+  if(rows.some(row=>row.h3Study)){
+    document.body.classList.add('h3')
+    $('finding').hidden=true
+    $('areas').hidden=true
+    $('pixels').title='One RGB pixel per display pixel. Maps stay registered to the photograph.'
+    $('set').hidden=false
+    $('set').dataset.approved='false'
+    $('verdict').textContent=rows.some(r=>r.form)?'Orla · shape study':'Orla · H3 Image study'
+    for(let i=0;i<2;i++)if(!requested.has(angles[i]))s[angles[i]]=rows[i].views[0]
+  }else if(rows.some(row=>row.h3)){
     $('set').hidden=false
     $('set').dataset.approved='false'
     $('verdict').textContent='Orla · H3 Image · candidates'
@@ -1465,9 +1570,35 @@ async function start(){
     $('sync').setAttribute('aria-pressed',String(!s.free))
     save()
   }
-  for(const r of regions)button($('regions'),r,()=>{reset(r);draw()})
+  for(const r of regions)button($('regions'),r,()=>{reset(r);if(rows.some(row=>row.h3Study))showH3();draw()})
   for(const row of rows){
     const p=document.createElement('p'),t=row.stats
+    if(row.form){
+      p.textContent=row.h3Study+' · '+row.finding+' '
+      const link=document.createElement('a')
+      link.href='/sculpt/data/'+row.inputs.asset
+      link.download='orla-'+row.role+'.glb'
+      link.textContent='Download rough GLB'
+      p.append(link)
+      $('metrics').append(p)
+      continue
+    }
+    if(row.h3Study){
+      const div=document.createElement('div')
+      p.textContent=row.h3Study+' · Seed '+row.inputs.seed+' · '+row.finding
+      div.append(p)
+      for(const v of row.views){
+        const f=row.frames[v],details=document.createElement('details'),summary=document.createElement('summary')
+        summary.textContent=v+' · '+f.study.sampler+' · '+f.size.join(' × ')+' · '+f.seconds+' s · prompt and provenance'
+        details.append(summary,document.createTextNode(f.study.prompt))
+        const info=document.createElement('p')
+        info.textContent='Original '+f.source+' · Graph '+f.graph+' · '+Object.keys(f.guides).join(', ')+(f.maps?' · Fields '+f.maps:'')
+        details.append(info)
+        div.append(details)
+      }
+      $('metrics').append(div)
+      continue
+    }
     if(row.h3){
       const div=document.createElement('div'),{prompt,seconds,seed,files}=row.inputs
       p.textContent=row.size.join(' × ')+' · '+(prompt?'Seed '+seed+' · '+seconds+' s · AI-generated':'User-supplied face guide')+' · SHA-256 '+files.colour

@@ -43,3 +43,54 @@ From the repository root, prefix each action with `.venv/bin/python proof/83-bod
 | `status`, `renew`, `terminate` | Inspect, explicitly renew for ongoing work or end the session. |
 
 A shared GPU lock prevents simultaneous sampling and geometry. On errors read the worker log, retrieve completed images, correct the cause and budget before submitting a fresh named candidate. A submitted name cannot be redrawn. Always fetch before termination.
+
+## Front comparisons
+
+These six fronts all use seed 12345, the [pinned base checkpoint](h3-models.json) and six distilled intervals. The “texture” branch uses two additional evaluations of the same model. The adapter file was fetched. No adapter was loaded. The [replay check](h3_publish.py) rejects graphs with a LoRA node. The same 48 MP prompt can look different from a 16 MP shot because changing the canvas changes the noise grid.
+
+| Comparison | Seconds on A40 | Face, right minus left in stops | Normal turn at upper edge / nearby | Lower edge / nearby |
+| --- | ---: | ---: | ---: | ---: |
+| LCM with revised photo brief, 16.61 MP | 102 | −0.77 | 18.1° / 3.5° | 14.7° / 3.0° |
+| [Same LCM brief at 47.58 MP](http://127.0.0.1:5204/references/?person=orla&a=c47f171daa4a8443ffbea39b55319611c3c4b4159c061aa8679ba56fcaafe2fc&b=1017d514aaee1832f42b3edfaafb4c2327577ba9f418f99b4cdbd4fc814eb857&region=Face) | 250 | −0.71 | 20.6° / 3.9° | 21.9° / 2.5° |
+| [Spectral + texture at 16.61 MP](http://127.0.0.1:5204/references/?person=orla&a=c47f171daa4a8443ffbea39b55319611c3c4b4159c061aa8679ba56fcaafe2fc&b=8cc10de978bf010d7d14d72045291230a05e3d22eb012fb3b89f291ad33be18b&region=Face) | 84 | −0.61 | 17.1° / 4.6° | 19.2° / 3.4° |
+| [Change lighting paragraph](http://127.0.0.1:5204/references/?person=orla&a=8cc10de978bf010d7d14d72045291230a05e3d22eb012fb3b89f291ad33be18b&b=894dd361cccba4df93072a314ab6a0480c863c0ef8cd5c9046a4ee12285e7109&region=Face) | 105 | −0.52 | 19.4° / 3.1° | 18.2° / 3.3° |
+| [Crop both guides](http://127.0.0.1:5204/references/?person=orla&a=894dd361cccba4df93072a314ab6a0480c863c0ef8cd5c9046a4ee12285e7109&b=3251235c1b8dcecb4b3b58d550ce5b8b24f6f73b6b8c6b7a37433dae3d911d0e&region=Face) | 96 | −0.67 | 26.0° / 3.8° | 22.5° / 3.9° |
+| [Change panels to transfers](http://127.0.0.1:5204/references/?person=orla&a=3251235c1b8dcecb4b3b58d550ce5b8b24f6f73b6b8c6b7a37433dae3d911d0e&b=a2a0d97efdb82f7b474dda8957af54b10712482908efee7f9e219e646b91d984&region=Torso&l=nearNormal&r=nearNormal) | 96 | −0.60 | 6.5° / 3.5° | 14.2° / 2.9° |
+
+Use the full face and the native crops. More pixels gave a wider eye span, about 315 versus 195. The larger frame still has shine, smooth cheeks and a high waistband. The spectral sampler added local variation and also darkened the brow. Changing the lighting brief tempered the bias, yet all six exceeded a third of a stop. The face screen uses paired patches in linear sRGB at the forehead, temple and cheek relative to the pupil axis. A pose or pigmentation difference can contribute. A highlight tail cannot diagnose specular reflectance on its own. None is a diffuse texture plate.
+
+The [surface worker](h3_fields.py) runs [Sapiens2](https://huggingface.co/docs/transformers/model_doc/sapiens2) pose, normal and pointmap estimates on the GPU. Keep the 682 × 1,023 whole and 768 × 1,024 torso predictions separate. The latter uses more samples per centimetre. The estimated blue mask is conservative and may miss a dark edge. A four-pixel chord crosses a boundary. Compare the median normal turn with two equal chords centred eight pixels either side, away from the external contour. A coincident natural crease can give a large ratio. The depth ratio uses absolute pointmap Z differences, with no claim to scale.
+
+On copies, a [known flat blue spot](http://127.0.0.1:5204/references/?person=orla&a=a2a0d97efdb82f7b474dda8957af54b10712482908efee7f9e219e646b91d984&b=a2a0d97efdb82f7b474dda8957af54b10712482908efee7f9e219e646b91d984&region=Waist&r=control) changed the estimated normal at its perimeter by a median 3.0–3.9° on these six fronts. The colour-transfer frame changes by 3.73° at the spot and 0.18° on distant foreground. After an affine alignment on the distant region, the corresponding Z changes are 1.07% and 0.23% of the central 98% depth span. This measures predictor sensitivity. Subtracting these numbers from a real seam does not measure pressure.
+
+## Geometry and colour
+
+[Compare a label to the mesh normals](http://127.0.0.1:5204/references/?person=orla&a=855d6d66bc03490b2449895068027e45edce22f56fa81b93705a832bc7c2c695&b=855d6d66bc03490b2449895068027e45edce22f56fa81b93705a832bc7c2c695&region=Torso&l=labels&r=normal). Change the label or angle. The [Phase 1 surface](../../pipeline/sculpt/surface.py) exports and reloads a 53,514-vertex unrigged GLB. The ten cameras are prescribed orthographic projections of one smooth, opaque HM08-based artist’s dummy. Every field comes from visibility on that mesh. [Colour assignments](form_review.py) use object coordinates after rasterisation. No branch reads a clothing contour to change the normals on the mannequin. All ten silhouettes, raw normal vectors and float depths matched a separate re-render after applying both colour variants. This is a pipeline invariant. It cannot certify the shape of the person.
+
+The [first fit](form_fit.py) used the original 765 px front and left-facing profile panels, a fixed 171 cm scale, a pose correction and broad stations at the chest, waist and hips. Smooth interpolation, cross-sections, hands, head and hidden volume are explicit design assumptions. The hand spread and lowered arms in the validation pose approximate the original stance. The guide pose opens the arms. The mesh remains schematic, especially through shoulders, feet and the transition from chest to abdomen.
+
+| Visible outline overlap, below the hair and above the floor | Initial | Adjusted |
+| --- | ---: | ---: |
+| Front, fit | 84.7% | 90.2% |
+| [Profile, fit](http://127.0.0.1:5204/references/?person=orla&a=3f9a7c22ead66d7a5373b3e21adfa6dd3b6729f18786d7550dbc126741d6a1ba&b=3f9a7c22ead66d7a5373b3e21adfa6dd3b6729f18786d7550dbc126741d6a1ba&u=Left&v=Left&l=design) | 74.6% | 88.8% |
+| [Oblique, withheld](http://127.0.0.1:5204/references/?person=orla&a=7f8b4c20e2d59c995474b7227b251b6f46002fc51b97f638ab5e604a4ee2ab23&b=3f9a7c22ead66d7a5373b3e21adfa6dd3b6729f18786d7550dbc126741d6a1ba&u=L+45&v=L+45&l=difference&r=difference) | 84.9% | 86.9% |
+| Rear, withheld | 83.9% | 90.0% |
+
+The median shortfall at the front of the tank in profile fell from 48 to 11 sheet pixels. The two withheld panels were absent from the fitting file. They belong to the same design sheet. The aggregate includes arms and clothing and cannot establish the concealed anatomy. A marked mismatch remains on the oblique’s far shoulder, torso and heel. Preserve this result before further adjustment.
+
+### First H3 edit using the form
+
+The [grey pose guide and Ciara portrait](http://127.0.0.1:5204/references/?person=orla&a=fe5170898f185cd4f3671736da5e9a802ffb6a138a0fc1d4b0407d2a934c97bb&b=fe5170898f185cd4f3671736da5e9a802ffb6a138a0fc1d4b0407d2a934c97bb&l=guide) took 120 s at 16.61 MP after unloading the renderer. The guide defines the projection and opaque colour positions. The portrait owns expression and identity. Compared with [the first transfer attempt](http://127.0.0.1:5204/references/?person=orla&a=a2a0d97efdb82f7b474dda8957af54b10712482908efee7f9e219e646b91d984&b=fe5170898f185cd4f3671736da5e9a802ffb6a138a0fc1d4b0407d2a934c97bb&region=Torso&l=nearNormal&r=nearNormal), the waistband pressure is substantially lower. Measured normal turns are 3.68° upper and 3.27° lower with 2.65° and 2.29° on nearby strips. Thin contours remain. The light reading is −0.39 stops. The [jaw and expression](http://127.0.0.1:5204/references/?person=orla&a=cf8c553178f5325d7050bc587848d1f06029c49db739c78d3497a173472dcc9f&b=fe5170898f185cd4f3671736da5e9a802ffb6a138a0fc1d4b0407d2a934c97bb&region=Face) borrow from the mannequin. Both the text and conditioning changed, so the pair alone cannot establish cause.
+
+## Offline review
+
+Keep the two original H3 directories, the pinned job directories under `.cache/body83/turn/` and the private `form/` bundle. Run from the repository root with the shared server open. No provider key, running pod or model weights are needed.
+
+```sh
+export THRUM_OFFLINE=1 OPENBLAS_NUM_THREADS=1
+.venv/bin/python proof/83-body/h3_review.py
+.venv/bin/python proof/83-body/form_review.py --publish
+.venv/bin/python proof/83-body/h3_publish.py
+```
+
+The [index](h3-turns.json) pins captures, exact graphs, guides where present and verified raw arrays. Retain the private files. A clean checkout has no portrait. Use `collect NAME` and `maps NAME` only during an authorised rental, followed by `h3_publish.py --pin NAME` for newly verified files. The [form source](form_source.py) packs the two panels and public rest mesh. `form prepare` transfers this restricted package and runs the fit on the Canadian pod. Rendering the saved cage in the reviewer is deterministic. The gallery’s download is the reloaded, untextured block-in, not an accepted sculpt.

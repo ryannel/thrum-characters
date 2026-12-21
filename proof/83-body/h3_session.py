@@ -131,10 +131,10 @@ def validate(name):
     return name
 
 
-def connect(action, items):
+def connect(action, items, after=None):
     for name in items:
         validate(name)
-    endpoint = verify(active=action in {"setup", "submit", "geometry", "weights", "fidelity", "renew"},
+    endpoint = verify(active=action in {"setup", "submit", "geometry", "weights", "renew","form"},
                       renew=action == "renew")
     if action == "renew":
         return
@@ -173,46 +173,92 @@ def connect(action, items):
         if digest(CACHE / "portrait.png") != PORTRAIT or digest(CACHE / "body.png") != BODY:
             raise ValueError("Changed original guides")
         send([CACHE / "portrait.png", CACHE / "body.png"], "ComfyUI/input/")
-    elif action in {"weights", "fidelity"}:
-        launch("h3_setup.py " + ("fields" if action == "weights" else action), action)
+    elif action == "weights":
+        launch("h3_setup.py fields", action)
+    elif action == "form":
+        from form_source import ROOT as form
+        source = form / "source.npz"
+        if digest(source) != "d9edbf48fd003d902db2244a320b7dfb0542121cb23dc79f877f2d3561fcc9b9":
+            raise ValueError("Check signed front and profile and public HM08 input")
+        if items == ["prepare"]:
+            send([source])
+        elif items:
+            raise ValueError("Use form prepare once, then form")
+        send([HERE/"form_fit.py"])
+        call("env/bin/python form_fit.py")
+        sp.run(scp + [host + ":" + REMOTE + "/" + f for f in ("cage.json", "cage.npz")] + [form], check=True)
+        out = read(form / "cage.json")
+        if (digest(form/"cage.npz") != out["cage"] or out["source"] != digest(source)
+                or out["script"] != digest(HERE / "form_fit.py")):
+            raise ValueError("Check geometry receipt")
     elif action in {"submit", "geometry"}:
         if not items:
             raise ValueError("Explicit variant list required")
+        if after:
+            validate(after)
+            # Only a successfully finished job can release this explicit dependency.
+            call("timeout 720 sh -c 'until grep -qx FINISHED " + after +
+                 ".log; do grep -q Traceback " + after + ".log && exit 1; sleep 4; done; sleep 1'")
+            if verify(active=True) != endpoint:
+                raise RuntimeError("Endpoint changed during wait")
+        guides = [name for name in items if name == "cast16" or name.startswith("guided_")]
+        if action == "submit" and guides:
+            form = ROOT / "form"
+            proof = read(form/"summary.json")
+            if digest(form/"cage.npz") != proof["inputs"]["cage"]:
+                raise ValueError("Restore the fitted dummy")
+            paths=[]
+            for name in guides:
+                camera="front" if name == "cast16" else name.split("_")[-1]
+                path=form/(camera+"_form.png")
+                if digest(path) != proof["form"]["views"][camera]["guide"]:
+                    raise ValueError("Wrong pose guide")
+                paths.append(path)
+            send(paths, "ComfyUI/input/")
         send([HERE / name for name in CODE if name.endswith(".py")])
         worker = "h3_turn.py" if action == "submit" else "h3_fields.py"
         launch(shlex.join([worker, *items]), action + "_" + items[0])
-    elif action in {"fetch", "maps", "preview", "inspect"}:
+    elif action in {"fetch", "maps", "preview", "inspect", "collect"}:
         for name in items:
             dest = ROOT / name
             dest.mkdir(exist_ok=True)
             take = {"preview": ["preview.png", "face.png"], "fetch": ["receipt.json", "graph.json", "image.png"],
-                    "maps": ["fields.json", "fields.npz"], "inspect": ["guide.png"]}[action]
+                    "maps": ["fields.json", "fields.npz"], "inspect": ["guide.png"],
+                    "collect": ["receipt.json", "graph.json", "image.png", "preview.png", "face.png"]}[action]
+            if action in ("collect","maps"):
+                if action == "collect" and (name == "cast16" or name.startswith(("block_", "guided_"))):
+                    take.append("guide.png")
+                # Wait only for this exact submission. A timeout never queues work.
+                ready = take[0] if action == "maps" else take[-1]
+                call("timeout 720 sh -c 'until test -s " + name + "/" + ready +
+                     "; do sleep 3; done; sleep 1'")
             paths = [host + ":" + REMOTE + "/" + name + "/" + file for file in take]
             sp.run(scp + paths + [dest], check=True)
-            if action == "fetch":
+            if action in {"fetch","collect"}:
                 receipt = read(dest / "receipt.json")
                 if (digest(dest / "image.png") != receipt["sha256"]
                         or digest(dest / "graph.json") != receipt["graph"] or receipt["variant"] != name):
                     raise ValueError(name)
-                print(name, receipt["seconds"], receipt["sha256"])
+                print(name, receipt["seconds"], receipt["sha256"], flush=True)
             if action == "maps":
                 rec = read(dest / "fields.json")
                 if rec["sha256"] != digest(dest / "fields.npz") or rec["image"] != digest(dest / "image.png"):
                     raise ValueError("Map transfer or source mismatch")
-        if action == "fetch" and not (ROOT / "versions.txt").exists():
+        if action in {"fetch", "collect"} and not (ROOT / "versions.txt").exists():
             sp.run(scp + [host + ":" + REMOTE + "/versions.txt", ROOT], check=True)
 
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("action", choices=["quote", "create", "recover", "status", "renew", "setup", "weights",
-                                        "fidelity", "upload", "submit", "geometry", "logs", "progress", "fetch",
-                                        "maps", "preview", "inspect", "terminate"])
+                                        "upload", "submit", "geometry", "logs", "progress", "fetch",
+                                        "maps", "preview", "inspect", "collect", "form", "terminate"])
     cli.add_argument("items", nargs="*")
+    cli.add_argument("--after", help="Require FINISHED in the named pod log before a planned batch")
     args = cli.parse_args()
     if args.action == "terminate":
         terminate(ROOT)
     elif args.action in {"create", "recover", "quote", "status"}:
         dict(create=create, recover=recover, quote=quote, status=verify)[args.action]()
     else:
-        connect(args.action, args.items)
+        connect(args.action, args.items, args.after)

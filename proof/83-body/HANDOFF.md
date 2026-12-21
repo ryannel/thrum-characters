@@ -2,7 +2,7 @@
 
 21 December 2026 · [Current production path](../../docs/roadmap.md#current-production-path) · [Open weights and RunPod](open-weights.md)
 
-For the H3 Image study continue with [Orla’s controlled edits](H3-TURN.md) and its single-use rental controller. Keep the two original graphs readable through [offline replay](H3-IMAGE.md#offline-replay). Do not resume a stopped pod or use the old creation script to repeat the new study.
+Start with [the controlled H3 study](H3-TURN.md#front-comparisons), [the reloaded 3D form](H3-TURN.md#geometry-and-colour) and [offline replay](H3-TURN.md#offline-review). Retain the independent surface predictions, including the failures. The new form is an explicit shape hypothesis with fixed cameras. Its surface maps and the Sapiens2 predictions answer different questions. Do not feed the latter straight into the fit. Keep the two original graphs readable through [earlier replay](H3-IMAGE.md#offline-replay). Do not resume a stopped pod or use the old creation script to repeat the new study.
 
 **New design branch** · [Orla with Ciara's facial reference](H3-IMAGE.md) explores a user-requested change of likeness and build with MiniMax H3 Image. The portrait supplements the approved front panel for this experiment. Keep these candidates separate from the signed design and the earlier Nano Banana views below.
 

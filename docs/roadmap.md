@@ -97,6 +97,9 @@ Start with Nano Banana and keep the base hairless until Phase 7. Judge [candidat
 
   - 21 December 2026 · [H3 Image controls and camera study](../proof/83-body/H3-TURN.md) · The Canadian A40 reported a two-hour provider stop at creation. The [bounded controller](../proof/83-body/h3_session.py) limits renewals and keeps credentials off the GPU. Compare native results with one fixed portrait, then measure pose and surface fields before accepting cameras.
 
+  - 21 December 2026 · [Six base H3 fronts](../proof/83-body/H3-TURN.md#front-comparisons) failed the flat-light or garment checks. Changing [coverage wording](http://127.0.0.1:5204/references/?person=orla&a=3251235c1b8dcecb4b3b58d550ce5b8b24f6f73b6b8c6b7a37433dae3d911d0e&b=a2a0d97efdb82f7b474dda8957af54b10712482908efee7f9e219e646b91d984&region=Torso&l=nearNormal&r=nearNormal) reduced the upper normal turn from 26° to 6.5°. The waistband remains. A flat spot alone moved predicted normals. Keep inferred maps separate from geometry.
+  - 21 December 2026 · [Fixed mannequin and colour layers](http://127.0.0.1:5204/references/?person=orla&a=855d6d66bc03490b2449895068027e45edce22f56fa81b93705a832bc7c2c695&b=855d6d66bc03490b2449895068027e45edce22f56fa81b93705a832bc7c2c695&region=Torso&l=labels&r=normal) · The reloaded GLB supplied identical depth and normals through label changes at ten cameras. The [reserved views](../proof/83-body/H3-TURN.md#geometry-and-colour) improved from 84.9% to 86.9% oblique outline overlap and 83.9% to 90.0% rear. The fitted form is a hypothesis from two clothed panels. Face, underlying shape and colour transfer remain unapproved.
+
 ### Earlier Phase 2 evidence
 
 The completed 2.1–2.7 trials below used the earlier inputs. Their approvals cover the recorded technical experiments only. Keep both holdouts reserved.

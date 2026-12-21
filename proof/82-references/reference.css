@@ -40,6 +40,22 @@ summary{cursor:pointer;color:var(--mint)}
 #annotation{padding:10px;background:var(--panel)}
 label,input{flex:1}
 #metrics{overflow-wrap:anywhere;font-size:13px}
+.h3 #people{flex:1 1 270px;min-width:0;flex-wrap:nowrap;overflow-x:auto}
+.h3 #people button{white-space:nowrap;flex-shrink:0}
+.h3 #set .line{flex:1 1 180px}
+.h3 #set{gap:10px;align-items:center}
+.h3 #tabs{gap:5px 13px;font-size:13px}
+.h3 #tabs a{border-bottom:1px solid transparent}
+.h3 #tabs a:hover{border-color:currentColor;text-decoration:none}
+.h3 #tabs a:focus-visible{outline:2px solid currentColor}
+.h3 #cards .film:has(button:only-child){display:none}
+.h3 article .line{flex-wrap:wrap}
+.h3 .readout{font-size:12px}
+.h3 #metrics details{padding:9px 0}
+.h3 #metrics summary{font-weight:550;margin-bottom:4px}
+.h3 #angleNumbers td:last-child{color:var(--gold)}
+.h3 #explain p{max-width:130ch}
+.h3 #metrics details p{font:11px/1.5 ui-monospace,monospace}
 @media(max-width:980px){header{gap:9px}.pick{max-width:53%}article a{display:none}.line{gap:5px}button,select{padding:7px}article .line{min-height:88px}}
 @media(max-width:700px){#cards,#metrics{grid-template-columns:1fr}figure{height:42vh}.line{gap:4px}header span{margin-right:auto}header nav{order:4;flex-wrap:nowrap;overflow:auto;width:100%}article .line{min-height:0}#pixels{margin-left:0}#finding{width:100%}#regions{width:100%;flex-wrap:nowrap;overflow:auto}#links{margin-left:0}}
 #links{display:grid;grid-template-columns:repeat(2,1fr)}
@@ -129,6 +145,8 @@ th:first-child,td:first-child{text-align:left}
 #angleNumbers{font-variant-numeric:tabular-nums;font-size:13px}
 #angleNumbers tr:first-child{background:var(--panel)}
 #angleTable caption{white-space:normal}
+#lightNumbers{font-size:13px;font-variant-numeric:tabular-nums}
+#lightTable caption{white-space:normal}
 @media(max-width:980px){.angles .sources{grid-template-columns:repeat(4,1fr)}}
 #opening{margin:8px 0 12px;font-size:13px;border-top:1px solid var(--line);padding-top:10px}
 #opening label{flex:1 1 320px;max-width:505px;gap:8px;margin-left:10px}

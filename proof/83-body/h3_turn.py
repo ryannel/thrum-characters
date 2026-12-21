@@ -9,10 +9,26 @@ from h3_block import VIEWS, guide
 STD = (3328, 4992)
 INPUT = HERE / "ComfyUI/input"
 PHOTO = (HERE / "h3-photo.txt").read_text().strip()
+PIGMENT = ("Her new coverage consists of opaque ultramarine colour transfers bonded flush to her skin. "
+           "Two compact circular transfers fully cover her chest on each side. A separate low V transfer covers the "
+           "entire pelvic area and continues underneath to full seat coverage. Its upper corners end well inside "
+           "the outline of the hips, leaving both outer hips clear. The transfers are solid blue and entirely opaque. "
+           "They follow the relaxed body exactly. Even at their edges only the colour changes. The surface texture, "
+           "sheen and gradient of light flow uninterrupted over every colour boundary.")
+INK = PHOTO[:PHOTO.index("Replace the green")] + PIGMENT + PHOTO[PHOTO.index(" Stand upright"):]
+FLAT = ("A cross-polarised studio colour capture in a diffuse light tent. White light reaches every surface "
+        "equally from the front, sides and above. Both sides of the face and body have the same exposure. "
+        "Soft frontal fill reaches beneath the chin and arms. Matte diffuse colour, no visible shine, reflected "
+        "hotspots, rim light, glossy highlights, directional shadows or gradient across the background. "
+        "Keep the fine variation of bare skin, uneven cheek colour and irregular small marks without makeup, "
+        "smoothing, added grain, colour grading or sharpening. Neutral white balance. Plain uniform light grey "
+        "paper floor and backdrop. The photograph has no lettering.")
 FRONTS = {
     "photo48": ("lcm", SIZE), "photo16": ("lcm", STD), "texture16": ("texture", STD),
+    "flat16": ("texture", STD),
     "spectral16": ("spectral", STD), "euler16": ("euler", STD),
-    "tight16": ("texture", STD), "faith16": ("texture", STD), "tight48": ("texture", SIZE),
+    "tight16": ("texture", STD), "ink16": ("texture", STD),
+    "tight48": ("texture", SIZE),
 }
 DIRECTIONS = {
     "left45": "A front three-quarter photograph. Her face, chest, knees and toes all point diagonally towards the LEFT edge of the frame and towards the viewer. Both eyes are visible, with the far eye foreshortened.",
@@ -53,14 +69,33 @@ def from_result(name):
 
 
 def design(name):
+    if name == "cast16":
+        prompt = (
+            "The grey mannequin in <Picture 1> is <Subject 1>. The adult woman in <Picture 2> is <Subject 2>. "
+            "The target image is a single head-to-toe reference photograph of <Subject 2>, aged 26, for a 3D figure modelling studio. "
+            "Only the framing, exact outline below the chin, pose and position of opaque blue colour come from <Subject 1>. "
+            "Match its standing proportions, shoulder line, waist, forward projection, hip width and the spacing of her fingers and toes. "
+            "Her head is level and she looks directly at the camera. Her expression, eyelids, jaw, eyebrows, green eyes, "
+            "cheek colour and fine scattered freckles come from <Subject 2>. She has a completely bald scalp and bare ears. "
+            "She is fully covered at the chest, pelvis and seat by opaque matte ultramarine pigment transfers in exactly the blue regions "
+            "of <Subject 1>. At their boundaries only the colour changes. The natural curves continue undisturbed through the blue. "
+            "A colour-calibrated scan photograph with broad, even illumination from a symmetrical array of cross-polarised sources "
+            "all around the lens and subject, including below the lens. Matte skin reflects the same soft light on both sides, "
+            "with no hotspots or cast shadows. Preserve fine facial lines, faint capillaries and the variation in pigment on the arms "
+            "and legs in the unretouched file. The entire figure is in focus on seamless uniform pale grey. No lettering.")
+        return dict(prompt=prompt,guides=["front_form.png","portrait.png"],sampler="texture",
+                    size=STD,view="front",angle=[0,0],source="form")
     if name in FRONTS:
         sampler, size = FRONTS[name]
         files = ["body.png", "portrait.png"]
-        if name.startswith(("tight", "faith")):
-            files[0] = take(INPUT / "body.png", "shoulders_down.png", (0, 248, 765, 1312))
+        if name.startswith(("tight", "ink")):
+            files[0] = take(INPUT / "body.png", "shoulders_down.png", (0, 270, 765, 1312))
             files[1] = take(INPUT / "portrait.png", "face_crop.png", (100, 102, 940, 1026))
-        return dict(prompt=PHOTO, guides=files, size=size, sampler=sampler,
-                    lora=1.0 if name == "faith16" else 0, view="front")
+        prompt = INK if name == "ink16" else PHOTO
+        if name.startswith(("tight", "ink", "flat")):
+            prompt = prompt.split("Soft overcast")[0] + FLAT
+        return dict(prompt=prompt, guides=files, size=size, sampler=sampler,
+                    lora=0, view="front")
     method, anchor, view = name.split("_")
     files = [from_result(anchor)]
     if method == "sheet":
@@ -68,7 +103,8 @@ def design(name):
                   "full-length photographs of <Subject 1> in a single row. From left to right the views are straight front, "
                   "exact left-facing profile, straight back and exact right-facing profile. All photographs have identical "
                   "scale, floor line, camera height and expression. Each shows one full person and the same stationary pose. " + KEEP)
-        return dict(prompt=prompt, guides=files, size=(6656, 3072), sampler="texture", view="sheet")
+        return dict(prompt=prompt.replace(KEEP, KEEP.split("The background")[0]+FLAT), guides=files,
+                    size=(6656, 3072), sampler="texture", view="sheet")
     yaw, pitch = VIEWS[view]
     az = "left" if yaw > 0 else "right"
     tilt = f"{abs(pitch)} degrees {'above' if pitch>0 else 'below'} horizontal" if pitch else "level at waist height"
@@ -88,7 +124,8 @@ def design(name):
                    "of <Subject 1> from a new camera. ")
     else:
         raise ValueError(name)
-    return dict(prompt=binding + change + " " + DIRECTIONS[view] + " " + KEEP,
+    return dict(prompt=binding + change + " " + DIRECTIONS[view] + " " + KEEP.split("The background")[0] +
+                "Keep her entire figure in focus, crown through soles with clear margins on all sides. " + FLAT,
                 guides=files, size=STD, sampler="texture", view=view, angle=[yaw, pitch])
 
 
@@ -118,7 +155,7 @@ def main(names):
         data = graph(name, nodes, spec)
         render(name, data, spec)
         previews(name)
-        if name.startswith("block_"):
+        if name.startswith("block_") or spec.get("source")=="form":
             shutil.copyfile(INPUT / spec["guides"][0], HERE / name / "guide.png")
     print("FINISHED", flush=True)
 

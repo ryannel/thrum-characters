@@ -56,8 +56,7 @@ def graph(variant, nodes, spec=None):
         spec = dict(guides=["body.png"] + (["portrait.png"] if variant == "portrait" else []),
                     prompt=prompt(variant), size=SIZE, sampler="lcm")
     if spec.get("lora"):
-        model = nodes["LoraLoaderModelOnly"](model=model, lora_name="H3_Image_Fidelity_E10.safetensors",
-                                             strength_model=spec["lora"])
+        raise ValueError("This capture uses the base checkpoint alone")
     inputs = {f"images.image_{i}": nodes["LoadImage"](image=name)[0]
               for i, name in enumerate(spec["guides"], 1)}
     cond, latent = nodes["MiniMaxH3ImageConditioning"](
