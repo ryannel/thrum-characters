@@ -12,6 +12,33 @@ From the repository root, use the [installed tools](../../README.md#install-the-
 
 Choose two sheets and a region. The filmstrip switches both cameras when the angle exists on both sides. Drag and wheel affect both. Hold Shift to change just one. **1∶1** resets the magnification to one display pixel per source pixel. Mark the symptom and record the suspected cause separately, copy the link and open it again in a fresh session. The hash on each side opens its review record. The original source SHA and crop rectangle identify a pixel even when a new set supersedes this one. Native colours are decoded from the archived PNG or JPEG. The skin proxy thresholds warm pixels inside the main silhouette against blue clothing. It can include eyes, mouth or hair. It measures projected coverage only.
 
+## Selected sets
+
+Start at [Orla](http://127.0.0.1:5204/references/?set=2b7f55e07ae73c67b333b9ad75b8817ff8621a42d977e0fbd3007c4b63a076f4). **Turn** starts with the angles free. The other tabs compare aligned regions. **Coverage mask** shows candidate colour pixels in white. **Coverage** toggles the smaller measurement windows. The report below the panels explains registration, cost, limitations and the rough probes. Pick an experiment in the comparison menu to leave the selected set. Preserve the entire copied URL. `set` pins the evaluation and decision, `a` and `b` pin specific image records, and `mx` and `my` store a pixel in the displayed tile. A hash link opens its data. Failure to resolve a build leaves inspection open.
+
+From the repo root, before any provider work, plan an offline replay with [sets.py](sets.py). [Approvals](approvals.json) bind an assessment to a technical report, source checksums, cost and derivation choices. [Capture receipts](captures.json) pin the conditioning graph. The [study registry](sources.json) also contains negative controls, which are unnecessary for a selected replay.
+
+```sh
+export THRUM_OFFLINE=1
+.venv/bin/python proof/82-references/sets.py plan orla
+.venv/bin/python proof/82-references/sets.py replay orla
+.venv/bin/python proof/82-references/sets.py export orla --group body --view Front --output .cache/references82/orla-front.npz
+.venv/bin/python proof/82-references/review_check.py --full orla
+.venv/bin/python proof/82-references/offline_proof.py orla
+```
+
+Replay accepts several names. It reports each missing file, attempts the other names and returns failure for unresolved gaps. Restore the exact input and rerun. `offline_proof.py` tests this in a temporary copy. It needs the local environment, native build tools, the archived landmarker and only the originals in the plan. It excludes submission credentials, the generation program, provider receipts and the viewer cache. The browser check needs Playwright, Chromium (or `--chrome /path/to/executable`), the running viewer and the archived early Orla cut study for the historical-link test. The browser only connects to loopback.
+
+Use a fresh output filename for each export. Other examples are `--group head --view Front` and `--group detail --view Sole`. Read the NPZ with `allow_pickle=False`. `colour`, `foreground`, `valid`, `depth`, `normal`, `blueCoverage`, `colourCandidate` and `lowConfidence` all share a grid. The body export includes `nativeColour` and `nativeColourCandidate` at double resolution. Map a field pixel centre to the mean centre of its 2 × 2 source samples. Normal vectors use camera X right, Y up, Z towards lens. Unsupported samples have NaN depth and zero normal. `derivedNormals` marks slopes computed locally. Preserve this dependency even at points outside the uncertainty band.
+
+Body grey values use (grey − 128) / 224, the hand and foot atlas (grey − 128) / 900, both nominal metres towards the lens. The head uses the earlier inverse distance palette and the prior fit's orientation only. Each source has its own local frame and estimated scale. Treat all depth as relative. The reported body cameras are effective estimates on the 600 px fit grid. Cardinal orientations stay fixed. Do not copy offsets into another grid unscaled. The three hand and three foot views describe a requested anatomical right side. A visible wrist or ankle cut is intentional. Check pose and actual handedness before any left-side inference.
+
+### New evidence and acceptance
+
+[generate.py](generate.py) plans a subject by default. Its budget includes one 8K body and five 4K requests, no automatic retries. Use the existing reviewed 137-clean hairless turn, its two fields and an adult design. Confirm the plan against the authorised scope before the separate `--submit PLAN_PIN` operation. Input changes invalidate the pin. A started request occupies its slot even on failure. The optional normal pass has a predefined local derivative alternative. A 400 there permits the independent hand and foot requests. A quota error stops the batch. Never move a failed submission out of the way to generate a replacement. Preserve both first attempts before any holdout repair.
+
+After inspecting the raw images, use `intake.py NAME` to verify the response and parent bytes, record the candidate, compute any axis correction and publish the crops. Run `sets.py evaluate NAME` offline, inspect it in the viewer, and check [the review procedure](../80-surface/thrum-merge-review/SKILL.md). Use `sets.py accept NAME --pin REPORT_DIGEST --decision 'findings and exclusions'` only for usable evidence. A failed gate cannot be overridden by the note. Replaying a signed-off set never repeats intake or requests a new judgement. The decision concerns reference usefulness and carries no distribution licence.
+
 ## Replay the exploration
 
 Use the reviewed local sources in [sources.json](sources.json). Keep the originals and receipts under `.cache/references82/inputs/<person>/<role>/first/`. The receipts contain private prompts and provider information. Retain the Phase 1 and earlier study inputs at the paths in [bank.py](bank.py). The archived detector is `.cache/face_landmarker.task`. No provider is contacted.
@@ -61,8 +88,10 @@ export THRUM_OFFLINE=1
 .venv/bin/python proof/82-references/revision.py beach recut > .cache/references82/revision.json
 .venv/bin/python proof/82-references/coverage_study.py multi scan zones beach recut contour core scanmaps zonemaps recutmaps contourslope > .cache/references82/coverage.json
 .venv/bin/python proof/82-references/refits.py orla contourslope --counts 4 rear6 8 > .cache/references82/orla-contourslope.json
-.venv/bin/python proof/82-references/challenge.py --half > .cache/references82/challenge.json
+.venv/bin/python proof/82-references/challenge.py --planes > .cache/references82/challenge.json
 .venv/bin/python proof/82-references/parts.py orla arun mara ivar ren
+.venv/bin/python proof/82-references/normal_study.py
+.venv/bin/python proof/82-references/normal_control.py
 .venv/bin/python proof/82-references/ledger.py
 ```
 

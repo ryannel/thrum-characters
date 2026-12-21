@@ -11,7 +11,11 @@ from PIL import Image
 from measure import cell
 from sculpt.store import atomic
 
-VERSION = "local-plane-v1"
+
+def version(role):
+    from layouts import PLANE_ROLES
+
+    return "plane-6mm-v1" if role in PLANE_ROLES else "local-plane-v1"
 
 
 def estimate(z, valid, scale, radius):
@@ -80,24 +84,68 @@ def encode(n, valid):
     return result
 
 
-def tile(raw, height):
+def tile(raw, height, method):
     gray = raw.astype("f").mean(2)
     valid = gray > 8
     yy = np.nonzero(valid)[0]
     if not len(yy):
         raise ValueError("Empty depth tile")
     scale = np.ptp(yy) / height
-    n, _ = estimate((gray - 128) / 224, valid, scale, max(3, round(0.006 * scale)))
+    if method == "plane-6mm-v1":
+        n, _ = plane((gray - 128) / 224, valid, scale, 0.006)
+    elif method == "local-plane-v1":
+        n, _ = estimate((gray - 128) / 224, valid, scale, max(3, round(0.006 * scale)))
+    else:
+        raise ValueError("Unrecognised depth derivative")
     return encode(n, valid)
 
 
-def derive(src, target, grid, height):
+def derive(src, target, grid, height, method):
     with Image.open(src) as depth:
         result = Image.new("RGB", depth.size)
         for i in range(grid[0] * grid[1]):
             crop = cell(depth, i, grid)
             raw = np.asarray(depth.crop(crop).convert("RGB"))
-            result.paste(Image.fromarray(tile(raw, height)), crop)
+            result.paste(Image.fromarray(tile(raw, height, method)), crop)
     buf = io.BytesIO()
     result.save(buf, format="PNG", compress_level=2)
     atomic(target, buf.getvalue())
+
+
+def plane(z, valid, scale, sigma_m):
+    """Gaussian-weighted local plane, with masked offsets and no background depth."""
+    if not valid.any() or scale <= 0 or sigma_m <= 0 or not np.isfinite(z[valid]).all():
+        raise ValueError("Invalid plane inputs")
+    sigma = max(1.0, scale * sigma_m)
+    radius = int(np.ceil(sigma * 2.6))
+    t = np.arange(-radius, radius + 1, dtype="f") / sigma
+    w = np.exp(-0.5 * t * t)
+    w /= w.sum()
+    # Exclude the antialiased background transition from local regressions.
+    interior = cv2.erode(valid.astype("uint8"), np.ones((3, 3), "uint8")) > 0
+    use = interior.astype("f")
+    dz = np.where(interior, z, 0).astype("f")
+
+    def sums(image, i, j):
+        return cv2.sepFilter2D(
+            image, -1, w * t**i, w * t**j, borderType=cv2.BORDER_CONSTANT
+        )
+
+    s = sums(use, 0, 0)
+    inv = 1 / np.maximum(s, 1e-6)
+    x, y, v = sums(use, 1, 0), sums(use, 0, 1), sums(dz, 0, 0)
+    xx = sums(use, 2, 0) - x * x * inv
+    yy = sums(use, 0, 2) - y * y * inv
+    xy = sums(use, 1, 1) - x * y * inv
+    xv = sums(dz, 1, 0) - x * v * inv
+    yv = sums(dz, 0, 1) - y * v * inv
+    det = xx * yy - xy * xy
+    factor = scale / sigma / np.maximum(det, 1e-7)
+    dx = (xv * yy - yv * xy) * factor
+    dy = (yv * xx - xv * xy) * factor
+    n = np.stack([-dx, dy, np.ones_like(z)], 2)
+    n /= np.linalg.norm(n, axis=2, keepdims=True)
+    n[~valid] = 0
+    residual = np.abs((v - x * dx * sigma / scale - y * dy * sigma / scale) * inv - z)
+    unreliable = (det < 0.02) | (s < 0.75) | (residual > 0.015) | ~valid
+    return n, unreliable

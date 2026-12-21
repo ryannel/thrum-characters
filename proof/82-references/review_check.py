@@ -1,0 +1,149 @@
+"""Exercise the shared viewer on saved studies, including failure and fresh-session paths."""
+
+import argparse
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+from playwright.sync_api import sync_playwright
+import json
+
+ROOT = Path(__file__).resolve().parents[2]
+STORE = ROOT / ".cache/references82"
+URL = "http://127.0.0.1:5204/"
+LEGACY = "references/?a=6969c7fce4cd24e276e5e2405c04bab44aad013d6a964a08fac477496c82579c&b=91d39fdd98f2017fb81b5aaaf65d14c54784057f077fbef80d7da503ae430436&person=orla&region=Torso&study=cut&areas=1"
+
+
+def check(browser, names, full=False):
+    errors = []
+
+    def visit(path, w=1360, ready=True):
+        page = browser.new_page(
+            viewport=dict(width=w, height=900), device_scale_factor=1
+        )
+
+        def local(route):
+            if route.request.url.startswith(URL):
+                route.continue_()
+            else:
+                errors.append("Remote " + route.request.url)
+                route.abort()
+
+        page.route("**/*", local)
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(URL + path)
+        if ready:
+            page.wait_for_selector("body[data-ready=true], #error:not([hidden])")
+            assert not page.locator("#error").is_visible(), page.locator(
+                "#error"
+            ).inner_text()
+            assert page.evaluate(
+                "document.documentElement.scrollWidth <= innerWidth"
+            ), path
+        else:
+            page.wait_for_selector("#error:not([hidden])")
+        return page
+
+    page = visit(LEGACY)
+    assert "32.2%" in page.locator(".windows").first.inner_text()
+    assert "83.7%" in page.locator(".windows").last.inner_text()
+    page.locator("#pixels").click()
+    assert "1.00×" in page.locator(".readout").first.inner_text()
+    page.locator("#mark").click()
+    page.locator("canvas").first.click(position={"x": 130, "y": 150})
+    page.locator("#note").fill("Fractional zoom & skin?")
+    page.locator("#cause").fill("Test a colour edge")
+    page.locator("#report").evaluate("el=>el.open=false")
+    page.locator("#copy").click()
+    page.wait_for_function("document.getElementById('copy').textContent!=='Copy link'")
+    current = page.url
+    query = parse_qs(urlsplit(current).query)
+    assert query["on"] == ["a"] and query["mx"] and query["my"]
+    page.close()
+    page = visit(current[len(URL) :])
+    assert page.locator("#note").input_value() == "Fractional zoom & skin?"
+    assert page.locator("#cause").input_value() == "Test a colour edge"
+    assert page.locator("figure i").first.is_visible()
+    assert page.url == current
+    page.locator(".view").first.select_option("Rear")
+    page.wait_for_function("new URLSearchParams(location.search).get('u')==='Rear'")
+    assert page.locator(".view").last.input_value() == "Rear"
+    assert not page.locator("#annotation").is_visible()
+    page.close()
+    missing = visit("references/?set=" + "0" * 64, ready=False)
+    assert "Missing" in missing.locator("#error").inner_text()
+    missing.close()
+    with (STORE / "review/catalog.json").open() as f:
+        index = json.load(f)
+    for name in names:
+        pointer = index[name]["contour"]["review"]
+        expected = json.loads((STORE / "review" / (pointer + ".json")).read_text())
+        page = visit("references/?set=" + pointer + "&tab=transfer&evidence=1")
+        assert "eligible colours" in page.locator(".readout").last.inner_text()
+        assert page.locator("#report").evaluate("el=>el.open")
+        assert page.locator("#directions tbody tr").count() == 8
+        assert page.locator("#evidence tbody tr").count() == 5
+        assert ("Approved" in page.locator("#verdict").inner_text()) == bool(
+            expected["review"]
+        )
+        links = page.locator("#links a").evaluate_all("els=>els.map(el=>el.href)")
+        assert len(links) == 4
+        page.locator("#tabs button", has_text="Part maps").click()
+        page.wait_for_function(
+            "document.body.dataset.ready==='true' && new URLSearchParams(location.search).get('tab')==='part'"
+        )
+        assert page.locator(".channel").first.input_value() == "depth"
+        assert page.locator(".view").first.input_value() == "Palm"
+        page.close()
+        for w in [390, 768, 1280] if full else [390]:
+            mobile = visit("references/?set=" + pointer, w)
+            mobile.screenshot(path=STORE / f"review-{name}-{w}.png", full_page=True)
+            mobile.close()
+        if full:
+            for i, link in enumerate(links):
+                assert link.startswith(URL + "sculpt/?")
+                p = browser.new_page(viewport=dict(width=1290, height=880))
+                p.route(
+                    "**/*",
+                    lambda route: (
+                        route.continue_()
+                        if route.request.url.startswith(URL)
+                        else route.abort()
+                    ),
+                )
+                p.on("pageerror", lambda e: errors.append(str(e)))
+                p.goto(link)
+                p.wait_for_load_state("networkidle")
+                assert p.locator("main").is_visible(), p.locator("body").inner_text()[
+                    :250
+                ]
+                assert (
+                    parse_qs(urlsplit(p.url).query)["a"]
+                    == parse_qs(urlsplit(link).query)["a"]
+                )
+                if i < 2:
+                    p.screenshot(path=STORE / f"rough-{name}-{i}.png", full_page=True)
+                p.close()
+        print(name, pointer, "restored", flush=True)
+    assert not errors, errors
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("names", nargs="+")
+    cli.add_argument("--full", action="store_true")
+    cli.add_argument("--chrome")
+    args = cli.parse_args()
+    with sync_playwright() as pw:
+        exe = args.chrome
+        if not exe and not Path(pw.chromium.executable_path).exists():
+            candidates = sorted(
+                (Path.home() / "Library/Caches/ms-playwright").glob(
+                    "chromium_headless_shell-*/*/chrome-headless-shell"
+                )
+            )
+            if candidates:
+                exe = str(candidates[-1])
+        browser = pw.chromium.launch(
+            executable_path=exe, args=["--enable-unsafe-swiftshader"]
+        )
+        check(browser, args.names, args.full)
+        browser.close()

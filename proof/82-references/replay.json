@@ -1,0 +1,92 @@
+{
+  "name": "orla",
+  "inputs": 9,
+  "source": "20f017a8389c8eef905c1acce35825ec58c0782e712bdf9ca21ba688816d0308",
+  "results": {
+    "cold": {
+      "elapsed": 68.646,
+      "peakMiB": 1602.9,
+      "report": "c4edf1a9a8d578be2a872a31bb24b0923f375c8a7aa4795eb8a63ea6b8288161",
+      "review": "2b7f55e07ae73c67b333b9ad75b8817ff8621a42d977e0fbd3007c4b63a076f4",
+      "stages": {
+        "evidence": "build",
+        "rough checks": "build",
+        "colour selector": "build"
+      },
+      "issues": []
+    },
+    "cached1": {
+      "elapsed": 1.48,
+      "peakMiB": 316.1,
+      "report": "c4edf1a9a8d578be2a872a31bb24b0923f375c8a7aa4795eb8a63ea6b8288161",
+      "review": "2b7f55e07ae73c67b333b9ad75b8817ff8621a42d977e0fbd3007c4b63a076f4",
+      "stages": {
+        "evidence": "reuse",
+        "rough checks": "reuse",
+        "colour selector": "reuse"
+      },
+      "issues": []
+    },
+    "cached2": {
+      "elapsed": 1.254,
+      "peakMiB": 316.1,
+      "report": "c4edf1a9a8d578be2a872a31bb24b0923f375c8a7aa4795eb8a63ea6b8288161",
+      "review": "2b7f55e07ae73c67b333b9ad75b8817ff8621a42d977e0fbd3007c4b63a076f4",
+      "stages": {
+        "evidence": "reuse",
+        "rough checks": "reuse",
+        "colour selector": "reuse"
+      },
+      "issues": []
+    },
+    "cached3": {
+      "elapsed": 1.278,
+      "peakMiB": 315.9,
+      "report": "c4edf1a9a8d578be2a872a31bb24b0923f375c8a7aa4795eb8a63ea6b8288161",
+      "review": "2b7f55e07ae73c67b333b9ad75b8817ff8621a42d977e0fbd3007c4b63a076f4",
+      "stages": {
+        "evidence": "reuse",
+        "rough checks": "reuse",
+        "colour selector": "reuse"
+      },
+      "issues": []
+    },
+    "missing": {
+      "elapsed": 0.747,
+      "peakMiB": null,
+      "report": null,
+      "review": null,
+      "stages": {},
+      "issues": [
+        "Missing .cache/references82/inputs/orla/contour/first/image.png"
+      ]
+    },
+    "damaged": {
+      "elapsed": 0.951,
+      "peakMiB": null,
+      "report": null,
+      "review": null,
+      "stages": {},
+      "issues": [
+        "Changed .cache/references82/inputs/orla/contour/first/image.png"
+      ]
+    },
+    "restored": {
+      "elapsed": 2.333,
+      "peakMiB": 955.3,
+      "report": "c4edf1a9a8d578be2a872a31bb24b0923f375c8a7aa4795eb8a63ea6b8288161",
+      "review": "2b7f55e07ae73c67b333b9ad75b8817ff8621a42d977e0fbd3007c4b63a076f4",
+      "stages": {
+        "evidence": "reuse",
+        "rough checks": "reuse",
+        "colour selector": "reuse"
+      },
+      "issues": []
+    }
+  },
+  "providerRequests": 0,
+  "reviewCalls": 0,
+  "retries": 0,
+  "python": "3.13.17",
+  "environment": "Copied scripts and source bytes, empty home and no provider entry points or payment receipts. Python audit hook rejects network calls."
+}

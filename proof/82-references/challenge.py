@@ -52,7 +52,7 @@ def calibrate(proxy, mask, height, angle):
     )
 
 
-def evaluate(trials, compact=None):
+def evaluate(trials, compact=None, derived=None):
     name, role = "orla", "fine-check"
     cache = Cache(HOME, False)
     spec = read(LOCK)[name][role]
@@ -111,8 +111,23 @@ def evaluate(trials, compact=None):
         if read(LOCK)["orla"]["half"]["parent"] != spec["parent"]:
             raise ValueError("The reduced fields refer to a different source")
         pairs.extend(("half-" + label, compact[label]["key"]) for label in stages)
+    if derived:
+        registry = read(LOCK)["orla"]
+        if not compact or any(
+            registry["halfplane"]["files"][k] != registry["half"]["files"][k]
+            for k in ("colour", "depth")
+        ):
+            raise ValueError("Unmatched normal experiment")
+        pairs.extend(("plane-" + label, derived[label]["key"]) for label in stages)
+        pairs.extend(
+            ("half-" + label, compact[label]["key"])
+            for label in ("4-depth", "rear6-depth", "8-depth")
+        )
     for label, original in pairs:
         d = record(original)
+        if label.startswith("plane-"):
+            d["stage"] = label
+            d["label"] = "Derived · " + d["label"]
         if label.startswith("half-"):
             d["stage"] = label
             d["label"] = "4K · " + d["label"]
@@ -149,13 +164,15 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--half", action="store_true")
+    parser.add_argument("--planes", action="store_true")
     args = parser.parse_args()
     counts = [4, 6, 8, "front6", "rear6"]
     print(
         json.dumps(
             evaluate(
                 compare("orla", "fine", counts),
-                compare("orla", "half", counts) if args.half else None,
+                compare("orla", "half", counts) if args.half or args.planes else None,
+                compare("orla", "halfplane", counts) if args.planes else None,
             ),
             indent=2,
         )

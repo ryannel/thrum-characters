@@ -1,6 +1,7 @@
 """Small public checks for Phase 2. Never contact an image service."""
 
 import importlib.util
+import os
 from pathlib import Path
 import tempfile
 import sys
@@ -9,18 +10,26 @@ from unittest.mock import patch
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "proof/82-references"))
-
-# Use an isolated module name for the study's capture entry point.
+STUDY = ROOT / "proof/82-references"
 
 
+# Other studies use the same local import names, notably capture and ledger.
+# Isolate this study and preserve unrelated imports and environment settings.
 def local(name):
-    spec = importlib.util.spec_from_file_location(
-        "reference_" + name, ROOT / f"proof/82-references/{name}.py"
-    )
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
+    names = {f.stem for f in STUDY.glob("*.py")}
+    prior = {k: sys.modules.pop(k) for k in names if k in sys.modules}
+    try:
+        with patch.object(sys, "path", [str(STUDY), *sys.path]), patch.dict(os.environ):
+            spec = importlib.util.spec_from_file_location(
+                "reference_" + name, STUDY / (name + ".py")
+            )
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            return mod
+    finally:
+        for k in names:
+            sys.modules.pop(k, None)
+        sys.modules.update(prior)
 
 
 bank = local("bank")
@@ -188,3 +197,115 @@ class SlopeTest(unittest.TestCase):
         np.testing.assert_array_equal(encoded[0, 0], 0)
         self.assertGreater(encoded[10, 12, 0], 127)
         self.assertLess(encoded[10, 12, 1], 128)
+
+
+class ContractTest(unittest.TestCase):
+    def test_mask_excludes_accessory_region_and_blue_boundaries(self):
+        views = local("reference_views")
+        col = np.full((1000, 500, 3), [74, 48, 36], dtype="uint8")
+        col[235:320, 160:340] = [10, 40, 208]
+        col[65:69, 240:249] = [248, 249, 250]
+        mask = np.zeros((1000, 500), "uint8")
+        mask[:, :400] = 1
+        blue, near, eligible = views.material_masks(
+            col, mask.astype(bool), [0, 0, 400, 1000]
+        )
+        self.assertTrue(blue[241, 210])
+        self.assertTrue(near[322, 241])
+        self.assertFalse(eligible[66, 244])
+        self.assertTrue(eligible[335, 244])
+        self.assertFalse(eligible[200, 420])
+        self.assertFalse((eligible & near).any())
+
+    def test_derived_map_uses_masked_plane(self):
+        slopes = local("slopes")
+        y, x = np.indices((120, 100))
+        z = 0.001 * (0.26 * x + 0.11 * y)
+        good = (x > 10) & (x < 90) & (y > 9)
+        z[~good] = np.nan
+        n, uncertain = slopes.plane(z, good, 1000, 0.006)
+        target = np.array([-0.26, 0.11, 1])
+        np.testing.assert_allclose(
+            n[50, 50], target / np.linalg.norm(target), atol=0.0002
+        )
+        self.assertFalse(uncertain[50, 50])
+        self.assertTrue(uncertain[50, 11])
+        self.assertTrue((n[~good] == 0).all())
+
+    def test_changed_parent_invalidates_set_before_generation(self):
+        sets = local("sets")
+        import copy
+
+        cap, selected = sets.inputs("orla")
+        self.assertEqual(len(list(sets.required("orla", selected))), 9)
+        altered = copy.deepcopy(cap)
+        altered["slots"]["contour-detail"]["parent"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "Wrong conditioning"):
+            sets.check_bundle(altered, selected)
+        selected["contour"]["height"] = 1
+        with self.assertRaisesRegex(ValueError, "Differing"):
+            sets.check_bundle(cap, selected)
+
+    def test_empty_offline_cache_never_submits(self):
+        gen = local("generate")
+        with (
+            patch.dict("os.environ", THRUM_OFFLINE="1"),
+            patch.object(gen, "plan", side_effect=AssertionError),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "Offline"):
+                gen.generate("orla", "untrusted")
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(gen.capture, "BANK", Path(tmp)),
+            patch.object(
+                gen, "planned", return_value=({"calls": 1, "parent": "fake"}, None)
+            ),
+            patch.object(gen, "ledger", return_value={"attempts": []}),
+        ):
+            planned = gen.plan("orla")
+            self.assertEqual(planned["remainingCalls"], 6)
+            self.assertEqual(planned["forecastUSD"], 1.75)
+            self.assertEqual(planned["retries"], 0)
+            self.assertEqual(planned["slots"]["contour-detail"]["state"], "waiting")
+            folder = gen.slot("orla", "contour")
+            folder.mkdir(parents=True)
+            self.assertEqual(gen.plan("orla")["remainingCalls"], 0)
+
+    def test_failed_slots_are_never_resubmitted(self):
+        from unittest.mock import Mock
+
+        gen = local("generate")
+        counts = {}
+
+        def fake_send(path, expected, attachment):
+            role = path.parent.name
+            counts[role] = counts.get(role, 0) + 1
+            if role == gen.OPTIONAL:
+                raise RuntimeError("HTTP 400")
+
+        def fake_status(name, role, expected):
+            if role not in counts:
+                return dict(state="new")
+            if role == gen.OPTIONAL:
+                return dict(state="failed", http=400)
+            return dict(state="ready", sha256="0" * 64)
+
+        with (
+            patch.dict("os.environ", THRUM_OFFLINE="0"),
+            patch.object(
+                gen, "planned", return_value=({"calls": 1, "parent": "fake"}, None)
+            ),
+            patch.object(gen, "ledger", return_value={"attempts": []}),
+            patch.object(gen, "status", fake_status),
+            patch.object(gen.capture, "BANK", Path("/not-an-existing-test-folder")),
+            patch.object(gen.capture, "send", Mock(side_effect=fake_send)),
+        ):
+            pin = gen.plan("orla")["pin"]
+            with self.assertRaises(ValueError):
+                gen.generate("orla", "stale")
+            self.assertEqual(counts, {})
+            gen.generate("orla", pin)
+            new = gen.plan("orla")
+            gen.generate("orla", new["pin"])
+            self.assertEqual(new["remainingCalls"], 0)
+            self.assertEqual(counts, {r: 1 for r in gen.SLOTS})

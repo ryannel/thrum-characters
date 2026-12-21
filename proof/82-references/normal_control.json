@@ -1,0 +1,606 @@
+{
+  "A": {
+    "strict": {
+      "key": "8e13fe740adfaecffb986080646e260a83f0d336d0097120f413c0e6576da0f0",
+      "checks": {
+        "Check A": {
+          "iou": 0.9170009976862171,
+          "missed": 159,
+          "outside": 3751,
+          "depth": {
+            "valid": 43358,
+            "covered": 43199,
+            "missing": 159,
+            "coverage": 0.9963328566815812,
+            "tolerance": 0.015,
+            "within": 0.7191752387102727,
+            "agreeing": 31182,
+            "median": 0.006002053618431091,
+            "p95": 0.07845965027809143,
+            "worstObserved": 0.18987834453582764,
+            "signedMedianObserved": 0.005928024649620056,
+            "coveredP95": 0.07546350359916687,
+            "passed": false
+          },
+          "angle": {
+            "valid": 43358,
+            "covered": 43199,
+            "missing": 159,
+            "coverage": 0.9963328566815812,
+            "tolerance": 25.0,
+            "within": 0.7000784169011486,
+            "agreeing": 30354,
+            "median": 15.107011795043945,
+            "p95": 62.2705192565918,
+            "worstObserved": 170.92242431640625,
+            "signedMedianObserved": 15.041025161743164,
+            "coveredP95": 60.764041900634766,
+            "passed": false
+          }
+        },
+        "Check B": {
+          "iou": 0.9241271359624331,
+          "missed": 207,
+          "outside": 3283,
+          "depth": {
+            "valid": 42715,
+            "covered": 42508,
+            "missing": 207,
+            "coverage": 0.995153927191853,
+            "tolerance": 0.015,
+            "within": 0.763010651995786,
+            "agreeing": 32592,
+            "median": 0.005266830325126648,
+            "p95": 0.053987763822078705,
+            "worstObserved": 0.22356541454792023,
+            "signedMedianObserved": 0.005141805857419968,
+            "coveredP95": 0.05183366313576698,
+            "passed": false
+          },
+          "angle": {
+            "valid": 42715,
+            "covered": 42508,
+            "missing": 207,
+            "coverage": 0.995153927191853,
+            "tolerance": 25.0,
+            "within": 0.7786491864684537,
+            "agreeing": 33260,
+            "median": 13.569196701049805,
+            "p95": 52.20668411254883,
+            "worstObserved": 149.06143188476562,
+            "signedMedianObserved": 13.498567581176758,
+            "coveredP95": 50.39218521118164,
+            "passed": false
+          }
+        }
+      }
+    },
+    "depth": {
+      "key": "566e86500ea9f75f7abdc7260f1dd34bbceffb7c228b165dbd1cfa5442fa0561",
+      "checks": {
+        "Check A": {
+          "iou": 0.9531122437722027,
+          "missed": 162,
+          "outside": 1963,
+          "depth": {
+            "valid": 43358,
+            "covered": 43196,
+            "missing": 162,
+            "coverage": 0.9962636652982149,
+            "tolerance": 0.015,
+            "within": 0.8776465704137645,
+            "agreeing": 38053,
+            "median": 0.0005987957119941711,
+            "p95": 0.05265319347381592,
+            "worstObserved": 0.1807173788547516,
+            "signedMedianObserved": 0.00011656247079372406,
+            "coveredP95": 0.04942759871482849,
+            "passed": false
+          },
+          "angle": {
+            "valid": 43358,
+            "covered": 43196,
+            "missing": 162,
+            "coverage": 0.9962636652982149,
+            "tolerance": 25.0,
+            "within": 0.7751741316481388,
+            "agreeing": 33610,
+            "median": 8.727717399597168,
+            "p95": 69.93880462646484,
+            "worstObserved": 173.5360107421875,
+            "signedMedianObserved": 8.667022705078125,
+            "coveredP95": 67.94000244140625,
+            "passed": false
+          }
+        },
+        "Check B": {
+          "iou": 0.9550912314563368,
+          "missed": 159,
+          "outside": 1842,
+          "depth": {
+            "valid": 42715,
+            "covered": 42556,
+            "missing": 159,
+            "coverage": 0.9962776542198291,
+            "tolerance": 0.015,
+            "within": 0.9091653985719302,
+            "agreeing": 38835,
+            "median": 0.0005053281784057617,
+            "p95": 0.02931593358516693,
+            "worstObserved": 0.19757482409477234,
+            "signedMedianObserved": 9.735673666000366e-05,
+            "coveredP95": 0.028442980721592903,
+            "passed": false
+          },
+          "angle": {
+            "valid": 42715,
+            "covered": 42556,
+            "missing": 159,
+            "coverage": 0.9962776542198291,
+            "tolerance": 25.0,
+            "within": 0.847196535174997,
+            "agreeing": 36188,
+            "median": 7.025241851806641,
+            "p95": 57.27775573730469,
+            "worstObserved": 176.14791870117188,
+            "signedMedianObserved": 6.998384952545166,
+            "coveredP95": 55.18000030517578,
+            "passed": false
+          }
+        }
+      }
+    },
+    "exact": {
+      "key": "831717675b307525476b143938bd6a360328c9c0927db50fbbdd6ba1a2c6dc9c",
+      "checks": {
+        "Check A": {
+          "iou": 0.9335764690649345,
+          "missed": 97,
+          "outside": 2981,
+          "depth": {
+            "valid": 43358,
+            "covered": 43261,
+            "missing": 97,
+            "coverage": 0.99776281193782,
+            "tolerance": 0.015,
+            "within": 0.7717606900687302,
+            "agreeing": 33462,
+            "median": 0.00445885956287384,
+            "p95": 0.06814759224653244,
+            "worstObserved": 0.18278387188911438,
+            "signedMedianObserved": 0.004411652684211731,
+            "coveredP95": 0.06647393107414246,
+            "passed": false
+          },
+          "angle": {
+            "valid": 43358,
+            "covered": 43261,
+            "missing": 97,
+            "coverage": 0.99776281193782,
+            "tolerance": 25.0,
+            "within": 0.7734904746528899,
+            "agreeing": 33537,
+            "median": 10.480740547180176,
+            "p95": 59.10264587402344,
+            "worstObserved": 171.1233367919922,
+            "signedMedianObserved": 10.447152137756348,
+            "coveredP95": 58.1310920715332,
+            "passed": false
+          }
+        },
+        "Check B": {
+          "iou": 0.9374229617890474,
+          "missed": 126,
+          "outside": 2717,
+          "depth": {
+            "valid": 42715,
+            "covered": 42589,
+            "missing": 126,
+            "coverage": 0.9970502165515627,
+            "tolerance": 0.015,
+            "within": 0.8082874868313239,
+            "agreeing": 34526,
+            "median": 0.004050388932228088,
+            "p95": 0.04388226196169853,
+            "worstObserved": 0.2165234386920929,
+            "signedMedianObserved": 0.003980189561843872,
+            "coveredP95": 0.04320569708943367,
+            "passed": false
+          },
+          "angle": {
+            "valid": 42715,
+            "covered": 42589,
+            "missing": 126,
+            "coverage": 0.9970502165515627,
+            "tolerance": 25.0,
+            "within": 0.8445042725038043,
+            "agreeing": 36073,
+            "median": 9.221989631652832,
+            "p95": 46.95951843261719,
+            "worstObserved": 173.98609924316406,
+            "signedMedianObserved": 9.19175910949707,
+            "coveredP95": 45.656185150146484,
+            "passed": false
+          }
+        }
+      }
+    },
+    "derived": {
+      "key": "bdc3350146b60c9aeef801447f5541dcc4e0088614db3d9e7aacbf510aa3f570",
+      "checks": {
+        "Check A": {
+          "iou": 0.9328704202876674,
+          "missed": 98,
+          "outside": 3015,
+          "depth": {
+            "valid": 43358,
+            "covered": 43260,
+            "missing": 98,
+            "coverage": 0.9977397481433645,
+            "tolerance": 0.015,
+            "within": 0.7717145624798192,
+            "agreeing": 33460,
+            "median": 0.004600446205586195,
+            "p95": 0.06792647391557693,
+            "worstObserved": 0.1826125979423523,
+            "signedMedianObserved": 0.004552584141492844,
+            "coveredP95": 0.06585399806499481,
+            "passed": false
+          },
+          "angle": {
+            "valid": 43358,
+            "covered": 43260,
+            "missing": 98,
+            "coverage": 0.9977397481433645,
+            "tolerance": 25.0,
+            "within": 0.7627658102310992,
+            "agreeing": 33072,
+            "median": 11.940705299377441,
+            "p95": 58.861427307128906,
+            "worstObserved": 175.55381774902344,
+            "signedMedianObserved": 11.898791313171387,
+            "coveredP95": 58.02693557739258,
+            "passed": false
+          }
+        },
+        "Check B": {
+          "iou": 0.9382460467779589,
+          "missed": 113,
+          "outside": 2691,
+          "depth": {
+            "valid": 42715,
+            "covered": 42602,
+            "missing": 113,
+            "coverage": 0.9973545592883062,
+            "tolerance": 0.015,
+            "within": 0.8063443755121151,
+            "agreeing": 34443,
+            "median": 0.004132091999053955,
+            "p95": 0.043798211961984634,
+            "worstObserved": 0.2163541465997696,
+            "signedMedianObserved": 0.004058577120304108,
+            "coveredP95": 0.043198876082897186,
+            "passed": false
+          },
+          "angle": {
+            "valid": 42715,
+            "covered": 42602,
+            "missing": 113,
+            "coverage": 0.9973545592883062,
+            "tolerance": 25.0,
+            "within": 0.8340863865152757,
+            "agreeing": 35628,
+            "median": 10.205842018127441,
+            "p95": 47.83741760253906,
+            "worstObserved": 173.09913635253906,
+            "signedMedianObserved": 10.178912162780762,
+            "coveredP95": 46.358585357666016,
+            "passed": false
+          }
+        }
+      }
+    }
+  },
+  "B": {
+    "strict": {
+      "key": "22b4683b4972878333a633a7c7d1bd5abe558aec97f15c6ad14ac57a7b9908d0",
+      "checks": {
+        "Check A": {
+          "iou": 0.9148392509820373,
+          "missed": 135,
+          "outside": 4331,
+          "depth": {
+            "valid": 48111,
+            "covered": 47976,
+            "missing": 135,
+            "coverage": 0.9971939889006672,
+            "tolerance": 0.015,
+            "within": 0.655421837001933,
+            "agreeing": 31533,
+            "median": 0.007122263312339783,
+            "p95": 0.07943946123123169,
+            "worstObserved": 0.28603535890579224,
+            "signedMedianObserved": 0.007042757235467434,
+            "coveredP95": 0.07773971557617188,
+            "passed": false
+          },
+          "angle": {
+            "valid": 48111,
+            "covered": 47976,
+            "missing": 135,
+            "coverage": 0.9971939889006672,
+            "tolerance": 25.0,
+            "within": 0.6866828791752406,
+            "agreeing": 33037,
+            "median": 16.503583908081055,
+            "p95": 60.85980987548828,
+            "worstObserved": 152.37118530273438,
+            "signedMedianObserved": 16.44772720336914,
+            "coveredP95": 59.8740348815918,
+            "passed": false
+          }
+        },
+        "Check B": {
+          "iou": 0.9236844664915864,
+          "missed": 176,
+          "outside": 3747,
+          "depth": {
+            "valid": 47658,
+            "covered": 47482,
+            "missing": 176,
+            "coverage": 0.996307020856939,
+            "tolerance": 0.015,
+            "within": 0.7372529271056276,
+            "agreeing": 35136,
+            "median": 0.005545884370803833,
+            "p95": 0.07144606858491898,
+            "worstObserved": 0.25335752964019775,
+            "signedMedianObserved": 0.005438461899757385,
+            "coveredP95": 0.06968241930007935,
+            "passed": false
+          },
+          "angle": {
+            "valid": 47658,
+            "covered": 47482,
+            "missing": 176,
+            "coverage": 0.996307020856939,
+            "tolerance": 25.0,
+            "within": 0.7428553443283394,
+            "agreeing": 35403,
+            "median": 14.66446304321289,
+            "p95": 56.33873748779297,
+            "worstObserved": 134.39871215820312,
+            "signedMedianObserved": 14.619304656982422,
+            "coveredP95": 54.247894287109375,
+            "passed": false
+          }
+        }
+      }
+    },
+    "depth": {
+      "key": "b6604d993e403d4c43532bd3ecbb8d68b69522ffb8f649979159e908656265f4",
+      "checks": {
+        "Check A": {
+          "iou": 0.9554603427660423,
+          "missed": 166,
+          "outside": 2069,
+          "depth": {
+            "valid": 48111,
+            "covered": 47945,
+            "missing": 166,
+            "coverage": 0.9965496456111907,
+            "tolerance": 0.015,
+            "within": 0.8587848932676518,
+            "agreeing": 41317,
+            "median": 0.0006498992443084717,
+            "p95": 0.05473214387893677,
+            "worstObserved": 0.26541751623153687,
+            "signedMedianObserved": 0.00016756728291511536,
+            "coveredP95": 0.052036114037036896,
+            "passed": false
+          },
+          "angle": {
+            "valid": 48111,
+            "covered": 47945,
+            "missing": 166,
+            "coverage": 0.9965496456111907,
+            "tolerance": 25.0,
+            "within": 0.7592442476772464,
+            "agreeing": 36528,
+            "median": 9.199163436889648,
+            "p95": 68.2251968383789,
+            "worstObserved": 174.1121826171875,
+            "signedMedianObserved": 9.149001121520996,
+            "coveredP95": 65.97586822509766,
+            "passed": false
+          }
+        },
+        "Check B": {
+          "iou": 0.9541004041094513,
+          "missed": 202,
+          "outside": 2081,
+          "depth": {
+            "valid": 47658,
+            "covered": 47456,
+            "missing": 202,
+            "coverage": 0.9957614671198959,
+            "tolerance": 0.015,
+            "within": 0.8803348860632003,
+            "agreeing": 41955,
+            "median": 0.0005384907126426697,
+            "p95": 0.042385250329971313,
+            "worstObserved": 0.23362837731838226,
+            "signedMedianObserved": 0.0001261672005057335,
+            "coveredP95": 0.039838869124650955,
+            "passed": false
+          },
+          "angle": {
+            "valid": 47658,
+            "covered": 47456,
+            "missing": 202,
+            "coverage": 0.9957614671198959,
+            "tolerance": 25.0,
+            "within": 0.8197994040874564,
+            "agreeing": 39070,
+            "median": 7.297794818878174,
+            "p95": 57.33810043334961,
+            "worstObserved": 172.84042358398438,
+            "signedMedianObserved": 7.259256362915039,
+            "coveredP95": 54.44339370727539,
+            "passed": false
+          }
+        }
+      }
+    },
+    "exact": {
+      "key": "1afba3ff1807c0265f64f07b34792bce79fbdbe9d3fabc310a6af2033c585c0c",
+      "checks": {
+        "Check A": {
+          "iou": 0.9326174340252831,
+          "missed": 84,
+          "outside": 3386,
+          "depth": {
+            "valid": 48111,
+            "covered": 48027,
+            "missing": 84,
+            "coverage": 0.998254037538193,
+            "tolerance": 0.015,
+            "within": 0.7175490012679013,
+            "agreeing": 34522,
+            "median": 0.005239516496658325,
+            "p95": 0.07109711319208145,
+            "worstObserved": 0.28261446952819824,
+            "signedMedianObserved": 0.005190938711166382,
+            "coveredP95": 0.06935224682092667,
+            "passed": false
+          },
+          "angle": {
+            "valid": 48111,
+            "covered": 48027,
+            "missing": 84,
+            "coverage": 0.998254037538193,
+            "tolerance": 25.0,
+            "within": 0.760075658373345,
+            "agreeing": 36568,
+            "median": 11.733579635620117,
+            "p95": 57.98443603515625,
+            "worstObserved": 174.09219360351562,
+            "signedMedianObserved": 11.705975532531738,
+            "coveredP95": 57.25558853149414,
+            "passed": false
+          }
+        },
+        "Check B": {
+          "iou": 0.9367834206690043,
+          "missed": 105,
+          "outside": 3104,
+          "depth": {
+            "valid": 47658,
+            "covered": 47553,
+            "missing": 105,
+            "coverage": 0.9977968022157875,
+            "tolerance": 0.015,
+            "within": 0.7833312350497293,
+            "agreeing": 37332,
+            "median": 0.004203617572784424,
+            "p95": 0.06070058047771454,
+            "worstObserved": 0.24345393478870392,
+            "signedMedianObserved": 0.004163622856140137,
+            "coveredP95": 0.059628937393426895,
+            "passed": false
+          },
+          "angle": {
+            "valid": 47658,
+            "covered": 47553,
+            "missing": 105,
+            "coverage": 0.9977968022157875,
+            "tolerance": 25.0,
+            "within": 0.8186453481052499,
+            "agreeing": 39015,
+            "median": 10.00417709350586,
+            "p95": 51.055423736572266,
+            "worstObserved": 174.06063842773438,
+            "signedMedianObserved": 9.968896865844727,
+            "coveredP95": 50.08564376831055,
+            "passed": false
+          }
+        }
+      }
+    },
+    "derived": {
+      "key": "178466eee1a163d1f8a5cd7a5217d3116db0cc6a0806a6b601e6ff3688fbfaf5",
+      "checks": {
+        "Check A": {
+          "iou": 0.9321655370632902,
+          "missed": 111,
+          "outside": 3382,
+          "depth": {
+            "valid": 48111,
+            "covered": 48000,
+            "missing": 111,
+            "coverage": 0.9976928353183264,
+            "tolerance": 0.015,
+            "within": 0.7156991124690819,
+            "agreeing": 34433,
+            "median": 0.005413487553596497,
+            "p95": 0.07152548432350159,
+            "worstObserved": 0.28084877133369446,
+            "signedMedianObserved": 0.005355828907340765,
+            "coveredP95": 0.0694282129406929,
+            "passed": false
+          },
+          "angle": {
+            "valid": 48111,
+            "covered": 48000,
+            "missing": 111,
+            "coverage": 0.9976928353183264,
+            "tolerance": 25.0,
+            "within": 0.7468354430379747,
+            "agreeing": 35931,
+            "median": 12.811639785766602,
+            "p95": 58.83343505859375,
+            "worstObserved": 175.28598022460938,
+            "signedMedianObserved": 12.773824691772461,
+            "coveredP95": 57.8682746887207,
+            "passed": false
+          }
+        },
+        "Check B": {
+          "iou": 0.9362980769230769,
+          "missed": 139,
+          "outside": 3094,
+          "depth": {
+            "valid": 47658,
+            "covered": 47519,
+            "missing": 139,
+            "coverage": 0.9970833857904234,
+            "tolerance": 0.015,
+            "within": 0.7792815476939863,
+            "agreeing": 37139,
+            "median": 0.0043249428272247314,
+            "p95": 0.06070190668106079,
+            "worstObserved": 0.2436237931251526,
+            "signedMedianObserved": 0.004249099642038345,
+            "coveredP95": 0.05932282283902168,
+            "passed": false
+          },
+          "angle": {
+            "valid": 47658,
+            "covered": 47519,
+            "missing": 139,
+            "coverage": 0.9970833857904234,
+            "tolerance": 25.0,
+            "within": 0.8022577531579168,
+            "agreeing": 38234,
+            "median": 11.12311840057373,
+            "p95": 52.74586486816406,
+            "worstObserved": 162.023681640625,
+            "signedMedianObserved": 11.080994606018066,
+            "coveredP95": 51.328460693359375,
+            "passed": false
+          }
+        }
+      }
+    }
+  }
+}

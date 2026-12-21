@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id)
 const names=['a','b'],angles=['u','v'],channels=['l','r']
 const pct=n=>(100*n).toFixed(1)+'%'
 const title=s=>s[0].toUpperCase()+s.slice(1)
-let s,catalog,rows,panels,mark=false,revision=0
+let s,catalog,rows,panels,report,wrapper,mark=false,revision=0
 function fail(e){
   $('error').textContent=e.message+' · Inspection open. Restore the exact bank or return to /references/.'
   $('error').hidden=false
@@ -43,7 +43,7 @@ function choose(i,key){
   let angle=s[view]
   if(!catalog[s.person][key].views.includes(angle))angle=catalog[s.person][key].views[0]
   clear()
-  navigate({...s,[names[i]]:catalog[s.person][key].key,[view]:angle,[channels[i]]:'colour',study:null})
+  navigate({...s,[names[i]]:catalog[s.person][key].key,[view]:angle,[channels[i]]:'colour',study:null,tab:null})
 }
 function frame(i){return rows[i].frames[s[angles[i]]]}
 function useView(i,v){
@@ -130,9 +130,16 @@ function draw(){
     }
     const label=[p.image.width+' × '+p.image.height+' px',(ratio*v.scale).toFixed(2)+'×']
     if(f.face)label.push('Mouth '+Math.round(f.face.mouth)+' px','Eyes '+Math.round(f.face.pupil)+' px')
-    if(f.skin)label.push(pct(f.skin)+' warm pixels')
+    if(s[channels[i]]==='transfer')label.push(pct(report.transfer[s[angles[i]]].portion)+' eligible colours')
+    else if(f.skin)label.push(pct(f.skin)+' warm pixels')
     if(f.profile)label.push('Peak '+f.profile.peak+'% down','Projection '+(f.profile.prominence*rows[i].inputs.height).toFixed(1)+' mm*')
+    if(rows[i].inputs.normalSource&&s[channels[i]]==='normal')label.push('Derived from depth')
     if(f.depthIoU)label.push('Map overlap '+pct(f.depthIoU)+' / '+pct(f.normalIoU))
+    const camera=report?.rough.cameras[s[angles[i]]]
+    if(camera&&report.keys[rows[i].role]===s[names[i]]&&rows[i].kind==='body'){
+      const shown=camera.search?.angle
+      label.push(shown?'Fit '+shown.join('° / ')+'°':'Nominal '+camera.angle[0]+'°')
+    }
     p.get('.readout').textContent=label.join(' · ')
   }
   $('status').textContent=s.on?s.on.toUpperCase()+' · pixel '+s.mx+', '+s.my:s.native?'Source pixels · display zoom':'Linked framing · '+s.region
@@ -197,7 +204,7 @@ async function update(){
     const p=panels[i],f=frame(i)
     if(!f||!Object.hasOwn(f.images,s[channels[i]]))throw Error('Unavailable view or channel')
     options(p.get('.view'),row.views.map(k=>[k,k]),s[angles[i]],v=>useView(i,v))
-    options(p.get('.channel'),Object.keys(f.images).map(k=>[k,k==='skin'?'Skin proxy':k==='canonical'?'Decoded normals':title(k)]),s[channels[i]],v=>{
+    options(p.get('.channel'),Object.keys(f.images).map(k=>[k,k==='skin'?'Skin proxy':k==='transfer'?'Colour eligibility':k==='canonical'?'Decoded normals':title(k)]),s[channels[i]],v=>{
       s[channels[i]]=v
       update().catch(fail)
     })
@@ -222,6 +229,16 @@ async function update(){
   $('copy').disabled=false
 }
 const studies={
+  palm:['2.4   /   Right palm','contour','contour-detail','Front','Hand','Is the palm facing the same way?',
+    'Compare the thumb, finger spread and wrist width. The body determines scale. The detail sheet has its own wrist rotation and illumination. A new spot on that sheet is unconfirmed.','colour','colour','Palm'],
+  sole:['2.4   /   Outside of foot','contour','contour-detail','Right','Feet','How close are the two foot profiles?',
+    'Match the floor and compare the heel, arch and toes. The right edge is the toe end in both views. Select Sole on the close sheet to inspect the underside.','colour','colour','Outside'],
+  planes:['2.5   /   Filtered slopes','zoneslope','zoneplane','Front','Torso','What is noise in the depth measurement?',
+    'Same range values on both sides. A takes two short line fits. B uses a local plane with Gaussian weights at a 6 mm nominal scale. Smoothing reduces banding while losing narrow bends and occlusions.','normal','normal'],
+  controlslopes:['2.5   /   Separate or derived','zonemaps','zoneplane','Front','Torso','Can a computed slope replace a separate normal?',
+    'A is predicted from the source colour. B comes from the predicted depth in the same frame. The fields share a source. Compare the lip of the upper mask and the ridges on the torso.','normal','normal'],
+  smoothv:['2.5   /   V mask fields','contourplane','contourplane','Front','Torso','What do the available V mask fields contain?',
+    'A is the registered depth. B is a smoothed slope of A, calculated locally after the provider blocked the normal request. It cannot provide independent evidence. Inspect the shoulders, fingers and occluded areas.','depth','normal'],
   contour:['2.1   /   V-shaped masks','zones','contour','Front','Fit','Can we expose the neckline and hips while keeping the back clear?',
     'Same eight face guides. A uses broad masks. B specifies a V neckline and higher leg openings as colour attributes. Use Coverage, Neckline and Hips to check the local change. Turn to Left and Right for apparent shape.'],
   back:['2.1   /   Back coverage','recut','contour','Rear','Fit','What did the swimwear hide?',
@@ -306,13 +323,135 @@ function openStudy(k){
   const set=catalog[s.person]
   navigate({person:s.person,study:k,a:set[a].key,b:set[b].key,u,v,region,l,r})
 }
+const sections={turn:'Turn',transfer:'Coverage mask',face:'Face',skin:'Cheek',hands:'Palm',feet:'Foot',depth:'Depth',slopes:'Normals',part:'Part maps'}
+function preset(k){
+  if(!Object.hasOwn(sections,k))throw Error('Missing set section')
+  const [head,body,field,detail]=report.roles
+  const channel=group=>Object.values(report.metrics.maps[group].axes).includes('invert')?'canonical':'normal'
+  const [a,b,u,v,region,l='colour',r='colour']={
+    turn:[body,body,'Front','Rear','Fit'],
+    transfer:[body,body,'Front','Front','Fit','colour','transfer'],
+    face:[body,head,'Front','Front','Face'],
+    skin:[body,head,'Front','Front','Cheek'],
+    hands:[body,detail,'Front','Palm','Hand'],
+    feet:[body,detail,'Right','Outside','Feet'],
+    depth:[field,field,'Left','Left','Torso','colour','depth'],
+    slopes:[field,field,'Front','Front','Torso','colour',channel('body')],
+    part:[detail,detail,'Palm','Palm','Fit','depth',channel('detail')]
+  }[k]
+  return {a:report.keys[a],b:report.keys[b],u,v,region,l,r,tab:k,...(k==='turn'?{free:'1'}:{})}
+}
+function showTab(){
+  const wanted=preset(s.tab)
+  if(s.a!==wanted.a||s.b!==wanted.b)throw Error('Wrong images for this review')
+  const m=report.metrics,p=m.parts
+  const map=report.bodyNormal==='colour prediction'?'A separate prediction from the full body colour.':'Computed from depth. Banding can look like muscle or folds. No additional surface evidence.'
+  const [topic,reason]={
+    turn:['Why this set?',wrapper.review?.decision||'Candidate under review. Compare front and rear colour coverage, pose and marks. The two angles start unlocked. Use the other tabs for measurements and registration.'],
+    transfer:['Where can the body supply colour?','White shows candidate pixels at native resolution. Black excludes the head, opaque blue, silhouette and a safety margin. Shadows and non-skin details still need review. The head sheet supplies the ears and face.'],
+    face:['Front and oblique correspondence','Matching face structure on the front and two obliques scores '+Object.values(m.faces).map(n=>n==null?'unknown':n.toFixed(2)).join(' / ')+'. Inspect the nose, cheeks and jaw. This similarity check does not establish identity on its own.'],
+    skin:['Which marks survived?','The mouth spans '+Math.round(m.mouth)+' pixels on the body. Aligned cheek correlations are '+m.cheeks.correlation.broad.toFixed(2)+' for broad structures and '+m.cheeks.correlation.fine.toFixed(3)+' for fine detail. Prefer the head sheet here. The pore pattern is unverified.'],
+    hands:['Inspect the right palm','Projected hand length '+p.projectedHandMm+' mm at design height. Wrist-aligned outline overlap '+pct(p.palm.iou)+'. '+(p.wristUncertain?'The wrist estimate reached a search limit. ':'')+'Check thumb side, spread, wrist twist and third finger. New creases are hypotheses.'],
+    feet:['Inspect the outside and sole','Projected foot length '+p.projectedFootMm+' mm. Outline overlap after length alignment '+pct(p.footIoU)+'. Select Sole on the right. The underside is a separate prediction.'],
+    depth:['How much of the outline matches?','Minimum body mask overlap '+pct(m.maps.body.minIoU)+'. This is a relative near-bright field. Ignore the apparent metric range. Inspect the chest contour, wrist occlusion and ankle.'],
+    slopes:['Where did the slopes come from?',map+' Check the colour edges and contact folds. Concealed shape remains uncertain.'],
+    part:['Read the palm scale with care','5th–95th percentile depth range '+p.nominalPalmRangeMm+' mm at the requested scale. The projected thumb-edge width is about '+p.thumbEdgeWidthMm+' mm. The cut, pose and scale differ.']
+  }[s.tab]
+  $('topic').textContent=topic
+  $('reason').textContent=reason
+}
+function table(id,caption,columns,lines){
+  const t=$(id)
+  t.createCaption().textContent=caption
+  const head=t.createTHead().insertRow()
+  for(const col of columns){
+    const c=document.createElement('th')
+    c.scope='col'
+    c.textContent=col
+    head.append(c)
+  }
+  const body=t.createTBody()
+  for(const cells of lines){
+    const r=body.insertRow()
+    for(const value of cells)r.insertCell().textContent=value
+  }
+}
+function renderReport(){
+  const m=report.metrics,c=report.cost,r=report.rough
+  const ok=Boolean(wrapper.review)
+  $('set').hidden=$('report').hidden=false
+  $('set').dataset.approved=String(ok)
+  $('verdict').textContent=title(s.person)+' · '+(ok?'Approved':report.reasons.length?'Flagged':'Candidate')+' · '+report.version
+  $('budget').textContent=c.images+'/'+c.requests+' delivered · $'+c.usd.toFixed(2)+' est.'+(c.unpriced?' + '+c.unpriced+' unpriced':'')+' · '+(report.limitations?'Derived body normals':'Separate body normals')
+  $('stamp').href='data/'+wrapper.report+'.json'
+  $('stamp').textContent=wrapper.report.slice(0,8)+' ↗'
+  for(const [k,v] of Object.entries(sections))if(k!=='transfer'||report.transfer)button($('tabs'),v,()=>navigate({set:s.set,person:s.person,...preset(k)}),k===(s.tab||(!s.a?'turn':null)))
+  const links=[
+    ['Wrist loss','rear6-both','rear6-fit',0,'errors'],
+    ['Chest profile','rear6-both','rear6-fit',2,'clay'],
+    ['4 vs 6 unseen','4-both','rear6-both',1,'errors'],
+    ['8 views','8-both','8-fit',7,'errors']
+  ]
+  for(const [label,a,b,v,mode] of links){
+    const link=document.createElement('a')
+    link.href='/sculpt/?'+new URLSearchParams({a:r.models[a].key,b:r.models[b].key,v,mode,source:mode==='errors'?'mask':'source'})
+    link.textContent=label+' ↗'
+    $('links').append(link)
+  }
+  const text=[
+    wrapper.review?.decision,
+    report.reasons.length?'Open checks · '+report.reasons.join(', '):null,
+    report.limitations?report.limitations+'. Computed slopes inherit the depth errors.':null,
+    'Eight level views preserve coverage. Six of them can supply a first fit. Two front obliques stay out of that comparison. The ten head views are reused. The six hand and foot views supply local shape at a different scale.',
+    'Mask overlap, worst view · '+Object.entries(m.maps).map(([k,value])=>k+' '+pct(value.minIoU)).join(' · ')+'. Orientation checks use silhouette and depth slopes. Review the decoded channels when axes reverse.',
+    'Front vs reflected rear '+pct(m.body.facing)+' · Mirrored side views '+pct(m.body.sides)+' · Height spread '+pct(m.body.spread)+' · Nominal height '+report.height+' m. Coverage windows count projected pixels.',
+    c.requests+' submissions, '+c.retries+' retries, '+Math.round(c.seconds)+' seconds of API time. Forecast $'+c.forecast.toFixed(2)+'. Previous head costs excluded. No open licence assumed.'
+  ]
+  for(const line of text.filter(Boolean)){
+    const p=document.createElement('p')
+    p.textContent=line
+    $('assessment').append(p)
+  }
+  table('evidence','Rough fits at common nominal cameras. Unused angles are on the same generated sheet. The profile and outer arm band belong to the fit.',
+    ['Fit','Unused outlines','Unused depth ≤30 mm','Unused angle ≤25°','Profile error','Outer missed','Outer extra','Pieces'],
+    Object.entries({'4-both':'Four','rear6-both':'Six with rear','rear6-fit':'Six, allow one miss','8-both':'Eight','8-fit':'Eight, allow one miss'}).map(([k,label])=>{
+      const v=r.models[k]
+      return [label,...(v.unusedFront?.map(pct)||['—','—','—']),v.inputLeftMAEmm+' mm',pct(v.missingOuter),pct(v.extraOuter),v.components]
+    }))
+  table('directions','Eight-view fit. Camera search can absorb errors in posture and shape. A dash means no search.',
+    ['Camera','Requested yaw','Fitted yaw','Fitted pitch','Zoom','Depth offset'],
+    report.views.body.map(v=>{
+      const c=r.cameras[v.name],q=c.search
+      return [v.name,c.angle[0]+'°',q?q.angle[0]+'°':'—',q?q.angle[1]+'°':'—',q?q.zoom.toFixed(3):'—',Math.round(c.bias*1000)+' mm']
+    }))
+  $('report').open=!!s.evidence
+  $('report').ontoggle=()=>{s.evidence=$('report').open?'1':null;save()}
+}
 async function start(){
   catalog=await json('catalog.json')
   s=parse(location.search)
+  if(s.set){
+    wrapper=await json('data/'+s.set+'.json')
+    s.person??=wrapper.name
+  }
   s.person??=catalog.orla?'orla':Object.keys(catalog)[0]
   if(!Object.hasOwn(catalog,s.person))throw Error('Missing local character '+s.person)
   const set=catalog[s.person]
+  const active=set.contour?.review
+  if(!s.a&&!s.study&&!s.set&&active)s.set=active
+  if(s.set){
+    wrapper??=await json('data/'+s.set+'.json')
+    if(!/^[a-f0-9]{64}$/.test(wrapper.report)||wrapper.name!==s.person)throw Error('Wrong set')
+    report=await json('data/'+wrapper.report+'.json')
+    if(report.name!==s.person||wrapper.review&&wrapper.review.report!==wrapper.report)throw Error('Unmatched review')
+    renderReport()
+  }else if(active){
+    $('set').hidden=false
+    $('verdict').textContent=title(s.person)+' · Experiments'
+    button($('tabs'),'Open selected set',()=>navigate({set:active,person:s.person}))
+  }
   const available=Object.keys(studies).filter(k=>(k!=='half'||s.person==='orla')&&set[studies[k][1]]&&set[studies[k][2]])
+  if(!s.a&&report)Object.assign(s,preset(s.tab||'turn'))
   if(!s.a){
     const first=s.study||(available.includes('contour')?'contour':available.includes('cast')?'cast':available[0])
     if(first){
@@ -325,6 +464,9 @@ async function start(){
     }
   }
   rows=await Promise.all(names.map(k=>json('data/'+s[k]+'.json')))
+  if(report?.transfer)for(const [i,row] of rows.entries()){
+    if(s[names[i]]===report.keys[report.roles[1]])for(const [angle,item] of Object.entries(report.transfer))row.frames[angle].images.transfer=item.mask
+  }
   if(rows.some(r=>r.name!==s.person))throw Error('Wrong subject for requested build')
   for(const name of Object.keys(catalog))button($('people'),title(name),()=>navigate({person:name}),name===s.person)
   const study=studies[s.study]
@@ -332,8 +474,16 @@ async function start(){
   options($('finding'),[['','Choose a comparison'],...available.map(k=>[k,studies[k][0]])],s.study,k=>{if(k)openStudy(k)})
   $('topic').textContent=study?.[5]||'Inspect the source pixels'
   $('reason').textContent=study?.[6]||'Pick any two references. Selecting an angle changes both panels when available. Choose different channels to check registration. All map values are predictions.'
-  if(s.person==='orla'){
+  if(report){
+    if(s.tab)showTab()
+    if(names.some(k=>!Object.values(report.keys).includes(s[k]))){
+      $('set').dataset.approved='false'
+      $('verdict').textContent=title(s.person)+' · Mixed comparison'
+    }
+  }else if(s.person==='orla'){
     for(const [text,href] of [
+      ['Filtered slopes','/sculpt/?a=a316f22c3ea79eac02c61c665071fc105ea5db5c13d3f7ef40d9fa2277162dec&b=7162f35137a8fe1b4668343dbf042112e4d25797daffe9bca51ee9bcd6ccaf92&v=1&mode=errors&source=mask'],
+      ['Known directions','/sculpt/?a=831717675b307525476b143938bd6a360328c9c0927db50fbbdd6ba1a2c6dc9c&b=bdc3350146b60c9aeef801447f5541dcc4e0088614db3d9e7aacbf510aa3f570&v=11&mode=normal&source=normal'],
       ['4 vs 8 known','/sculpt/?a=dd50a6319ca09d9ce61f9160b9b6b14e51d38812433cd50e5612cf60cad4fd18&b=fd6c4e19e4eb6765257439fa0d758e58f2ecba088178f373a07f7e5d460dc1e9&v=10&mode=errors&source=mask'],
       ['8 vs 10 known','/sculpt/?a=58ba929c145b294d0c85aa0a7135917842d3ad0b61f6bc13e5e6b645cea75e7c&b=922a583b131f063da8cec72d8c0b35f212170fe3d6e358c7e500cdc61f630a0a&v=11&mode=depth&source=depth'],
       ['4 vs 6 generated','/sculpt/?a=ffcf1e85067dd0a87595a55079c214bb48010cc3c4f9f38e082376bb1d9aa9e9&b=8aad634176f06f9132ae60159144a7e79b3ac45282dba1e6fe3e47bdf14cb1d9&v=7&mode=errors&source=mask'],

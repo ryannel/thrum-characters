@@ -35,3 +35,11 @@ test('coverage windows use figure height and exclude the white background',()=>{
   assert.deepEqual(countCoverage(new Uint8ClampedArray([255,255,255,255,36,65,84,255,195,92,75,255,0,0,0,0])),
     {total:2,visible:1})
 })
+test('set, selector and evidence visibility stay pinned to a saved link',()=>{
+  const key='1'.repeat(64)
+  const s=parse('?set='+key+'&tab=transfer&r=transfer&evidence=1&areas=1')
+  assert.deepEqual(parse(url(s)),s)
+  assert.equal(s.tab,'transfer')
+  assert.equal(s.set,key)
+  assert.throws(()=>parse('?set=bad-path'))
+})

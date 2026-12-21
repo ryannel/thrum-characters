@@ -6,7 +6,7 @@ This is the humanoid capture design for the [shared sculpting pipeline](sculpt-p
 
 Follow the [development and holdout process](roadmap.md#five-development-characters-and-two-holdouts) for each phase. All fits here produce complete bodies. Head panels and saved sculpts provide close-up evidence only.
 
-The [five-head experiment without Studio](../proof/66-template-fit/README.md) supports testing a direct fit to MakeHuman using the [body turnaround studies](../proof/65-body-study/README.md). A side silhouette provided the strongest constraint on facial projection. Test the same idea on the torso with an independent oblique view before committing to a capture recipe. The body studies have no dense body fields yet.
+The [five-head experiment without Studio](../proof/66-template-fit/README.md) supports testing a direct fit to MakeHuman using the [body turnaround studies](../proof/65-body-study/README.md). A side silhouette provided the strongest constraint on facial projection. Test the same idea on the torso with an independent oblique view before committing to a capture recipe. The [Phase 2 probes](../proof/82-references/README.md#cameras) add dense, relative body fields, known-camera controls and a separate generated camera check.
 
 **Design for open distribution.** Follow the [open character release plan](provenance.md#open-character-releases) from casting through export. Track the rights to redistribute the actual editable character separately from permission to run the tools. Paid generation and custom-licensed tools are acceptable when the intended use is permitted and the finished character can be released openly.
 
@@ -30,6 +30,8 @@ Render the proposed proportions as a simple posed figure. Review the portrait be
 **Which images give the sculptor and texture artist enough reliable information to recreate the same person?** The [head sheet](../templates/head-turntable-bare.txt) kept ten angles consistent. For a full body, ten images, thirty or a different number could be appropriate. The images that best describe a silhouette may miss fine skin detail. The sets for geometry and colour can overlap or differ.
 
 Image count alone tells us little about useful detail. At 2,048 pixels vertically, a 216.4 mm crown-to-chin extent occupies about 231 pixels in a 1.92 m frame and 1,641 in a 0.27 m frame. Enlarging a crop cannot recover the missing detail.
+
+The [reference study](../proof/82-references/README.md) compares eight level views, pitched additions, overlapping close-ups and map resolutions. The [approved-set reader](../proof/82-references/HANDOFF.md#selected-sets) keeps the 8K turn for colour and aligns its own 4K grid to the range and slope fields. The original head supplies facial detail. Mark colour hidden by opaque coverage as unknown. The filtered slope fallback shares every depth error.
 
 These are possibilities to explore as the evidence warrants.
 

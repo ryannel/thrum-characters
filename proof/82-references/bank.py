@@ -33,6 +33,10 @@ REVIEW = BANK / "review"
 LOCK = HERE / "sources.json"
 OLD = ROOT / "proof/65-body-study"
 TITLES = {
+    "contourplane": "V mask · filtered depth slopes",
+    "halfplane": "Baseline · filtered depth slopes",
+    "recutplane": "Redraw · filtered depth slopes",
+    "zoneplane": "Broad mask · filtered depth slopes",
     "contourslope": "V mask · slopes from depth",
     "zoneslope": "Broad mask · slopes from depth",
     "recutslope": "Redraw · slopes from depth",
@@ -195,10 +199,10 @@ def register(name, role, fields=False):
     for k in keys:
         p = paths[k]
         if k == "normal" and role in SLOPES:
-            from slopes import VERSION, derive
+            from slopes import version, derive
 
-            derive(paths["depth"], p, layout(role)[0], spec["height"])
-            spec["normalSource"] = VERSION
+            derive(paths["depth"], p, layout(role)[0], spec["height"], version(role))
+            spec["normalSource"] = version(role)
             spec["files"][k] = filehash(p)
             continue
         code = filehash(p)
@@ -371,11 +375,11 @@ def registered(name, role, spec):
         if not target.is_file() or filehash(target) != spec["files"]["colour"]:
             reference_grid(name, spec["parent"], target, role)
     if role in SLOPES:
-        from slopes import VERSION, derive
+        from slopes import version, derive
 
         paths = sources(name, role)
         if (
-            spec.get("normalSource") != VERSION
+            spec.get("normalSource") != version(role)
             or filehash(paths["depth"]) != spec["files"]["depth"]
         ):
             raise ValueError(f"Changed depth or derivation for {paths['depth']}")
@@ -383,7 +387,13 @@ def registered(name, role, spec):
             not paths["normal"].is_file()
             or filehash(paths["normal"]) != spec["files"]["normal"]
         ):
-            derive(paths["depth"], paths["normal"], layout(role)[0], spec["height"])
+            derive(
+                paths["depth"],
+                paths["normal"],
+                layout(role)[0],
+                spec["height"],
+                version(role),
+            )
     verify(name, role, spec)
     cache = Cache(BANK, False)
     fingerprint = key(

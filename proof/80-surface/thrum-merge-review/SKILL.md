@@ -1,11 +1,20 @@
 ---
 name: thrum-merge-review
-description: Review a Thrum surface against registered evidence when a contour, seam, inferred feature or camera contribution is disputed in the private viewer. Skip routine offline replays, format validation and identity-only reviews.
+description: Review a Thrum reference set or surface when a contour, colour mask, seam, inferred detail or camera contribution is disputed in the private viewer. Skip routine offline replays, format validation and identity-only reviews.
 ---
 
 # Review a Thrum merge
 
 Decide whether the exported geometry matches the chosen capture. Check the same stage, person and camera the user is seeing, in the live viewer. Give a link that pins the stage. Preserve the earlier build. A successful export only proves the checks that ran.
+
+## Reference sets in /references/
+
+Read the [reference handoff](../../82-references/HANDOFF.md) for missing sources. Open the reported URL before changing anything. Confirm both hashes, the set decision if present and the selected angles. The turn starts with independent front and rear cameras. Link angles before comparing channels. **1∶1** shows the actual samples. Shift-drag changes one side. **Mark a spot** saves a source pixel. Keep the symptom and hypothesis separate and test the copied URL in a fresh session.
+
+- Inspect coverage around the neckline and hips, then the back. **Coverage** measures warm pixels in fixed windows. **Coverage mask** shows which native body colours are eligible after excluding the head, opaque regions and uncertain boundaries. Check the original for pressure, support, changing bands or a new accessory even when the fields look continuous.
+- Compare both profiles and the lower turn of the chest. Projection uses an abdomen reference. Posture and camera changes can mimic lift. A normal edge exactly on a colour boundary may be a seam. Check the corresponding depth and the form in adjacent views.
+- A decoded normal can differ from raw red or green. A normal derived from depth inherits its errors. Check the report before treating the two as corroboration. A close-up can add credible marks without repeating any of the original marks. Check the thumb and big toe sides, wrist orientation and foot length before using local maps.
+- Follow the matched rough links. Check the worst wrist as well as silhouette coverage. Distinguish an unused cell from a new sheet conditioned on the original, and both from a known control. A phase approval can permit broad shape and visible colour while excluding particular features. Preserve those limits.
 
 ## Rough subjects in /sculpt/
 

@@ -45,3 +45,19 @@ label,input{flex:1}
 #links{display:grid;grid-template-columns:repeat(2,1fr)}
 #links a{white-space:nowrap}
 .windows{padding:0 12px;color:var(--gold);font-size:12px;margin:6px 0;font-variant-numeric:tabular-nums}
+#set{display:flex;flex-flow:row wrap;gap:8px 18px;align-items:center;margin-top:12px}
+#set .line{flex:1 1 415px;gap:8px 14px}
+#budget{font-size:12px;color:var(--quiet);font-variant-numeric:tabular-nums}
+#verdict{font-weight:600;color:var(--gold)}
+#set[data-approved=true] #verdict{color:var(--mint)}
+#stamp{font:12px ui-monospace,monospace}
+#tabs{margin-left:auto}
+#report{font-size:13px;font-variant-numeric:tabular-nums}
+#report p{max-width:107ch;margin:12px 0}
+.table{max-width:100%;overflow:auto}
+table{width:100%;border-spacing:0;border-collapse:collapse;white-space:nowrap;margin:10px 0 16px}
+caption{text-align:left;color:var(--quiet);font-weight:500;white-space:normal;margin-bottom:8px}
+th,td{text-align:right;padding:8px;border-bottom:1px solid var(--line)}
+th{font-weight:500;background:var(--panel);color:var(--quiet)}
+th:first-child,td:first-child{text-align:left}
+@media(max-width:700px){#tabs{margin-left:0}#tabs button{padding:6px 8px}#set .line{gap:4px 10px}}

@@ -17,4 +17,11 @@ SLOPES = {
     "recutslope": "recutmaps",
     "halfslope": "half",
 }
+PLANE_ROLES = {
+    "contourplane": "contourmaps",
+    "halfplane": "half",
+    "zoneplane": "zonemaps",
+    "recutplane": "recutmaps",
+}
+SLOPES.update(PLANE_ROLES)
 PARENTS = {**FIELD_PARENTS, **{k: FIELD_PARENTS[r] for k, r in SLOPES.items()}}

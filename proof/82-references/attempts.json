@@ -410,6 +410,42 @@
     },
     {
       "name": "orla",
+      "role": "contour-detail",
+      "attempt": "first",
+      "forecast": 0.25,
+      "status": "received",
+      "seconds": 70.121,
+      "model": "gemini-nano-banana-3",
+      "size": "4K",
+      "usd": 0.183279,
+      "sha256": "c5381e6bdb154a417f5875d08182fd8513c8913876e4b7ad8a165a1dc63f3523"
+    },
+    {
+      "name": "orla",
+      "role": "contour-detail-depth",
+      "attempt": "first",
+      "forecast": 0.25,
+      "status": "received",
+      "seconds": 93.027,
+      "model": "gemini-nano-banana-3",
+      "size": "4K",
+      "usd": 0.2170905,
+      "sha256": "14e256e7533bf95a631063f771496c0fc4b8957060ffc703ae043c355d1d04cb"
+    },
+    {
+      "name": "orla",
+      "role": "contour-detail-normal",
+      "attempt": "first",
+      "forecast": 0.25,
+      "status": "received",
+      "seconds": 44.181,
+      "model": "gemini-nano-banana-3",
+      "size": "4K",
+      "usd": 0.1620645,
+      "sha256": "8960e9b03f811f9df4bab48140c724169b4ca9c90a6c131e5bc2e232ce030756"
+    },
+    {
+      "name": "orla",
       "role": "contourmaps-depth",
       "attempt": "first",
       "forecast": 0.25,
@@ -1117,9 +1153,9 @@
       "sha256": "5c3f735ded5157196d70c4042d85c869f09571d0cd19dd6b5d67d48ccfdd5775"
     }
   ],
-  "requests": 93,
+  "requests": 96,
   "unpriced": 4,
-  "seconds": 5573.358,
-  "usd": 19.442748,
+  "seconds": 5780.687,
+  "usd": 20.005182,
   "rates": "https://aistudio.google.com/docs/pricing#gemini-nano-banana-3"
 }

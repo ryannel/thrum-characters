@@ -242,6 +242,36 @@
       "parent": "381ebdeb1bb725e05f1be6b2aa56e747959daa65856b44941ebe0ccd9e32e9d4",
       "prompt": "95d077fdecd98cf27b2ac97d506566072a6096fe9bdb761da68848edf26b3616"
     },
+    "contour-detail": {
+      "axes": {
+        "x": "keep",
+        "y": "keep"
+      },
+      "files": {
+        "colour": "c5381e6bdb154a417f5875d08182fd8513c8913876e4b7ad8a165a1dc63f3523",
+        "depth": "14e256e7533bf95a631063f771496c0fc4b8957060ffc703ae043c355d1d04cb",
+        "normal": "8960e9b03f811f9df4bab48140c724169b4ca9c90a6c131e5bc2e232ce030756"
+      },
+      "height": 1.71,
+      "model": "gemini-nano-banana-3",
+      "parent": "305eb580887b273ab5c47b9f3dd48ef1abe20e9817622c059382ad6c0753cbb6",
+      "prompt": "8bee2be6cf8f8bfd83210842e760e904057a07e2f02e20365a24766ed13ac1e8"
+    },
+    "contourplane": {
+      "axes": {
+        "x": "keep",
+        "y": "keep"
+      },
+      "files": {
+        "colour": "74677ebfb10acdcd161118b7f7b20aec5b9b7ed7eed9dace4e683627838be954",
+        "depth": "e54027e003e8b0330ec3f6c18c29bf7033ae0f419fd9fd1f5697bc971983c55f",
+        "normal": "7acba5c5af4a03ca3c24183aeece55594296c9aad0384c35b941a3ffac5ea49e"
+      },
+      "height": 1.71,
+      "model": "BOX 2:1",
+      "normalSource": "plane-6mm-v1",
+      "parent": "305eb580887b273ab5c47b9f3dd48ef1abe20e9817622c059382ad6c0753cbb6"
+    },
     "contourslope": {
       "axes": {
         "x": "keep",
@@ -363,6 +393,21 @@
       "model": "BOX 2:1",
       "parent": "7f195bcceef3a7a5bba9ea11bf294a78b98aa63f7372481085865ad7061b9f7e"
     },
+    "halfplane": {
+      "axes": {
+        "x": "keep",
+        "y": "keep"
+      },
+      "files": {
+        "colour": "fe4158defe7218b25bfa6017cb3493491754ad79d3f876358d119b991998e4ed",
+        "depth": "a0d37faafec6c2b81605dbcba1db22717a084a9857b4d1518a45d4ea820a98a0",
+        "normal": "cfde92567aa9fc9a3b2a2d1861ac92f85e20fea628b4c480dbce0b3059971e32"
+      },
+      "height": 1.71,
+      "model": "BOX 2:1",
+      "normalSource": "plane-6mm-v1",
+      "parent": "7f195bcceef3a7a5bba9ea11bf294a78b98aa63f7372481085865ad7061b9f7e"
+    },
     "halfslope": {
       "axes": {
         "x": "keep",
@@ -475,6 +520,21 @@
       },
       "height": 1.71,
       "model": "BOX 2:1",
+      "parent": "7356ba212ea31df0d901a8b9212df2e324463609a527f255a4932564d7259a0f"
+    },
+    "recutplane": {
+      "axes": {
+        "x": "keep",
+        "y": "keep"
+      },
+      "files": {
+        "colour": "95f8da093fb6aef0e78862a57aa4a8365da52d3be411fe8513c62180d5743038",
+        "depth": "b03cc1d1fcb10af45b7ca967128fd8278ceb5ad9b5af208bb7fe1c2a6e368506",
+        "normal": "9c27ed1f9f2e3a6cb878fa347648a53323e3fe81f56afb8e036a5b301be8e253"
+      },
+      "height": 1.71,
+      "model": "BOX 2:1",
+      "normalSource": "plane-6mm-v1",
       "parent": "7356ba212ea31df0d901a8b9212df2e324463609a527f255a4932564d7259a0f"
     },
     "recutslope": {
@@ -641,6 +701,21 @@
       },
       "height": 1.71,
       "model": "BOX 2:1",
+      "parent": "7ec6e0b8a1ae24a0f845fac42887d07386059455acb450d214ac67b1b32c49f6"
+    },
+    "zoneplane": {
+      "axes": {
+        "x": "keep",
+        "y": "keep"
+      },
+      "files": {
+        "colour": "e925082cae7e31c5966b99ed17af7c82f28ce953a07998073a699c8ea899055d",
+        "depth": "d536910dcdbfdbbaac7eb3c188c4a4aead62d260d68b92565ffc29e7e7630e06",
+        "normal": "eb7d60de3168b888070ffa2360d609ecf1e77979f18eddc0bffc646e37da3f9a"
+      },
+      "height": 1.71,
+      "model": "BOX 2:1",
+      "normalSource": "plane-6mm-v1",
       "parent": "7ec6e0b8a1ae24a0f845fac42887d07386059455acb450d214ac67b1b32c49f6"
     },
     "zones": {
