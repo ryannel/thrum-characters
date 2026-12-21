@@ -3,11 +3,30 @@ const $=id=>document.getElementById(id)
 const names=['a','b'],angles=['u','v'],channels=['l','r']
 const pct=n=>(100*n).toFixed(1)+'%'
 const title=s=>s[0].toUpperCase()+s.slice(1)
-const coverageMap=r=>r.survey||r.combinations||r.tolerance
+const coverageMap=r=>r.survey||r.combinations||r.tolerance||r.cut
 let s,catalog,archive,rows,panels,report,wrapper,mark=false,revision=0
 const isBriefs=data=>data.version==='swimmer-v2'
 const sourceRole=role=>role.replace(/^v[12]-/,'')
 const cutLabels={
+  dots:['Illustration · first angle','Illustration · second angle'],
+  fresh:['Edited from a previous body','Text only · no attachments'],
+  shell:['Text only · blue material','Text only · illustrated mannequin'],
+  hipdepth:['Clear hips · colour','Predicted depth'],
+  hipnormal:['Clear hips · colour','Predicted normals'],
+  hipedge:['Clear hips · colour','Change in normal direction'],
+  hipfit:['Connected sides · separate fit','Clear hips · separate fit'],
+  hipcolour:['Painted IDs · connected sides','Outer hip edit'],
+  hiparea:['Painted IDs · connected sides','Outer hip edit'],
+  hipgain:['Original V mask','Original + hip edit candidates'],
+  paintdepth:['Painted IDs · colour','Predicted depth'],
+  paintnormal:['Painted IDs · colour','Predicted normals'],
+  paintedge:['Painted IDs · colour','Change in normal direction'],
+  paintfit:['Original V mask','Painted IDs · separate fit'],
+  painted:['Original V mask','Painted regions · lower bridge'],
+  outfits:['Halter swimsuit · straps and band','Painted regions · clear back'],
+  editarea:['Halter swimsuit','Painted regions'],
+  editgain:['Original V mask','Original + painted candidates'],
+  haltergain:['Original V mask','Original + halter candidates'],
   back:['Edited swimsuit · straps and back band','V colour mask · clear back'],
   cutsurface:['Edited swimsuit','V colour mask'],
   men:['Original · upper mask','Revised · swim briefs only'],
@@ -65,7 +84,7 @@ function choose(i,key){
   let angle=s[view]
   if(!catalog[s.person][key].views.includes(angle))angle=catalog[s.person][key].views[0]
   clear()
-  const channel=sourceRole(key).startsWith('survey-')?'eight':key==='colour-subsets'?'visibility':key==='colour-tolerance'?'base':'colour'
+  const channel=key.startsWith('cut-')?'edit':sourceRole(key).startsWith('survey-')?'eight':key==='colour-subsets'?'visibility':key==='colour-tolerance'?'base':'colour'
   if(channel==='colour'&&!coverageMap(rows[1-i])){
     delete s.opening
     delete s.drop
@@ -252,7 +271,7 @@ function draw(){
     }
     if(coverageMap(rows[i])){
       const {tolerance,survey,combinations}=rows[i],ch=s[channels[i]]
-      const score=tolerance?tolerance.regions[ch].body:survey?survey.probes.relaxed[ch]:sumRays(combinations.body,s[subsetKey(i)])
+      const score=rows[i].cut?rows[i].cut.regions[ch].body:tolerance?tolerance.regions[ch].body:survey?survey.probes.relaxed[ch]:sumRays(combinations.body,s[subsetKey(i)])
       if(tolerance){
         const px=Object.values(tolerance.radii).map(r=>r[ch])
         label.push('±'+Math.min(...px)+(Math.min(...px)===Math.max(...px)?'':'–'+Math.max(...px))+' native px')
@@ -424,6 +443,7 @@ async function update(){
     const channelLabels={micro:'Finest residual',broad:'Broad structures',middle:'Middle band',fine:'Fine band',confidence:'Export support',skin:'Skin proxy',transfer:'Colour eligibility',canonical:'Decoded normals',four:'4 cardinal views',six:'6 with rear angles',eight:'All 8 views',nominal:'Centred on outline',shift:'Centred on skull',search:'Full mask search'}
     channelLabels.bend='Normal change'
     channelLabels.visibility='Source coverage'
+    if(row.cut)Object.assign(channelLabels,{edit:'Edited sheet alone',union:'Either sheet · upper bound',repeat:'Add repeated samples',guard:'Add repeats · ±0.5%'})
     if(row.tolerance)Object.assign(channelLabels,{base:'No extra shift',quarter:'±0.25% height',half:'±0.5% height',one:'±1% height',two:'±2% height'})
     options(p.get('.channel'),Object.keys(f.images).map(k=>[k,channelLabels[k]||title(k)]),s[channels[i]],v=>{
       s[channels[i]]=v
@@ -468,6 +488,43 @@ const turnStudies=Object.fromEntries(Object.entries(turns).flatMap(([k,label])=>
 })))
 const studies={
   ...turnStudies,
+  dots:['2.1   /   Painted markers','mannequin','mannequin','Front','Neckline','Do the painted triangles stay together?',
+    'Try the sternum and hip at 1∶1, then switch the right side to Left. The hip dots narrow in profile. The large dots are intentional landmarks. Smaller flecks and shading still vary.','colour','colour','L 45'],
+  fresh:['2.1   /   From scratch','hip','words','Front','Fit','What works without a body guide?',
+    'A edits a previous sheet. B starts from words alone. Separate upper regions work, but the sides of the briefs return. Compare the profiles and the two front diagonals. These are different draws of the design.'],
+  shell:['2.1   /   Material continuity','words','mannequin','Front','Fit','Can one finish cover a smooth shell?',
+    'Both start from words alone. B is an illustrated resin display figure. Check the three dots requested on the sternum and left hip across views. Painted grain cannot establish human skin detail.'],
+  hipdepth:['2.1   /   Hip edit and depth','hipmaps','hipmaps','Front','Fit','Does the lower material boundary survive in depth?',
+    'Compare the separate front and rear panels with the 4K technical prediction. The colours are downsampled to match the field grid.','colour','depth'],
+  hipnormal:['2.1   /   Hip edit and normals','hipmaps','hipmaps','Front','Fit','What happens to the panel corners?',
+    'Compare the colour boundary with the normal field across the waist and upper legs. Inspect the obliques as well.','colour','normal'],
+  hipedge:['2.1   /   Hip panel boundaries','hip-edge','hip-edge','Front','Hips','Do the blue panels leave a ridge?',
+    'B shows changes in direction. Follow an edge in the table for the strongest local example. A material transition can also coincide with a real turn.','colour','bend'],
+  hipfit:['2.1   /   Hip edit refit','survey-inlay','survey-hip','Rear','Hips','How stable is the gain?',
+    'Each colour now has its own fields, cameras and rough fit. Compare the same rear opening on both.','eight','eight'],
+  hipcolour:['2.1   /   Outer hip edit','inlay','hip','Front','Fit','Does a digital material need side straps?',
+    'A is the direct parent. B requests clear lateral hip crests with full opaque front and rear coverage. Inspect both profiles, the far side in each oblique, and the rear.'],
+  hiparea:['2.1   /   Outer hip coverage','cut-inlay','cut-hip','Rear','Hips','Do the hip sides stay clear across views?',
+    'Project both onto the original rough fit. Check the same opening from the front and back. Pink means that another view sees blue at that point.','edit','edit'],
+  hipgain:['2.1   /   Add hip samples','survey-approved','cut-hip','Rear','Hips','How much colour does the hip edit add?',
+    'A gives the original colour support. B adds a candidate only if the original saw blue alone and the edit has two clear angles. Check the error margin and the upper bound.','eight','repeat'],
+  paintdepth:['2.1   /   Paint and depth','inlaymaps','inlaymaps','Front','Fit','Does the blue boundary appear in depth?',
+    'Compare the V, waist and hips at 1∶1. The technical pass should interpolate a smooth mannequin surface. A smooth prediction cannot confirm what is underneath.','colour','depth'],
+  paintnormal:['2.1   /   Paint and normals','inlaymaps','inlaymaps','Front','Fit','Does the blue boundary appear in normals?',
+    'The blue material has zero requested thickness. Look for an abrupt direction change that follows the paint. Check the same place in depth and in the neighbouring views.','colour','canonical'],
+  paintedge:['2.1   /   Inspect paint boundaries','inlay-edge','inlay-edge','Front','Torso','What happens at the paint boundary?',
+    'B shows changes in normal direction. The table compares each crossing with two nearby controls. A real turn of the surface can also run along the paint.','colour','bend'],
+  paintfit:['2.1   /   Refit the edited sheet','survey-approved','survey-inlay','Front','Fit','Does the gain persist after a refit?',
+    'A uses the approved V-mask fields. B uses the new fields and a separate camera fit. Use Same fit to isolate the choice of colour.','eight','eight'],
+  painted:['2.1   /   Painted regions','contour','inlay','Front','Fit','What changes without physical clothing?',
+    'A is the original V mask. B is a colour-only revision of that same sheet. Check the sides, hip crests and back, then compare the face at 1∶1. The original measurements belong to A.'],
+  outfits:['2.1   /   Halter or painted regions','halter','inlay','Front','Fit','Which edit leaves the best evidence?',
+    'Both edits start from the same 8K sheet. Compare the V, shoulder straps, upper back and hip openings. Neither is registered to the original at pixel precision.'],
+  editarea:['2.1   /   Both edits on one fit','cut-halter','cut-inlay','Front','Fit','How much skin is visible on the same rough fit?',
+    'Both edits use the original geometry and cameras. Try the V neckline, then the rear hip opening. The projection assumes alignment and gives an estimate only.','edit','edit'],
+  ...Object.fromEntries(['editgain','haltergain'].map((k,i)=>[k,['2.1   /   Add '+(i?'halter':'painted')+' samples','survey-approved',i?'cut-halter':'cut-inlay','Front','Fit','Could this edit supply missing colour?',
+    'B keeps A unchanged and adds only areas covered in A with at least two uncontradicted angles from the edit. The ±0.5% option requires those angles to survive an extra shift. Either sheet gives the optimistic limit. None of these alternatives certifies matching skin texture.','eight','repeat']])),
+
   men:['2.1   /   Men’s swimwear','v1-contour','v2-contour','Front','Fit','What did the upper mask hide?',
     'A repeats the original frozen request. B keeps the guides, cameras and pose and asks for standard men’s swim briefs. Inspect the chest, hips, profiles and hands. These are separate generations.'],
   mensurface:['2.1   /   Men’s surface coverage','v1-survey-approved','v2-survey-approved','Front','Fit','Does more visible skin give more useful colour?',
@@ -732,7 +789,7 @@ function showEdges(){
       if(record.example){
         const link=document.createElement('a')
         link.textContent=label+' ↗'
-        link.href=url(edgeQuery(s.person,s.a,row,angle,band))
+        link.href=url({...edgeQuery(s.person,s.a,row,angle,band),study:row.role==='inlay-edge'?'paintedge':row.role==='hip-edge'?'hipedge':'edges',edition:s.edition})
         label=link
       }
       const {degrees:d,nominalMm:m}=record
@@ -793,7 +850,7 @@ function showSurvey(){
   for(const [i,row] of rows.entries()){
     if(!row.survey||added.has(s[names[i]]))continue
     added.add(s[names[i]])
-    const tag=cutLabels[s.study]?.[i]||({'survey-recut':'Swimwear','survey-zones':'Broad mask','survey-contour':'V mask','survey-multi':'Baseline','survey-approved':'Approved'})[row.role]||title(row.role.slice(7))
+    const tag=cutLabels[s.study]?.[i]||({'survey-recut':'Swimwear','survey-zones':'Broad mask','survey-contour':'V mask','survey-multi':'Baseline','survey-approved':s.edition?'Candidate':'Approved'})[row.role]||title(row.role.slice(7))
     const d=row.survey.probes.relaxed
     const line=(label,r)=>{
       if(r)lines.push([tag+' · '+label,...[r.supported,r.repeated,r.conflict,r.blueOnly,r.none].map(pct),r.medianRgbGap??'—',r.p90RgbGap??'—'])
@@ -924,6 +981,12 @@ async function findings(){
   const rough=new Set((await json('/sculpt/catalog.json')).map(row=>row.key))
   const rows=[
     ['start budget holdouts','Test the frozen recipe','Both first attempts passed the checks within six requests each. Sanaa supplied separate normals. Google blocked Lev’s body normal and the script estimated slopes from depth.','?batch=first&tab=slopes','Inspect both first attempts'],
+    ['clothing','Clear the outer hips','The hip sides do not need a connecting band. A and B have the same rough fit. Each uses its own eight colour angles.','?study=hiparea&opening=hip&drop=44','Measure the opening'],
+    ['clothing texture','Test an uninterrupted finish','A text-only illustration keeps painted colour over the entire mannequin. Look for the two triangles of dots at three angles. This tests painted motifs, without establishing pore correspondence.','?study=shell','Compare the finishes'],
+    ['clothing identity','Start without a body image','Compare the hip edit with a fresh text-only turn. Look for side bands, changes in the face and the gap between the upper panels.','?study=fresh','Inspect both starts'],
+    ['clothing fields','Check the material boundary','A material ID should have zero thickness. Check depth and the change in normal direction across the painted edge on the same grid.','?study=paintedge','Inspect the measurement'],
+    ['clothing','Test a painted mask','Compare two edits of the same colour sheet. One uses physical swimwear and one uses opaque blue material IDs. Inspect each on the original fit.','?study=outfits','See both edits'],
+    ['clothing texture','Count the remaining gaps','Add only repeated colour from the alternate cut where the first sheet saw blue. Select Either sheet to see an optimistic upper bound.','?study=editgain&opening=v&region=Neckline&drop=31','Measure the V'],
     ['clothing','See the cuts in colour','A is the edited swimsuit with straps and a back band. B is the V colour mask with a clear back. Use Front and Rear to compare.','?study=back&u=Front&v=Front','Compare Orla’s two cuts'],
     ['clothing','Remove the men’s upper panel','Arun’s first request explicitly covered the chest. The revised request specifies only standard men’s swim briefs. The briefs also change at the hips.','?study=men&person=arun','Compare Arun’s two turns'],
     ['clothing','Keep the open back','On Orla, the V masks leave about 70% of the rough body eligible for colour. Edited swimwear reaches 61% and exposes more of the central neckline.','?study=cutsurface','Compare coverage'],
@@ -1139,6 +1202,17 @@ async function start(){
     const other=archive[s.person][s.edition?'contour':'v2-contour']?.review
     if(other)button($('tabs'),s.edition?'Original set':'Swim briefs set',()=>navigate({set:other,tab:s.tab}))
   }
+  if(s.person==='orla'&&cutLabels[s.study]){
+    const choices=[['fresh','Text only'],['shell','Mannequin'],['painted','Original vs paint'],['hipcolour','Hip edit']]
+    if(['shell','dots'].includes(s.study))for(const [label,region,x,y,X,Y] of [['Sternum 1∶1','Neckline',0,-.16,-.035,-.16],['Hip 1∶1','Hips',.22,-.15,.14,-.15]]){
+      button($('tabs'),label,()=>navigate({person:'orla',study:'dots',region,u:'Front',v:'L 45',native:1,free:1,x,y,X,Y}))
+    }
+    if(s.study.startsWith('hip'))choices.push(['hiparea','Hip coverage'],['hipgain','Add hips'],['hipdepth','Hip depth'],['hipnormal','Hip normals'],['hipedge','Hip edges'],['hipfit','Hip refit'])
+    if(/^(paint|edit|outfits|halter)/.test(s.study))choices.push(['outfits','Halter vs paint'],['editarea','Same fit'],['editgain','Add paint'],['haltergain','Add halter'],['paintdepth','Depth'],['paintnormal','Normals'],['paintedge','Test edges'],['paintfit','Refit'])
+    for(const [k,label] of choices){
+      if(studies[k].slice(1,3).every(role=>set[role]))button($('tabs'),label,()=>navigate({person:s.person,study:k,u:s.u,v:s.v,region:s.region,...(k.endsWith('gain')||k.endsWith('area')||k.endsWith('fit')?{opening:s.opening,drop:s.drop,dropB:s.dropB}:{})}),k===s.study)
+    }
+  }
   if(cutLabels[s.study])for(const angle of ['Front','Rear'])button($('tabs'),angle,()=>{
     clear()
     s.u=s.v=angle
@@ -1196,7 +1270,7 @@ async function start(){
       $('set').dataset.approved='false'
       $('verdict').textContent=title(s.person)+' · Mixed comparison'
     }
-  }else if(s.person==='orla'&&catalog.orla['fine-check']&&!rows.some(r=>coverageMap(r)||r.projection||r.patch||r.bodySamples||r.edges||r.ranking||r.role.startsWith('confidence-'))){
+  }else if(!cutLabels[s.study]&&s.person==='orla'&&catalog.orla['fine-check']&&!rows.some(r=>coverageMap(r)||r.projection||r.patch||r.bodySamples||r.edges||r.ranking||r.role.startsWith('confidence-'))){
     for(const [text,href] of [
       ['Filtered slopes','/sculpt/?a=a316f22c3ea79eac02c61c665071fc105ea5db5c13d3f7ef40d9fa2277162dec&b=7162f35137a8fe1b4668343dbf042112e4d25797daffe9bca51ee9bcd6ccaf92&v=1&mode=errors&source=mask'],
       ['Known directions','/sculpt/?a=831717675b307525476b143938bd6a360328c9c0927db50fbbdd6ba1a2c6dc9c&b=bdc3350146b60c9aeef801447f5541dcc4e0088614db3d9e7aacbf510aa3f570&v=11&mode=normal&source=normal'],
@@ -1229,6 +1303,11 @@ async function start(){
   for(const r of regions)button($('regions'),r,()=>{reset(r);draw()})
   for(const row of rows){
     const p=document.createElement('p'),t=row.stats
+    if(row.cut){
+      p.textContent='Alternate colour projected on the unchanged six-view fit. A repeat requires two angles from one sheet. Gaps are estimates and new colour is generated. No pixels were blended. Colour record '+row.cut.source
+      $('metrics').append(p)
+      continue
+    }
     if(row.tolerance){
       p.textContent='Offsets are in native pixels, rounded from projected height per camera. The ordinary 0.5% mask margin still applies. Direction and visibility remain fixed. A shift can cross the silhouette, hit another limb or pick up clothing. This test checks eligibility only. It cannot certify pigment alignment. Source '+row.tolerance.source
       $('metrics').append(p)
@@ -1260,7 +1339,7 @@ async function start(){
       continue
     }
     if(row.survey){
-      p.textContent=(row.survey.report?'Approved fields · '+row.survey.normals+'. ':'Depth-derived slopes. ')+'Diagnostic projected from the reloaded six-view fit. Exclude the upper 14% of height, blue material and borders. Check one centroid per triangle, reject occluded or grazing samples beyond 70°. Geometry and registration are approximate. Original colour SHA-256 '+row.inputs.files.colour
+      p.textContent=(['survey-inlay','survey-hip'].includes(row.role)?'Painted trial · new field predictions. ':row.survey.report?'Selected fields · '+row.survey.normals+'. ':'Depth-derived slopes. ')+'Diagnostic projected from the reloaded six-view fit. Exclude the upper 14% of height, blue material and borders. Check one centroid per triangle, reject occluded or grazing samples beyond 70°. Geometry and registration are approximate. Original colour SHA-256 '+row.inputs.files.colour
       $('metrics').append(p)
       continue
     }

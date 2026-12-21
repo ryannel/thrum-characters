@@ -1,0 +1,333 @@
+{
+  "key": "2e81df991280e73e6e6dca22be67141bc7e7b5f7c849b457395477272c8c302c",
+  "inputs": {
+    "colour": "5c5f5cc53f7c7ebafb873d0083d39fe808e88a6487d0285af328224971973f65",
+    "relaxed": "a22263cf16f82b326e323663629dd62c935e67bcb046fb5f6404d93b513b7c8d",
+    "strict": "aaa2968e6c57a45f121f6ea0abd2dc17d2d91740257bbd04eae34244a6ce10ee",
+    "cameraFit": "03b3faf7d3ec50997109131ba311fcd292694af0de26898897d29ba6a1c7a605"
+  },
+  "groups": {
+    "four": [
+      "Front",
+      "Left",
+      "Rear",
+      "Right"
+    ],
+    "six": [
+      "Front",
+      "Left",
+      "Rear",
+      "Right",
+      "L 135",
+      "R 135"
+    ],
+    "eight": [
+      "Front",
+      "L 45",
+      "Left",
+      "L 135",
+      "Rear",
+      "R 135",
+      "Right",
+      "R 45"
+    ]
+  },
+  "probes": {
+    "relaxed": {
+      "four": {
+        "observed": 0.54788,
+        "conflict": 0.00754,
+        "blueOnly": 0.05897,
+        "none": 0.39316,
+        "single": 0.53505,
+        "supported": 0.54034,
+        "repeated": 0.00529,
+        "medianRgbGap": 11.67,
+        "p90RgbGap": 36.0
+      },
+      "six": {
+        "observed": 0.62281,
+        "conflict": 0.01307,
+        "blueOnly": 0.07202,
+        "none": 0.30517,
+        "single": 0.33992,
+        "supported": 0.60974,
+        "repeated": 0.26981,
+        "medianRgbGap": 11.0,
+        "p90RgbGap": 25.0
+      },
+      "eight": {
+        "observed": 0.72765,
+        "conflict": 0.01782,
+        "blueOnly": 0.07777,
+        "none": 0.19458,
+        "single": 0.22906,
+        "supported": 0.70983,
+        "repeated": 0.48076,
+        "medianRgbGap": 11.67,
+        "p90RgbGap": 27.0
+      },
+      "bands": {
+        "centreFront": {
+          "observed": 1.0,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.0,
+          "single": 0.0,
+          "supported": 1.0,
+          "repeated": 1.0,
+          "medianRgbGap": 8.0,
+          "p90RgbGap": 22.0
+        },
+        "upperBack": {
+          "observed": 0.99672,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.00328,
+          "single": 0.04252,
+          "supported": 0.99672,
+          "repeated": 0.95419,
+          "medianRgbGap": 10.0,
+          "p90RgbGap": 23.67
+        },
+        "sidesAtHip": {
+          "observed": 0.26835,
+          "conflict": 0.03254,
+          "blueOnly": 0.62976,
+          "none": 0.10189,
+          "single": 0.13928,
+          "supported": 0.23581,
+          "repeated": 0.09653,
+          "medianRgbGap": 17.0,
+          "p90RgbGap": 32.67
+        },
+        "outerWristBand": {
+          "observed": 0.4809,
+          "conflict": 0.07552,
+          "blueOnly": 0.05775,
+          "none": 0.46136,
+          "single": 0.28422,
+          "supported": 0.40538,
+          "repeated": 0.12116,
+          "medianRgbGap": 11.33,
+          "p90RgbGap": 31.33
+        },
+        "ankleAndFoot": {
+          "observed": 0.63323,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.36677,
+          "single": 0.30859,
+          "supported": 0.63323,
+          "repeated": 0.32465,
+          "medianRgbGap": 9.67,
+          "p90RgbGap": 23.0
+        }
+      },
+      "examples": {
+        "sidesAtHip": {
+          "triangle": 65188,
+          "pair": [
+            {
+              "angle": "Rear",
+              "pixel": [
+                820,
+                1939
+              ],
+              "rgb": [
+                171,
+                117,
+                93
+              ]
+            },
+            {
+              "angle": "L 135",
+              "pixel": [
+                1080,
+                1959
+              ],
+              "rgb": [
+                49,
+                86,
+                133
+              ]
+            }
+          ]
+        },
+        "outerWristBand": {
+          "triangle": 84092,
+          "pair": [
+            {
+              "angle": "L 45",
+              "pixel": [
+                1773,
+                1703
+              ],
+              "rgb": [
+                163,
+                106,
+                79
+              ]
+            },
+            {
+              "angle": "Left",
+              "pixel": [
+                1214,
+                1710
+              ],
+              "rgb": [
+                49,
+                76,
+                110
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "strict": {
+      "four": {
+        "observed": 0.64809,
+        "conflict": 0.00545,
+        "blueOnly": 0.0682,
+        "none": 0.28371,
+        "single": 0.57175,
+        "supported": 0.64264,
+        "repeated": 0.07089,
+        "medianRgbGap": 10.33,
+        "p90RgbGap": 28.33
+      },
+      "six": {
+        "observed": 0.69254,
+        "conflict": 0.00896,
+        "blueOnly": 0.07255,
+        "none": 0.23491,
+        "single": 0.2962,
+        "supported": 0.68358,
+        "repeated": 0.38737,
+        "medianRgbGap": 11.0,
+        "p90RgbGap": 25.0
+      },
+      "eight": {
+        "observed": 0.76913,
+        "conflict": 0.01377,
+        "blueOnly": 0.07396,
+        "none": 0.15691,
+        "single": 0.15356,
+        "supported": 0.75536,
+        "repeated": 0.6018,
+        "medianRgbGap": 11.0,
+        "p90RgbGap": 26.33
+      },
+      "bands": {
+        "centreFront": {
+          "observed": 1.0,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.0,
+          "single": 0.0,
+          "supported": 1.0,
+          "repeated": 1.0,
+          "medianRgbGap": 9.33,
+          "p90RgbGap": 23.33
+        },
+        "upperBack": {
+          "observed": 0.98806,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.01194,
+          "single": 0.03633,
+          "supported": 0.98806,
+          "repeated": 0.95173,
+          "medianRgbGap": 10.0,
+          "p90RgbGap": 22.67
+        },
+        "sidesAtHip": {
+          "observed": 0.35611,
+          "conflict": 0.10014,
+          "blueOnly": 0.61647,
+          "none": 0.02742,
+          "single": 0.04993,
+          "supported": 0.25597,
+          "repeated": 0.20604,
+          "medianRgbGap": 15.0,
+          "p90RgbGap": 30.0
+        },
+        "outerWristBand": {
+          "observed": 0.73419,
+          "conflict": 0.07305,
+          "blueOnly": 0.0392,
+          "none": 0.2266,
+          "single": 0.3888,
+          "supported": 0.66114,
+          "repeated": 0.27234,
+          "medianRgbGap": 12.0,
+          "p90RgbGap": 30.33
+        },
+        "ankleAndFoot": {
+          "observed": 0.69238,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.30762,
+          "single": 0.21513,
+          "supported": 0.69238,
+          "repeated": 0.47725,
+          "medianRgbGap": 9.67,
+          "p90RgbGap": 23.0
+        }
+      }
+    }
+  },
+  "boxes": {
+    "Front": [
+      173,
+      179,
+      1932,
+      3306
+    ],
+    "L 135": [
+      269,
+      179,
+      1508,
+      3309
+    ],
+    "L 45": [
+      271,
+      180,
+      1592,
+      3309
+    ],
+    "Left": [
+      858,
+      179,
+      565,
+      3308
+    ],
+    "R 135": [
+      490,
+      179,
+      1491,
+      3310
+    ],
+    "R 45": [
+      428,
+      180,
+      1581,
+      3312
+    ],
+    "Rear": [
+      176,
+      179,
+      1919,
+      3308
+    ],
+    "Right": [
+      850,
+      180,
+      568,
+      3310
+    ]
+  },
+  "report": "b74317a99a70b24f1742e5f7007d89162ea08a5fd24f7d7ea179cd6931a105db",
+  "normals": "colour prediction"
+}

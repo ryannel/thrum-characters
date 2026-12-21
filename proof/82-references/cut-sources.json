@@ -1,0 +1,77 @@
+{
+  "orla": {
+    "halter": {
+      "files": {
+        "colour": "66e98f1593f56833ef5bcf37d6b233c35a69da46e00cba1d43e12e53376684db"
+      },
+      "height": 1.71,
+      "model": "gemini-nano-banana-3",
+      "parent": "305eb580887b273ab5c47b9f3dd48ef1abe20e9817622c059382ad6c0753cbb6",
+      "prompt": "d124c86fdd45e972823cc84f3b7b5b0fc1d73cbc59ee76cf832b866cdc4c8936"
+    },
+    "hip": {
+      "files": {
+        "colour": "fb7ae859dd6fcb9eaabdf4ee8a52de742a7cd4c2ff830c9ad7a48a5a8e61ddfe"
+      },
+      "height": 1.71,
+      "model": "gemini-nano-banana-3",
+      "parent": "12ce24b9bf4574b87c9932d46abc238e08b7c527afb135a001add6a9ef34ed78",
+      "prompt": "e21a20464c72ff77106ce59b17704e4fb346a673f4c9c955dc2bd34472ce0c6e"
+    },
+    "hipmaps": {
+      "axes": {
+        "x": "keep",
+        "y": "keep"
+      },
+      "files": {
+        "colour": "52a4a5013d9c2ac14151cc6a46eb91a5ed8d837506496aafdff6ca90d3815c15",
+        "depth": "4e8c04f2d74fa7637a7a80a55fd7c62e0e2148d540cf932d71cbd529c594666c",
+        "normal": "e67f813f08cec812b1c79efd471cbbd8ef367d223d66aa35448cdecc2598aa3c"
+      },
+      "height": 1.71,
+      "model": "BOX 2:1",
+      "parent": "fb7ae859dd6fcb9eaabdf4ee8a52de742a7cd4c2ff830c9ad7a48a5a8e61ddfe"
+    },
+    "inlay": {
+      "files": {
+        "colour": "12ce24b9bf4574b87c9932d46abc238e08b7c527afb135a001add6a9ef34ed78"
+      },
+      "height": 1.71,
+      "model": "gemini-nano-banana-3",
+      "parent": "305eb580887b273ab5c47b9f3dd48ef1abe20e9817622c059382ad6c0753cbb6",
+      "prompt": "80135107766468ed03110f86b6d186b16f1c54404c31e3d35ff12723cb6e28dc"
+    },
+    "inlaymaps": {
+      "axes": {
+        "x": "invert",
+        "y": "keep"
+      },
+      "files": {
+        "colour": "c7684ace867d7b5ba7829d4e3520c17bd4094aafc073e948af8298306489d39b",
+        "depth": "f17d06092db07854beb0268447205f39091f09fc428dc5b99a0024b245009d87",
+        "normal": "f2c46032f9225d14018bb772a26218c8253b2b5c1e0f5b8227242c853a02f943"
+      },
+      "height": 1.71,
+      "model": "BOX 2:1",
+      "parent": "12ce24b9bf4574b87c9932d46abc238e08b7c527afb135a001add6a9ef34ed78"
+    },
+    "mannequin": {
+      "files": {
+        "colour": "46187b4614e8464f01d5f60e988e4ae96464dbaea0b15942a6c2587fd297726a"
+      },
+      "height": 1.71,
+      "model": "gemini-nano-banana-3",
+      "parent": null,
+      "prompt": "1210a1de307cab4f6f2d3a14714633e041fc7b2a4378cdadcc6e675737cb8dca"
+    },
+    "words": {
+      "files": {
+        "colour": "77a80dad07282f3fbe6689208880f5ce83ce00eec08abbd40c6cfe18b689e879"
+      },
+      "height": 1.71,
+      "model": "gemini-nano-banana-3",
+      "parent": null,
+      "prompt": "5f399473166b70eb604bf9a997a3d43036cee59153d57f5a44da1e58889334a9"
+    }
+  }
+}

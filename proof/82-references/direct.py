@@ -1,0 +1,86 @@
+"""Generate an eight-angle turn from a written design, optionally with a head-only guide."""
+
+import argparse
+import json
+import capture
+
+MATERIAL = """Technical sculpt reference for 3D modelling. Use opaque matte blue material IDs
+painted on the digital character for privacy. Blue is a surface colour with zero thickness.
+Keep full modest opaque coverage in every angle and smooth neutral mannequin detail
+inside the blue regions. No garment construction, fabric texture, seams, elastic,
+raised edges or indentations. Preserve natural gravity, weight and curves without
+pressure, compression or lift. The blue design stays fixed on the model as it turns.
+Upper regions: two separate rounded blue areas, one on each side, providing complete
+opaque bust coverage including the sides and lower curves. Keep the two regions
+independent with the centre line clear. No bridge or band between them.
+Keep neck, shoulders, back and ribcage clear. No shoulder straps or back band.
+Lower region: a broad blue front panel covering the full pelvis and a broad blue rear
+panel covering the complete seat. Preserve full opaque coverage of all intimate areas
+in every view. End the panels before the lateral hip crests. The outer sides of
+the hips are clear from waist down to outer thigh. No side straps, waistband or
+horizontal blue connection across either hip. Bare feet. No accessories."""
+
+
+MANNEQUIN = """Clearly non-photorealistic stylised industrial design illustration for 3D modelling.
+One inanimate adult-proportioned display mannequin made from opaque sculpted resin.
+Use a simplified graphic face with painted green eyes and smooth moulded head, no hair.
+Female adult silhouette, 171 cm, round face, broad hips, strong thighs and calves.
+The torso is a single continuous solid shell. Smooth featureless chest and pelvic
+forms moulded as part of the shell. No intimate anatomy or anatomical surface details.
+Use one uninterrupted skin-inspired painted surface finish from crown to toes, warm
+light peach with subtle tonal variation, fine stippled grain and scattered ochre freckles.
+Carry that same opaque painted finish evenly across the chest, hips and seat.
+No added colour panels or costume. Place a small distinct triangle of three darker painted
+freckles on the upper sternum and another on the front of the left hip as registration
+marks. Keep every painted dot fixed on the object when rotated. Matte finish, soft light.
+Use restrained cel shading and clearly illustrated forms, never a photo or real person."""
+
+
+def plan(name, role):
+    if role not in ("words", "headonly", "mannequin") or name != "orla":
+        raise ValueError("This controlled trial is for Orla")
+    guided = role == "headonly"
+    parent, image = capture.anchor(name, multi=True) if guided else (None, None)
+    prompt = "\n".join(
+        [
+            capture.LOOK,
+            *([capture.IDENTITY] if guided else []),
+            capture.design(name),
+            MATERIAL,
+            capture.STANCE,
+            capture.EIGHT,
+        ]
+    )
+    if role == "mannequin":
+        prompt = "\n".join([MANNEQUIN, capture.STANCE, capture.EIGHT])
+    return dict(
+        subject=name,
+        role=role,
+        model=capture.MODEL,
+        config=dict(
+            type="image", mime_type="image/png", image_size="8K", aspect_ratio="5:4"
+        ),
+        thinking="high",
+        prompt=prompt,
+        parent=parent,
+        input=capture.digest(image) if guided else None,
+        calls=1,
+        retries=0,
+        forecastUSD=0.5,
+        attempt="first",
+    ), image
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("role", choices=["words", "headonly", "mannequin"])
+    cli.add_argument("--submit", metavar="PIN")
+    args = cli.parse_args()
+    data, image = plan("orla", args.role)
+    pin = capture.digest(json.dumps(data, sort_keys=True).encode())
+    if not args.submit:
+        print(json.dumps(dict(data, pin=pin), indent=2))
+    elif args.submit == pin:
+        capture.send(capture.BANK / "inputs/orla" / args.role / "first", data, image)
+    else:
+        raise ValueError("Plan changed")

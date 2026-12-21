@@ -38,6 +38,90 @@ capture = local("capture")
 diagnostics = local("measure")
 
 
+class CutTest(unittest.TestCase):
+    def test_direct_conditioning(self):
+        mod = local("direct")
+        with patch.object(
+            mod.capture, "anchor", return_value=("design", b"heads")
+        ) as anchor:
+            words, source = mod.plan("orla", "words")
+            shell, resin = mod.plan("orla", "mannequin")
+            for plan, data in [(words, source), (shell, resin)]:
+                self.assertIsNone(data)
+                self.assertIsNone(plan["input"])
+                self.assertIsNone(plan["parent"])
+                self.assertEqual((plan["calls"], plan["retries"]), (1, 0))
+            anchor.assert_not_called()
+            guided, data = mod.plan("orla", "headonly")
+            anchor.assert_called_once_with("orla", multi=True)
+            self.assertEqual(guided["input"], mod.capture.digest(data))
+            self.assertEqual(
+                words["prompt"],
+                guided["prompt"].replace(mod.capture.IDENTITY + "\n", ""),
+            )
+            self.assertIn("No bridge", words["prompt"])
+            self.assertIn("opaque sculpted resin", shell["prompt"])
+            self.assertNotIn(mod.capture.LOOK, shell["prompt"])
+            with self.assertRaises(ValueError):
+                mod.plan("lev", "words")
+
+    def test_complement_preserves_first_colours_and_distinguishes_conflicts(self):
+        study = local("cut_test")
+        original = np.array([0, 1, 1, 2, 3, 4, 4, 4, 4])
+        edit = np.array([1, 1, 2, 4, 2, 0, 1, 2, 3])
+        np.testing.assert_array_equal(
+            study.combine(original, edit), [1, 1, 1, 2, 2, 4, 1, 2, 4]
+        )
+        np.testing.assert_array_equal(
+            study.combine(original, edit, True), [0, 1, 1, 2, 3, 4, 4, 2, 4]
+        )
+        np.testing.assert_array_equal(original, [0, 1, 1, 2, 3, 4, 4, 4, 4])
+
+    def test_second_sheet_does_not_promote_a_single_angle_to_a_repeat(self):
+        study = local("cut_test")
+        view = np.arange(5)
+        for strict in (True, False):
+            np.testing.assert_array_equal(study.combine(view, view, strict), view)
+
+
+class SwimwearTest(unittest.TestCase):
+    def test_only_the_clothing_paragraph_changes(self):
+        rev = local("swimmer")
+        with patch.object(rev.capture, "anchor", return_value=("design", b"eight")):
+            before, guide = rev.generate.planned("arun", "contour")
+            clothing = rev.capture.apparel("arun", "contour")
+            rev.configure("arun")
+            after, same = rev.generate.planned("arun", "contour")
+        self.assertIn("chest and pectorals", clothing)
+        before["prompt"] = before["prompt"].replace(clothing, rev.BRIEFS)
+        self.assertEqual(before, after)
+        self.assertEqual(guide, same)
+        self.assertIn("Shirtless", after["prompt"])
+        self.assertNotIn("upper mask", after["prompt"])
+        self.assertEqual(after["forecastUSD"], 0.50)
+        self.assertEqual(rev.generate.slot("arun", "contour").parents[3], rev.STORE)
+        with self.assertRaises(ValueError):
+            rev.configure("orla")
+
+    def test_body_pin_cannot_authorise_fields(self):
+        rev = local("swimmer")
+        with (
+            tempfile.TemporaryDirectory() as temp,
+            patch.object(rev, "STORE", Path(temp)),
+            patch.object(rev.capture, "anchor", return_value=("design", b"eight")),
+            patch.object(rev.generate, "ledger", return_value={"attempts": []}),
+            patch.object(rev.capture, "send") as send,
+        ):
+            body = rev.plan("arun", True)
+            full = rev.plan("arun")
+            self.assertEqual((body["calls"], body["usd"]), (1, 0.5))
+            self.assertEqual((full["calls"], full["usd"]), (6, 1.75))
+            self.assertNotEqual(body["selection"], full["selection"])
+            with self.assertRaises(ValueError):
+                rev.submit("arun", False, body["selection"])
+            send.assert_not_called()
+
+
 class ReferenceTest(unittest.TestCase):
     def test_registration_risk_matches_exhaustive_square_shifts(self):
         study = local("tolerance")

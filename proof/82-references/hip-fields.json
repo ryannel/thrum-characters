@@ -1,0 +1,2075 @@
+{
+  "field": "605134cca69823223de6f06acf0dffead08f48e559d7936c6cfa2693afa9e5ec",
+  "edges": "480701a1829e54d60585b6410eb96dc2bc8bc84d86f4e57e8d5b2a4e077ceb84",
+  "axes": {
+    "x": "keep",
+    "y": "keep"
+  },
+  "checks": {
+    "Front": {
+      "depthIoU": 0.9932,
+      "normalIoU": 0.9834,
+      "levels": [
+        121.67,
+        141.0,
+        159.67
+      ],
+      "x": {
+        "edge": [
+          0.9889,
+          18967
+        ],
+        "slope": [
+          0.995,
+          32594
+        ]
+      },
+      "y": {
+        "edge": [
+          0.8886,
+          2280
+        ],
+        "slope": [
+          0.9953,
+          15299
+        ]
+      }
+    },
+    "L 45": {
+      "depthIoU": 0.9933,
+      "normalIoU": 0.9848,
+      "levels": [
+        108.67,
+        140.0,
+        156.33
+      ],
+      "x": {
+        "edge": [
+          0.9881,
+          17346
+        ],
+        "slope": [
+          0.9903,
+          32705
+        ]
+      },
+      "y": {
+        "edge": [
+          0.8906,
+          2496
+        ],
+        "slope": [
+          0.9886,
+          13757
+        ]
+      }
+    },
+    "Left": {
+      "depthIoU": 0.9943,
+      "normalIoU": 0.9845,
+      "levels": [
+        142.0,
+        157.33,
+        201.0
+      ],
+      "x": {
+        "edge": [
+          0.9998,
+          9283
+        ],
+        "slope": [
+          0.9753,
+          16882
+        ]
+      },
+      "y": {
+        "edge": [
+          0.8979,
+          1870
+        ],
+        "slope": [
+          0.924,
+          7715
+        ]
+      }
+    },
+    "L 135": {
+      "depthIoU": 0.9925,
+      "normalIoU": 0.9845,
+      "levels": [
+        113.67,
+        145.0,
+        168.33
+      ],
+      "x": {
+        "edge": [
+          0.9926,
+          16993
+        ],
+        "slope": [
+          0.9809,
+          29487
+        ]
+      },
+      "y": {
+        "edge": [
+          0.9868,
+          2645
+        ],
+        "slope": [
+          0.9938,
+          9536
+        ]
+      }
+    },
+    "Rear": {
+      "depthIoU": 0.9931,
+      "normalIoU": 0.9853,
+      "levels": [
+        139.33,
+        152.33,
+        165.33
+      ],
+      "x": {
+        "edge": [
+          0.9875,
+          19162
+        ],
+        "slope": [
+          0.9984,
+          24279
+        ]
+      },
+      "y": {
+        "edge": [
+          0.9833,
+          2100
+        ],
+        "slope": [
+          0.9976,
+          10245
+        ]
+      }
+    },
+    "R 135": {
+      "depthIoU": 0.9929,
+      "normalIoU": 0.9846,
+      "levels": [
+        121.33,
+        149.67,
+        173.33
+      ],
+      "x": {
+        "edge": [
+          0.9903,
+          17251
+        ],
+        "slope": [
+          0.9749,
+          26650
+        ]
+      },
+      "y": {
+        "edge": [
+          0.9878,
+          2694
+        ],
+        "slope": [
+          0.9905,
+          9899
+        ]
+      }
+    },
+    "Right": {
+      "depthIoU": 0.9934,
+      "normalIoU": 0.9857,
+      "levels": [
+        146.33,
+        160.0,
+        202.33
+      ],
+      "x": {
+        "edge": [
+          0.9968,
+          9317
+        ],
+        "slope": [
+          0.9756,
+          16293
+        ]
+      },
+      "y": {
+        "edge": [
+          0.902,
+          1837
+        ],
+        "slope": [
+          0.9436,
+          7745
+        ]
+      }
+    },
+    "R 45": {
+      "depthIoU": 0.993,
+      "normalIoU": 0.985,
+      "levels": [
+        112.33,
+        146.33,
+        165.0
+      ],
+      "x": {
+        "edge": [
+          0.9842,
+          17271
+        ],
+        "slope": [
+          0.9874,
+          32706
+        ]
+      },
+      "y": {
+        "edge": [
+          0.8949,
+          2588
+        ],
+        "slope": [
+          0.9902,
+          13773
+        ]
+      }
+    }
+  },
+  "bands": {
+    "Front": {
+      "gap": 7,
+      "bands": {
+        "Neckline": {
+          "candidates": 203,
+          "columns": 203,
+          "degrees": {
+            "sweep": [
+              2.199,
+              2.264,
+              3.235,
+              3.141,
+              3.254
+            ],
+            "edge": 3.235,
+            "adjacent": 2.83,
+            "p90": 6.213,
+            "excess": 0.064,
+            "p90Excess": 1.778
+          },
+          "nominalMm": {
+            "sweep": [
+              5.952,
+              5.952,
+              7.44,
+              5.952,
+              5.952
+            ],
+            "edge": 7.44,
+            "adjacent": 6.696,
+            "p90": 11.905,
+            "excess": 0.744,
+            "p90Excess": 5.952
+          },
+          "example": {
+            "pixel": [
+              557,
+              583
+            ],
+            "medianExcess": 2.454
+          }
+        },
+        "Lower edge": {
+          "candidates": 203,
+          "columns": 203,
+          "degrees": {
+            "sweep": [
+              15.656,
+              47.198,
+              15.951,
+              3.622,
+              3.274
+            ],
+            "edge": 15.951,
+            "adjacent": 9.159,
+            "p90": 25.768,
+            "excess": 5.317,
+            "p90Excess": 16.547
+          },
+          "nominalMm": {
+            "sweep": [
+              11.905,
+              2.976,
+              1.488,
+              1.488,
+              1.488
+            ],
+            "edge": 1.488,
+            "adjacent": 6.696,
+            "p90": 4.464,
+            "excess": -5.208,
+            "p90Excess": 1.488
+          },
+          "example": {
+            "pixel": [
+              501,
+              633
+            ],
+            "medianExcess": 18.232
+          }
+        },
+        "Waistband": {
+          "candidates": 224,
+          "columns": 214,
+          "degrees": {
+            "sweep": [
+              1.747,
+              1.659,
+              1.199,
+              1.059,
+              1.099
+            ],
+            "edge": 1.199,
+            "adjacent": 1.53,
+            "p90": 2.496,
+            "excess": -0.086,
+            "p90Excess": 0.655
+          },
+          "nominalMm": {
+            "sweep": [
+              2.976,
+              1.488,
+              1.488,
+              1.488,
+              1.488
+            ],
+            "edge": 1.488,
+            "adjacent": 2.232,
+            "p90": 4.464,
+            "excess": -0.0,
+            "p90Excess": 3.497
+          },
+          "example": {
+            "pixel": [
+              655,
+              847
+            ],
+            "medianExcess": 1.653
+          }
+        },
+        "Leg opening": {
+          "candidates": 224,
+          "columns": 172,
+          "degrees": {
+            "sweep": [
+              2.769,
+              4.006,
+              8.017,
+              7.82,
+              5.56
+            ],
+            "edge": 8.017,
+            "adjacent": 4.378,
+            "p90": 52.983,
+            "excess": 3.831,
+            "p90Excess": 42.262
+          },
+          "nominalMm": {
+            "sweep": [
+              4.464,
+              4.464,
+              4.464,
+              2.976,
+              2.976
+            ],
+            "edge": 4.464,
+            "adjacent": 4.092,
+            "p90": 14.881,
+            "excess": 1.488,
+            "p90Excess": 9.673
+          },
+          "example": {
+            "pixel": [
+              594,
+              996
+            ],
+            "medianExcess": 80.391
+          }
+        }
+      }
+    },
+    "L 135": {
+      "gap": 7,
+      "bands": {
+        "Neckline": {
+          "candidates": 0,
+          "columns": 0
+        },
+        "Lower edge": {
+          "candidates": 0,
+          "columns": 0
+        },
+        "Waistband": {
+          "candidates": 152,
+          "columns": 133,
+          "degrees": {
+            "sweep": [
+              2.096,
+              2.209,
+              3.422,
+              2.209,
+              1.687
+            ],
+            "edge": 3.422,
+            "adjacent": 1.945,
+            "p90": 7.179,
+            "excess": 1.4,
+            "p90Excess": 4.364
+          },
+          "nominalMm": {
+            "sweep": [
+              2.976,
+              4.464,
+              4.464,
+              5.952,
+              5.952
+            ],
+            "edge": 4.464,
+            "adjacent": 4.464,
+            "p90": 7.44,
+            "excess": -0.744,
+            "p90Excess": 3.72
+          },
+          "example": {
+            "pixel": [
+              593,
+              806
+            ],
+            "medianExcess": 4.836
+          }
+        },
+        "Leg opening": {
+          "candidates": 152,
+          "columns": 98,
+          "degrees": {
+            "sweep": [
+              2.123,
+              2.07,
+              1.892,
+              1.973,
+              2.036
+            ],
+            "edge": 1.892,
+            "adjacent": 2.057,
+            "p90": 2.927,
+            "excess": -0.183,
+            "p90Excess": 0.785
+          },
+          "nominalMm": {
+            "sweep": [
+              2.976,
+              2.976,
+              1.488,
+              1.488,
+              1.488
+            ],
+            "edge": 1.488,
+            "adjacent": 2.976,
+            "p90": 5.952,
+            "excess": -0.372,
+            "p90Excess": 2.976
+          },
+          "example": {
+            "pixel": [
+              511,
+              833
+            ],
+            "medianExcess": 0.637
+          }
+        }
+      }
+    },
+    "L 45": {
+      "gap": 7,
+      "bands": {
+        "Neckline": {
+          "candidates": 203,
+          "columns": 194,
+          "degrees": {
+            "sweep": [
+              3.101,
+              3.196,
+              3.117,
+              2.743,
+              3.157
+            ],
+            "edge": 3.117,
+            "adjacent": 3.105,
+            "p90": 6.934,
+            "excess": -0.309,
+            "p90Excess": 1.458
+          },
+          "nominalMm": {
+            "sweep": [
+              7.44,
+              5.952,
+              5.952,
+              5.952,
+              5.952
+            ],
+            "edge": 5.952,
+            "adjacent": 6.696,
+            "p90": 10.417,
+            "excess": 0.0,
+            "p90Excess": 5.952
+          },
+          "example": {
+            "pixel": [
+              506,
+              584
+            ],
+            "medianExcess": 9.823
+          }
+        },
+        "Lower edge": {
+          "candidates": 203,
+          "columns": 189,
+          "degrees": {
+            "sweep": [
+              15.189,
+              53.5,
+              16.389,
+              2.511,
+              3.711
+            ],
+            "edge": 16.389,
+            "adjacent": 9.562,
+            "p90": 20.489,
+            "excess": 5.087,
+            "p90Excess": 14.476
+          },
+          "nominalMm": {
+            "sweep": [
+              14.881,
+              2.976,
+              1.488,
+              1.488,
+              1.488
+            ],
+            "edge": 1.488,
+            "adjacent": 8.185,
+            "p90": 4.464,
+            "excess": -5.952,
+            "p90Excess": 0.744
+          },
+          "example": {
+            "pixel": [
+              572,
+              631
+            ],
+            "medianExcess": 15.711
+          }
+        },
+        "Waistband": {
+          "candidates": 187,
+          "columns": 177,
+          "degrees": {
+            "sweep": [
+              1.863,
+              1.488,
+              1.183,
+              1.143,
+              1.185
+            ],
+            "edge": 1.183,
+            "adjacent": 1.524,
+            "p90": 2.407,
+            "excess": -0.187,
+            "p90Excess": 0.707
+          },
+          "nominalMm": {
+            "sweep": [
+              1.488,
+              2.976,
+              2.976,
+              2.976,
+              2.976
+            ],
+            "edge": 2.976,
+            "adjacent": 2.232,
+            "p90": 5.952,
+            "excess": 0.0,
+            "p90Excess": 3.72
+          },
+          "example": {
+            "pixel": [
+              589,
+              848
+            ],
+            "medianExcess": 0.704
+          }
+        },
+        "Leg opening": {
+          "candidates": 187,
+          "columns": 134,
+          "degrees": {
+            "sweep": [
+              2.553,
+              3.878,
+              9.463,
+              6.639,
+              6.079
+            ],
+            "edge": 9.463,
+            "adjacent": 4.267,
+            "p90": 51.934,
+            "excess": 6.526,
+            "p90Excess": 42.083
+          },
+          "nominalMm": {
+            "sweep": [
+              2.976,
+              5.208,
+              4.464,
+              2.976,
+              2.976
+            ],
+            "edge": 4.464,
+            "adjacent": 3.72,
+            "p90": 11.458,
+            "excess": 1.488,
+            "p90Excess": 7.961
+          },
+          "example": {
+            "pixel": [
+              516,
+              986
+            ],
+            "medianExcess": 60.19
+          }
+        }
+      }
+    },
+    "Left": {
+      "gap": 7,
+      "bands": {
+        "Neckline": {
+          "candidates": 55,
+          "columns": 34,
+          "degrees": {
+            "sweep": [
+              5.981,
+              5.27,
+              5.736,
+              5.247,
+              5.746
+            ],
+            "edge": 5.736,
+            "adjacent": 5.864,
+            "p90": 6.449,
+            "excess": -0.16,
+            "p90Excess": 0.93
+          },
+          "nominalMm": {
+            "sweep": [
+              2.976,
+              2.976,
+              2.976,
+              2.976,
+              1.488
+            ],
+            "edge": 2.976,
+            "adjacent": 2.976,
+            "p90": 6.994,
+            "excess": -0.372,
+            "p90Excess": 1.488
+          },
+          "example": {
+            "pixel": [
+              500,
+              506
+            ],
+            "medianExcess": 0.592
+          }
+        },
+        "Lower edge": {
+          "candidates": 55,
+          "columns": 48,
+          "degrees": {
+            "sweep": [
+              10.378,
+              58.717,
+              13.445,
+              5.134,
+              2.529
+            ],
+            "edge": 13.445,
+            "adjacent": 6.932,
+            "p90": 35.978,
+            "excess": 6.236,
+            "p90Excess": 30.397
+          },
+          "nominalMm": {
+            "sweep": [
+              8.929,
+              4.464,
+              3.72,
+              1.488,
+              1.488
+            ],
+            "edge": 3.72,
+            "adjacent": 5.208,
+            "p90": 7.44,
+            "excess": -0.744,
+            "p90Excess": 1.711
+          },
+          "example": {
+            "pixel": [
+              518,
+              604
+            ],
+            "medianExcess": 30.11
+          }
+        },
+        "Waistband": {
+          "candidates": 98,
+          "columns": 40,
+          "degrees": {
+            "sweep": [
+              2.285,
+              2.272,
+              1.864,
+              1.772,
+              1.628
+            ],
+            "edge": 1.864,
+            "adjacent": 1.962,
+            "p90": 4.149,
+            "excess": 0.353,
+            "p90Excess": 1.501
+          },
+          "nominalMm": {
+            "sweep": [
+              1.488,
+              4.464,
+              3.72,
+              4.464,
+              1.488
+            ],
+            "edge": 3.72,
+            "adjacent": 2.232,
+            "p90": 11.905,
+            "excess": 1.86,
+            "p90Excess": 8.259
+          },
+          "example": {
+            "pixel": [
+              647,
+              801
+            ],
+            "medianExcess": 1.155
+          }
+        },
+        "Leg opening": {
+          "candidates": 98,
+          "columns": 54,
+          "degrees": {
+            "sweep": [
+              3.122,
+              3.251,
+              2.856,
+              2.45,
+              1.798
+            ],
+            "edge": 2.856,
+            "adjacent": 2.525,
+            "p90": 3.466,
+            "excess": 0.396,
+            "p90Excess": 1.276
+          },
+          "nominalMm": {
+            "sweep": [
+              2.232,
+              2.976,
+              1.488,
+              2.232,
+              2.976
+            ],
+            "edge": 1.488,
+            "adjacent": 2.976,
+            "p90": 4.464,
+            "excess": -1.488,
+            "p90Excess": 2.232
+          },
+          "example": {
+            "pixel": [
+              683,
+              881
+            ],
+            "medianExcess": 1.056
+          }
+        }
+      }
+    },
+    "R 135": {
+      "gap": 7,
+      "bands": {
+        "Neckline": {
+          "candidates": 0,
+          "columns": 0
+        },
+        "Lower edge": {
+          "candidates": 0,
+          "columns": 0
+        },
+        "Waistband": {
+          "candidates": 157,
+          "columns": 144,
+          "degrees": {
+            "sweep": [
+              2.729,
+              2.84,
+              2.036,
+              1.567,
+              2.116
+            ],
+            "edge": 2.036,
+            "adjacent": 2.344,
+            "p90": 3.808,
+            "excess": -0.633,
+            "p90Excess": 0.942
+          },
+          "nominalMm": {
+            "sweep": [
+              2.976,
+              4.464,
+              4.464,
+              5.952,
+              4.464
+            ],
+            "edge": 4.464,
+            "adjacent": 4.464,
+            "p90": 8.929,
+            "excess": 0.744,
+            "p90Excess": 4.985
+          },
+          "example": {
+            "pixel": [
+              545,
+              807
+            ],
+            "medianExcess": 1.816
+          }
+        },
+        "Leg opening": {
+          "candidates": 157,
+          "columns": 122,
+          "degrees": {
+            "sweep": [
+              2.378,
+              2.602,
+              2.788,
+              2.529,
+              2.273
+            ],
+            "edge": 2.788,
+            "adjacent": 2.281,
+            "p90": 8.665,
+            "excess": 0.31,
+            "p90Excess": 1.45
+          },
+          "nominalMm": {
+            "sweep": [
+              2.976,
+              2.976,
+              2.976,
+              2.976,
+              1.488
+            ],
+            "edge": 2.976,
+            "adjacent": 2.976,
+            "p90": 16.369,
+            "excess": 0.0,
+            "p90Excess": 12.649
+          },
+          "example": {
+            "pixel": [
+              499,
+              1017
+            ],
+            "medianExcess": 3.135
+          }
+        }
+      }
+    },
+    "R 45": {
+      "gap": 7,
+      "bands": {
+        "Neckline": {
+          "candidates": 203,
+          "columns": 203,
+          "degrees": {
+            "sweep": [
+              3.454,
+              3.55,
+              4.286,
+              3.362,
+              3.354
+            ],
+            "edge": 4.286,
+            "adjacent": 3.243,
+            "p90": 7.67,
+            "excess": 0.235,
+            "p90Excess": 3.41
+          },
+          "nominalMm": {
+            "sweep": [
+              4.464,
+              7.44,
+              7.44,
+              7.44,
+              4.464
+            ],
+            "edge": 7.44,
+            "adjacent": 4.464,
+            "p90": 16.369,
+            "excess": 2.232,
+            "p90Excess": 12.649
+          },
+          "example": {
+            "pixel": [
+              640,
+              578
+            ],
+            "medianExcess": 5.783
+          }
+        },
+        "Lower edge": {
+          "candidates": 203,
+          "columns": 203,
+          "degrees": {
+            "sweep": [
+              17.998,
+              31.187,
+              35.882,
+              5.812,
+              2.627
+            ],
+            "edge": 35.882,
+            "adjacent": 10.334,
+            "p90": 39.349,
+            "excess": 24.824,
+            "p90Excess": 29.13
+          },
+          "nominalMm": {
+            "sweep": [
+              16.369,
+              8.929,
+              2.976,
+              1.488,
+              1.488
+            ],
+            "edge": 2.976,
+            "adjacent": 9.673,
+            "p90": 5.952,
+            "excess": -5.208,
+            "p90Excess": 0.744
+          },
+          "example": {
+            "pixel": [
+              487,
+              616
+            ],
+            "medianExcess": 29.849
+          }
+        },
+        "Waistband": {
+          "candidates": 186,
+          "columns": 181,
+          "degrees": {
+            "sweep": [
+              1.695,
+              0.952,
+              1.089,
+              1.149,
+              1.143
+            ],
+            "edge": 1.089,
+            "adjacent": 1.547,
+            "p90": 2.037,
+            "excess": -0.267,
+            "p90Excess": 0.438
+          },
+          "nominalMm": {
+            "sweep": [
+              1.488,
+              1.488,
+              1.488,
+              1.488,
+              2.976
+            ],
+            "edge": 1.488,
+            "adjacent": 2.232,
+            "p90": 4.464,
+            "excess": 0.0,
+            "p90Excess": 2.976
+          },
+          "example": {
+            "pixel": [
+              696,
+              845
+            ],
+            "medianExcess": 0.539
+          }
+        },
+        "Leg opening": {
+          "candidates": 186,
+          "columns": 171,
+          "degrees": {
+            "sweep": [
+              2.627,
+              4.364,
+              11.584,
+              7.711,
+              4.295
+            ],
+            "edge": 11.584,
+            "adjacent": 4.622,
+            "p90": 80.841,
+            "excess": 7.651,
+            "p90Excess": 75.017
+          },
+          "nominalMm": {
+            "sweep": [
+              5.952,
+              7.44,
+              5.952,
+              2.976,
+              1.488
+            ],
+            "edge": 5.952,
+            "adjacent": 4.464,
+            "p90": 46.131,
+            "excess": 2.232,
+            "p90Excess": 37.946
+          },
+          "example": {
+            "pixel": [
+              594,
+              1009
+            ],
+            "medianExcess": 77.258
+          }
+        }
+      }
+    },
+    "Rear": {
+      "gap": 7,
+      "bands": {
+        "Neckline": {
+          "candidates": 0,
+          "columns": 0
+        },
+        "Lower edge": {
+          "candidates": 0,
+          "columns": 0
+        },
+        "Waistband": {
+          "candidates": 237,
+          "columns": 235,
+          "degrees": {
+            "sweep": [
+              2.525,
+              3.399,
+              3.301,
+              1.141,
+              1.117
+            ],
+            "edge": 3.301,
+            "adjacent": 1.821,
+            "p90": 4.833,
+            "excess": 1.728,
+            "p90Excess": 3.53
+          },
+          "nominalMm": {
+            "sweep": [
+              2.976,
+              5.952,
+              5.952,
+              5.952,
+              5.952
+            ],
+            "edge": 5.952,
+            "adjacent": 4.464,
+            "p90": 9.821,
+            "excess": 1.488,
+            "p90Excess": 5.208
+          },
+          "example": {
+            "pixel": [
+              526,
+              804
+            ],
+            "medianExcess": 3.958
+          }
+        },
+        "Leg opening": {
+          "candidates": 237,
+          "columns": 166,
+          "degrees": {
+            "sweep": [
+              3.451,
+              2.92,
+              3.02,
+              4.013,
+              4.356
+            ],
+            "edge": 3.02,
+            "adjacent": 3.873,
+            "p90": 6.498,
+            "excess": -0.859,
+            "p90Excess": 0.341
+          },
+          "nominalMm": {
+            "sweep": [
+              2.976,
+              2.976,
+              2.976,
+              2.976,
+              2.976
+            ],
+            "edge": 2.976,
+            "adjacent": 2.976,
+            "p90": 11.905,
+            "excess": -0.0,
+            "p90Excess": 4.464
+          },
+          "example": {
+            "pixel": [
+              456,
+              894
+            ],
+            "medianExcess": 0.113
+          }
+        }
+      }
+    },
+    "Right": {
+      "gap": 7,
+      "bands": {
+        "Neckline": {
+          "candidates": 50,
+          "columns": 29,
+          "degrees": {
+            "sweep": [
+              6.796,
+              7.348,
+              7.325,
+              6.609,
+              5.614
+            ],
+            "edge": 7.325,
+            "adjacent": 6.367,
+            "p90": 10.157,
+            "excess": 0.826,
+            "p90Excess": 4.092
+          },
+          "nominalMm": {
+            "sweep": [
+              4.464,
+              2.976,
+              2.976,
+              2.976,
+              2.976
+            ],
+            "edge": 2.976,
+            "adjacent": 3.72,
+            "p90": 8.036,
+            "excess": -0.744,
+            "p90Excess": 2.976
+          },
+          "example": {
+            "pixel": [
+              643,
+              507
+            ],
+            "medianExcess": 3.591
+          }
+        },
+        "Lower edge": {
+          "candidates": 50,
+          "columns": 50,
+          "degrees": {
+            "sweep": [
+              13.752,
+              27.677,
+              30.973,
+              7.368,
+              2.844
+            ],
+            "edge": 30.973,
+            "adjacent": 9.357,
+            "p90": 43.641,
+            "excess": 23.642,
+            "p90Excess": 32.476
+          },
+          "nominalMm": {
+            "sweep": [
+              8.929,
+              8.929,
+              4.464,
+              2.976,
+              2.976
+            ],
+            "edge": 4.464,
+            "adjacent": 5.952,
+            "p90": 7.44,
+            "excess": -0.744,
+            "p90Excess": 4.464
+          },
+          "example": {
+            "pixel": [
+              664,
+              635
+            ],
+            "medianExcess": 32.402
+          }
+        },
+        "Waistband": {
+          "candidates": 103,
+          "columns": 38,
+          "degrees": {
+            "sweep": [
+              2.955,
+              2.353,
+              2.36,
+              2.08,
+              2.351
+            ],
+            "edge": 2.36,
+            "adjacent": 2.476,
+            "p90": 5.01,
+            "excess": 0.024,
+            "p90Excess": 1.303
+          },
+          "nominalMm": {
+            "sweep": [
+              1.488,
+              2.976,
+              2.976,
+              1.488,
+              1.488
+            ],
+            "edge": 2.976,
+            "adjacent": 1.86,
+            "p90": 4.464,
+            "excess": 0.0,
+            "p90Excess": 2.976
+          },
+          "example": {
+            "pixel": [
+              497,
+              800
+            ],
+            "medianExcess": 1.239
+          }
+        },
+        "Leg opening": {
+          "candidates": 103,
+          "columns": 59,
+          "degrees": {
+            "sweep": [
+              2.774,
+              2.58,
+              2.46,
+              2.216,
+              2.096
+            ],
+            "edge": 2.46,
+            "adjacent": 2.388,
+            "p90": 3.194,
+            "excess": 0.253,
+            "p90Excess": 1.034
+          },
+          "nominalMm": {
+            "sweep": [
+              2.976,
+              1.488,
+              2.976,
+              2.976,
+              2.976
+            ],
+            "edge": 2.976,
+            "adjacent": 2.976,
+            "p90": 5.952,
+            "excess": 0.0,
+            "p90Excess": 3.72
+          },
+          "example": {
+            "pixel": [
+              503,
+              826
+            ],
+            "medianExcess": 1.022
+          }
+        }
+      }
+    }
+  },
+  "rough": {
+    "models": {
+      "4-both": {
+        "key": "7c44f012fa63d95470cf33a744323dee1157f28630814bd56e3d4cce08d4b5cd",
+        "glb": "3197380fb3663a81adf16249fe26205bbcc3e1f63b3e24ea903196291a909db5.glb",
+        "components": 1,
+        "inputLeftMAEmm": 3.98,
+        "missingOuter": 0.3503,
+        "extraOuter": 0.0103,
+        "unusedFront": [
+          0.707,
+          0.39201,
+          0.40503
+        ]
+      },
+      "rear6-both": {
+        "key": "ffe58d8919a16aa4e0e6916b6c4de00246542365570cc4f366578b4824a668c0",
+        "glb": "db772d971811dee24ba1b97dcdd0830aa4ec11de1ab1ffd39d57ff3d557b57d2.glb",
+        "components": 9,
+        "inputLeftMAEmm": 2.73,
+        "missingOuter": 0.6445,
+        "extraOuter": 0.001,
+        "unusedFront": [
+          0.77176,
+          0.39344,
+          0.4077
+        ]
+      },
+      "rear6-fit": {
+        "key": "3ee917d654234f3b27f2ebdf6994f0cef81d8af63d59ca367e33c125ff55e329",
+        "glb": "4d8d8600da202f2511c39215ee3bf369c6bb0d0e7a5ddb22e3b28c5d5cd5953e.glb",
+        "components": 1,
+        "inputLeftMAEmm": 4.55,
+        "missingOuter": 0.1181,
+        "extraOuter": 0.0739,
+        "unusedFront": [
+          0.70618,
+          0.38096,
+          0.38406
+        ]
+      },
+      "8-both": {
+        "key": "1df9558cac30d1ad020fbca2c8471f1d46c2a52df3dd9ac92f9d5afbd0d59b62",
+        "glb": "2e9bd66aa411de9a6c56f002c982037ef911cf19ee14ade0a6316fc36a1888e0.glb",
+        "components": 3,
+        "inputLeftMAEmm": 1.36,
+        "missingOuter": 0.7318,
+        "extraOuter": 0.0002,
+        "unusedFront": null
+      },
+      "8-fit": {
+        "key": "f1aaae5382251fa83a050ea129d96c09bc67058d2a9683c70b4978b331e25bd5",
+        "glb": "ca82625790ae3d3f2a626a707b6e76877139b1e08a63deaea336bce16c08780f.glb",
+        "components": 4,
+        "inputLeftMAEmm": 3.75,
+        "missingOuter": 0.3138,
+        "extraOuter": 0.0101,
+        "unusedFront": null
+      }
+    },
+    "cameras": {
+      "Front": {
+        "angle": [
+          0,
+          0
+        ],
+        "shape": [
+          600,
+          375
+        ],
+        "camera": {
+          "R": [
+            [
+              1.0,
+              0.0,
+              -0.0
+            ],
+            [
+              -0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "offset": [
+            187.5,
+            305.5,
+            0.0
+          ],
+          "scale": 325.7309941520468
+        },
+        "bias": 0.005066804587841034
+      },
+      "L 45": {
+        "angle": [
+          45,
+          0
+        ],
+        "shape": [
+          600,
+          375
+        ],
+        "camera": {
+          "R": [
+            [
+              0.9135454576426009,
+              0.0,
+              -0.4067366430758002
+            ],
+            [
+              -0.0,
+              0.9999999999999999,
+              0.0
+            ],
+            [
+              0.4067366430758002,
+              0.0,
+              0.9135454576426009
+            ]
+          ],
+          "offset": [
+            189.67741935483872,
+            301.66129032258067,
+            0.0
+          ],
+          "scale": 301.30116959064327
+        },
+        "bias": 0.019162528216838837,
+        "search": {
+          "angle": [
+            24.0,
+            0.0
+          ],
+          "finalLoss": 0.21117381646030586,
+          "initialLoss": 0.30172684458398746,
+          "zoom": 0.9249999999999999
+        }
+      },
+      "Left": {
+        "angle": [
+          90,
+          0
+        ],
+        "shape": [
+          600,
+          375
+        ],
+        "camera": {
+          "R": [
+            [
+              6.123233995736766e-17,
+              0.0,
+              -1.0
+            ],
+            [
+              -0.0,
+              1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              6.123233995736766e-17
+            ]
+          ],
+          "offset": [
+            188.0,
+            305.5,
+            0.0
+          ],
+          "scale": 325.7309941520468
+        },
+        "bias": 0.022281095385551453
+      },
+      "L 135": {
+        "angle": [
+          135,
+          0
+        ],
+        "shape": [
+          600,
+          375
+        ],
+        "camera": {
+          "R": [
+            [
+              -0.6883545756937538,
+              0.0,
+              -0.7253743710122877
+            ],
+            [
+              -0.07582226829565517,
+              0.9945218953682733,
+              0.07195264598052574
+            ],
+            [
+              0.7214006943107095,
+              0.10452846326765347,
+              -0.6845836973043756
+            ]
+          ],
+          "offset": [
+            184.09677419354838,
+            305.5,
+            0.0
+          ],
+          "scale": 324.56140350877195
+        },
+        "bias": 0.03402945399284363,
+        "search": {
+          "angle": [
+            133.5,
+            6.0
+          ],
+          "finalLoss": 0.2445323997348359,
+          "initialLoss": 0.364695065890285,
+          "zoom": 1
+        }
+      },
+      "Rear": {
+        "angle": [
+          180,
+          0
+        ],
+        "shape": [
+          600,
+          375
+        ],
+        "camera": {
+          "R": [
+            [
+              -1.0,
+              0.0,
+              -1.2246467991473532e-16
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              1.2246467991473532e-16,
+              0.0,
+              -1.0
+            ]
+          ],
+          "offset": [
+            187.0,
+            304.5,
+            0.0
+          ],
+          "scale": 324.56140350877195
+        },
+        "bias": -0.017994269728660583
+      },
+      "R 135": {
+        "angle": [
+          225,
+          0
+        ],
+        "shape": [
+          600,
+          375
+        ],
+        "camera": {
+          "R": [
+            [
+              -0.688354575693754,
+              0.0,
+              0.7253743710122876
+            ],
+            [
+              0.07582226829565515,
+              0.9945218953682733,
+              0.07195264598052575
+            ],
+            [
+              -0.7214006943107094,
+              0.10452846326765347,
+              -0.6845836973043758
+            ]
+          ],
+          "offset": [
+            187.40322580645162,
+            302.0806451612903,
+            0.0
+          ],
+          "scale": 321.6593567251462
+        },
+        "bias": 0.012898147106170654,
+        "search": {
+          "angle": [
+            226.5,
+            6.0
+          ],
+          "finalLoss": 0.23858377251501003,
+          "initialLoss": 0.3526540573520439,
+          "zoom": 0.9875
+        }
+      },
+      "Right": {
+        "angle": [
+          270,
+          0
+        ],
+        "shape": [
+          600,
+          375
+        ],
+        "camera": {
+          "R": [
+            [
+              -1.8369701987210297e-16,
+              0.0,
+              1.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              -1.8369701987210297e-16
+            ]
+          ],
+          "offset": [
+            187.0,
+            304.5,
+            0.0
+          ],
+          "scale": 325.7309941520468
+        },
+        "bias": 0.014270991086959839
+      },
+      "R 45": {
+        "angle": [
+          315,
+          0
+        ],
+        "shape": [
+          600,
+          375
+        ],
+        "camera": {
+          "R": [
+            [
+              0.9170600743851238,
+              0.0,
+              0.39874906892524664
+            ],
+            [
+              0.0,
+              1.0,
+              -0.0
+            ],
+            [
+              -0.39874906892524664,
+              0.0,
+              0.9170600743851238
+            ]
+          ],
+          "offset": [
+            184.74193548387098,
+            305.0,
+            0.0
+          ],
+          "scale": 305.92105263157896
+        },
+        "bias": -0.007284671068191528,
+        "search": {
+          "angle": [
+            336.5,
+            0.0
+          ],
+          "finalLoss": 0.2030100396539293,
+          "initialLoss": 0.28467384420519315,
+          "zoom": 0.9375
+        }
+      }
+    }
+  },
+  "validated": {
+    "exports": 5,
+    "errors": 0,
+    "warnings": 0,
+    "projections": 0
+  },
+  "survey": {
+    "key": "f7af77d0b6ee0f63537aac14da27f27eb8eaf6dee4c3b32657693ef3513f57d6",
+    "inputs": {
+      "colour": "240be6b9a684cdf391844704908a865b004c819a234fb2c2b89598395d7e84d7",
+      "relaxed": "62ba88d2abb2e4a54b669cccdf3c82f18acf0a9c3c60a1ba0b2c51d66116ad59",
+      "strict": "1bcababf05f702f8c63e540b1958f87c70680f119ae2b624a2e8618c0ba9f805",
+      "cameraFit": "b556320ea1831f91f9bd83354fed2053e0be4bad6469f5eea60939582c05fc71"
+    },
+    "groups": {
+      "four": [
+        "Front",
+        "Left",
+        "Rear",
+        "Right"
+      ],
+      "six": [
+        "Front",
+        "Left",
+        "Rear",
+        "Right",
+        "L 135",
+        "R 135"
+      ],
+      "eight": [
+        "Front",
+        "L 45",
+        "Left",
+        "L 135",
+        "Rear",
+        "R 135",
+        "Right",
+        "R 45"
+      ]
+    },
+    "probes": {
+      "relaxed": {
+        "four": {
+          "observed": 0.55022,
+          "conflict": 0.00253,
+          "blueOnly": 0.05953,
+          "none": 0.39025,
+          "single": 0.5329,
+          "supported": 0.54768,
+          "repeated": 0.01479,
+          "medianRgbGap": 9.0,
+          "p90RgbGap": 20.33
+        },
+        "six": {
+          "observed": 0.64863,
+          "conflict": 0.00822,
+          "blueOnly": 0.06127,
+          "none": 0.2901,
+          "single": 0.35595,
+          "supported": 0.6404,
+          "repeated": 0.28445,
+          "medianRgbGap": 8.67,
+          "p90RgbGap": 21.67
+        },
+        "eight": {
+          "observed": 0.76354,
+          "conflict": 0.02305,
+          "blueOnly": 0.0572,
+          "none": 0.17926,
+          "single": 0.25756,
+          "supported": 0.74049,
+          "repeated": 0.48293,
+          "medianRgbGap": 8.33,
+          "p90RgbGap": 22.0
+        },
+        "bands": {
+          "centreFront": {
+            "observed": 0.74301,
+            "conflict": 0.51795,
+            "blueOnly": 0.25699,
+            "none": 0.0,
+            "single": 0.02504,
+            "supported": 0.22506,
+            "repeated": 0.20003,
+            "medianRgbGap": 12.33,
+            "p90RgbGap": 25.67
+          },
+          "upperBack": {
+            "observed": 0.89877,
+            "conflict": 0.0,
+            "blueOnly": 0.0,
+            "none": 0.10123,
+            "single": 0.08485,
+            "supported": 0.89877,
+            "repeated": 0.81392,
+            "medianRgbGap": 6.67,
+            "p90RgbGap": 19.67
+          },
+          "sidesAtHip": {
+            "observed": 0.79592,
+            "conflict": 0.05582,
+            "blueOnly": 0.10455,
+            "none": 0.09953,
+            "single": 0.33452,
+            "supported": 0.7401,
+            "repeated": 0.40558,
+            "medianRgbGap": 10.33,
+            "p90RgbGap": 23.33
+          },
+          "outerWristBand": {
+            "observed": 0.55805,
+            "conflict": 0.02499,
+            "blueOnly": 0.01412,
+            "none": 0.42783,
+            "single": 0.36166,
+            "supported": 0.53306,
+            "repeated": 0.17139,
+            "medianRgbGap": 11.67,
+            "p90RgbGap": 37.0
+          },
+          "ankleAndFoot": {
+            "observed": 0.66532,
+            "conflict": 0.0,
+            "blueOnly": 0.0,
+            "none": 0.33468,
+            "single": 0.3341,
+            "supported": 0.66532,
+            "repeated": 0.33122,
+            "medianRgbGap": 11.67,
+            "p90RgbGap": 26.67
+          }
+        },
+        "examples": {
+          "centreFront": {
+            "triangle": 41929,
+            "pair": [
+              {
+                "angle": "Front",
+                "pixel": [
+                  1149,
+                  1117
+                ],
+                "rgb": [
+                  212,
+                  160,
+                  138
+                ]
+              },
+              {
+                "angle": "L 45",
+                "pixel": [
+                  1060,
+                  1149
+                ],
+                "rgb": [
+                  0,
+                  57,
+                  229
+                ]
+              }
+            ]
+          },
+          "sidesAtHip": {
+            "triangle": 15367,
+            "pair": [
+              {
+                "angle": "R 135",
+                "pixel": [
+                  1206,
+                  1796
+                ],
+                "rgb": [
+                  233,
+                  189,
+                  170
+                ]
+              },
+              {
+                "angle": "Right",
+                "pixel": [
+                  911,
+                  1768
+                ],
+                "rgb": [
+                  12,
+                  58,
+                  220
+                ]
+              }
+            ]
+          },
+          "outerWristBand": {
+            "triangle": 7153,
+            "pair": [
+              {
+                "angle": "R 135",
+                "pixel": [
+                  1406,
+                  1675
+                ],
+                "rgb": [
+                  183,
+                  140,
+                  118
+                ]
+              },
+              {
+                "angle": "Right",
+                "pixel": [
+                  935,
+                  1626
+                ],
+                "rgb": [
+                  12,
+                  61,
+                  237
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "strict": {
+        "four": {
+          "observed": 0.66467,
+          "conflict": 0.01103,
+          "blueOnly": 0.06695,
+          "none": 0.26838,
+          "single": 0.58117,
+          "supported": 0.65364,
+          "repeated": 0.07247,
+          "medianRgbGap": 6.67,
+          "p90RgbGap": 17.0
+        },
+        "six": {
+          "observed": 0.72426,
+          "conflict": 0.0143,
+          "blueOnly": 0.06816,
+          "none": 0.20759,
+          "single": 0.30341,
+          "supported": 0.70996,
+          "repeated": 0.40655,
+          "medianRgbGap": 8.33,
+          "p90RgbGap": 21.0
+        },
+        "eight": {
+          "observed": 0.79902,
+          "conflict": 0.02733,
+          "blueOnly": 0.06684,
+          "none": 0.13414,
+          "single": 0.15258,
+          "supported": 0.77169,
+          "repeated": 0.61911,
+          "medianRgbGap": 8.0,
+          "p90RgbGap": 21.33
+        },
+        "bands": {
+          "centreFront": {
+            "observed": 0.75327,
+            "conflict": 0.55103,
+            "blueOnly": 0.24673,
+            "none": 0.0,
+            "single": 0.02261,
+            "supported": 0.20224,
+            "repeated": 0.17963,
+            "medianRgbGap": 11.67,
+            "p90RgbGap": 25.0
+          },
+          "upperBack": {
+            "observed": 0.89612,
+            "conflict": 0.0,
+            "blueOnly": 0.0,
+            "none": 0.10388,
+            "single": 0.07895,
+            "supported": 0.89612,
+            "repeated": 0.81717,
+            "medianRgbGap": 6.67,
+            "p90RgbGap": 20.0
+          },
+          "sidesAtHip": {
+            "observed": 0.86338,
+            "conflict": 0.10497,
+            "blueOnly": 0.12142,
+            "none": 0.01521,
+            "single": 0.03262,
+            "supported": 0.75841,
+            "repeated": 0.72579,
+            "medianRgbGap": 9.67,
+            "p90RgbGap": 22.0
+          },
+          "outerWristBand": {
+            "observed": 0.74803,
+            "conflict": 0.01465,
+            "blueOnly": 0.00824,
+            "none": 0.24374,
+            "single": 0.34769,
+            "supported": 0.73338,
+            "repeated": 0.38569,
+            "medianRgbGap": 15.67,
+            "p90RgbGap": 52.0
+          },
+          "ankleAndFoot": {
+            "observed": 0.73667,
+            "conflict": 0.0,
+            "blueOnly": 0.0,
+            "none": 0.26333,
+            "single": 0.25175,
+            "supported": 0.73667,
+            "repeated": 0.48492,
+            "medianRgbGap": 11.67,
+            "p90RgbGap": 26.0
+          }
+        }
+      }
+    },
+    "boxes": {
+      "Front": [
+        196,
+        167,
+        1884,
+        3375
+      ],
+      "L 135": [
+        334,
+        169,
+        1424,
+        3368
+      ],
+      "L 45": [
+        313,
+        169,
+        1566,
+        3376
+      ],
+      "Left": [
+        849,
+        168,
+        585,
+        3373
+      ],
+      "R 135": [
+        482,
+        161,
+        1465,
+        3372
+      ],
+      "R 45": [
+        377,
+        162,
+        1579,
+        3376
+      ],
+      "Rear": [
+        249,
+        163,
+        1774,
+        3363
+      ],
+      "Right": [
+        846,
+        162,
+        582,
+        3375
+      ]
+    }
+  }
+}

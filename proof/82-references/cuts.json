@@ -1,0 +1,1959 @@
+{
+  "original": {
+    "cameraFit": "0af3930f83bcbf965f7fcbbb83e73a03179d949a888a7beaf3c150a4be39cb76",
+    "colour": "28d1fcbc1510abab89f634c4674131cacf795e19649329dc4c77b99b537b9169",
+    "relaxed": "45d3a75c5da803a903054007adf8163439f5826aa1b907049f58abe04895b17a",
+    "strict": "a8a0010d9169763cb863c05ad15fde0b5e9b98e9dd4957ee51dc4ee841cb7737"
+  },
+  "baseline": {
+    "key": "34374738d4019221884e909dc1d7663bbf6a507ca6b496a730423afaedd148d6",
+    "Front": {
+      "hip44": {
+        "total": 7949,
+        "eligible": 6664,
+        "repeated": 5984,
+        "conflict": 83,
+        "blue": 848,
+        "missing": 354,
+        "atTip": 589,
+        "usableTip": 6
+      },
+      "hip49": {
+        "total": 4017,
+        "eligible": 3819,
+        "repeated": 3666,
+        "conflict": 0,
+        "blue": 0,
+        "missing": 198,
+        "atTip": 435,
+        "usableTip": 391
+      },
+      "v26": {
+        "total": 4334,
+        "eligible": 4334,
+        "repeated": 4333,
+        "conflict": 0,
+        "blue": 0,
+        "missing": 0,
+        "atTip": 478,
+        "usableTip": 478
+      },
+      "v31": {
+        "total": 7436,
+        "eligible": 5796,
+        "repeated": 5738,
+        "conflict": 1123,
+        "blue": 517,
+        "missing": 0,
+        "atTip": 828,
+        "usableTip": 0
+      }
+    },
+    "Rear": {
+      "hip44": {
+        "total": 7748,
+        "eligible": 3579,
+        "repeated": 2347,
+        "conflict": 1177,
+        "blue": 2729,
+        "missing": 263,
+        "atTip": 581,
+        "usableTip": 3
+      },
+      "hip49": {
+        "total": 3829,
+        "eligible": 3121,
+        "repeated": 2312,
+        "conflict": 430,
+        "blue": 196,
+        "missing": 82,
+        "atTip": 427,
+        "usableTip": 383
+      }
+    }
+  },
+  "edits": {
+    "halter": {
+      "key": "e4839aa50fc64687b8dfdf47dffc2f1a087faf22554e8e0a644ac96e1d4ac27c",
+      "source": "cb86af5d5a432b34b01396e048337e139aa39a4ab0b919e0f4f32789b44444f2",
+      "changes": {
+        "mean": {
+          "outline": 0.99597,
+          "before": 0.89377,
+          "after": 0.89162,
+          "added": 0.0139,
+          "lost": 0.01604,
+          "combined": 0.90766,
+          "sharedError": 3.28275,
+          "sharedUnchanged": 0.00165
+        },
+        "views": {
+          "Front": {
+            "outline": 0.99604,
+            "before": 0.87695,
+            "after": 0.87184,
+            "added": 0.0148,
+            "lost": 0.01991,
+            "combined": 0.89175,
+            "sharedError": 3.604,
+            "sharedUnchanged": 0.00146
+          },
+          "L 45": {
+            "outline": 0.99656,
+            "before": 0.87965,
+            "after": 0.87883,
+            "added": 0.01817,
+            "lost": 0.01898,
+            "combined": 0.89781,
+            "sharedError": 3.637,
+            "sharedUnchanged": 0.00166
+          },
+          "Left": {
+            "outline": 0.99457,
+            "before": 0.89954,
+            "after": 0.90297,
+            "added": 0.01796,
+            "lost": 0.01453,
+            "combined": 0.9175,
+            "sharedError": 3.192,
+            "sharedUnchanged": 0.00142
+          },
+          "L 135": {
+            "outline": 0.99618,
+            "before": 0.90838,
+            "after": 0.90179,
+            "added": 0.00671,
+            "lost": 0.0133,
+            "combined": 0.91509,
+            "sharedError": 3.311,
+            "sharedUnchanged": 0.00156
+          },
+          "Rear": {
+            "outline": 0.99619,
+            "before": 0.89349,
+            "after": 0.88583,
+            "added": 0.00723,
+            "lost": 0.01489,
+            "combined": 0.90072,
+            "sharedError": 3.006,
+            "sharedUnchanged": 0.00185
+          },
+          "R 135": {
+            "outline": 0.99713,
+            "before": 0.9112,
+            "after": 0.90464,
+            "added": 0.00684,
+            "lost": 0.0134,
+            "combined": 0.91804,
+            "sharedError": 3.22,
+            "sharedUnchanged": 0.00165
+          },
+          "Right": {
+            "outline": 0.99429,
+            "before": 0.90342,
+            "after": 0.90788,
+            "added": 0.01884,
+            "lost": 0.01438,
+            "combined": 0.92226,
+            "sharedError": 2.982,
+            "sharedUnchanged": 0.00212
+          },
+          "R 45": {
+            "outline": 0.99677,
+            "before": 0.8775,
+            "after": 0.87921,
+            "added": 0.02062,
+            "lost": 0.01891,
+            "combined": 0.89812,
+            "sharedError": 3.31,
+            "sharedUnchanged": 0.00145
+          }
+        },
+        "cheek": {
+          "landmarkError": 0.0093,
+          "eyes": 139.4,
+          "mouth": 116.16,
+          "rgbDelta": [
+            1.68,
+            -0.05,
+            -0.19
+          ],
+          "correlation": {
+            "broad": 0.9424,
+            "middle": 0.8319,
+            "fine": 0.4638
+          },
+          "shifts": [
+            [
+              -2,
+              -1
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "opposite": {
+            "broad": 0.7918,
+            "middle": 0.284,
+            "fine": 0.0042
+          },
+          "downsample": {
+            "broad": 1.0,
+            "middle": 0.9988,
+            "fine": 0.95
+          },
+          "contrast": {
+            "broad": 2.144,
+            "middle": 1.456,
+            "fine": 0.882
+          }
+        }
+      },
+      "parentChanges": null,
+      "regions": {
+        "edit": {
+          "body": {
+            "supported": 0.68695,
+            "repeated": 0.43611,
+            "conflict": 0.03086,
+            "blueOnly": 0.09413,
+            "none": 0.18806
+          },
+          "centreFront": {
+            "supported": 0.45054,
+            "repeated": 0.43541,
+            "conflict": 0.40058,
+            "blueOnly": 0.14889,
+            "none": 0.0
+          },
+          "upperBack": {
+            "supported": 0.76897,
+            "repeated": 0.68857,
+            "conflict": 0.00474,
+            "blueOnly": 0.0945,
+            "none": 0.13179
+          },
+          "sidesAtHip": {
+            "supported": 0.43166,
+            "repeated": 0.25243,
+            "conflict": 0.04282,
+            "blueOnly": 0.40235,
+            "none": 0.12317
+          },
+          "outerWristBand": {
+            "supported": 0.46777,
+            "repeated": 0.12792,
+            "conflict": 0.04654,
+            "blueOnly": 0.03288,
+            "none": 0.4528
+          },
+          "ankleAndFoot": {
+            "supported": 0.67218,
+            "repeated": 0.32051,
+            "conflict": 0.0,
+            "blueOnly": 0.0,
+            "none": 0.32782
+          }
+        },
+        "union": {
+          "body": {
+            "supported": 0.71107,
+            "repeated": 0.45372,
+            "conflict": 0.01894,
+            "blueOnly": 0.08904,
+            "none": 0.18094
+          },
+          "centreFront": {
+            "supported": 0.46481,
+            "repeated": 0.4345,
+            "conflict": 0.21399,
+            "blueOnly": 0.3212,
+            "none": 0.0
+          },
+          "upperBack": {
+            "supported": 0.88976,
+            "repeated": 0.79455,
+            "conflict": 0.0,
+            "blueOnly": 0.00058,
+            "none": 0.10966
+          },
+          "sidesAtHip": {
+            "supported": 0.43224,
+            "repeated": 0.22921,
+            "conflict": 0.0198,
+            "blueOnly": 0.44681,
+            "none": 0.10115
+          },
+          "outerWristBand": {
+            "supported": 0.47029,
+            "repeated": 0.12269,
+            "conflict": 0.04677,
+            "blueOnly": 0.03596,
+            "none": 0.44698
+          },
+          "ankleAndFoot": {
+            "supported": 0.67356,
+            "repeated": 0.32411,
+            "conflict": 0.0,
+            "blueOnly": 0.0,
+            "none": 0.32644
+          }
+        },
+        "repeat": {
+          "body": {
+            "supported": 0.69611,
+            "repeated": 0.4492,
+            "conflict": 0.02843,
+            "blueOnly": 0.09031,
+            "none": 0.18514
+          },
+          "centreFront": {
+            "supported": 0.38035,
+            "repeated": 0.36517,
+            "conflict": 0.29845,
+            "blueOnly": 0.3212,
+            "none": 0.0
+          },
+          "upperBack": {
+            "supported": 0.88976,
+            "repeated": 0.79455,
+            "conflict": 0.0,
+            "blueOnly": 0.00058,
+            "none": 0.10966
+          },
+          "sidesAtHip": {
+            "supported": 0.38773,
+            "repeated": 0.22606,
+            "conflict": 0.04003,
+            "blueOnly": 0.45384,
+            "none": 0.1184
+          },
+          "outerWristBand": {
+            "supported": 0.45956,
+            "repeated": 0.12095,
+            "conflict": 0.05366,
+            "blueOnly": 0.03596,
+            "none": 0.45082
+          },
+          "ankleAndFoot": {
+            "supported": 0.67286,
+            "repeated": 0.32411,
+            "conflict": 0.0,
+            "blueOnly": 0.0,
+            "none": 0.32714
+          }
+        },
+        "guard": {
+          "body": {
+            "supported": 0.69539,
+            "repeated": 0.44848,
+            "conflict": 0.02843,
+            "blueOnly": 0.09103,
+            "none": 0.18514
+          },
+          "centreFront": {
+            "supported": 0.38035,
+            "repeated": 0.36517,
+            "conflict": 0.29845,
+            "blueOnly": 0.3212,
+            "none": 0.0
+          },
+          "upperBack": {
+            "supported": 0.88976,
+            "repeated": 0.79455,
+            "conflict": 0.0,
+            "blueOnly": 0.00058,
+            "none": 0.10966
+          },
+          "sidesAtHip": {
+            "supported": 0.38677,
+            "repeated": 0.2251,
+            "conflict": 0.04003,
+            "blueOnly": 0.4548,
+            "none": 0.1184
+          },
+          "outerWristBand": {
+            "supported": 0.45956,
+            "repeated": 0.12095,
+            "conflict": 0.05366,
+            "blueOnly": 0.03596,
+            "none": 0.45082
+          },
+          "ankleAndFoot": {
+            "supported": 0.67286,
+            "repeated": 0.32411,
+            "conflict": 0.0,
+            "blueOnly": 0.0,
+            "none": 0.32714
+          }
+        }
+      },
+      "openings": {
+        "edit": {
+          "Front": {
+            "hip44": {
+              "total": 7949,
+              "eligible": 6881,
+              "repeated": 6155,
+              "conflict": 97,
+              "blue": 632,
+              "missing": 339,
+              "atTip": 589,
+              "usableTip": 25
+            },
+            "hip49": {
+              "total": 4017,
+              "eligible": 3819,
+              "repeated": 3662,
+              "conflict": 0,
+              "blue": 0,
+              "missing": 198,
+              "atTip": 435,
+              "usableTip": 391
+            },
+            "v26": {
+              "total": 4334,
+              "eligible": 4087,
+              "repeated": 4087,
+              "conflict": 206,
+              "blue": 41,
+              "missing": 0,
+              "atTip": 478,
+              "usableTip": 478
+            },
+            "v31": {
+              "total": 7436,
+              "eligible": 5270,
+              "repeated": 5210,
+              "conflict": 1949,
+              "blue": 217,
+              "missing": 0,
+              "atTip": 828,
+              "usableTip": 100
+            }
+          },
+          "Rear": {
+            "hip44": {
+              "total": 7748,
+              "eligible": 4103,
+              "repeated": 2835,
+              "conflict": 1445,
+              "blue": 1922,
+              "missing": 278,
+              "atTip": 581,
+              "usableTip": 10
+            },
+            "hip49": {
+              "total": 3829,
+              "eligible": 3328,
+              "repeated": 2733,
+              "conflict": 349,
+              "blue": 65,
+              "missing": 87,
+              "atTip": 427,
+              "usableTip": 383
+            }
+          }
+        },
+        "union": {
+          "Front": {
+            "hip44": {
+              "total": 7949,
+              "eligible": 6890,
+              "repeated": 5992,
+              "conflict": 3,
+              "blue": 794,
+              "missing": 262,
+              "atTip": 589,
+              "usableTip": 25
+            },
+            "hip49": {
+              "total": 4017,
+              "eligible": 3819,
+              "repeated": 3666,
+              "conflict": 0,
+              "blue": 0,
+              "missing": 198,
+              "atTip": 435,
+              "usableTip": 391
+            },
+            "v26": {
+              "total": 4334,
+              "eligible": 4334,
+              "repeated": 4333,
+              "conflict": 0,
+              "blue": 0,
+              "missing": 0,
+              "atTip": 478,
+              "usableTip": 478
+            },
+            "v31": {
+              "total": 7436,
+              "eligible": 6097,
+              "repeated": 5979,
+              "conflict": 822,
+              "blue": 517,
+              "missing": 0,
+              "atTip": 828,
+              "usableTip": 100
+            }
+          },
+          "Rear": {
+            "hip44": {
+              "total": 7748,
+              "eligible": 4116,
+              "repeated": 2417,
+              "conflict": 690,
+              "blue": 2726,
+              "missing": 216,
+              "atTip": 581,
+              "usableTip": 10
+            },
+            "hip49": {
+              "total": 3829,
+              "eligible": 3341,
+              "repeated": 2382,
+              "conflict": 218,
+              "blue": 196,
+              "missing": 74,
+              "atTip": 427,
+              "usableTip": 392
+            }
+          }
+        },
+        "repeat": {
+          "Front": {
+            "hip44": {
+              "total": 7949,
+              "eligible": 6664,
+              "repeated": 5984,
+              "conflict": 83,
+              "blue": 848,
+              "missing": 354,
+              "atTip": 589,
+              "usableTip": 6
+            },
+            "hip49": {
+              "total": 4017,
+              "eligible": 3819,
+              "repeated": 3666,
+              "conflict": 0,
+              "blue": 0,
+              "missing": 198,
+              "atTip": 435,
+              "usableTip": 391
+            },
+            "v26": {
+              "total": 4334,
+              "eligible": 4334,
+              "repeated": 4333,
+              "conflict": 0,
+              "blue": 0,
+              "missing": 0,
+              "atTip": 478,
+              "usableTip": 478
+            },
+            "v31": {
+              "total": 7436,
+              "eligible": 5796,
+              "repeated": 5738,
+              "conflict": 1123,
+              "blue": 517,
+              "missing": 0,
+              "atTip": 828,
+              "usableTip": 0
+            }
+          },
+          "Rear": {
+            "hip44": {
+              "total": 7748,
+              "eligible": 3579,
+              "repeated": 2347,
+              "conflict": 1177,
+              "blue": 2729,
+              "missing": 263,
+              "atTip": 581,
+              "usableTip": 3
+            },
+            "hip49": {
+              "total": 3829,
+              "eligible": 3121,
+              "repeated": 2312,
+              "conflict": 430,
+              "blue": 196,
+              "missing": 82,
+              "atTip": 427,
+              "usableTip": 383
+            }
+          }
+        },
+        "guard": {
+          "Front": {
+            "hip44": {
+              "total": 7949,
+              "eligible": 6664,
+              "repeated": 5984,
+              "conflict": 83,
+              "blue": 848,
+              "missing": 354,
+              "atTip": 589,
+              "usableTip": 6
+            },
+            "hip49": {
+              "total": 4017,
+              "eligible": 3819,
+              "repeated": 3666,
+              "conflict": 0,
+              "blue": 0,
+              "missing": 198,
+              "atTip": 435,
+              "usableTip": 391
+            },
+            "v26": {
+              "total": 4334,
+              "eligible": 4334,
+              "repeated": 4333,
+              "conflict": 0,
+              "blue": 0,
+              "missing": 0,
+              "atTip": 478,
+              "usableTip": 478
+            },
+            "v31": {
+              "total": 7436,
+              "eligible": 5796,
+              "repeated": 5738,
+              "conflict": 1123,
+              "blue": 517,
+              "missing": 0,
+              "atTip": 828,
+              "usableTip": 0
+            }
+          },
+          "Rear": {
+            "hip44": {
+              "total": 7748,
+              "eligible": 3579,
+              "repeated": 2347,
+              "conflict": 1177,
+              "blue": 2729,
+              "missing": 263,
+              "atTip": 581,
+              "usableTip": 3
+            },
+            "hip49": {
+              "total": 3829,
+              "eligible": 3121,
+              "repeated": 2312,
+              "conflict": 430,
+              "blue": 196,
+              "missing": 82,
+              "atTip": 427,
+              "usableTip": 383
+            }
+          }
+        }
+      }
+    },
+    "inlay": {
+      "key": "d8ce6eea3ef4f599e4ab8728e4cdea92b86418de7cdf6a124b78f4ee7530e176",
+      "source": "8a847fbce50758442a457779aa942b16f33d3b0ed067d0cfb84f42b5ea2556be",
+      "changes": {
+        "mean": {
+          "outline": 0.99685,
+          "before": 0.89315,
+          "after": 0.90261,
+          "added": 0.01766,
+          "lost": 0.0082,
+          "combined": 0.91081,
+          "sharedError": 2.99,
+          "sharedUnchanged": 0.00163
+        },
+        "views": {
+          "Front": {
+            "outline": 0.99608,
+            "before": 0.87716,
+            "after": 0.89247,
+            "added": 0.01909,
+            "lost": 0.00379,
+            "combined": 0.89625,
+            "sharedError": 3.266,
+            "sharedUnchanged": 0.00146
+          },
+          "L 45": {
+            "outline": 0.99682,
+            "before": 0.87953,
+            "after": 0.90003,
+            "added": 0.02429,
+            "lost": 0.00378,
+            "combined": 0.90381,
+            "sharedError": 3.189,
+            "sharedUnchanged": 0.00181
+          },
+          "Left": {
+            "outline": 0.99681,
+            "before": 0.89756,
+            "after": 0.91523,
+            "added": 0.02543,
+            "lost": 0.00776,
+            "combined": 0.92299,
+            "sharedError": 2.914,
+            "sharedUnchanged": 0.0016
+          },
+          "L 135": {
+            "outline": 0.99676,
+            "before": 0.9082,
+            "after": 0.90453,
+            "added": 0.00731,
+            "lost": 0.01099,
+            "combined": 0.91552,
+            "sharedError": 2.98,
+            "sharedUnchanged": 0.00146
+          },
+          "Rear": {
+            "outline": 0.99681,
+            "before": 0.89324,
+            "after": 0.88703,
+            "added": 0.00781,
+            "lost": 0.01402,
+            "combined": 0.90105,
+            "sharedError": 2.784,
+            "sharedUnchanged": 0.0017
+          },
+          "R 135": {
+            "outline": 0.99715,
+            "before": 0.91095,
+            "after": 0.90444,
+            "added": 0.00674,
+            "lost": 0.01325,
+            "combined": 0.91769,
+            "sharedError": 2.98,
+            "sharedUnchanged": 0.00137
+          },
+          "Right": {
+            "outline": 0.99751,
+            "before": 0.90137,
+            "after": 0.91774,
+            "added": 0.02552,
+            "lost": 0.00914,
+            "combined": 0.92688,
+            "sharedError": 2.739,
+            "sharedUnchanged": 0.00213
+          },
+          "R 45": {
+            "outline": 0.99684,
+            "before": 0.87718,
+            "after": 0.89945,
+            "added": 0.02511,
+            "lost": 0.00285,
+            "combined": 0.90229,
+            "sharedError": 3.068,
+            "sharedUnchanged": 0.00154
+          }
+        },
+        "cheek": {
+          "landmarkError": 0.0092,
+          "eyes": 139.05,
+          "mouth": 116.36,
+          "rgbDelta": [
+            1.91,
+            0.52,
+            0.42
+          ],
+          "correlation": {
+            "broad": 0.9603,
+            "middle": 0.8384,
+            "fine": 0.4463
+          },
+          "shifts": [
+            [
+              -3,
+              -1
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "opposite": {
+            "broad": 0.8293,
+            "middle": 0.2861,
+            "fine": 0.0004
+          },
+          "downsample": {
+            "broad": 1.0,
+            "middle": 0.9988,
+            "fine": 0.95
+          },
+          "contrast": {
+            "broad": 2.137,
+            "middle": 1.469,
+            "fine": 1.048
+          }
+        }
+      },
+      "parentChanges": null,
+      "regions": {
+        "edit": {
+          "body": {
+            "supported": 0.70809,
+            "repeated": 0.45562,
+            "conflict": 0.02004,
+            "blueOnly": 0.08626,
+            "none": 0.1856
+          },
+          "centreFront": {
+            "supported": 0.29751,
+            "repeated": 0.26657,
+            "conflict": 0.49309,
+            "blueOnly": 0.2094,
+            "none": 0.0
+          },
+          "upperBack": {
+            "supported": 0.88951,
+            "repeated": 0.79146,
+            "conflict": 0.0,
+            "blueOnly": 0.0,
+            "none": 0.11049
+          },
+          "sidesAtHip": {
+            "supported": 0.31676,
+            "repeated": 0.18835,
+            "conflict": 0.0322,
+            "blueOnly": 0.52609,
+            "none": 0.12494
+          },
+          "outerWristBand": {
+            "supported": 0.45891,
+            "repeated": 0.12412,
+            "conflict": 0.04709,
+            "blueOnly": 0.04258,
+            "none": 0.45141
+          },
+          "ankleAndFoot": {
+            "supported": 0.67245,
+            "repeated": 0.32048,
+            "conflict": 0.0,
+            "blueOnly": 0.0,
+            "none": 0.32755
+          }
+        },
+        "union": {
+          "body": {
+            "supported": 0.7179,
+            "repeated": 0.45827,
+            "conflict": 0.01736,
+            "blueOnly": 0.08325,
+            "none": 0.18148
+          },
+          "centreFront": {
+            "supported": 0.39098,
+            "repeated": 0.36517,
+            "conflict": 0.28782,
+            "blueOnly": 0.3212,
+            "none": 0.0
+          },
+          "upperBack": {
+            "supported": 0.88976,
+            "repeated": 0.79455,
+            "conflict": 0.0,
+            "blueOnly": 0.00058,
+            "none": 0.10966
+          },
+          "sidesAtHip": {
+            "supported": 0.40726,
+            "repeated": 0.23014,
+            "conflict": 0.03486,
+            "blueOnly": 0.44735,
+            "none": 0.11052
+          },
+          "outerWristBand": {
+            "supported": 0.47073,
+            "repeated": 0.12298,
+            "conflict": 0.04413,
+            "blueOnly": 0.03596,
+            "none": 0.44918
+          },
+          "ankleAndFoot": {
+            "supported": 0.67351,
+            "repeated": 0.32411,
+            "conflict": 0.0,
+            "blueOnly": 0.0,
+            "none": 0.32649
+          }
+        },
+        "repeat": {
+          "body": {
+            "supported": 0.69761,
+            "repeated": 0.4507,
+            "conflict": 0.02843,
+            "blueOnly": 0.08881,
+            "none": 0.18514
+          },
+          "centreFront": {
+            "supported": 0.38035,
+            "repeated": 0.36517,
+            "conflict": 0.29845,
+            "blueOnly": 0.3212,
+            "none": 0.0
+          },
+          "upperBack": {
+            "supported": 0.88976,
+            "repeated": 0.79455,
+            "conflict": 0.0,
+            "blueOnly": 0.00058,
+            "none": 0.10966
+          },
+          "sidesAtHip": {
+            "supported": 0.38912,
+            "repeated": 0.22746,
+            "conflict": 0.04003,
+            "blueOnly": 0.45245,
+            "none": 0.1184
+          },
+          "outerWristBand": {
+            "supported": 0.45956,
+            "repeated": 0.12095,
+            "conflict": 0.05366,
+            "blueOnly": 0.03596,
+            "none": 0.45082
+          },
+          "ankleAndFoot": {
+            "supported": 0.67286,
+            "repeated": 0.32411,
+            "conflict": 0.0,
+            "blueOnly": 0.0,
+            "none": 0.32714
+          }
+        },
+        "guard": {
+          "body": {
+            "supported": 0.69558,
+            "repeated": 0.44866,
+            "conflict": 0.02843,
+            "blueOnly": 0.09085,
+            "none": 0.18514
+          },
+          "centreFront": {
+            "supported": 0.38035,
+            "repeated": 0.36517,
+            "conflict": 0.29845,
+            "blueOnly": 0.3212,
+            "none": 0.0
+          },
+          "upperBack": {
+            "supported": 0.88976,
+            "repeated": 0.79455,
+            "conflict": 0.0,
+            "blueOnly": 0.00058,
+            "none": 0.10966
+          },
+          "sidesAtHip": {
+            "supported": 0.38677,
+            "repeated": 0.2251,
+            "conflict": 0.04003,
+            "blueOnly": 0.4548,
+            "none": 0.1184
+          },
+          "outerWristBand": {
+            "supported": 0.45956,
+            "repeated": 0.12095,
+            "conflict": 0.05366,
+            "blueOnly": 0.03596,
+            "none": 0.45082
+          },
+          "ankleAndFoot": {
+            "supported": 0.67286,
+            "repeated": 0.32411,
+            "conflict": 0.0,
+            "blueOnly": 0.0,
+            "none": 0.32714
+          }
+        }
+      },
+      "openings": {
+        "edit": {
+          "Front": {
+            "hip44": {
+              "total": 7949,
+              "eligible": 6818,
+              "repeated": 6144,
+              "conflict": 52,
+              "blue": 719,
+              "missing": 360,
+              "atTip": 589,
+              "usableTip": 4
+            },
+            "hip49": {
+              "total": 4017,
+              "eligible": 3819,
+              "repeated": 3662,
+              "conflict": 0,
+              "blue": 0,
+              "missing": 198,
+              "atTip": 435,
+              "usableTip": 391
+            },
+            "v26": {
+              "total": 4334,
+              "eligible": 4249,
+              "repeated": 4243,
+              "conflict": 85,
+              "blue": 0,
+              "missing": 0,
+              "atTip": 478,
+              "usableTip": 393
+            },
+            "v31": {
+              "total": 7436,
+              "eligible": 5409,
+              "repeated": 5300,
+              "conflict": 1828,
+              "blue": 199,
+              "missing": 0,
+              "atTip": 828,
+              "usableTip": 20
+            }
+          },
+          "Rear": {
+            "hip44": {
+              "total": 7748,
+              "eligible": 1533,
+              "repeated": 749,
+              "conflict": 931,
+              "blue": 5011,
+              "missing": 273,
+              "atTip": 581,
+              "usableTip": 0
+            },
+            "hip49": {
+              "total": 3829,
+              "eligible": 1485,
+              "repeated": 749,
+              "conflict": 870,
+              "blue": 1379,
+              "missing": 95,
+              "atTip": 427,
+              "usableTip": 77
+            }
+          }
+        },
+        "union": {
+          "Front": {
+            "hip44": {
+              "total": 7949,
+              "eligible": 6830,
+              "repeated": 5995,
+              "conflict": 0,
+              "blue": 817,
+              "missing": 302,
+              "atTip": 589,
+              "usableTip": 6
+            },
+            "hip49": {
+              "total": 4017,
+              "eligible": 3819,
+              "repeated": 3666,
+              "conflict": 0,
+              "blue": 0,
+              "missing": 198,
+              "atTip": 435,
+              "usableTip": 391
+            },
+            "v26": {
+              "total": 4334,
+              "eligible": 4334,
+              "repeated": 4333,
+              "conflict": 0,
+              "blue": 0,
+              "missing": 0,
+              "atTip": 478,
+              "usableTip": 478
+            },
+            "v31": {
+              "total": 7436,
+              "eligible": 5833,
+              "repeated": 5738,
+              "conflict": 1086,
+              "blue": 517,
+              "missing": 0,
+              "atTip": 828,
+              "usableTip": 20
+            }
+          },
+          "Rear": {
+            "hip44": {
+              "total": 7748,
+              "eligible": 3579,
+              "repeated": 2347,
+              "conflict": 1177,
+              "blue": 2729,
+              "missing": 263,
+              "atTip": 581,
+              "usableTip": 3
+            },
+            "hip49": {
+              "total": 3829,
+              "eligible": 3121,
+              "repeated": 2312,
+              "conflict": 430,
+              "blue": 196,
+              "missing": 82,
+              "atTip": 427,
+              "usableTip": 383
+            }
+          }
+        },
+        "repeat": {
+          "Front": {
+            "hip44": {
+              "total": 7949,
+              "eligible": 6664,
+              "repeated": 5984,
+              "conflict": 83,
+              "blue": 848,
+              "missing": 354,
+              "atTip": 589,
+              "usableTip": 6
+            },
+            "hip49": {
+              "total": 4017,
+              "eligible": 3819,
+              "repeated": 3666,
+              "conflict": 0,
+              "blue": 0,
+              "missing": 198,
+              "atTip": 435,
+              "usableTip": 391
+            },
+            "v26": {
+              "total": 4334,
+              "eligible": 4334,
+              "repeated": 4333,
+              "conflict": 0,
+              "blue": 0,
+              "missing": 0,
+              "atTip": 478,
+              "usableTip": 478
+            },
+            "v31": {
+              "total": 7436,
+              "eligible": 5796,
+              "repeated": 5738,
+              "conflict": 1123,
+              "blue": 517,
+              "missing": 0,
+              "atTip": 828,
+              "usableTip": 0
+            }
+          },
+          "Rear": {
+            "hip44": {
+              "total": 7748,
+              "eligible": 3579,
+              "repeated": 2347,
+              "conflict": 1177,
+              "blue": 2729,
+              "missing": 263,
+              "atTip": 581,
+              "usableTip": 3
+            },
+            "hip49": {
+              "total": 3829,
+              "eligible": 3121,
+              "repeated": 2312,
+              "conflict": 430,
+              "blue": 196,
+              "missing": 82,
+              "atTip": 427,
+              "usableTip": 383
+            }
+          }
+        },
+        "guard": {
+          "Front": {
+            "hip44": {
+              "total": 7949,
+              "eligible": 6664,
+              "repeated": 5984,
+              "conflict": 83,
+              "blue": 848,
+              "missing": 354,
+              "atTip": 589,
+              "usableTip": 6
+            },
+            "hip49": {
+              "total": 4017,
+              "eligible": 3819,
+              "repeated": 3666,
+              "conflict": 0,
+              "blue": 0,
+              "missing": 198,
+              "atTip": 435,
+              "usableTip": 391
+            },
+            "v26": {
+              "total": 4334,
+              "eligible": 4334,
+              "repeated": 4333,
+              "conflict": 0,
+              "blue": 0,
+              "missing": 0,
+              "atTip": 478,
+              "usableTip": 478
+            },
+            "v31": {
+              "total": 7436,
+              "eligible": 5796,
+              "repeated": 5738,
+              "conflict": 1123,
+              "blue": 517,
+              "missing": 0,
+              "atTip": 828,
+              "usableTip": 0
+            }
+          },
+          "Rear": {
+            "hip44": {
+              "total": 7748,
+              "eligible": 3579,
+              "repeated": 2347,
+              "conflict": 1177,
+              "blue": 2729,
+              "missing": 263,
+              "atTip": 581,
+              "usableTip": 3
+            },
+            "hip49": {
+              "total": 3829,
+              "eligible": 3121,
+              "repeated": 2312,
+              "conflict": 430,
+              "blue": 196,
+              "missing": 82,
+              "atTip": 427,
+              "usableTip": 383
+            }
+          }
+        }
+      }
+    },
+    "hip": {
+      "key": "9ff72b50327199dcb2e2d671ec67149859ec05fbc7f4c28fcd28f0a2a364ef93",
+      "source": "240be6b9a684cdf391844704908a865b004c819a234fb2c2b89598395d7e84d7",
+      "changes": {
+        "mean": {
+          "outline": 0.99399,
+          "before": 0.89306,
+          "after": 0.92492,
+          "added": 0.0343,
+          "lost": 0.00245,
+          "combined": 0.92736,
+          "sharedError": 5.13,
+          "sharedUnchanged": 0.00014
+        },
+        "views": {
+          "Front": {
+            "outline": 0.9929,
+            "before": 0.8771,
+            "after": 0.90247,
+            "added": 0.03208,
+            "lost": 0.00671,
+            "combined": 0.90918,
+            "sharedError": 5.483,
+            "sharedUnchanged": 0.00015
+          },
+          "L 45": {
+            "outline": 0.99397,
+            "before": 0.87951,
+            "after": 0.91264,
+            "added": 0.03876,
+            "lost": 0.00564,
+            "combined": 0.91827,
+            "sharedError": 5.498,
+            "sharedUnchanged": 0.00014
+          },
+          "Left": {
+            "outline": 0.99396,
+            "before": 0.89742,
+            "after": 0.94443,
+            "added": 0.04847,
+            "lost": 0.00146,
+            "combined": 0.94589,
+            "sharedError": 4.946,
+            "sharedUnchanged": 0.00013
+          },
+          "L 135": {
+            "outline": 0.99341,
+            "before": 0.90823,
+            "after": 0.93416,
+            "added": 0.02601,
+            "lost": 8e-05,
+            "combined": 0.93424,
+            "sharedError": 5.238,
+            "sharedUnchanged": 7e-05
+          },
+          "Rear": {
+            "outline": 0.99395,
+            "before": 0.89319,
+            "after": 0.91651,
+            "added": 0.02368,
+            "lost": 0.00037,
+            "combined": 0.91688,
+            "sharedError": 4.817,
+            "sharedUnchanged": 0.00012
+          },
+          "R 135": {
+            "outline": 0.99456,
+            "before": 0.91098,
+            "after": 0.93223,
+            "added": 0.02126,
+            "lost": 0.0,
+            "combined": 0.93224,
+            "sharedError": 5.088,
+            "sharedUnchanged": 0.0001
+          },
+          "Right": {
+            "outline": 0.99515,
+            "before": 0.90107,
+            "after": 0.94527,
+            "added": 0.04573,
+            "lost": 0.00152,
+            "combined": 0.9468,
+            "sharedError": 4.723,
+            "sharedUnchanged": 0.00027
+          },
+          "R 45": {
+            "outline": 0.99399,
+            "before": 0.877,
+            "after": 0.91162,
+            "added": 0.03842,
+            "lost": 0.00381,
+            "combined": 0.91542,
+            "sharedError": 5.247,
+            "sharedUnchanged": 0.00016
+          }
+        },
+        "cheek": {
+          "landmarkError": 0.016,
+          "eyes": 138.31,
+          "mouth": 114.67,
+          "rgbDelta": [
+            4.32,
+            -0.49,
+            -0.78
+          ],
+          "correlation": {
+            "broad": 0.8807,
+            "middle": 0.6456,
+            "fine": 0.1604
+          },
+          "shifts": [
+            [
+              -6,
+              -1
+            ],
+            [
+              4,
+              6
+            ]
+          ],
+          "opposite": {
+            "broad": 0.7982,
+            "middle": 0.3071,
+            "fine": 0.0163
+          },
+          "downsample": {
+            "broad": 1.0,
+            "middle": 0.9987,
+            "fine": 0.9475
+          },
+          "contrast": {
+            "broad": 2.096,
+            "middle": 1.34,
+            "fine": 0.706
+          }
+        }
+      },
+      "parentChanges": {
+        "mean": {
+          "outline": 0.99672,
+          "before": 0.90258,
+          "after": 0.92498,
+          "added": 0.0287,
+          "lost": 0.00631,
+          "combined": 0.93129,
+          "sharedError": 3.02412,
+          "sharedUnchanged": 0.00175
+        },
+        "views": {
+          "Front": {
+            "outline": 0.99651,
+            "before": 0.89246,
+            "after": 0.90252,
+            "added": 0.01951,
+            "lost": 0.00945,
+            "combined": 0.91197,
+            "sharedError": 3.129,
+            "sharedUnchanged": 0.00206
+          },
+          "L 45": {
+            "outline": 0.99675,
+            "before": 0.90011,
+            "after": 0.9127,
+            "added": 0.02071,
+            "lost": 0.00812,
+            "combined": 0.92082,
+            "sharedError": 3.346,
+            "sharedUnchanged": 0.00147
+          },
+          "Left": {
+            "outline": 0.99674,
+            "before": 0.91507,
+            "after": 0.94444,
+            "added": 0.03338,
+            "lost": 0.00401,
+            "combined": 0.94845,
+            "sharedError": 2.953,
+            "sharedUnchanged": 0.00149
+          },
+          "L 135": {
+            "outline": 0.99627,
+            "before": 0.9046,
+            "after": 0.93421,
+            "added": 0.0356,
+            "lost": 0.00599,
+            "combined": 0.9402,
+            "sharedError": 3.09,
+            "sharedUnchanged": 0.00074
+          },
+          "Rear": {
+            "outline": 0.99682,
+            "before": 0.88702,
+            "after": 0.91654,
+            "added": 0.03685,
+            "lost": 0.00733,
+            "combined": 0.92387,
+            "sharedError": 2.813,
+            "sharedUnchanged": 0.00153
+          },
+          "R 135": {
+            "outline": 0.99709,
+            "before": 0.90446,
+            "after": 0.93227,
+            "added": 0.03272,
+            "lost": 0.00491,
+            "combined": 0.93718,
+            "sharedError": 3.042,
+            "sharedUnchanged": 0.00177
+          },
+          "Right": {
+            "outline": 0.99682,
+            "before": 0.91756,
+            "after": 0.94542,
+            "added": 0.03146,
+            "lost": 0.0036,
+            "combined": 0.94902,
+            "sharedError": 2.787,
+            "sharedUnchanged": 0.0026
+          },
+          "R 45": {
+            "outline": 0.99674,
+            "before": 0.8994,
+            "after": 0.9117,
+            "added": 0.01938,
+            "lost": 0.00708,
+            "combined": 0.91878,
+            "sharedError": 3.033,
+            "sharedUnchanged": 0.0023
+          }
+        },
+        "cheek": {
+          "landmarkError": 0.0082,
+          "eyes": 138.31,
+          "mouth": 114.67,
+          "rgbDelta": [
+            2.45,
+            -1.08,
+            -1.18
+          ],
+          "correlation": {
+            "broad": 0.9496,
+            "middle": 0.8592,
+            "fine": 0.3427
+          },
+          "shifts": [
+            [
+              -4,
+              0
+            ],
+            [
+              1,
+              4
+            ]
+          ],
+          "opposite": {
+            "broad": 0.849,
+            "middle": 0.3886,
+            "fine": 0.0203
+          },
+          "downsample": {
+            "broad": 1.0,
+            "middle": 0.999,
+            "fine": 0.9341
+          },
+          "contrast": {
+            "broad": 2.096,
+            "middle": 1.34,
+            "fine": 0.706
+          }
+        }
+      },
+      "regions": {
+        "edit": {
+          "body": {
+            "supported": 0.73695,
+            "repeated": 0.46951,
+            "conflict": 0.02061,
+            "blueOnly": 0.05805,
+            "none": 0.18439
+          },
+          "centreFront": {
+            "supported": 0.30659,
+            "repeated": 0.27565,
+            "conflict": 0.49158,
+            "blueOnly": 0.20183,
+            "none": 0.0
+          },
+          "upperBack": {
+            "supported": 0.88872,
+            "repeated": 0.78813,
+            "conflict": 0.0,
+            "blueOnly": 0.0,
+            "none": 0.11128
+          },
+          "sidesAtHip": {
+            "supported": 0.71892,
+            "repeated": 0.38283,
+            "conflict": 0.06328,
+            "blueOnly": 0.10797,
+            "none": 0.10982
+          },
+          "outerWristBand": {
+            "supported": 0.51404,
+            "repeated": 0.15541,
+            "conflict": 0.0228,
+            "blueOnly": 0.01294,
+            "none": 0.45023
+          },
+          "ankleAndFoot": {
+            "supported": 0.67191,
+            "repeated": 0.31893,
+            "conflict": 0.0,
+            "blueOnly": 0.0,
+            "none": 0.32809
+          }
+        },
+        "union": {
+          "body": {
+            "supported": 0.74065,
+            "repeated": 0.46722,
+            "conflict": 0.01197,
+            "blueOnly": 0.0686,
+            "none": 0.17878
+          },
+          "centreFront": {
+            "supported": 0.39098,
+            "repeated": 0.36517,
+            "conflict": 0.28782,
+            "blueOnly": 0.3212,
+            "none": 0.0
+          },
+          "upperBack": {
+            "supported": 0.88976,
+            "repeated": 0.79455,
+            "conflict": 0.0,
+            "blueOnly": 0.00058,
+            "none": 0.10966
+          },
+          "sidesAtHip": {
+            "supported": 0.7203,
+            "repeated": 0.34443,
+            "conflict": 0.00196,
+            "blueOnly": 0.18558,
+            "none": 0.09216
+          },
+          "outerWristBand": {
+            "supported": 0.51937,
+            "repeated": 0.14752,
+            "conflict": 0.02057,
+            "blueOnly": 0.02223,
+            "none": 0.43784
+          },
+          "ankleAndFoot": {
+            "supported": 0.67401,
+            "repeated": 0.32437,
+            "conflict": 0.0,
+            "blueOnly": 0.0,
+            "none": 0.32599
+          }
+        },
+        "repeat": {
+          "body": {
+            "supported": 0.70101,
+            "repeated": 0.45409,
+            "conflict": 0.02843,
+            "blueOnly": 0.08541,
+            "none": 0.18514
+          },
+          "centreFront": {
+            "supported": 0.38035,
+            "repeated": 0.36517,
+            "conflict": 0.29845,
+            "blueOnly": 0.3212,
+            "none": 0.0
+          },
+          "upperBack": {
+            "supported": 0.88976,
+            "repeated": 0.79455,
+            "conflict": 0.0,
+            "blueOnly": 0.00058,
+            "none": 0.10966
+          },
+          "sidesAtHip": {
+            "supported": 0.47487,
+            "repeated": 0.3132,
+            "conflict": 0.04003,
+            "blueOnly": 0.3667,
+            "none": 0.1184
+          },
+          "outerWristBand": {
+            "supported": 0.45956,
+            "repeated": 0.12095,
+            "conflict": 0.05366,
+            "blueOnly": 0.03596,
+            "none": 0.45082
+          },
+          "ankleAndFoot": {
+            "supported": 0.67286,
+            "repeated": 0.32411,
+            "conflict": 0.0,
+            "blueOnly": 0.0,
+            "none": 0.32714
+          }
+        },
+        "guard": {
+          "body": {
+            "supported": 0.69738,
+            "repeated": 0.45047,
+            "conflict": 0.02843,
+            "blueOnly": 0.08904,
+            "none": 0.18514
+          },
+          "centreFront": {
+            "supported": 0.38035,
+            "repeated": 0.36517,
+            "conflict": 0.29845,
+            "blueOnly": 0.3212,
+            "none": 0.0
+          },
+          "upperBack": {
+            "supported": 0.88976,
+            "repeated": 0.79455,
+            "conflict": 0.0,
+            "blueOnly": 0.00058,
+            "none": 0.10966
+          },
+          "sidesAtHip": {
+            "supported": 0.42274,
+            "repeated": 0.26107,
+            "conflict": 0.04003,
+            "blueOnly": 0.41883,
+            "none": 0.1184
+          },
+          "outerWristBand": {
+            "supported": 0.45956,
+            "repeated": 0.12095,
+            "conflict": 0.05366,
+            "blueOnly": 0.03596,
+            "none": 0.45082
+          },
+          "ankleAndFoot": {
+            "supported": 0.67286,
+            "repeated": 0.32411,
+            "conflict": 0.0,
+            "blueOnly": 0.0,
+            "none": 0.32714
+          }
+        }
+      },
+      "openings": {
+        "edit": {
+          "Front": {
+            "hip44": {
+              "total": 7949,
+              "eligible": 7694,
+              "repeated": 6962,
+              "conflict": 0,
+              "blue": 0,
+              "missing": 255,
+              "atTip": 589,
+              "usableTip": 584
+            },
+            "hip49": {
+              "total": 4017,
+              "eligible": 3819,
+              "repeated": 3656,
+              "conflict": 0,
+              "blue": 0,
+              "missing": 198,
+              "atTip": 435,
+              "usableTip": 391
+            },
+            "v26": {
+              "total": 4334,
+              "eligible": 4261,
+              "repeated": 4255,
+              "conflict": 73,
+              "blue": 0,
+              "missing": 0,
+              "atTip": 478,
+              "usableTip": 405
+            },
+            "v31": {
+              "total": 7436,
+              "eligible": 5442,
+              "repeated": 5333,
+              "conflict": 1795,
+              "blue": 199,
+              "missing": 0,
+              "atTip": 828,
+              "usableTip": 20
+            }
+          },
+          "Rear": {
+            "hip44": {
+              "total": 7748,
+              "eligible": 6067,
+              "repeated": 4381,
+              "conflict": 1359,
+              "blue": 64,
+              "missing": 258,
+              "atTip": 581,
+              "usableTip": 365
+            },
+            "hip49": {
+              "total": 3829,
+              "eligible": 3568,
+              "repeated": 3196,
+              "conflict": 164,
+              "blue": 1,
+              "missing": 96,
+              "atTip": 427,
+              "usableTip": 384
+            }
+          }
+        },
+        "union": {
+          "Front": {
+            "hip44": {
+              "total": 7949,
+              "eligible": 7703,
+              "repeated": 6672,
+              "conflict": 0,
+              "blue": 0,
+              "missing": 246,
+              "atTip": 589,
+              "usableTip": 584
+            },
+            "hip49": {
+              "total": 4017,
+              "eligible": 3819,
+              "repeated": 3666,
+              "conflict": 0,
+              "blue": 0,
+              "missing": 198,
+              "atTip": 435,
+              "usableTip": 391
+            },
+            "v26": {
+              "total": 4334,
+              "eligible": 4334,
+              "repeated": 4333,
+              "conflict": 0,
+              "blue": 0,
+              "missing": 0,
+              "atTip": 478,
+              "usableTip": 478
+            },
+            "v31": {
+              "total": 7436,
+              "eligible": 5833,
+              "repeated": 5738,
+              "conflict": 1086,
+              "blue": 517,
+              "missing": 0,
+              "atTip": 828,
+              "usableTip": 20
+            }
+          },
+          "Rear": {
+            "hip44": {
+              "total": 7748,
+              "eligible": 6089,
+              "repeated": 3654,
+              "conflict": 83,
+              "blue": 1376,
+              "missing": 200,
+              "atTip": 581,
+              "usableTip": 365
+            },
+            "hip49": {
+              "total": 3829,
+              "eligible": 3590,
+              "repeated": 2686,
+              "conflict": 13,
+              "blue": 152,
+              "missing": 74,
+              "atTip": 427,
+              "usableTip": 393
+            }
+          }
+        },
+        "repeat": {
+          "Front": {
+            "hip44": {
+              "total": 7949,
+              "eligible": 7217,
+              "repeated": 6537,
+              "conflict": 83,
+              "blue": 295,
+              "missing": 354,
+              "atTip": 589,
+              "usableTip": 282
+            },
+            "hip49": {
+              "total": 4017,
+              "eligible": 3819,
+              "repeated": 3666,
+              "conflict": 0,
+              "blue": 0,
+              "missing": 198,
+              "atTip": 435,
+              "usableTip": 391
+            },
+            "v26": {
+              "total": 4334,
+              "eligible": 4334,
+              "repeated": 4333,
+              "conflict": 0,
+              "blue": 0,
+              "missing": 0,
+              "atTip": 478,
+              "usableTip": 478
+            },
+            "v31": {
+              "total": 7436,
+              "eligible": 5796,
+              "repeated": 5738,
+              "conflict": 1123,
+              "blue": 517,
+              "missing": 0,
+              "atTip": 828,
+              "usableTip": 0
+            }
+          },
+          "Rear": {
+            "hip44": {
+              "total": 7748,
+              "eligible": 4015,
+              "repeated": 2783,
+              "conflict": 1177,
+              "blue": 2293,
+              "missing": 263,
+              "atTip": 581,
+              "usableTip": 49
+            },
+            "hip49": {
+              "total": 3829,
+              "eligible": 3150,
+              "repeated": 2341,
+              "conflict": 430,
+              "blue": 167,
+              "missing": 82,
+              "atTip": 427,
+              "usableTip": 383
+            }
+          }
+        },
+        "guard": {
+          "Front": {
+            "hip44": {
+              "total": 7949,
+              "eligible": 7048,
+              "repeated": 6368,
+              "conflict": 83,
+              "blue": 464,
+              "missing": 354,
+              "atTip": 589,
+              "usableTip": 116
+            },
+            "hip49": {
+              "total": 4017,
+              "eligible": 3819,
+              "repeated": 3666,
+              "conflict": 0,
+              "blue": 0,
+              "missing": 198,
+              "atTip": 435,
+              "usableTip": 391
+            },
+            "v26": {
+              "total": 4334,
+              "eligible": 4334,
+              "repeated": 4333,
+              "conflict": 0,
+              "blue": 0,
+              "missing": 0,
+              "atTip": 478,
+              "usableTip": 478
+            },
+            "v31": {
+              "total": 7436,
+              "eligible": 5796,
+              "repeated": 5738,
+              "conflict": 1123,
+              "blue": 517,
+              "missing": 0,
+              "atTip": 828,
+              "usableTip": 0
+            }
+          },
+          "Rear": {
+            "hip44": {
+              "total": 7748,
+              "eligible": 3582,
+              "repeated": 2350,
+              "conflict": 1177,
+              "blue": 2726,
+              "missing": 263,
+              "atTip": 581,
+              "usableTip": 3
+            },
+            "hip49": {
+              "total": 3829,
+              "eligible": 3121,
+              "repeated": 2312,
+              "conflict": 430,
+              "blue": 196,
+              "missing": 82,
+              "atTip": 427,
+              "usableTip": 383
+            }
+          }
+        }
+      }
+    }
+  }
+}

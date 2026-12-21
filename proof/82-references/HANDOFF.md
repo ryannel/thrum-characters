@@ -204,3 +204,22 @@ cmp .cache/references82/check-tolerance.json proof/82-references/tolerance.json
 For the [original conditions as well](turns.json), run `bank.py orla arun mara ivar ren --only fine multi` and add `--controls` to `turns.py`. After restoring the three [Orla surface comparisons](#inspect-colour-coverage-in-three-dimensions), use `openings.py --controls` to reproduce [all 60 measurements](openings.json). Each frame records its actual person and source digest. The alternative controls are display-only. Retaining separate five- and seven-person comparisons is essential.
 
 With the historical comparisons present, `review_check.py --links` opens the Phase 2 links in the roadmap and study notes in local Chromium. The private file `.cache/references82/links.json` lists the requested and opened locations and any missing sources. The browser test needs approval to launch Chromium on a restricted host. Rebuilding the measurements does not require the browser.
+
+## Additional clothing and illustration studies
+
+Use the full local experiment archive for these optional comparisons. The approved review pack remains independent of them. Run each command in its own process from the repository root. Read the results in [the study](README.md#orla-after-the-frozen-trial).
+
+```sh
+export THRUM_OFFLINE=1
+.venv/bin/python proof/82-references/cut_test.py halter inlay hip
+.venv/bin/python proof/82-references/cut_fields.py inlay
+.venv/bin/python proof/82-references/cut_fields.py hip
+.venv/bin/python proof/82-references/direct_test.py words mannequin
+.venv/bin/python proof/82-references/swimmer_review.py evaluate arun
+.venv/bin/python proof/82-references/swimmer_audit.py arun --preview
+.venv/bin/python proof/82-references/followup_cost.py
+```
+
+Compare with cuts.json, cut-fields.json, hip-fields.json, direct.json, the flagged [Arun candidate](http://127.0.0.1:5204/references/?study=mensurface&person=arun), swimmer-arun-preview.json and followup_cost.json. Run the original Orla review first. The edits require cut-sources.json. The male trial lives under swimmer-v2 in the private bank. Its separate catalog publishes v2 aliases on loopback. Keep the [transfer guard](swimmer-freeze.md) closed. No subsequent holdouts were run.
+
+To read a prompt with its exact input digest, run direct.py with words, headonly or mannequin, or alternate.py with halter, inlay, hip, hipmaps-depth or hipmaps-normal. These are offline plans. A null input means no attachment. The head-only trial failed and has no corresponding image. Never use an existing body as a hidden prerequisite for the text-only recipe.

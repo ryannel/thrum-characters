@@ -142,3 +142,7 @@ th:first-child,td:first-child{text-align:left}
 
 .cut{font-size:14px;font-weight:600;color:var(--mint);padding:10px 13px 0}
 article:first-child .cut{color:var(--gold)}
+@media(min-width:701px){
+  article:has(.cut:not([hidden]))>.line{display:grid;grid-template-columns:auto minmax(0,1.8fr) minmax(0,0.8fr) minmax(0,1.5fr) auto}
+  article:has(.cut:not([hidden])) select{width:100%;max-width:100%;min-width:0}
+}

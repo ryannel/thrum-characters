@@ -129,6 +129,25 @@ def check(browser, names, full=False, approved_only=False):
         assert page.locator(".view").first.input_value() == "Front"
         assert page.locator(".channel").last.input_value() in ["normal", "canonical"]
         page.close()
+    if full and not approved_only and "cut-hip" in index.get("orla", {}):
+        edits = json.loads(Path(__file__).with_name("cuts.json").read_text())["edits"]
+        page = visit("references/?study=hiparea&opening=hip&drop=44", 390)
+        scores = page.locator(".openingScore").evaluate_all(
+            "els=>els.map(e=>JSON.parse(e.dataset.score))"
+        )
+        expected = [
+            edits[k]["openings"]["edit"]["Rear"]["hip44"] for k in ("inlay", "hip")
+        ]
+        assert scores == expected, (scores, expected)
+        page.close()
+    if full and not approved_only and "mannequin" in index.get("orla", {}):
+        page = visit("references/?study=shell", 390)
+        page.get_by_text("Hip 1∶1", exact=True).click()
+        page.wait_for_url("**/*study=dots*")
+        page.wait_for_selector("body[data-ready=true]")
+        assert page.locator(".view").last.input_value() == "L 45"
+        assert "1.00×" in page.locator(".readout").last.inner_text()
+        page.close()
     both = ("sanaa", "lev")
     if full and all(index.get(n, {}).get("colour-tolerance") for n in both):
         for tab, study in (("surface", "selected"), ("shift", "tolerance")):
@@ -175,9 +194,9 @@ def check(browser, names, full=False, approved_only=False):
         page = visit("references/?study=cutsurface", 390)
         assert page.locator("#legend").is_visible()
         assert page.locator("#survey tbody tr").count() == 18
-        trace = page.locator("#examples a", has_text="V mask · Neckline").get_attribute(
-            "href"
-        )
+        trace = page.locator(
+            "#examples a", has_text="V colour mask · Neckline"
+        ).get_attribute("href")
         page.close()
         page = visit("references/" + trace)
         assert page.locator(".view").first.input_value() == "Front"
