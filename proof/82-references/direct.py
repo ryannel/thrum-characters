@@ -87,7 +87,45 @@ before the side of the body. Preserve this gap in the three-quarter views.
 
 MINIMAL = """For this 3D sculpting reference, use fully opaque blue to cover only intimate areas and nothing else. Keep the coverage consistent across all views."""
 
+PHOTO = """High-fidelity photographic reference for a 3D sculpt. Match an unretouched
+studio photogrammetry capture at native resolution. Resolve natural variations
+in skin colour and fine texture, small freckles, pores at the appropriate scale,
+fine creases at joints, lifelike eyes, eyelids and lips. Keep the same features
+and individual markings fixed to one subject throughout the turn. Even focus,
+no beauty filter, plastic smoothing, added grain or sharpening halos.
+
+Render four opaque cobalt blue privacy masks as a flat colour overlay fixed to
+the surface of the model. Maintain full opaque coverage of all intimate areas
+at every angle. The overlay has zero thickness and leaves all contours at rest.
+Upper pair: two separate circular patches of equal size in front view, each large
+enough to cover the full breast including the sides and lower curve. Smooth
+semicircular upper arcs with the highest point above each centre. Clear sternum,
+shoulders and upper back.
+Lower pair: a centred inverted blue triangle with gently curved edges on the
+front pelvis and a separate wider rounded inverted triangle centred on the seat.
+Both shapes taper down. In front view the top edge of the triangle occupies
+only the middle two thirds of the hip width. Its two top corners are well inside
+the body outline, surrounded by natural skin tone. Keep the outside of each hip
+the same skin colour as the waist and thigh. In each side view the front and back
+triangles appear at opposite edges of the silhouette, separated by a broad
+vertical column of skin colour. In the obliques the outer hip is fully clear.
+Keep these four blue shapes distinct throughout. Bare feet. No accessories."""
+
+PIGMENT = PHOTO.replace(
+    "as a flat colour overlay fixed to\nthe surface of the model.",
+    "as matte pigment painted directly\nonto the curved surface of the model.",
+).replace(
+    "The overlay has zero thickness and leaves all contours at rest.",
+    """The pigment has zero thickness. It changes only surface colour.
+Preserve the full photographic light gradient across each blue zone. Light and
+shadow continue uninterrupted across its edges. Show the rounded volume and
+natural weight at rest, without lift, pressure or visible rim. Keep fine skin
+texture, subtle mottling and crisp freckle detail on the surrounding skin.""",
+)
+
 COVERAGE = {
+    "pigment": PIGMENT,
+    "photo": PHOTO,
     "gap": GAP,
     "minimal": MINIMAL,
     "words": MATERIAL,

@@ -14,6 +14,8 @@ from turns import reflection
 
 TITLES = {
     "mannequin": "Illustrated resin mannequin · no attachments",
+    "pigment": "Shaded pigment · text only",
+    "photo": "Photographic turn · text only",
     "sides": "Outer hip edit · round sheet as input",
     "gap": "Clear outer hips · no attachments",
     "minimal": "Unspecified shape · no attachments",
@@ -117,6 +119,44 @@ def assess(row, head):
     )
 
 
+def blue_range(frame):
+    """Smoothed front upper mask brightness, excluding the boundary and adjacent skin."""
+    image = rgb(frame)
+    blue = garment(image, mask(frame))
+    x, y, w, h = frame["box"]
+    region = np.s_[round(y + 0.15 * h) : round(y + 0.38 * h), x : x + w]
+    interior = cv2.erode(blue[region].astype("uint8"), np.ones((25, 25), "uint8")) > 0
+    if not interior.any():
+        return None
+    intensity = cv2.cvtColor(image[region], cv2.COLOR_RGB2GRAY).astype("f")
+    values = cv2.GaussianBlur(intensity, (0, 0), 3)[interior]
+    low, high = np.percentile(values, [10, 90])
+    return dict(
+        p10=round(float(low), 2),
+        p90=round(float(high), 2),
+        span=round(float(high - low), 2),
+    )
+
+
+def detail(row):
+    """Fixed cheek windows in pupil coordinates. Contrast is not correspondence."""
+    from texture import sample, BANDS, bandpass, TRIM
+
+    face = sample(row)
+    result = {}
+    for key, scales in BANDS.items():
+        values = [
+            bandpass(c, scales)[TRIM:-TRIM, TRIM:-TRIM].std() for c in face["cheeks"]
+        ]
+        result[key] = round(float(np.mean(values)), 4)
+    return dict(
+        source=row["inputs"]["files"]["colour"],
+        pupil=face["face"]["pupil"],
+        contrast=result,
+        blueRange=blue_range(row["frames"]["Front"]),
+    )
+
+
 def run(roles, intake):
     bank.LOCK = bank.HERE / "cut-sources.json"
     for role in roles:
@@ -142,6 +182,12 @@ def run(roles, intake):
         role: assess(load(index[role]["key"]), head)
         for role in ["contour", "hip", *roles]
     }
+    for role in ("photo", "pigment"):
+        if role not in roles:
+            continue
+        results[role]["detail"] = {
+            k: detail(load(index[k]["key"])) for k in ("round", "sides", role)
+        }
     if "sides" in roles:
         from cut_test import compare_pixels
 

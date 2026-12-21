@@ -134,6 +134,30 @@
     },
     {
       "name": "orla",
+      "role": "photo",
+      "attempt": "first",
+      "forecast": 0.5,
+      "status": "received",
+      "seconds": 52.266,
+      "model": "gemini-nano-banana-3",
+      "size": "8K",
+      "usd": 0.3949425,
+      "sha256": "e4591caaf7ede04dbdcf9026118fa007e4b047ca16dcb33f6b6181a5292a89e4"
+    },
+    {
+      "name": "orla",
+      "role": "pigment",
+      "attempt": "first",
+      "forecast": 0.5,
+      "status": "received",
+      "seconds": 65.052,
+      "model": "gemini-nano-banana-3",
+      "size": "8K",
+      "usd": 0.393549,
+      "sha256": "db3c59f134a7dc57f502bbba7b86ede2932b6021565c5123f7e7cbb0587cbeb6"
+    },
+    {
+      "name": "orla",
       "role": "regions",
       "attempt": "first",
       "forecast": 0.5,
@@ -253,10 +277,10 @@
       "sha256": "9a1dfb6257065f17c35291b12e1a6a63fd4c01a3bc988a99cae2718e82566520"
     }
   ],
-  "requests": 21,
+  "requests": 23,
   "unpriced": 1,
-  "seconds": 1454.669,
-  "forecastUSD": 8.25,
-  "usd": 6.052111,
+  "seconds": 1571.987,
+  "forecastUSD": 9.25,
+  "usd": 6.840603,
   "rates": "https://aistudio.google.com/docs/pricing#gemini-nano-banana-3"
 }

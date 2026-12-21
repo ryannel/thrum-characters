@@ -69,7 +69,20 @@ class CutTest(unittest.TestCase):
                 gap["prompt"].split("Only those specified")[1],
                 circles["prompt"].split("Only those specified")[1],
             )
+            photo, attachment = mod.plan("orla", "photo")
+            self.assertEqual(
+                photo["prompt"], words["prompt"].replace(mod.MATERIAL, mod.PHOTO)
+            )
+            self.assertIn("middle two thirds", photo["prompt"])
+            pigment, pixels = mod.plan("orla", "pigment")
+            self.assertEqual(
+                pigment["prompt"].split("Upper pair:")[1],
+                photo["prompt"].split("Upper pair:")[1],
+            )
+            self.assertIn("matte pigment", pigment["prompt"])
             for plan, data in [
+                (pigment, pixels),
+                (photo, attachment),
                 (gap, image),
                 (minimal, guide),
                 (words, source),

@@ -10,6 +10,11 @@ const sourceRole=role=>role.replace(/^v[12]-/,'')
 const cutLabels={
   dots:['Illustration · first angle','Illustration · second angle'],
   minimal:['Preferred · round masks','Short prompt · shape left to Nano'],
+  pigment:['Flat overlay · text only','Shaded pigment · text only'],
+  pigmentedit:['Earlier hip edit · image conditioned','Shaded pigment · text only'],
+  pigmentface:['Original round masks · text only','Shaded pigment · text only'],
+  photo:['Coverage target · edited','New photographic turn · text only'],
+  photoface:['Original round masks · text only','New photographic turn · text only'],
   sides:['Preferred · original from text','Outer hip edit · image conditioned'],
   gap:['Preferred · round masks','Revised hip instructions'],
   round:['Previous · pointed upper edges','Round upper masks · tapered lower panels'],
@@ -497,6 +502,16 @@ const studies={
     'Try the sternum and hip at 1∶1, then switch the right side to Left. The hip dots narrow in profile. The large dots are intentional landmarks. Smaller flecks and shading still vary.','colour','colour','L 45'],
   minimal:['2.1   /   Unspecified mask shape','round','minimal','Front','Fit','What does Nano choose on its own?',
     'B asks only for opaque blue over intimate areas and consistency across views. It adds a band around the entire upper back and broad briefs. A is the preferred colour study. Both start from text alone.'],
+  pigment:['2.1   /   Shaded pigment','photo','pigment','Front','Torso','What shape cues survive in colour?',
+    'The same four shapes are requested twice. A asks for a flat overlay. B asks for matte pigment with continuous shading. Compare the upper arc, side view and hips. Neither sheet has a depth or normal prediction.'],
+  pigmentedit:['2.1   /   Edit or single draw','sides','pigment','Front','Fit','Does a single draw keep both coverage and shading?',
+    'A edits a generated turn. B uses only text. Check the outer hips in the obliques and compare cheek texture at 1∶1. The figures differ in pose and build.'],
+  pigmentface:['2.1   /   Compare skin detail','round','pigment','Front','Face','Is the skin as detailed as the original?',
+    'These are independent text-only turns. Inspect both cheeks, the lips and eyes at native resolution. Extra contrast can also come from grain.'],
+  photo:['2.1   /   Photographic turn','sides','photo','Front','Fit','Does a single text prompt reproduce the edit?',
+    'A is the earlier hip edit. B uses no image at all. The new prompt specifies four opaque shapes and the width of the front panel. Check both obliques for a connecting band.'],
+  photoface:['2.1   /   Unedited faces','round','photo','Front','Face','How much detail survives without editing?',
+    'Both turns come directly from words. Try Cheek and 1∶1. The faces are independent draws, so compare texture quality and avoid assuming the same freckles should match.'],
   sides:['2.1   /   Edit the outer hips','round','sides','Front','Fit','What changes beyond the hip bands?',
     'A starts with words only. B receives A and an instruction to change only the colour on the outer hips. Inspect the hips in the obliques, then compare the face and hands at native resolution. New skin is a prediction.'],
   gap:['2.1   /   Outer hip gap','round','gap','Front','Fit','Does a visible gap survive the turn?',
@@ -998,6 +1013,8 @@ async function findings(){
     ['start budget holdouts','Test the frozen recipe','Both first attempts passed the checks within six requests each. Sanaa supplied separate normals. Google blocked Lev’s body normal and the script estimated slopes from depth.','?batch=first&tab=slopes','Inspect both first attempts'],
     ['clothing','Clear the outer hips','The hip sides do not need a connecting band. A and B have the same rough fit. Each uses its own eight colour angles.','?study=hiparea&opening=hip&drop=44','Measure the opening'],
     ['clothing texture','Test an uninterrupted finish','A text-only illustration keeps painted colour over the entire mannequin. Look for the two triangles of dots at three angles. This tests painted motifs, without establishing pore correspondence.','?study=shell','Compare the finishes'],
+    ['clothing texture','Generate the four masks in one draw','Giving the front triangle a specific width clears the hips. Asking for matte pigment keeps light and shadow across the blue. Compare the earlier edit with the new text-only sheet.','?study=pigmentedit','Inspect the text-only result'],
+    ['clothing fields','Check the shading','Compare flat overlay and shaded pigment. Only colour is available on these two draws.','?study=pigment','Compare the shape cues'],
     ['clothing','Remove the hip bands in a second pass','A is the preferred text-only colour sheet. B uses A as its only image input. It clears both sides. Inspect the skin in the other regions for redraws.','?study=sides&region=Hips&u=L+45&v=L+45','Compare original and edit'],
     ['clothing','Check the side gap','Only the lower mask paragraph changes. Asking for disconnected front and rear shapes still leaves a blue band over the hip.','?study=gap&region=Hips&u=L+45&v=L+45','Inspect both hips'],
     ['clothing','Inspect the preferred colour study','Round upper masks remove the upward points. Leaving the shape unspecified brings back a band across the back. Both are text-only draws.','?study=minimal','Compare the shapes'],
@@ -1222,14 +1239,22 @@ async function start(){
     if(other)button($('tabs'),s.edition?'Original set':'Swim briefs set',()=>navigate({set:other,tab:s.tab}))
   }
   if(s.person==='orla'&&cutLabels[s.study]){
-    const choices=[['fresh','Text only'],['regions','Local blue'],['round','Round masks'],['minimal','Short prompt'],['gap','Hip gap'],['sides','Edit sides'],['shell','Mannequin'],['painted','Original vs paint'],['hipcolour','Hip edit']]
+    const choices=[['fresh','Text only']]
+    const photographic=['photo','photoface','pigment','pigmentedit','pigmentface'].includes(s.study)
+    const masks=['regions','round','minimal','gap','sides'].includes(s.study)
+    if(photographic){
+      choices.push(['sides','Earlier edit'],['photo','Flat overlay'],['photoface','Flat overlay faces'],['pigment','Shading'],['pigmentedit','Edit vs text'],['pigmentface','Skin detail'])
+    }else if(masks||s.study==='fresh'){
+      choices.push(['regions','Local blue'],['round','Round masks'],['minimal','Short prompt'],['gap','Hip gap'],['sides','Edit sides'],['photo','Photo'],['pigmentedit','Shaded pigment'])
+    }
+    if(!masks&&!photographic)choices.push(['shell','Mannequin'],['painted','Original vs paint'],['hipcolour','Hip edit'])
     if(['shell','dots'].includes(s.study))for(const [label,region,x,y,X,Y] of [['Sternum 1∶1','Neckline',0,-.16,-.035,-.16],['Hip 1∶1','Hips',.22,-.15,.14,-.15]]){
       button($('tabs'),label,()=>navigate({person:'orla',study:'dots',region,u:'Front',v:'L 45',native:1,free:1,x,y,X,Y}))
     }
     if(s.study.startsWith('hip'))choices.push(['hiparea','Hip coverage'],['hipgain','Add hips'],['hipdepth','Hip depth'],['hipnormal','Hip normals'],['hipedge','Hip edges'],['hipfit','Hip refit'])
     if(/^(paint|edit|outfits|halter)/.test(s.study))choices.push(['outfits','Halter vs paint'],['editarea','Same fit'],['editgain','Add paint'],['haltergain','Add halter'],['paintdepth','Depth'],['paintnormal','Normals'],['paintedge','Test edges'],['paintfit','Refit'])
     for(const [k,label] of choices){
-      if(studies[k].slice(1,3).every(role=>set[role]))button($('tabs'),label,()=>navigate({person:s.person,study:k,u:s.u,v:s.v,region:s.region,...(k.endsWith('gain')||k.endsWith('area')||k.endsWith('fit')?{opening:s.opening,drop:s.drop,dropB:s.dropB}:{})}),k===s.study)
+      if(studies[k].slice(1,3).every(role=>set[role]))button($('tabs'),label,()=>navigate({person:s.person,study:k,u:s.u,v:s.v,region:k.endsWith('face')?'Face':s.region,...(k.endsWith('gain')||k.endsWith('area')||k.endsWith('fit')?{opening:s.opening,drop:s.drop,dropB:s.dropB}:{})}),k===s.study)
     }
   }
   if(cutLabels[s.study])for(const angle of ['Front','Rear'])button($('tabs'),angle,()=>{
