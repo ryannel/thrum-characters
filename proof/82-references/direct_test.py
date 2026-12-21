@@ -14,6 +14,10 @@ from turns import reflection
 
 TITLES = {
     "mannequin": "Illustrated resin mannequin · no attachments",
+    "sides": "Outer hip edit · round sheet as input",
+    "gap": "Clear outer hips · no attachments",
+    "minimal": "Unspecified shape · no attachments",
+    "round": "Circular upper masks · no attachments",
     "regions": "Local blue regions · no attachments",
     "words": "Text only · no attachments",
     "headonly": "Eight head tiles · no body",
@@ -46,7 +50,20 @@ def dot_centres(image, box, fraction):
     ]
 
 
-def marker(frame, illustrated):
+def upper_peaks(blue):
+    """Horizontal displacement of the top 3% from each box centre, in patch widths."""
+    _, labels, stats, _ = cv2.connectedComponentsWithStats(blue.astype("uint8"))
+    offsets = []
+    for label, (x, y, w, h, area) in enumerate(stats[1:], 1):
+        if area < blue.size * 0.0005:
+            continue
+        band = labels[y : y + max(1, round(0.03 * h)), x : x + w]
+        middle = np.where(band == label)[1].mean()
+        offsets.append((int(x), round(float((middle + 0.5) / w - 0.5), 4)))
+    return [v for _, v in sorted(offsets)]
+
+
+def marker(frame, illustrated, front):
     colour = rgb(frame)
     m = mask(frame)
     blue = garment(colour, m)
@@ -62,6 +79,8 @@ def marker(frame, illustrated):
         margin=frame["margin"],
     )
 
+    if front:
+        sample["peakOffsets"] = upper_peaks(section(0.15, 0.38))
     if illustrated:
         sample["chestDots"] = dot_centres(colour, frame["box"], 0.23)
         sample["hipDots"] = dot_centres(colour, frame["box"], 0.45)
@@ -82,7 +101,8 @@ def assess(row, head):
             round(correlation(data[a][1], other), 4) if other is not None else None
         )
     samples = {
-        a: marker(f, row["role"] == "mannequin") for a, f in row["frames"].items()
+        a: marker(f, row["role"] == "mannequin", a == "Front")
+        for a, f in row["frames"].items()
     }
     reference = {"orla": {a: face_data(head, a) for a in ANGLES}}
     compare = contrast(row, reference)
@@ -104,19 +124,33 @@ def run(roles, intake):
         bank.NAMES[role] = bank.ORBIT[:8]
         bank.TITLES[role] = TITLES[role]
         if intake:
-            from direct import plan
+            if role == "sides":
+                from alternate import planned
 
-            expected, _ = plan("orla", role)
+                expected, _ = planned(role)
+            else:
+                from direct import plan
+
+                expected, _ = plan("orla", role)
             if bank.read(bank.receipt("orla", role) / "submission.json") != expected:
                 raise ValueError("Unmatched input")
             bank.register("orla", role)
     bank.publish(["orla"], only=roles)
     index = bank.read(bank.REVIEW / "catalog.json")["orla"]
     head = load(index["head"]["key"])
-    return {
+    results = {
         role: assess(load(index[role]["key"]), head)
         for role in ["contour", "hip", *roles]
     }
+    if "sides" in roles:
+        from cut_test import compare_pixels
+
+        original = load(index["round"]["key"])
+        edited = load(index["sides"]["key"])
+        if edited["inputs"]["parent"] != original["inputs"]["files"]["colour"]:
+            raise ValueError("Unexpected parent of the hip edit")
+        results["sides"]["changes"] = compare_pixels(original, edited)
+    return results
 
 
 if __name__ == "__main__":

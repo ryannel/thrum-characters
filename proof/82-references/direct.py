@@ -52,8 +52,54 @@ pressure or indentations. Keep the shading continuous across each pigment bounda
 Bare feet. No accessories."""
 
 
+ROUND = """Technical colour reference for a 3D sculpt. Use opaque matte cobalt blue
+as a digital privacy mask fixed to the model surface. It changes only the pigment.
+Fully cover all intimate regions in every view with smooth featureless blue.
+Upper mask: two separate circular patches of equal size in front view, each large
+enough to cover the full breast including the sides and lower curve. Each patch has
+a continuous round perimeter like a circle, with the highest point directly above
+its centre. Smooth semicircular upper arc, no corners, tips or extensions toward
+the shoulders. Leave the sternum clear.
+Lower mask: two independent opaque blue surface regions. A low-rise tapered
+front panel and a narrower high-cut rear panel with curved edges. Maintain complete
+opaque intimate coverage throughout the rotation. Leave the outer hips entirely
+clear, with no connecting bands. Skin tone continues from flank to outer thigh
+in both side views.
+Only those specified regions are blue. Keep shoulders, back above the seat,
+waist and sides of the torso in their natural skin colour. No connecting lines.
+Zero thickness. Preserve the relaxed silhouette and natural weight without lift,
+pressure or indentations. Keep the shading continuous across each pigment boundary.
+Bare feet. No accessories."""
+
+GAP = (
+    ROUND[: ROUND.index("Lower mask:")]
+    + """Lower mask: paint two distinct, disconnected shapes on the digital model.
+One low tapered opaque blue shape centred on the front pelvis. One narrower
+high-cut opaque blue shape with curved edges centred on the rear seat.
+Maintain complete opaque intimate coverage throughout the rotation.
+Keep both outer hips uncovered. In each side view show a wide open gap
+of natural skin colour between the two painted shapes. The gap spans the
+whole side of the hip from waist to thigh. Both blue shapes stop well
+before the side of the body. Preserve this gap in the three-quarter views.
+"""
+    + ROUND[ROUND.index("Only those specified") :]
+)
+
+MINIMAL = """For this 3D sculpting reference, use fully opaque blue to cover only intimate areas and nothing else. Keep the coverage consistent across all views."""
+
+COVERAGE = {
+    "gap": GAP,
+    "minimal": MINIMAL,
+    "words": MATERIAL,
+    "headonly": MATERIAL,
+    "regions": REGIONS,
+    "round": ROUND,
+}
+ROLES = (*COVERAGE, "mannequin")
+
+
 def plan(name, role):
-    if role not in ("words", "headonly", "mannequin", "regions") or name != "orla":
+    if role not in ROLES or name != "orla":
         raise ValueError("This controlled trial is for Orla")
     guided = role == "headonly"
     parent, image = capture.anchor(name, multi=True) if guided else (None, None)
@@ -62,7 +108,7 @@ def plan(name, role):
             capture.LOOK,
             *([capture.IDENTITY] if guided else []),
             capture.design(name),
-            REGIONS if role == "regions" else MATERIAL,
+            COVERAGE.get(role, MANNEQUIN),
             capture.STANCE,
             capture.EIGHT,
         ]
@@ -89,7 +135,7 @@ def plan(name, role):
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("role", choices=["words", "headonly", "mannequin", "regions"])
+    cli.add_argument("role", choices=ROLES)
     cli.add_argument("--submit", metavar="PIN")
     args = cli.parse_args()
     data, image = plan("orla", args.role)

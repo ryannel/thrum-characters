@@ -37,7 +37,7 @@ Mac during Phase 2. Run from the repository root.
 | Scope | Command | Observed time |
 | --- | --- | ---: |
 | Viewer and JavaScript | `npm test` | 0.9 s · 99 tests |
-| Reference registration, budget and coverage | `THRUM_OFFLINE=1 .venv/bin/python -m unittest tests/test_reference_study.py` | 0.5 s · 42 tests |
+| Reference registration, budget and coverage | `THRUM_OFFLINE=1 .venv/bin/python -m unittest tests/test_reference_study.py` | 0.5 s · 43 tests |
 | Rough surfaces, study cache and public control | `THRUM_OFFLINE=1 .venv/bin/python -m unittest tests/test_sculpt_study.py tests/test_sculpt_control.py` | 3.9 s · 13 tests |
 | Focused Python example for camera and comparison changes | `THRUM_OFFLINE=1 .venv/bin/python -m unittest tests/test_groom_camera.py tests/test_comparisons.py` | 2.9 s · 13 tests |
 | Capture lighting, skin, crown and portrait outline | `THRUM_OFFLINE=1 .venv/bin/python -m unittest tests/test_capture_light.py tests/test_surface_light.py tests/test_hair_crown.py tests/test_portrait_outline.py` | 3.7 s · 34 tests |

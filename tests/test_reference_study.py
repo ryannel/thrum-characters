@@ -51,7 +51,32 @@ class CutTest(unittest.TestCase):
                 regions["prompt"], words["prompt"].replace(mod.MATERIAL, mod.REGIONS)
             )
             self.assertIn("outer hip", regions["prompt"])
-            for plan, data in [(words, source), (shell, resin), (regions, paint)]:
+            circles, extra = mod.plan("orla", "round")
+            self.assertEqual(
+                circles["prompt"], words["prompt"].replace(mod.MATERIAL, mod.ROUND)
+            )
+            minimal, guide = mod.plan("orla", "minimal")
+            self.assertEqual(
+                minimal["prompt"], words["prompt"].replace(mod.MATERIAL, mod.MINIMAL)
+            )
+            self.assertIn("only intimate areas and nothing else", mod.MINIMAL)
+            gap, image = mod.plan("orla", "gap")
+            self.assertEqual(
+                gap["prompt"].split("Lower mask:")[0],
+                circles["prompt"].split("Lower mask:")[0],
+            )
+            self.assertEqual(
+                gap["prompt"].split("Only those specified")[1],
+                circles["prompt"].split("Only those specified")[1],
+            )
+            for plan, data in [
+                (gap, image),
+                (minimal, guide),
+                (words, source),
+                (shell, resin),
+                (regions, paint),
+                (circles, extra),
+            ]:
                 self.assertIsNone(data)
                 self.assertIsNone(plan["input"])
                 self.assertIsNone(plan["parent"])
@@ -69,6 +94,18 @@ class CutTest(unittest.TestCase):
             self.assertNotIn(mod.capture.LOOK, shell["prompt"])
             with self.assertRaises(ValueError):
                 mod.plan("lev", "words")
+
+    def test_upper_peak_offset_is_signed_and_scale_free(self):
+        study = local("direct_test")
+        shape = np.zeros((100, 240), bool)
+        shape[10:90, 10:90] = True
+        shape[10:90, 140:220] = True
+        shape[10:15, 140:180] = False
+        for scale in [1, 2]:
+            self.assertEqual(
+                study.upper_peaks(shape.repeat(scale, 0).repeat(scale, 1)), [0, 0.25]
+            )
+            self.assertEqual(study.upper_peaks(shape[:, ::-1]), [-0.25, 0])
 
     def test_complement_preserves_first_colours_and_distinguishes_conflicts(self):
         study = local("cut_test")

@@ -9,6 +9,10 @@ const isBriefs=data=>data.version==='swimmer-v2'
 const sourceRole=role=>role.replace(/^v[12]-/,'')
 const cutLabels={
   dots:['Illustration · first angle','Illustration · second angle'],
+  minimal:['Preferred · round masks','Short prompt · shape left to Nano'],
+  sides:['Preferred · original from text','Outer hip edit · image conditioned'],
+  gap:['Preferred · round masks','Revised hip instructions'],
+  round:['Previous · pointed upper edges','Round upper masks · tapered lower panels'],
   regions:['First text prompt · no attachments','Specified hip profiles · no attachments'],
   fresh:['Edited from a previous body','Text only · no attachments'],
   shell:['Text only · blue material','Text only · illustrated mannequin'],
@@ -491,6 +495,14 @@ const studies={
   ...turnStudies,
   dots:['2.1   /   Painted markers','mannequin','mannequin','Front','Neckline','Do the painted triangles stay together?',
     'Try the sternum and hip at 1∶1, then switch the right side to Left. The hip dots narrow in profile. The large dots are intentional landmarks. Smaller flecks and shading still vary.','colour','colour','L 45'],
+  minimal:['2.1   /   Unspecified mask shape','round','minimal','Front','Fit','What does Nano choose on its own?',
+    'B asks only for opaque blue over intimate areas and consistency across views. It adds a band around the entire upper back and broad briefs. A is the preferred colour study. Both start from text alone.'],
+  sides:['2.1   /   Edit the outer hips','round','sides','Front','Fit','What changes beyond the hip bands?',
+    'A starts with words only. B receives A and an instruction to change only the colour on the outer hips. Inspect the hips in the obliques, then compare the face and hands at native resolution. New skin is a prediction.'],
+  gap:['2.1   /   Outer hip gap','round','gap','Front','Fit','Does a visible gap survive the turn?',
+    'A is the preferred colour study. B changes only its lower mask instructions. Check the sides in the obliques as the forearms hide part of the hips in profile. The draws are independent.'],
+  round:['2.1   /   Round masks','regions','round','Front','Fit','Do the upward points disappear?',
+    'A specifies clear outer hips. B also specifies circular upper patches and a lower, narrower cut. Compare the upper arc head-on and the lower panel from behind. Both still have connected sides.'],
   regions:['2.1   /   Local blue regions','words','regions','Front','Fit','Can words alone keep the blue local?',
     'Only the coverage instructions change. B describes the visible strip of skin down each hip without garment terms. Both draws separate the upper patches and join the lower ones. Check the obliques where the arms leave the hip visible.'],
   fresh:['2.1   /   From scratch','hip','words','Front','Fit','What works without a body guide?',
@@ -986,6 +998,9 @@ async function findings(){
     ['start budget holdouts','Test the frozen recipe','Both first attempts passed the checks within six requests each. Sanaa supplied separate normals. Google blocked Lev’s body normal and the script estimated slopes from depth.','?batch=first&tab=slopes','Inspect both first attempts'],
     ['clothing','Clear the outer hips','The hip sides do not need a connecting band. A and B have the same rough fit. Each uses its own eight colour angles.','?study=hiparea&opening=hip&drop=44','Measure the opening'],
     ['clothing texture','Test an uninterrupted finish','A text-only illustration keeps painted colour over the entire mannequin. Look for the two triangles of dots at three angles. This tests painted motifs, without establishing pore correspondence.','?study=shell','Compare the finishes'],
+    ['clothing','Remove the hip bands in a second pass','A is the preferred text-only colour sheet. B uses A as its only image input. It clears both sides. Inspect the skin in the other regions for redraws.','?study=sides&region=Hips&u=L+45&v=L+45','Compare original and edit'],
+    ['clothing','Check the side gap','Only the lower mask paragraph changes. Asking for disconnected front and rear shapes still leaves a blue band over the hip.','?study=gap&region=Hips&u=L+45&v=L+45','Inspect both hips'],
+    ['clothing','Inspect the preferred colour study','Round upper masks remove the upward points. Leaving the shape unspecified brings back a band across the back. Both are text-only draws.','?study=minimal','Compare the shapes'],
     ['clothing','Check a second text-only prompt','Describing the clear hip in profile keeps the upper panels separate but still gives broad blue sides at the hips. Both prompts start without images.','?study=regions&region=Hips&u=L+45&v=L+45','Compare both prompts'],
     ['clothing identity','Start without a body image','Compare the hip edit with a fresh text-only turn. Look for side bands, changes in the face and the gap between the upper panels.','?study=fresh','Inspect both starts'],
     ['clothing fields','Check the material boundary','A material ID should have zero thickness. Check depth and the change in normal direction across the painted edge on the same grid.','?study=paintedge','Inspect the measurement'],
@@ -1207,7 +1222,7 @@ async function start(){
     if(other)button($('tabs'),s.edition?'Original set':'Swim briefs set',()=>navigate({set:other,tab:s.tab}))
   }
   if(s.person==='orla'&&cutLabels[s.study]){
-    const choices=[['fresh','Text only'],['regions','Local blue'],['shell','Mannequin'],['painted','Original vs paint'],['hipcolour','Hip edit']]
+    const choices=[['fresh','Text only'],['regions','Local blue'],['round','Round masks'],['minimal','Short prompt'],['gap','Hip gap'],['sides','Edit sides'],['shell','Mannequin'],['painted','Original vs paint'],['hipcolour','Hip edit']]
     if(['shell','dots'].includes(s.study))for(const [label,region,x,y,X,Y] of [['Sternum 1∶1','Neckline',0,-.16,-.035,-.16],['Hip 1∶1','Hips',.22,-.15,.14,-.15]]){
       button($('tabs'),label,()=>navigate({person:'orla',study:'dots',region,u:'Front',v:'L 45',native:1,free:1,x,y,X,Y}))
     }

@@ -214,7 +214,7 @@ export THRUM_OFFLINE=1
 .venv/bin/python proof/82-references/cut_test.py halter inlay hip
 .venv/bin/python proof/82-references/cut_fields.py inlay
 .venv/bin/python proof/82-references/cut_fields.py hip
-.venv/bin/python proof/82-references/direct_test.py words mannequin regions
+.venv/bin/python proof/82-references/direct_test.py words mannequin regions round minimal gap sides
 .venv/bin/python proof/82-references/paint_marks.py
 .venv/bin/python proof/82-references/swimmer_review.py evaluate arun
 .venv/bin/python proof/82-references/swimmer_audit.py arun --preview
@@ -223,4 +223,6 @@ export THRUM_OFFLINE=1
 
 Compare with cuts.json, cut-fields.json, hip-fields.json, direct.json, paint-marks.json, the flagged [Arun candidate](http://127.0.0.1:5204/references/?study=mensurface&person=arun), swimmer-arun-preview.json and followup_cost.json. Run the original Orla review first. The edits require cut-sources.json. The male trial lives under swimmer-v2 in the private bank. Its separate catalog publishes v2 aliases on loopback. Keep the [transfer guard](swimmer-freeze.md) closed. No subsequent holdouts were run.
 
-To read a prompt with its exact input digest, run direct.py with words, headonly, mannequin or regions, or alternate.py with halter, inlay, hip, hipmaps-depth or hipmaps-normal. These are offline plans. A null input means no attachment. The head-only trial failed and has no corresponding image. Never use an existing body as a hidden prerequisite for the text-only recipe.
+[The preferred colour draw](http://127.0.0.1:5204/references/?study=minimal) is A, role `round`. Keep that original as the visual comparison. Never feed it into a text-only draw. [The local hip correction](http://127.0.0.1:5204/references/?study=sides) takes that exact turn as the sole input. Use `alternate.py sides` to print the edit plan and verify the source digest. Inspect both outer hips, cheeks and hands before using the extra pixels. The approved frozen reference stays separate. Discuss additional draws before submitting them.
+
+To read a prompt with its exact input digest, run direct.py with words, headonly, mannequin, regions, round, minimal or gap, or alternate.py with sides, halter, inlay, hip, hipmaps-depth or hipmaps-normal. These are offline plans. A null input means no attachment. The head-only trial failed and has no corresponding image. Never use an existing body as a hidden prerequisite for the text-only recipe.

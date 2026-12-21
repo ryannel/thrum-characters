@@ -2,6 +2,18 @@
   "attempts": [
     {
       "name": "orla",
+      "role": "gap",
+      "attempt": "first",
+      "forecast": 0.5,
+      "status": "received",
+      "seconds": 83.59,
+      "model": "gemini-nano-banana-3",
+      "size": "8K",
+      "usd": 0.4195545,
+      "sha256": "c125664c8a3cb5560ed686bd07f4ef27b93863ae05e0b25a10384d14dcc24eb1"
+    },
+    {
+      "name": "orla",
       "role": "halter",
       "attempt": "first",
       "forecast": 0.5,
@@ -110,6 +122,18 @@
     },
     {
       "name": "orla",
+      "role": "minimal",
+      "attempt": "first",
+      "forecast": 0.5,
+      "status": "received",
+      "seconds": 62.47,
+      "model": "gemini-nano-banana-3",
+      "size": "8K",
+      "usd": 0.3912765,
+      "sha256": "f5916f78ebdf4be7fc3aa2583867cddbff319d327aa9f50b669d4a2809c650d2"
+    },
+    {
+      "name": "orla",
       "role": "regions",
       "attempt": "first",
       "forecast": 0.5,
@@ -119,6 +143,30 @@
       "size": "8K",
       "usd": 0.4018605,
       "sha256": "117476296f358f46ee914f19fd2aee061788f89f4fdffc8ed285ab5c2b719687"
+    },
+    {
+      "name": "orla",
+      "role": "round",
+      "attempt": "first",
+      "forecast": 0.5,
+      "status": "received",
+      "seconds": 76.293,
+      "model": "gemini-nano-banana-3",
+      "size": "8K",
+      "usd": 0.40581,
+      "sha256": "13b11724d244dd7dbdfc4866821480bdc7546acacb3e69f55c0e249b5ef3e6f0"
+    },
+    {
+      "name": "orla",
+      "role": "sides",
+      "attempt": "first",
+      "forecast": 0.5,
+      "status": "received",
+      "seconds": 59.371,
+      "model": "gemini-nano-banana-3",
+      "size": "8K",
+      "usd": 0.3923085,
+      "sha256": "7c784b1630705cbad3f3885d43a8a8c8c6aba82e5dcae4bc841663c1ebe560ef"
     },
     {
       "name": "orla",
@@ -205,10 +253,10 @@
       "sha256": "9a1dfb6257065f17c35291b12e1a6a63fd4c01a3bc988a99cae2718e82566520"
     }
   ],
-  "requests": 17,
+  "requests": 21,
   "unpriced": 1,
-  "seconds": 1172.945,
-  "forecastUSD": 6.25,
-  "usd": 4.443162,
+  "seconds": 1454.669,
+  "forecastUSD": 8.25,
+  "usd": 6.052111,
   "rates": "https://aistudio.google.com/docs/pricing#gemini-nano-banana-3"
 }

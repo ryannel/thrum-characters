@@ -45,7 +45,17 @@ End the blue panels before they reach the lateral hip crests. Keep the outside
 of the hips clear from the waist down the outer thigh, without blue bands.
 Keep the original pose, natural weight, uninterrupted shading and proportions.
 """ + PROMPT[PROMPT.index("Return exactly") :]
-PROMPTS = {"halter": PROMPT, "inlay": PAINT, "hip": HIP}
+SIDES = """Technical 3D sculpt colour reference of the same fictional 26-year-old woman.
+Local material ID correction on the two outer hips only. Preserve the two round
+upper blue masks, the low tapered front panel and the curved rear panel.
+Keep full opaque blue coverage over all intimate areas in every view.
+The unwanted blue side bands connecting front and rear are the only error.
+Replace the blue pigment at the lateral hip crests with the same natural skin
+colour as the adjoining flank and outer thigh. Leave a wide clear vertical gap
+between the opaque front and rear panels on each side, visible from waist to thigh
+in both profiles and all obliques. Maintain continuous shading and the exact contours.
+""" + PROMPT[PROMPT.index("Return exactly") :]
+PROMPTS = {"halter": PROMPT, "inlay": PAINT, "hip": HIP, "sides": SIDES}
 
 
 FIELDS = {
@@ -68,7 +78,9 @@ def planned(role):
     name = "orla"
     field = role in FIELDS
     parent = (
-        role.split("maps-")[0] if field else "inlay" if role == "hip" else "contour"
+        role.split("maps-")[0]
+        if field
+        else {"hip": "inlay", "sides": "round"}.get(role, "contour")
     )
     source, raw, config = capture.parent(name, parent)
     registry = json.loads(
