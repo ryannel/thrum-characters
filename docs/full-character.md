@@ -33,6 +33,8 @@ Image count alone tells us little about useful detail. At 2,048 pixels verticall
 
 The [reference study](../proof/82-references/README.md) compares eight level views, pitched additions, overlapping close-ups and map resolutions. The [approved-set reader](../proof/82-references/HANDOFF.md#selected-sets) keeps the 8K turn for colour and aligns its own 4K grid to the range and slope fields. The original head supplies facial detail. Mark colour hidden by opaque coverage as unknown. The filtered slope fallback shares every depth error.
 
+Use the [five frozen development sets](http://127.0.0.1:5204/references/?batch=development) for the next method. Read each decision before taking measurements from the exported arrays. Check camera centres and yaw against a fixed rough fit before interpreting arm loss as missing anatomy. Reserve the front obliques from the fit being tested and record any target-based framing. The hand and foot views have independent scale, and only the right side is requested. [Skin overlaps](../proof/82-references/README.md#body-samples) show little positional agreement at fine scales. Treat guessed relief and concealed colour separately from visible features. Keep the two [Phase 2 holdouts](../proof/82-references/README.md#holdout-transfer) out of development again in Phase 3.
+
 These are possibilities to explore as the evidence warrants.
 
 | Reference choice | What could change the decision? |

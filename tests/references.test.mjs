@@ -1,6 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {bodySampleQuery,patchQuery,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery} from '../proof/82-references/state.js'
+import {readFileSync} from 'node:fs'
+import {bodySampleQuery,patchQuery,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery,pairedDecision} from '../proof/82-references/state.js'
 
 test('native observations restore the exact pair, mismatched angles and a pixel report',()=>{
   const keys={a:'a'.repeat(64),b:'b'.repeat(64)}
@@ -76,6 +77,19 @@ test('named review groups expand into immutable keys before sharing',()=>{
   assert.ok(!url(s).includes('development'))
   assert.deepEqual(parse(url(s)),s)
   assert.throws(()=>parse('?batch=constructor'))
+})
+
+test('both original test records have their own link and a round trip to the approval',()=>{
+  const first=JSON.parse(readFileSync(new URL('../proof/82-references/first.json',import.meta.url)))
+  const keys=parse('?batch=first').batch.split('.')
+  assert.deepEqual(keys,Object.values(first.subjects).map(row=>row.set))
+  const cast=parse('?batch=approved').batch.split('.')
+  assert.equal(new Set(cast).size,7)
+  assert.equal(cast.slice(0,5).join('.'),parse('?batch=development').batch)
+  assert.equal(pairedDecision(cast[0]),undefined)
+  assert.deepEqual(keys.map(pairedDecision),cast.slice(5))
+  assert.deepEqual(cast.slice(5).map(pairedDecision),keys)
+  assert.ok(keys.every(k=>!cast.includes(k)))
 })
 
 test('body samples return to the two cameras at the actual native pixel centres',()=>{

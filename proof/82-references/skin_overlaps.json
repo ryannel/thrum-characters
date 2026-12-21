@@ -1,0 +1,2133 @@
+{
+  "orla": {
+    "keys": {
+      "body-source": "a4090430a12e75432b6e00dc6f7436396280b6b47ed3ac5ca5261cb1e19740ce",
+      "body-warp": "7ab5c0f0b220b757eb44dad30c9a71d0d4db4e7a6bd6596f799ddd8265afd2ad",
+      "body-half": "aeab9c7555bdbb4fd91bfd4a76310ca66fab6957381388ffa932439d7ecfbc7a"
+    },
+    "report": "c4edf1a9a8d578be2a872a31bb24b0923f375c8a7aa4795eb8a63ea6b8288161",
+    "source": "28d1fcbc1510abab89f634c4674131cacf795e19649329dc4c77b99b537b9169",
+    "windows": {
+      "Upper back": {
+        "pair": [
+          {
+            "angle": "Rear",
+            "pixel": [
+              1007,
+              908
+            ]
+          },
+          {
+            "angle": "L 135",
+            "pixel": [
+              1210,
+              944
+            ]
+          }
+        ],
+        "distanceFromTargetPx": 0.0,
+        "oblique": {
+          "fixed": {
+            "broad": -0.10752,
+            "middle": -0.00051,
+            "fine": 0.01497
+          },
+          "aligned": {
+            "broad": 0.30194,
+            "middle": 0.1077,
+            "fine": 0.02094
+          },
+          "offset": [
+            10,
+            -10
+          ],
+          "medianMeanChannelGap": 11.667
+        },
+        "reduced": {
+          "fixed": {
+            "broad": 0.99854,
+            "middle": 0.97873,
+            "fine": 0.53906
+          },
+          "aligned": {
+            "broad": 0.99854,
+            "middle": 0.97873,
+            "fine": 0.53906
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "medianMeanChannelGap": 1.0
+        }
+      },
+      "Waist": {
+        "pair": [
+          {
+            "angle": "Front",
+            "pixel": [
+              987,
+              1445
+            ]
+          },
+          {
+            "angle": "L 45",
+            "pixel": [
+              945,
+              1457
+            ]
+          }
+        ],
+        "distanceFromTargetPx": 0.0,
+        "oblique": {
+          "fixed": {
+            "broad": -0.30236,
+            "middle": -0.09896,
+            "fine": -0.01696
+          },
+          "aligned": {
+            "broad": 0.03568,
+            "middle": -0.05433,
+            "fine": 0.00612
+          },
+          "offset": [
+            10,
+            10
+          ],
+          "medianMeanChannelGap": 3.0
+        },
+        "reduced": {
+          "fixed": {
+            "broad": 0.99378,
+            "middle": 0.91794,
+            "fine": 0.45782
+          },
+          "aligned": {
+            "broad": 0.99378,
+            "middle": 0.91794,
+            "fine": 0.45782
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "medianMeanChannelGap": 1.0
+        }
+      },
+      "Forearm": null,
+      "Thigh": {
+        "pair": [
+          {
+            "angle": "Front",
+            "pixel": [
+              950,
+              2302
+            ]
+          },
+          {
+            "angle": "L 45",
+            "pixel": [
+              936,
+              2252
+            ]
+          }
+        ],
+        "distanceFromTargetPx": 0.0,
+        "oblique": {
+          "fixed": {
+            "broad": 0.07429,
+            "middle": -0.04758,
+            "fine": 0.00613
+          },
+          "aligned": {
+            "broad": 0.23589,
+            "middle": 0.05205,
+            "fine": 0.0191
+          },
+          "offset": [
+            1,
+            -10
+          ],
+          "medianMeanChannelGap": 3.0
+        },
+        "reduced": {
+          "fixed": {
+            "broad": 0.99885,
+            "middle": 0.97125,
+            "fine": 0.57015
+          },
+          "aligned": {
+            "broad": 0.99885,
+            "middle": 0.97125,
+            "fine": 0.57015
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "medianMeanChannelGap": 1.333
+        }
+      },
+      "Shin": {
+        "pair": [
+          {
+            "angle": "Front",
+            "pixel": [
+              950,
+              2916
+            ]
+          },
+          {
+            "angle": "L 45",
+            "pixel": [
+              990,
+              2823
+            ]
+          }
+        ],
+        "distanceFromTargetPx": 0.0,
+        "oblique": {
+          "fixed": {
+            "broad": -0.06752,
+            "middle": -0.06048,
+            "fine": -0.01826
+          },
+          "aligned": {
+            "broad": 0.10574,
+            "middle": 0.0938,
+            "fine": 0.03741
+          },
+          "offset": [
+            -3,
+            10
+          ],
+          "medianMeanChannelGap": 3.0
+        },
+        "reduced": {
+          "fixed": {
+            "broad": 0.99766,
+            "middle": 0.96689,
+            "fine": 0.54537
+          },
+          "aligned": {
+            "broad": 0.99766,
+            "middle": 0.96689,
+            "fine": 0.54537
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "medianMeanChannelGap": 1.0
+        }
+      }
+    },
+    "largestOddSquare": {
+      "Upper back": {
+        "L 135": 311,
+        "R 135": 303
+      },
+      "Waist": {
+        "L 45": 237,
+        "R 45": 271
+      },
+      "Forearm": {
+        "L 45": 31,
+        "R 45": 31
+      },
+      "Thigh": {
+        "L 45": 233,
+        "R 45": 207
+      },
+      "Shin": {
+        "L 45": 137,
+        "R 45": 155
+      }
+    },
+    "mesh": "678664b48bd10379821879aca6a5bcd88be22024eca8cc1b8eb28be98d07a5e3.glb",
+    "boxes": {
+      "Front": [
+        196,
+        166,
+        1884,
+        3375
+      ],
+      "L 135": [
+        334,
+        167,
+        1424,
+        3368
+      ],
+      "L 45": [
+        313,
+        167,
+        1565,
+        3377
+      ],
+      "Left": [
+        850,
+        166,
+        585,
+        3373
+      ],
+      "R 135": [
+        483,
+        160,
+        1462,
+        3373
+      ],
+      "R 45": [
+        377,
+        161,
+        1580,
+        3376
+      ],
+      "Rear": [
+        250,
+        161,
+        1774,
+        3365
+      ],
+      "Right": [
+        848,
+        161,
+        580,
+        3374
+      ]
+    }
+  },
+  "arun": {
+    "keys": {
+      "body-source": "c168ecc41b84da75d936d1eca373ef5add4b7f5061cb5e346d31b8df347aded7",
+      "body-warp": "786c0a6ea9477c1b82aaa417a5bb2ca563e832ad6cfed76229c782874e53abb2",
+      "body-half": "ab965b60c57fad2920831c972f2e23e4fae74cab013409b473c632517d694360"
+    },
+    "report": "563fa6ddd7938dbf8ab6acb2e3367699e9ac3f48eebcf83bc7454fef5ea6bd38",
+    "source": "30b428c14730f056f0db258ed4c30f77ee5a1afd70b4828980ec2463441f5812",
+    "windows": {
+      "Upper back": {
+        "pair": [
+          {
+            "angle": "Rear",
+            "pixel": [
+              1006,
+              906
+            ]
+          },
+          {
+            "angle": "L 135",
+            "pixel": [
+              1250,
+              911
+            ]
+          }
+        ],
+        "distanceFromTargetPx": 0.0,
+        "oblique": {
+          "fixed": {
+            "broad": -0.05893,
+            "middle": -0.01468,
+            "fine": -0.02321
+          },
+          "aligned": {
+            "broad": 0.23759,
+            "middle": 0.04759,
+            "fine": 0.01268
+          },
+          "offset": [
+            8,
+            10
+          ],
+          "medianMeanChannelGap": 31.0
+        },
+        "reduced": {
+          "fixed": {
+            "broad": 0.99854,
+            "middle": 0.95413,
+            "fine": 0.52168
+          },
+          "aligned": {
+            "broad": 0.99854,
+            "middle": 0.95413,
+            "fine": 0.52168
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "medianMeanChannelGap": 1.0
+        }
+      },
+      "Waist": {
+        "pair": [
+          {
+            "angle": "Front",
+            "pixel": [
+              992,
+              1429
+            ]
+          },
+          {
+            "angle": "R 45",
+            "pixel": [
+              1215,
+              1444
+            ]
+          }
+        ],
+        "distanceFromTargetPx": 0.0,
+        "oblique": {
+          "fixed": {
+            "broad": -0.05485,
+            "middle": -0.03996,
+            "fine": -0.02767
+          },
+          "aligned": {
+            "broad": 0.25583,
+            "middle": 0.02577,
+            "fine": 0.00514
+          },
+          "offset": [
+            10,
+            -10
+          ],
+          "medianMeanChannelGap": 13.667
+        },
+        "reduced": {
+          "fixed": {
+            "broad": 0.99496,
+            "middle": 0.92744,
+            "fine": 0.52124
+          },
+          "aligned": {
+            "broad": 0.99496,
+            "middle": 0.92744,
+            "fine": 0.52124
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "medianMeanChannelGap": 1.0
+        }
+      },
+      "Forearm": null,
+      "Thigh": {
+        "pair": [
+          {
+            "angle": "Front",
+            "pixel": [
+              955,
+              2275
+            ]
+          },
+          {
+            "angle": "L 45",
+            "pixel": [
+              905,
+              2273
+            ]
+          }
+        ],
+        "distanceFromTargetPx": 0.0,
+        "oblique": {
+          "fixed": {
+            "broad": -0.31631,
+            "middle": -0.06085,
+            "fine": -0.01268
+          },
+          "aligned": {
+            "broad": 0.31619,
+            "middle": 0.10298,
+            "fine": 0.01558
+          },
+          "offset": [
+            10,
+            -5
+          ],
+          "medianMeanChannelGap": 6.667
+        },
+        "reduced": {
+          "fixed": {
+            "broad": 0.99903,
+            "middle": 0.96993,
+            "fine": 0.56353
+          },
+          "aligned": {
+            "broad": 0.99903,
+            "middle": 0.96993,
+            "fine": 0.56353
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "medianMeanChannelGap": 1.667
+        }
+      },
+      "Shin": {
+        "pair": [
+          {
+            "angle": "Front",
+            "pixel": [
+              907,
+              2871
+            ]
+          },
+          {
+            "angle": "L 45",
+            "pixel": [
+              969,
+              2858
+            ]
+          }
+        ],
+        "distanceFromTargetPx": 49.03,
+        "oblique": {
+          "fixed": {
+            "broad": -0.03776,
+            "middle": -0.04894,
+            "fine": 0.02138
+          },
+          "aligned": {
+            "broad": 0.27294,
+            "middle": 0.17061,
+            "fine": 0.03665
+          },
+          "offset": [
+            -4,
+            10
+          ],
+          "medianMeanChannelGap": 5.0
+        },
+        "reduced": {
+          "fixed": {
+            "broad": 0.99949,
+            "middle": 0.97845,
+            "fine": 0.59163
+          },
+          "aligned": {
+            "broad": 0.99949,
+            "middle": 0.97845,
+            "fine": 0.59163
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "medianMeanChannelGap": 2.0
+        }
+      }
+    },
+    "largestOddSquare": {
+      "Upper back": {
+        "L 135": 335,
+        "R 135": 303
+      },
+      "Waist": {
+        "L 45": 131,
+        "R 45": 241
+      },
+      "Forearm": {
+        "L 45": 0,
+        "R 45": 79
+      },
+      "Thigh": {
+        "L 45": 189,
+        "R 45": 129
+      },
+      "Shin": {
+        "L 45": 141,
+        "R 45": 77
+      }
+    },
+    "mesh": "87653a5e2f398806ede34585097951341947299102e07640ef2a0bd5cacd867b.glb",
+    "boxes": {
+      "Front": [
+        82,
+        166,
+        2114,
+        3331
+      ],
+      "L 135": [
+        193,
+        168,
+        1655,
+        3333
+      ],
+      "L 45": [
+        216,
+        167,
+        1697,
+        3336
+      ],
+      "Left": [
+        821,
+        168,
+        614,
+        3336
+      ],
+      "R 135": [
+        448,
+        164,
+        1607,
+        3337
+      ],
+      "R 45": [
+        381,
+        164,
+        1690,
+        3340
+      ],
+      "Rear": [
+        82,
+        163,
+        2105,
+        3337
+      ],
+      "Right": [
+        842,
+        164,
+        616,
+        3340
+      ]
+    }
+  },
+  "mara": {
+    "keys": {
+      "body-source": "85cc8a32b8ea3e6e8fde926da62c912911b3c6fd24fdd3eb65d493b0e9d24c52",
+      "body-warp": "de1af482044a9590bf48b0b1a4a9f2188f2ca8174d9289130edf4dcd2071f23a",
+      "body-half": "9b3d3dbf55718a8e9bcf4c4a0291ec04c0c0a4f93537a71c9a47a7555493a2aa"
+    },
+    "report": "279bde0b477a95a55b715b509fe5a800fa60014a7653a9771ace316a5b7a3d6c",
+    "source": "37e2b724a0041a0475bcb9e131e16a0b7863c6ff9aad22ec95031bb1752557ba",
+    "windows": {
+      "Upper back": {
+        "pair": [
+          {
+            "angle": "Rear",
+            "pixel": [
+              1005,
+              880
+            ]
+          },
+          {
+            "angle": "L 135",
+            "pixel": [
+              1212,
+              885
+            ]
+          }
+        ],
+        "distanceFromTargetPx": 0.0,
+        "oblique": {
+          "fixed": {
+            "broad": 0.41166,
+            "middle": 0.01394,
+            "fine": -0.00663
+          },
+          "aligned": {
+            "broad": 0.44182,
+            "middle": 0.02948,
+            "fine": 0.00703
+          },
+          "offset": [
+            -4,
+            10
+          ],
+          "medianMeanChannelGap": 21.0
+        },
+        "reduced": {
+          "fixed": {
+            "broad": 0.99857,
+            "middle": 0.93181,
+            "fine": 0.46248
+          },
+          "aligned": {
+            "broad": 0.99857,
+            "middle": 0.93181,
+            "fine": 0.46248
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "medianMeanChannelGap": 1.333
+        }
+      },
+      "Waist": {
+        "pair": [
+          {
+            "angle": "Front",
+            "pixel": [
+              984,
+              1425
+            ]
+          },
+          {
+            "angle": "R 45",
+            "pixel": [
+              1177,
+              1434
+            ]
+          }
+        ],
+        "distanceFromTargetPx": 0.0,
+        "oblique": {
+          "fixed": {
+            "broad": -0.05226,
+            "middle": -0.00902,
+            "fine": -0.02305
+          },
+          "aligned": {
+            "broad": 0.2016,
+            "middle": -0.01561,
+            "fine": -0.0437
+          },
+          "offset": [
+            8,
+            -10
+          ],
+          "medianMeanChannelGap": 15.333
+        },
+        "reduced": {
+          "fixed": {
+            "broad": 0.99373,
+            "middle": 0.89085,
+            "fine": 0.50697
+          },
+          "aligned": {
+            "broad": 0.99373,
+            "middle": 0.89085,
+            "fine": 0.50697
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "medianMeanChannelGap": 1.333
+        }
+      },
+      "Forearm": null,
+      "Thigh": {
+        "pair": [
+          {
+            "angle": "Front",
+            "pixel": [
+              959,
+              2297
+            ]
+          },
+          {
+            "angle": "L 45",
+            "pixel": [
+              876,
+              2297
+            ]
+          }
+        ],
+        "distanceFromTargetPx": 12.0,
+        "oblique": {
+          "fixed": {
+            "broad": -0.01647,
+            "middle": -0.0083,
+            "fine": -0.0022
+          },
+          "aligned": {
+            "broad": 0.30812,
+            "middle": 0.09783,
+            "fine": 0.04061
+          },
+          "offset": [
+            -8,
+            10
+          ],
+          "medianMeanChannelGap": 10.333
+        },
+        "reduced": {
+          "fixed": {
+            "broad": 0.99761,
+            "middle": 0.9605,
+            "fine": 0.57558
+          },
+          "aligned": {
+            "broad": 0.99761,
+            "middle": 0.9605,
+            "fine": 0.57558
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "medianMeanChannelGap": 1.333
+        }
+      },
+      "Shin": {
+        "pair": [
+          {
+            "angle": "Front",
+            "pixel": [
+              947,
+              2922
+            ]
+          },
+          {
+            "angle": "L 45",
+            "pixel": [
+              986,
+              2925
+            ]
+          }
+        ],
+        "distanceFromTargetPx": 0.0,
+        "oblique": {
+          "fixed": {
+            "broad": 0.02441,
+            "middle": -0.04934,
+            "fine": -0.0061
+          },
+          "aligned": {
+            "broad": 0.1722,
+            "middle": 0.12622,
+            "fine": 0.02086
+          },
+          "offset": [
+            -7,
+            6
+          ],
+          "medianMeanChannelGap": 3.0
+        },
+        "reduced": {
+          "fixed": {
+            "broad": 0.9982,
+            "middle": 0.96571,
+            "fine": 0.57441
+          },
+          "aligned": {
+            "broad": 0.9982,
+            "middle": 0.96571,
+            "fine": 0.57441
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "medianMeanChannelGap": 1.667
+        }
+      }
+    },
+    "largestOddSquare": {
+      "Upper back": {
+        "L 135": 305,
+        "R 135": 281
+      },
+      "Waist": {
+        "L 45": 93,
+        "R 45": 277
+      },
+      "Forearm": {
+        "L 45": 0,
+        "R 45": 37
+      },
+      "Thigh": {
+        "L 45": 171,
+        "R 45": 171
+      },
+      "Shin": {
+        "L 45": 149,
+        "R 45": 101
+      }
+    },
+    "mesh": "a4d50b6df8311c11181b9dc2843391b3a46af6d4d4cdc653824c281ecbeb51e3.glb",
+    "boxes": {
+      "Front": [
+        137,
+        121,
+        2003,
+        3438
+      ],
+      "L 135": [
+        254,
+        120,
+        1535,
+        3435
+      ],
+      "L 45": [
+        275,
+        123,
+        1618,
+        3439
+      ],
+      "Left": [
+        862,
+        120,
+        592,
+        3438
+      ],
+      "R 135": [
+        498,
+        119,
+        1500,
+        3440
+      ],
+      "R 45": [
+        338,
+        119,
+        1644,
+        3448
+      ],
+      "Rear": [
+        146,
+        119,
+        1981,
+        3436
+      ],
+      "Right": [
+        814,
+        118,
+        608,
+        3445
+      ]
+    }
+  },
+  "ivar": {
+    "keys": {
+      "body-source": "9afe6b217ab17445759618117e9b530fb6296e1ddd8bf98ab8b317bf03627ae8",
+      "body-warp": "6699fdb3ad847e1bdb539861eaba107d4e7b9041f80dcd738e0c66533092f9ef",
+      "body-half": "3e48376cfabf82588e48248e17ac439a6706b291b000467e511e7d7f24929e7e"
+    },
+    "report": "ca6879d108fe929dc649cfce332241ce0237c4605d720f4d0a43cab8f8ff2396",
+    "source": "18b3ec4a4efa934e33ac16e23db58ffd1db54d530c972495acf5d6d65dce5a00",
+    "windows": {
+      "Upper back": {
+        "pair": [
+          {
+            "angle": "Rear",
+            "pixel": [
+              1009,
+              893
+            ]
+          },
+          {
+            "angle": "L 135",
+            "pixel": [
+              1171,
+              962
+            ]
+          }
+        ],
+        "distanceFromTargetPx": 0.0,
+        "oblique": {
+          "fixed": {
+            "broad": 0.27081,
+            "middle": 0.11102,
+            "fine": 0.02711
+          },
+          "aligned": {
+            "broad": 0.28039,
+            "middle": 0.09244,
+            "fine": 0.02118
+          },
+          "offset": [
+            1,
+            -1
+          ],
+          "medianMeanChannelGap": 6.0
+        },
+        "reduced": {
+          "fixed": {
+            "broad": 0.99926,
+            "middle": 0.97435,
+            "fine": 0.54798
+          },
+          "aligned": {
+            "broad": 0.99926,
+            "middle": 0.97435,
+            "fine": 0.54798
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "medianMeanChannelGap": 1.667
+        }
+      },
+      "Waist": {
+        "pair": [
+          {
+            "angle": "Front",
+            "pixel": [
+              992,
+              1416
+            ]
+          },
+          {
+            "angle": "L 45",
+            "pixel": [
+              907,
+              1433
+            ]
+          }
+        ],
+        "distanceFromTargetPx": 0.0,
+        "oblique": {
+          "fixed": {
+            "broad": 0.30811,
+            "middle": 0.05192,
+            "fine": 0.01211
+          },
+          "aligned": {
+            "broad": 0.41399,
+            "middle": 0.14725,
+            "fine": 0.00382
+          },
+          "offset": [
+            -3,
+            4
+          ],
+          "medianMeanChannelGap": 4.667
+        },
+        "reduced": {
+          "fixed": {
+            "broad": 0.99807,
+            "middle": 0.97003,
+            "fine": 0.54027
+          },
+          "aligned": {
+            "broad": 0.99807,
+            "middle": 0.97003,
+            "fine": 0.54027
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "medianMeanChannelGap": 1.333
+        }
+      },
+      "Forearm": null,
+      "Thigh": {
+        "pair": [
+          {
+            "angle": "Front",
+            "pixel": [
+              955,
+              2263
+            ]
+          },
+          {
+            "angle": "L 45",
+            "pixel": [
+              927,
+              2250
+            ]
+          }
+        ],
+        "distanceFromTargetPx": 0.0,
+        "oblique": {
+          "fixed": {
+            "broad": 0.02021,
+            "middle": -0.02896,
+            "fine": 0.01131
+          },
+          "aligned": {
+            "broad": 0.1635,
+            "middle": 0.04105,
+            "fine": 0.01233
+          },
+          "offset": [
+            6,
+            6
+          ],
+          "medianMeanChannelGap": 3.333
+        },
+        "reduced": {
+          "fixed": {
+            "broad": 0.99869,
+            "middle": 0.96922,
+            "fine": 0.58151
+          },
+          "aligned": {
+            "broad": 0.99869,
+            "middle": 0.96922,
+            "fine": 0.58151
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "medianMeanChannelGap": 1.667
+        }
+      },
+      "Shin": {
+        "pair": [
+          {
+            "angle": "Front",
+            "pixel": [
+              930,
+              2864
+            ]
+          },
+          {
+            "angle": "L 45",
+            "pixel": [
+              968,
+              2830
+            ]
+          }
+        ],
+        "distanceFromTargetPx": 25.5,
+        "oblique": {
+          "fixed": {
+            "broad": 0.08055,
+            "middle": -0.08405,
+            "fine": -0.02991
+          },
+          "aligned": {
+            "broad": 0.2556,
+            "middle": 0.01124,
+            "fine": 0.01259
+          },
+          "offset": [
+            -7,
+            -9
+          ],
+          "medianMeanChannelGap": 4.333
+        },
+        "reduced": {
+          "fixed": {
+            "broad": 0.99921,
+            "middle": 0.977,
+            "fine": 0.58754
+          },
+          "aligned": {
+            "broad": 0.99921,
+            "middle": 0.977,
+            "fine": 0.58754
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "medianMeanChannelGap": 1.667
+        }
+      }
+    },
+    "largestOddSquare": {
+      "Upper back": {
+        "L 135": 341,
+        "R 135": 329
+      },
+      "Waist": {
+        "L 45": 225,
+        "R 45": 225
+      },
+      "Forearm": {
+        "L 45": 23,
+        "R 45": 3
+      },
+      "Thigh": {
+        "L 45": 201,
+        "R 45": 157
+      },
+      "Shin": {
+        "L 45": 129,
+        "R 45": 105
+      }
+    },
+    "mesh": "c71f2085fec2c7bebd6298a21b56e4664b16a4da3c512ec9b50ec78f8f57e9b0.glb",
+    "boxes": {
+      "Front": [
+        95,
+        152,
+        2090,
+        3336
+      ],
+      "L 135": [
+        198,
+        154,
+        1664,
+        3335
+      ],
+      "L 45": [
+        163,
+        153,
+        1760,
+        3338
+      ],
+      "Left": [
+        842,
+        153,
+        589,
+        3336
+      ],
+      "R 135": [
+        394,
+        151,
+        1669,
+        3338
+      ],
+      "R 45": [
+        376,
+        151,
+        1694,
+        3340
+      ],
+      "Rear": [
+        102,
+        152,
+        2067,
+        3334
+      ],
+      "Right": [
+        841,
+        150,
+        598,
+        3338
+      ]
+    }
+  },
+  "ren": {
+    "keys": {
+      "body-source": "671d5e4b852a7f73b9310de8e9a5a05d8517ea99f7a12ecb0a834dbc5e3c0b22",
+      "body-warp": "4ac9fffe0553b40bc51a68f544f676433f3b4b1ef5f6ad816bce987736ad727f",
+      "body-half": "3a79ba44c91f0293b202c65b7e194c7825ab81394fd0401d09c5573fa0363807"
+    },
+    "report": "e0e70c0004fbd16e819bbc5b4c200b60935ba66d7494f08547f4f561a539001b",
+    "source": "0d4cd0337b3cb67b1a9606fb762adf70ac0b838c86cfcebb1549ac4de9f85b17",
+    "windows": {
+      "Upper back": {
+        "pair": [
+          {
+            "angle": "Rear",
+            "pixel": [
+              1005,
+              912
+            ]
+          },
+          {
+            "angle": "L 135",
+            "pixel": [
+              1239,
+              917
+            ]
+          }
+        ],
+        "distanceFromTargetPx": 0.0,
+        "oblique": {
+          "fixed": {
+            "broad": 0.17479,
+            "middle": -0.00421,
+            "fine": -0.03636
+          },
+          "aligned": {
+            "broad": 0.4062,
+            "middle": 0.06455,
+            "fine": 0.02775
+          },
+          "offset": [
+            4,
+            8
+          ],
+          "medianMeanChannelGap": 7.0
+        },
+        "reduced": {
+          "fixed": {
+            "broad": 0.99818,
+            "middle": 0.94996,
+            "fine": 0.48718
+          },
+          "aligned": {
+            "broad": 0.99818,
+            "middle": 0.94996,
+            "fine": 0.48718
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "medianMeanChannelGap": 1.0
+        }
+      },
+      "Waist": {
+        "pair": [
+          {
+            "angle": "Front",
+            "pixel": [
+              991,
+              1444
+            ]
+          },
+          {
+            "angle": "R 45",
+            "pixel": [
+              1212,
+              1435
+            ]
+          }
+        ],
+        "distanceFromTargetPx": 0.0,
+        "oblique": {
+          "fixed": {
+            "broad": -0.06434,
+            "middle": -0.0018,
+            "fine": -0.01649
+          },
+          "aligned": {
+            "broad": 0.07272,
+            "middle": -0.02742,
+            "fine": -0.00069
+          },
+          "offset": [
+            -2,
+            9
+          ],
+          "medianMeanChannelGap": 14.667
+        },
+        "reduced": {
+          "fixed": {
+            "broad": 0.99244,
+            "middle": 0.89682,
+            "fine": 0.49456
+          },
+          "aligned": {
+            "broad": 0.99244,
+            "middle": 0.89682,
+            "fine": 0.49456
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "medianMeanChannelGap": 1.0
+        }
+      },
+      "Forearm": null,
+      "Thigh": {
+        "pair": [
+          {
+            "angle": "Front",
+            "pixel": [
+              961,
+              2296
+            ]
+          },
+          {
+            "angle": "L 45",
+            "pixel": [
+              910,
+              2300
+            ]
+          }
+        ],
+        "distanceFromTargetPx": 7.0,
+        "oblique": {
+          "fixed": {
+            "broad": -0.25685,
+            "middle": 0.03009,
+            "fine": 0.0115
+          },
+          "aligned": {
+            "broad": 0.25125,
+            "middle": 0.13788,
+            "fine": 0.00166
+          },
+          "offset": [
+            -10,
+            4
+          ],
+          "medianMeanChannelGap": 3.333
+        },
+        "reduced": {
+          "fixed": {
+            "broad": 0.99837,
+            "middle": 0.97022,
+            "fine": 0.57109
+          },
+          "aligned": {
+            "broad": 0.99837,
+            "middle": 0.97022,
+            "fine": 0.57109
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "medianMeanChannelGap": 1.0
+        }
+      },
+      "Shin": {
+        "pair": [
+          {
+            "angle": "Front",
+            "pixel": [
+              954,
+              2907
+            ]
+          },
+          {
+            "angle": "L 45",
+            "pixel": [
+              1036,
+              2908
+            ]
+          }
+        ],
+        "distanceFromTargetPx": 0.0,
+        "oblique": {
+          "fixed": {
+            "broad": 0.17243,
+            "middle": 0.03718,
+            "fine": 0.06405
+          },
+          "aligned": {
+            "broad": 0.29546,
+            "middle": 0.04651,
+            "fine": -0.01466
+          },
+          "offset": [
+            10,
+            -5
+          ],
+          "medianMeanChannelGap": 5.333
+        },
+        "reduced": {
+          "fixed": {
+            "broad": 0.9996,
+            "middle": 0.97224,
+            "fine": 0.56534
+          },
+          "aligned": {
+            "broad": 0.9996,
+            "middle": 0.97224,
+            "fine": 0.56534
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "medianMeanChannelGap": 1.333
+        }
+      }
+    },
+    "largestOddSquare": {
+      "Upper back": {
+        "L 135": 315,
+        "R 135": 275
+      },
+      "Waist": {
+        "L 45": 99,
+        "R 45": 235
+      },
+      "Forearm": {
+        "L 45": 17,
+        "R 45": 67
+      },
+      "Thigh": {
+        "L 45": 169,
+        "R 45": 131
+      },
+      "Shin": {
+        "L 45": 133,
+        "R 45": 71
+      }
+    },
+    "mesh": "726e8e14d63dbbc61329b4173bfee8e5ec83ab15adb6b9b368e727cafb7a5788.glb",
+    "boxes": {
+      "Front": [
+        184,
+        171,
+        1909,
+        3360
+      ],
+      "L 135": [
+        298,
+        172,
+        1478,
+        3358
+      ],
+      "L 45": [
+        361,
+        172,
+        1451,
+        3370
+      ],
+      "Left": [
+        859,
+        172,
+        556,
+        3358
+      ],
+      "R 135": [
+        513,
+        167,
+        1442,
+        3361
+      ],
+      "R 45": [
+        417,
+        167,
+        1526,
+        3373
+      ],
+      "Rear": [
+        212,
+        167,
+        1843,
+        3361
+      ],
+      "Right": [
+        853,
+        167,
+        559,
+        3367
+      ]
+    }
+  },
+  "sanaa": {
+    "keys": {
+      "body-source": "9a1272379312755dfeac311337d5d84146126ac6682ad3812c384caf3f6223f4",
+      "body-warp": "9eb225b4f1f5b042aab21170d5c0aa3f746967dc9ec7740f47c8603c96c77266",
+      "body-half": "6ce9c5a751394885b2f95db2920711ee44cc9a16949d4129c9ec1b18b1809f88"
+    },
+    "report": "41f7db4cd57bac4a011eac58e0cbec1418fe6ee3ede6c74b0185f67ed9bdca6b",
+    "source": "b273fa54602d5ea0853a7dd4803279902af44b887eaf1ecd0d28da73dcd33948",
+    "windows": {
+      "Upper back": {
+        "pair": [
+          {
+            "angle": "Rear",
+            "pixel": [
+              1007,
+              906
+            ]
+          },
+          {
+            "angle": "R 135",
+            "pixel": [
+              805,
+              910
+            ]
+          }
+        ],
+        "distanceFromTargetPx": 0.0,
+        "oblique": {
+          "fixed": {
+            "broad": 0.04918,
+            "middle": 0.01647,
+            "fine": 0.00766
+          },
+          "aligned": {
+            "broad": 0.26013,
+            "middle": 0.05992,
+            "fine": -0.00011
+          },
+          "offset": [
+            -4,
+            -2
+          ],
+          "medianMeanChannelGap": 16.667
+        },
+        "reduced": {
+          "fixed": {
+            "broad": 0.99729,
+            "middle": 0.926,
+            "fine": 0.48473
+          },
+          "aligned": {
+            "broad": 0.99729,
+            "middle": 0.926,
+            "fine": 0.48473
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "medianMeanChannelGap": 1.667
+        }
+      },
+      "Waist": {
+        "pair": [
+          {
+            "angle": "Front",
+            "pixel": [
+              990,
+              1428
+            ]
+          },
+          {
+            "angle": "R 45",
+            "pixel": [
+              1299,
+              1418
+            ]
+          }
+        ],
+        "distanceFromTargetPx": 0.0,
+        "oblique": {
+          "fixed": {
+            "broad": -0.15612,
+            "middle": -0.01119,
+            "fine": -0.01919
+          },
+          "aligned": {
+            "broad": 0.12703,
+            "middle": 0.08111,
+            "fine": 0.00671
+          },
+          "offset": [
+            10,
+            -10
+          ],
+          "medianMeanChannelGap": 21.167
+        },
+        "reduced": {
+          "fixed": {
+            "broad": 0.99835,
+            "middle": 0.93392,
+            "fine": 0.53931
+          },
+          "aligned": {
+            "broad": 0.99835,
+            "middle": 0.93392,
+            "fine": 0.53931
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "medianMeanChannelGap": 1.667
+        }
+      },
+      "Forearm": {
+        "pair": [
+          {
+            "angle": "Front",
+            "pixel": [
+              525,
+              1525
+            ]
+          },
+          {
+            "angle": "R 45",
+            "pixel": [
+              990,
+              1514
+            ]
+          }
+        ],
+        "distanceFromTargetPx": 68.41,
+        "oblique": {
+          "fixed": {
+            "broad": 0.04697,
+            "middle": 0.0092,
+            "fine": -0.00145
+          },
+          "aligned": {
+            "broad": 0.09861,
+            "middle": 0.06921,
+            "fine": 0.04457
+          },
+          "offset": [
+            6,
+            9
+          ],
+          "medianMeanChannelGap": 6.667
+        },
+        "reduced": {
+          "fixed": {
+            "broad": 0.9987,
+            "middle": 0.95177,
+            "fine": 0.559
+          },
+          "aligned": {
+            "broad": 0.9987,
+            "middle": 0.95177,
+            "fine": 0.559
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "medianMeanChannelGap": 1.667
+        }
+      },
+      "Thigh": {
+        "pair": [
+          {
+            "angle": "Front",
+            "pixel": [
+              953,
+              2269
+            ]
+          },
+          {
+            "angle": "L 45",
+            "pixel": [
+              884,
+              2253
+            ]
+          }
+        ],
+        "distanceFromTargetPx": 0.0,
+        "oblique": {
+          "fixed": {
+            "broad": 0.08555,
+            "middle": 0.0709,
+            "fine": 0.01478
+          },
+          "aligned": {
+            "broad": 0.30296,
+            "middle": 0.06623,
+            "fine": 0.03574
+          },
+          "offset": [
+            10,
+            -7
+          ],
+          "medianMeanChannelGap": 7.333
+        },
+        "reduced": {
+          "fixed": {
+            "broad": 0.99885,
+            "middle": 0.96566,
+            "fine": 0.57809
+          },
+          "aligned": {
+            "broad": 0.99885,
+            "middle": 0.96566,
+            "fine": 0.57809
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "medianMeanChannelGap": 2.0
+        }
+      },
+      "Shin": {
+        "pair": [
+          {
+            "angle": "Front",
+            "pixel": [
+              953,
+              2872
+            ]
+          },
+          {
+            "angle": "L 45",
+            "pixel": [
+              1017,
+              2849
+            ]
+          }
+        ],
+        "distanceFromTargetPx": 0.0,
+        "oblique": {
+          "fixed": {
+            "broad": 0.08298,
+            "middle": -0.01778,
+            "fine": 0.00769
+          },
+          "aligned": {
+            "broad": 0.17186,
+            "middle": 0.05697,
+            "fine": -0.01518
+          },
+          "offset": [
+            10,
+            10
+          ],
+          "medianMeanChannelGap": 4.333
+        },
+        "reduced": {
+          "fixed": {
+            "broad": 0.99965,
+            "middle": 0.97464,
+            "fine": 0.59529
+          },
+          "aligned": {
+            "broad": 0.99965,
+            "middle": 0.97464,
+            "fine": 0.59529
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "medianMeanChannelGap": 2.0
+        }
+      }
+    },
+    "largestOddSquare": {
+      "Upper back": {
+        "L 135": 123,
+        "R 135": 233
+      },
+      "Waist": {
+        "L 45": 135,
+        "R 45": 185
+      },
+      "Forearm": {
+        "L 45": 3,
+        "R 45": 127
+      },
+      "Thigh": {
+        "L 45": 207,
+        "R 45": 197
+      },
+      "Shin": {
+        "L 45": 167,
+        "R 45": 83
+      }
+    },
+    "mesh": "59063de0d37923eb45ea2c7c89af41b5a449d641d97303ed075a91764ef228ac.glb",
+    "boxes": {
+      "Front": [
+        111,
+        172,
+        2053,
+        3317
+      ],
+      "L 135": [
+        233,
+        172,
+        1598,
+        3317
+      ],
+      "L 45": [
+        259,
+        173,
+        1641,
+        3321
+      ],
+      "Left": [
+        792,
+        172,
+        696,
+        3317
+      ],
+      "R 135": [
+        441,
+        171,
+        1582,
+        3309
+      ],
+      "R 45": [
+        341,
+        170,
+        1692,
+        3319
+      ],
+      "Rear": [
+        108,
+        170,
+        2049,
+        3308
+      ],
+      "Right": [
+        785,
+        170,
+        700,
+        3315
+      ]
+    }
+  },
+  "lev": {
+    "keys": {
+      "body-source": "c6110d7d9bed638adf819f8a3dbcf62909153c9fb5a46543fab0402622c2fc28",
+      "body-warp": "d259efe6b816060f65b94a32ab264896a42d8dbab279f1d5abb604b600f5d328",
+      "body-half": "b20e37aaeb392eaf3522a365dfb135c66d5cc4c0455a6b49954aa3c8fe4ad7f9"
+    },
+    "report": "fde9f7ddaf91feb336acb3fcbaaf69d2884fd6779fe83cd46923bf5d9a73b4cb",
+    "source": "66560a84019533f90786124fe6d0f562917f81aed3cba3c531e05273e3bd99da",
+    "windows": {
+      "Upper back": {
+        "pair": [
+          {
+            "angle": "Rear",
+            "pixel": [
+              1001,
+              852
+            ]
+          },
+          {
+            "angle": "L 135",
+            "pixel": [
+              1182,
+              893
+            ]
+          }
+        ],
+        "distanceFromTargetPx": 0.0,
+        "oblique": {
+          "fixed": {
+            "broad": 0.14035,
+            "middle": 0.0517,
+            "fine": -0.0036
+          },
+          "aligned": {
+            "broad": 0.61635,
+            "middle": 0.04511,
+            "fine": 0.01238
+          },
+          "offset": [
+            -10,
+            -10
+          ],
+          "medianMeanChannelGap": 15.0
+        },
+        "reduced": {
+          "fixed": {
+            "broad": 0.99904,
+            "middle": 0.9557,
+            "fine": 0.46986
+          },
+          "aligned": {
+            "broad": 0.99904,
+            "middle": 0.9557,
+            "fine": 0.46986
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "medianMeanChannelGap": 1.0
+        }
+      },
+      "Waist": {
+        "pair": [
+          {
+            "angle": "Front",
+            "pixel": [
+              986,
+              1403
+            ]
+          },
+          {
+            "angle": "R 45",
+            "pixel": [
+              1105,
+              1410
+            ]
+          }
+        ],
+        "distanceFromTargetPx": 0.0,
+        "oblique": {
+          "fixed": {
+            "broad": 0.07335,
+            "middle": -0.0447,
+            "fine": -0.01876
+          },
+          "aligned": {
+            "broad": 0.45538,
+            "middle": 0.06719,
+            "fine": -0.01743
+          },
+          "offset": [
+            -6,
+            -9
+          ],
+          "medianMeanChannelGap": 8.667
+        },
+        "reduced": {
+          "fixed": {
+            "broad": 0.9965,
+            "middle": 0.93026,
+            "fine": 0.47097
+          },
+          "aligned": {
+            "broad": 0.9965,
+            "middle": 0.93026,
+            "fine": 0.47097
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "medianMeanChannelGap": 1.0
+        }
+      },
+      "Forearm": null,
+      "Thigh": {
+        "pair": [
+          {
+            "angle": "Front",
+            "pixel": [
+              948,
+              2284
+            ]
+          },
+          {
+            "angle": "L 45",
+            "pixel": [
+              932,
+              2226
+            ]
+          }
+        ],
+        "distanceFromTargetPx": 0.0,
+        "oblique": {
+          "fixed": {
+            "broad": 0.04516,
+            "middle": 0.01858,
+            "fine": 0.01455
+          },
+          "aligned": {
+            "broad": 0.13305,
+            "middle": 0.04035,
+            "fine": -0.0405
+          },
+          "offset": [
+            1,
+            -10
+          ],
+          "medianMeanChannelGap": 6.333
+        },
+        "reduced": {
+          "fixed": {
+            "broad": 0.99934,
+            "middle": 0.97353,
+            "fine": 0.53698
+          },
+          "aligned": {
+            "broad": 0.99934,
+            "middle": 0.97353,
+            "fine": 0.53698
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "medianMeanChannelGap": 1.333
+        }
+      },
+      "Shin": {
+        "pair": [
+          {
+            "angle": "Front",
+            "pixel": [
+              905,
+              2916
+            ]
+          },
+          {
+            "angle": "L 45",
+            "pixel": [
+              967,
+              2818
+            ]
+          }
+        ],
+        "distanceFromTargetPx": 43.0,
+        "oblique": {
+          "fixed": {
+            "broad": 0.13139,
+            "middle": 0.16778,
+            "fine": 0.01688
+          },
+          "aligned": {
+            "broad": 0.25946,
+            "middle": 0.18567,
+            "fine": 0.00356
+          },
+          "offset": [
+            -2,
+            10
+          ],
+          "medianMeanChannelGap": 9.333
+        },
+        "reduced": {
+          "fixed": {
+            "broad": 0.99956,
+            "middle": 0.97344,
+            "fine": 0.55793
+          },
+          "aligned": {
+            "broad": 0.99956,
+            "middle": 0.97344,
+            "fine": 0.55793
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "medianMeanChannelGap": 2.0
+        }
+      }
+    },
+    "largestOddSquare": {
+      "Upper back": {
+        "L 135": 299,
+        "R 135": 293
+      },
+      "Waist": {
+        "L 45": 211,
+        "R 45": 281
+      },
+      "Forearm": {
+        "L 45": 25,
+        "R 45": 41
+      },
+      "Thigh": {
+        "L 45": 199,
+        "R 45": 161
+      },
+      "Shin": {
+        "L 45": 119,
+        "R 45": 133
+      }
+    },
+    "mesh": "8d8181a7ec6561cf48ca6f13c3f6470c02b00317b736732f98fdadd99c1b7ad7.glb",
+    "boxes": {
+      "Front": [
+        120,
+        84,
+        2038,
+        3474
+      ],
+      "L 135": [
+        222,
+        84,
+        1638,
+        3475
+      ],
+      "L 45": [
+        257,
+        85,
+        1646,
+        3475
+      ],
+      "Left": [
+        846,
+        83,
+        586,
+        3476
+      ],
+      "R 135": [
+        462,
+        81,
+        1536,
+        3475
+      ],
+      "R 45": [
+        423,
+        83,
+        1599,
+        3476
+      ],
+      "Rear": [
+        111,
+        83,
+        2042,
+        3473
+      ],
+      "Right": [
+        840,
+        82,
+        594,
+        3475
+      ]
+    }
+  }
+}

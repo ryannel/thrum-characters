@@ -89,6 +89,29 @@ def check(browser, names, full=False):
         assert page.locator(".view").first.input_value() == "Front"
         assert page.locator(".channel").last.input_value() in ["normal", "canonical"]
         page.close()
+    both = ("sanaa", "lev")
+    if full and all(index.get(n, {}).get("contour", {}).get("review") for n in both):
+        first = json.loads(Path(__file__).with_name("first.json").read_text())[
+            "subjects"
+        ]
+        page = visit("references/?batch=first&tab=leftface", 390)
+        assert "before visual review" in page.locator("#totals").inner_text()
+        links = page.locator("#gallery a").evaluate_all("els=>els.map(el=>el.href)")
+        assert len(links) == 2
+        page.close()
+        for name, link in zip(both, links, strict=True):
+            page = visit(link[len(URL) :])
+            assert first[name]["set"] in page.url
+            assert page.locator(".view").last.input_value() == "L 45"
+            page.locator("#set button", has_text="Review decision").click()
+            page.wait_for_selector("body[data-ready=true]")
+            assert index[name]["contour"]["review"] in page.url
+            assert first[name]["report"] in page.locator("#stamp").get_attribute("href")
+            page.locator("#set button", has_text="First attempt").click()
+            page.wait_for_selector("body[data-ready=true]")
+            assert first[name]["set"] in page.url
+            assert page.locator(".view").first.input_value() == "L 45"
+            page.close()
     if "survey-recut" in index.get("orla", {}) and "survey-contour" in index["orla"]:
         page = visit("references/?study=cutsurface", 390)
         assert page.locator("#legend").is_visible()
@@ -148,6 +171,19 @@ def check(browser, names, full=False):
         if "projection" in index[name]:
             page = visit("references/?study=offset&person=" + name)
             assert "below head" in page.locator(".readout").first.inner_text()
+            page.close()
+        if "body-warp" in index[name]:
+            page = visit("references/?study=bodyskin&person=" + name, 390)
+            assert "RGB gap" in page.locator("#bandscore").inner_text()
+            origin = page.locator("#origin").get_attribute("href")
+            page.locator("#tabs button", has_text="Reduction control").click()
+            page.wait_for_selector("body[data-ready=true]")
+            assert "half size" in page.locator("#bandscore").inner_text()
+            assert page.locator("#origin").is_hidden()
+            page.close()
+            page = visit("references/" + origin)
+            assert "reprojected" in page.locator("#note").input_value()
+            assert page.locator("figure i").first.is_visible()
             page.close()
         if "survey-approved" in index[name]:
             page = visit("references/?study=selected&person=" + name)

@@ -1,4 +1,4 @@
-import {bodySampleQuery,patchQuery,groups,regions,clamp,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery} from './state.js'
+import {bodySampleQuery,patchQuery,groups,pairedDecision,regions,clamp,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery} from './state.js'
 const $=id=>document.getElementById(id)
 const names=['a','b'],angles=['u','v'],channels=['l','r']
 const pct=n=>(100*n).toFixed(1)+'%'
@@ -375,9 +375,9 @@ const studies={
     'Aligned by the eyes. The wide view cannot verify individual pores in the native close-up. Use 1∶1 to see the actual sampling difference.']
 }
 function openStudy(k){
-  const [,a,b,u,region,,,l,r,v=u]=studies[k]
-  const set=catalog[s.person]
-  navigate({person:s.person,study:k,a:set[a].key,b:set[b].key,u,v,region,l,r})
+  const options={person:s.person,study:k}
+  if(['bodyskin','bodycontrol'].includes(k)&&catalog[s.person]['body-source'].views.includes(s.u))options.u=options.v=s.u
+  navigate(options)
 }
 const sections={turn:'Turn',transfer:'Coverage mask',face:'Face',skin:'Cheek',guide:'Head maps',hands:'Palm',feet:'Foot',depth:'Depth',slopes:'Normals',part:'Part maps'}
 function preset(k,data=report){
@@ -404,7 +404,7 @@ function showTab(){
   const m=report.metrics,p=m.parts
   const map=report.bodyNormal==='colour prediction'?'A separate prediction from the full body colour.':'Computed from depth. Banding can look like muscle or folds. No additional surface evidence.'
   const [topic,reason]={
-    turn:['Why this set?',wrapper.review?.decision||'Candidate under review. Compare front and rear colour coverage, pose and marks. The two angles start unlocked. Use the other tabs for measurements and registration.'],
+    turn:['Why this set?',wrapper.review?.decision||(groups.first.split('.').includes(s.set)?'First attempt, saved before the visual decision. Compare the original coverage, body proportions and pose. Use Review decision to see the exclusions.':'Candidate under review. Compare front and rear colour coverage, pose and marks. The two angles start unlocked. Use the other tabs for measurements and registration.')],
     transfer:['Where can the body supply colour?','White shows candidate pixels at native resolution. Black excludes the head, opaque blue, silhouette and a safety margin. Shadows and non-skin details still need review. The head sheet supplies the ears and face.'],
     face:['Front and oblique correspondence','Matching face structure on the front and two obliques scores '+Object.values(m.faces).map(n=>n==null?'unknown':n.toFixed(2)).join(' / ')+'. Inspect the nose, cheeks and jaw. This similarity check does not establish identity on its own.'],
     skin:['Which marks survived?','The mouth spans '+Math.round(m.mouth)+' pixels on the body. Aligned cheek correlations are '+m.cheeks.correlation.broad.toFixed(2)+' for broad structures and '+m.cheeks.correlation.fine.toFixed(3)+' for fine detail. Prefer the head sheet here. The pore pattern is unverified.'],
@@ -508,13 +508,15 @@ function showSurvey(){
 function renderReport(){
   const m=report.metrics,c=report.cost,r=report.rough
   const ok=Boolean(wrapper.review)
-  const first=groups.first?.split('.').includes(s.set)
+  const first=groups.first.split('.').includes(s.set)
   $('set').hidden=$('report').hidden=false
   $('set').dataset.approved=String(ok)
   $('verdict').textContent=title(s.person)+' · '+(ok?'Approved':report.reasons.length?'Flagged':first?'First attempt':'Candidate')+' · '+report.version
   $('budget').textContent=c.images+'/'+c.requests+' delivered · $'+c.usd.toFixed(2)+' est.'+(c.unpriced?' + '+c.unpriced+' unpriced':'')+' · '+(report.limitations?'Derived body normals':'Separate body normals')
   $('stamp').href='data/'+wrapper.report+'.json'
   $('stamp').textContent=wrapper.report.slice(0,8)+' ↗'
+  const other=pairedDecision(s.set)
+  if(other)button($('stamp').parentNode,first?'Review decision':'First attempt',()=>navigate({...s,set:other,evidence:'1'}))
   for(const [k,v] of Object.entries(sections))if(k!=='transfer'||report.transfer)button($('tabs'),v,()=>navigate({set:s.set,person:s.person,...preset(k)}),k===(s.tab||(!s.a?'turn':null)))
   if(catalog[s.person]['survey-approved']?.report===wrapper.report)button($('tabs'),'Surface coverage ↗',()=>openStudy('selected'))
   else if(catalog[s.person]['survey-contour']&&catalog[s.person].contour?.key===report.keys.contour)button($('tabs'),'Surface coverage ↗',()=>openStudy('footprint'))
@@ -569,6 +571,8 @@ const sheetViews={
   side:['Profile',1,'Left','colour','turn'],
   back:['Rear',1,'Rear','colour','turn'],
   face:['Body face',1,'Front','colour','face','Face'],
+  leftface:['L 45°',1,'L 45','colour','face','Face'],
+  rightface:['R 45°',1,'R 45','colour','face','Face'],
   head:['Head guide',0,'Front','colour','face','Face'],
   hand:['Right palm',3,'Palm','colour','hands'],
   foot:['Sole',3,'Sole','colour','feet'],
@@ -582,13 +586,16 @@ function menu(current){
   for(const [k,v] of Object.entries(groups)){
     button($('people'),({development:'Development',first:'First attempts',approved:'Reviewed cast'})[k],()=>navigate({batch:v}),s.batch===v||k==='approved'&&sameCast&&s.batch===current)
   }
-  if(!s.batch)button($('people'),'Why this recipe?',()=>navigate({batch:groups.development,guide:'1'}))
+  if(!s.batch)button($('people'),'Why this recipe?',()=>navigate({batch:sameCast?groups.approved:groups.development,guide:'1'}))
 }
 function findings(){
   const [orla,,mara,ivar,ren]=groups.development.split('.')
   const rows=[
+    ['Test the frozen recipe','Both first attempts passed the checks within six requests each. Sanaa supplied separate normals. Google blocked Lev’s body normal and the script estimated slopes from depth.','?batch=first&tab=slopes','Inspect both first attempts'],
     ['Keep the open back','On Orla, the V masks leave about 70% of the rough body eligible for colour. Edited swimwear reaches 61% and exposes more of the central neckline.','?study=cutsurface','Compare coverage'],
-    ['Trust the head for marks','All 15 face comparisons preferred their own guide among the five. The crossing lines on Ivar’s cheek still disappear on his body sheet.','?set='+ivar+'&tab=skin','Inspect the scar'],
+    ['Trust the head for marks','All 21 front and oblique faces scored highest with their own guide among seven. The crossing lines on Ivar’s cheek still disappear on his body sheet.','?set='+ivar+'&tab=skin','Inspect the scar'],
+    ['Check the weaker transfer','Only 58% of Sanaa’s rough body is eligible for colour. Just 11% of the hip sides qualify. Use the marked conflicts to compare the original pixels.','?study=selected&person=sanaa','Inspect Sanaa’s coverage'],
+    ['Read the actual turn','Lev’s front obliques fit nearer 28° than 45°. His left view scores only 0.011 higher against his guide than against Ivar’s.','?set=c9919b157bd0045c73dd5cfa38a6ba1c6eda90c2e934c4b9b25d9fbf759e8ff6&tab=face&u=L+45&v=L+45','Compare Lev to his guide'],
     ['Keep eight colour angles','A second usable angle covers 45% of Orla’s rough body with eight views, 27% with six. Rough fits still cut through wrists.','?study=footprint&l=six&r=eight','Inspect repeat coverage'],
     ['Check camera centres','Moving the camera 19 pixels removes much of Ivar’s outline error. The same rule hurts Mara’s right oblique.','?study=offset&person=ivar','Hold the mesh fixed'],
     ['Spend pixels on colour','On four extra cameras, raising the body fields from 4K to 8K changes mean outline overlap from 87.29 to 87.32%. The fit uses a 9 mm grid.','/sculpt/?a=06e11f99e4b2716d50e26a49b31c74a6fe6cc4c541ee5e2b335527166510576f&b=cbc53201092d1ecf32aafd7878737b31f58c1c20784ac991fd6659debb491e18&v=3&mode=errors&source=mask','Compare reloaded sculpts'],
@@ -644,7 +651,7 @@ async function showBatch(current){
     const name=title(data.name),m=data.metrics,rough=data.rough.models
     const assessment=wrap.review?'Approved':data.reasons.length?'Flagged':archive?'Technical pass':'Under review'
     const node=document.createElement('a'),caption=document.createElement('strong')
-    const extra=tab==='turn'?{u:angle,v:angle==='Rear'?'Front':'Rear'}:tab==='feet'?{v:angle}:['slopes','depth'].includes(tab)?{u:angle,v:angle,region:'Fit'}:{}
+    const extra=tab==='turn'?{u:angle,v:angle==='Rear'?'Front':'Rear'}:tab==='feet'?{v:angle}:tab==='face'?{u:angle,v:angle}:['slopes','depth'].includes(tab)?{u:angle,v:angle,region:'Fit'}:{}
     node.href=url({set:key,...preset(tab,data),...extra})
     caption.textContent=name+(['sanaa','lev'].includes(data.name)?' · Holdout':'')+' ↗'
     const canvas=document.createElement('canvas'),status=document.createElement('span'),stamp=document.createElement('small')
@@ -696,6 +703,7 @@ async function start(){
     for(const [k,v] of Object.entries(values))if(!requested.has(k))s[k]=v
   }
   const current=Object.values(catalog).map(v=>v.contour?.review).filter(Boolean).join('.')
+  if(!requested.size&&current.split('.').sort().join('.')===groups.approved.split('.').sort().join('.'))s.batch=groups.approved
   if(s.batch)return showBatch(current)
   menu(current)
   if(s.set){

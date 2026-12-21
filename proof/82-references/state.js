@@ -10,7 +10,15 @@ const first=[
   "50f1642b8dbb4f9d2e226628c0d755b61f6f73a9bd38a9f6c25d914859ee37cf",
   "fced494debd8da8bc016bc0ab45121cb1c68d4789157a29c346d6f9c7741e502"
 ]
-export const groups={development:development.join('.'),first:first.join('.')}
+const decisions=[
+  "397e5f818bc40b09ec805f6761c313f6ede512db89f443140f499050160f88d5",
+  "c9919b157bd0045c73dd5cfa38a6ba1c6eda90c2e934c4b9b25d9fbf759e8ff6"
+]
+export const groups={approved:[...development,...decisions].join('.'),development:development.join('.'),first:first.join('.')}
+export function pairedDecision(set){
+  if(first.includes(set))return decisions[first.indexOf(set)]
+  if(decisions.includes(set))return first[decisions.indexOf(set)]
+}
 export const regions=['Fit','Face','Cheek','Torso','Neckline','Waist','Hips','Hand','Other hand','Feet']
 export const clamp=(n,a,b)=>Math.max(a,Math.min(b,n))
 export const defaults={region:'Fit',u:'Front',v:'Front',l:'colour',r:'colour',x:0,y:0,z:1,X:0,Y:0,Z:1}

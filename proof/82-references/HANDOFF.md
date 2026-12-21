@@ -1,6 +1,6 @@
 # Phase 2 · private reference studies
 
-Start with the [development group](http://127.0.0.1:5204/references/?batch=development) or the [recipe and alternatives](http://127.0.0.1:5204/references/?batch=development&guide=1). The [roadmap](../../docs/roadmap.md#phase-2-human-reference-generation) tracks completion. [Sanaa and Lev](http://127.0.0.1:5204/references/?batch=first) are the original pre-decision records. The test used the [frozen contract](freeze.md) from commit `a42e04d`. Preserve these distinct from any later review or repair. Both subjects are reserved again for the end of Phase 3.
+Start with the [reviewed cast](http://127.0.0.1:5204/references/?batch=approved) or the [recipe and alternatives](http://127.0.0.1:5204/references/?batch=approved&guide=1). The [roadmap](../../docs/roadmap.md#phase-2-human-reference-generation) tracks completion. [Sanaa and Lev](http://127.0.0.1:5204/references/?batch=first) are the original pre-decision records from `f86bac3`. The test used the [frozen contract](freeze.md) from commit `a42e04d`. Both decisions refer to the unmodified originals. Both subjects are reserved again for the end of Phase 3. Use only the [development five](http://127.0.0.1:5204/references/?batch=development) when work on that phase begins.
 
 ## Reopen
 
@@ -114,7 +114,7 @@ Open [the surface study](http://127.0.0.1:5204/references/?study=cutsurface). Ch
 
 ## Review a group
 
-Open [All sets](http://127.0.0.1:5204/references/?batch=current). Toggle the view above the gallery. Select a character to open the corresponding comparison. **Copy link** pins the exact list of evaluation and approval records, in order, even after subsequent approval changes. Use this link to preserve a first-attempt group. The report lists any technical failure. A recorded estimate excludes old head inputs and failures with no usage receipt.
+Open [Reviewed cast](http://127.0.0.1:5204/references/?batch=approved), [First attempts](http://127.0.0.1:5204/references/?batch=first) or [the current catalogue](http://127.0.0.1:5204/references/?batch=current). Toggle the view above the gallery. Select a character to open the corresponding comparison. **Copy link** pins the exact list of evaluation and approval records, in order, even after subsequent approval changes. Use **First attempt** and **Review decision** on either holdout. The report hash, selected angles, source pixels and mark stay fixed across those two records. A recorded estimate excludes old head inputs and failures with no usage receipt. Both Orla and Lev use depth-derived body normals. Check the horizontal normal reversal on Mara.
 
 Check **Head maps** when the convention is uncertain. Exclude the cut neck edge from the boundary sign test, retaining the actual interior votes. Use the existing five head sheets to compare the original and updated tests.
 
@@ -156,4 +156,18 @@ node proof/81-sculpt/validate.mjs .cache/references82/orla-check.jsonl
 
 - **Field support** shows grey green on valid directions, amber on low confidence, pink on rejected directions and blue on missing fields. Front-facing Z is positive. Preserve the source and uncertainty flags.
 - **Cheek angles** uses aligned 184-pixel windows. Switch both panels to **Fine** and then **Finest residual**. Select the same oblique on both sides. A always shows the front patch. Mark it to change the destination of **Trace to native pixels**. The two originals open at 1∶1, centred at approximate correspondences. Keep the patch URL with the original note. The native link makes a separate annotation.
+- **Body samples** opens a 64-pixel primary window beside its reprojected colour. **Reduction control** keeps the site and switches to an enlarged copy of the aligned 4K colour. The trace returns to the centre of both original windows. Missing sites failed the visibility or window size requirement.
 - **Surface coverage** on an approved set uses that exact approval’s GLBs. **Coverage and normals** compares them against the same colour projected with the common filtered slopes. To recreate the alternative, publish `contourplane` and run `footprint.py NAME contourplane` separately. The historical alternatives under **Why this recipe?** require the study originals and their own diagnostics.
+
+For the [complete report](cast.json), use the same seven names in this order. The first command alone is enough for the seven decisions, candidates, exports on demand, matched rough links and standard review tabs. Only repeat the isolated run for a clean reproduction or regression. It adds 7 × 24 temporary exports, all auxiliary measurements and seven isolated acceptance checks. Reserve about twenty minutes on this Mac.
+
+```sh
+export THRUM_OFFLINE=1
+.venv/bin/python proof/82-references/sets.py replay orla arun mara ivar ren sanaa lev
+.venv/bin/python proof/82-references/contract.py
+.venv/bin/python proof/82-references/first_results.py
+.venv/bin/python proof/82-references/suite.py cast --isolated > .cache/references82/check-cast.json
+.venv/bin/python proof/82-references/body_samples.py orla arun mara ivar ren sanaa lev > .cache/references82/check-skin.json
+cmp .cache/references82/check-skin.json proof/82-references/skin_overlaps.json
+.venv/bin/python proof/82-references/review_check.py --full orla arun mara ivar ren sanaa lev
+```
