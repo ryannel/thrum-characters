@@ -11,7 +11,7 @@ import requests
 import torch
 
 from h3 import digest, write, SERVER
-from h3_colour import spot
+from h3_colour import spot, extra_mark, RIMS
 
 LOCK = Path("h3-turn-models.json")
 
@@ -89,6 +89,15 @@ def main(names):
                         # Negative control on clear abdomen. Only add an opaque mark to a copy.
                         # Preserve the local shading and use the exact same camera and pixel grid.
                         data[task+"_control"] = measure(processor, model, task, spot(img), shape)
+                        if folder.name=="even48":
+                            from h3_probe import signature
+                            for kind,ratio in RIMS.items():
+                                marked=extra_mark(img,kind)
+                                cfg=dict(fraction=ratio,pixels=signature(marked))
+                                if record.setdefault("rims",{}).setdefault(kind,cfg)!=cfg:
+                                    raise ValueError("Mismatched paired control")
+                                pred=measure(processor,model,task,marked,shape)
+                                data[task+"_"+kind]=pred if task=="normal" else pred[:,:,2]
             record["seconds"][task] = round(time.monotonic()-start, 3)
             print(task, folder, record["seconds"][task], flush=True)
             if task == "pointmap":

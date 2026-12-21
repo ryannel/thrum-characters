@@ -142,7 +142,36 @@ def boundary(n, z, blue, body, region, split):
                 ratio=round(float(np.median(steps[1])/max(1e-7,np.median(steps[[0,2]]))),2))
 
 
-def channels(cache, f, working, arrays, fields, source=None):
+def subject_range(rgb,z,n,*,transition=True):
+    """Keep the pointmap's foreground cluster. Sapiens predicts extreme
+    negative Z on background despite some finite front-facing normals."""
+    from h3_colour import pigment
+    a=rgb.astype("int16")
+    colour=((a[:,:,0]-a[:,:,2]>14)&(a[:,:,0]-a[:,:,1]>4))|pigment(a)
+    sample=np.isfinite(z)&(z>0)&(n[:,:,2]>.055)&colour
+    if sample.sum()<100:
+        raise ValueError("No usable subject depth")
+    valid=sample&(np.abs(z-np.median(z[sample]))<.85)
+    regular=cv2.morphologyEx(valid.astype('uint8'),cv2.MORPH_CLOSE,np.ones((7,7),np.uint8))
+    if transition:
+        # A soft blend can be neither warm nor blue. Keep measured, interior
+        # rays close to ink, without bridging open background or interpolating.
+        _,regions,_,_=cv2.connectedComponentsWithStats(1-regular,connectivity=4)
+        outside=np.unique(np.r_[regions[0,:],regions[-1,:],regions[:,0],regions[:,-1],0])
+        enclosed=~np.isin(regions,outside)
+        near=cv2.distanceTransform((~pigment(a)).astype("uint8"),cv2.DIST_L2,5)<.055*len(z)
+        regular[enclosed&near&(a.mean(2)<205)]=1
+    count,labels,stats,_=cv2.connectedComponentsWithStats(regular)
+    if count<2:
+        raise ValueError("No valid depth component")
+    keep=(labels==1+stats[1:,4].argmax())&np.isfinite(z)&(z>0)&(n[:,:,2]>.055)
+    keep&=np.abs(z-np.median(z[valid]))<.85
+    if keep.sum()<100 or np.ptp(np.percentile(z[keep],(1,99)))<1e-5:
+        raise ValueError("Degenerate depth display")
+    return keep
+
+
+def channels(cache, f, working, arrays, fields, source=None,*,current=False):
     w,h = f["size"]
     f["placement"] = {}
     points = arrays["pose"]*np.array([w,h,1])
@@ -164,6 +193,11 @@ def channels(cache, f, working, arrays, fields, source=None):
         blue = (rgb[:,:,2]-rgb[:,:,0]>35) & (rgb[:,:,2]-rgb[:,:,1]>20)
         n = unit(arrays["normal"+suffix])
         z = arrays["pointmap"+suffix][:,:,2]
+        if current:
+            mask=subject_range(rgb,z,n,transition=current!="archive")
+            lo,hi=np.percentile(z[mask],(1,99))
+            f.setdefault("ranges",{})[suffix or "full"]=dict(
+                near=round(float(lo),5),far=round(float(hi),5),pixels=int(mask.sum()))
         ids = ("nearDepth","nearNormal","nearBend") if suffix else ("depth","normal","bend")
         for key, path in zip(ids, paint(cache,n,z,mask)):
             f["images"][key] = path
@@ -195,6 +229,12 @@ def channels(cache, f, working, arrays, fields, source=None):
                 # No values from the marked patch enter this calibration.
                 control_z = arrays["pointmap_control"][:,:,2]
                 stable = (target>.11)&mask
+                if current:
+                    same=np.isfinite(control_z)&(control_z>0)&(np.abs(control_z-np.median(z[mask]))<.85)
+                    stable&=same
+                    ring&=same
+                    if min(stable.sum(),ring.sum())<100:
+                        raise ValueError("Check negative control support")
                 design = np.c_[control_z[stable],np.ones(stable.sum())]
                 slope,offset = np.linalg.lstsq(design,z[stable],rcond=None)[0]
                 spread = np.ptp(np.percentile(z[mask],(1,99)))

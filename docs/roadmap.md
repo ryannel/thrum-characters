@@ -108,6 +108,10 @@ Start with Nano Banana and keep the base hairless until Phase 7. Judge [candidat
 
   - 21 December 2026 · [High-resolution audit](../proof/83-body/DIRECT.md#checking-high-resolution-settings) · [Changing only the rear seed](http://127.0.0.1:5204/references/?person=orla&a=ff0258efe9b1c67c90aacc1283a48b1d6a0aeeaf1d69fcc5afb6b0ffb67500ae&b=ff0258efe9b1c67c90aacc1283a48b1d6a0aeeaf1d69fcc5afb6b0ffb67500ae&u=Euler&v=New+seed&free=1&native=1&region=Hand) at 47.6 MP reduced backdrop noise from 3.80 to 1.15 levels out of 255. A repeated edit at 16.6 MP reads 1.05. [Three samples on the first sculpt](../proof/83-body/DIRECT.md#measuring-real-samples) show no repeatable fine detail on the unused oblique.
 
+  - 21 December 2026 · [Euler and LCM at one seed](../proof/83-body/DIRECT.md#isolating-the-linked-sampler) · [Inspect the wrist](http://127.0.0.1:5204/references/?person=orla&a=8df3d9c02ef2bc687ae9d580daddb04eb1155e20a615fd2bf16811c691245827&b=8df3d9c02ef2bc687ae9d580daddb04eb1155e20a615fd2bf16811c691245827&u=Euler&v=LCM&free=1&native=1&region=Hand). LCM reduces visible blotches but also loses small marks on the back. A cleaner image alone cannot confirm skin fidelity.
+
+  - 21 December 2026 · [Soft edges on identical pixels](../proof/83-body/DIRECT.md#edge-softness) · A fade over the outer quarter of the test radius reduced the median normal response from 2.58° to 1.71°. A half-radius transition gave 1.06°. [Real hip boundaries](http://127.0.0.1:5204/references/?person=orla&a=cf7d16f7e09a2ff7006d72656a31385694cac56de4e549705d01f21f0b6aa6ab&b=a5f865358cc79d2416adfa968227b6c2867446b9db4faf6f2786221a92b1e344&region=Hips&l=nearNormal&r=nearNormal) still need review. The viewer now retains valid rays through the fade.
+
 ### Earlier Phase 2 evidence
 
 The completed 2.1–2.7 trials below used the earlier inputs. Their approvals cover the recorded technical experiments only. Keep both holdouts reserved.
@@ -137,6 +141,7 @@ Use the shared design from Phase 1 and the references chosen in Phase 2. Rebuild
 - [ ] **3.1** One complete sculpt preserves the intended proportions without copying garment pressure into anatomy.
   - 21 December 2026 · [Three photographic views and one unused angle](../proof/83-body/DIRECT.md#the-first-sculpt) · The shared rough solver reached 80.0% unused outline overlap. [Gradual filtering](http://127.0.0.1:5204/references/?person=orla&a=7a8a79181743d1a99ed952ed83fc3206bcd9c75320988b4148d3b213e97f7613&b=7a8a79181743d1a99ed952ed83fc3206bcd9c75320988b4148d3b213e97f7613&region=Torso&l=guardNormal&r=broadNormal) makes the circular edges fainter. The silhouette seed still leaves a shelf across both arms. No technical approval.
   - 21 December 2026 · [Trim the initial volume using visible depth](../proof/83-body/DIRECT.md#using-depth-earlier) · 85.64% on the same unused angle. The arms separate more cleanly at chest height, with new gaps near the outer contour. Keep for comparison with a wider set.
+  - 21 December 2026 · [Three separate 47.6 MP views](../proof/83-body/DIRECT.md#can-independent-photographs-help-the-sculpt) · [Unused oblique](http://127.0.0.1:5204/sculpt/?a=2947754792a114f4e64b7e17e2a5068e30cc22fb51bb1db24353eef7f420677f&b=8b04a3256a36cb500b0497bbaee01013dc04b2891a32314cf112df0f45b75bfc&v=1&mode=errors&source=mask) 78.4%. Check the wrists, hips and feet. Camera and pose remain limiting factors.
 - [ ] **3.2** The person remains recognisable in close-up, with a natural transition from face to shoulders.
 - [ ] **3.3** Hands, feet and partially hidden surfaces hold up on inspection. Inferred regions are identifiable.
 - [ ] **3.4** A macro zoom in the shared viewer reveals natural pores and fine creases under moving light, without visible seams, repeated patterns or surface noise.

@@ -23,6 +23,71 @@ with patch.object(sys, "path", [str(WORKERS), *sys.path]):
 
 
 class Audit(unittest.TestCase):
+    def test_depth_display_ignores_background_and_bad_pointmap_values(self):
+        import importlib
+        with patch.object(sys,"path",[str(WORKERS),*sys.path]):
+            import h3_publish
+            metrics=importlib.import_module("h3_metrics")
+        # A grey studio wall with valid-looking normal vectors and extreme
+        # negative depth corrupted the entire displayed greyscale.
+        rgb=np.full((100,80,3),120,"uint8")
+        rgb[10:90,20:60]=[205,160,119]
+        rgb[30:44,28:52]=[28,54,170]
+        n=np.zeros((100,80,3))
+        n[:,:,2]=1.
+        z=np.full(rgb.shape[:2],-132.)
+        z[10:90,20:60]=np.linspace(1.7,1.9,40)
+        z[41,30]=-100.
+        z[40,30]=91.
+        mask=metrics.subject_range(rgb,z,n)
+        self.assertTrue(mask[36,34])
+        self.assertFalse(mask[0,0] or mask[41,30] or mask[40,30])
+        self.assertAlmostEqual(np.ptp(z[mask]),.2)
+        # Neutral purple in the transition should never punch a hole
+        # in valid foreground. Real pointmap errors remain excluded.
+        rgb[26:34,26:54]=[136,116,142]
+        self.assertFalse(metrics.subject_range(rgb,z,n,transition=False)[30,41])
+        self.assertTrue(metrics.subject_range(rgb,z,n)[30,41])
+        self.assertFalse(metrics.subject_range(rgb,z,n)[40,30])
+        with self.assertRaises(ValueError):
+            metrics.subject_range(rgb,np.zeros_like(z),n)
+
+    def test_single_original_per_camera(self):
+        source="a"*64
+        spec=[h3_turn.camera_spec(v,"scan48",source) for v in h3_turn.VIEWS if v!="front"]
+        self.assertEqual(len({tuple(d["angle"]) for d in spec}),9)
+        for d in spec:
+            self.assertEqual(d["guides"],["scan48.png"])
+            self.assertEqual(d["anchor"],source)
+            self.assertEqual(d["size"],(5632,8448))
+            self.assertEqual(d["sampler"],"lcm")
+            self.assertEqual(h3.job_seed(d),12346)
+            self.assertIn("opaque blue",d["prompt"])
+            self.assertIn(f'{abs(d["angle"][0])} degrees',d["prompt"])
+        for name in ("front","left45"):
+            with self.assertRaises(ValueError):
+                h3_turn.camera_spec(name,"scan48" if name=="front" else "turn48_rear",source)
+
+    def test_graph_requires_a_connected_sampler_and_conditioning(self):
+        def node(kind,**links):
+            return dict(class_type=kind,inputs={k:[v,1 if k=="latent_image" else 0] for k,v in links.items()})
+        graph={
+            "file":node("SaveImage",images="out"),
+            "out":node("VAEDecode",vae="vae",samples="sample"),
+            "vae":node("VAELoader"),"text":node("CLIPLoader"),"rng":node("RandomNoise"),
+            "model":node("UNETLoader"),"schedule":node("BasicScheduler",model="model"),
+            "cond":node("MiniMaxH3ImageConditioning",clip="text",vae="vae"),
+            "guide":node("BasicGuider",model="model",conditioning="cond"),
+            "lcm":node("SamplerLCM"),"old":node("KSamplerSelect"),
+            "sample":node("SamplerCustomAdvanced",sampler="lcm",noise="rng",
+                          latent_image="cond",guider="guide",sigmas="schedule"),
+        }
+        h3_quality.verify_path(graph,"SamplerLCM")
+        for name,port,bad in [("sample","sampler",["old",0]),("sample","latent_image",["cond",0]),
+                              ("out","samples",["rng",0]),("cond","vae",["text",0])]:
+            with patch.dict(graph[name]["inputs"],{port:bad}),self.assertRaises(ValueError):
+                h3_quality.verify_path(graph,"SamplerLCM")
+
     def test_seed_controls_and_camera_cues(self):
         self.assertEqual(h3.job_seed(None), 12345)
         self.assertEqual(h3.job_seed({"seed":12346}), 12346)
@@ -68,6 +133,33 @@ class Audit(unittest.TestCase):
 
 
 class Coverage(unittest.TestCase):
+    def test_inward_rim_changes_only_the_annulus(self):
+        image=Image.new("RGB",(300,400),(210,147,125))
+        image.paste((20,40,185),(108,106,131,172))
+        original=np.asarray(image)
+        y,x=np.indices(original.shape[:2])
+        distance=np.hypot(y-192,x-150)
+        hard=np.asarray(h3_colour.extra_mark(image,"Hard"))
+        for kind,amount in h3_colour.RIMS.items():
+            trial=np.asarray(h3_colour.extra_mark(image,kind))
+            self.assertTrue(np.array_equal(trial[distance>=15],original[distance>=15]))
+            inside=distance<15*(1-amount)
+            self.assertTrue(np.array_equal(trial[inside],hard[inside]))
+            if amount:
+                self.assertGreater(np.count_nonzero(trial!=hard),100)
+        image.paste((0,35,180),(152,190,154,199))
+        with self.assertRaises(ValueError):
+            h3_colour.extra_mark(image,"Quarter")
+
+    def test_low_edge_instruction_keeps_the_opaque_core(self):
+        with patch.object(h3_turn,"digest",return_value=h3.PORTRAIT):
+            first=h3_turn.design("even48")
+            inset=h3_turn.design("inset48")
+        self.assertIn("well below the navel",inset["prompt"])
+        self.assertIn("underside and seat",inset["prompt"])
+        self.assertIn("INSIDE",inset["prompt"])
+        self.assertEqual(first,dict(inset,prompt=first["prompt"]))
+
     def test_equal_brightness_controls(self):
         image=Image.new("RGB",(300,400),(210,147,125))
         image.paste((20,40,185),(108,106,131,172))

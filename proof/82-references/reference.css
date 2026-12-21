@@ -55,6 +55,12 @@ label,input{flex:1}
 .h3 #tabs a{border-bottom:1px solid transparent}
 .h3 #tabs a:hover{border-color:currentColor;text-decoration:none}
 .h3 #tabs a:focus-visible{outline:2px solid currentColor}
+.h3 #tabs a[aria-current]{color:var(--mint);border-color:currentColor}
+.h3 #tabs details{padding:0;margin:0;font:inherit;color:inherit;border:0}
+.h3 #tabs summary{font:inherit;cursor:pointer}
+.h3 #tabs details[open]{flex-basis:100%}
+.h3 #tabs details[open] summary{margin-bottom:5px}
+.h3 #tabs details[open] a{display:inline-block;margin:0 12px 4px 0}
 .h3 #cards .film:has(button:only-child){display:none}
 .h3 article .line{flex-wrap:wrap}
 .h3 .readout{font-size:12px}

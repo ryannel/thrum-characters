@@ -47,6 +47,8 @@ For flat colour coverage, request an opaque continuous colour change in the orig
 
 Use the [paired controls](../../../proof/83-body/DIRECT.md#separating-hue-and-brightness) to distinguish a visible seam in the generator from a colour response downstream. Repeat the original crop first, then compare a test spot, a neutral mark with matching luminance and a tint at constant luminance. Compare depth only after registering scale and offset on distant foreground. Grey can still induce false geometry. Keep edited inputs out of the texture bank.
 
+For soft coverage keep an uninterrupted opaque core. Put the chest transition inside the outline. Keep the pelvic top low, with level corners. Let a side transition extend outside only as needed for full coverage. Inspect the back, underside and obliques separately. Reject a band, ring, fold or missing coverage. Check the [fixed-pixel test](../../../proof/83-body/DIRECT.md#edge-softness) and the original predicted fields. A colour threshold can lose the neutral part of a fade. Never infer texture beneath the covering from the softened RGB.
+
 When judging a turn, check the feet and hands before the face. The [48 MP pilot](../../../proof/83-body/DIRECT.md#single-camera-pilot) produced a plausible oblique head with a body within a degree of frontal. A prompt or file name is insufficient evidence to count an angle.
 
 ## Choosing a sampler

@@ -119,7 +119,128 @@ def turntable(view):
             "matte complexion. A distant studio camera, plain light grey seamless background. An unretouched photograph without text.")
 
 
+def camera_prompt(view):
+    """Keep the original front immutable and rotate the entire subject."""
+    yaw,pitch=VIEWS[view]
+    if not yaw:
+        raise ValueError("The chosen front supplies the first image")
+    # Keep the physical cue that moved the wrists and feet as well as the
+    # head. A reflective pedestal entered the 16 MP pilot.
+    prompt=turntable(view).replace(
+        "on a motorised turntable after the entire platform rotated",
+        "on a flush motorised turntable concealed under matte white paper after the entire floor rotated")
+    if pitch<0:
+        prompt=prompt.replace("concealed under matte white paper","of transparent glass")
+    visibility="The visible eye is open." if abs(yaw)==90 else "Both green eyes are open."
+    if abs(yaw)<135:
+        prompt=prompt.replace("Keep identical",visibility+" Keep identical")
+    else:
+        prompt=prompt.replace("facial features and expression, ","")
+    prompt=prompt.replace("It lies flush with no seam.",
+        "The blue lies flush with no seam. A soft edge fades inside each compact circular chest patch. "
+        "The front has a low soft top edge well below the navel. The centre, underside and seat stay "
+        "fully opaque, with the transition outside that coverage where necessary. Continuous skin shading.")
+    return prompt.replace("An unretouched photograph without text.",
+        "Diffuse fill from below. Preserve natural freckling on arms and shoulders. "
+        "An unretouched scan photograph without text.")
+
+
+def camera_spec(view,anchor,sha,sampler="lcm"):
+    """One named and digest-bound source. No adjacent generated views."""
+    if len(sha)!=64 or anchor not in {"portrait48","scan48","even48","fade48","inset48","compact48","active48"}:
+        raise ValueError("Unknown front")
+    prompt=camera_prompt(view)
+    return dict(prompt=prompt,guides=[anchor+".png"],sampler=sampler,size=SIZE,view=view,
+                angle=list(VIEWS[view]),seed=EDIT_SEED,source="direct",anchor=sha)
+
+
+def camera_input(spec):
+    filename,=spec["guides"]
+    front=filename.removesuffix(".png")
+    folder=HERE/front
+    img=folder/"image.png"
+    r=json.loads((folder/"receipt.json").read_bytes())
+    if (r["variant"]!=front or r["study"]["view"]!="front" or r["study"]["source"]!="direct" or
+            r["sha256"]!=spec["anchor"] or digest(img)!=spec["anchor"] or r["seed"]==spec["seed"] or
+            (front!="active48" and r["inputs"]!={"portrait.png":PORTRAIT})):
+        raise ValueError("Use the selected source and a separate camera seed")
+    dest=INPUT/filename
+    if not dest.exists():
+        shutil.copyfile(img,dest)
+    if digest(dest)!=spec["anchor"]:
+        raise ValueError("Do not switch subjects within a turn")
+    return spec
+
+
 def design(name):
+    if name=="compact48":
+        spec=design("even48")
+        original="Only colour changes at the boundaries."
+        edge=("The two blue circles are small and centred, with solid fully opaque blue centres. "
+              "Their edges are softly airbrushed inside the circles in one continuous smooth fade "
+              "without borders or rings. The entire pelvic patch sits low. Its short, almost horizontal "
+              "top edge is a hand's breadth BELOW the navel, its rounded corners level with the middle. "
+              "A clear expanse of lower abdomen, the sides and both outer hips show natural skin colour. "
+              "The top edge softly fades inside the blue. The central area, underside and seat stay "
+              "completely covered by solid opaque blue. Only where necessary for full coverage, let the "
+              "soft side edges feather just outside that solid area. Continuous shading through the pigment.")
+        return dict(spec,prompt=spec["prompt"].replace(original,edge))
+    if name=="inset48":
+        spec=design("even48")
+        original="Only colour changes at the boundaries."
+        if spec["prompt"].count(original)!=1:
+            raise ValueError("Check the matched baseline")
+        edge=("Keep the two round chest patches compact and centred, with a soft airbrushed "
+              "transition entirely INSIDE their circular outlines. The centres stay solid opaque "
+              "cobalt blue for full coverage. Only the outer quarter of each radius inside the circle "
+              "tapers smoothly from blue to skin colour. No blue extends beyond either circle. "
+              "The low tapered pelvic patch starts well below the navel with a generous clear "
+              "lower abdomen above it. Its short top edge fades inside the existing patch. "
+              "The central area, underside and seat stay fully covered by solid opaque cobalt "
+              "throughout. At the side edges allow a narrow soft fade just outside the solid "
+              "coverage wherever necessary for modesty. Keep the outer hips clear. "
+              "The pigment changes colour only. Shading and skin texture continue smoothly through it.")
+        return dict(spec,prompt=spec["prompt"].replace(original,edge))
+    if name=="fade48":
+        spec=design("even48")
+        # Only the rim outside the opaque colour area changes.
+        original="Only colour changes at the boundaries."
+        if spec["prompt"].count(original)!=1:
+            raise ValueError("Check the matched baseline")
+        edge=("Each blue patch is flat airbrushed pigment. The central areas remain completely "
+              "opaque and fully covered. Beyond that solid area the colour gradually fades outwards "
+              "over two centimetres into the surrounding skin. The soft gradient has no outline or "
+              "sharp edge. Skin texture and light continue uninterrupted across it.")
+        return dict(spec,prompt=spec["prompt"].replace(original,edge))
+    if name=="even48":
+        # Describe visible light, without giving the model a physical
+        # booth, platform, lamps or reflective floor to depict.
+        original=design("scan48")
+        prompt=original["prompt"].split("An evenly exposed")[0]+(
+            "The photograph is evenly lit from directly behind the camera with soft neutral "
+            "daylight filling the entire face and body. Both cheeks and the front of the neck "
+            "are the same brightness. Soft natural skin with scattered freckles on the arms and "
+            "shoulders. A clean featureless near-white background. Matte diffuse colour, soft "
+            "shadowless light, no rim glow or hard shadows, everything in focus.")
+        return dict(original,prompt=prompt)
+    if name=="scan48":
+        # Return to the original portrait for each candidate front.
+        spec=design("portrait48")
+        base=spec["prompt"]
+        prompt=base[:base.index("Bare freckled")]+(
+            "Her entire head and face are hairless. There is only light freckled skin from the "
+            "upper lid creases to the top of the bald scalp. No eyebrow hair or dark brow pigment "
+            "at all. The upper and lower lid margins are bare pink without eyelash hair or liner. "
+            "Both eyes are open and in sharp focus. Bare ears. ")+base[base.index("She is 26"):base.index("Arms straight")]+(
+            "A symmetrical low A pose. Straight arms spread 22 degrees from vertical so there is "
+            "clear air between her wrists and thighs. Both palms flat towards the camera, all ten "
+            "fingers straight and gently spread, thumbs out, fingertips down. Parallel bare feet hip "
+            "width apart. Level distant camera at waist height. An evenly exposed colour record for "
+            "measuring skin albedo. A white light tent surrounds her on all sides including the ceiling "
+            "and the white floor. Strong diffuse fill from the floor lights the underside of her chin "
+            "and arms. Uniform pale grey background, matte diffuse skin, natural irregular skin texture, "
+            "deep focus from head to toe. No directional shadows, shine, cosmetics or retouching.")
+        return dict(spec,prompt=prompt)
     if name=="portrait48":
         if digest(INPUT/"portrait.png")!=PORTRAIT:
             raise ValueError("Restore the original portrait")

@@ -83,6 +83,8 @@ def checked(name, pinned):
                            spectral_cutoff=.25,hf_scale=1.,detail=.07,texture_from=.55)),
               "euler":("KSamplerSelect",dict(sampler_name="euler"))}
     kind,settings=expected[spec["sampler"]]
+    from h3_quality import verify_path
+    verify_path(nodes,kind)
     if sampler["class_type"]!=kind or any(sampler["inputs"].get(k)!=v for k,v in settings.items()):
         raise ValueError("Sampler mismatch")
     cond, = [v["inputs"] for v in nodes.values() if v["class_type"] == "MiniMaxH3ImageConditioning"]
@@ -94,11 +96,14 @@ def checked(name, pinned):
     for g, sha in r["inputs"].items():
         if g in ("body.png", "portrait.png"):
             path=ROOT.parent/"h3"/g
-        elif g in ("direct4_front.png","active16.png","active48.png"):
+        elif g in ("direct4_front.png","active16.png","active48.png","portrait48.png","scan48.png","even48.png","fade48.png","inset48.png","compact48.png"):
             anchor=Path(g).stem
             saved=bank.read(INDEX)["files"][anchor]
             if saved["image.png"]!=sha or spec.get("source")!="direct":
                 raise ValueError("Changed capture anchor")
+            if "anchor" in spec and (spec["anchor"]!=sha or len(guides)!=1 or
+                    r["seed"]==bank.read(ROOT/anchor/"receipt.json")["seed"]):
+                raise ValueError("Mismatched turn source or seed")
             path=ROOT/anchor/"image.png"
         elif g=="athlete.png":
             path=ROOT/"inputs"/g
@@ -138,7 +143,7 @@ def box_for(im):
     return np.rint(stats[i, :4] * (np.array(im.size*2) / np.array(small.size*2))).astype(int).tolist()
 
 
-def prepare_frame(cache, name, pin, book):
+def prepare_frame(cache, name, pin, book, *, current=False):
     base = ROOT / name
     r = checked(name, pin)
     spec = r["study"]
@@ -165,7 +170,7 @@ def prepare_frame(cache, name, pin, book):
             raise ValueError("Check field registration")
         with np.load(base / "fields.npz", allow_pickle=False) as arrays:
             channels(cache, frame, working, arrays, fields,
-                     base/"image.png" if spec.get("source") in {"direct","signed"} else None)
+                     base/"image.png" if spec.get("source") in {"direct","signed"} else None,current=current)
         frame["maps"] = fields["sha256"]
     if name in book.get("eyes", {}):
         frame["focusEyes"] = book["eyes"][name]
@@ -195,15 +200,17 @@ def prepare_frame(cache, name, pin, book):
 
 def publish(book, only=None):
     cache = bank.Cache(bank.BANK, False)
-    updates, frames = {}, {}
+    updates, frames, corrected, archived = {}, {}, {}, {}
     for key, group in book["groups"].items():
         if only and key not in only:
             continue
         selected = {}
+        current=group.get("valid",False)
+        collection=corrected if current else frames
         for name in group["jobs"]:
-            if name not in frames:
-                frames[name] = prepare_frame(cache, name, book["files"][name], book)
-            f = frames[name]
+            if name not in collection:
+                collection[name] = prepare_frame(cache, name, book["files"][name], book,current=current)
+            f = collection[name]
             angle = NAMES[f["study"]["view"]]
             if angle in selected:
                 raise ValueError("Duplicate view")
@@ -233,13 +240,37 @@ def publish(book, only=None):
             old=cache.blob(bank.encode(legacy), "json").split(".")[0]
             if old!="5a877071f3d4e45f8d9f51ae1e7a08d8f4e44553a9aad8a611144976f5967895":
                 raise ValueError("Original torso report changed")
-        elif group["jobs"]==[key] and "fields.json" in book["files"][key]:
+        elif not current and group["jobs"]==[key] and "fields.json" in book["files"][key]:
             # Links previously shared before the maps were available.
             legacy=data.copy()
             before={k:v for k,v in book["files"][key].items() if not k.startswith("fields.")}
             legacy["frames"]={angle:prepare_frame(cache,key,before,book)}
             cache.blob(bank.encode(legacy),"json")
         ident = cache.blob(bank.encode(data), "json").split(".")[0]
+        # Preserve links to the original untrimmed range. Projects pinned to
+        # these receipts keep replaying. New downloads default to valid rays.
+        if not current and any(f.get("maps") and f["study"].get("source")=="direct" for f in selected.values()):
+            revised={}
+            for label,f in selected.items():
+                job=f["job"]
+                if job not in corrected:
+                    corrected[job]=prepare_frame(cache,job,book["files"][job],book,current=True)
+                revised[label]=corrected[job]
+            if group.get("calibrate"):
+                revised=evaluate(revised)
+            # Saved links to the first positive-depth mask predate support
+            # for violet transitions. Retain the report, never rewrite it.
+            if key in {"active48","active16","primary","mixed","scan48","portrait48","even48","fade48","inset48","sweep"}:
+                old={}
+                for label,f in selected.items():
+                    job=f["job"]
+                    if job not in archived:
+                        archived[job]=prepare_frame(cache,job,book["files"][job],book,current="archive")
+                    old[label]=archived[job]
+                if group.get("calibrate"):
+                    old=evaluate(old)
+                cache.blob(bank.encode(dict(data,frames=old)), "json")
+            ident=cache.blob(bank.encode(dict(data,frames=revised)), "json").split(".")[0]
         updates[role] = dict(title="H3 · " + group["title"], key=ident, views=data["views"], kind="body")
         print(key, ident)
     with bank.updating(bank.REVIEW / "catalog.json") as catalog:
@@ -260,7 +291,7 @@ def pin(names):
                 raise ValueError(f"Refusing replacement of {name}/{file}")
         capture=checked(name, files)
         book["files"][name] = files
-        if not capture.get("origin"):
+        if not capture.get("origin") and not name.startswith("capture48_"):
             book["groups"].setdefault(name, dict(jobs=[name], title=TITLES.get(name, name.replace("_"," "))))
     h3.write(INDEX, book)
     return book

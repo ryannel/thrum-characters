@@ -450,34 +450,42 @@ function bitGrid(original){
 function showH3(){
   const set=catalog.orla,tabs=$('tabs')
   tabs.replaceChildren()
+  const history=document.createElement('details')
+  const summary=document.createElement('summary')
+  summary.textContent='Earlier trials'
+  history.append(summary)
+  let destination=tabs
   function pair(label,a,b,region='Face',q={}){
     if(!a||!b)return
     const link=document.createElement('a')
     link.href=url({person:'orla',a,b,region,...q})
     link.textContent=label
-    tabs.append(link)
+    if(a===s.a&&b===s.b&&(!q.u||q.u===s.u)&&(!q.v||q.v===s.v)&&
+      (q.l||'colour')===s.l&&(q.r||'colour')===s.r&&s.region===region)link.setAttribute('aria-current','page')
+    destination.append(link)
   }
   const pick=k=>set['h3-'+k]?.key
   const i=rows[1].h3Study?1:0,f=frame(i),id=s[names[i]],v=s[angles[i]]
   const at=(f.form||f.mesh)?v:'Front'
   const fresh=['direct','signed'].includes(f.study?.source)||!!f.sample?.fit
-  const surfaces=pick('review_final')||pick('review_sweep')||pick('review_volume')||pick('review_blend')
-  const turn=pick('final')||pick('sweep')||pick('primary')
-  const anchor=pick('active48')||pick('active16')||pick('primary')
+  const surfaces=set['h3-review_final']||set['h3-review_mixed']||set['h3-review_volume']||set['h3-review_blend']
+  const turn=pick('final')||pick('pilot')||pick('mixed')||pick('sweep')||pick('primary')
+  const anchor=pick('final')||pick('pilot')||pick('even48')||pick('active48')||pick('active16')||pick('primary')
   const proof=pick('sensitivity48')
   if(turn){
-    pair('Design',set['signed-design']?.key,anchor,'Fit')
-    pair('First sheet',pick('primary'),pick('primary'),'Fit',{u:'Front',v:'Left',free:1})
-    pair('Face',pick('guide'),anchor)
-    if(pick('portrait48'))pair('Portrait only',pick('guide'),pick('portrait48'))
-    pair('Brow & lashes',pick('primary'),anchor)
-    pair('16 vs 48 MP',pick('active16'),pick('active48'))
-    pair('Hands',pick('active16'),pick('active48'),'Hand')
     if(turn!==pick('primary'))pair('Rotation',turn,turn,'Fit',{u:'Front',v:'Left',free:1})
-    if(!f.quality)pair('Edit settings',pick('settings'),pick('settings'),'Fit',{u:'Euler',v:'New seed',free:1})
-    pair('Sheet failure',pick('direct4'),pick('orbit4'),'Fit',{u:'Sheet',v:'Sheet'})
+    pair('Design',set['signed-design']?.key,anchor,'Fit')
+    pair('Face',pick('guide'),anchor)
+    pair('Light',pick('lighting'),pick('lighting'),'Face',{u:'Tent',v:'Fill',free:1})
+    pair('Edit settings',pick('settings'),pick('settings'),'Fit',{u:'Euler',v:'New seed',free:1})
+    pair('Euler vs LCM',pick('samplers'),pick('samplers'),'Hand',{u:'Euler',v:'LCM',free:1,native:1})
+    pair('Coverage',pick('coverage48'),pick('coverage48'),'Torso',{u:'Original',v:'Inward',free:1})
+    pair('Soft edge test',pick('rims'),pick('rims'),'Fit',{u:'Hard',v:'Quarter',l:'control',r:'control',free:1})
     if(!f.probe)pair('Is it colour?',proof,proof,'Fit',{u:'Hue',v:'Hue',l:'before',r:'colour'})
-    if(!f.result)pair('Sculpt comparison',surfaces,surfaces,'Torso',{l:'guardNormal',r:'broadNormal'})
+    if(!f.result&&surfaces){
+      const angle=surfaces.views.includes(v)?v:'Front'
+      pair('Sculpt comparison',surfaces.key,surfaces.key,'Torso',{u:angle,v:angle,l:'guardNormal',r:'broadNormal'})
+    }
     if(!f.sample){
       const sample=set['h3-native']||set['h3-native4']
       if(sample){
@@ -485,8 +493,21 @@ function showH3(){
         pair('Skin patches',sample.key,sample.key,'Fit',{u:k,v:k,l:'fine',r:'obliqueFine'})
       }
     }
+    destination=history
+    pair('First sheet',pick('primary'),pick('primary'),'Fit',{u:'Front',v:'Left',free:1})
+    pair('Portrait only',pick('guide'),pick('portrait48'))
+    pair('Missing eyes',pick('portrait16'),pick('portrait48'))
+    pair('Brow & lashes',pick('primary'),anchor)
+    pair('16 vs 48 MP',pick('active16'),pick('active48'))
+    pair('Hands',pick('active16'),pick('active48'),'Hand')
+    pair('Sheet failure',pick('direct4'),pick('orbit4'),'Fit',{u:'Sheet',v:'Sheet'})
+    pair('Missed angle',pick('sweep'),pick('mixed'),'Fit',{u:'L 45',v:'L 45'})
+    pair('First sculpt',pick('review_volume'),pick('review_volume'),'Torso',{l:'rawNormal',r:'volumeNormal'})
+    if(fresh)pair('Other experiments',pick('photo16'),pick('texture16'))
+    tabs.append(history)
+    destination=tabs
   }
-  if(f.quality){
+  if(f.quality&&rows[i].frames['New seed']){
     for(const [name,v] of [['Sampler','Texture'],['Guide','Trim'],['Size','16 MP'],['Seed','New seed']]){
       pair(name,id,id,'Fit',{u:'Euler',v,free:1})
     }
@@ -495,15 +516,17 @@ function showH3(){
     pair('Inputs',id,id,'Fit',{u:v,v,l:'before'})
     pair('Normal change',id,id,'Fit',{u:v,v,r:'control'})
     pair('Depth change',id,id,'Fit',{u:v,v,r:'controlZ'})
-    pair('Two fronts',pick('sensitivity4'),proof,'Fit',{u:v,v,l:'control',r:'control'})
+    if(rows[i].frames.Quarter){
+      for(const [label,ch] of [['Marks','colour'],['Normals','control'],['Depth','controlZ']]){
+        pair('Hard vs soft · '+label,id,id,'Fit',{u:'Hard',v:'Quarter',l:ch,r:ch,free:1})
+      }
+    }else pair('Two fronts',pick('sensitivity4'),proof,'Fit',{u:v,v,l:'control',r:'control'})
     if(rows[i].frames.Filtered){
       pair('Filter · normals',id,id,'Fit',{u:'Blue',v:'Filtered',l:'control',r:'control',free:1})
       pair('Filter · depth',id,id,'Fit',{u:'Blue',v:'Filtered',l:'controlZ',r:'controlZ',free:1})
     }
   }
-  if(fresh){
-    pair('Earlier tests',pick('photo16'),pick('texture16'))
-  }else{
+  if(!fresh){
     pair('Design fit',pick('shape'),pick('shape'),'Fit',{u:'Left',v:'Left',l:'design'})
     pair('Withheld',pick('rest'),pick('shape'),'Fit',{u:'L 45',v:'L 45',l:'difference',r:'difference'})
     pair('Mannequin',pick('form'),pick('form'),'Fit',{u:at,v:at,r:'labels'})
@@ -565,6 +588,20 @@ function showH3(){
   const notes=rows.flatMap((r,j)=>r.h3Study?[frame(j).note]:[])
   $('topic').textContent=rows[i].h3Study+' · '+v
   $('reason').textContent=[...new Set(notes)].join(' ')
+  const updated=rows.map((row,k)=>{
+    const old=frame(k),latest=set[row.role]
+    return old.maps&&!old.ranges&&old.study?.source==='direct'&&latest?.views.includes(s[angles[k]])&&latest.key!==s[names[k]]?latest.key:s[names[k]]
+  })
+  if(updated[0]!==s.a||updated[1]!==s.b){
+    const open=document.createElement('a')
+    open.textContent='Corrected maps'
+    open.href=url({...s,a:updated[0],b:updated[1]})
+    tabs.prepend(open)
+    $('reason').textContent+=' Archived range. Background outliers can compress the greyscale. Open Corrected maps for the current view.'
+  }
+  if([s.l,s.r].some(c=>c==='depth'||c==='nearDepth')&&f.ranges){
+    $('reason').textContent+=' Brighter is nearer. Each depth image uses its own 1st to 99th percentiles on valid subject pixels.'
+  }
   if([s.l,s.r].includes('excluded'))$('reason').textContent+=' In the protected fit, blue and an amber margin of 1% of the frame height supply no local surface updates. The entire silhouette remains in use.'
   if([s.l,s.r].some(c=>c.startsWith('mesh')))$('reason').textContent+=' Mesh channels show a fitted mannequin. Its surface ignores all colour labels. Raw predictions may read colour as relief. Depth scales and normal conventions differ.'
   if(f.matching){
@@ -645,10 +682,37 @@ function showH3(){
       const d=rows[i].frames[k].probe
       return [[k,d.boundary,d.away],...(d.upper?[['↳ Upper',d.upper,d.away],['↳ Lower',d.lower,d.away]]:[])]
     })
-    table('edgeNumbers','Median change on a fixed camera. Depth is a percentage of the original torso depth span. Align global depth on distant pixels. Colour controls preserve linear luminance to within 0.005 on a 0–1 scale.',
+    const caption=f.probe.radial?'All three tests use the same annulus from 42% to 110% of the radius. The peak is the largest median in a two-pixel ring. Depth uses the original torso span after alignment on distant pixels.':'Median change on a fixed camera. Depth is a percentage of the original torso depth span. Align global depth on distant pixels. Colour controls preserve linear luminance to within 0.005 on a 0–1 scale.'
+    table('edgeNumbers',caption,
       ['Test','Edge pixels','Normals','Far away','Depth','Far away'],subset.map(([k,a,b])=>
         [k,a.n,a.normal.toFixed(2)+'°',b.normal.toFixed(2)+'°',a.depth.toFixed(2)+'%',b.depth.toFixed(2)+'%']))
+    if(f.probe.radial){
+      $('angleTable').hidden=false
+      table('angleNumbers','Peak change by distance from the centre. A lower peak can accompany a broader error.',
+        ['Test','Normal peak','Normal p90','Depth peak','Depth p90'],rows[i].views.map(k=>{
+          const d=rows[i].frames[k].probe
+          return [k,d.normalPeak.toFixed(2)+'°',d.boundary.normal90.toFixed(2)+'°',d.depthPeak.toFixed(2)+'%',d.boundary.depth90.toFixed(2)+'%']
+        }))
+    }
     $('reason').textContent+=' Select a test below either image. Light areas show a larger change. Normal differences span 0–12°, depth differences 0–5%.'
+  }
+  if(f.extent){
+    $('angleTable').hidden=false
+    const ref=rows[i].frames.Original.extent
+    const relative=(x,y)=>(100*x/y).toFixed(1)+'%'
+    table('angleNumbers','Full-resolution pixels. Navel to first blue at the middle and highest corner. Width is the widest blue row below the navel. Areas use the same colour threshold, relative to Original. These are colour measurements, not inferred opacity.',
+      ['Front','Middle','Corner','Width','Lower area','Chest area'],rows[i].views.map(k=>{
+        const e=rows[i].frames[k].extent
+        return [k,e.gap,e.corner,e.width,relative(e.lower,ref.lower),relative(e.upper,ref.upper)]
+      }))
+  }
+  if(f.neck){
+    $('angleTable').hidden=false
+    table('angleNumbers','Stops relative to the cheeks. Neck is the darkest of twelve small central windows between 1.82 and 2.40 eye spacings below the pupils. Side compares matched regions on the two halves of the face. Both include shape and colour effects.',
+      ['Front','Pupil spacing','Side','Neck','Neck pixel','Local brightening'],rows[i].views.map(k=>{
+        const row=rows[i].frames[k]
+        return [k,row.focusEyes[2]+' px',row.light.side,row.neck.stop,row.neck.pixel.join(', '),row.light.tail]
+      }))
   }
   if(f.quality){
     $('angleTable').hidden=false
@@ -1250,9 +1314,11 @@ const sheetViews={
   shift:['±1% shift','colour-tolerance','Front','one','tolerance']
 }
 function menu(current){
-  const h3=catalog.orla?.['h3-final']||catalog.orla?.['h3-sweep']||catalog.orla?.['h3-active16']||
+  const h3=catalog.orla?.['h3-final']||catalog.orla?.['h3-pilot']||catalog.orla?.['h3-mixed']||catalog.orla?.['h3-sweep']||catalog.orla?.['h3-active16']||
     catalog.orla?.['h3-primary']||catalog.orla?.['h3-photo16']
-  if(h3)button($('people'),'H3 Image',()=>navigate({person:'orla',a:catalog.orla['h3-primary']?.key||catalog.orla['h3-guide'].key,b:h3.key,region:'Fit'}),s.b===h3.key)
+  if(h3)button($('people'),'H3 Image',()=>navigate(h3.views.includes('Left')?
+    {person:'orla',a:h3.key,b:h3.key,u:'Front',v:'Left',free:1,region:'Fit'}:
+    {person:'orla',a:catalog.orla['h3-guide'].key,b:h3.key,region:'Fit'}),s.b===h3.key)
   const signed=catalog.orla?.['signed-design']?.lineup
   if(signed)button($('people'),'Signed designs',()=>navigate({looks:signed}),s.looks===signed)
   const looks=catalog.orla?.fieldlook2?.revised||catalog.orla?.fieldlook2?.lineup

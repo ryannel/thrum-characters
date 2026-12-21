@@ -86,11 +86,49 @@ The front itself reads 0.99. Reusing its exact seed and canvas produced a repeat
 
 The [single original portrait test](http://127.0.0.1:5204/references/?person=orla&a=cf8c553178f5325d7050bc587848d1f06029c49db739c78d3497a173472dcc9f&b=68dfa50c57f15854b9232be2dd9c254e4bab6f4ed366308d5f7bb40afb7cf3b0&region=Face) bypassed all earlier H3 outputs. Both eyes disappeared with the short request for hairless brows and lashless lids. Reject this image regardless of any predicted landmarks.
 
+### Isolating the linked sampler
+
+[Euler and LCM on the same hand](http://127.0.0.1:5204/references/?person=orla&a=8df3d9c02ef2bc687ae9d580daddb04eb1155e20a615fd2bf16811c691245827&b=8df3d9c02ef2bc687ae9d580daddb04eb1155e20a615fd2bf16811c691245827&u=Euler&v=LCM&free=1&native=1&region=Hand) · [Back detail](http://127.0.0.1:5204/references/?person=orla&a=8df3d9c02ef2bc687ae9d580daddb04eb1155e20a615fd2bf16811c691245827&b=8df3d9c02ef2bc687ae9d580daddb04eb1155e20a615fd2bf16811c691245827&u=Euler&v=LCM&free=1&native=1&region=Torso)
+
+The [source workflow](https://huggingface.co/buckets/n8te0/diffusion/tree/Minimax-H3-Image-20MP/Minimax-H3-Image-20MP.json) and the ComfyScript LCM branch share the INT8 convrot DiT and encoder, FP16 VAE, positive conditioning with a reference latent, BasicGuider, Simple at six steps and denoise 1 and SamplerLCM with 1.10 to 0.90 noise and no clipping. Prompt expansion is off. The source defaults to 20 MP, seed 77 and AVIF. Our 2:3 rear already has the target dimensions, so no input resize is needed. It uses seed 12346 and lossless PNG. In the portrait-only case the guide stays at portrait aspect and the output is taller. The official conditioning node internally resizes each reference separately for the vision encoder and VAE.
+
+On the rear, changing only Euler to LCM reduced RMS from 1.145 to 0.792 and sampling time from 271 to 258 seconds. The mottling on the wrist eased. Many of the back marks disappeared. Neither picture can establish the position of a freckle on a part of the back missing from the original front.
+
+The optional audit reads the downloaded workflow strictly as data. It requires SHA-256 `35457ef5f4cf4c9d87dcfc7c2983fe3fe935f6fa4a484abe617f63c37c6a6bde`. The usual offline replay has no dependency on this example. Verify the saved graph connections as well as the sampler widgets.
+
+```sh
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_quality.py --workflow .cache/body83/workflow20.json --samplers
+```
+
+### Can independent photographs help the sculpt?
+
+[Compare cameras](http://127.0.0.1:5204/references/?person=orla&a=8b8cb4f3497ba92e553d03cebee54207472a9ede474882db87c18f0ae49db515&b=8b8cb4f3497ba92e553d03cebee54207472a9ede474882db87c18f0ae49db515&u=Front&v=L+45&free=1) · [Hold out the improved oblique](http://127.0.0.1:5204/sculpt/?a=2947754792a114f4e64b7e17e2a5068e30cc22fb51bb1db24353eef7f420677f&b=8b04a3256a36cb500b0497bbaee01013dc04b2891a32314cf112df0f45b75bfc&v=1&mode=errors&source=mask) · [Check reloaded geometry](http://127.0.0.1:5204/references/?person=orla&a=a1fd6be446cd503f191c506c88d28a72c86f9e24380fc08d4ca58fc4ef03d23b&b=a1fd6be446cd503f191c506c88d28a72c86f9e24380fc08d4ca58fc4ef03d23b&u=L+45&v=L+45&l=normal&r=volumeNormal)
+
+A rotating floor cue moved the whole figure, including the feet. Joints read 47.7° yaw and 3.6° pitch. Omitting wrists changed yaw by 0.1°. A physical platform became visible below the feet. Use this 16.6 MP image as a check on three separate 47.6 MP photographs. The rear estimate of 17.8° pitch is suspect, so treat shoulder levels and foot placement with caution. The profile includes speckle. The raw sculpt has three components and 71.4% overlap on the unused angle, the depth-assisted version one component and 78.4%. This is worse than 85.6% on the earlier sheet with a different build, pose and camera. Extra pixels alone did not resolve the hand and hip inconsistencies.
+
 ### Measuring real samples
 
 [Three 64 px windows from the first sheet](http://127.0.0.1:5204/references/?person=orla&a=45d77dd2f284886b7e7f4af4b750b59efca33d35bf6a6dc7919dfc54f2e43823&b=45d77dd2f284886b7e7f4af4b750b59efca33d35bf6a6dc7919dfc54f2e43823&u=Thigh&v=Thigh&l=fine&r=obliqueFine) use the reloaded depth-assisted GLB. The oblique was withheld. Of nine attempted sites, three gave distinct windows close to their proposed centres. Clavicle, waist and thigh fine correlations were −0.010, −0.013 and −0.055. Passing the same samples through both cameras and back gave 0.915, 0.928 and 0.932. Geometry, pose and lighting remain confounds. There is no positive evidence of surviving pores here.
 
 The projected thigh includes a dark transition near the edge. Treat that location as an occlusion risk and inspect the waist separately. The [waist round trip](http://127.0.0.1:5204/references/?person=orla&a=45d77dd2f284886b7e7f4af4b750b59efca33d35bf6a6dc7919dfc54f2e43823&b=45d77dd2f284886b7e7f4af4b750b59efca33d35bf6a6dc7919dfc54f2e43823&u=Waist&v=Waist&l=fine&r=returnFine) is a control for the resampling cost alone.
+
+### Edge softness
+
+The [controlled mark](http://127.0.0.1:5204/references/?person=orla&a=790f1ce25baf2e22ef6744f588ff57cd998a1b9e7e9a7d8495a6ed8512c4d075&b=790f1ce25baf2e22ef6744f588ff57cd998a1b9e7e9a7d8495a6ed8512c4d075&region=Fit&u=Hard&v=Quarter&free=1&l=control&r=control) goes on clear skin. Compare against the original prediction with no added mark. The three inputs share the same camera, source pixels outside the disk and outer radius. The fade runs inward. The true coverage is identical throughout. The test measures estimator sensitivity.
+
+| Transition | Median normal change | Peak radial median | Median depth residual | Depth residual away |
+|---|---:|---:|---:|---:|
+| Hard | 2.58° | 3.33° | 1.27% | 1.30% |
+| Outer quarter | 1.71° | 1.83° | 0.17% | 0.58% |
+| Outer half | 1.06° | 1.17° | 0.17% | 0.43% |
+
+Use the same 4,784 pixels in all cases. Sample 42–110% of the radius to catch an inward shift. Fit depth scale and offset on the same distant foreground. Report depth relative to the 1st–99th percentile span. Changes extend far outside the mark, so the depth result alone is weak evidence of a local ridge. The half-radius fade has a smaller solid area, which also changes the amount of blue. Results on the chest and hips can differ.
+
+The [hip comparison](http://127.0.0.1:5204/references/?person=orla&a=cf7d16f7e09a2ff7006d72656a31385694cac56de4e549705d01f21f0b6aa6ab&b=a5f865358cc79d2416adfa968227b6c2867446b9db4faf6f2786221a92b1e344&region=Hips&l=nearNormal&r=nearNormal) shows a faint line below the navel in the inward version. A foreground threshold initially cut black gaps into the purple transitions. Keep interior, valid rays close to the pigment and reject invalid background Z. No prediction was filled in.
+
+### Face and neck lighting
+
+The [light tent and frontal fill](http://127.0.0.1:5204/references/?person=orla&a=ddae4b30b4a7e0502bc399b553c797bf83c270c30b5aae0611d47bd09912de54&b=ddae4b30b4a7e0502bc399b553c797bf83c270c30b5aae0611d47bd09912de54&region=Face&u=Tent&v=Fill&free=1) both have less than 0.07 stops difference between facial halves. The darkest neck window relative to cheeks reads −0.25 and −3.41 stops. The tent introduces visible rim lighting and a backdrop seam. Frontal fill has a clearer silhouette but a shadow under the chin. Exclude these regions from direct albedo claims.
 
 ## Replay
 
@@ -100,8 +138,10 @@ Start the [shared server](../81-sculpt/HANDOFF.md#inspect-saved-work-first). Use
 export THRUM_OFFLINE=1
 .venv/bin/python proof/83-body/h3_publish.py
 .venv/bin/python proof/83-body/h3_quality.py
+.venv/bin/python proof/83-body/h3_light.py
+.venv/bin/python proof/83-body/h3_feather.py
 .venv/bin/python proof/83-body/h3_sensitivity.py
-.venv/bin/python proof/83-body/h3_surfaces.py --validate direct blend volume
+.venv/bin/python proof/83-body/h3_surfaces.py --validate direct blend volume mixed
 .venv/bin/python proof/83-body/h3_material.py native4
 .venv/bin/python proof/83-body/pod_spend.py
 ```

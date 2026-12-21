@@ -8,6 +8,10 @@
       "archive": "56039a0337cb36672e21d4a727b3ba7e55c92f9c692c03d2b28d78e34e0afa37",
       "display": "531c05a7f84783f61d75908f2fbd732cc92890bdd41d85fe4ac27c83b7af3976"
     },
+    "mixed": {
+      "archive": "7a3223f1333af9457033bc885314da88ee5cdc99ce67a4dcb9bd48b5c53e07d3",
+      "display": "8b8cb4f3497ba92e553d03cebee54207472a9ede474882db87c18f0ae49db515"
+    },
     "volume": {
       "archive": "720becc0b2da36d7ab5166f432a7f01ffa4e2e344239bfa8269f714e33cc0a5f",
       "display": "531c05a7f84783f61d75908f2fbd732cc92890bdd41d85fe4ac27c83b7af3976"
@@ -34,6 +38,16 @@
       515,
       171
     ],
+    "even48": [
+      2831,
+      820,
+      298
+    ],
+    "fade48": [
+      2829,
+      806,
+      300
+    ],
     "flat16": [
       1671,
       602,
@@ -44,6 +58,11 @@
       504,
       194
     ],
+    "inset48": [
+      2830,
+      806,
+      298
+    ],
     "photo16": [
       1679,
       594,
@@ -53,6 +72,16 @@
       2829,
       920,
       315
+    ],
+    "portrait48": [
+      2839,
+      743,
+      296
+    ],
+    "scan48": [
+      2826,
+      930,
+      282
     ],
     "texture16": [
       1671,
@@ -178,6 +207,20 @@
       "image.png": "006dbf9703854dc902d807ada4d0f9a7a35db67efe957a27c460303c2d8f2acf",
       "receipt.json": "351bfd194d42d9c6bfbf165a3c1a05e44faf3fb1c96426407fb18aa865a89a11"
     },
+    "even48": {
+      "fields.json": "7fb9d27294095b05c5813b71cf6b985e9692be8bb2bda2f65247e0dc8b080bc9",
+      "fields.npz": "0a73ab8edcc0cb8d4d62e925447baee2952898bc1893ce2061ba8fa8c975df49",
+      "graph.json": "ee0ad53270e97935f856b2be20a3dbf160c367fe67afc3f977f91f736f08ef0e",
+      "image.png": "8e3134f6fe60bf0932b5e69bdb788d03a1820261185efa531caab69fdda07600",
+      "receipt.json": "a7cdd07efa9046ef69fa3362cca15d454b2a4ce883156cab9467161dc71b7788"
+    },
+    "fade48": {
+      "fields.json": "44170cc459f3cb83eac4596cd2e10c0f128a9c8c579bcd5fe8418be307b022f0",
+      "fields.npz": "4ee211a95a16acf4724f413b3f6c4c0d46494b159dc194be4e49329154818d79",
+      "graph.json": "41ad96f55631c09bab3609ba3f4be7dcb26a41e967d78996bc8add65d74b9d52",
+      "image.png": "6b350f7a6fba11f5f53b18ae1a021b095ef094915180290b3650d97606dac650",
+      "receipt.json": "85452c63ab2d0b9fd5b5bfd9b9f8bc70ef6ead1c7c61f317bd64e1358e158dda"
+    },
     "flat16": {
       "fields.json": "b806f7b546bb9f6d5e630776972bf04ee2a81b123ea44808a14c210f2ea7893b",
       "fields.npz": "b78b313b82042a71b297b9728fac59f263543b41c0f47c150d481c701317a87d",
@@ -223,6 +266,20 @@
       "image.png": "7f7178a65c9a87a26a158550bcb8a7317bab31dd265fec75c720daea127fd153",
       "receipt.json": "65c1500ba2ddb7c4892374c61ddc6eab42ace42a477983d740616559cd46369a"
     },
+    "inset48": {
+      "fields.json": "9ab310dc4a64c93555631cf27140a4fe69e5e81dfc61a0ba8eefb34e2cde1a4c",
+      "fields.npz": "8e1de396f7f41ce7ceccc0297abd7de2a778e267cbc212444d9dd390c7f01dc1",
+      "graph.json": "b0ad976176121e41246603f12bdef382279ef153b6e920626a9b37eeaeac1e6c",
+      "image.png": "96963d349e868333b37f859b84946e9c475a6434af236020c16a7a296433a22c",
+      "receipt.json": "a4daaf9ededf361b101dfddb4dfba6012753d1150bb60bad2aa443006aa4f671"
+    },
+    "lcm48_rear": {
+      "fields.json": "e1176616623b48e129e2da47a04e8abab25b9bc47a491ebaff96d4b0ed091634",
+      "fields.npz": "ba51e91c80b9c3c53c88add6d509db61eea9f1700f2a988b81c0d66ca0633838",
+      "graph.json": "0e3770121dbb05e58520bbb25fea6ac8bea730b4e83f1e6ded56289a09da9bfb",
+      "image.png": "aa94ec77497718d35a7d3cd9836a65cbf9fa64d0e369b0f8f1bca97a2af0d542",
+      "receipt.json": "c2e9bf0fbea9dd9ccacac72d41ff91407929b53afc1c00be30f1a1bbe0e58142"
+    },
     "orbit4": {
       "graph.json": "ea054deb83a4b84fea5c42a174880b73b68cf44467706142b28f3329382e21c8",
       "image.png": "c77b045fb5adf37a5199fde5b9890e1a416b5fbe227171b2be5c8016e1606482",
@@ -248,6 +305,20 @@
       "graph.json": "34d9f6be60685b5b9dc81e03dc734aa5dca4a22a46a2881aecd0eb6269258105",
       "image.png": "2fd6c6f003d17004df3ea473a999a45f007b2fa96e4509521b2f977ea43ac179",
       "receipt.json": "a0f8b6c4dd9fa8b8333c43d96b3c24f0c45f14e995cdd0907806b323fb59d3ed"
+    },
+    "portrait48": {
+      "fields.json": "92a1db19b930aaab3bf94dc04d72c7369b251d834fc312adc770e63398a14dfe",
+      "fields.npz": "99c2fd128ea3916051ff08ab1f42763b3a8bd274e4c4b8e662b0a578a5c26323",
+      "graph.json": "4c26d44780c504568e61c2b3689059016cbad97af31e84ecdeffcf9fdb1f8a0e",
+      "image.png": "7c8e6209e71c83e9fc13863c4ae317b9bf51e07fa253772def87a0794dd87f5d",
+      "receipt.json": "86ff9572b9e29ce143c195e7b7f129c970ce4fa0b452e97b8f29b60425799402"
+    },
+    "scan48": {
+      "fields.json": "46c4f2dd304e65d4b504a4b5835986d9421bc57209fe1bad99629fb194f0021f",
+      "fields.npz": "4c7de15036109aa515bfd60102b729a8ec816744a2df7dae39a21c643d1b7ec3",
+      "graph.json": "96908097236799b087e83ce4f970cb3ca9d087582c19266db170353b46ed3c0e",
+      "image.png": "caca77ce0468278bc2a87fb091163809a3f1d4ecacabca0a480c55870c851700",
+      "receipt.json": "59d822be8e757e7291176b9b0635a3437490657337ce3d1d9b90a9c8ab659952"
     },
     "spin48_left": {
       "fields.json": "249d2731884b8edbe4baed90439d0a71a19196eb44c744ad1d46c5bf24f7a547",
@@ -316,6 +387,15 @@
     "direct": {
       "group": "primary",
       "step": 0.008,
+      "withheld": [
+        "L 45"
+      ]
+    },
+    "mixed": {
+      "carve": true,
+      "group": "mixed",
+      "step": 0.008,
+      "title": "Separate photos",
       "withheld": [
         "L 45"
       ]
@@ -409,6 +489,20 @@
       ],
       "title": "Orla \u00b7 direct sheet"
     },
+    "even48": {
+      "finding": "Unbroken grey surround. Both eyes open, very little visible brow hair and ten separated fingertips. Check the chin shadow and lower pigment edge.",
+      "jobs": [
+        "even48"
+      ],
+      "title": "Orla \u00b7 Front \u00b7 soft fill"
+    },
+    "fade48": {
+      "finding": "Soft edges spread the blue across more of the chest. The upper edge of the pelvic mark sits lower.",
+      "jobs": [
+        "fade48"
+      ],
+      "title": "Orla \u00b7 Fade outside"
+    },
     "flat16": {
       "jobs": [
         "flat16"
@@ -446,6 +540,31 @@
       ],
       "title": "Colour transfers"
     },
+    "inset48": {
+      "finding": "Chest coverage stays compact. The middle of the lower boundary moves down but its upper corners are wide.",
+      "jobs": [
+        "inset48"
+      ],
+      "title": "Orla \u00b7 Fade inside"
+    },
+    "lcm48_rear": {
+      "finding": "Changing only Euler to six-step LCM makes the paper cleaner. Much of the original freckling disappears and the hands change, too.",
+      "jobs": [
+        "lcm48_rear"
+      ],
+      "title": "Orla \u00b7 Rear 48 MP \u00b7 LCM"
+    },
+    "mixed": {
+      "calibrate": true,
+      "finding": "First direct single-image test. 48 MP fit images and one 16 MP oblique for checking. Inspect the profile for stippling and the rear for pose change.",
+      "jobs": [
+        "active48",
+        "arc16_left45",
+        "spin48_left",
+        "fresh48_rear"
+      ],
+      "title": "Orla \u00b7 Independent cameras"
+    },
     "orbit4": {
       "finding": "Reject as a rotation. Two repeated directions and changed background.",
       "jobs": [
@@ -472,6 +591,13 @@
       ],
       "title": "Orla \u00b7 portrait only 16 MP"
     },
+    "portrait48": {
+      "finding": "Only the supplied portrait and a description. No previous H3 output or pose guide. This design test changes several variables from the 16 MP attempt.",
+      "jobs": [
+        "portrait48"
+      ],
+      "title": "Orla \u00b7 Portrait only \u00b7 LCM 48 MP"
+    },
     "primary": {
       "calibrate": true,
       "finding": "Signed design and supplied portrait. Appearance study. The direct panel pixels have only white margins added for measurement.",
@@ -492,6 +618,13 @@
         "guided_cast16_high"
       ],
       "title": "Guided turn"
+    },
+    "scan48": {
+      "finding": "Bare brows and open fingers. H3 made the lighting rig visible. Bright rims around arms, face and ears and a dark centre make this unsuitable for colour capture.",
+      "jobs": [
+        "scan48"
+      ],
+      "title": "Orla \u00b7 Hairless 48 MP \u00b7 light tent"
     },
     "spin48_left": {
       "finding": "One whole 47.6 MP frame from the same athletic front.",
@@ -573,16 +706,22 @@
     "direct4_left": "Side profile from the direct sheet. Check the nose, chest projection, ankle separation and hand against the thigh.",
     "direct4_left45": "Check the junction of the far arm with the torso. The hip remains clear.",
     "direct4_rear": "Rear stance from the direct sheet. The outer hips are clear and no back band is present.",
+    "even48": "Unbroken grey surround. Both eyes open, very little visible brow hair and ten separated fingertips. Check the chin shadow and lower pigment edge.",
+    "fade48": "Outward fade. The lower pigment looks softer at the top. Check the increased width on the chest.",
     "flat16": "The flat-light instruction on its own leaves a strong cast across the nose and distinct waist edging. Small bright points remain on the forehead and bridge.",
     "fresh48_rear": "A new seed clears most of the stippling on this rear view. The open fingers and narrower blue patch still need a registration check.",
     "guided_cast16_high": "Follows the elevated guide, including the hand overlap and projected shape of the colour. Check the lit scalp, neck shadow and the extra blue spot under the arm.",
     "guided_cast16_left": "The profile follows the broad pose but exposes far fingers beyond the front of the hip. The white background has blocks and streaks. The stronger skin mottling is unverified.",
     "guided_cast16_left45": "The stance stays close. Notice the speckling of the backdrop and lower legs, fingers of the far hand, slight upward chin and neck shadow.",
     "ink16": "The transfer wording brings the upper discs inside the contour. The lower area still forms a waistband. Compare the eye colour and chin shadow.",
+    "inset48": "Inward fade with an opaque core. Check the double ring, the side shadow on the face and the height of the corners.",
+    "lcm48_rear": "Changing only Euler to six-step LCM makes the paper cleaner. Much of the original freckling disappears and the hands change, too.",
     "orbit4": "Requested L 135, R 135, Right, R 45. The first and last views returned to the back and front. Background detail also appeared. Excluded from the fit.",
     "photo16": "LCM smooths the cheeks and leaves a distinct band of freckles below the former hairline. Round chest panels have a dark lower edge.",
     "photo48": "The larger output keeps the smile and smooths transitions. A white highlight on the forehead and a dark right cheek are baked into the colour. The high waist covers the navel.",
     "portrait16": "Smooth skin across both eye sockets. Rejected for any fit, even if a detector predicts eye centres.",
+    "portrait48": "Open eyes and sharp freckles. The dark brow hair, lashes, shadow under the chin and bunched fingers fail the capture brief. Body proportions are invented from text.",
+    "scan48": "Bare brows and open fingers. H3 made the lighting rig visible. Bright rims around arms, face and ears and a dark centre make this unsuitable for colour capture.",
     "spin48_left": "Occlusion of the far hand improved. The far foot is still high and the head, waist and hand changed relative to the 16 MP trial. The background is speckled.",
     "spin48_left45": "The face turns farther than the chest. Both feet and the open hands still face the camera. Reject this as 45\u00b0. The legs and backdrop have severe mottling.",
     "spin48_rear": "Back and both heels visible. The noisy pattern on her forearms, legs and the paper background makes this unsuitable as skin colour.",

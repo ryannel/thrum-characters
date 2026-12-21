@@ -16,6 +16,26 @@ def pigment(rgb):
     return (a[:,:,2]-a[:,:,0]>35) & (a[:,:,2]-a[:,:,1]>20)
 
 
+RIMS={"Hard":0.,"Quarter":.25,"Half":.50}
+
+
+def extra_mark(img,kind):
+    """Same synthetic mark, same outer radius. Never modify real coverage."""
+    y,x=np.indices((img.height,img.width))
+    radius=np.hypot(x-.50*img.width,y-.48*img.height)/(.05*img.width)
+    original=np.asarray(img)
+    if pigment(original)[radius<1.10].any():
+        raise ValueError("Check probe separation")
+    amount=RIMS[kind]
+    alpha=np.clip((1.-radius)/amount,0.,1.) if amount else (radius<1.).astype(float)
+    alpha=alpha*alpha*(3-2*alpha)
+    area=alpha>0
+    rgb=original.copy()
+    value=(rgb[area].mean(axis=1)[:,None]*[.12,.36,.95]).astype("uint8")
+    rgb[area]=np.rint(rgb[area]+alpha[area,None]*(value.astype(float)-rgb[area])).astype("uint8")
+    return Image.fromarray(rgb)
+
+
 def exclude(rgb, name=None):
     """Include the interior and a margin of ~1% of the full capture height."""
     import cv2
