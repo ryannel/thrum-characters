@@ -35,6 +35,16 @@ def review_image(cache, name):
     asset, raw = approved(name)
     with Image.open(io.BytesIO(raw)) as im:
         w, h = im.size
+        if asset.get("layout") == "four-view":
+            from character_sheet import frames, VIEWS
+
+            row = dict(
+                name=name, role="signed-design", kind="body", size=[w, h],
+                inputs=dict(files=dict(colour=asset["sha256"])),
+                frames=frames(cache, im), views=list(VIEWS), stats={},
+            )
+            key = cache.blob(bank.encode(row), "json").split(".")[0]
+            return asset, row, key
         top = np.asarray(im.crop((0, 0, w, h // 4)).convert("RGB"))
         face = bank.detect(top, [w // 4, 0, w // 2, h // 4]) or bank.detect(top)
         im.thumbnail((150, 150))
@@ -94,7 +104,7 @@ def publish(names):
             index.setdefault(item["name"], {})[item["slot"]] = dict(
                 title="Signed design",
                 key=item["b"],
-                views=["Front"],
+                views=bank.read(bank.REVIEW / (item["b"] + ".json"))["views"],
                 kind="body",
                 lineup=stamp,
             )

@@ -1,0 +1,110 @@
+"""Plan a four-view character proposal from text alone, or inspect a saved attempt."""
+
+import argparse
+import json
+from pathlib import Path
+import re
+
+import capture
+
+VIEWS = ("Front", "L 45", "Left", "Rear")
+LAYOUT = """Exactly four complete head-to-toe figures in one horizontal row of four
+equal cells. Left to right: direct front, front three-quarter turned 45 degrees
+toward image left, exact profile facing image left, direct back. Rotate the same
+person, including head and feet, in one relaxed stance with arms slightly clear
+of waist, fingers loose and feet hip-width apart. Keep facial features, hair,
+body proportions, outfit and fabric fit consistent from every angle.
+Level camera at waist height, long lens with minimal perspective. Identical scale,
+aligned crowns and soles, clear margins around every figure. Soft diffuse studio
+light on a seamless light grey background. Crisp natural photographic detail.
+No labels, borders, extra figures or text."""
+
+
+def plan(brief, attempt="first"):
+    name = brief["subject"]
+    if name not in capture.DEV or not re.fullmatch("[a-z0-9-]+", attempt):
+        raise ValueError("Choose a development subject and a safe attempt name")
+    lines = [brief[k].strip() for k in ("build", "identity", "wardrobe")]
+    if not all(lines):
+        raise ValueError("Describe build, identity and wardrobe")
+    prompt = "\n\n".join([
+        "Photorealistic character design sheet of one fictional adult for 3D modelling.",
+        *lines, LAYOUT,
+    ])
+    return dict(
+        subject=name, role="character-sheet", attempt=attempt, model=capture.MODEL,
+        config=dict(type="image", mime_type="image/png", image_size="4K", aspect_ratio="21:9"),
+        thinking="high", prompt=prompt, input=None, parent=None,
+        calls=1, retries=0, forecastUSD=0.17,
+    )
+
+
+def frames(cache, im):
+    """Preserve each full panel. Studio shadows and clothing invalidate skin masks."""
+    import bank
+    import numpy as np
+
+    result = {}
+    for i, angle in enumerate(VIEWS):
+        crop = bank.cell(im, i, (4, 1))
+        tile = im.crop(crop).convert("RGB")
+        w, h = tile.size
+        rgb = np.asarray(tile)
+        tile.thumbnail((150, 150))
+        frame = dict(
+            images=dict(colour=bank.image(cache, rgb)),
+            thumb=bank.image(cache, np.asarray(tile)),
+            crop=crop, box=[0, 0, w, h],
+        )
+        if angle == "Front":
+            frame["face"] = bank.detect(rgb, [w // 4, 0, w // 2, h // 4])
+        result[angle] = frame
+    return result
+
+
+def review(folder, request):
+    import bank
+    from PIL import Image
+
+    path = folder / "image.png"
+    outcome = bank.read(folder / "outcome.json")
+    if (bank.read(folder / "submission.json") != request
+            or outcome["status"] != "received" or outcome["outputs"] != 1
+            or bank.filehash(path) != outcome["sha256"]):
+        raise ValueError("Check character brief, receipt and saved sheet")
+    cache = bank.Cache(bank.BANK, False)
+    name = request["subject"]
+    role = request["role"] + "-" + request["attempt"]
+    with Image.open(path) as im:
+        row = dict(name=name, role=role, kind="body", size=im.size,
+                   frames=frames(cache, im), views=VIEWS, stats={},
+                   inputs=dict(files=dict(colour=outcome["sha256"]),
+                               prompt=bank.digest(request["prompt"].encode()),
+                               model=outcome["model"], parent=None))
+    key = cache.blob(bank.encode(row), "json").split(".")[0]
+    with bank.updating(bank.REVIEW / "catalog.json") as index:
+        index.setdefault(name, {})[role] = dict(
+            title="Text proposal · " + request["attempt"], key=key, views=VIEWS, kind="body"
+        )
+    print(f"http://127.0.0.1:5204/references/?person={name}&a={key}&b={key}&v=Left&free=1")
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("brief", type=Path)
+    cli.add_argument("--attempt", default="first")
+    mode = cli.add_mutually_exclusive_group()
+    mode.add_argument("--submit", metavar="PIN")
+    mode.add_argument("--review", action="store_true")
+    args = cli.parse_args()
+    data = plan(json.loads(args.brief.read_bytes()), args.attempt)
+    pin = capture.digest(json.dumps(data, sort_keys=True).encode())
+    slot = capture.BANK / "inputs" / data["subject"] / data["role"] / args.attempt
+    if args.review:
+        review(slot, data)
+    elif args.submit is None:
+        print(json.dumps(dict(data, pin=pin, exists=slot.exists()), indent=2))
+    elif args.submit != pin or slot.exists():
+        cli.error("Plan changed or already attempted")
+    else:
+        capture.send(slot, data, None)

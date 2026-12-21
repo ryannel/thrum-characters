@@ -2,9 +2,17 @@
 
 For the historical technical study, open the [reviewed cast](http://127.0.0.1:5204/references/?batch=approved) or the [recipe and alternatives](http://127.0.0.1:5204/references/?batch=approved&guide=1). The [roadmap](../../docs/roadmap.md#phase-2-human-reference-generation) tracks completion. [Sanaa and Lev](http://127.0.0.1:5204/references/?batch=first) are the original pre-decision records from `f86bac3`. The test used the [frozen contract](freeze.md) from commit `a42e04d`. Both decisions refer to the unmodified originals. Both subjects are reserved again for the end of Phase 3. Use only the [development five](http://127.0.0.1:5204/references/?batch=development) when work on that phase begins.
 
+## Character sheet
+
+21 December 2026 · Start directly from the character prompt. One clothed four-view sheet is the design for sign-off. Keep the approved file and all panels together. No standalone portrait or front step. The earlier signed fronts stay available for comparison. No sheet has been approved.
+
+Run `.venv/bin/python proof/82-references/character_sheet.py proof/82-references/looks/orla-4.json` for the text-only plan. It uses subject, build, identity and wardrobe only. Image input and parent are null. One 4K request estimated at $0.17, zero retries. No text-only request has been submitted. After an authorized capture, add `--review` to replay the proposal from local receipts and image. Record the approved one-row layout as `four-view` in the registry only after sign-off.
+
+The [front and profile](http://127.0.0.1:5204/references/?person=orla&a=df0bf954875c2b2c3208d2b45fdeeeb71470fe5ca265455828361167c00dc683&b=df0bf954875c2b2c3208d2b45fdeeeb71470fe5ca265455828361167c00dc683&v=Left&free=1) and [matched faces](http://127.0.0.1:5204/references/?person=orla&a=c8736989d0eecb8a5e3b0ec98a97cf2b2e541c2c45578872f00cb1fab4026055&b=df0bf954875c2b2c3208d2b45fdeeeb71470fe5ca265455828361167c00dc683&region=Face) are a separate comparison. That one call had already used the signed front before the change of direction. It returned 6,122 × 2,624 pixels in 41.3 s for an estimated $0.148, no retries. The front closely repeats the source and adds a drawstring. The profile proposes torso depth and the feet are staggered in projection. The original front cannot validate either. Reopen with `THRUM_OFFLINE=1 .venv/bin/python proof/82-references/signed_turn_review.py --outfit` using the signed front and `inputs/orla/signed-outfit/first/` receipts and image under the private bank. The review script pins the output hash.
+
 ## Signed designs
 
-Start here for new work. The user signed off on [these five whole subjects](http://127.0.0.1:5204/references/?looks=ba54f42e6469e307ffeef474fe2b58e6aeaf8f78484ecc66e3613a9c81d2c1ec) on 21 December 2026. Orla and Arun use fieldlook4, Mara fieldlook3, Ivar and Ren fieldlook2. The [registry](designs.json) pins exact native files. Earlier portraits, wardrobe attempts and head-led technical sets are history only. Keep them out of capture, fitting, texturing and identity evaluation for these designs.
+Start new designs with the [character sheet](#character-sheet). For historical replay the user signed off on [these five whole subjects](http://127.0.0.1:5204/references/?looks=ba54f42e6469e307ffeef474fe2b58e6aeaf8f78484ecc66e3613a9c81d2c1ec) on 21 December 2026. Orla and Arun use fieldlook4, Mara fieldlook3, Ivar and Ren fieldlook2. The [registry](designs.json) pins exact native files. Earlier portraits, wardrobe attempts and head-led technical sets are history only. Keep them out of capture, fitting, texturing and identity evaluation for these designs.
 
 ```sh
 .venv/bin/python proof/82-references/designs.py orla

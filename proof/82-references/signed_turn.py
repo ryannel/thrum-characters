@@ -1,4 +1,4 @@
-"""Plan the Orla ten-view colour trial from the signed full-length design."""
+"""Plan one Orla turnaround from the signed full-length design."""
 
 import argparse
 import json
@@ -46,33 +46,61 @@ Soft even diffuse studio daylight, consistent exposure, sharp unretouched photog
 detail at full resolution, natural skin texture and fine joint creases in every view."""
 
 
-def plan():
+OUTFIT = """Create a single photorealistic character turnaround sheet for a 3D modelling
+design review. The attached full-length studio photograph is the approved design of
+one fictional adult woman. Match it exactly in the first panel. Photograph that same
+person in the same outfit from three more angles. Preserve her facial features, slight
+closed-mouth smile, freckles, short wavy copper hair, hair volume and side part.
+
+Keep the original physique and weight in all four views. Match the head-to-body ratio,
+shoulder breadth, natural bust fullness and position, ribcage, soft waist, abdomen,
+hips, upper arms, thighs and calves to the photograph. Retain the natural depth of her
+torso in profile. No slimming, exaggeration, reshaping or retouching. Reproduce the
+same dark green ribbed tank top and charcoal drawstring shorts with light side trim,
+including their original fit, neckline, hem lengths, waistband height and fabric texture.
+Bare feet. Keep her relaxed stance, arms slightly out, fingers relaxed, head and gaze
+aligned with torso. Freeze the pose and rotate the entire person as one unit.
+
+Exactly four complete head-to-toe figures in ONE horizontal row of FOUR equal width
+cells. Left to right: direct FRONT matching the reference, front THREE-QUARTER turned
+45 degrees toward image left, true 90 degree PROFILE facing image left, direct BACK
+facing away. In profile the far foot is aligned behind the near foot. All at the same
+scale, aligned crowns and soles, level camera at mid-height, long lens with minimal
+perspective. Fill 92 percent of cell height, centred with clear margins on every side.
+Soft diffuse daylight, consistent colour and exposure, crisp natural photographic detail.
+Seamless pure white background, no cast shadows, labels, borders, extra figures or text."""
+
+
+def plan(outfit=False):
     design, image = designs.approved(SUBJECT)
     return dict(
         subject=SUBJECT,
-        role=ROLE,
+        role="signed-outfit" if outfit else ROLE,
         model=capture.MODEL,
         config=dict(
-            type="image", mime_type="image/png", image_size="8K", aspect_ratio="3:2"
+            type="image", mime_type="image/png",
+            image_size="4K" if outfit else "8K",
+            aspect_ratio="21:9" if outfit else "3:2",
         ),
         thinking="high",
-        prompt=PROMPT,
+        prompt=OUTFIT if outfit else PROMPT,
         parent=design["sha256"],
         input=design["sha256"],
         calls=1,
         retries=0,
-        forecastUSD=0.50,
+        forecastUSD=0.17 if outfit else 0.50,
         attempt="first",
     ), image
 
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--outfit", action="store_true", help="Four clothed design views")
     cli.add_argument("--submit", metavar="PIN")
     args = cli.parse_args()
-    data, image = plan()
+    data, image = plan(args.outfit)
     pin = capture.digest(json.dumps(data, sort_keys=True).encode())
-    slot = capture.BANK / "inputs" / SUBJECT / ROLE / "first"
+    slot = capture.BANK / "inputs" / SUBJECT / data["role"] / "first"
     if args.submit is None:
         print(json.dumps(dict(data, pin=pin, exists=slot.exists()), indent=2))
     elif args.submit != pin or slot.exists():

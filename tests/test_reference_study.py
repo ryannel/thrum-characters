@@ -39,6 +39,40 @@ diagnostics = local("measure")
 
 
 class DesignTest(unittest.TestCase):
+    def test_text_sheet_needs_no_portrait_or_front(self):
+        sheet = local("character_sheet")
+        brief = dict(subject="orla", identity="Copper curls.", build="Adult.",
+                     wardrobe="Green tank.", portrait="unread", slot="ignored")
+        with patch.object(Path, "read_bytes", side_effect=AssertionError):
+            request = sheet.plan(brief)
+        self.assertIsNone(request["input"])
+        self.assertIsNone(request["parent"])
+        self.assertNotIn("unread", str(request))
+        for key in ("identity", "build", "wardrobe"):
+            self.assertIn(brief[key], request["prompt"])
+        self.assertEqual((request["calls"], request["retries"]), (1, 0))
+        self.assertEqual(request["config"]["image_size"], "4K")
+        with self.assertRaises(ValueError):
+            sheet.plan(brief, "../first")
+
+    def test_signed_sheet_reopens_all_four_panels(self):
+        import io
+        from PIL import Image
+        designs = local("designs")
+        raw = io.BytesIO()
+        Image.new("RGB", (602, 256)).save(raw, "PNG")
+        asset = dict(layout="four-view", sha256=bank.digest(raw.getvalue()))
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(
+            sys.modules, bank=bank, character_sheet=local("character_sheet")
+        ), patch.object(designs, "approved", return_value=(asset, raw.getvalue())), patch.object(
+            bank, "detect", return_value=None
+        ):
+            _, row, _ = designs.review_image(bank.Cache(Path(tmp), False), "orla")
+        self.assertEqual(row["views"], ["Front", "L 45", "Left", "Rear"])
+        self.assertEqual([frame["crop"][2] for frame in row["frames"].values()],
+                         [150, 301, 452, 602])
+        self.assertEqual(row["inputs"]["files"]["colour"], asset["sha256"])
+
     def test_signed_asset_uses_only_exact_approved_bytes(self):
         import json
         designs = local("designs")
