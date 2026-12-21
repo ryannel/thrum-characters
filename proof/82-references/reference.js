@@ -321,7 +321,9 @@ function draw(){
     if(f.face)label.push('Mouth '+Math.round(f.face.mouth)+' px','Eyes '+Math.round(f.face.pupil)+' px')
     if(s[channels[i]]==='transfer')label.push(pct(report.transfer[s[angles[i]]].portion)+' eligible colours')
     else if(f.skin)label.push(pct(f.skin)+' warm pixels')
-    if(f.profile)label.push('Peak '+f.profile.peak+'% down','Projection '+(f.profile.prominence*rows[i].inputs.height).toFixed(1)+' mm*')
+    if(Number.isFinite(f.profile?.prominence))label.push('Peak '+f.profile.peak+'% down','Projection '+(f.profile.prominence*rows[i].inputs.height).toFixed(1)+' mm*')
+    if(Number.isFinite(f.profile?.projection))label.push('Projection '+(100*f.profile.projection).toFixed(2)+'% of height')
+    if(Number.isFinite(f.profile?.top))label.push('Rear blue starts '+(100*f.profile.top).toFixed(2)+'% down')
     if(rows[i].inputs.normalSource&&['normal','bend'].includes(s[channels[i]]))label.push('Derived from depth')
     if(f.depthIoU)label.push('Map overlap '+pct(f.depthIoU)+' / '+pct(f.normalIoU))
     const camera=report?.rough.cameras[s[angles[i]]]
@@ -468,19 +470,32 @@ function showH3(){
   const i=rows[1].h3Study?1:0,f=frame(i),id=s[names[i]],v=s[angles[i]]
   const at=(f.form||f.mesh)?v:'Front'
   const fresh=['direct','signed'].includes(f.study?.source)||!!f.sample?.fit
-  const surfaces=set['h3-review_final']||set['h3-review_mixed']||set['h3-review_volume']||set['h3-review_blend']
+  const surfaces=set['h3-review_final']||set['h3-review_pilot']||set['h3-review_mixed']||set['h3-review_volume']||set['h3-review_blend']
   const turn=pick('final')||pick('pilot')||pick('mixed')||pick('sweep')||pick('primary')
-  const anchor=pick('final')||pick('pilot')||pick('even48')||pick('active48')||pick('active16')||pick('primary')
+  const anchor=pick('final')||pick('pilot')||pick('blend48')||pick('even48')||pick('active48')||pick('active16')||pick('primary')
   const proof=pick('sensitivity48')
+  if(rows.every((row,k)=>row.h3Study&&frame(k).images.nearNormal&&frame(k).images.nearDepth)){
+    const choices=[['Colour','colour'],['Depth','nearDepth'],['Normals','nearNormal'],['Bend','nearBend']]
+    for(const [label,ch] of choices){
+      if(![0,1].every(k=>frame(k).images[ch]))continue
+      const b=button(tabs,'Both · '+label,()=>{
+        s.l=s.r=ch
+        update().catch(fail)
+      },s.l===ch&&s.r===ch)
+      b.title='Keep both selected views, marks, pan and zoom'
+    }
+  }
   if(turn){
     if(turn!==pick('primary'))pair('Rotation',turn,turn,'Fit',{u:'Front',v:'Left',free:1})
     pair('Design',set['signed-design']?.key,anchor,'Fit')
     pair('Face',pick('guide'),anchor)
+    pair('Projection',pick('profiles'),pick('profiles'),'Torso',{u:'Left',v:'Right',free:1})
     pair('Light',pick('lighting'),pick('lighting'),'Face',{u:'Tent',v:'Fill',free:1})
     pair('Edit settings',pick('settings'),pick('settings'),'Fit',{u:'Euler',v:'New seed',free:1})
     pair('Euler vs LCM',pick('samplers'),pick('samplers'),'Hand',{u:'Euler',v:'LCM',free:1,native:1})
-    pair('Coverage',pick('coverage48'),pick('coverage48'),'Torso',{u:'Original',v:'Inward',free:1})
+    pair('Coverage',pick('coverage48'),pick('coverage48'),'Torso',{u:'Original',v:set['h3-coverage48']?.views.includes('Low')?'Low':'Inward',free:1})
     pair('Soft edge test',pick('rims'),pick('rims'),'Fit',{u:'Hard',v:'Quarter',l:'control',r:'control',free:1})
+    pair('Head & hand',pick('local48'),pick('local48'),'Fit',{u:'Front head',v:'Front head',l:'normal',r:'nearNormal'})
     if(!f.probe)pair('Is it colour?',proof,proof,'Fit',{u:'Hue',v:'Hue',l:'before',r:'colour'})
     if(!f.result&&surfaces){
       const angle=surfaces.views.includes(v)?v:'Front'
@@ -506,6 +521,12 @@ function showH3(){
     if(fresh)pair('Other experiments',pick('photo16'),pick('texture16'))
     tabs.append(history)
     destination=tabs
+  }
+  if(f.window){
+    pair('Local prediction',id,id,'Fit',{u:v,v,l:'colour',r:'nearNormal'})
+    pair('Normals by scale',id,id,'Fit',{u:v,v,l:'normal',r:'nearNormal'})
+    pair('Depth by scale',id,id,'Fit',{u:v,v,l:'depth',r:'nearDepth'})
+    if(f.images.fullContext)pair('Include backdrop',id,id,'Fit',{u:v,v,l:'fullContext',r:'cropContext'})
   }
   if(f.quality&&rows[i].frames['New seed']){
     for(const [name,v] of [['Sampler','Texture'],['Guide','Trim'],['Size','16 MP'],['Seed','New seed']]){
@@ -559,7 +580,7 @@ function showH3(){
     pair('Alignment',id,id,'Fit',{u:v,v,r:'deviation'})
     pair('Skin check',id,id,'Torso',{u:v,v,r:'candidate'})
   }
-  if(f.maps){
+  if(f.maps&&!f.window){
     pair('Depth',id,id,'Torso',{u:v,v,r:'nearDepth'})
     pair('Normals',id,id,'Torso',{u:v,v,r:'nearNormal'})
     pair('Edges',id,id,'Torso',{u:v,v,r:'nearBend'})
@@ -590,14 +611,15 @@ function showH3(){
   $('reason').textContent=[...new Set(notes)].join(' ')
   const updated=rows.map((row,k)=>{
     const old=frame(k),latest=set[row.role]
-    return old.maps&&!old.ranges&&old.study?.source==='direct'&&latest?.views.includes(s[angles[k]])&&latest.key!==s[names[k]]?latest.key:s[names[k]]
+    const migrated=old.maps||['h3-coverage48','h3-blend48','h3-compact48','h3-even48','h3-inset48','h3-fade48'].includes(row.role)
+    return migrated&&old.study?.source==='direct'&&latest?.views.includes(s[angles[k]])&&latest.key!==s[names[k]]?latest.key:s[names[k]]
   })
   if(updated[0]!==s.a||updated[1]!==s.b){
     const open=document.createElement('a')
-    open.textContent='Corrected maps'
+    open.textContent='Open current maps'
     open.href=url({...s,a:updated[0],b:updated[1]})
     tabs.prepend(open)
-    $('reason').textContent+=' Archived range. Background outliers can compress the greyscale. Open Corrected maps for the current view.'
+    $('reason').textContent+=' Archived comparison. Open current maps to see the latest predictions and foreground range in this framing.'
   }
   if([s.l,s.r].some(c=>c==='depth'||c==='nearDepth')&&f.ranges){
     $('reason').textContent+=' Brighter is nearer. Each depth image uses its own 1st to 99th percentiles on valid subject pixels.'
@@ -637,10 +659,11 @@ function showH3(){
       }))
   }else if(f.camera){
     $('angleTable').hidden=false
-    table('angleNumbers','Yaw / elevation in degrees. Fit uses estimated joints against fixed front and side anchors. Residual is measured as a fraction of body height. A fit can absorb pose changes.',
-      ['View','Target','Fit','Residual','Assessment'],rows[i].views.map(k=>{
+    table('angleNumbers','Target and fitted yaw / elevation in degrees. Front and side supply reference joints. Wrist sensitivity is the yaw change when both wrists are omitted. Residual is a fraction of body height. A fit can absorb pose changes.',
+      ['View','Target','Fit','Without wrists · Δ','Residual','Assessment'],rows[i].views.map(k=>{
         const c=rows[i].frames[k].camera
-        return [k,c.target.join(' / '),c.yaw+' / '+c.pitch,pct(c.residual),c.status]
+        const warning=c.status==='Anchor'&&(c.wristSensitivity>8||c.residual>.025||Math.abs(c.yaw-c.target[0])>8)
+        return [k,c.target.join(' / '),c.yaw+' / '+c.pitch,c.wristSensitivity+'°',pct(c.residual),warning?'Check anchor':c.status]
       }))
   }
   if(f.form&&f.score){
@@ -696,6 +719,15 @@ function showH3(){
     }
     $('reason').textContent+=' Select a test below either image. Light areas show a larger change. Normal differences span 0–12°, depth differences 0–5%.'
   }
+  if(f.window){
+    $('angleTable').hidden=false
+    table('angleNumbers','Full-frame output and crop prediction on the same rays. Mask overlap uses warm RGB as a rough check. Compare median normal turn and positive, affine-aligned depth residual over common interior. Both are predictions.',
+      ['Region','RGB','Whole grid','Crop grid','Overlap · whole / crop','Normal difference','Depth residual'],rows[i].views.map(k=>{
+        const w=rows[i].frames[k].window
+        return [k,w.native.join(' × '),w.pixels.join(' × '),'768 × 1024',pct(w.whole)+' / '+pct(w.local),
+          w.normal==null?'—':w.normal+'°',w.relative==null?'—':pct(w.relative)]
+      }))
+  }
   if(f.extent){
     $('angleTable').hidden=false
     const ref=rows[i].frames.Original.extent
@@ -704,6 +736,16 @@ function showH3(){
       ['Front','Middle','Corner','Width','Lower area','Chest area'],rows[i].views.map(k=>{
         const e=rows[i].frames[k].extent
         return [k,e.gap,e.corner,e.width,relative(e.lower,ref.lower),relative(e.upper,ref.upper)]
+      }))
+  }
+  if(Number.isFinite(f.profile?.blueSpan)&&!f.camera){
+    $('angleTable').hidden=false
+    table('angleNumbers','Fractions of image height from scalp to soles. Projection measures how far the chest extends past the upper abdomen. The first rear blue row is measured down from the crown. Compare side views only. A turned torso or leaning posture can bias the differences.',
+      ['View','Projection','First rear blue','Widest rear blue row'],rows[i].views.flatMap(k=>{
+        const p=rows[i].frames[k].profile
+        if(!p)return []
+        const value=x=>x==null?'—':(100*x).toFixed(2)+'%'
+        return [[k,value(p.projection),value(p.top),value(p.blueSpan)]]
       }))
   }
   if(f.neck){
@@ -773,6 +815,7 @@ async function update(){
     }
     if(row.h3Study)Object.assign(channelLabels,{guide:'3D camera guide',nearNormal:'Torso normals',nearDepth:'Torso depth',nearBend:'Torso change',normal:'Normals',depth:'Relative depth',control:'Normal change · spot',controlZ:'Depth change · spot',spot:'Test input',excluded:'Fit exclusions',deviation:'Guide mismatch',candidate:'Interior colour'})
     if(f.probe)Object.assign(channelLabels,{before:'First input',colour:'Second input',control:'Normal change',controlZ:'Depth change'})
+    if(f.window)Object.assign(channelLabels,{normal:'Full frame · normals',depth:'Full frame · depth',nearNormal:'Crop · normals',nearDepth:'Crop · depth',fullContext:'Full with backdrop',cropContext:'Crop with backdrop'})
     if(row.form)Object.assign(channelLabels,{colour:'Plain surface',normal:'Mesh normals',depth:'Mesh depth',labels:'Small colour layer',bands:'Wide colour layer',design:'Signed sheet',difference:'Outline error',blocking:'H3 position guide'})
     if(f.mesh)Object.assign(channelLabels,{meshDepth:'Mannequin depth',meshNormal:'Mannequin normals',meshLabels:'Mannequin colour layer'})
     if(f.sample)for(const [prefix,label] of [['oblique',f.sample.views[1]],['half','Half size'],['offset','1 px shift'],['return','Round trip']])

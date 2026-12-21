@@ -147,7 +147,7 @@ def camera_prompt(view):
 
 def camera_spec(view,anchor,sha,sampler="lcm"):
     """One named and digest-bound source. No adjacent generated views."""
-    if len(sha)!=64 or anchor not in {"portrait48","scan48","even48","fade48","inset48","compact48","active48"}:
+    if len(sha)!=64 or anchor not in {"portrait48","scan48","even48","fade48","inset48","compact48","blend48","active48"}:
         raise ValueError("Unknown front")
     prompt=camera_prompt(view)
     return dict(prompt=prompt,guides=[anchor+".png"],sampler=sampler,size=SIZE,view=view,
@@ -172,7 +172,67 @@ def camera_input(spec):
     return spec
 
 
+ANCHOR="blend48"
+ANCHOR_SHA="e1ecf502d168e24dd19a8a085963e5971d4d2984b7d27353f51ab8a95bbd70b9"
+
+
+def projection_prompt(view):
+    """Revision B. Keep frontal width. Control sagittal projection and the back independently."""
+    prompt=camera_prompt(view)
+    if view!="rear":
+        prompt=prompt.replace("the same curvy build, proportions,",
+            "a curvy athletic build and a very full, very large bust with substantially "
+            "greater forward projection. The natural, rounded front contour extends distinctly "
+            "farther forward than the upper abdomen. The chest has natural weight and a full "
+            "lower curve, without any lift or compression. Preserve the frontal width of the "
+            "torso, the narrow waist, shoulders, hips, limbs,")
+    prompt=prompt.replace("The centre, underside and seat stay fully opaque, with the transition outside that coverage where necessary.",
+        "From behind the opaque cobalt coverage is low, short, narrow and centred. The top edge "
+        "is a small soft arc well below the lower back. Keep the lower back, upper hips and outer "
+        "hips clear. No triangular flare at the top or horizontal waistband. The centre, seat "
+        "and underside remain fully covered throughout, with a soft transition outside the solid "
+        "area where needed for coverage.")
+    if view in {"left135","right135","low"}:
+        # The second profile and straight rear are already recorded. Preserve
+        # their prompts and test a rounded upper edge in the next cameras.
+        prompt=prompt.replace(
+            "The top edge is a small soft arc well below the lower back.",
+            "The top edge is rounded and lower, curving down immediately on both sides. "
+            "The top is the narrowest part. Leave the entire base of the spine clear. "
+            "Opaque blue broadens below this arc and fully covers the seat and underside from every angle.")
+    return prompt
+
+
+def prescribed(name):
+    view=name.removeprefix("capture48_")
+    if name==view or view not in VIEWS or view=="front":
+        raise ValueError("Unknown camera")
+    spec=camera_spec(view,ANCHOR,ANCHOR_SHA)
+    if view not in {"left","left45"}:
+        spec["prompt"]=projection_prompt(view)
+    return spec
+
+
+def verify_camera(name,r):
+    """Audit the recipe independently from graph replay, without a model import."""
+    spec=json.loads(json.dumps(prescribed(name)))
+    if (r["variant"]!=name or r["study"]!=spec or r["inputs"]!={ANCHOR+".png":ANCHOR_SHA}
+            or r["seed"]!=EDIT_SEED or r["size"]!=list(SIZE)):
+        raise ValueError("Camera diverged from the frozen source, prompt or settings")
+
+
 def design(name):
+    if name.startswith("capture48_"):
+        return camera_input(prescribed(name))
+    if name=="blend48":
+        spec=design("fade48")
+        original="two separate round patches"
+        if spec["prompt"].count(original)!=1:
+            raise ValueError("Check chest placement")
+        description=("two small separate round patches with solid opaque centres and "
+                     "a soft airbrushed fade entirely inside each circle")
+        return dict(spec,prompt=spec["prompt"].replace(original,description).replace(
+            "Beyond that solid area","For the pelvic patch only, beyond that solid area"))
     if name=="compact48":
         spec=design("even48")
         original="Only colour changes at the boundaries."

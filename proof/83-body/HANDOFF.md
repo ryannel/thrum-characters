@@ -8,6 +8,8 @@ Use [the saved GLBs](DIRECT.md#the-first-sculpt) to inspect the first template-f
 
 For gradient edges start with the [matched experiment](DIRECT.md#edge-softness). Keep the calibrated RGB and predicted fields separate. A black crescent visible on a previous depth view can be a foreground classification error. Inspect the current range before attributing it to the predictor. Check both cheek balance and the [neck shadow](DIRECT.md#face-and-neck-lighting).
 
+Use the [Low study](DIRECT.md#placement-of-opaque-colour) for the later H3 experiments. The only input to each camera is the Low PNG. It came from the Ciara portrait alone plus a build description. Keep the two left-facing baseline views separate from the revision for more forward projection and a lower, narrower rear patch. Neither is a signed design. Run `.venv/bin/python proof/83-body/h3_replay.py --plan` first. The replay verifies frozen review ids without network access.
+
 **New design branch** · [Orla with Ciara's facial reference](H3-IMAGE.md) explores a user-requested change of likeness and build with MiniMax H3 Image. The portrait supplements the approved front panel for this experiment. Keep these candidates separate from the signed design and the earlier Nano Banana views below.
 
 The [signed clothed sheet](http://127.0.0.1:5204/references/?person=orla&a=e1500060353774322cdf16159c74497290ba22641c4b762b8ea0773cd5b08303&b=e1500060353774322cdf16159c74497290ba22641c4b762b8ea0773cd5b08303&v=Left&free=1) remains the design. Keep all four views together. Its front, three-quarter, profile and rear are the only authority for this subject. A crop can show a feature more clearly to an encoder but adds no new evidence. Height 171 cm is a design input.

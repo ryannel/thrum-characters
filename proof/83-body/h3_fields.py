@@ -11,7 +11,7 @@ import requests
 import torch
 
 from h3 import digest, write, SERVER
-from h3_colour import spot, extra_mark, RIMS
+from h3_colour import spot, extra_mark, RIMS, detail_boxes
 
 LOCK = Path("h3-turn-models.json")
 
@@ -27,13 +27,17 @@ def load(task):
     return processor, model
 
 
-def panels(img):
+def panels(img,joints=None):
     w, h = img.size
     item = img.resize((1364, 2046), Image.Resampling.LANCZOS)
     yield "", (0, 0, w, h), item, (1023, 682)
     box = tuple(round(v) for v in (w/2-h*.18, h*.135, w/2+h*.18, h*.615))
     upper = img.crop(box).resize((1152, 1536), Image.Resampling.LANCZOS)
     yield "_crop", box, upper, (1024, 768)
+    if joints is not None:
+        for suffix,box in detail_boxes(img.size,joints).items():
+            native=img.crop(box)
+            yield suffix,box,native,(1024,768)
 
 
 @torch.inference_mode()
@@ -80,12 +84,13 @@ def main(names):
             start = time.monotonic()
             record, data = records[folder], arrays[folder]
             with Image.open(folder / "image.png") as original:
-                for suffix, box, img, shape in panels(original):
+                crops=folder.name in {"compact48","blend48","capture48_left45"}
+                for suffix, box, img, shape in panels(original,data.get("pose") if crops else None):
                     record["regions"][suffix or "full"] = dict(box=box, size=shape[::-1], input=img.size)
                     data[task+suffix] = measure(processor, model, task, img, shape)
                     if task == "pose":
                         break
-                    if suffix and record["view"] == "front":
+                    if suffix=="_crop" and record["view"] == "front":
                         # Negative control on clear abdomen. Only add an opaque mark to a copy.
                         # Preserve the local shading and use the exact same camera and pixel grid.
                         data[task+"_control"] = measure(processor, model, task, spot(img), shape)

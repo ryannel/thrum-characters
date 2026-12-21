@@ -48,6 +48,9 @@ class Audit(unittest.TestCase):
         rgb[26:34,26:54]=[136,116,142]
         self.assertFalse(metrics.subject_range(rgb,z,n,transition=False)[30,41])
         self.assertTrue(metrics.subject_range(rgb,z,n)[30,41])
+        rgb[26:34,26:54]=[216,201,207]
+        self.assertFalse(metrics.subject_range(rgb,z,n,transition="dark")[30,41])
+        self.assertTrue(metrics.subject_range(rgb,z,n)[30,41])
         self.assertFalse(metrics.subject_range(rgb,z,n)[40,30])
         with self.assertRaises(ValueError):
             metrics.subject_range(rgb,np.zeros_like(z),n)
@@ -67,6 +70,40 @@ class Audit(unittest.TestCase):
         for name in ("front","left45"):
             with self.assertRaises(ValueError):
                 h3_turn.camera_spec(name,"scan48" if name=="front" else "turn48_rear",source)
+
+    def test_receipt_must_match_the_frozen_camera_separately_from_graph(self):
+        name="capture48_left"
+        spec=json.loads(json.dumps(h3_turn.prescribed(name)))
+        r=dict(study=spec,variant=name,inputs={h3_turn.ANCHOR+".png":h3_turn.ANCHOR_SHA},
+               seed=h3.EDIT_SEED,size=list(h3.SIZE))
+        h3_turn.verify_camera(name,r)
+        for edit in (dict(seed=h3.SEED),dict(inputs={"last.png":h3_turn.ANCHOR_SHA}),
+                     dict(study=dict(spec,angle=[45,0])),dict(study=dict(spec,prompt="New view"))):
+            with self.assertRaises(ValueError):
+                h3_turn.verify_camera(name,dict(r,**edit))
+
+    def test_second_instruction_keeps_the_first_pair_and_one_source(self):
+        for view in ("left","left45","rear","right","high","low","left135","right135","right45"):
+            d=h3_turn.prescribed("capture48_"+view)
+            self.assertEqual(d["guides"],["blend48.png"])
+            self.assertEqual(d["anchor"],h3_turn.ANCHOR_SHA)
+            self.assertEqual("greater forward projection" in d["prompt"],view not in ("left","left45","rear"))
+            self.assertEqual("low, short, narrow" in d["prompt"],view not in ("left","left45"))
+            self.assertEqual("rounded and lower" in d["prompt"],view in ("left135","right135","low"))
+            self.assertIn("fully covering chest, pelvis and seat", d["prompt"])
+
+    def test_profile_measurement_is_independent_of_facing_direction(self):
+        with patch.object(sys,"path",[str(WORKERS),*sys.path]):
+            import h3_publish
+            from h3_profile import dimensions
+        a=np.full((1100,400,3),245,dtype=np.uint8)
+        a[50:1050,100:300]=[190,122,114]
+        a[281:338,58:108]=[202,144,122]
+        a[500:562,273:298]=[30,50,175]
+        left=dimensions(a,"left")
+        self.assertEqual(left,dimensions(a[:,::-1],"right"))
+        self.assertAlmostEqual(left["projection"],.042)
+        self.assertAlmostEqual(left["top"],.45)
 
     def test_graph_requires_a_connected_sampler_and_conditioning(self):
         def node(kind,**links):
@@ -133,6 +170,26 @@ class Audit(unittest.TestCase):
 
 
 class Coverage(unittest.TestCase):
+    def test_native_sampling_uses_pixel_centres(self):
+        with patch.object(sys,"path",[str(WORKERS),*sys.path]):
+            from h3_local import sample
+        ramp=np.indices((6,12),dtype="f")[1]
+        # Source photograph is twice the field size. A native window
+        # wholly covering field columns 2..5 must hit their centres.
+        box=(4,0,12,12)
+        grid=sample(ramp,box,(6,4),(24,12))
+        np.testing.assert_array_equal(grid,ramp[:,2:6])
+
+    def test_native_rectangles_stay_on_the_one_camera(self):
+        pose=np.zeros((63,3))
+        pose[1:3,:2]=[.5,.1]
+        pose[21:42,:2]=[1,1]
+        regions=h3_colour.detail_boxes((5632,8448),pose)
+        self.assertEqual(regions["_head"],(2048,0,3584,2048))
+        self.assertEqual(regions["_hand"],(4480,6912,5632,8448))
+        with self.assertRaises(ValueError):
+            h3_colour.detail_boxes((512,768),pose)
+
     def test_inward_rim_changes_only_the_annulus(self):
         image=Image.new("RGB",(300,400),(210,147,125))
         image.paste((20,40,185),(108,106,131,172))

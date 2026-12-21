@@ -160,7 +160,14 @@ def subject_range(rgb,z,n,*,transition=True):
         outside=np.unique(np.r_[regions[0,:],regions[-1,:],regions[:,0],regions[:,-1],0])
         enclosed=~np.isin(regions,outside)
         near=cv2.distanceTransform((~pigment(a)).astype("uint8"),cv2.DIST_L2,5)<.055*len(z)
-        regular[enclosed&near&(a.mean(2)<205)]=1
+        # A bright violet blend can exceed 205 in mean RGB. Brightness
+        # alone cannot invalidate rays inside a closed colour boundary.
+        eligible=near&enclosed&(z>0)&(n[:,:,2]>.055)&(np.abs(z-np.median(z[valid]))<.85)
+        if transition=="dark":
+            # The archived classifier deferred geometric checks until
+            # after finding the largest component.
+            eligible=near&enclosed&(a.mean(2)<205)
+        regular[eligible]=1
     count,labels,stats,_=cv2.connectedComponentsWithStats(regular)
     if count<2:
         raise ValueError("No valid depth component")
@@ -194,7 +201,7 @@ def channels(cache, f, working, arrays, fields, source=None,*,current=False):
         n = unit(arrays["normal"+suffix])
         z = arrays["pointmap"+suffix][:,:,2]
         if current:
-            mask=subject_range(rgb,z,n,transition=current!="archive")
+            mask=subject_range(rgb,z,n,transition="dark" if current=="dark" else current!="archive")
             lo,hi=np.percentile(z[mask],(1,99))
             f.setdefault("ranges",{})[suffix or "full"]=dict(
                 near=round(float(lo),5),far=round(float(hi),5),pixels=int(mask.sum()))

@@ -1,0 +1,124 @@
+"""What reaches the geometry models from one high-resolution full-body image?"""
+import argparse
+import copy
+import cv2
+import numpy as np
+from PIL import Image
+
+from h3_publish import bank, INDEX, ROOT, NAMES, prepare_frame
+from h3_colour import detail_boxes
+from h3_metrics import byte, unit, angle
+from h3_feather import register
+
+
+def sample(array,box,shape,size):
+    """Align the pixel centres of full-field predictions to a crop of the same photo."""
+    x,y,r,b=box
+    iy,ix=np.indices(shape,dtype=np.float32)
+    xx=((ix+.5)*((r-x)/shape[1])+x)*(array.shape[1]/size[0])-.5
+    yy=((iy+.5)*((b-y)/shape[0])+y)*(array.shape[0]/size[1])-.5
+    return cv2.remap(array,xx,yy,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+
+
+def support(n,z):
+    # No RGB gate. The source outline is an independent sanity check on
+    # coverage. Ignore inverted, out-of-range and background predictions.
+    eligible=(n[:,:,2]>.055)&np.isfinite(z)&(z>0)
+    if eligible.sum()<100:
+        return np.zeros_like(z,dtype=bool)
+    return eligible&(np.abs(z-np.median(z[eligible]))<.85)
+
+
+def check(one,two,rgb):
+    a=rgb.astype("int16")
+    reference=(a[:,:,0]-a[:,:,2]>18)&(a[:,:,0]-a[:,:,1]>4)
+    reference=cv2.morphologyEx(reference.astype("uint8"),cv2.MORPH_CLOSE,np.ones((7,7),np.uint8)).astype(bool)
+    n,z=one
+    p,q=two
+    near=support(n,z)
+    local=support(p,q)
+    def score(mask):
+        return round(float((mask&reference).sum()/max(1,(mask|reference).sum())),4)
+    both=near&local&reference
+    both=cv2.erode(both.astype("uint8"),np.ones((9,9),np.uint8)).astype(bool)
+    d=dict(whole=score(near),local=score(local),common=int(both.sum()),normal=None,relative=None)
+    if both.sum()>200:
+        dn=angle(n[both],p[both])
+        d["normal"]=round(float(np.median(dn)),2)
+        span=np.ptp(np.percentile(z[both],(1,99)))
+        fit=np.linalg.lstsq(np.c_[q[both],np.ones(both.sum())],z[both],rcond=None)[0]
+        if span>1e-5 and fit[0]>0:
+            err=np.median(np.abs(fit[0]*q[both]+fit[1]-z[both]))
+            d["relative"]=round(float(err/span),4)
+    return d,near,local,reference
+
+
+def fields(cache,n,z,mask):
+    if mask.sum()>100:
+        lo,hi=np.percentile(z[mask],(1,99))
+    else:
+        lo,hi=0,1
+    grey=byte((hi-z)/max(1e-6,hi-lo))
+    vector=byte(n*.5+.5)
+    for img in (grey,vector):
+        img[~mask]=18
+    return bank.image(cache,grey),bank.image(cache,vector)
+
+
+def report(cache,book,job):
+    pins=book["files"][job]
+    source=prepare_frame(cache,job,pins,book,current=True)
+    label=NAMES[source["study"]["view"]]
+    base=ROOT/job
+    boxes=bank.read(base/"fields.json")["regions"]
+    result={}
+    with np.load(base/"fields.npz",allow_pickle=False) as data, Image.open(base/"image.png") as original:
+        n,z=unit(data["normal"]),data["pointmap"][:,:,2]
+        for suffix,box in detail_boxes(original.size,data["pose"]).items():
+            region=boxes[suffix]
+            x,y,r,b=box
+            if (list(box)!=region["box"] or region["input"]!=[r-x,b-y] or
+                    region["size"]!=[768,1024]):
+                raise ValueError("Check registered native windows")
+            local=unit(data["normal"+suffix]),data["pointmap"+suffix][:,:,2]
+            shape=local[1].shape
+            whole=unit(sample(n,box,shape,original.size)),sample(z,box,shape,original.size)
+            rgb=original.crop(box).convert("RGB")
+            stats,m1,m2,outline=check(whole,local,np.asarray(rgb.resize(tuple(region["size"]),Image.Resampling.LANCZOS)))
+            # The predictor returns normals and pointmap values even for
+            # the studio wall. Keep that failure measurable and inspectable.
+            # Restrict the regular display and its depth range to the image.
+            z1,n1=fields(cache,*whole,m1&outline)
+            z2,n2=fields(cache,*local,m2&outline)
+            _,raw1=fields(cache,*whole,m1)
+            _,raw2=fields(cache,*local,m2)
+            d=copy.deepcopy(source)
+            d["box"]=[x,y,r-x,b-y]
+            d["images"]=dict(colour=bank.image(cache,np.asarray(rgb)),normal=n1,depth=z1,nearNormal=n2,nearDepth=z2,
+                             fullContext=raw1,cropContext=raw2)
+            d["placement"]={k:d["box"] for k in d["images"]}
+            d["thumb"]=bank.image(cache,np.asarray(rgb.resize((111,148))))
+            d["window"]=dict(stats,box=list(box),native=[r-x,b-y],pixels=[
+                round((r-x)*z.shape[1]/original.width),round((b-y)*z.shape[0]/original.height)])
+            for k in ("edge","camera","focusEyes","blue","light","control"):
+                d.pop(k,None)
+            name=label+" "+suffix[1:]
+            d["note"]="Same photo. Whole-frame fields resampled to this region versus an independent prediction on only this crop. Check the visible features before using either."
+            result[name]=d
+            print(name,d["window"])
+    return result
+
+
+def publish():
+    book=bank.read(INDEX)
+    cache=bank.Cache(bank.BANK,False)
+    frames={}
+    for job in book["local48"]:
+        frames.update(report(cache,book,job))
+    register(cache,frames,"local48","Single-frame face and hand",
+             "No new photograph. Each pair uses the identical area of one source image. Compare the features and the outline. Agreement is not anatomical ground truth.")
+
+
+if __name__=="__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+    publish()

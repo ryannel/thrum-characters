@@ -126,13 +126,52 @@ Use the same 4,784 pixels in all cases. Sample 42–110% of the radius to catch 
 
 The [hip comparison](http://127.0.0.1:5204/references/?person=orla&a=cf7d16f7e09a2ff7006d72656a31385694cac56de4e549705d01f21f0b6aa6ab&b=a5f865358cc79d2416adfa968227b6c2867446b9db4faf6f2786221a92b1e344&region=Hips&l=nearNormal&r=nearNormal) shows a faint line below the navel in the inward version. A foreground threshold initially cut black gaps into the purple transitions. Keep interior, valid rays close to the pigment and reject invalid background Z. No prediction was filled in.
 
+### Placement of opaque colour
+
+[Compare Original and Low in the reported frame](http://127.0.0.1:5204/references/?person=orla&a=feea6de2ccea2ea778e08241d63aee3c9e0e9c4e7b22a209e0a7310e9aca4f70&b=feea6de2ccea2ea778e08241d63aee3c9e0e9c4e7b22a209e0a7310e9aca4f70&region=Hips&u=Original&v=Low&free=1&X=0.06422513506936368&Y=-0.1501580680582064&Z=0.7512626159468858&x=0.06422513506936368&y=-0.1501580680582064&z=0.7512626159468858). Each front starts from the same original 1,024 × 1,280 portrait, with base INT8 H3, LCM, six steps and seed 12345. Only the coverage instructions changed.
+
+| Front | Centre below navel | Highest corner below navel | Lower width | Lower area | Chest area |
+|---|---:|---:|---:|---:|---:|
+| Original | 192 px | 126 px | 1,008 px | 100% | 100% |
+| Outward | 356 px | 279 px | 1,020 px | 80% | 143% |
+| Inward | 278 px | 156 px | 1,126 px | 99% | 97% |
+| Level | 166 px | 147 px | 1,049 px | 108% | 72% |
+| Low | 465 px | 421 px | 847 px | 54% | 59% |
+
+Use the [recorded landmarks and measurement](h3_feather.py). Navel centres are manual to about one preview pixel (7 native pixels). Count B−R > 35 and B−G > 20 on the original. The gap is the median across 4% of image width. At B−R thresholds of zero and 90 the gap in Low is 445 and 499 px. Measure the first row with more than 1% width as the highest corner. Pale contamination can extend farther. No claim about opacity or safe coverage follows from pixel counts alone.
+
+Low kept the original outward falloff around the opaque pelvic centre, applied the inward instruction only to the smaller circular chest areas and removed the extra placement instructions. Keep each new camera independent of the last, with the original Low photograph as its sole guide. The study aims to preserve a new proposal derived from the portrait. The earlier clothed sheet did not condition these images.
+
+The [predicted normals](http://127.0.0.1:5204/references/?person=orla&a=efce427e468f22677078bf7b7b6d40c16e397d01c8c5ab28d64bc58261759534&b=efce427e468f22677078bf7b7b6d40c16e397d01c8c5ab28d64bc58261759534&region=Hips&u=Original&v=Low&l=nearNormal&r=nearNormal&free=1) improve across the central top edge. In 153 four-pixel chords across Low, median change is 1.22° (0.75° nearby) and the 90th percentile is 1.48°. On Original the median is 1.86° and the 90th percentile is 6.94°. The [depth step](http://127.0.0.1:5204/references/?person=orla&a=efce427e468f22677078bf7b7b6d40c16e397d01c8c5ab28d64bc58261759534&b=efce427e468f22677078bf7b7b6d40c16e397d01c8c5ab28d64bc58261759534&region=Hips&u=Original&v=Low&l=nearDepth&r=nearDepth&free=1) relative to its neighbours is 0.92 and 0.97 respectively. The chest still shows a weak arc. These are separate draws. Use the fixed-pixel control above to test causality.
+
+### Measurements from a single frame
+
+The [head](http://127.0.0.1:5204/references/?person=orla&a=32f36a4edcc770e69847a3adba4f44c5c3518eadc891bae196d80d53c60b7c54&b=32f36a4edcc770e69847a3adba4f44c5c3518eadc891bae196d80d53c60b7c54&u=Front+head&v=Front+head&l=normal&r=nearNormal) and [hand](http://127.0.0.1:5204/references/?person=orla&a=32f36a4edcc770e69847a3adba4f44c5c3518eadc891bae196d80d53c60b7c54&b=32f36a4edcc770e69847a3adba4f44c5c3518eadc891bae196d80d53c60b7c54&u=Front+hand&v=Front+hand&l=normal&r=nearNormal) come from the original 5,632 × 8,448 photograph. There is no second colour draw, enlargement by a model or composite. At whole-body prediction scale their windows contain only 186 × 248 and 140 × 186 samples. Passing the 1,536 × 2,048 and 1,152 × 1,536 windows separately to the same predictors gives 768 × 1,024 samples each. More eyelid, mouth and finger structure becomes visible.
+
+| Same input pixels | Common interior | Median normal disagreement | Median registered depth difference |
+|---|---:|---:|---:|
+| Front head | 351,830 | 9.56° | 8.04% |
+| Front hand | 164,025 | 6.23° | 6.31% |
+| Left oblique head | 334,147 | 9.22° | 8.15% |
+| Left oblique hand | 148,279 | 5.17° | 3.32% |
+
+[The check](h3_local.py) aligns pixel centres, fits a positive depth scale and offset on the shared interior and normalises by the whole prediction's 1st–99th percentile span inside the window. Both estimates depend on one image. The extra definition shows sensitivity to context and sampling. It does not independently confirm smaller structures. The unmasked channels show false background returns.
+
+### Testing two changes of proportion
+
+Keep the [first profile and revised profile](http://127.0.0.1:5204/references/?person=orla&a=590fc1ee39a628b2a99aa78c485f331a057136f5a3596141cc2044972c67f413&b=590fc1ee39a628b2a99aa78c485f331a057136f5a3596141cc2044972c67f413&region=Torso&u=Left&v=Right&free=1) separate. The left profile and left oblique keep the baseline prompt. For the other side the prompt asks for more forward projection at unchanged torso width. The straight [rear](http://127.0.0.1:5204/references/?person=orla&a=fea7daff57c1235481ab9879f622df1ffa4575059b292f85b651babdee126c4e&b=fea7daff57c1235481ab9879f622df1ffa4575059b292f85b651babdee126c4e&region=Fit&u=Front&v=Rear&free=1) asks for lower, narrower coverage. In the rear obliques the rounded upper edge should also leave the base of the spine clear. The central area and underside stay opaque. These are changes to the brief within the series. Use this set to diagnose disagreement before considering a single production specification.
+
+At matched scale the chest extends past the upper abdomen by 1.79% of image height on the left and 3.13% on the right. [The measurement](h3_profile.py) uses the leading contour between 22.5% and 29.8% of the height and the median upper abdomen between 31.9% and 37%. The far hand disappears and the two feet remain offset. Either pose or camera angle can bias the difference. The first rear blue row is 40.82%, 41.38% and 42.63% down the body on the left, right and rear. Never infer a precise change in volume from this pair.
+
 ### Face and neck lighting
 
 The [light tent and frontal fill](http://127.0.0.1:5204/references/?person=orla&a=ddae4b30b4a7e0502bc399b553c797bf83c270c30b5aae0611d47bd09912de54&b=ddae4b30b4a7e0502bc399b553c797bf83c270c30b5aae0611d47bd09912de54&region=Face&u=Tent&v=Fill&free=1) both have less than 0.07 stops difference between facial halves. The darkest neck window relative to cheeks reads −0.25 and −3.41 stops. The tent introduces visible rim lighting and a backdrop seam. Frontal fill has a clearer silhouette but a shadow under the chin. Exclude these regions from direct albedo claims.
 
 ## Replay
 
-Start the [shared server](../81-sculpt/HANDOFF.md#inspect-saved-work-first). Use the private archive, including the original receipts and derived guides, under `.cache/body83/turn`. From the repository root run
+Start the [shared server](../81-sculpt/HANDOFF.md#inspect-saved-work-first). Use the private archive, including the original receipts and derived guides, under `.cache/body83/turn`. From the repository root run `.venv/bin/python proof/83-body/h3_replay.py` for the latest series. Add `--plan` for the list of work, `--check` to validate the current review without rebuilding or `--history` for the earlier controls as well. These commands do not call a model. Private bytes are required even when a prompt and seed are known.
+
+To inspect individual steps, run
 
 ```sh
 export THRUM_OFFLINE=1

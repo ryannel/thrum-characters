@@ -60,6 +60,9 @@ def checked(name, pinned):
         return r
     if spec.get("originType")=="portrait" and r["inputs"]!={"portrait.png":h3.PORTRAIT}:
         raise ValueError("Expected the original portrait as the only visual input")
+    if name.startswith("capture48_"):
+        from h3_turn import verify_camera
+        verify_camera(name,r)
     nodes = bank.read(base / "graph.json")
     if spec.get("lora") or any("lora" in v["class_type"].lower() for v in nodes.values()):
         raise ValueError("This study compares the base model only")
@@ -96,7 +99,7 @@ def checked(name, pinned):
     for g, sha in r["inputs"].items():
         if g in ("body.png", "portrait.png"):
             path=ROOT.parent/"h3"/g
-        elif g in ("direct4_front.png","active16.png","active48.png","portrait48.png","scan48.png","even48.png","fade48.png","inset48.png","compact48.png"):
+        elif g in ("direct4_front.png","active16.png","active48.png","portrait48.png","scan48.png","even48.png","fade48.png","inset48.png","compact48.png","blend48.png"):
             anchor=Path(g).stem
             saved=bank.read(INDEX)["files"][anchor]
             if saved["image.png"]!=sha or spec.get("source")!="direct":
@@ -200,16 +203,20 @@ def prepare_frame(cache, name, pin, book, *, current=False):
 
 def publish(book, only=None):
     cache = bank.Cache(bank.BANK, False)
-    updates, frames, corrected, archived = {}, {}, {}, {}
+    updates, frames, corrected, archived, early = {}, {}, {}, {}, {}
     for key, group in book["groups"].items():
         if only and key not in only:
             continue
         selected = {}
         current=group.get("valid",False)
-        collection=corrected if current else frames
+        preview=group.get("colourOnly",False)
+        collection=early if preview else corrected if current else frames
         for name in group["jobs"]:
             if name not in collection:
-                collection[name] = prepare_frame(cache, name, book["files"][name], book,current=current)
+                pins=book["files"][name]
+                if preview:
+                    pins={k:v for k,v in pins.items() if not k.startswith("fields.")}
+                collection[name] = prepare_frame(cache,name,pins,book,current=current)
             f = collection[name]
             angle = NAMES[f["study"]["view"]]
             if angle in selected:
@@ -218,6 +225,15 @@ def publish(book, only=None):
         if group.get("calibrate"):
             from h3_metrics import evaluate
             selected = evaluate(selected)
+        if group.get("profiles"):
+            from h3_profile import dimensions
+            for label,f in list(selected.items()):
+                view=f["study"]["view"]
+                if view not in ("left","right","rear"):
+                    continue
+                with Image.open(ROOT/f["job"]/"image.png") as original:
+                    rgb=np.asarray(original.resize((1364,2046),Image.Resampling.LANCZOS))
+                    selected[label]=dict(f,profile=dimensions(rgb,view))
         role = "h3-" + key
         seeds = sorted({h3.job_seed(f["study"]) for f in selected.values()})
         data = dict(name="orla", role=role, kind="body", h3Study=group["title"], frames=selected,
@@ -258,6 +274,10 @@ def publish(book, only=None):
                 revised[label]=corrected[job]
             if group.get("calibrate"):
                 revised=evaluate(revised)
+            if key in {"even48","fade48","inset48","compact48","blend48"}:
+                # The first soft-edge display omitted very bright transitions.
+                prior={angle:prepare_frame(cache,key,book["files"][key],book,current="dark")}
+                cache.blob(bank.encode(dict(data,frames=prior)), "json")
             # Saved links to the first positive-depth mask predate support
             # for violet transitions. Retain the report, never rewrite it.
             if key in {"active48","active16","primary","mixed","scan48","portrait48","even48","fade48","inset48","sweep"}:

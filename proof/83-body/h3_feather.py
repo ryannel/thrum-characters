@@ -138,15 +138,44 @@ def extent(im,navel):
 
 
 FRONTS=[("Original","even48",(2816,3351)),("Outward","fade48",(2816,3344)),
-        ("Inward","inset48",(2823,3344))]
+        ("Inward","inset48",(2823,3344)),("Level","compact48",(2823,3351)),
+        ("Low","blend48",(2816,3351))]
+
+
+def leading_edge(job,navel):
+    """Top of the low mark, away from hip and leg occlusion contours."""
+    from h3_metrics import boundary
+    base=ROOT/job
+    region=bank.read(base/"fields.json")["regions"]["_crop"]
+    a,b,r,t=region["box"]
+    with Image.open(base/"image.png") as original:
+        im=original.crop((a,b,r,t)).resize(tuple(region["input"]),Image.Resampling.LANCZOS)
+        rgb=np.asarray(im.resize(tuple(region["size"])))
+    ink=pigment(rgb)
+    h,w=ink.shape
+    yy,xx=np.indices((h,w))
+    line=int((navel[1]-b)*h/(t-b))
+    top=ink[line:].argmax(0)+line
+    part=(np.abs(xx-w/2)<.10*w)&(np.abs(yy-top[None,:])<=3)&(yy>line)
+    with np.load(base/"fields.npz",allow_pickle=False) as data:
+        n=unit(data["normal_crop"])
+        z=data["pointmap_crop"][:,:,2]
+        body=subject_range(rgb,z,n)
+    result=boundary(n,z,ink,body,"Lower · top only",part)
+    if not result:
+        raise ValueError("Check upper margin")
+    return result
 
 
 def fronts(cache,book):
     from h3_quality import compare as diff
     frames={}
+    previews={}
     original=bank.read(ROOT/"even48"/"graph.json")
     for label,job,navel in FRONTS:
-        rec=prepare_frame(cache,job,book["files"][job],book,current=True)
+        # Preserve the three- and five-way legacy RGB links. Generate
+        # current map comparisons separately for the complete series.
+        rec=prepare_frame(cache,job,book["files"][job],book,current="dark")
         if job!="even48" and diff(original,bank.read(ROOT/job/"graph.json"))!=["other"]:
             raise ValueError("Keep the portrait, seed, resolution and sampler fixed")
         if rec["guides"]!={"portrait.png":h3.PORTRAIT} or rec["study"]["view"]!="front":
@@ -155,7 +184,10 @@ def fronts(cache,book):
             rec["extent"]=extent(original_rgb,navel)
         print(label,rec["extent"])
         frames[label]=rec
-    return frames
+        if label in ("Low","Level") and rec.get("maps"):
+            plain={k:v for k,v in book["files"][job].items() if not k.startswith("fields.")}
+            previews[label]=dict(prepare_frame(cache,job,plain,book),extent=rec["extent"])
+    return frames,previews
 
 
 def publish():
@@ -163,8 +195,22 @@ def publish():
     cache=bank.Cache(bank.BANK,False)
     register(cache,study(cache,book),"rims","Controlled edge softness",
              "The original image is fixed. Add one mark to clear skin, change only its inside transition and compare each prediction with the unmarked image. The actual coverings are identical in all four inputs.")
-    register(cache,fronts(cache,book),"coverage48","Coverage on independent fronts",
-             "Same portrait, seed and sampling. The coverage instruction changes. Inspect the middle, corners and chest area separately. The pose and shadows also move.")
+    title="Coverage on independent fronts"
+    finding="Same portrait, seed and sampling. The coverage instruction changes. Inspect the middle, corners and chest area separately. The pose and shadows also move."
+    frames,previews=fronts(cache,book)
+    if len(frames)>3:
+        register(cache,dict(list(frames.items())[:3]),"coverage48",title,finding)
+    if previews:
+        register(cache,dict(frames,**previews),"coverage48",title,finding)
+    if all(f.get("maps") for f in frames.values()):
+        for label,rec in list(frames.items()):
+            job=rec["job"]
+            rec=dict(prepare_frame(cache,job,book["files"][job],book,current=True),extent=rec["extent"])
+            frames[label]=rec
+            top=leading_edge(rec["job"],rec["extent"]["navel"])
+            rec["edge"].append(top)
+            print(label,top)
+    register(cache,frames,"coverage48",title,finding)
 
 
 if __name__=="__main__":

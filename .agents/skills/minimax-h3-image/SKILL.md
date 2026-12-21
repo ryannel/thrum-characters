@@ -51,6 +51,10 @@ For soft coverage keep an uninterrupted opaque core. Put the chest transition in
 
 When judging a turn, check the feet and hands before the face. The [48 MP pilot](../../../proof/83-body/DIRECT.md#single-camera-pilot) produced a plausible oblique head with a body within a degree of frontal. A prompt or file name is insufficient evidence to count an angle.
 
+For a single high-resolution source, record how many pixels of each feature reach the predictor. Compare the full result with [native windows of that same photograph](../../../proof/83-body/DIRECT.md#measurements-from-a-single-frame). Reproject both to the same pixel centres. A crop can change the inferred depth scale and add convincing surface structure. Test it against another angle before using it. Do not silently merge the fields.
+
+When the brief changes partway through a rotation, keep the old prompt on its original receipts. Label new views by revision, use the same source independently and [measure the visible profiles](../../../proof/83-body/DIRECT.md#testing-two-changes-of-proportion). Compare angle, limb occlusion, posture and lighting before attributing a difference to shape. A revised candidate still needs sign-off.
+
 ## Choosing a sampler
 
 For a high-resolution reference edit start with [the community workflow](https://huggingface.co/buckets/n8te0/diffusion/tree/Minimax-H3-Image-20MP/Minimax-H3-Image-20MP.json) as a control. Use BasicGuider, Simple at six steps and denoise 1, SamplerLCM with noise 1.10 to 0.90 and clipping 0. Save a lossless original. For comparison use Euler and keep the seed, dimensions, guides, weights and prompt identical.

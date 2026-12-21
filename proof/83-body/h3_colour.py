@@ -19,6 +19,25 @@ def pigment(rgb):
 RIMS={"Hard":0.,"Quarter":.25,"Half":.50}
 
 
+def detail_boxes(size,pose):
+    """Goliath joints are only framing hints. All pixels come from one native image."""
+    w,h=size
+    if (w,h)!=(5632,8448) or pose.shape!=(63,3) or not np.isfinite(pose).all():
+        raise ValueError("Check capture size and joint convention before framing")
+    points=pose[:,:2]*[w,h]
+    def rectangle(centre,width):
+        half=width//2
+        vertical=width*2//3
+        ix,iy=np.rint(centre).astype(int).tolist()
+        ix=min(max(half,ix),w-half)
+        iy=min(max(vertical,iy),h-vertical)
+        return (ix-half,iy-vertical,ix+half,iy+vertical)
+    centre=np.mean(points[1:3],axis=0)
+    hand=points[21:42]
+    return {"_head":rectangle(centre+[0,90],1536),
+            "_hand":rectangle((hand.min(0)+hand.max(0))/2,1152)}
+
+
 def extra_mark(img,kind):
     """Same synthetic mark, same outer radius. Never modify real coverage."""
     y,x=np.indices((img.height,img.width))
