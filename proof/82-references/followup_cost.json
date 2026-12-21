@@ -110,6 +110,18 @@
     },
     {
       "name": "orla",
+      "role": "regions",
+      "attempt": "first",
+      "forecast": 0.5,
+      "status": "received",
+      "seconds": 67.708,
+      "model": "gemini-nano-banana-3",
+      "size": "8K",
+      "usd": 0.4018605,
+      "sha256": "117476296f358f46ee914f19fd2aee061788f89f4fdffc8ed285ab5c2b719687"
+    },
+    {
+      "name": "orla",
       "role": "words",
       "attempt": "first",
       "forecast": 0.5,
@@ -193,10 +205,10 @@
       "sha256": "9a1dfb6257065f17c35291b12e1a6a63fd4c01a3bc988a99cae2718e82566520"
     }
   ],
-  "requests": 16,
+  "requests": 17,
   "unpriced": 1,
-  "seconds": 1105.237,
-  "forecastUSD": 5.75,
-  "usd": 4.041301,
+  "seconds": 1172.945,
+  "forecastUSD": 6.25,
+  "usd": 4.443162,
   "rates": "https://aistudio.google.com/docs/pricing#gemini-nano-banana-3"
 }

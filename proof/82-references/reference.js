@@ -9,6 +9,7 @@ const isBriefs=data=>data.version==='swimmer-v2'
 const sourceRole=role=>role.replace(/^v[12]-/,'')
 const cutLabels={
   dots:['Illustration · first angle','Illustration · second angle'],
+  regions:['First text prompt · no attachments','Specified hip profiles · no attachments'],
   fresh:['Edited from a previous body','Text only · no attachments'],
   shell:['Text only · blue material','Text only · illustrated mannequin'],
   hipdepth:['Clear hips · colour','Predicted depth'],
@@ -490,6 +491,8 @@ const studies={
   ...turnStudies,
   dots:['2.1   /   Painted markers','mannequin','mannequin','Front','Neckline','Do the painted triangles stay together?',
     'Try the sternum and hip at 1∶1, then switch the right side to Left. The hip dots narrow in profile. The large dots are intentional landmarks. Smaller flecks and shading still vary.','colour','colour','L 45'],
+  regions:['2.1   /   Local blue regions','words','regions','Front','Fit','Can words alone keep the blue local?',
+    'Only the coverage instructions change. B describes the visible strip of skin down each hip without garment terms. Both draws separate the upper patches and join the lower ones. Check the obliques where the arms leave the hip visible.'],
   fresh:['2.1   /   From scratch','hip','words','Front','Fit','What works without a body guide?',
     'A edits a previous sheet. B starts from words alone. Separate upper regions work, but the sides of the briefs return. Compare the profiles and the two front diagonals. These are different draws of the design.'],
   shell:['2.1   /   Material continuity','words','mannequin','Front','Fit','Can one finish cover a smooth shell?',
@@ -983,6 +986,7 @@ async function findings(){
     ['start budget holdouts','Test the frozen recipe','Both first attempts passed the checks within six requests each. Sanaa supplied separate normals. Google blocked Lev’s body normal and the script estimated slopes from depth.','?batch=first&tab=slopes','Inspect both first attempts'],
     ['clothing','Clear the outer hips','The hip sides do not need a connecting band. A and B have the same rough fit. Each uses its own eight colour angles.','?study=hiparea&opening=hip&drop=44','Measure the opening'],
     ['clothing texture','Test an uninterrupted finish','A text-only illustration keeps painted colour over the entire mannequin. Look for the two triangles of dots at three angles. This tests painted motifs, without establishing pore correspondence.','?study=shell','Compare the finishes'],
+    ['clothing','Check a second text-only prompt','Describing the clear hip in profile keeps the upper panels separate but still gives broad blue sides at the hips. Both prompts start without images.','?study=regions&region=Hips&u=L+45&v=L+45','Compare both prompts'],
     ['clothing identity','Start without a body image','Compare the hip edit with a fresh text-only turn. Look for side bands, changes in the face and the gap between the upper panels.','?study=fresh','Inspect both starts'],
     ['clothing fields','Check the material boundary','A material ID should have zero thickness. Check depth and the change in normal direction across the painted edge on the same grid.','?study=paintedge','Inspect the measurement'],
     ['clothing','Test a painted mask','Compare two edits of the same colour sheet. One uses physical swimwear and one uses opaque blue material IDs. Inspect each on the original fit.','?study=outfits','See both edits'],
@@ -1203,7 +1207,7 @@ async function start(){
     if(other)button($('tabs'),s.edition?'Original set':'Swim briefs set',()=>navigate({set:other,tab:s.tab}))
   }
   if(s.person==='orla'&&cutLabels[s.study]){
-    const choices=[['fresh','Text only'],['shell','Mannequin'],['painted','Original vs paint'],['hipcolour','Hip edit']]
+    const choices=[['fresh','Text only'],['regions','Local blue'],['shell','Mannequin'],['painted','Original vs paint'],['hipcolour','Hip edit']]
     if(['shell','dots'].includes(s.study))for(const [label,region,x,y,X,Y] of [['Sternum 1∶1','Neckline',0,-.16,-.035,-.16],['Hip 1∶1','Hips',.22,-.15,.14,-.15]]){
       button($('tabs'),label,()=>navigate({person:'orla',study:'dots',region,u:'Front',v:'L 45',native:1,free:1,x,y,X,Y}))
     }

@@ -14,6 +14,7 @@ from turns import reflection
 
 TITLES = {
     "mannequin": "Illustrated resin mannequin · no attachments",
+    "regions": "Local blue regions · no attachments",
     "words": "Text only · no attachments",
     "headonly": "Eight head tiles · no body",
 }

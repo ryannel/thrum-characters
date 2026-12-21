@@ -46,7 +46,12 @@ class CutTest(unittest.TestCase):
         ) as anchor:
             words, source = mod.plan("orla", "words")
             shell, resin = mod.plan("orla", "mannequin")
-            for plan, data in [(words, source), (shell, resin)]:
+            regions, paint = mod.plan("orla", "regions")
+            self.assertEqual(
+                regions["prompt"], words["prompt"].replace(mod.MATERIAL, mod.REGIONS)
+            )
+            self.assertIn("outer hip", regions["prompt"])
+            for plan, data in [(words, source), (shell, resin), (regions, paint)]:
                 self.assertIsNone(data)
                 self.assertIsNone(plan["input"])
                 self.assertIsNone(plan["parent"])

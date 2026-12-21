@@ -267,7 +267,7 @@ def check(browser, names, full=False, approved_only=False):
         assert len(links) == 4
         page.locator("#tabs button", has_text="Part maps").click()
         page.wait_for_function(
-            "document.body.dataset.ready==='true' && new URLSearchParams(location.search).get('tab')==='part'"
+            "document.body?.dataset.ready==='true' && new URLSearchParams(location.search).get('tab')==='part'"
         )
         assert page.locator(".channel").first.input_value() == "depth"
         assert page.locator(".view").first.input_value() == "Palm"

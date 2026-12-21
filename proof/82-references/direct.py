@@ -36,8 +36,24 @@ marks. Keep every painted dot fixed on the object when rotated. Matte finish, so
 Use restrained cel shading and clearly illustrated forms, never a photo or real person."""
 
 
+REGIONS = """Technical colour reference for a 3D sculpt. Use opaque matte cobalt blue
+as a digital privacy mask fixed to the model surface. It changes only the pigment.
+Fully cover all intimate regions in every view with smooth featureless blue.
+Use separate rounded fields of solid blue on the left and right, each covering
+the full breast including the sides and lower curve. Leave the sternum clear.
+Apply one broad solid blue field over the full pelvic region in front and one
+over the complete seat behind. In both exact profiles the outer hip is a clear
+vertical strip of natural skin tone continuing from the flank into the outer thigh.
+The front and rear blue fields end on opposite sides of this strip.
+Only those specified regions are blue. Keep shoulders, back above the seat,
+waist and sides of the torso in their natural skin colour. No connecting lines.
+Zero thickness. Preserve the relaxed silhouette and natural weight without lift,
+pressure or indentations. Keep the shading continuous across each pigment boundary.
+Bare feet. No accessories."""
+
+
 def plan(name, role):
-    if role not in ("words", "headonly", "mannequin") or name != "orla":
+    if role not in ("words", "headonly", "mannequin", "regions") or name != "orla":
         raise ValueError("This controlled trial is for Orla")
     guided = role == "headonly"
     parent, image = capture.anchor(name, multi=True) if guided else (None, None)
@@ -46,7 +62,7 @@ def plan(name, role):
             capture.LOOK,
             *([capture.IDENTITY] if guided else []),
             capture.design(name),
-            MATERIAL,
+            REGIONS if role == "regions" else MATERIAL,
             capture.STANCE,
             capture.EIGHT,
         ]
@@ -73,7 +89,7 @@ def plan(name, role):
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("role", choices=["words", "headonly", "mannequin"])
+    cli.add_argument("role", choices=["words", "headonly", "mannequin", "regions"])
     cli.add_argument("--submit", metavar="PIN")
     args = cli.parse_args()
     data, image = plan("orla", args.role)
