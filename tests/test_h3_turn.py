@@ -218,6 +218,30 @@ class Audit(unittest.TestCase):
         with self.assertRaises(ValueError):
             joint_camera(f,(600,450))
 
+    def test_shrinking_blue_can_still_reduce_clear_colour(self):
+        with patch.object(sys,"path",[str(WORKERS),*sys.path]):
+            from h3_rear import measure
+        image=np.full((300,320,3),[197,140,130],dtype="uint8")
+        image[100:211,100:220]=[16,34,197]
+        region=(60,60,200,180)
+        first,picture=measure(image,1500,region,175)
+        self.assertEqual(picture.shape,(180,200,3))
+        self.assertEqual(first["fade"],0)
+        image[85:221,85:235]=[141,135,150]
+        image[113:207,110:210]=[16,34,197]
+        changed,_=measure(image,1500,region,175)
+        self.assertEqual(changed["fade"],28)
+        self.assertLess(changed["regular"],first["regular"])
+        self.assertGreater(changed["soft"],first["soft"])
+        self.assertLess(changed["clear"]["10"],first["clear"]["10"])
+        self.assertLess(changed["clear"]["10"],changed["clear"]["5"])
+        for invalid in [(0,0,180,180),(115,110,120,105)]:
+            with self.assertRaises(ValueError):
+                measure(image,1500,invalid,175)
+        image[:]=[188,148,128]
+        with self.assertRaises(ValueError):
+            measure(image,1500,region,175)
+
     def test_camera_flags_wrap_at_the_rear_and_keep_pose_checks(self):
         with patch.object(sys,"path",[str(WORKERS),*sys.path]):
             from h3_report import camera_flags
@@ -245,6 +269,28 @@ class Audit(unittest.TestCase):
         self.assertEqual(clean["prompt"],brief("rear"))
         original=h3_turn.prescribed("capture48_rear")
         self.assertEqual([k for k in clean if clean[k]!=original[k]],["prompt"])
+
+    def test_clean_camera_plan_reuses_the_front_and_avoids_old_prompt_edits(self):
+        with patch.object(sys,"path",[str(WORKERS),*sys.path]):
+            from h3_brief import plan,brief,INWARD,EDGE
+            with patch.object(h3_turn,"camera_prompt",side_effect=AssertionError("historical prompt")):
+                work=list(plan(h3_turn.VIEWS))
+                trial,=plan(["rear"],inward=True)
+            for name in ("capture48_clean_rear","capture48_clean_front","capture48_clean_side"):
+                with self.assertRaises(ValueError):
+                    h3_turn.prescribed(name)
+        self.assertEqual(len(set(w["job"] for w in work)),10)
+        self.assertEqual(work[0]["image"],h3_turn.ANCHOR_SHA)
+        for w in work[1:]:
+            self.assertEqual(w["angle"],w["target"])
+            self.assertEqual(w["guides"],[h3_turn.ANCHOR+".png"])
+            self.assertEqual(w["prompt"],brief(w["view"]))
+            self.assertEqual(w["seed"],h3.EDIT_SEED)
+        rear=next(p for p in work if p["view"]=="rear")
+        self.assertFalse(rear["needsImage"])
+        self.assertEqual(rear["prompt"].replace(EDGE,INWARD),trial["prompt"])
+        with self.assertRaises(ValueError):
+            list(plan(["right"],inward=True))
 
     def test_dark_floor_cannot_extend_the_mask_or_framing(self):
         with patch.object(sys,"path",[str(WORKERS),*sys.path]):

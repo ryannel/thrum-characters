@@ -1,4 +1,4 @@
-"""Camera-specific H3 briefs. Pure text preview, no model imports or requests."""
+"""Preview the current H3 briefs or list exact worker jobs. No submissions."""
 import argparse
 
 LEVEL={
@@ -17,6 +17,7 @@ TILT={
 }
 BACK="Opaque cobalt pigment covers a compact area low on the gluteal midline, tapering down towards the perineum."
 EDGE="Its edges fade softly into the surrounding skin."
+INWARD="A narrow soft transition stays inside its upper and side edges."
 
 
 def coverage(view):
@@ -33,22 +34,69 @@ def coverage(view):
     raise ValueError("Unknown camera")
 
 
-def brief(view):
+def brief(view,*,inward=False):
+    if inward and view!="rear":
+        raise ValueError("The edge test is a single rear comparison")
     camera=LEVEL[view]+" The lens is level at waist height." if view in LEVEL else TILT[view]
     return " ".join((
         "The adult athlete in <Picture 1> is <Subject 1>.",
         "The target image is a single full-length photograph of <Subject 1>.",
         camera,
         "Preserve her proportions, bald scalp, freckles and relaxed A pose.",
-        coverage(view),
+        BACK+" "+INWARD if inward else coverage(view),
         "Soft, even diffuse light, matte skin and a plain light grey background. "
         "The complete figure is in sharp focus with a small margin around it.",
     ))
 
 
+def camera_job(view,*,inward=False):
+    """Keep archived jobs immutable. Reuse an existing front and single rear."""
+    if view not in LEVEL and view not in TILT:
+        raise ValueError("Unknown camera")
+    if inward:
+        if view!="rear":
+            raise ValueError("Select rear for the inside-edge comparison")
+        return "capture48_rear5"
+    if view=="front":
+        return "blend48"
+    if view=="rear":
+        return "capture48_rear4"
+    return "capture48_clean_"+view
+
+
+def plan(names,*,inward=False):
+    import json
+    from h3_turn import HERE, VIEWS, ANCHOR, ANCHOR_SHA, prescribed
+    book=json.loads((HERE/"h3-turns.json").read_bytes())
+    if book["files"][ANCHOR]["image.png"]!=ANCHOR_SHA:
+        raise ValueError("Wrong front")
+    for view in names:
+        name=camera_job(view,inward=inward)
+        pins=book["files"].get(name,{})
+        item=dict(job=name,view=view,target=list(VIEWS[view]),image=pins.get("image.png"),
+                  needsImage="image.png" not in pins,needsMaps="fields.npz" not in pins)
+        if name!=ANCHOR:
+            spec=prescribed(name)
+            if spec["prompt"]!=brief(view,inward=inward):
+                raise ValueError("Preview differs from the worker")
+            item.update(spec)
+        yield item
+
+
 if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("view",choices=[*LEVEL,*TILT,"all"])
-    arg=cli.parse_args().view
-    for name in [*LEVEL,*TILT] if arg=="all" else [arg]:
-        print(name,brief(name),sep="\n")
+    cli.add_argument("--inward",action="store_true",help="Preview the untested, single rear edge revision")
+    cli.add_argument("--plan",action="store_true",help="List proposed worker requests and already saved captures")
+    args=cli.parse_args()
+    if args.inward and args.view!="rear":
+        cli.error("--inward is only for the rear comparison")
+    names=[*LEVEL,*TILT] if args.view=="all" else [args.view]
+    if args.plan:
+        import json
+        jobs=list(plan(names,inward=args.inward))
+        print(json.dumps(dict(submitted=0,retries=0,imagesNeeded=sum(j["needsImage"] for j in jobs),
+                              mapsNeeded=sum(j["needsMaps"] for j in jobs),jobs=jobs),indent=2))
+    else:
+        for name in names:
+            print(name,brief(name,inward=args.inward),sep="\n")

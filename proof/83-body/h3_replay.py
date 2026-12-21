@@ -90,6 +90,8 @@ def direct(book,history):
         tasks.append(["h3_material",*windows])
     if "sources" in book.get("published",{}):
         tasks.append(["h3_sources"])
+    if "rearAudit" in book.get("published",{}):
+        tasks.append(["h3_rear"])
     if "evidence" in book:
         tasks.append(["h3_report"])
     return tasks

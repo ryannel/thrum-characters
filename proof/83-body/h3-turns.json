@@ -1,5 +1,5 @@
 {
-  "evidence": "37535134417981d506cb9857d9c1e4f74fd5e11365fea1d5e757c8222fa9e772",
+  "evidence": "182cd261c263048a91cb7e184b2a601872572a98b6aec196d0d8777afd2a665e",
   "exports": {
     "blend": {
       "archive": "e5e0a2373a02a9fe88994963ad6312b516db455cdfe9f101d972cb7add9da841",
@@ -210,6 +210,11 @@
       "graph.json": "5b071c40926367ba0ffbecf9246eb006e8d98c223dd29d43eef5448963dec882",
       "image.png": "2dd8a4a86d43185d2f98d01ddc84a778a36d380a3a6fb82c17723182a2ac6bab",
       "receipt.json": "06333f2674a0cf85cad7792f6d404ab30e7744bb52edfd94c7503737aa83dab2"
+    },
+    "capture48_rear4": {
+      "graph.json": "b697ee34f33ad656cd30086becebc5546f4e46ea544d9e9c115a856ceb95eeb4",
+      "image.png": "cfbcb66c155beb9ebd5cfbdef362266176971776057764fdc9b5594b02637259",
+      "receipt.json": "409993b3e089a71a2937ac9114e05f9c0d801ec9e97b518f8dcc5a571b0f7025"
     },
     "capture48_right": {
       "fields.json": "9454245e09500ea45db89de25921151f1ae1305bce0f8d7b2bda3dc98384d8fa",
@@ -964,6 +969,19 @@
       ],
       "title": "Orla \u00b7 Hairless 48 MP \u00b7 light tent"
     },
+    "singleRear": {
+      "colourOnly": true,
+      "finding": "The 103-word Single brief gives the narrowest patch of four. It also removes the floor and other hidden details. The upper edge is still slightly higher than Original. The last camera has colour only. Inspect the other three in the geometry study.",
+      "jobs": [
+        "capture48_rear",
+        "capture48_rear2",
+        "capture48_rear3",
+        "capture48_rear4"
+      ],
+      "rearTest": true,
+      "title": "Orla \u00b7 Rear prompts \u00b7 Single section",
+      "valid": true
+    },
     "spin48_left": {
       "finding": "One whole 47.6 MP frame from the same athletic front.",
       "jobs": [
@@ -1056,6 +1074,7 @@
     "capture48_rear": "Lower, centred opaque blue with a soft top edge and clear outer hips. The top remains broad. Inspect the ankles and both thumbs against the front.",
     "capture48_rear2": "Naming the areas explicitly broadens the upper corners and raises the top. The waist and shoulder outline stay close to the previous rear.",
     "capture48_rear3": "Affirmative wording with the same landmarks and repeated coverage instructions. The patch widens further, especially lower down. Do not select this for a smaller footprint.",
+    "capture48_rear4": "No seat or turntable instruction. The area fell 13.0% against Original and 43.0% against Anatomy. The top still sits slightly higher than Original. Knees, fingers and the gap between the legs differ. Colour only, no prediction of depth or normals.",
     "capture48_right": "Increased forward projection. The nearer arm now hides the far hand. Both feet still appear at distinct heights. Compare the lower edge of the chest and where the pigment ends behind the hip.",
     "capture48_right135": "The top corner climbs farther onto the near hip. The face turns too far towards profile. The pedestal disappears although the prompt is unchanged apart from direction.",
     "capture48_right45": "More forward projection requested. The pelvis appears closer to front than the head. Check the wide near palm and the different toe directions before scoring this as a 45\u00b0 view.",
@@ -1127,10 +1146,12 @@
     "pilot": "8e7cf369ccd5fcd20d052ad8658b0fa473d3beaa51ba10fbcc2645aa30cdca88",
     "profiles": "590fc1ee39a628b2a99aa78c485f331a057136f5a3596141cc2044972c67f413",
     "rearAngles": "55935538592442a91a9d85de07449913fd83f87206928e173552f868be5e550b",
+    "rearAudit": "cfae75d0584b21b04f977904a3c8b5d15235eb86d1d4aa523fd361dbc137fc04",
     "rearFields": "edd08275b4fef2dd51d7b6a39af08b5f2c0e9ece78bcdc9630a63c2b0e73a5f1",
     "review_final": "eb85408c08f6e9031c1cc9510ce2c0222723de5896e12bba68ea170ee485e91e",
     "review_pilot": "874c0059f89c393f6277b746f0d4d45b3083d416b98e9ec36c59f078d312e18c",
     "rims": "790f1ce25baf2e22ef6744f588ff57cd998a1b9e7e9a7d8495a6ed8512c4d075",
+    "singleRear": "1ce4df4ad56afa6a72541cf063a3dfa5da32dcbcd6b2a775af2b47b5e79a9510",
     "sources": "c3c49cd5f7fbe2c323d81b0993317dd2f6a855545b0d5525f586951b241c5b90",
     "starter": "e9c73ee2aef755e742c60cdc87cf5355fe3a970ada043714e659c1b595e9002a"
   },

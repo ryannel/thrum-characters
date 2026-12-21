@@ -145,11 +145,12 @@ def camera_prompt(view):
         "An unretouched scan photograph without text.")
 
 
-def camera_spec(view,anchor,sha,sampler="lcm"):
+def camera_spec(view,anchor,sha,sampler="lcm",*,prompt=None):
     """One named and digest-bound source. No adjacent generated views."""
     if len(sha)!=64 or anchor not in {"portrait48","scan48","even48","fade48","inset48","compact48","blend48","active48"}:
         raise ValueError("Unknown front")
-    prompt=camera_prompt(view)
+    if prompt is None:
+        prompt=camera_prompt(view)
     return dict(prompt=prompt,guides=[anchor+".png"],sampler=sampler,size=SIZE,view=view,
                 angle=list(VIEWS[view]),seed=EDIT_SEED,source="direct",anchor=sha)
 
@@ -259,18 +260,24 @@ def elevated(view,*,positive=True):
 
 
 def prescribed(name):
+    # Current briefs go to ComfyScript verbatim. Keep old camera receipts
+    # reproducible without applying historical substitutions to new work.
+    if name.startswith("capture48_clean_") or name in {"capture48_rear4","capture48_rear5"}:
+        from h3_brief import brief, camera_job
+        view=name.removeprefix("capture48_clean_") if name.startswith("capture48_clean_") else "rear"
+        inward=name=="capture48_rear5"
+        if name!=camera_job(view,inward=inward):
+            raise ValueError("Reuse the saved front and rear")
+        return camera_spec(view,ANCHOR,ANCHOR_SHA,prompt=brief(view,inward=inward))
     view=name.removeprefix("capture48_")
-    if name in {"capture48_rear2","capture48_rear3","capture48_rear4"}:
+    if name in {"capture48_rear2","capture48_rear3"}:
         view="rear"
     if name=="capture48_high2":
         view="high"
     if name==view or view not in VIEWS or view=="front":
         raise ValueError("Unknown camera")
     spec=camera_spec(view,ANCHOR,ANCHOR_SHA)
-    if name=="capture48_rear4":
-        from h3_brief import brief
-        spec["prompt"]=brief(view)
-    elif name=="capture48_high2":
+    if name=="capture48_high2":
         spec["prompt"]=elevated("high")
     elif name=="capture48_rear3":
         spec["prompt"]=positive_rear()

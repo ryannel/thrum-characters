@@ -73,6 +73,9 @@ export function parse(query){
     }else if(k==='chapter'){
       if(!Object.hasOwn(chapters,v))throw Error('Unknown evidence chapter')
       s.chapter=v
+    }else if(k==='prompts'){
+      if(v!=='1')throw Error('Invalid prompt display')
+      s.prompts=v
     }else if(['a','b','person','u','v','region','l','r','on','note','cause','study','native','free','areas','set','tab','evidence','guide'].includes(k))s[k]=v.slice(0,220)
   }
   if(!regions.includes(s.region)||[s.a,s.b,s.set].some(k=>k!==undefined&&!/^[a-f0-9]{64}$/.test(k))||
@@ -93,6 +96,16 @@ export function url(s){
   for(const [k,v] of Object.entries(s))if(v!=null&&v!==defaults[k]&&v!=='')q.set(k,v)
   q.sort()
   return '?'+q
+}
+// Preserve the submitted strings, including whitespace and picture tokens.
+// Gold indicates sentences absent in the other prompt, independent of order.
+export function comparePrompts(a,b){
+  const sentences=text=>text.split(/(?<=[.!?])(?=\s)/u)
+  const parts=[sentences(a),sentences(b)]
+  return parts.map((lines,i)=>{
+    const other=new Set(parts[1-i].map(t=>t.trim()))
+    return lines.map(text=>({text,changed:!other.has(text.trim())}))
+  })
 }
 export function focus(frame,region,kind){
   const [x,y,w,h]=frame.box,mid=x+w/2
@@ -191,6 +204,22 @@ export function bodySampleQuery(person,data,region){
     state[i?'Y':'y']=(p.pixel[1]+.5-cy)/span
   }
   return state
+}
+// A projected colour patch is resampled into the first camera. Show the
+// actual native centre in each photograph, before the resampling.
+export function nativeSampleQuery(person,sample,site,report){
+  if(report.name!==person||sample.views.length!==2)throw Error('Different sample subject or pair')
+  const pair=sample.views.map((angle,i)=>{
+    const f=report.frames[angle],pixel=sample.pixels[i]
+    if(!f||f.job!==sample.jobs[i]||f.source!==sample.files[i]||
+        pixel.length!==2||pixel.some((p,k)=>!Number.isInteger(p)||p<0||p>=f.size[k]))throw Error('Wrong photograph or pixel for '+angle)
+    return {angle,pixel}
+  })
+  const boxes=Object.fromEntries(pair.map(p=>[p.angle,report.frames[p.angle].box]))
+  const q=bodySampleQuery(person,{boxes,source:sample.display,mesh:sample.fit,windows:{[site]:{pair}}},site)
+  q.note=site+' target · each source pixel is centred. Check the surrounding features.'
+  q.cause='Projected with '+sample.fit+'. Camera or shape errors can put the two centres on different anatomy.'
+  return q
 }
 export function edgeQuery(person,key,row,angle,band){
   const example=row.edges[angle].bands[band].example

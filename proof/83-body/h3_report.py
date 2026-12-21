@@ -64,6 +64,9 @@ def report(book):
     final=read("final")
     rear=read("singleFields" if "singleFields" in ids else "rearFields")
     rear_photos=read("singleRear") if "singleRear" in ids else rear
+    colour=read("rearAudit")
+    if colour["sourceReport"]!=ids["singleRear"] or colour["views"]!=rear_photos["views"]:
+        raise ValueError("Rear texture screen used different photographs")
     profiles=read("profiles")
     sources=read("sources")
     production=book["groups"]["final"]["jobs"]
@@ -108,12 +111,13 @@ def report(book):
                    jobs=costs),
         cameras={k:dict(job=f["job"],estimated=f["camera"],check=camera_flags(f["camera"]),
                         edges=f.get("edge",[])) for k,f in final["frames"].items()},
-        rear={k:dict(shape=f["posterior"],edges=rear["frames"].get(k,{}).get("edge"))
+        rear={k:dict(shape=f["posterior"],edges=rear["frames"].get(k,{}).get("edge"),
+                     texture=colour["frames"][k]["rearRead"])
               for k,f in rear_photos["frames"].items()},
         profiles={k:f["profile"] for k,f in profiles["frames"].items() if "profile" in f},
         surfaces=surfaces,eligible=sources["sourceArea"],lastCandidate=sources["uniqueArea"],
         texture={name:samples(read(name)) for name in ("native","oppositeSkin")},
-        ids={k:ids[k] for k in ("final","rearFields","singleRear","singleFields","sources","review_pilot",
+        ids={k:ids[k] for k in ("final","rearFields","singleRear","singleFields","rearAudit","sources","review_pilot",
                               "review_final","native","oppositeSkin") if k in ids})
 
 

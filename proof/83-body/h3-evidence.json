@@ -397,13 +397,13 @@
       "workerUSD": 0.4794
     },
     "includingComparisons": {
-      "captures": 13,
+      "captures": 14,
       "mapped": 13,
       "seconds": {
-        "image": 3370.11,
+        "image": 3652.78,
         "models": 276.5
       },
-      "workerUSD": 0.623
+      "workerUSD": 0.6713
     },
     "jobs": {
       "blend48": {
@@ -445,6 +445,10 @@
       "capture48_rear3": {
         "image": 261.513,
         "models": 18.662
+      },
+      "capture48_rear4": {
+        "image": 282.675,
+        "models": null
       },
       "capture48_right": {
         "image": 261.584,
@@ -516,9 +520,11 @@
     "final": "aabf397add7c367d99fa2e2cd4ad8925585bd81660ff9ece393b6b044145c502",
     "native": "2ba7b2ed4a4d44ae8870cd8391507d05d038005089710af730fa383559b93c80",
     "oppositeSkin": "63f45fa9618360a515a545c46cdb13f8f3f1c45a01eaed7a7eed108f1ccfaca1",
+    "rearAudit": "cfae75d0584b21b04f977904a3c8b5d15235eb86d1d4aa523fd361dbc137fc04",
     "rearFields": "edd08275b4fef2dd51d7b6a39af08b5f2c0e9ece78bcdc9630a63c2b0e73a5f1",
     "review_final": "eb85408c08f6e9031c1cc9510ce2c0222723de5896e12bba68ea170ee485e91e",
     "review_pilot": "874c0059f89c393f6277b746f0d4d45b3083d416b98e9ec36c59f078d312e18c",
+    "singleRear": "1ce4df4ad56afa6a72541cf063a3dfa5da32dcbcd6b2a775af2b47b5e79a9510",
     "sources": "c3c49cd5f7fbe2c323d81b0993317dd2f6a855545b0d5525f586951b241c5b90"
   },
   "lastCandidate": {
@@ -583,6 +589,23 @@
         "top": 0.41929,
         "upper": 0.58372,
         "width": 0.60698
+      },
+      "texture": {
+        "clear": {
+          "0": 0.546693,
+          "10": 0.367898,
+          "15": 0.268584,
+          "5": 0.459758
+        },
+        "fade": 61,
+        "pixels": 1901380,
+        "radius": 78.76,
+        "regular": 0.388183,
+        "seat": 2,
+        "soft": 0.42436,
+        "strong": 0.331513,
+        "upper": 0.308837,
+        "words": 288
       }
     },
     "Original": {
@@ -611,6 +634,23 @@
         "top": 0.42632,
         "upper": 0.47319,
         "width": 0.48019
+      },
+      "texture": {
+        "clear": {
+          "0": 0.698528,
+          "10": 0.543551,
+          "15": 0.455221,
+          "5": 0.623772
+        },
+        "fade": 40,
+        "pixels": 1898702,
+        "radius": 78.76,
+        "regular": 0.25439,
+        "seat": 2,
+        "soft": 0.279148,
+        "strong": 0.217225,
+        "upper": 0.483963,
+        "words": 279
       }
     },
     "Positive": {
@@ -639,6 +679,51 @@
         "top": 0.41868,
         "upper": 0.58605,
         "width": 0.62093
+      },
+      "texture": {
+        "clear": {
+          "0": 0.516375,
+          "10": 0.334975,
+          "15": 0.233912,
+          "5": 0.428453
+        },
+        "fade": 61,
+        "pixels": 1901298,
+        "radius": 78.7,
+        "regular": 0.422208,
+        "seat": 2,
+        "soft": 0.458185,
+        "strong": 0.359696,
+        "upper": 0.29482,
+        "words": 288
+      }
+    },
+    "Single": {
+      "edges": null,
+      "shape": {
+        "area": 0.0067744,
+        "height": 1920,
+        "hip": 430,
+        "top": 0.42292,
+        "upper": 0.41163,
+        "width": 0.42558
+      },
+      "texture": {
+        "clear": {
+          "0": 0.705597,
+          "10": 0.54723,
+          "15": 0.457422,
+          "5": 0.628737
+        },
+        "fade": 87,
+        "pixels": 1912740,
+        "radius": 79.28,
+        "regular": 0.222534,
+        "seat": 0,
+        "soft": 0.261356,
+        "strong": 0.167082,
+        "upper": 0.471033,
+        "words": 103
       }
     }
   },

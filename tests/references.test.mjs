@@ -1,7 +1,20 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {nativeSampleQuery,comparePrompts} from '../proof/82-references/state.js'
 import {editionIndex,edgeQuery,bodySampleQuery,patchQuery,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery,pairedDecision,subsets,sumRays,paintRays,openingGuide,scoreOpening} from '../proof/82-references/state.js'
+
+test('submitted prompt comparisons keep decimal values and exact text through a bookmarked change',()=>{
+  const texts=['Keep <Picture 1>.  A 1.5 m panel.\nOne photograph.', 'One photograph. A 1.5 m panel.']
+  const [a,b]=comparePrompts(...texts)
+  assert.deepEqual([a,b].map(row=>row.map(d=>d.text).join('')),texts)
+  assert.deepEqual(a.map(s=>s.changed),[true,false,false])
+  assert.ok(b.every(s=>!s.changed))
+  const s=parse('?u=Original&v=Single&region=Hips&prompts=1&free=1&on=b&mx=1&my=2&l=colour&r=textureMargin')
+  assert.equal(s.prompts,'1')
+  assert.deepEqual(parse(url(s)),s)
+  assert.throws(()=>parse('?prompts=not-a-flag'))
+})
 
 test('the evidence guide restores the chosen topic and rejects invalid links',()=>{
   const s=parse('?batch=approved&guide=1&chapter=clothing&tab=shift')
@@ -211,6 +224,24 @@ test('body samples return to the two cameras at the actual native pixel centres'
     assert.ok(Math.abs((p.pixel[0]+.5)+v.left-320)<1e-8)
     assert.ok(Math.abs((p.pixel[1]+.5)+v.top-240)<1e-8)
   }
+})
+
+test('photographic samples trace their original pixels independent of atlas coordinates',()=>{
+  const sample={views:['Front','L 45'],pixels:[[3018,1015],[2691,1017]],fit:'a'.repeat(64),display:'1'.repeat(64),
+    files:['2'.repeat(64),'3'.repeat(64)],jobs:['frontal','rotated']}
+  const report={name:'orla',frames:Object.fromEntries(sample.views.map((v,i)=>[v,{
+    box:[300+137*i,215,4900,7711],job:sample.jobs[i],source:sample.files[i],size:[5632,8448]
+  }]))}
+  const s=parse(url(nativeSampleQuery('orla',sample,'Cheek',report)))
+  assert.deepEqual([s.a,s.b,s.u,s.v,s.on,s.mx,s.my],[sample.display,sample.display,...sample.views,'a',3018,1015])
+  for(const [i,name] of sample.views.entries()){
+    const v=viewport(s,i,report.frames[name],'body',610,410,2)
+    const [x,y]=sample.pixels[i]
+    assert.ok(Math.abs((x+.5)*v.scale+v.left-305)<1e-8)
+    assert.ok(Math.abs((y+.5)*v.scale+v.top-205)<1e-8)
+  }
+  assert.throws(()=>nativeSampleQuery('orla',{...sample,files:sample.files.slice().reverse()},'Cheek',report))
+  assert.throws(()=>nativeSampleQuery('orla',{...sample,pixels:[[0,0],[5632,0]]},'Cheek',report))
 })
 
 test('cheek trace returns both native source coordinates after affine registration',()=>{

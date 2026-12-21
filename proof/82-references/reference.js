@@ -1,4 +1,6 @@
 import {editionIndex,edgeQuery,bodySampleQuery,patchQuery,groups,chapters,pairedDecision,regions,clamp,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery,subsets,paintRays,sumRays,openings,openingGuide,scoreOpening} from './state.js'
+import {nativeSampleQuery,comparePrompts} from './state.js'
+const nativeReports=new Map()
 const $=id=>document.getElementById(id)
 const names=['a','b'],angles=['u','v'],channels=['l','r']
 const pct=n=>(100*n).toFixed(1)+'%'
@@ -286,6 +288,9 @@ function draw(){
       if(f.form)label.push(f.angle.join('° / ')+'° · '+(s[channels[i]]==='design'?'Signed sheet':'Prescribed camera'))
       else if(f.sample)label.push(f.sample.views[+s[channels[i]].startsWith('oblique')]+' · native window')
       else if(s[channels[i]].startsWith('mesh'))label.push('Mannequin · inferred')
+      else if(f.rearRead&&s[channels[i]]==='textureMargin')label.push('Candidate colour · '+(100*f.rearRead.clear[10]).toFixed(2)+'%')
+      else if(f.result&&/^(requested|joints)Error$/.test(s[channels[i]]))label.push('Withheld outline · '+pct(f.result.diagnostic[s[channels[i]].replace('Error','')]))
+      else if(f.sources&&s[channels[i]].startsWith('skin'))label.push('Projected sources · reloaded GLB')
       else if(f.result&&/^(raw|guard|broad|volume|surfaceSupport)/.test(s[channels[i]]))label.push('Reloaded GLB · '+(f.result.used?'fit':'withheld'))
       else if(f.probe&&['before','colour'].includes(s[channels[i]]))label.push(s[channels[i]]==='before'?'First input':'Second input')
       else if(s[channels[i]]!=='colour')label.push(({guide:'Camera guide',deviation:'Fixed camera',candidate:'Interior only',
@@ -452,9 +457,50 @@ function bitGrid(original){
   const packed=ctx.getImageData(0,0,image.width,image.height).data
   return {image,packed,buffer:ctx.createImageData(image.width,image.height),windows:null}
 }
+function showPrompts(tabs){
+  const box=$('prompts'),items=[frame(0),frame(1)]
+  box.replaceChildren()
+  box.hidden=true
+  if(items.some(t=>!t.graph||!t.study?.prompt)){
+    delete s.prompts
+    return
+  }
+  const split=comparePrompts(...items.map(t=>t.study.prompt))
+  function display(){
+    box.hidden=!s.prompts
+    toggle.setAttribute('aria-pressed',String(!!s.prompts))
+  }
+  const toggle=button(tabs,'Prompts',()=>{
+    if(s.prompts)delete s.prompts
+    else s.prompts='1'
+    display()
+    save()
+  })
+  toggle.setAttribute('aria-controls','prompts')
+  for(const [i,t] of items.entries()){
+    const panel=document.createElement('article')
+    const title=document.createElement('strong'),meta=document.createElement('span'),p=document.createElement('p')
+    title.textContent=names[i].toUpperCase()+' · '+s[angles[i]]
+    meta.textContent=' · '+t.study.prompt.trim().split(/\s+/).length+' words · '+t.study.sampler+' · seed '+(t.study.seed??12345)
+    const rewrite=split[i].every(d=>d.changed)
+    if(rewrite)meta.textContent+=' · All sentences differ'
+    else if(split[i].some(d=>d.changed))meta.textContent+=' · Gold sentences appear only here'
+    else if(items[0].study.prompt===items[1].study.prompt)meta.textContent+=' · Same text'
+    for(const d of split[i]){
+      const piece=d.changed&&!rewrite?document.createElement('mark'):document.createTextNode('')
+      piece.textContent=d.text
+      p.append(piece)
+    }
+    p.tabIndex=0
+    panel.append(title,meta,p)
+    box.append(panel)
+  }
+  display()
+}
 function showH3(){
   const set=catalog.orla,tabs=$('tabs')
   tabs.replaceChildren()
+  showPrompts(tabs)
   const history=document.createElement('details')
   const summary=document.createElement('summary')
   summary.textContent='Earlier trials'
@@ -496,6 +542,18 @@ function showH3(){
     const single=pick('singleFields')||pick('singleRear')
     const rear=single||pick('rearFields')||pick('afterRear')
     pair('Rear change',rear,rear,'Hips',{u:'Original',v:single?'Single':'Positive',free:1})
+    if(f.posterior){
+      const audit=pick('rearAudit')
+      const left=s.u!==v&&set['h3-rearAudit']?.views.includes(s.u)?s.u:v==='Original'?'Single':'Original'
+      pair('Rear colour',audit,audit,'Hips',{u:left,v,free:1})
+      pair('Usable pixels',audit,audit,'Hips',{u:left,v,l:'textureMargin',r:'textureMargin',free:1})
+      pair('Show margin',audit,audit,'Hips',{u:v,v,r:'textureMargin'})
+      const measured=pick('singleFields')||pick('rearFields')
+      const hasBoth=measured&&[left,v].every(k=>set[pick('singleFields')?'h3-singleFields':'h3-rearFields'].views.includes(k))
+      const compare=hasBoth?{u:left,v,free:1}:{u:'Original',v:'Anatomy',free:1}
+      pair(hasBoth?'Rear normals':'Earlier normals',measured,measured,'Hips',{...compare,l:'nearNormal',r:'nearNormal'})
+      pair(hasBoth?'Rear depth':'Earlier depth',measured,measured,'Hips',{...compare,l:'nearDepth',r:'nearDepth'})
+    }
     if(pick('sources')){
       const angle=set['h3-sources'].views.includes(v)?v:'Rear'
       pair('Colour sources',pick('sources'),pick('sources'),'Fit',{u:angle,v:angle,l:'skinFour',r:'skinTen'})
@@ -586,6 +644,15 @@ function showH3(){
     pair('Skin samples',pick('pores'),pick('pores'),'Fit',{u:'Cheek',v:'Cheek',r:'obliqueColour'})
   }
   if(f.sample){
+    for(let k=0;k<2;k++){
+      const sample=frame(k).sample
+      if(!sample?.display||k===1&&s.a===s.b&&s.u===s.v)continue
+      const q=nativeSampleQuery('orla',sample,s[angles[k]],nativeReports.get(sample.display))
+      const a=document.createElement('a')
+      a.textContent=s.a===s.b&&s.u===s.v?'Original pixels':names[k].toUpperCase()+' · originals'
+      a.href=url(q)
+      tabs.append(a)
+    }
     if([pick('native'),pick('oppositeSkin')].includes(id)){
       const peer=set[id===pick('native')?'h3-oppositeSkin':'h3-native']
       if(peer?.views.includes(v)){
@@ -775,6 +842,19 @@ function showH3(){
         const d=rows[i].frames[k].posterior
         return [k,...[d.top,d.upper,d.width,d.area/first.area].map(n=>(100*n).toFixed(2)+'%')]
       }))
+    if(f.rearRead){
+      $('edgeTable').hidden=false
+      $('reason').textContent=rows[i].finding
+      if([s.l,s.r].includes('textureMargin')){
+        $('reason').textContent+=' Green passes the colour screen. Amber is within 1% of figure height of a rejected pixel. Blue shades show the centre and fade. Grey fails the warm colour check.'
+      }
+      $('reason').textContent+=' Only Original, Anatomy and Positive have depth and normal predictions. Single has colour only.'
+      table('edgeNumbers','Native RGB, inner 80% of hip width, from 38% to 55% of figure height. Each margin column counts the warm pixels that remain. Upper window ends at 50% of height with a 1% margin. Fade is the median distance from faint to strong blue on the top edge.',
+        ['Rear wording','Words','Top fade','No margin','0.5%','1%','1.5%','Upper window'],rows[i].views.map(k=>{
+          const d=rows[i].frames[k].rearRead
+          return [k,d.words,d.fade+' px',...[d.clear[0],d.clear[5],d.clear[10],d.clear[15],d.upper].map(n=>(100*n).toFixed(2)+'%')]
+        }))
+    }
   }
   if(Number.isFinite(f.profile?.blueSpan)&&!f.camera){
     $('angleTable').hidden=false
@@ -882,6 +962,7 @@ async function update(){
       Object.assign(channelLabels,{skinFour:'Colour sources · 4',skinSix:'Colour sources · 6',skinLevel:'Colour sources · 8',skinTen:'Colour sources · 10',skinStable:'Colour sources · both poses'})
     }
     if(row.h3Study)Object.assign(channelLabels,{guide:'3D camera guide',nearNormal:'Torso normals',nearDepth:'Torso depth',nearBend:'Torso change',normal:'Normals',depth:'Relative depth',control:'Normal change · spot',controlZ:'Depth change · spot',spot:'Test input',excluded:'Fit exclusions',deviation:'Guide mismatch',candidate:'Interior colour'})
+    if(f.rearRead)channelLabels.textureMargin='Texture margin'
     if(f.probe)Object.assign(channelLabels,{before:'First input',colour:'Second input',control:'Normal change',controlZ:'Depth change'})
     if(f.window)Object.assign(channelLabels,{normal:'Full frame · normals',depth:'Full frame · depth',nearNormal:'Crop · normals',nearDepth:'Crop · depth',fullContext:'Full with backdrop',cropContext:'Crop with backdrop'})
     if(row.form)Object.assign(channelLabels,{colour:'Plain surface',normal:'Mesh normals',depth:'Mesh depth',labels:'Small colour layer',bands:'Wide colour layer',design:'Signed sheet',difference:'Outline error',blocking:'H3 position guide'})
@@ -1812,6 +1893,11 @@ async function start(){
     }
   }
   rows=await Promise.all(names.map(k=>json('data/'+s[k]+'.json')))
+  const sources=new Set(rows.flatMap(r=>Object.values(r.frames).map(f=>f.sample?.display).filter(Boolean)))
+  for(const key of sources){
+    if(!/^[a-f0-9]{64}$/.test(key))throw Error('Invalid photograph reference')
+    if(!nativeReports.has(key))nativeReports.set(key,await json('data/'+key+'.json'))
+  }
   if(report?.transfer)for(const [i,row] of rows.entries()){
     if(s[names[i]]===report.keys[report.roles[1]])for(const [angle,item] of Object.entries(report.transfer))row.frames[angle].images.transfer=item.mask
   }
