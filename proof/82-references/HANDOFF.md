@@ -2,6 +2,12 @@
 
 Start with the [reviewed cast](http://127.0.0.1:5204/references/?batch=approved) or the [recipe and alternatives](http://127.0.0.1:5204/references/?batch=approved&guide=1). The [roadmap](../../docs/roadmap.md#phase-2-human-reference-generation) tracks completion. [Sanaa and Lev](http://127.0.0.1:5204/references/?batch=first) are the original pre-decision records from `f86bac3`. The test used the [frozen contract](freeze.md) from commit `a42e04d`. Both decisions refer to the unmodified originals. Both subjects are reserved again for the end of Phase 3. Use only the [development five](http://127.0.0.1:5204/references/?batch=development) when work on that phase begins.
 
+## Character design
+
+Orla’s garage look is a separate, unapproved design proposal. The earlier technical sets do not establish her likeness. With the original portrait and private `inputs/orla/fieldlook/first` receipt and image in place, run `.venv/bin/python proof/82-references/look_review.py proof/82-references/orla-look.json` offline and open the printed link. Check Fit, Face and Cheek at 1∶1. The source and result have 474 and 385 pixels between pupils respectively. Finer eye and skin features visibly soften. This single draw cannot isolate the cause.
+
+Follow the [casting skill](../../.agents/skills/thrum-casting/SKILL.md) before any new work. The original 8K request cost an estimated $0.379. The CLI now plans 2K only. Wait for sign-off on the full-body design before technical turns. Keep the original portrait as the face reference.
+
 ## Reopen
 
 From the repository root, use the [installed tools](../../README.md#install-the-tools) and the existing server. Start it only if needed.

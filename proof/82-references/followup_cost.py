@@ -18,7 +18,9 @@ def costs():
     for row in original["attempts"]:
         old = previous.pop(tuple(row[k] for k in ("name", "role", "attempt")), None)
         if old is None:
-            extra.append(row)
+            # Clothed design proposals are priced separately in look_review.py.
+            if not row["role"].startswith("fieldlook"):
+                extra.append(row)
         elif old != row:
             raise ValueError("Original receipt changed")
     if previous:
