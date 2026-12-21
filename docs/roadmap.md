@@ -91,6 +91,8 @@ Start with Nano Banana and keep the base hairless until Phase 7. Judge [candidat
 
   - 21 December 2026 · [One signed-design 8K turn](http://127.0.0.1:5204/references/?person=orla&a=c8736989d0eecb8a5e3b0ec98a97cf2b2e541c2c45578872f00cb1fab4026055&b=abd8c71bdaef7089ac5d68f172df1b4ee763d14c0c7241d82fafc9b8707276c5&region=Face) preserved a recognisable face at 3,073 px body height. Freckles, hand pose, hip coverage and camera pitch still need scrutiny. [Replay and limits](../proof/82-references/HANDOFF.md#orla-ten-view-trial). Colour only, no fit or technical approval.
 
+  - 21 December 2026 · Reject the individual Nano Banana views. [The profile](http://127.0.0.1:5204/references/?X=-0.050128845334335176&Y=-0.15405794143962137&Z=10.965159777110046&a=fcaf62c63f50a815684c7bef7d4c310e49cae39f52e9b2546201a95dc349b14d&b=fcaf62c63f50a815684c7bef7d4c310e49cae39f52e9b2546201a95dc349b14d&free=1&person=orla&u=Left&x=-0.050128845334335176&y=-0.15405794143962137&z=10.965159777110046) shows cloth stitching. [The back](http://127.0.0.1:5204/references/?person=orla&a=db4f4477900595eb1abb4a6cc9286de0e9fe45cd9a7c200fae60151f19f5b902&b=db4f4477900595eb1abb4a6cc9286de0e9fe45cd9a7c200fae60151f19f5b902&u=Left&v=Rear) contradicts the side band. Eight of ten cameras returned images, including a weak high view. The normal request returned `image_safety`, the depth request `image_other`. Keep the signed sheet. [Capture evidence and open-weight comparison](../proof/83-body/HANDOFF.md) remain separate from sculpt approval. No RunPod trial yet.
+
 ### Earlier Phase 2 evidence
 
 The completed 2.1–2.7 trials below used the earlier inputs. Their approvals cover the recorded technical experiments only. Keep both holdouts reserved.

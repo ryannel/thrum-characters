@@ -516,12 +516,12 @@ def send(folder, details, data):
     if shutil.disk_usage(ROOT).free < 400_000_000:
         raise RuntimeError("Insufficient free disk space")
     parts = []
-    if data:
+    for raw in (data if isinstance(data, tuple) else (data,) if data else ()):
         parts.append(
             dict(
                 type="image",
-                mime_type="image/jpeg" if data.startswith(b"\xff\xd8") else "image/png",
-                data=base64.b64encode(data).decode(),
+                mime_type="image/jpeg" if raw.startswith(b"\xff\xd8") else "image/png",
+                data=base64.b64encode(raw).decode(),
             )
         )
     body = dict(
