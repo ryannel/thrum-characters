@@ -497,6 +497,14 @@
       "image.png": "58b3d8557e3eb43ca4264c342e13b3c72776ec23493f415459b0b1934f6f178a",
       "receipt.json": "fc23cff65cdb0156ac949b26282fbc77d236b4590d25d3a35b6e89b79cc24f4a"
     },
+    "shot_orla_left45_frame": {
+      "fields.json": "910a0bd32411d7402184ecc930609e6e54d38e8b8938904dc286f29faa606bcd",
+      "fields.npz": "71d126abb9058fe7f4633105debcd624a2befcb73185fc4de2078c3490bd13e0",
+      "graph.json": "ffa093f947181fbd0adb823f60448ec3bde38a16a047aee05e787c768a789eea",
+      "guide.png": "881da8423c6d8b14231ac7a422694521ea35e7f873fc8d412efac032ef9f5c2e",
+      "image.png": "bdd39fbe357c0882dce68d3c432bf44e5464c194e9ed69b00aea473004b73188",
+      "receipt.json": "e74a5cc2e1cc05eb777e2d47ba92ebb6a5f9b93df1986b9de819e6a4a5dc7c0b"
+    },
     "shot_orla_left45_guide": {
       "fields.json": "80c9bacfb70d06491fbbe6b5499fa6038940df11f4a18882468cfc3b551332f3",
       "fields.npz": "7c0284580f5b24ef7bb31ea3d1256128645d8a4ce14175c2d404c4a5b74eb295",
@@ -528,6 +536,14 @@
       "guide.png": "0208a8adfab1722fe3d48d2d6fb9d73683724a98f64825bbcbc60c9e80b77145",
       "image.png": "676f8e00a93cca78d9e30e5c9d3d315f50d6e2c737350fa3c1b934496fc7fdf3",
       "receipt.json": "e4ff3485d2290740faf3637f9fba3746efce1ee6308137ff2318f8d5a39c69d1"
+    },
+    "shot_orla_right135_frame": {
+      "fields.json": "c0e6ea4019a6290090433ff1ab1a09f797ecc3ae8dd8fa95782c1f7911f3117a",
+      "fields.npz": "db8f8950b345e71efb695251901b0f38551e60ecbed07fb21301b98f5d2a37a2",
+      "graph.json": "82df7a3419bbe83de55aaa36bdcde9cb3b517037ca92bcebc385d452065bc2bb",
+      "guide.png": "832b5a967cf4bc65ddf152969a5354d76dca08a338fdb43190b0a8b384cb9d1d",
+      "image.png": "ae69e1a2125ed4b14562e00e2ca506365aa0eb9091a221ce2b90a8e2c4ecda00",
+      "receipt.json": "250b83b874fa2fde83b463cf1573ad7df596e90479e1964a58ee705b01716e86"
     },
     "spin48_left": {
       "fields.json": "249d2731884b8edbe4baed90439d0a71a19196eb44c744ad1d46c5bf24f7a547",
@@ -969,6 +985,28 @@
       "poseAnchor": "Right",
       "profiles": true,
       "title": "Orla \u00b7 Upper edge checks",
+      "valid": true
+    },
+    "orbitFrame": {
+      "arcs": true,
+      "bilateral": true,
+      "calibrate": true,
+      "finding": "Keep the standard grey body for camera cues and use the original photograph for stance. L 45 reaches only about 32\u00b0 by limb widths. R 135 turns its head much farther than its torso. Reject both as primary cameras. Retain the former as an independent photograph for prediction checks.",
+      "jobs": [
+        "blend48",
+        "shot_orla_left45_frame",
+        "capture48_right",
+        "shot_orla_right135_frame",
+        "capture48_rear4"
+      ],
+      "notes": {
+        "capture48_rear4": "Selected coverage. The median normal change at the upper edge is 0.58\u00b0 against 0.76\u00b0 nearby. Its depth step is 1.03\u00d7 nearby. No clear hard upper seam in these predictions. Check the leg gap, thumbs and ankles against the front."
+      },
+      "outline": "violet",
+      "poseAnchor": "Right",
+      "profiles": true,
+      "rangeAxes": true,
+      "title": "Orla \u00b7 Framing only",
       "valid": true
     },
     "orbitGuides": {
@@ -1474,6 +1512,7 @@
     "oppositeSkin": "63f45fa9618360a515a545c46cdb13f8f3f1c45a01eaed7a7eed108f1ccfaca1",
     "orbitDetail": "dd27cd9abb3d844f0a8af9e2b58c8c463de359b4a67ad68de517eb4deac42c35",
     "orbitEdges": "2c4982c6b65746e8afed34dded6c1e6004566b729c3cea3f27a707aeea9619a7",
+    "orbitFrame": "ad4ef93b5ea65e19527c47e640e2613fc30c756d676e6441f43fb0214e9ba1a1",
     "orbitGuides": "7965b849d998cced095217061c81dd803cdf3f2436ebd0f0dcae63e7b6e5ab8c",
     "orbitLevel": "4e44f18e4cf21f83ec50bb9cae0c467318a308d2bc04be1715ac513f72c6da39",
     "orbitMasks": "61da368da9a2f37f51cf855d8d8127c06a5043a48f013da6518a0ef8c82979a5",

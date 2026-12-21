@@ -52,3 +52,21 @@ dialog form{float:right}dialog h2{margin:0;font-size:20px;font-weight:550}
 [hidden]{display:none!important}
 @media(max-width:950px){article a{display:none}header{gap:6px}#cards,#facts{gap:5px}article div{padding:0 6px}figure{height:42vw}article p{margin:6px}#facts,.hint{font-size:12px}}
 @media(max-width:650px){#cards{grid-template-columns:1fr 1fr}#cards article:first-child{grid-column:span 2}figure{height:48vw}article:first-child figure{height:37vw}#facts{grid-template-columns:1fr}#annotation label{flex-basis:100%}header nav{order:4;width:100%}#subjects button{font-size:12px;padding:5px}#modes button{font-size:12px}#modes{width:100%}.tools label:first-of-type{margin-left:0}}
+
+.ordered header{padding:9px 0;gap:12px}
+.ordered header a{margin-left:0}
+.ordered #subjects{flex:1;min-width:170px;max-width:100%;overflow:auto;flex-wrap:nowrap}
+.ordered #subjects button{flex:none}
+.ordered #subjects button[aria-pressed=true]{order:-1}
+#sequence{margin:12px 0 0;border-bottom:1px solid var(--edge);padding-bottom:9px}
+#commits{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:5px}
+#commits button{white-space:nowrap;flex:0 0 auto;font-variant-numeric:tabular-nums}
+#lock{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;font-size:13px;margin-top:8px;color:var(--soft);font-variant-numeric:tabular-nums}
+#lockState{color:var(--mint)}
+#lockState.warn{color:var(--gold)}
+#native{margin-left:auto}
+.ordered .tools{margin:9px 0}
+.ordered #history{max-width:210px}
+.ordered figure{height:clamp(310px,calc(100svh - 400px),54vw)}
+@media(max-width:950px){.ordered header #subjects{order:5;flex:1 0 100%}.ordered header a:first-of-type{margin-left:auto}.ordered figure{height:43vw}}
+@media(max-width:650px){.ordered header{gap:7px}.ordered header a,.ordered header span{font-size:11px}.ordered figure{height:48vw}.ordered article:first-child figure{height:34vw}}

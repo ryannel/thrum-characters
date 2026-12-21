@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {modes,matched,clamp,restore,serialize,viewport,defaultPair,historyLabel,choices} from './state.js'
+import {modes,matched,clamp,restore,serialize,viewport,defaultPair,historyLabel,choices,sequenceSteps} from './state.js'
 import {outline} from './overlay.js'
 import {fillGuide} from './guide.js'
 const $=id=>document.getElementById(id)
@@ -117,6 +117,7 @@ async function panel(canvas,entry){
     camera.near=.001
     camera.far=distance*2
     camera.updateProjectionMatrix()
+    uniforms.distanceToOrigin.value=distance+frame.camera.offset[2]
     uniforms.light.value=s.light*Math.PI/180
     uniforms.mode.value=Object.keys(modes).indexOf(s.mode)
     renderer.render(asset.scene,camera)
@@ -149,9 +150,37 @@ function draw(){
     s.mode==='errors'?'Registered image · drag to pan · scroll to zoom':
     'Matched camera · drag clay to orbit · scroll to zoom · Shift-drag to pan')
 }
+function progress(f){
+  if(current.closure){
+    $('lockState').textContent='Separate closure · '+current.closure.index+' inputs'
+    $('lockState').classList.add('warn')
+    const row=current.diagnostic.changed[f.name]
+    $('gain').textContent=row?f.name+' · '+row.lost.toLocaleString('en')+' rays lost · '+
+      row.medianMm.toFixed(1)+' mm median change on shared hits':'Independent view · excluded from this closure'
+    return
+  }
+  if(!current.sequence)return
+  const {index,total,reference,control}=current.sequence
+  const {stage}=current.diagnostic
+  const checks=Object.values(stage.verified||{})
+  const ok=checks.length===2*index&&checks.every(row=>!row.changed&&!row.filled)
+  $('lockState').textContent=ok?index+' of '+total+' locked · 1× and 2×':'Check locks'
+  $('lockState').classList.toggle('warn',!ok)
+  const here=stage.after
+  const first=stage.before
+  $('gain').textContent=stage.view+' · '+(first?
+    pct(first.iou)+' → '+pct(here.iou)+' overlap · '+here.gained.toLocaleString('en')+' new hits':
+    'Hollow · '+stage.support.toLocaleString('en')+' pixels lack depth')+
+    ' · '+current.stats.topology.components+' components'
+  const native=$('native')
+  native.hidden=!reference||control.includes(f.name)
+  if(!native.hidden)native.href='/references/?'+new URLSearchParams({
+    person:current.subject.split('-')[0],a:reference,b:reference,u:f.name,v:f.name,l:'colour',r:'normal'})
+}
 function display(){
   const f=current.frames[s.v]
   if(!f)throw Error('Camera absent on this build')
+  progress(f)
   document.body.dataset.mode=s.mode
   document.body.dataset.source=s.source
   if(!f.images[s.source])throw Error('Missing requested field '+s.source)
@@ -181,7 +210,11 @@ function display(){
   const pose=angle?' · yaw '+angle[0]+'°, pitch '+angle[1]+'°':''
   const bias=current.subject.endsWith('-common')?' Raw nominal camera. No fitted depth offset.':current.absolute?' Known metric range.':f.used?
     ' Depth offset '+mm(f.bias)+' from the fixed seed.':' Nominal view. No fitted depth offset.'
-  $('detail').textContent=current.subject.startsWith('orla-h3-')&&!f.used?
+  $('detail').textContent=current.closure?
+    current.decision+' '+f.name+pose+'. The selected view shows the original field. Scores use the same camera as the ordered fit.':
+    current.sequence?
+    'Frame '+f.name+pose+'. The left panel shows the original field. Scores use all valid samples, including misses, within '+mm(current.stats.views[f.name].depth.tolerance)+' and 25°. The depth origin is estimated. A lock preserves the first triangle, range and empty rays at 1× and 2×. It does not certify agreement with the photograph.':
+    current.subject.startsWith('orla-h3-')&&!f.used?
     'Only outline overlap is comparable on this unused view. Its monocular depth origin is arbitrary. '+f.name+pose+'. '+current.rights+'.':
     current.outlineOnly&&f.newOutlineIoU==null?
     'Only masks are scored.'+pose+'. The estimated camera is shared by all rough fits. Compare the requested angles with the search in the record.':
@@ -248,6 +281,29 @@ async function start(){
   records=await Promise.all([s.a,s.b].map(k=>json(link(k+'.json'))))
   current=records[1]
   if(!matched(...records))throw Error('Different cameras or scale')
+  if(current.closure){
+    document.body.classList.add('ordered')
+    $('sequence').hidden=false
+    button('commits','Compare with locked parent',()=>go({a:current.parent}))
+    const parent=await json(link(current.parent+'.json'))
+    for(const step of sequenceSteps(parent,current.parent,catalog)){
+      const b=button('commits',(step.v+1)+' '+step.name,()=>{
+        location.search=serialize({...initial,a:step.a,b:step.b,v:step.v,light:s.light})
+      })
+      b.disabled=!step.a||!step.b
+    }
+  }else if(current.sequence){
+    document.body.classList.add('ordered')
+    $('sequence').hidden=false
+    for(const step of sequenceSteps(current,s.b,catalog)){
+      const b=button('commits',(step.v+1)+' '+step.name,()=>{
+        location.search=serialize({...initial,a:step.a,b:step.b,v:step.v,light:s.light})
+      })
+      b.title='Compare before and after adding '+step.name
+      b.disabled=!step.a||!step.b
+      selected(b,step.b===s.b)
+    }
+  }
   if(current.outlineOnly){
     if(['depth','normal'].includes(s.mode))throw Error('This review has outlines only')
     for(const option of $('source').options)option.disabled=['depth','normal'].includes(option.value)
@@ -270,7 +326,7 @@ async function start(){
     if(row.task.startsWith('2.') && subject!==current.subject)continue
     const study=subject.replace(/^orla-h3-/,'')
     if(study==='direct'&&subject!==current.subject&&catalog.some(r=>r.subject==='orla-h3-blend'))continue
-    const label=study===subject?row.title:({'direct':'First fit','blend':'Colour test',
+    const label=study===subject?row.title:({'direct':'First fit','blend':'Colour test','sequence':'Orla · View locks',
       'sweep':'Orla · level views','final':'Orla · full turn','volume':'Orla · depth test'})[study]||'Orla · '+study
     const tab=button('subjects',row.task+' '+label,()=>{location.search='?subject='+encodeURIComponent(subject)})
     if(row.task.localeCompare('1.4',undefined,{numeric:true})<0)findings.before(tab)
@@ -288,7 +344,7 @@ async function start(){
   $('history').value=current.calibration
   $('history').onchange=()=>{
     const rows=groups.get($('history').value)
-    location.search=serialize({...defaultPair(rows),v:s.v})
+    location.search=serialize({...defaultPair(rows),v:Math.min(s.v,rows[0].views-1)})
   }
   $('angles').style.setProperty('--count',current.frames.length)
   for(const id of ['a','b']){

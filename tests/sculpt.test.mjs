@@ -1,9 +1,23 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {restore, serialize, viewport, matched, defaultPair, choices, historyLabel} from '../proof/81-sculpt/state.js'
+import {restore, serialize, viewport, matched, defaultPair, choices, historyLabel,sequenceSteps} from '../proof/81-sculpt/state.js'
 import {projectMask, difference} from '../proof/81-sculpt/overlay.js'
 import {comparisons} from '../proof/81-sculpt/guide.js'
 const catalog=['new','old'].map(key=>({key,subject:'sample',calibration:'fixed'}))
+test('ordered review compares the actual incoming frame and never adds an unused camera',()=>{
+  const rows=[3,2,1].map(n=>({subject:'sample-sequence',key:'s'+n,fitCount:n,calibration:'set',
+    stage:'near-0'+n,views:4}))
+  const record={...rows[1],sequence:{profile:'near',index:2,total:3},
+    frames:['Front','Side','Back','Check'].map(name=>({name}))}
+  const others=[{...rows[0],key:'other',stage:'range-03'},{...rows[0],key:'wrong',calibration:'other'}]
+  assert.deepEqual(sequenceSteps(record,'s2',[...others,...rows]),[
+    {name:'Front',a:'s1',b:'s1',v:0},{name:'Side',a:'s1',b:'s2',v:1},
+    {name:'Back',a:'s2',b:'s3',v:2}
+  ])
+  assert.deepEqual(defaultPair(rows),{a:'s1',b:'s3'})
+  assert.equal(historyLabel(rows),'3 steps · near')
+  assert.deepEqual(sequenceSteps({},'',rows),[])
+})
 test('review location pins both builds, camera, mark, light and separate conjecture',()=>{
   const s=restore('?a=old&b=new&v=2&light=0&pitch=-6.2&x=.3&z=4&mode=normal&source=depth&mx=0&my=.2&note=hole&cause=A%26B',catalog)
   assert.deepEqual(restore(serialize(s),catalog.slice().reverse()),s)

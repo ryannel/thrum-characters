@@ -1,5 +1,9 @@
 # Orla • individual cameras after sign-off
 
+Start with the [ordered capture and sculpt](ORBIT.md#a-locked-surface-from-one-view-at-a-time). Use the control manifest for reproduction and the working manifest for the current plan. The exact [first stamp](ORBIT.md#first-stamp) and [closed fits](ORBIT.md#closing-the-surface-separately) answer different questions. Never swap in a closed fit for a locked stage. Keep earlier records, cameras and source bytes intact. The newest experiments are restricted to Orla. Both holdouts remain reserved.
+
+Run `THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_replay.py --history --check` to audit the private bank before a replay. Recreate a screenshot with `.venv/bin/python proof/83-body/h3_review_check.py --browser '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' 'study=URL'` using a pinned local URL. This check allows only the loopback viewer.
+
 21 December 2026 · [Current production path](../../docs/roadmap.md#current-production-path) · [Open weights and RunPod](open-weights.md)
 
 The [camera-first pair](ORBIT.md#camera-first) finally shows the crown and soles. Verify the direction of the whole subject, including shoulder and wrist spans. The point map reports much shallower inclinations. For new poses the user requested the stock MakeHuman HM08 shape, unadjusted, in grey. Keep the opaque blue instruction in the prompt. The pose guide is never a source of vertices. Compare the head study’s open front and cumulative locks on one character before expanding to the other four. Measure what each view adds and test shorter sets. The ten cameras are a baseline.

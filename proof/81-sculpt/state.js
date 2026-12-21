@@ -12,6 +12,11 @@ export function defaultPair(rows) {
     first=group.filter(r=>r.absolute).sort((a,b)=>a.fitCount-b.fitCount||b.step-a.step)[0]
   }
   const pool=group.filter(r=>r.calibration===first.calibration)
+  if(first.subject?.endsWith('-sequence')){
+    const steps=pool.filter(r=>r.stage.split('-').slice(0,-1).join('-')===first.stage.split('-').slice(0,-1).join('-')).sort((a,b)=>a.fitCount-b.fitCount)
+    if(pool.every(r=>r.fitCount===1))return {a:pool.at(-1).key,b:pool[0].key}
+    return {a:steps[0].key,b:steps.at(-1).key}
+  }
   const stage=name=>pool.find(r=>r.stage===name)
   if(stage('raw')&&stage('guard'))return {a:stage('raw').key,b:(stage('volume')||stage('broad')||stage('guard')).key}
   if(stage('4-both')&&stage('8-fit'))return {a:stage('4-both').key,b:stage('8-fit').key}
@@ -22,12 +27,27 @@ export function defaultPair(rows) {
 
 export function historyLabel(rows) {
   const r=rows[0]
+  if(r.subject?.endsWith('-sequence')){
+    const final=rows.filter(s=>!s.stage.startsWith('shell-')).reduce((a,b)=>a.fitCount>=b.fitCount?a:b,r)
+    return final.fitCount===1?'Hollow front':final.fitCount+' steps · '+final.stage.split('-')[0]
+  }
   if(r.subject?.endsWith('-common'))return 'Matched cameras'
   if(r.subject==='orla-camera-test')return 'Extra cameras'
   if(r.outlineOnly)return 'Design check'
   if(r.absolute)return (1000*r.step).toFixed(1)+' mm · '+r.fitCount+' fit'
   if(r.fitCount<r.views)return r.fitCount+' fit · '+(r.views-r.fitCount)+' withheld'
   return rows.some(t=>t.stage==='nominal')?'Aligned':'Initial'
+}
+
+export function sequenceSteps(record,key,catalog){
+  if(!record.sequence)return []
+  const {profile,total,family}=record.sequence
+  const rows=catalog.filter(r=>r.subject===record.subject&&r.calibration===record.calibration&&
+    r.stage.startsWith(profile+'-')&&(family?r.stage.split('-')[1]===family.slice(0,16):r.stage.split('-').length===2))
+  return record.frames.slice(0,total).map((f,i)=>{
+    const find=n=>record.sequence.index===n?key:rows.find(r=>r.fitCount===n)?.key
+    return {name:f.name,a:find(Math.max(1,i)),b:find(i+1),v:i}
+  })
 }
 
 // A change of validation code can re-register identical exports. Avoid

@@ -91,3 +91,45 @@ Open the [ten-camera control](http://127.0.0.1:5204/references/?person=orla&a=da
 | Low | −135.3 / −33.3 | Soles visible. Depth slope is shallow |
 
 The table is a joint fit against two axes for screening. The sequential solver cannot use the right camera before its turn. It starts with the paired spans against the front alone. The silhouette bracket in the reference viewer is also diagnostic only.
+
+## Framing only
+
+The [revised grey controls](http://127.0.0.1:5204/references/?person=orla&a=ad4ef93b5ea65e19527c47e640e2613fc30c756d676e6441f43fb0214e9ba1a1&b=ad4ef93b5ea65e19527c47e640e2613fc30c756d676e6441f43fb0214e9ba1a1&u=L+45&v=R+135&free=1&l=colour&r=colour) give the stock projection only the camera and give the photograph the arm position, stance and identity. The measured turns were 30.1° and −155.0°. The latter turns the head farther than the torso. Equivalent outline fits give 31.6° and −155°. Reject both as primary cameras. Retain the former as an independent photograph for checks. They used 580.35 seconds of colour time. Both had their own maps.
+
+## A locked surface from one view at a time
+
+Run from the root with the approved private files restored. No provider, GPU inference or editor is needed. The baseline uses nine observations of the ten distinct directions. The original R 135 fails the head and body span check. Excluding that input is explicit. Two other H3 photographs are for checks only and do not enter the solver. These checks test a different rendering of the character near a familiar direction. They do not measure error against a physical body.
+
+```sh
+export THRUM_OFFLINE=1
+.venv/bin/python proof/83-body/h3_sequence.py --subject proof/83-body/orla-orbit-control.json --order front --profile range
+.venv/bin/python proof/83-body/h3_sequence.py --subject proof/83-body/orla-orbit-control.json --order front --profile relief
+.venv/bin/python proof/83-body/h3_sequence.py --subject proof/83-body/orla-orbit-control.json --order front left45 right45 rear right left left135 high low --profile bounded --held capture48_left45 capture48_right45 --out .cache/body83/sequence/tri9.json
+.venv/bin/python proof/83-body/h3_closure.py .cache/body83/sequence/tri9.json --counts 4 6 9
+```
+
+Append `--plan` to the sequence command to see the ordered list without building. The cache hashes the code, map and photo, observation, environment, prefix and numerical options. A new code revision emits new review links. The original links below remain pinned to the measured exports. The sequence command reloads the GLB and checks every prior observation. Use the numbered row to change stages and the thumbnails to hold the geometry fixed while changing camera. Use **Mark a spot**, enter an observation, then **Copy link**.
+
+### First stamp
+
+Compare [raw and integrated front](http://127.0.0.1:5204/sculpt/?a=c519662ca5504a5668f8929dd4ab5cb2c9deba03d7fdb8679777071072e07b2c&b=2c13dd59f113b78fb5e13df95f6c37bc038b85e715380198ba78f4be41cfae70&v=0) or [orbit the open sheet](http://127.0.0.1:5204/sculpt/?a=c519662ca5504a5668f8929dd4ab5cb2c9deba03d7fdb8679777071072e07b2c&b=2c13dd59f113b78fb5e13df95f6c37bc038b85e715380198ba78f4be41cfae70&v=0&yaw=66). The head study's range mesh has 320,870 triangles on complete 2 × 2 cells. Four extra subpixel triangles support narrow tips. All 163,463 foreground samples and all empty rays agree. There are 161,626 valid depth samples. The other 1,837 inherit nearest range for the rim only. No rear is inferred here. The literal depth stamp matches all original samples, but only 37.44% of its geometric normals are within 25° of the predicted normal field. Diagonal ridges are visible. With screened normal integration at 9 mm and gradual filtering across pigment, 97.41% are within 25°. Median absolute range change is 0.92 mm and the 95th percentile is 4.67 mm. This is agreement with predictions at a nominal 1.71 m design height. It is not scanner accuracy.
+
+### Adding observations
+
+[Before and after L 45](http://127.0.0.1:5204/sculpt/?a=0e53ebe2dc7da947933ea634f63e5b783e1695134efdea12461de0891db455a1&b=35968c271c6d866b6d054957c267855a27ebfd764f297e6246b24c081743b162&v=1) uses the same camera for both surfaces. The head registration estimates the incoming camera against the previous surface and holds out triangle IDs in every fitting pass. Median joint error fell from 6.96 px to 5.65 px. The oblique gained 32,340 hits and reached 96.04% overlap. It still missed 621 samples, and 5,801 of its 5,851 excess samples were already occupied by the front. Future geometry cannot remove them without breaking an earlier lock. The comparison at the [original front](http://127.0.0.1:5204/sculpt/?a=0e53ebe2dc7da947933ea634f63e5b783e1695134efdea12461de0891db455a1&b=35968c271c6d866b6d054957c267855a27ebfd764f297e6246b24c081743b162&v=0&mode=errors&source=mask) has zero changed first-hit triangles, depths or empty rays at 1× and 2×. The front also has a continuous geometric shadow veto. The other cameras only have the two sampled checks. No colour texture is baked onto the GLB.
+
+The wrapper uses the head study's `depth.relief`, `depth.turn`, `depth.registration`, `depth.accumulate`, `depth.locks`, `depth.occlusion` and `depth.extension`. New vertices are tested again after rounding to the actual GLB coordinates. A floating-point precision change on JSON reload originally changed tied triangles at half pixels. The solver now uses the same precision after deserialisation and the regression test checks triangle IDs.
+
+The [unrestricted diagnostic](http://127.0.0.1:5204/sculpt/?a=f116854ba4b30b7056b15664c11ebcaa28489fd0765b3a66ad93f5412074a78a&b=cf2593a609f6f4643953ddedacb7e86a76715aa124e9fdd8e5b16a42f2c1db38&v=5) accepts disconnected surfaces up to 0.51 m behind the world origin. A [36 mm limit](http://127.0.0.1:5204/sculpt/?a=5693f9342bab04c39fa8cce86f5f804dc597a075f81e576f63465eedcf793d5b&b=fdf0f0cf3a5c92b6a815a3ea027465d861b432f62d2f0ed6715b095e51ae7668&v=5) on the difference from the incoming range removes these but also loses real coverage. Moving the profiles and back first lowered final mean unused-oblique overlap from 87.4% to 82.1%. The [bounded order](http://127.0.0.1:5204/sculpt/?a=287a009cc9175c2c0144b5406e0ee7299dddce8487a78450a384daef9379cda6&b=d210912ff88dfa0f8073df45ec6aa1d90da06d7032a38cd72a17220ad727ccfd&v=1) uses front, both obliques, rear, profiles, a rear oblique, high and low. It reaches 90.0% and 85.1% overlap on the two check photographs at four steps. Five more steps add under 0.1 percentage point to that mean. Look at surface orientation as well. A rear-facing view can see the back of a paper-thin front even though the body is open.
+
+### Closing the surface separately
+
+[Locked patches and separate closed fit](http://127.0.0.1:5204/sculpt/?a=cb3e2c0a25cec7bd3ffe3190138061c66409a933024380f46d0d66f7916a6caf&b=26a962928e658597996ce95c714f298bc90b33d84a3594831a03b593a0ee1320&v=1) use identical observations, cameras and scale. The head signed-distance field, exterior extraction, outline refinement and normal integration run on each accepted prefix. Each closure starts from the original observations with the same calibrated poses. It deliberately does not overwrite or certify the exact locks. The step size is 6 mm. Only the closed outputs have one component and no boundary edges. They merge fingers and soften the face. The [four and six image profiles](http://127.0.0.1:5204/sculpt/?a=06fcbd2294dd8fe5dd33aa05bc5b480eb83f622c57ea489dc4528fbf029bd508&b=26a962928e658597996ce95c714f298bc90b33d84a3594831a03b593a0ee1320&v=4) and [six and nine on a separate photograph](http://127.0.0.1:5204/sculpt/?a=26a962928e658597996ce95c714f298bc90b33d84a3594831a03b593a0ee1320&b=e04dd2232a295741de8b6541588cd52e71e61a57e56a41a897814fa17db526bd&v=10) show the trade.
+
+| Views | Final volume | Front samples lost | Median front shift | Unused L / R overlap | Unused L / R within 25° |
+| --- | --- | --- | --- | --- | --- |
+| 4 | 71.4 L | 3,067 | 2.5 mm | 89.8 / 87.7% | 89.5 / 84.0% |
+| 6 | 70.8 L | 3,807 | 3.8 mm | 89.1 / 88.8% | 88.5 / 85.2% |
+| 9 | 65.6 L | 5,441 | 4.4 mm | 88.3 / 87.8% | 88.6 / 83.4% |
+
+Six has a small advantage for predicting these particular outlines. None passes all views. The upper and lower angles help display the soles and shoulders, but using every contour can overconstrain the solid. A simultaneous camera fit with the head calibration routine improved some training scores yet reduced the nine-view unused overlaps to 85.6% and 84.1%. Keep that fit experimental. Never use a screenshot, the projected guide or a later photograph as the first stamp.

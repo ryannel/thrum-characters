@@ -1,0 +1,150 @@
+"""Close an accepted prefix independently. Never promote this result as a view lock."""
+import argparse
+from dataclasses import replace
+from pathlib import Path
+import numpy as np
+
+from h3_sequence import (HERE, HOME, OUTPUT, ROOT, LIMIT, Camera, Cache, Surface, key, read,
+                         atomic, encode, digest, read_photo, working_view, fit, checks, fingerprint)
+from depth.shell import field, surface, outline, normal_fit
+from sculpt.sequence import on_grid
+
+
+def read_build(home, name):
+    file = home/'review'/(name+'.json')
+    if not name.isalnum() or len(name)!=64 or digest(file)!=name:
+        raise ValueError("Restore the locked record")
+    return read(file)
+
+
+def read_mesh(home, record):
+    path = home/'review'/record['glb']
+    if path.name!=record['glb'] or digest(path)!=path.stem:
+        raise ValueError("Wrong sculpt")
+    return Surface.reload(path)[0]
+
+
+def observations(home, series, pins):
+    """Validate all camera and field identities before comparing stages."""
+    last = series['stages'][-1]
+    end = read_build(home,series['builds'][last['log']['view']])
+    raw,working = [],[]
+    for i,f in enumerate(end['frames']):
+        name = f['name']
+        src = read_photo(f['job'],pins,end['span'],name)
+        view = replace(src.view,camera=Camera(**f['camera']))
+        if any(f[k]!=v for k,v in view.record().items()):
+            raise ValueError("Original field no longer matches "+name)
+        raw.append(view)
+        if i<len(series['stages']):
+            stage = series['stages'][i]
+            if not f['used'] or stage['log']['view']!=name or stage['camera']!=f['camera']:
+                raise ValueError("Order or pose changed")
+            src = replace(src,view=view,meta=stage['meta'])
+            opts = series['options']
+            v = working_view(src,opts['length'],mute=opts['mute'])
+            working.append(field.Exposure(name,v.camera,v.foreground,v.z,v.normal,v.valid))
+        elif f['used']:
+            raise ValueError("An independent check entered the fit")
+    return raw,working
+
+
+def movement(before,after,views):
+    out = {}
+    for v in views:
+        a,x = on_grid(v.camera,before,v.z.shape)
+        b,y = on_grid(v.camera,after,v.z.shape)
+        joint = (a>=0)&(b>=0)
+        changed = np.abs(x[joint]-y[joint])*1000
+        out[v.name] = dict(common=int(joint.sum()),changed=int((changed>0).sum()),
+            medianMm=float(np.median(changed)),p95Mm=float(np.percentile(changed,95)),
+            lost=int(((a>=0)&(b<0)).sum()),added=int(((a<0)&(b>=0)).sum()))
+    return out
+
+
+def close(exposures,step,*,span=.38,blur=.86,passes=4,steps=2):
+    """Use the head field at a physical scale suitable for body parts.
+
+    Span here sets local integration lengths, not the character's height.
+    """
+    data,origin = field.field(exposures,step,span,truncation=.16,slack=.04)
+    v,t = surface.exterior(data,origin,step,blur=blur,close=1)
+    del data
+    v = outline.fit_outline(v,t,exposures,span,step,passes=passes)
+    v = normal_fit.refine(v,t,exposures,span,step,steps=steps)
+    return Surface(v.astype('f').astype(float),t,np.zeros(len(v),'f'))
+
+
+def one(cache, series, accepted, raw, exposures, count, settings, environment):
+    before = read_mesh(cache.home,accepted)
+    if not 3<=count<=len(exposures) or count!=accepted['sequence']['index']:
+        raise ValueError("Check count")
+    inputs = exposures[:count]
+    def run(out):
+        model = close(inputs,**settings)
+        support = fit.support(model,raw[:count],LIMIT)
+        # Mark every unsupported vertex of a closed estimate as inferred.
+        model = replace(model,prior=(support==0).astype('f'))
+        path = out/'surface.glb'
+        model.export(path,support)
+        actual,seen = Surface.reload(path)
+        if not all(np.array_equal(a,b) for a,b in (
+            (actual.xyz,model.xyz),(actual.faces,model.faces),(support,seen),(actual.prior,model.prior))):
+            raise ValueError("Changed GLB")
+        detail = surface.topology(actual.xyz,actual.faces)
+        if not detail['closed']:
+            raise ValueError("Not a single closed exterior")
+        return dict(topology=actual.topology(),audit=detail,changed=movement(before,actual,raw[:count]),
+                    unknown=int((seen==0).sum()))
+    folder,result = cache.stage("Extract closed "+str(count),dict(
+        solver=accepted['solver'],settings=settings,environment=environment),run)
+    def score(out):
+        actual,_ = Surface.reload(folder/'surface.glb')
+        return checks.measure(actual,raw,LIMIT)
+    checked,stats = cache.stage("Score closed "+str(count),dict(
+        solver=folder.name,frames=accepted['calibration']),score)
+    glb = cache.blob(cache.read(folder/'surface.glb'),'glb')
+    first = result['changed'][raw[0].name]
+    record = dict(accepted,stage=f"shell-{count:02d}-{settings['step']}",step=settings['step'],
+        source="Closed estimate",label=f"{count:02d} · Closed · {1000*settings['step']:g} mm",
+        note=f"Separate extraction. Front lost {first['lost']:,} pixels. Median shared depth change {first['medianMm']:.1f} mm.",
+        decision="The head solver closed the observed fields into a new surface. No view lock applies. Pink marks vertices without support within 20 mm.",
+        glb=glb,solver=folder.name,check=checked.name,parent=series['builds'][raw[count-1].name],
+        diagnostic=result,settings=settings,
+        stats=dict(topology=result['topology'],views=stats,unsupported=result['unknown'],supplied=result['unknown']))
+    record['closure'] = record.pop('sequence')
+    k = cache.blob(encode(record),'json').split('.')[0]
+    entry = dict({name:record[name] for name in ('subject','title','task','stage','label','registration','calibration')},key=k)
+    atomic(cache.home/'review/catalog'/(k+'.json'),encode(entry))
+    return dict(build=k,**result)
+
+
+def build(series,counts,settings,home=HOME):
+    cache = Cache(home,False)
+    env = fingerprint()
+    env['shell'] = {p.name:digest(p) for p in (ROOT/'pipeline/depth/shell').iterdir()
+                    if p.suffix in ('.py','.cpp','.h')}
+    env['adapter'] = digest(Path(__file__))
+    raw,exposures = observations(home,series,read(HERE/'h3-turns.json')['files'])
+    output = dict(calls=0,retries=0,usd=0,settings=settings,stages={})
+    for n in counts:
+        parent = series['builds'][raw[n-1].name]
+        accepted = read_build(home,parent)
+        if accepted['registration']!=read_build(home,series['builds'][raw[0].name])['registration']:
+            raise ValueError("Registration changed")
+        row = one(cache,series,accepted,raw,exposures,n,settings,env)
+        output['stages'][str(n)] = row
+        print(n,row['topology'],round(row['audit']['volume']*1000,1),'L',flush=True)
+        print(f"http://127.0.0.1:5204/sculpt/?a={parent}&b={row['build']}&v=0",flush=True)
+    return output
+
+
+if __name__=='__main__':
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('history',type=Path)
+    cli.add_argument('--counts',nargs='+',type=int,required=True)
+    cli.add_argument('--step',type=float,default=.006)
+    cli.add_argument('--out',type=Path)
+    args = cli.parse_args()
+    output = build(read(args.history),args.counts,dict(step=args.step))
+    atomic(args.out or OUTPUT/(args.history.stem+'-closed.json'),encode(output))
