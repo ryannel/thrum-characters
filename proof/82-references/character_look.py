@@ -18,7 +18,9 @@ def portrait(brief):
 
 
 def plan(brief):
-    if set(brief) != {"subject", "slot", "portrait", "identity", "build", "wardrobe"}:
+    fields = {"subject", "slot", "portrait", "identity", "build", "wardrobe"}
+    build_first = brief.get("layout") == "build-first"
+    if set(brief) != fields | ({"layout"} if build_first else set()):
         raise ValueError("Use a fresh visual brief with identity, build and wardrobe")
     image = portrait(brief)
     prompt = "\n\n".join(
@@ -30,6 +32,17 @@ def plan(brief):
             "Stand facing the camera, weight evenly distributed, arms slightly clear of the waist, hands and feet visible. Relaxed shoulders, head level. Plain light grey background, even soft daylight. One vertical frame, hair to soles with clear margins. Level 70 mm lens at mid-height. No text or insets.",
         ]
     )
+    if build_first:
+        prompt = "\n\n".join(
+            [
+                "Photograph one full-length fictional adult for a 3D body and garment fit study. The specified body silhouette is the primary design requirement.",
+                brief["build"],
+                brief["wardrobe"],
+                "Use the supplied headshot for facial likeness and hair only. Design the entire physique below the jaw independently according to the fit description above. Match face and body skin tone.",
+                brief["identity"],
+                "Standing relaxed and facing directly forward, arms angled out 12 degrees with visible grey space from waist and hips, fingers loose, feet hip-width apart. Eye contact. Complete figure including all fingers, hair and soles with narrow margins. Camera level at waist height with 85 mm portrait lens. Light grey studio, soft diffuse light. Crisp natural photographic detail. Single vertical photo, no writing or graphics.",
+            ]
+        )
     return dict(
         subject=brief["subject"],
         role=brief["slot"],

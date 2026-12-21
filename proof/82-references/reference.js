@@ -985,7 +985,7 @@ const sheetViews={
   shift:['±1% shift','colour-tolerance','Front','one','tolerance']
 }
 function menu(current){
-  const looks=catalog.orla?.fieldlook2?.lineup
+  const looks=catalog.orla?.fieldlook2?.revised||catalog.orla?.fieldlook2?.lineup
   if(looks)button($('people'),'Wardrobe',()=>navigate({looks}),s.looks===looks)
   const sameCast=groups.approved&&current.split('.').sort().join('.')===groups.approved.split('.').sort().join('.')
   if(current&&!sameCast)button($('people'),'All sets',()=>navigate({batch:current}),s.batch===current)
@@ -1200,43 +1200,55 @@ async function showLooks(current){
   menu(current)
   $('copy').onclick=copy
   const batch=$('batch'),faces=s.tab==='faces'
+  const revisions=items.filter(v=>v.history?.length)
+  const neck=s.tab==='neck',changes=s.tab==='changes'||neck
+  if(changes&&!revisions.length)throw Error('This lineup has no earlier renders')
   batch.classList.add('looks')
+  batch.classList.toggle('changes',changes)
   batch.querySelector('h1').textContent='Wardrobe proposals'
   batch.querySelectorAll('details,.table').forEach(el=>el.hidden=true)
-  const total=items.every(item=>item.usd!=null)?' · $'+items.reduce((sum,item)=>sum+item.usd,0).toFixed(2)+' estimated':''
-  $('totals').textContent='5 portraits · 5 full-length renders · 2K'+total
-  for(const [tab,label] of [[undefined,'Design heights'],['fit','Equal heights'],['faces','Compare faces']]){
+  const attempts=items.flatMap(item=>[...(item.history||[]),item])
+  const total=attempts.every(item=>item.usd!=null)?' · $'+attempts.reduce((sum,item)=>sum+item.usd,0).toFixed(2)+' estimated':''
+  $('totals').textContent='5 portraits · '+attempts.length+' renders including revisions · 2K'+total
+  const tabs=[[undefined,'Design heights'],['fit','Equal heights'],['faces','Compare faces']]
+  if(revisions.length)tabs.push(['changes','Before and after'],['neck','Face and neck'])
+  for(const [tab,label] of tabs){
     button($('browse'),label,()=>navigate({looks:s.looks,tab}),s.tab===tab)
   }
   $('mapKey').hidden=false
-  $('mapKey').textContent=faces?'Original above, full-body crop below. Select a face to compare native detail.':
+  $('mapKey').textContent=neck?'First full-body crop on the left, selected revision on the right. Match eye spacing and inspect the cheeks, jaw and neck together.':changes?'First proposal on the left, selected revision on the right. Matched hair-to-sole height. Select a pair for closer inspection.':faces?'Original above, full-body crop below. Select a face to compare native detail.':
     (s.tab==='fit'?'Figures shown at equal height. ':'Scaled from hair to soles using proposed heights. Hair and footwear affect the comparison. ')+
     'Select a character to inspect the full render beside the original portrait.'
-  const cards=await Promise.all(items.map(async item=>{
-    const {name,a,b,top,sole,cm,outfit}=item
+  const cards=await Promise.all((changes?revisions:items).map(async item=>{
+    const {name,a,b,cm,outfit}=item
     const node=document.createElement('a'),caption=document.createElement('strong'),label=document.createElement('span')
-    node.href=url({person:name,a,b,region:faces?'Face':'Fit'})
+    node.href=url({person:name,a:changes?item.history[0].b:a,b,region:faces||neck?'Face':'Fit'})
     caption.textContent=title(name)+'   ·   '+cm+' cm ↗'
     label.textContent=outfit
     node.append(caption)
-    for(const key of faces?[a,b]:[b]){
+    const frames=faces?[{b:a,slot:'portrait'},item]:changes?[item.history[0],item]:[item]
+    for(const {b:key,slot='fieldlook2',top,sole} of frames){
       if(!/^[a-f0-9]{64}$/.test(key))throw Error('Invalid asset key')
       const row=await json('data/'+key+'.json'),frame=row.frames.Front
-      if(row.name!==name||row.role!==(key===b?'fieldlook2':'portrait'))throw Error('Wrong wardrobe source')
+      if(row.name!==name||row.role!==slot)throw Error('Wrong wardrobe source')
       const image=new Image()
       image.src='data/'+frame.images.colour
       await image.decode()
       const canvas=document.createElement('canvas')
       canvas.width=480
-      canvas.height=faces?480:980
-      canvas.setAttribute('aria-label',title(name)+(key===a?' original':' proposal'))
+      canvas.height=neck?665:faces?480:980
+      canvas.setAttribute('aria-label',title(name)+(key===a?' original':key===b?' proposal':' first proposal'))
       const ctx=canvas.getContext('2d')
       ctx.imageSmoothingQuality='high'
-      if(faces){
+      if(neck){
+        const {eyes:[x,y],pupil}=frame.face
+        const scale=480/(pupil*4.4)
+        ctx.drawImage(image,240-x*scale,192-y*scale,image.width*scale,image.height*scale)
+      }else if(faces){
         const [cx,cy,w]=focus(frame,'Face',row.kind)
         ctx.drawImage(image,cx-w/2,cy-w/2,w,w,0,0,480,480)
       }else{
-        const scale=(s.tab==='fit'?184:cm)*5/(sole-top)
+        const scale=(changes||s.tab==='fit'?184:cm)*5/(sole-top)
         ctx.drawImage(image,(480-image.width*scale)/2,960-sole*scale,image.width*scale,image.height*scale)
       }
       node.append(canvas)

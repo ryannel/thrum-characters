@@ -226,7 +226,7 @@ test('cheek trace returns both native source coordinates after affine registrati
 
 test('wardrobe view pins a lineup and preserves comparison mode',()=>{
   const key='c'.repeat(64)
-  for(const tab of ['','&tab=fit','&tab=faces']){
+  for(const tab of ['','&tab=fit','&tab=faces','&tab=changes','&tab=neck']){
     const state=parse('?looks='+key+tab)
     assert.equal(state.looks,key)
     assert.deepEqual(parse(url(state)),state)

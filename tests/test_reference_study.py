@@ -60,6 +60,13 @@ class LookTest(unittest.TestCase):
                 self.assertIn(brief[key], data["prompt"])
             with self.assertRaises(ValueError):
                 look.plan(dict(brief, setting="extra"))
+            alternate, original = look.plan(dict(brief, layout="build-first"))
+            self.assertEqual(original, image)
+            self.assertEqual(alternate["input"], data["input"])
+            self.assertLess(alternate["prompt"].index(brief["build"]),
+                            alternate["prompt"].index(brief["identity"]))
+            with self.assertRaises(ValueError):
+                look.plan(dict(brief, layout="invalid"))
             with self.assertRaisesRegex(ValueError, "Portrait changed"):
                 look.plan(dict(brief, portrait="changed"))
 
