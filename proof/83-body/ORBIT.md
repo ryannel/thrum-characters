@@ -157,3 +157,11 @@ export THRUM_OFFLINE=1
 .venv/bin/python proof/83-body/h3_sequence.py --subject proof/83-body/orla-orbit-control.json --order front left45 right45 rear right left --profile rim --held capture48_left45 capture48_right45 --out .cache/body83/sequence/rim6b.json
 .venv/bin/python proof/83-body/h3_closure.py .cache/body83/sequence/rim6b.json --counts 4 6 --paired
 ```
+
+## The hollow front at two scales
+
+Compare the [same face](http://127.0.0.1:5204/sculpt/?a=a278377c7ff4cebe9ad79a1a4df5ba0abdf9175dfd3a17ad2fe8b1714c5b350e&b=fe35c426684d805dbd51599332f67240897e249c5026c3c128f57fd7f3898fcf&v=0&z=6&x=.003&y=-.393) and [hand](http://127.0.0.1:5204/sculpt/?a=a278377c7ff4cebe9ad79a1a4df5ba0abdf9175dfd3a17ad2fe8b1714c5b350e&b=fe35c426684d805dbd51599332f67240897e249c5026c3c128f57fd7f3898fcf&v=0&z=7&x=-.343&y=.039) with and without gradients from windows of the original photograph. The 1,364 × 2,046 front takes its outline from the original RGB, its scale from the original whole-body range and a portion of the local direction field from two tighter predictions. Use the same camera and pixel centres. Discard local estimates with contradictory large-scale orientation. Keep dark enclosed pixels only where the original body mask and the darker return agree. Without this test, small holes passed through the irises.
+
+The first stamp has 653,464 occupied samples, 1,319,090 triangles and one component. The 8,372 occupied samples without valid range take neighbouring depth at the rim. Exact agreement with this **accepted** field says nothing about hidden form. The higher grid density and the crop predictions add no independent observation. The [closed alternative](http://127.0.0.1:5204/sculpt/?a=d594ccd8a12d08d53571f37cda37de72b726385bd0dd6bcd8625168a3c2cc46e&b=c75c9f93d3d99484c1e0e602d65ac7ed297eba156533b550e07946ecb6dd30ff&v=4) with the same front has Euler characteristic 2 at six inputs and a volume of 61.6 L at the design scale. Look for side ridges.
+
+Only re-fit a newly added profile against earlier cameras. Freezing the earlier transforms in the head bundle raised right outline overlap from 74.1% to 82.4% on the six-camera control, while retaining the right oblique at 93.4%. Doing this for every incoming camera after the first two hurt that oblique (90.8%). This is a choice made on development data.

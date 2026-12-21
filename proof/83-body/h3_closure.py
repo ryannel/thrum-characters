@@ -32,7 +32,8 @@ def observations(home, series, pins):
     raw,working = [],[]
     for i,f in enumerate(end['frames']):
         name = f['name']
-        src = read_photo(f['job'],pins,end['span'],name)
+        src = read_photo(f['job'],pins,end['span'],name,
+                         factor=series['options'].get('factor',1) if i==0 else 1)
         view = replace(src.view,camera=Camera(**f['camera']))
         if any(f[k]!=v for k,v in view.record().items()):
             raise ValueError("Original field no longer matches "+name)

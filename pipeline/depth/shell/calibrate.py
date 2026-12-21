@@ -215,7 +215,10 @@ def paired_report(plates, adjusted, *, adjusted_ranges=None):
 
 
 def bundle(exposures,span,*,schedule=((.032,3,5),(.016,4,5)),strength=.012,debug=False,
-           tangents=0.,tolerance=.043,**options):
+           tangents=0.,tolerance=.043,fixed=1,**options):
+    """Keep the first fixed cameras bit-identical, including their depth origins."""
+    if type(fixed) is not int or not 1<=fixed<len(exposures):
+        raise ValueError("Fix a nonempty prefix and leave at least one free camera")
     pivot=np.median(np.vstack([e.cloud(max(1,round(e.camera.scale*span*.1))) for e in exposures]),0)
     count=len(exposures)
     if tangents:
@@ -235,7 +238,7 @@ def bundle(exposures,span,*,schedule=((.032,3,5),(.016,4,5)),strength=.012,debug
             loss=0.
             for i,a in enumerate(plate):
                 for j,b in enumerate(plate):
-                    if i==j:continue
+                    if i==j or max(i,j)<fixed:continue
                     pair=link(a,b,span,**options)
                     if pair is None:continue
                     index=np.r_[7*i:7*i+7,7*j:7*j+7]
@@ -251,13 +254,14 @@ def bundle(exposures,span,*,schedule=((.032,3,5),(.016,4,5)),strength=.012,debug
             prior=strength*np.concatenate([len(e.xyz)/(limits**2) for e in plate])
             reg=h+np.diag(prior+.035*np.diag(h))
             grad=g+prior*par.ravel()
-            move=np.linalg.solve(reg[7:,7:],-grad[7:]).reshape(-1,7)
-            par[1:]+=np.clip(.85*move,-.6*limits,.6*limits)
-            par[1:]=np.clip(par[1:],-2.75*limits,2.75*limits)
+            start=7*fixed
+            move=np.linalg.solve(reg[start:,start:],-grad[start:]).reshape(-1,7)
+            par[fixed:]+=np.clip(.85*move,-.6*limits,.6*limits)
+            par[fixed:]=np.clip(par[fixed:],-2.75*limits,2.75*limits)
             if debug:
                 print("Adjust",pitch,it,round(loss,1),np.round(abs(move).max(axis=0),4))
     after=camera_report(test,span,par,pivot)
-    out=[replace(e,camera=test[i].cams[0]) if i else e for i,e in enumerate(exposures)]
+    out=[replace(e,camera=test[i].cams[0]) if i>=fixed else e for i,e in enumerate(exposures)]
     return out,dict(pivot=pivot.tolist(),changes=par.tolist(),before=before,after=after,
                     paired=paired_report(test,[e.camera for e in out]),
                     cameras={e.name:e.camera.record() for e in out})

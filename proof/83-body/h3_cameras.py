@@ -19,7 +19,8 @@ class Reading:
     meta: dict
 
 
-def read_photo(job, pins, span, name=None):
+def read_photo(job, pins, span, name=None, *, factor=1):
+    from h3_local_relief import resample
     spec = dict(describe(job,pins),span=span)
     view,rgb,meta = read_view(spec)
     mask = silhouette(rgb)
@@ -34,7 +35,7 @@ def read_photo(job, pins, span, name=None):
                 colourHeight=int(np.ptp(y)))
     cam = Camera(view.camera.R,np.ptp(y)/span,[(x.max()+x.min())*.5,(y.max()+y.min())*.5,0.])
     view = replace(view,name=name or view.name,foreground=mask,valid=valid,camera=cam)
-    return Reading(view,rgb,joints,meta)
+    return resample(Reading(view,rgb,joints,meta),factor)
 
 
 def prepare_front(photo):
@@ -75,7 +76,7 @@ def initialise(first, photo):
     """
     a,b = first.joints,photo.joints
     target = photo.meta['angle']
-    turn = rotation_check(a,b)
+    turn = rotation_check(a/first.meta.get('sampleFactor',1),b)
     angles = bilateral(a,b)
     yaw,pitch = angles["yaw"],angles["pitch"]
     if abs(target[0]) in (0,180) and abs(target[1])<1:
@@ -124,6 +125,9 @@ def working_view(photo, length, *, mute=True):
     """Keep the original fields and the screened estimate as separate records."""
     v = photo.view
     z,n = broad(photo.rgb,v) if mute else (v.z,v.normal)
+    if photo.meta.get("local"):
+        from h3_local_relief import local_normals
+        n,_ = local_normals(photo,n)
     slope = photo.meta.get("slope",0.)
     offset = photo.meta.get("initial",v.camera.record())
     if slope:
@@ -160,3 +164,41 @@ def refine(first, photo, seq, working):
     info = dict(fit=reason,alignment=trace,proposed=actual)
     fitted = candidate if reason=="accepted" else v.camera
     return replace(photo,view=replace(v,camera=fitted),meta=dict(photo.meta,**info))
+
+def corroborate(first, photo, seq, working):
+    """Fit only the new sensor against all older sensors on the head solver.
+
+    Require agreement on independent samples. An opposing view can have so
+    little shared area that it cannot constrain the camera independently.
+    """
+    from depth.shell import field, calibrate
+    v = photo.view
+    def exposure(frame):
+        return field.Exposure(frame.name,frame.camera,frame.foreground,frame.z,frame.normal,frame.valid)
+    frames = [exposure(f) for f in [*seq.views,working]]
+    try:
+        out,report = calibrate.bundle(frames,.52,fixed=len(frames)-1,
+            schedule=((.029,3,4),(.017,4,4)),strength=.035)
+    except ValueError as exc:
+        if 'independent sensor support' not in str(exc):
+            raise
+        return replace(photo,meta=dict(photo.meta,fit=str(exc)))
+    if not all(a is b for a,b in zip(frames[:-1],out[:-1],strict=True)):
+        raise ValueError("A previous camera was adjusted")
+    before,after = (report[k][v.name] for k in ('before','after'))
+    fit = out[-1].camera
+    actual = residuals(fit,centres(first),photo.joints[PAIRS,:2])
+    motion = np.array(report['changes'][-1])
+    reason = "accepted"
+    if min(before['covered'],after['covered'])<24 or after['covered']<.85*before['covered']:
+        reason = "insufficient shared support"
+    elif (after['depth'][0]>before['depth'][0] or after['outside']>before['outside']*1.1+2 or
+          after['normal'][0]>before['normal'][0]+3):
+        reason = "cross-camera regression"
+    elif (np.max(np.abs(motion[:3]))>np.deg2rad(7) or abs(motion[3])>.045 or
+          actual["median"]>photo.meta["anchors"]["median"]+9 or abs(motion[-1])*.52>.065):
+        reason = "pose limit"
+    info = dict(fit=reason,proposed=actual,corroboration=dict(count=len(frames)-1,
+        before=before,after=after,motion=motion.tolist(),proposed=fit.record()))
+    return replace(photo,view=replace(v,camera=fit if reason=="accepted" else v.camera),
+                   meta=dict(photo.meta,**info))

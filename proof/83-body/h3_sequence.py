@@ -14,7 +14,7 @@ import cv2
 import numpy as np
 
 from h3_body import HERE, ROOT, RAW, HOME, Camera, Surface, digest, read, fit, job
-from h3_cameras import read_photo, prepare_front, initialise, refine, working_view
+from h3_cameras import read_photo, prepare_front, initialise, refine, working_view, corroborate
 from h3_orbit import plan, check_receipt
 from sculpt import checks
 from sculpt.store import Cache, atomic, encode, key
@@ -31,15 +31,20 @@ PROFILES = {
                    strategy=dict(tangents=True,reconcile=True,max_departure=.079,horizon=.05,overlap=2,shrink=0)),
     'rim':dict(length=.009,mute=True,correct=True,align=True,rim=True,
                strategy=dict(tangents=True,reconcile=True,max_departure=.079,horizon=.05,overlap=2,shrink=0)),
+    'fixed':dict(length=.009,mute=True,correct=True,align=True,rim=True,fixed=True,
+                 strategy=dict(tangents=True,reconcile=True,max_departure=.079,horizon=.05,overlap=2,shrink=0)),
 }
 LIMIT = .02
+PROFILES["hybrid"] = dict(PROFILES["rim"],profiles=True)
+PROFILES["dense"] = dict(PROFILES["hybrid"],factor=2)
+PROFILES["detail"] = dict(PROFILES["dense"],local=True)
 
 
 def fingerprint():
     import scipy
     files = [HERE/name for name in ('h3_body.py','h3_cameras.py','h3_colour.py','h3_angles.py',
-                                    'h3_outline.py','h3_sequence.py')]
-    for d in ('sculpt','depth'):
+                                    'h3_outline.py','h3_sequence.py','h3_local_relief.py')]
+    for d in ('sculpt','depth','depth/shell'):
         files += [f for f in (ROOT/'pipeline'/d).iterdir() if f.suffix in ('.py','.cpp','.h')]
     files += list((ROOT/'pipeline').glob('raster.*'))
     return dict(python=platform.python_version(),machine=platform.machine(),
@@ -61,6 +66,8 @@ def inputs(cast,pins,order=None):
 
 
 def prepare(photo, first, sequence, options):
+    if options.get("local"):
+        photo = replace(photo,meta=dict(photo.meta,local=True))
     if first is None:
         raw = prepare_front(photo)
     else:
@@ -69,7 +76,10 @@ def prepare(photo, first, sequence, options):
             # Re-anchor the uncorrected range at the image centre.
             raw = replace(raw,meta=dict(raw.meta,slope=0.))
         if options['align']:
-            raw = refine(first,raw,sequence,working_view(raw,options['length'],mute=options['mute']))
+            use_bundle = ((options.get('fixed') and len(sequence.views)>=2) or
+                          (options.get("profiles") and abs(photo.meta["angle"][0])==90))
+            method = corroborate if use_bundle else refine
+            raw = method(first,raw,sequence,working_view(raw,options['length'],mute=options['mute']))
     return raw, working_view(raw,options['length'],mute=options['mute'])
 
 
@@ -219,7 +229,8 @@ def run(cast, pins, profile, *, order=None, held=(), dry=False, reference=None, 
         return report
     start = time.perf_counter()
     cache = Cache(home,False)
-    photos = [read_photo(r["job"],pins,span) for r in rows]
+    photos = [read_photo(r["job"],pins,span,factor=options.get('factor',1) if i==0 else 1)
+              for i,r in enumerate(rows)]
     history,accepted = solve(cache,rows,photos,options,fingerprint())
     controls = []
     for i,h in enumerate(held,1):

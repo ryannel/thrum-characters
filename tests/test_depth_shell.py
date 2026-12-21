@@ -103,6 +103,15 @@ class CalibrationTests(unittest.TestCase):
         self.assertLess(np.linalg.norm(np.median(delta,axis=0)),.1)
         np.testing.assert_allclose(solved[1].camera.project(centre),a.camera.project(centre),
                                    atol=.05)
+        third=replace(b,name="incoming")
+        prefix,info=bundle([*solved,third],1.,schedule=((.05,2,8),(.023,2,5)),fixed=2)
+        self.assertIs(prefix[0],solved[0])
+        self.assertIs(prefix[1],solved[1])
+        np.testing.assert_array_equal(info["changes"][:2],np.zeros((2,7)))
+        self.assertLess(float(np.median(np.abs(prefix[2].camera.project(pts)-a.camera.project(pts)))),.06)
+        for bad in (0,-1,2,1.5):
+            with self.assertRaises(ValueError):
+                bundle([a,b],1.,fixed=bad)
 
 
 class ReliefTests(unittest.TestCase):
