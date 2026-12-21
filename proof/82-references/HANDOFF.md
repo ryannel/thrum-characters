@@ -10,6 +10,18 @@ From the repository root, use the [installed tools](../../README.md#install-the-
 .venv/bin/python proof/80-surface/serve.py --port 5204
 ```
 
+### One-command review replay
+
+With the private originals in place, run this from the repository root to restore the complete approved cast and its diagnostic tabs. Open [the reviewed gallery](http://127.0.0.1:5204/references/?batch=approved) after it finishes.
+
+```sh
+THRUM_OFFLINE=1 .venv/bin/python proof/82-references/review_pack.py
+```
+
+Use `--plan` to print the 62 required paths and their SHA-256 digests. The inputs are 61 private images and the archived landmark detector, 1,461,932,308 bytes in total. The script checks the seven original decisions and candidate links, replays the approved sets and restores missing or damaged diagnostic images. A cached run also rechecks the projected opening counts. It needs no provider credentials, receipt directory or new acceptance decision. Prior study images are separate. Historical comparisons that need those inputs show an archive notice in the guide.
+
+Use `--refresh` to repeat every export and compare all numerical studies with the saved reports. Use `--isolated` to perform the same check in a disposable local workspace, repeat it from cache and recover a deliberately damaged copy of one diagnostic. These longer checks need the Node dependencies and local build tools. Both modes use the same seven approved inputs. For just one person or one field, use the commands under [Selected sets](#selected-sets).
+
 Choose two sheets and a region. The filmstrip switches both cameras when the angle exists on both sides. Drag and wheel affect both. Hold Shift to change just one. **1∶1** resets the magnification to one display pixel per source pixel. Mark the symptom and record the suspected cause separately, copy the link and open it again in a fresh session. The hash on each side opens its review record. The original source SHA and crop rectangle identify a pixel even when a new set supersedes this one. Native colours are decoded from the archived PNG or JPEG. The skin proxy thresholds warm pixels inside the main silhouette against blue clothing. It can include eyes, mouth or hair. It measures projected coverage only.
 
 ## Selected sets
@@ -161,6 +173,7 @@ node proof/81-sculpt/validate.mjs .cache/references82/orla-check.jsonl
 - **Colour edges** maps the vertical change in direction on the approved field grid. Follow a row to the strongest strip, switch the right channel to depth or decoded normals and inspect the adjacent folds. Confirm both endpoints were low confidence. Turn to the back as well.
 - **Choose views** uses independent A and B source switches above the panels. The lower filmstrips change only the inspection angle. A copied URL includes both bitsets in orbit order, even when no cameras are selected. **Six rear** uses the rough fitting views. **Six colour** uses the four diagonals with front and rear. Regional scores refer to area on the fixed rough surface. The two support bytes in the diagnostic PNG are decoded by the viewer.
 - **Opening test** in **Surface coverage** or **Choose views** draws a projected neckline or hip window. Compare [two depths on identical sources](http://127.0.0.1:5204/references/?study=selected&person=orla&l=eight&r=eight&region=Neckline&opening=v&drop=26&dropB=31). Turn on **Separate tips** for independent sliders. For a clothing comparison use the same tip and the same camera set on both sides. Inspect the last third and its sample count separately. Character buttons keep a compatible study, angle and opening. They clear pixel marks and notes. Use the explicit copied URL to return to a particular issue.
+- **Registration** keeps all eight colours. Change the channel on either panel to vary the assumed error. The square around a projected point must remain inside eligible pixels. The number in the readout uses native pixels. The [coverage gallery](http://127.0.0.1:5204/references/?batch=approved&tab=surface) and [offset gallery](http://127.0.0.1:5204/references/?batch=approved&tab=shift) pin each map as well as each assessment. The card opens the exact diagnostic with its baseline.
 - **Surface coverage** on an approved set uses that exact approval’s GLBs. **Coverage and normals** compares them against the same colour projected with the common filtered slopes. To recreate the alternative, publish `contourplane` and run `footprint.py NAME contourplane` separately. The historical alternatives under **Why this recipe?** require the study originals and their own diagnostics.
 
 For the [complete report](cast.json), use the same seven names in this order. The first command alone is enough for the seven decisions, candidates, exports on demand, matched rough links and standard review tabs. Only repeat the isolated run for a clean reproduction or regression. It adds 7 × 24 temporary exports, all auxiliary measurements and seven isolated acceptance checks. Reserve about twenty minutes on this Mac.
@@ -179,6 +192,8 @@ cmp .cache/references82/check-edges.json proof/82-references/edges.json
 .venv/bin/python proof/82-references/angle_cost.py > .cache/references82/check-subsets.json
 cmp .cache/references82/check-subsets.json proof/82-references/subsets.json
 .venv/bin/python proof/82-references/openings.py > .cache/references82/check-openings.json
+.venv/bin/python proof/82-references/tolerance.py orla arun mara ivar ren sanaa lev > .cache/references82/check-tolerance.json
+cmp .cache/references82/check-tolerance.json proof/82-references/tolerance.json
 .venv/bin/python proof/82-references/review_check.py --full orla arun mara ivar ren sanaa lev
 ```
 

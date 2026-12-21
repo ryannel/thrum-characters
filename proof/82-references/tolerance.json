@@ -1,0 +1,2046 @@
+{
+  "orla": {
+    "key": "e2aa824904e59f7995385df225446da1f7e191cd664becf99911bbf53d59b417",
+    "source": "34374738d4019221884e909dc1d7663bbf6a507ca6b496a730423afaedd148d6",
+    "report": "c4edf1a9a8d578be2a872a31bb24b0923f375c8a7aa4795eb8a63ea6b8288161",
+    "levels": {
+      "base": 0,
+      "quarter": 0.0025,
+      "half": 0.005,
+      "one": 0.01,
+      "two": 0.02
+    },
+    "radii": {
+      "Front": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 34,
+        "two": 68
+      },
+      "L 45": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 34,
+        "two": 68
+      },
+      "Left": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 34,
+        "two": 67
+      },
+      "L 135": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 34,
+        "two": 67
+      },
+      "Rear": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 34,
+        "two": 67
+      },
+      "R 135": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 34,
+        "two": 67
+      },
+      "Right": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 34,
+        "two": 67
+      },
+      "R 45": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 34,
+        "two": 68
+      }
+    },
+    "regions": {
+      "base": {
+        "body": {
+          "supported": 0.69539,
+          "repeated": 0.44848,
+          "conflict": 0.02843,
+          "blueOnly": 0.09103,
+          "none": 0.18514
+        },
+        "centreFront": {
+          "supported": 0.38035,
+          "repeated": 0.36517,
+          "conflict": 0.29845,
+          "blueOnly": 0.3212,
+          "none": 0.0
+        },
+        "upperBack": {
+          "supported": 0.88976,
+          "repeated": 0.79455,
+          "conflict": 0.0,
+          "blueOnly": 0.00058,
+          "none": 0.10966
+        },
+        "sidesAtHip": {
+          "supported": 0.38677,
+          "repeated": 0.2251,
+          "conflict": 0.04003,
+          "blueOnly": 0.4548,
+          "none": 0.1184
+        },
+        "outerWristBand": {
+          "supported": 0.45956,
+          "repeated": 0.12095,
+          "conflict": 0.05366,
+          "blueOnly": 0.03596,
+          "none": 0.45082
+        },
+        "ankleAndFoot": {
+          "supported": 0.67286,
+          "repeated": 0.32411,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.32714
+        }
+      },
+      "quarter": {
+        "body": {
+          "supported": 0.64626,
+          "repeated": 0.38563,
+          "conflict": 0.0294,
+          "blueOnly": 0.10493,
+          "none": 0.21942
+        },
+        "centreFront": {
+          "supported": 0.28111,
+          "repeated": 0.26975,
+          "conflict": 0.32938,
+          "blueOnly": 0.38952,
+          "none": 0.0
+        },
+        "upperBack": {
+          "supported": 0.88413,
+          "repeated": 0.76298,
+          "conflict": 0.0,
+          "blueOnly": 0.0017,
+          "none": 0.11417
+        },
+        "sidesAtHip": {
+          "supported": 0.31658,
+          "repeated": 0.17323,
+          "conflict": 0.04464,
+          "blueOnly": 0.51412,
+          "none": 0.12467
+        },
+        "outerWristBand": {
+          "supported": 0.37102,
+          "repeated": 0.06637,
+          "conflict": 0.05603,
+          "blueOnly": 0.05283,
+          "none": 0.52012
+        },
+        "ankleAndFoot": {
+          "supported": 0.60215,
+          "repeated": 0.21351,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.39785
+        }
+      },
+      "half": {
+        "body": {
+          "supported": 0.58978,
+          "repeated": 0.31746,
+          "conflict": 0.02586,
+          "blueOnly": 0.12547,
+          "none": 0.25888
+        },
+        "centreFront": {
+          "supported": 0.19634,
+          "repeated": 0.17941,
+          "conflict": 0.33128,
+          "blueOnly": 0.47238,
+          "none": 0.0
+        },
+        "upperBack": {
+          "supported": 0.88253,
+          "repeated": 0.72066,
+          "conflict": 0.0,
+          "blueOnly": 0.00313,
+          "none": 0.11434
+        },
+        "sidesAtHip": {
+          "supported": 0.25138,
+          "repeated": 0.11425,
+          "conflict": 0.04459,
+          "blueOnly": 0.57789,
+          "none": 0.12614
+        },
+        "outerWristBand": {
+          "supported": 0.28736,
+          "repeated": 0.03003,
+          "conflict": 0.03653,
+          "blueOnly": 0.09205,
+          "none": 0.58406
+        },
+        "ankleAndFoot": {
+          "supported": 0.50502,
+          "repeated": 0.10847,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.49498
+        }
+      },
+      "one": {
+        "body": {
+          "supported": 0.46879,
+          "repeated": 0.20586,
+          "conflict": 0.0171,
+          "blueOnly": 0.16833,
+          "none": 0.34577
+        },
+        "centreFront": {
+          "supported": 0.05428,
+          "repeated": 0.03912,
+          "conflict": 0.3089,
+          "blueOnly": 0.63682,
+          "none": 0.0
+        },
+        "upperBack": {
+          "supported": 0.85867,
+          "repeated": 0.65659,
+          "conflict": 0.00036,
+          "blueOnly": 0.00564,
+          "none": 0.13533
+        },
+        "sidesAtHip": {
+          "supported": 0.13666,
+          "repeated": 0.05519,
+          "conflict": 0.04257,
+          "blueOnly": 0.69261,
+          "none": 0.12817
+        },
+        "outerWristBand": {
+          "supported": 0.16179,
+          "repeated": 0.00533,
+          "conflict": 0.00045,
+          "blueOnly": 0.16752,
+          "none": 0.67023
+        },
+        "ankleAndFoot": {
+          "supported": 0.24512,
+          "repeated": 0.0289,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.75488
+        }
+      },
+      "two": {
+        "body": {
+          "supported": 0.26763,
+          "repeated": 0.0782,
+          "conflict": 0.01042,
+          "blueOnly": 0.2427,
+          "none": 0.47925
+        },
+        "centreFront": {
+          "supported": 0.0,
+          "repeated": 0.0,
+          "conflict": 0.08415,
+          "blueOnly": 0.91585,
+          "none": 0.0
+        },
+        "upperBack": {
+          "supported": 0.779,
+          "repeated": 0.53209,
+          "conflict": 0.00136,
+          "blueOnly": 0.00597,
+          "none": 0.21367
+        },
+        "sidesAtHip": {
+          "supported": 0.03103,
+          "repeated": 0.00421,
+          "conflict": 0.00851,
+          "blueOnly": 0.86775,
+          "none": 0.09271
+        },
+        "outerWristBand": {
+          "supported": 0.09622,
+          "repeated": 0.0,
+          "conflict": 0.0,
+          "blueOnly": 0.24389,
+          "none": 0.65989
+        },
+        "ankleAndFoot": {
+          "supported": 0.01572,
+          "repeated": 0.0,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.98428
+        }
+      }
+    }
+  },
+  "arun": {
+    "key": "b7bd2182da4d8bd44feda1109ab3761fb166c51c6b9dc082c40db15edeca2217",
+    "source": "730519a95ae643bb39b9fa1ec727fcacd48277061d8db2ea87685f7c7a632fba",
+    "report": "563fa6ddd7938dbf8ab6acb2e3367699e9ac3f48eebcf83bc7454fef5ea6bd38",
+    "levels": {
+      "base": 0,
+      "quarter": 0.0025,
+      "half": 0.005,
+      "one": 0.01,
+      "two": 0.02
+    },
+    "radii": {
+      "Front": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 33,
+        "two": 67
+      },
+      "L 45": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 33,
+        "two": 67
+      },
+      "Left": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 33,
+        "two": 67
+      },
+      "L 135": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 33,
+        "two": 67
+      },
+      "Rear": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 33,
+        "two": 67
+      },
+      "R 135": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 33,
+        "two": 67
+      },
+      "Right": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 33,
+        "two": 67
+      },
+      "R 45": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 33,
+        "two": 67
+      }
+    },
+    "regions": {
+      "base": {
+        "body": {
+          "supported": 0.65256,
+          "repeated": 0.42379,
+          "conflict": 0.04532,
+          "blueOnly": 0.09376,
+          "none": 0.20837
+        },
+        "centreFront": {
+          "supported": 0.02852,
+          "repeated": 0.00636,
+          "conflict": 0.02994,
+          "blueOnly": 0.93276,
+          "none": 0.00878
+        },
+        "upperBack": {
+          "supported": 0.99465,
+          "repeated": 0.96083,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.00535
+        },
+        "sidesAtHip": {
+          "supported": 0.26263,
+          "repeated": 0.11658,
+          "conflict": 0.04589,
+          "blueOnly": 0.55043,
+          "none": 0.14105
+        },
+        "outerWristBand": {
+          "supported": 0.39886,
+          "repeated": 0.12946,
+          "conflict": 0.07366,
+          "blueOnly": 0.02707,
+          "none": 0.50042
+        },
+        "ankleAndFoot": {
+          "supported": 0.63672,
+          "repeated": 0.3462,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.36328
+        }
+      },
+      "quarter": {
+        "body": {
+          "supported": 0.60667,
+          "repeated": 0.37081,
+          "conflict": 0.04124,
+          "blueOnly": 0.11288,
+          "none": 0.23921
+        },
+        "centreFront": {
+          "supported": 0.0,
+          "repeated": 0.0,
+          "conflict": 0.0188,
+          "blueOnly": 0.97165,
+          "none": 0.00954
+        },
+        "upperBack": {
+          "supported": 0.99385,
+          "repeated": 0.9455,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.00615
+        },
+        "sidesAtHip": {
+          "supported": 0.21191,
+          "repeated": 0.08573,
+          "conflict": 0.03825,
+          "blueOnly": 0.61157,
+          "none": 0.13826
+        },
+        "outerWristBand": {
+          "supported": 0.32027,
+          "repeated": 0.07856,
+          "conflict": 0.06668,
+          "blueOnly": 0.05986,
+          "none": 0.55319
+        },
+        "ankleAndFoot": {
+          "supported": 0.55239,
+          "repeated": 0.25206,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.44761
+        }
+      },
+      "half": {
+        "body": {
+          "supported": 0.55765,
+          "repeated": 0.31161,
+          "conflict": 0.03466,
+          "blueOnly": 0.13611,
+          "none": 0.27158
+        },
+        "centreFront": {
+          "supported": 0.0,
+          "repeated": 0.0,
+          "conflict": 0.0,
+          "blueOnly": 1.0,
+          "none": 0.0
+        },
+        "upperBack": {
+          "supported": 0.99167,
+          "repeated": 0.91809,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.00833
+        },
+        "sidesAtHip": {
+          "supported": 0.16548,
+          "repeated": 0.05504,
+          "conflict": 0.03169,
+          "blueOnly": 0.67381,
+          "none": 0.12902
+        },
+        "outerWristBand": {
+          "supported": 0.24414,
+          "repeated": 0.04571,
+          "conflict": 0.05343,
+          "blueOnly": 0.10329,
+          "none": 0.59914
+        },
+        "ankleAndFoot": {
+          "supported": 0.45291,
+          "repeated": 0.17003,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.54709
+        }
+      },
+      "one": {
+        "body": {
+          "supported": 0.4665,
+          "repeated": 0.21004,
+          "conflict": 0.02221,
+          "blueOnly": 0.1775,
+          "none": 0.3338
+        },
+        "centreFront": {
+          "supported": 0.0,
+          "repeated": 0.0,
+          "conflict": 0.0,
+          "blueOnly": 1.0,
+          "none": 0.0
+        },
+        "upperBack": {
+          "supported": 0.97921,
+          "repeated": 0.84964,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.02079
+        },
+        "sidesAtHip": {
+          "supported": 0.09771,
+          "repeated": 0.02227,
+          "conflict": 0.02034,
+          "blueOnly": 0.76245,
+          "none": 0.1195
+        },
+        "outerWristBand": {
+          "supported": 0.12712,
+          "repeated": 0.01202,
+          "conflict": 0.01806,
+          "blueOnly": 0.18971,
+          "none": 0.66511
+        },
+        "ankleAndFoot": {
+          "supported": 0.25073,
+          "repeated": 0.06813,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.74927
+        }
+      },
+      "two": {
+        "body": {
+          "supported": 0.27762,
+          "repeated": 0.07805,
+          "conflict": 0.00856,
+          "blueOnly": 0.25109,
+          "none": 0.46273
+        },
+        "centreFront": {
+          "supported": 0.0,
+          "repeated": 0.0,
+          "conflict": 0.0,
+          "blueOnly": 1.0,
+          "none": 0.0
+        },
+        "upperBack": {
+          "supported": 0.90596,
+          "repeated": 0.7195,
+          "conflict": 0.00386,
+          "blueOnly": 0.02217,
+          "none": 0.06801
+        },
+        "sidesAtHip": {
+          "supported": 0.01638,
+          "repeated": 0.0,
+          "conflict": 0.0017,
+          "blueOnly": 0.88775,
+          "none": 0.09418
+        },
+        "outerWristBand": {
+          "supported": 0.04041,
+          "repeated": 0.0,
+          "conflict": 0.0,
+          "blueOnly": 0.3046,
+          "none": 0.65498
+        },
+        "ankleAndFoot": {
+          "supported": 0.01089,
+          "repeated": 0.0,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.98911
+        }
+      }
+    }
+  },
+  "mara": {
+    "key": "b75b9dc9c0a1c3af0f3354290c78e8326656db7a6fb34f239d2a5e278c83c2d5",
+    "source": "74130cfb932b478c585cc69aee1a5d48aa1a38068e3fac083ca487960d7459f4",
+    "report": "279bde0b477a95a55b715b509fe5a800fa60014a7653a9771ace316a5b7a3d6c",
+    "levels": {
+      "base": 0,
+      "quarter": 0.0025,
+      "half": 0.005,
+      "one": 0.01,
+      "two": 0.02
+    },
+    "radii": {
+      "Front": {
+        "base": 0,
+        "quarter": 9,
+        "half": 17,
+        "one": 34,
+        "two": 69
+      },
+      "L 45": {
+        "base": 0,
+        "quarter": 9,
+        "half": 17,
+        "one": 34,
+        "two": 69
+      },
+      "Left": {
+        "base": 0,
+        "quarter": 9,
+        "half": 17,
+        "one": 34,
+        "two": 69
+      },
+      "L 135": {
+        "base": 0,
+        "quarter": 9,
+        "half": 17,
+        "one": 34,
+        "two": 69
+      },
+      "Rear": {
+        "base": 0,
+        "quarter": 9,
+        "half": 17,
+        "one": 34,
+        "two": 69
+      },
+      "R 135": {
+        "base": 0,
+        "quarter": 9,
+        "half": 17,
+        "one": 34,
+        "two": 69
+      },
+      "Right": {
+        "base": 0,
+        "quarter": 9,
+        "half": 17,
+        "one": 34,
+        "two": 69
+      },
+      "R 45": {
+        "base": 0,
+        "quarter": 9,
+        "half": 17,
+        "one": 34,
+        "two": 69
+      }
+    },
+    "regions": {
+      "base": {
+        "body": {
+          "supported": 0.65808,
+          "repeated": 0.43454,
+          "conflict": 0.04414,
+          "blueOnly": 0.07714,
+          "none": 0.22065
+        },
+        "centreFront": {
+          "supported": 0.48626,
+          "repeated": 0.48014,
+          "conflict": 0.14697,
+          "blueOnly": 0.36676,
+          "none": 0.0
+        },
+        "upperBack": {
+          "supported": 0.91399,
+          "repeated": 0.82355,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.08601
+        },
+        "sidesAtHip": {
+          "supported": 0.37701,
+          "repeated": 0.16847,
+          "conflict": 0.11693,
+          "blueOnly": 0.37812,
+          "none": 0.12794
+        },
+        "outerWristBand": {
+          "supported": 0.44039,
+          "repeated": 0.14902,
+          "conflict": 0.04717,
+          "blueOnly": 0.03139,
+          "none": 0.48106
+        },
+        "ankleAndFoot": {
+          "supported": 0.61733,
+          "repeated": 0.31994,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.38267
+        }
+      },
+      "quarter": {
+        "body": {
+          "supported": 0.60788,
+          "repeated": 0.37604,
+          "conflict": 0.04165,
+          "blueOnly": 0.09633,
+          "none": 0.25415
+        },
+        "centreFront": {
+          "supported": 0.42913,
+          "repeated": 0.42335,
+          "conflict": 0.13468,
+          "blueOnly": 0.43619,
+          "none": 0.0
+        },
+        "upperBack": {
+          "supported": 0.9125,
+          "repeated": 0.78101,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.0875
+        },
+        "sidesAtHip": {
+          "supported": 0.30714,
+          "repeated": 0.11963,
+          "conflict": 0.11337,
+          "blueOnly": 0.45141,
+          "none": 0.12807
+        },
+        "outerWristBand": {
+          "supported": 0.35893,
+          "repeated": 0.09653,
+          "conflict": 0.04576,
+          "blueOnly": 0.05335,
+          "none": 0.54196
+        },
+        "ankleAndFoot": {
+          "supported": 0.52651,
+          "repeated": 0.22439,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.47349
+        }
+      },
+      "half": {
+        "body": {
+          "supported": 0.5634,
+          "repeated": 0.3229,
+          "conflict": 0.03932,
+          "blueOnly": 0.114,
+          "none": 0.28328
+        },
+        "centreFront": {
+          "supported": 0.37786,
+          "repeated": 0.36904,
+          "conflict": 0.12098,
+          "blueOnly": 0.50116,
+          "none": 0.0
+        },
+        "upperBack": {
+          "supported": 0.90647,
+          "repeated": 0.74316,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.09353
+        },
+        "sidesAtHip": {
+          "supported": 0.24772,
+          "repeated": 0.08457,
+          "conflict": 0.11217,
+          "blueOnly": 0.5107,
+          "none": 0.12941
+        },
+        "outerWristBand": {
+          "supported": 0.29262,
+          "repeated": 0.06187,
+          "conflict": 0.03924,
+          "blueOnly": 0.0792,
+          "none": 0.58893
+        },
+        "ankleAndFoot": {
+          "supported": 0.43682,
+          "repeated": 0.15678,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.56318
+        }
+      },
+      "one": {
+        "body": {
+          "supported": 0.46789,
+          "repeated": 0.21346,
+          "conflict": 0.02914,
+          "blueOnly": 0.15582,
+          "none": 0.34716
+        },
+        "centreFront": {
+          "supported": 0.26673,
+          "repeated": 0.24875,
+          "conflict": 0.0962,
+          "blueOnly": 0.63707,
+          "none": 0.0
+        },
+        "upperBack": {
+          "supported": 0.88082,
+          "repeated": 0.67279,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.11918
+        },
+        "sidesAtHip": {
+          "supported": 0.14184,
+          "repeated": 0.02725,
+          "conflict": 0.09505,
+          "blueOnly": 0.63629,
+          "none": 0.12682
+        },
+        "outerWristBand": {
+          "supported": 0.17338,
+          "repeated": 0.01546,
+          "conflict": 0.00811,
+          "blueOnly": 0.14912,
+          "none": 0.66939
+        },
+        "ankleAndFoot": {
+          "supported": 0.23686,
+          "repeated": 0.05519,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.76314
+        }
+      },
+      "two": {
+        "body": {
+          "supported": 0.27474,
+          "repeated": 0.07608,
+          "conflict": 0.01399,
+          "blueOnly": 0.24018,
+          "none": 0.47109
+        },
+        "centreFront": {
+          "supported": 0.04947,
+          "repeated": 0.02081,
+          "conflict": 0.04253,
+          "blueOnly": 0.90205,
+          "none": 0.00594
+        },
+        "upperBack": {
+          "supported": 0.77665,
+          "repeated": 0.54599,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.22335
+        },
+        "sidesAtHip": {
+          "supported": 0.02023,
+          "repeated": 0.0,
+          "conflict": 0.02001,
+          "blueOnly": 0.85744,
+          "none": 0.10232
+        },
+        "outerWristBand": {
+          "supported": 0.08932,
+          "repeated": 0.0,
+          "conflict": 0.0,
+          "blueOnly": 0.23787,
+          "none": 0.6728
+        },
+        "ankleAndFoot": {
+          "supported": 0.01506,
+          "repeated": 0.0,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.98494
+        }
+      }
+    }
+  },
+  "ivar": {
+    "key": "b66e90871b3681f0fbd30f3f23a20c4c0c6dfe0f21ad4d1dc3bbd475b50b5e8d",
+    "source": "38f41a93d3c4932f21f7b8fe6315dda5fd78b5b11116f14f80bf55217298ef94",
+    "report": "ca6879d108fe929dc649cfce332241ce0237c4605d720f4d0a43cab8f8ff2396",
+    "levels": {
+      "base": 0,
+      "quarter": 0.0025,
+      "half": 0.005,
+      "one": 0.01,
+      "two": 0.02
+    },
+    "radii": {
+      "Front": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 33,
+        "two": 67
+      },
+      "L 45": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 33,
+        "two": 67
+      },
+      "Left": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 33,
+        "two": 67
+      },
+      "L 135": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 33,
+        "two": 67
+      },
+      "Rear": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 33,
+        "two": 67
+      },
+      "R 135": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 33,
+        "two": 67
+      },
+      "Right": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 33,
+        "two": 67
+      },
+      "R 45": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 33,
+        "two": 67
+      }
+    },
+    "regions": {
+      "base": {
+        "body": {
+          "supported": 0.70157,
+          "repeated": 0.42167,
+          "conflict": 0.02699,
+          "blueOnly": 0.09257,
+          "none": 0.17886
+        },
+        "centreFront": {
+          "supported": 0.00948,
+          "repeated": 0.00712,
+          "conflict": 0.02534,
+          "blueOnly": 0.96518,
+          "none": 0.0
+        },
+        "upperBack": {
+          "supported": 0.9914,
+          "repeated": 0.95442,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.0086
+        },
+        "sidesAtHip": {
+          "supported": 0.34494,
+          "repeated": 0.10987,
+          "conflict": 0.03057,
+          "blueOnly": 0.52075,
+          "none": 0.10373
+        },
+        "outerWristBand": {
+          "supported": 0.44867,
+          "repeated": 0.11838,
+          "conflict": 0.04771,
+          "blueOnly": 0.03279,
+          "none": 0.47083
+        },
+        "ankleAndFoot": {
+          "supported": 0.68332,
+          "repeated": 0.3342,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.31668
+        }
+      },
+      "quarter": {
+        "body": {
+          "supported": 0.65594,
+          "repeated": 0.35403,
+          "conflict": 0.02751,
+          "blueOnly": 0.10685,
+          "none": 0.2097
+        },
+        "centreFront": {
+          "supported": 0.0,
+          "repeated": 0.0,
+          "conflict": 0.00474,
+          "blueOnly": 0.99526,
+          "none": 0.0
+        },
+        "upperBack": {
+          "supported": 0.98938,
+          "repeated": 0.94693,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.01062
+        },
+        "sidesAtHip": {
+          "supported": 0.26964,
+          "repeated": 0.07613,
+          "conflict": 0.03285,
+          "blueOnly": 0.59244,
+          "none": 0.10507
+        },
+        "outerWristBand": {
+          "supported": 0.35968,
+          "repeated": 0.0686,
+          "conflict": 0.04787,
+          "blueOnly": 0.05279,
+          "none": 0.53967
+        },
+        "ankleAndFoot": {
+          "supported": 0.63536,
+          "repeated": 0.21795,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.36464
+        }
+      },
+      "half": {
+        "body": {
+          "supported": 0.59909,
+          "repeated": 0.28547,
+          "conflict": 0.02722,
+          "blueOnly": 0.12394,
+          "none": 0.24975
+        },
+        "centreFront": {
+          "supported": 0.0,
+          "repeated": 0.0,
+          "conflict": 0.0,
+          "blueOnly": 1.0,
+          "none": 0.0
+        },
+        "upperBack": {
+          "supported": 0.98682,
+          "repeated": 0.9366,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.01318
+        },
+        "sidesAtHip": {
+          "supported": 0.20622,
+          "repeated": 0.04616,
+          "conflict": 0.03184,
+          "blueOnly": 0.66695,
+          "none": 0.095
+        },
+        "outerWristBand": {
+          "supported": 0.2699,
+          "repeated": 0.03779,
+          "conflict": 0.04471,
+          "blueOnly": 0.08011,
+          "none": 0.60528
+        },
+        "ankleAndFoot": {
+          "supported": 0.55227,
+          "repeated": 0.10748,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.44773
+        }
+      },
+      "one": {
+        "body": {
+          "supported": 0.48146,
+          "repeated": 0.18296,
+          "conflict": 0.02086,
+          "blueOnly": 0.15946,
+          "none": 0.33822
+        },
+        "centreFront": {
+          "supported": 0.0,
+          "repeated": 0.0,
+          "conflict": 0.0,
+          "blueOnly": 1.0,
+          "none": 0.0
+        },
+        "upperBack": {
+          "supported": 0.97738,
+          "repeated": 0.89751,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.02262
+        },
+        "sidesAtHip": {
+          "supported": 0.11437,
+          "repeated": 0.01439,
+          "conflict": 0.0225,
+          "blueOnly": 0.77738,
+          "none": 0.08575
+        },
+        "outerWristBand": {
+          "supported": 0.12934,
+          "repeated": 0.00806,
+          "conflict": 0.01864,
+          "blueOnly": 0.1466,
+          "none": 0.70542
+        },
+        "ankleAndFoot": {
+          "supported": 0.32711,
+          "repeated": 0.01544,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.67289
+        }
+      },
+      "two": {
+        "body": {
+          "supported": 0.25363,
+          "repeated": 0.06946,
+          "conflict": 0.00771,
+          "blueOnly": 0.23192,
+          "none": 0.50674
+        },
+        "centreFront": {
+          "supported": 0.0,
+          "repeated": 0.0,
+          "conflict": 0.0,
+          "blueOnly": 1.0,
+          "none": 0.0
+        },
+        "upperBack": {
+          "supported": 0.93259,
+          "repeated": 0.78147,
+          "conflict": 0.00051,
+          "blueOnly": 0.00568,
+          "none": 0.06122
+        },
+        "sidesAtHip": {
+          "supported": 0.01816,
+          "repeated": 0.0,
+          "conflict": 0.00052,
+          "blueOnly": 0.92798,
+          "none": 0.05334
+        },
+        "outerWristBand": {
+          "supported": 0.03715,
+          "repeated": 0.0,
+          "conflict": 0.0,
+          "blueOnly": 0.23054,
+          "none": 0.7323
+        },
+        "ankleAndFoot": {
+          "supported": 0.00965,
+          "repeated": 0.0,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.99035
+        }
+      }
+    }
+  },
+  "ren": {
+    "key": "b7c23e462bfeb6201601822ed9df9e4ef5498548fdf2e998174dbc43774462a1",
+    "source": "ae710fc0943d501c11936a0db4aa25116633f5d8c454798b6a4e160a51395d3b",
+    "report": "e0e70c0004fbd16e819bbc5b4c200b60935ba66d7494f08547f4f561a539001b",
+    "levels": {
+      "base": 0,
+      "quarter": 0.0025,
+      "half": 0.005,
+      "one": 0.01,
+      "two": 0.02
+    },
+    "radii": {
+      "Front": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 34,
+        "two": 67
+      },
+      "L 45": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 34,
+        "two": 67
+      },
+      "Left": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 34,
+        "two": 67
+      },
+      "L 135": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 34,
+        "two": 67
+      },
+      "Rear": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 34,
+        "two": 67
+      },
+      "R 135": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 34,
+        "two": 67
+      },
+      "Right": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 34,
+        "two": 67
+      },
+      "R 45": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 34,
+        "two": 67
+      }
+    },
+    "regions": {
+      "base": {
+        "body": {
+          "supported": 0.64014,
+          "repeated": 0.43659,
+          "conflict": 0.0441,
+          "blueOnly": 0.08362,
+          "none": 0.23214
+        },
+        "centreFront": {
+          "supported": 0.5224,
+          "repeated": 0.5156,
+          "conflict": 0.17371,
+          "blueOnly": 0.30389,
+          "none": 0.0
+        },
+        "upperBack": {
+          "supported": 0.9282,
+          "repeated": 0.85585,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.0718
+        },
+        "sidesAtHip": {
+          "supported": 0.34523,
+          "repeated": 0.10964,
+          "conflict": 0.13047,
+          "blueOnly": 0.41666,
+          "none": 0.10764
+        },
+        "outerWristBand": {
+          "supported": 0.39288,
+          "repeated": 0.13491,
+          "conflict": 0.06895,
+          "blueOnly": 0.04554,
+          "none": 0.49263
+        },
+        "ankleAndFoot": {
+          "supported": 0.55123,
+          "repeated": 0.25934,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.44877
+        }
+      },
+      "quarter": {
+        "body": {
+          "supported": 0.59334,
+          "repeated": 0.37958,
+          "conflict": 0.04161,
+          "blueOnly": 0.10134,
+          "none": 0.26371
+        },
+        "centreFront": {
+          "supported": 0.46487,
+          "repeated": 0.45617,
+          "conflict": 0.16741,
+          "blueOnly": 0.36772,
+          "none": 0.0
+        },
+        "upperBack": {
+          "supported": 0.92653,
+          "repeated": 0.82272,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.07347
+        },
+        "sidesAtHip": {
+          "supported": 0.281,
+          "repeated": 0.08477,
+          "conflict": 0.12403,
+          "blueOnly": 0.48186,
+          "none": 0.11311
+        },
+        "outerWristBand": {
+          "supported": 0.31552,
+          "repeated": 0.08135,
+          "conflict": 0.06785,
+          "blueOnly": 0.07285,
+          "none": 0.54378
+        },
+        "ankleAndFoot": {
+          "supported": 0.45962,
+          "repeated": 0.18661,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.54038
+        }
+      },
+      "half": {
+        "body": {
+          "supported": 0.54358,
+          "repeated": 0.31677,
+          "conflict": 0.03661,
+          "blueOnly": 0.1227,
+          "none": 0.29711
+        },
+        "centreFront": {
+          "supported": 0.41923,
+          "repeated": 0.40687,
+          "conflict": 0.14854,
+          "blueOnly": 0.43223,
+          "none": 0.0
+        },
+        "upperBack": {
+          "supported": 0.92414,
+          "repeated": 0.77111,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.07586
+        },
+        "sidesAtHip": {
+          "supported": 0.2192,
+          "repeated": 0.06443,
+          "conflict": 0.107,
+          "blueOnly": 0.55628,
+          "none": 0.11752
+        },
+        "outerWristBand": {
+          "supported": 0.24072,
+          "repeated": 0.03992,
+          "conflict": 0.05154,
+          "blueOnly": 0.11645,
+          "none": 0.59129
+        },
+        "ankleAndFoot": {
+          "supported": 0.35676,
+          "repeated": 0.12535,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.64324
+        }
+      },
+      "one": {
+        "body": {
+          "supported": 0.4452,
+          "repeated": 0.21399,
+          "conflict": 0.0235,
+          "blueOnly": 0.16714,
+          "none": 0.36416
+        },
+        "centreFront": {
+          "supported": 0.32288,
+          "repeated": 0.3033,
+          "conflict": 0.11279,
+          "blueOnly": 0.56432,
+          "none": 0.0
+        },
+        "upperBack": {
+          "supported": 0.90687,
+          "repeated": 0.68777,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.09313
+        },
+        "sidesAtHip": {
+          "supported": 0.13222,
+          "repeated": 0.0391,
+          "conflict": 0.06405,
+          "blueOnly": 0.69997,
+          "none": 0.10377
+        },
+        "outerWristBand": {
+          "supported": 0.12777,
+          "repeated": 0.00453,
+          "conflict": 0.01213,
+          "blueOnly": 0.20628,
+          "none": 0.65381
+        },
+        "ankleAndFoot": {
+          "supported": 0.17165,
+          "repeated": 0.05458,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.82835
+        }
+      },
+      "two": {
+        "body": {
+          "supported": 0.27111,
+          "repeated": 0.08545,
+          "conflict": 0.01092,
+          "blueOnly": 0.24324,
+          "none": 0.47473
+        },
+        "centreFront": {
+          "supported": 0.11186,
+          "repeated": 0.10162,
+          "conflict": 0.03837,
+          "blueOnly": 0.83672,
+          "none": 0.01305
+        },
+        "upperBack": {
+          "supported": 0.80194,
+          "repeated": 0.55829,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.19806
+        },
+        "sidesAtHip": {
+          "supported": 0.03109,
+          "repeated": 0.00413,
+          "conflict": 0.014,
+          "blueOnly": 0.88557,
+          "none": 0.06935
+        },
+        "outerWristBand": {
+          "supported": 0.05293,
+          "repeated": 0.0,
+          "conflict": 0.0,
+          "blueOnly": 0.30676,
+          "none": 0.64031
+        },
+        "ankleAndFoot": {
+          "supported": 0.01768,
+          "repeated": 0.0,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.98232
+        }
+      }
+    }
+  },
+  "sanaa": {
+    "key": "aa5829df2eaedcef095b92177c30e0de7fefc8772e2f9e781083cdbf0eed8a7d",
+    "source": "e4e0394bda61c5a54b0c695b29441ec424e71485b31fe714da57d97f3ca5a275",
+    "report": "41f7db4cd57bac4a011eac58e0cbec1418fe6ee3ede6c74b0185f67ed9bdca6b",
+    "levels": {
+      "base": 0,
+      "quarter": 0.0025,
+      "half": 0.005,
+      "one": 0.01,
+      "two": 0.02
+    },
+    "radii": {
+      "Front": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 33,
+        "two": 66
+      },
+      "L 45": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 33,
+        "two": 66
+      },
+      "Left": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 33,
+        "two": 66
+      },
+      "L 135": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 33,
+        "two": 66
+      },
+      "Rear": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 33,
+        "two": 66
+      },
+      "R 135": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 33,
+        "two": 66
+      },
+      "Right": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 33,
+        "two": 66
+      },
+      "R 45": {
+        "base": 0,
+        "quarter": 8,
+        "half": 17,
+        "one": 33,
+        "two": 66
+      }
+    },
+    "regions": {
+      "base": {
+        "body": {
+          "supported": 0.57686,
+          "repeated": 0.39787,
+          "conflict": 0.07811,
+          "blueOnly": 0.10181,
+          "none": 0.24322
+        },
+        "centreFront": {
+          "supported": 0.33826,
+          "repeated": 0.31722,
+          "conflict": 0.15926,
+          "blueOnly": 0.49915,
+          "none": 0.00333
+        },
+        "upperBack": {
+          "supported": 0.9961,
+          "repeated": 0.97852,
+          "conflict": 0.00138,
+          "blueOnly": 0.0,
+          "none": 0.00252
+        },
+        "sidesAtHip": {
+          "supported": 0.1105,
+          "repeated": 0.06941,
+          "conflict": 0.30983,
+          "blueOnly": 0.55954,
+          "none": 0.02014
+        },
+        "outerWristBand": {
+          "supported": 0.3853,
+          "repeated": 0.10747,
+          "conflict": 0.11336,
+          "blueOnly": 0.04566,
+          "none": 0.45569
+        },
+        "ankleAndFoot": {
+          "supported": 0.61106,
+          "repeated": 0.26962,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.38894
+        }
+      },
+      "quarter": {
+        "body": {
+          "supported": 0.53402,
+          "repeated": 0.35479,
+          "conflict": 0.07688,
+          "blueOnly": 0.12075,
+          "none": 0.26835
+        },
+        "centreFront": {
+          "supported": 0.29447,
+          "repeated": 0.27506,
+          "conflict": 0.15753,
+          "blueOnly": 0.548,
+          "none": 0.0
+        },
+        "upperBack": {
+          "supported": 0.99127,
+          "repeated": 0.96102,
+          "conflict": 0.00621,
+          "blueOnly": 0.0,
+          "none": 0.00252
+        },
+        "sidesAtHip": {
+          "supported": 0.08453,
+          "repeated": 0.04777,
+          "conflict": 0.28211,
+          "blueOnly": 0.61285,
+          "none": 0.02051
+        },
+        "outerWristBand": {
+          "supported": 0.32764,
+          "repeated": 0.07669,
+          "conflict": 0.10612,
+          "blueOnly": 0.07386,
+          "none": 0.49239
+        },
+        "ankleAndFoot": {
+          "supported": 0.52417,
+          "repeated": 0.19698,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.47583
+        }
+      },
+      "half": {
+        "body": {
+          "supported": 0.48854,
+          "repeated": 0.30649,
+          "conflict": 0.07322,
+          "blueOnly": 0.14336,
+          "none": 0.29489
+        },
+        "centreFront": {
+          "supported": 0.22671,
+          "repeated": 0.21505,
+          "conflict": 0.1706,
+          "blueOnly": 0.60268,
+          "none": 0.0
+        },
+        "upperBack": {
+          "supported": 0.98319,
+          "repeated": 0.93031,
+          "conflict": 0.0131,
+          "blueOnly": 0.00035,
+          "none": 0.00337
+        },
+        "sidesAtHip": {
+          "supported": 0.06002,
+          "repeated": 0.03046,
+          "conflict": 0.24693,
+          "blueOnly": 0.67184,
+          "none": 0.02121
+        },
+        "outerWristBand": {
+          "supported": 0.26946,
+          "repeated": 0.05221,
+          "conflict": 0.09176,
+          "blueOnly": 0.11116,
+          "none": 0.52762
+        },
+        "ankleAndFoot": {
+          "supported": 0.42345,
+          "repeated": 0.13198,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.57655
+        }
+      },
+      "one": {
+        "body": {
+          "supported": 0.41016,
+          "repeated": 0.22615,
+          "conflict": 0.0597,
+          "blueOnly": 0.18947,
+          "none": 0.34067
+        },
+        "centreFront": {
+          "supported": 0.11385,
+          "repeated": 0.10511,
+          "conflict": 0.17365,
+          "blueOnly": 0.71251,
+          "none": 0.0
+        },
+        "upperBack": {
+          "supported": 0.97533,
+          "repeated": 0.87063,
+          "conflict": 0.01134,
+          "blueOnly": 0.0092,
+          "none": 0.00413
+        },
+        "sidesAtHip": {
+          "supported": 0.02624,
+          "repeated": 0.00725,
+          "conflict": 0.17708,
+          "blueOnly": 0.77696,
+          "none": 0.01972
+        },
+        "outerWristBand": {
+          "supported": 0.17367,
+          "repeated": 0.02311,
+          "conflict": 0.05148,
+          "blueOnly": 0.18714,
+          "none": 0.58771
+        },
+        "ankleAndFoot": {
+          "supported": 0.2419,
+          "repeated": 0.06115,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.7581
+        }
+      },
+      "two": {
+        "body": {
+          "supported": 0.2706,
+          "repeated": 0.10487,
+          "conflict": 0.03313,
+          "blueOnly": 0.27959,
+          "none": 0.41667
+        },
+        "centreFront": {
+          "supported": 0.0,
+          "repeated": 0.0,
+          "conflict": 0.05938,
+          "blueOnly": 0.94062,
+          "none": 0.0
+        },
+        "upperBack": {
+          "supported": 0.92743,
+          "repeated": 0.70998,
+          "conflict": 0.00561,
+          "blueOnly": 0.01791,
+          "none": 0.04905
+        },
+        "sidesAtHip": {
+          "supported": 0.00072,
+          "repeated": 0.0,
+          "conflict": 0.04593,
+          "blueOnly": 0.93184,
+          "none": 0.02151
+        },
+        "outerWristBand": {
+          "supported": 0.08405,
+          "repeated": 0.0,
+          "conflict": 0.0138,
+          "blueOnly": 0.29499,
+          "none": 0.60716
+        },
+        "ankleAndFoot": {
+          "supported": 0.01601,
+          "repeated": 0.0003,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.98399
+        }
+      }
+    }
+  },
+  "lev": {
+    "key": "6661065f0249a525b1334992634dd006dc8120a87e3ca2ca39c2d04100a7bebc",
+    "source": "aa8d4b05bed0bdc88449c197e7c4290b12087c897af7f0346bbe9711464f0d42",
+    "report": "fde9f7ddaf91feb336acb3fcbaaf69d2884fd6779fe83cd46923bf5d9a73b4cb",
+    "levels": {
+      "base": 0,
+      "quarter": 0.0025,
+      "half": 0.005,
+      "one": 0.01,
+      "two": 0.02
+    },
+    "radii": {
+      "Front": {
+        "base": 0,
+        "quarter": 9,
+        "half": 17,
+        "one": 35,
+        "two": 69
+      },
+      "L 45": {
+        "base": 0,
+        "quarter": 9,
+        "half": 17,
+        "one": 35,
+        "two": 70
+      },
+      "Left": {
+        "base": 0,
+        "quarter": 9,
+        "half": 17,
+        "one": 35,
+        "two": 70
+      },
+      "L 135": {
+        "base": 0,
+        "quarter": 9,
+        "half": 17,
+        "one": 35,
+        "two": 70
+      },
+      "Rear": {
+        "base": 0,
+        "quarter": 9,
+        "half": 17,
+        "one": 35,
+        "two": 69
+      },
+      "R 135": {
+        "base": 0,
+        "quarter": 9,
+        "half": 17,
+        "one": 35,
+        "two": 70
+      },
+      "Right": {
+        "base": 0,
+        "quarter": 9,
+        "half": 17,
+        "one": 35,
+        "two": 70
+      },
+      "R 45": {
+        "base": 0,
+        "quarter": 9,
+        "half": 17,
+        "one": 35,
+        "two": 70
+      }
+    },
+    "regions": {
+      "base": {
+        "body": {
+          "supported": 0.69157,
+          "repeated": 0.40735,
+          "conflict": 0.0257,
+          "blueOnly": 0.09169,
+          "none": 0.19104
+        },
+        "centreFront": {
+          "supported": 0.05655,
+          "repeated": 0.01976,
+          "conflict": 0.01634,
+          "blueOnly": 0.9271,
+          "none": 0.0
+        },
+        "upperBack": {
+          "supported": 0.98075,
+          "repeated": 0.85954,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.01925
+        },
+        "sidesAtHip": {
+          "supported": 0.35775,
+          "repeated": 0.12468,
+          "conflict": 0.04419,
+          "blueOnly": 0.4695,
+          "none": 0.12856
+        },
+        "outerWristBand": {
+          "supported": 0.5169,
+          "repeated": 0.12208,
+          "conflict": 0.03649,
+          "blueOnly": 0.03269,
+          "none": 0.41392
+        },
+        "ankleAndFoot": {
+          "supported": 0.63307,
+          "repeated": 0.34562,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.36693
+        }
+      },
+      "quarter": {
+        "body": {
+          "supported": 0.6344,
+          "repeated": 0.33368,
+          "conflict": 0.02568,
+          "blueOnly": 0.10843,
+          "none": 0.23149
+        },
+        "centreFront": {
+          "supported": 0.00949,
+          "repeated": 0.0,
+          "conflict": 0.02372,
+          "blueOnly": 0.96679,
+          "none": 0.0
+        },
+        "upperBack": {
+          "supported": 0.97615,
+          "repeated": 0.81871,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.02385
+        },
+        "sidesAtHip": {
+          "supported": 0.27349,
+          "repeated": 0.07722,
+          "conflict": 0.05162,
+          "blueOnly": 0.54712,
+          "none": 0.12777
+        },
+        "outerWristBand": {
+          "supported": 0.41537,
+          "repeated": 0.06995,
+          "conflict": 0.03371,
+          "blueOnly": 0.05558,
+          "none": 0.49533
+        },
+        "ankleAndFoot": {
+          "supported": 0.57579,
+          "repeated": 0.21613,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.42421
+        }
+      },
+      "half": {
+        "body": {
+          "supported": 0.5814,
+          "repeated": 0.27067,
+          "conflict": 0.02531,
+          "blueOnly": 0.1245,
+          "none": 0.26879
+        },
+        "centreFront": {
+          "supported": 0.0,
+          "repeated": 0.0,
+          "conflict": 0.00949,
+          "blueOnly": 0.99051,
+          "none": 0.0
+        },
+        "upperBack": {
+          "supported": 0.96247,
+          "repeated": 0.78416,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.03753
+        },
+        "sidesAtHip": {
+          "supported": 0.20734,
+          "repeated": 0.05392,
+          "conflict": 0.05181,
+          "blueOnly": 0.61221,
+          "none": 0.12864
+        },
+        "outerWristBand": {
+          "supported": 0.33005,
+          "repeated": 0.04051,
+          "conflict": 0.02978,
+          "blueOnly": 0.08043,
+          "none": 0.55974
+        },
+        "ankleAndFoot": {
+          "supported": 0.50291,
+          "repeated": 0.11109,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.49709
+        }
+      },
+      "one": {
+        "body": {
+          "supported": 0.43772,
+          "repeated": 0.16114,
+          "conflict": 0.0197,
+          "blueOnly": 0.16302,
+          "none": 0.37956
+        },
+        "centreFront": {
+          "supported": 0.0,
+          "repeated": 0.0,
+          "conflict": 0.0,
+          "blueOnly": 1.0,
+          "none": 0.0
+        },
+        "upperBack": {
+          "supported": 0.91326,
+          "repeated": 0.71398,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.08674
+        },
+        "sidesAtHip": {
+          "supported": 0.10572,
+          "repeated": 0.02486,
+          "conflict": 0.02738,
+          "blueOnly": 0.75446,
+          "none": 0.11243
+        },
+        "outerWristBand": {
+          "supported": 0.14544,
+          "repeated": 0.00757,
+          "conflict": 0.01173,
+          "blueOnly": 0.14072,
+          "none": 0.7021
+        },
+        "ankleAndFoot": {
+          "supported": 0.26188,
+          "repeated": 0.00534,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.73812
+        }
+      },
+      "two": {
+        "body": {
+          "supported": 0.21523,
+          "repeated": 0.06266,
+          "conflict": 0.00735,
+          "blueOnly": 0.23529,
+          "none": 0.54213
+        },
+        "centreFront": {
+          "supported": 0.0,
+          "repeated": 0.0,
+          "conflict": 0.0,
+          "blueOnly": 1.0,
+          "none": 0.0
+        },
+        "upperBack": {
+          "supported": 0.80717,
+          "repeated": 0.58123,
+          "conflict": 0.0,
+          "blueOnly": 0.00151,
+          "none": 0.19132
+        },
+        "sidesAtHip": {
+          "supported": 0.02191,
+          "repeated": 0.0037,
+          "conflict": 0.00411,
+          "blueOnly": 0.9206,
+          "none": 0.05338
+        },
+        "outerWristBand": {
+          "supported": 0.04417,
+          "repeated": 0.0,
+          "conflict": 0.0,
+          "blueOnly": 0.22222,
+          "none": 0.73362
+        },
+        "ankleAndFoot": {
+          "supported": 0.00607,
+          "repeated": 0.0,
+          "conflict": 0.0,
+          "blueOnly": 0.0,
+          "none": 0.99393
+        }
+      }
+    }
+  }
+}

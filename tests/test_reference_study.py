@@ -39,6 +39,92 @@ diagnostics = local("measure")
 
 
 class ReferenceTest(unittest.TestCase):
+    def test_registration_risk_matches_exhaustive_square_shifts(self):
+        study = local("tolerance")
+        # A hole, an internal covered pixel and a crop boundary are different
+        # reasons for an otherwise good nominal point to become unsafe.
+        eligible = np.ones((13, 16), bool)
+        eligible[3, 5] = False
+        blue = np.zeros_like(eligible)
+        blue[9, 12] = True
+        eligible[blue] = False
+        clearance, blue_distance = study.distances(eligible, blue)
+        for r in range(5):
+            valid = np.pad(eligible, r)
+            covered = np.pad(blue, r)
+            windows = np.lib.stride_tricks.sliding_window_view
+            shape = (2 * r + 1, 2 * r + 1)
+            np.testing.assert_array_equal(
+                clearance > r, windows(valid, shape).all((2, 3))
+            )
+            np.testing.assert_array_equal(
+                blue_distance <= r, windows(covered, shape).any((2, 3))
+            )
+        with self.assertRaises(ValueError):
+            study.distances(blue, blue)
+
+    def test_registration_sweep_includes_the_unchanged_approved_baseline(self):
+        pack = local("review_pack")
+        reports = pack.approved_reports()
+        for name, record in reports["cast"]["subjects"].items():
+            trial = reports["tolerance"][name]
+            self.assertEqual(trial["source"], record["coverage"]["key"])
+            self.assertEqual(trial["report"], record["report"])
+            reference = record["coverage"]["probes"]["relaxed"]["eight"]
+            for value in ("supported", "repeated"):
+                self.assertAlmostEqual(
+                    trial["regions"]["base"]["body"][value], reference[value], places=4
+                )
+                for region in trial["regions"]["base"]:
+                    series = [s[region][value] for s in trial["regions"].values()]
+                    self.assertEqual(series, sorted(series, reverse=True))
+
+    def test_review_pack_rechecks_the_published_pixels_and_source(self):
+        pack = local("review_pack")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "tile"
+            path.write_bytes(b"diagnostic")
+            tile = path.rename(root / (pack.filehash(path) + ".png"))
+            entry = dict(
+                kind="face", views=["Front"], key="map", title="Cheek", source="head"
+            )
+            index = {"a": {"skin-facing": entry}}
+            row = dict(
+                name="a",
+                role="skin-facing",
+                kind="face",
+                views=["Front"],
+                patch={"head": "head"},
+                frames={"Front": dict(thumb=tile.name, images=dict(fine=tile.name))},
+            )
+            wanted = {"skin-facing": "map"}
+            with (
+                patch.object(pack, "REVIEW", root),
+                patch.object(pack, "load", return_value=row),
+            ):
+                self.assertTrue(pack.present(index, "a", wanted, set()))
+                entry["source"] = "older"
+                self.assertFalse(pack.present(index, "a", wanted, set()))
+                entry["source"] = "head"
+                tile.write_bytes(b"changed")
+                self.assertFalse(pack.present(index, "a", wanted, set()))
+                tile.unlink()
+                self.assertFalse(pack.present(index, "a", wanted, set()))
+
+    def test_review_pack_keeps_all_seven_decisions_without_experimental_controls(self):
+        pack = local("review_pack")
+        data = pack.approved_reports()
+        self.assertEqual(list(data["cast"]["subjects"]), list(pack.CAST))
+        self.assertEqual(set(data["turns"]), {"head", "contour", "guide"})
+        self.assertEqual(set(data["openings"]), set(pack.CAST))
+        for n, r in data["cast"]["subjects"].items():
+            self.assertNotIn("replay", r)
+            self.assertEqual(r["coverage"]["key"], data["openings"][n]["key"])
+            self.assertEqual(r["report"], data["edges"][n]["report"])
+        with self.assertRaisesRegex(ValueError, "turns changed"):
+            pack.match("turns", data["turns"], dict(data["turns"], more=True))
+
     def test_projected_opening_separates_tip_and_omits_background(self):
         study = local("openings")
         box = [0, 0, 100, 100]

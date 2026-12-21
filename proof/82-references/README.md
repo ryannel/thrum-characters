@@ -205,6 +205,24 @@ In this retrospective [sweep](angle_cost.py), hold the relaxed six-view geometry
 
 If limited to six colour sources, the four diagonals with front and rear maximise repeated coverage averaged over the five. The best six for any eligible sample favour a slightly asymmetric selection (64.5%). The fit itself still needs profiles. All eight belong to one paid sheet, so dropping images now saves no API calls. Changing the original layout could alter scale, pose and quality. This sweep estimates the value of keeping observations already on hand.
 
+### How much colour depends on precise registration
+
+[Compare all seven](http://127.0.0.1:5204/references/?batch=approved&tab=surface) · [Allow a 1% shift](http://127.0.0.1:5204/references/?batch=approved&tab=shift) · [Choose offsets on Orla](http://127.0.0.1:5204/references/?study=tolerance&person=orla) · [Inspect Sanaa’s hips](http://127.0.0.1:5204/references/?study=tolerance&person=sanaa&region=Hips&opening=hip) · [All regions](tolerance.json)
+
+The nominal colour estimate is fragile. Fix the rough mesh and its eight fitted cameras. Keep visibility and the ordinary 0.5% silhouette and material margin fixed. Test a further displacement in each image axis of up to a fraction of projected height. Count a source only if every pixel in that square is eligible. Reject the point if any visible view could sample blue. This is a conservative test of material boundaries. It does not estimate actual error or verify the alignment of pigment. A shifted ray could also change occlusion or land on another piece of skin.
+
+| Extra displacement in X and Y | Below head | Repeated | Upper back | Hip sides | Outer wrist region | Ankle and foot |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| None | 67.0% | 43.3% | 94.4% | 34.3% | 42.8% | 63.2% |
+| ±0.25% | 62.2% | 37.3% | 94.1% | 27.7% | 34.5% | 55.5% |
+| ±0.5% | 57.1% | 31.1% | 93.8% | 21.8% | 26.7% | 46.1% |
+| ±1% | 46.6% | 20.5% | 92.1% | 12.5% | 14.4% | 24.6% |
+| ±2% | 26.9% | 7.7% | 83.9% | 2.3% | 6.3% | 1.4% |
+
+These are means over the development five. Repeated is a share of the same area below the head. Other columns measure eligibility in each region. At ±1%, Sanaa retains 41.0% below the head and 2.6% of the hip sides. Lev retains 43.8% and 10.6% respectively. The open back is the most dependable gain. Expect greater sensitivity near narrow limbs and openings. Use the actual source pixels and camera checks before transferring pigment.
+
+The [calculation](tolerance.py) uses a distance transform equivalent to testing every integer displacement in the square, with the radius rounded per camera at native resolution. On Orla, ±1% means 34 pixels on the full size grid. A unit test compares every displacement against direct enumeration on a grid with a hole, a colour boundary and a cropped edge. With zero extra shift, both area totals and every rendered map must match the earlier study. This supplementary check leaves the approvals unchanged.
+
 ## The cut at the neck
 
 [Original warning](http://127.0.0.1:5204/references/?set=89cff8d145988383f212dd5d8a85ba0a3c62f57fb2dbaf7d47690622a2627783&evidence=1) · [Arun’s underside](http://127.0.0.1:5204/references/?set=2162fdbcd05b8bf45897cd2746cb62c4c591ad3c2b1c022aa7d1b5a85a99e233&tab=guide) · [All development views](necks.json)

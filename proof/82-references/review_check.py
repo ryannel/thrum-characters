@@ -130,6 +130,25 @@ def check(browser, names, full=False, approved_only=False):
         assert page.locator(".channel").last.input_value() in ["normal", "canonical"]
         page.close()
     both = ("sanaa", "lev")
+    if full and all(index.get(n, {}).get("colour-tolerance") for n in both):
+        for tab, study in (("surface", "selected"), ("shift", "tolerance")):
+            page = visit("references/?batch=first&tab=" + tab, 390)
+            assert page.locator("#mapKey").is_visible()
+            pinned = page.url[len(URL) :]
+            stamps = parse_qs(urlsplit(pinned).query)["maps"][0].split(".")
+            assert len(stamps) == 2
+            text = page.locator("#numbers").inner_text()
+            page.close()
+            page = visit(pinned)
+            assert page.locator("#numbers").inner_text() == text
+            page.locator("#gallery a").last.click()
+            page.wait_for_url("**/*study=" + study + "*")
+            page.wait_for_selector("body[data-ready=true]")
+            assert page.url.count(stamps[1]) == 2
+            page.close()
+            page = visit(pinned.replace(stamps[0], stamps[1]), ready=False)
+            assert "Wrong observation" in page.locator("#error").inner_text()
+            page.close()
     if full and all(index.get(n, {}).get("contour", {}).get("review") for n in both):
         first = json.loads(Path(__file__).with_name("first.json").read_text())[
             "subjects"
@@ -318,6 +337,20 @@ def check(browser, names, full=False, approved_only=False):
             original = page.url[len(URL) :]
             table = page.locator("#angleNumbers").inner_text()
             page.close()
+        if "colour-tolerance" in index[name]:
+            page = visit("references/?study=tolerance&person=" + name, 390)
+            assert page.locator("#angleNumbers tbody tr").count() == 6
+            assert (
+                page.locator("#cards canvas").first.evaluate("c=>c.toDataURL()")
+                == expected_maps[1]
+            )
+            page.locator(".channel").last.select_option("two")
+            page.wait_for_function(
+                "new URLSearchParams(location.search).get('r')==='two'"
+            )
+            assert "native px" in page.locator(".readout").last.inner_text()
+            page.close()
+        if "colour-subsets" in index[name]:
             page = visit(original)
             assert page.locator("#angleNumbers").inner_text() == table
             assert (

@@ -9,6 +9,14 @@ test('opening probes restore independent positions and reject incompatible range
   assert.equal(parse('?opening=hip').drop,44)
   for(const q of ['drop=26','opening=v&dropB=44','opening=leg','opening=hip&drop=20','opening=v&drop=NaN'])assert.throws(()=>parse('?'+q))
 })
+
+test('a coverage gallery pins every diagnostic separately from the assessments',()=>{
+  const maps=['1','3','2','7','9','6','5'].map(k=>k.repeat(64)).join('.')
+  const pair=parse('?batch=approved&tab=shift&maps='+maps)
+  assert.equal(pair.maps,maps)
+  assert.deepEqual(parse(url(pair)),pair)
+  for(const q of ['?maps='+maps,'?batch=approved&maps='+maps,'?batch=first&tab=shift&maps=a'])assert.throws(()=>parse(q))
+})
 test('coverage windows count half-open pixel centres and report the last third separately',()=>{
   const width=100,height=100,data=new Uint8ClampedArray(width*height*4)
   const packed=new Uint8ClampedArray(data.length)

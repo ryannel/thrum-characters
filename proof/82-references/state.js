@@ -45,12 +45,16 @@ export function parse(query){
     }else if(k==='batch'){
       if(v!=='current'&&!Object.hasOwn(groups,v)&&!/^[a-f0-9]{64}(\.[a-f0-9]{64}){0,6}$/.test(v))throw Error('Invalid set list')
       s.batch=Object.hasOwn(groups,v)?groups[v]:v
+    }else if(k==='maps'){
+      if(!/^[a-f0-9]{64}(\.[a-f0-9]{64}){0,6}$/.test(v))throw Error('Invalid coverage map list')
+      s.maps=v
     }else if(['a','b','person','u','v','region','l','r','on','note','cause','study','native','free','areas','set','tab','evidence','guide'].includes(k))s[k]=v.slice(0,220)
   }
   if(!regions.includes(s.region)||[s.a,s.b,s.set].some(k=>k!==undefined&&!/^[a-f0-9]{64}$/.test(k))||
     (s.a===undefined)!==(s.b===undefined))throw Error('Invalid reference key or region')
   if((s.mx!=null)!=(s.my!=null)||(s.mx!=null&&!['a','b'].includes(s.on)))throw Error('Incomplete mark')
   if(s.batch&&(s.set||s.a||s.study||s.on))throw Error('Conflicting review modes')
+  if(s.maps&&(!s.batch||!['surface','shift'].includes(s.tab)))throw Error('Coverage maps need a matching gallery')
   if(s.opening){
     const p=openings[s.opening]
     s.drop??=p.initial

@@ -3,6 +3,7 @@ const $=id=>document.getElementById(id)
 const names=['a','b'],angles=['u','v'],channels=['l','r']
 const pct=n=>(100*n).toFixed(1)+'%'
 const title=s=>s[0].toUpperCase()+s.slice(1)
+const coverageMap=r=>r.survey||r.combinations||r.tolerance
 let s,catalog,rows,panels,report,wrapper,mark=false,revision=0
 function fail(e){
   $('error').textContent=e.message+' · Inspection open. Restore the exact bank or return to /references/.'
@@ -50,8 +51,8 @@ function choose(i,key){
   let angle=s[view]
   if(!catalog[s.person][key].views.includes(angle))angle=catalog[s.person][key].views[0]
   clear()
-  const channel=key.startsWith('survey-')?'eight':key==='colour-subsets'?'visibility':'colour'
-  if(!['eight','visibility'].includes(channel)&&!rows[1-i].survey&&!rows[1-i].combinations){
+  const channel=key.startsWith('survey-')?'eight':key==='colour-subsets'?'visibility':key==='colour-tolerance'?'base':'colour'
+  if(channel==='colour'&&!coverageMap(rows[1-i])){
     delete s.opening
     delete s.drop
     delete s.dropB
@@ -115,10 +116,10 @@ function showWindows(ctx,p,scale){
   ctx.restore()
 }
 function setupOpening(){
-  if(!rows.some(r=>r.survey||r.combinations))return
+  if(!rows.some(coverageMap))return
   $('opening').hidden=false
   const controls={}
-  const pair=rows.every(r=>r.survey||r.combinations)
+  const pair=rows.every(coverageMap)
   if(!pair)delete s.dropB
   const sync=()=>{
     const option=openings[s.opening]
@@ -167,7 +168,7 @@ function setupOpening(){
 }
 function showOpening(ctx,p,i,scale){
   const el=p.get('.openingScore')
-  el.hidden=!s.opening||!(rows[i].survey||rows[i].combinations)
+  el.hidden=!s.opening||!coverageMap(rows[i])
   delete el.dataset.score
   if(el.hidden)return
   const view=s[angles[i]]
@@ -216,7 +217,7 @@ function draw(){
     c.height=Math.round(h*ratio)
     const v=p.v=viewport(s,i,f,rows[i].kind,w,h,ratio)
     const ctx=c.getContext('2d')
-    ctx.fillStyle=rows[i].survey||rows[i].combinations?'#0e1518':['colour','skin'].includes(s[channels[i]])?'white':'black'
+    ctx.fillStyle=coverageMap(rows[i])?'#0e1518':['colour','skin'].includes(s[channels[i]])?'white':'black'
     ctx.fillRect(0,0,c.width,c.height)
     ctx.imageSmoothingEnabled=v.scale*ratio<1
     ctx.imageSmoothingQuality='high'
@@ -235,12 +236,13 @@ function draw(){
       p.get('strong').textContent=names[i].toUpperCase()+' · '+title(f.actor)
       label.unshift(title(f.actor)+' · '+f.original+(f.reflected?' reflected':''))
     }
-    if(rows[i].survey){
-      const score=rows[i].survey.probes.relaxed[s[channels[i]]]
-      label.push(pct(score.supported)+' eligible',pct(score.repeated)+' repeated',pct(score.conflict)+' conflict')
-    }
-    if(rows[i].combinations){
-      const score=sumRays(rows[i].combinations.body,s[subsetKey(i)])
+    if(coverageMap(rows[i])){
+      const {tolerance,survey,combinations}=rows[i],ch=s[channels[i]]
+      const score=tolerance?tolerance.regions[ch].body:survey?survey.probes.relaxed[ch]:sumRays(combinations.body,s[subsetKey(i)])
+      if(tolerance){
+        const px=Object.values(tolerance.radii).map(r=>r[ch])
+        label.push('±'+Math.min(...px)+(Math.min(...px)===Math.max(...px)?'':'–'+Math.max(...px))+' native px')
+      }
       label.push(pct(score.supported)+' eligible',pct(score.repeated)+' repeated',pct(score.conflict)+' conflict')
     }
     if(rows[i].projection&&s[channels[i]]!=='colour'){
@@ -373,10 +375,11 @@ function bitGrid(original){
   return {image,packed,buffer:ctx.createImageData(image.width,image.height),windows:null}
 }
 function angleEvidence(){
-  if(!rows[0].combinations||s.a!==s.b)return
+  const {combinations,tolerance}=rows[0]
+  if(!(combinations||tolerance)||s.a!==s.b)return
   const bands={body:'Below head',centreFront:'Neckline',upperBack:'Upper back',sidesAtHip:'Hip sides',outerWristBand:'Wrist band',ankleAndFoot:'Ankle and foot'}
   const lines=Object.entries(bands).map(([key,title])=>{
-    const [a,b]=[s.chooseA,s.chooseB].map(mask=>sumRays(rows[0].combinations[key],mask))
+    const [a,b]=tolerance?[s.l,s.r].map(ch=>tolerance.regions[ch][key]):[s.chooseA,s.chooseB].map(mask=>sumRays(combinations[key],mask))
     const delta=100*(b.supported-a.supported)
     return [title,pct(a.supported),pct(b.supported),(delta>.05?'+':'')+(Math.abs(delta)<.05?0:delta).toFixed(1)+' pp',
       pct(a.repeated),pct(b.repeated),pct(a.conflict),pct(b.conflict)]
@@ -397,6 +400,7 @@ async function update(){
     const channelLabels={micro:'Finest residual',broad:'Broad structures',middle:'Middle band',fine:'Fine band',confidence:'Export support',skin:'Skin proxy',transfer:'Colour eligibility',canonical:'Decoded normals',four:'4 cardinal views',six:'6 with rear angles',eight:'All 8 views',nominal:'Centred on outline',shift:'Centred on skull',search:'Full mask search'}
     channelLabels.bend='Normal change'
     channelLabels.visibility='Source coverage'
+    if(row.tolerance)Object.assign(channelLabels,{base:'No extra shift',quarter:'±0.25% height',half:'±0.5% height',one:'±1% height',two:'±2% height'})
     options(p.get('.channel'),Object.keys(f.images).map(k=>[k,channelLabels[k]||title(k)]),s[channels[i]],v=>{
       s[channels[i]]=v
       update().catch(fail)
@@ -416,7 +420,7 @@ async function update(){
     image.src='data/'+f.images[s[channels[i]]]
     await image.decode().catch(()=>{throw Error('Missing pixels '+image.src)})
     if(row.combinations)return bitGrid(image)
-    if(row.survey)return {image:coverageCanvas(image),windows:null,buffer:null}
+    if(coverageMap(row))return {image:coverageCanvas(image),windows:null,buffer:null}
     return {image,windows:await measureWindows(f,s[angles[i]])}
   }))
   if(rev!==revision)return
@@ -440,6 +444,8 @@ const turnStudies=Object.fromEntries(Object.entries(turns).flatMap(([k,label])=>
 })))
 const studies={
   ...turnStudies,
+  tolerance:['2.4   /   Colour registration','colour-tolerance','colour-tolerance','Front','Fit','What survives a camera error?',
+    'Keep all eight cameras and the rough fit fixed. Each contributing colour must remain eligible for every shift in a square of the selected radius. Any visible view that can reach blue vetoes the sample. This tests sensitivity, without estimating the actual error.','base','one'],
   angles:['2.2   /   Choose colour views','colour-subsets','colour-subsets','Front','Fit','What does one camera add?',
     'Toggle source angles above each figure. The filmstrip below rotates the inspection view. Six rear starts with the rough fit cameras. Six colour uses front, rear and all four diagonals. The mesh, registration and generation cost stay fixed.','visibility','visibility'],
   edges:['2.1   /   Colour edges','mask-edges','mask-edges','Front','Torso','Did the field retain the edge?',
@@ -796,6 +802,7 @@ function renderReport(){
   if(catalog[s.person]['survey-approved']?.report===wrapper.report)button($('tabs'),'Surface coverage ↗',()=>openStudy('selected'))
   else if(catalog[s.person]['survey-contour']&&catalog[s.person].contour?.key===report.keys.contour)button($('tabs'),'Surface coverage ↗',()=>openStudy('footprint'))
   if(catalog[s.person]['colour-subsets']?.report===wrapper.report)button($('tabs'),'Choose views ↗',()=>openStudy('angles'))
+  if(catalog[s.person]['colour-tolerance']?.report===wrapper.report)button($('tabs'),'Registration ↗',()=>openStudy('tolerance'))
   if(catalog[s.person]['body-source']?.report===wrapper.report)button($('tabs'),'Body samples ↗',()=>openStudy('bodyskin'))
   if(catalog[s.person]['mask-edges']?.report===wrapper.report)button($('tabs'),'Colour edges ↗',()=>openStudy('edges'))
   if(catalog[s.person]['turn-contour-sample']?.source===report.keys.contour)button($('tabs'),'Identity ↗',()=>openStudy('contourmatch'))
@@ -854,9 +861,11 @@ const sheetViews={
   head:['Head guide',0,'Front','colour','face','Face'],
   hand:['Right palm',3,'Palm','colour','hands'],
   foot:['Sole',3,'Sole','colour','feet'],
-  transfer:['Coverage',1,'Front','transfer','transfer'],
+  transfer:['Colour mask',1,'Front','transfer','transfer'],
   depth:['Depth',2,'Front','depth','depth'],
-  slopes:['Normals',2,'Front','normal','slopes']
+  slopes:['Normals',2,'Front','normal','slopes'],
+  surface:['Surface coverage','survey-approved','Front','eight','selected'],
+  shift:['±1% shift','colour-tolerance','Front','one','tolerance']
 }
 function menu(current){
   const sameCast=groups.approved&&current.split('.').sort().join('.')===groups.approved.split('.').sort().join('.')
@@ -895,6 +904,7 @@ async function findings(){
     ['Compare the two sides','All seven selected turns pair with themselves in both directions. The original one-guide and eight-guide trials each miss one comparison. This test can favour similarity in lighting or pose.','?study=contourmatch&person=ren&u=R+45&v=R+45','Inspect the narrowest match'],
     ['Keep eight colour angles','A second usable angle covers 45% of Orla’s rough body with eight views, 27% with six. Rough fits still cut through wrists.','?study=selected&person=orla&l=six&r=eight','Inspect repeat coverage'],
     ['Try a different six','The camera set used to check shape gives two usable colours over 26% of the average development body. Keeping front, rear and the four diagonals gives 34%.','?study=angles&person=orla&chooseA=125&chooseB=187','Toggle each source'],
+    ['Allow for registration error','Orla’s 70% eligible share falls to 47% when samples have to stay eligible within a shift of 1% of height in either direction. Visibility stays fixed.','?study=tolerance&person=orla','Test smaller shifts'],
     ['Check camera centres','Moving the camera 19 pixels removes much of Ivar’s outline error. The same rule hurts Mara’s right oblique.','?study=offset&person=ivar','Hold the mesh fixed'],
     ['Spend pixels on colour','On four extra cameras, raising the body fields from 4K to 8K changes mean outline overlap from 87.29 to 87.32%. The fit uses a 9 mm grid.','/sculpt/?a=06e11f99e4b2716d50e26a49b31c74a6fe6cc4c541ee5e2b335527166510576f&b=cbc53201092d1ecf32aafd7878737b31f58c1c20784ac991fd6659debb491e18&v=3&mode=errors&source=mask','Compare reloaded sculpts'],
     ['Separate shape from pigment','Mara’s horizontal component needs reversing. Smoothing a clothing edge can still invent concealed shape.','?set='+mara+'&tab=slopes','Check decoded slopes'],
@@ -923,15 +933,23 @@ async function showBatch(current){
   const id=s.tab||'turn'
   if(!Object.hasOwn(sheetViews,id))throw Error('Unknown batch section')
   const [,part,angle,channel,tab,region]=sheetViews[id]
-  const sheets=await Promise.all(keys.map(async key=>{
+  const mapped=typeof part==='string'
+  const stamps=s.maps?.split('.')
+  if(stamps&&stamps.length!==keys.length)throw Error('The gallery lacks a coverage map')
+  const sheets=await Promise.all(keys.map(async (key,i)=>{
     const wrap=await json('data/'+key+'.json')
     if(!/^[a-f0-9]{64}$/.test(wrap.report))throw Error('Wrong batch item')
     const data=await json('data/'+wrap.report+'.json')
     if(data.name!==wrap.name||wrap.review&&wrap.review.report!==wrap.report)throw Error('Wrong assessment')
-    const record=await json('data/'+data.keys[data.roles[part]]+'.json')
-    if(record.name!==data.name||record.role!==data.roles[part])throw Error('Wrong observation')
-    return {key,wrap,data,record}
+    const role=mapped?part:data.roles[part]
+    const source=mapped?stamps?.[i]||catalog[data.name]?.[role]?.key:data.keys[role]
+    if(!source)throw Error('Missing local '+role+' for '+data.name)
+    const record=await json('data/'+source+'.json')
+    if(record.name!==data.name||record.role!==role)throw Error('Wrong observation')
+    if(mapped&&(record.survey||record.tolerance)?.report!==wrap.report)throw Error('Coverage belongs to a different approval')
+    return {key,wrap,data,record,source}
   }))
+  if(mapped)s.maps=sheets.map(v=>v.source).join('.')
   if(new Set(sheets.map(v=>v.data.name)).size!==sheets.length)throw Error('Repeated subject')
   menu(current)
   await findings()
@@ -943,15 +961,29 @@ async function showBatch(current){
     ?'First attempts · '+sheets.filter(v=>!v.data.reasons.length).length+' of '+sheets.length+' passed technical checks · before visual review'
     :sheets.filter(v=>v.wrap.review).length+' of '+sheets.length+' approved'
   $('totals').textContent=status+' · '+totals('images')+' of '+totals('requests')+' images · $'+totals('usd').toFixed(2)+' estimated'+(totals('unpriced')?' + '+totals('unpriced')+' unpriced':'')
-  for(const [k,[label]] of Object.entries(sheetViews))button($('browse'),label,()=>navigate({batch:s.batch,tab:k,guide:s.guide}),k===id)
+  for(const [k,[label,role]] of Object.entries(sheetViews)){
+    if(typeof role==='string'&&k!==id&&!sheets.every(({data,wrap})=>catalog[data.name]?.[role]?.report===wrap.report))continue
+    button($('browse'),label,()=>navigate({batch:s.batch,tab:k,guide:s.guide}),k===id)
+  }
+  if(mapped){
+    const key=$('mapKey')
+    key.hidden=false
+    key.textContent='Eight colour views on each relaxed six-view fit. '+(id==='shift'?
+      'Each source must stay usable within ±1% of height in both axes. This is a sensitivity test.':
+      'The upper 14% of height is reserved for the head. Select a character to compare fewer views.')
+    const legend=$('legend')
+    key.append(legend)
+    legend.hidden=false
+    if(id==='shift')legend.children[2].textContent='Blue risk only'
+  }
   const results=[]
   const jobs=[]
-  for(const {key,wrap,data,record} of sheets){
+  for(const {key,wrap,data,record,source} of sheets){
     const name=title(data.name),m=data.metrics,rough=data.rough.models
     const assessment=wrap.review?'Approved':data.reasons.length?'Flagged':archive?'Technical pass':'Under review'
     const node=document.createElement('a'),caption=document.createElement('strong')
     const extra=tab==='turn'?{u:angle,v:angle==='Rear'?'Front':'Rear'}:tab==='feet'?{v:angle}:tab==='face'?{u:angle,v:angle}:['slopes','depth'].includes(tab)?{u:angle,v:angle,region:'Fit'}:{}
-    node.href=url({set:key,...preset(tab,data),...extra})
+    node.href=mapped?url({a:source,b:source,person:data.name,study:tab,l:studies[tab][7],r:channel}):url({set:key,...preset(tab,data),...extra})
     caption.textContent=name+(['sanaa','lev'].includes(data.name)?' · Holdout':'')+' ↗'
     const canvas=document.createElement('canvas'),status=document.createElement('span'),stamp=document.createElement('small')
     canvas.setAttribute('aria-label',name+' · '+sheetViews[id][0])
@@ -960,21 +992,30 @@ async function showBatch(current){
     const frame=record.frames[angle]
     const file=channel==='transfer'?data.transfer?.[angle]?.mask:channel==='normal'&&frame.images.canonical?frame.images.canonical:frame.images[channel]
     if(!file)throw Error('Missing '+name+' '+channel)
-    if(channel!=='colour')canvas.style.setProperty('--bg','black')
+    if(channel!=='colour')canvas.style.setProperty('--bg',mapped?'#0e1518':'black')
     const im=new Image()
     im.src='data/'+file
     jobs.push(im.decode().then(()=>{
       const ctx=canvas.getContext('2d')
       const [x,y,w]=focus(frame,region||'Fit',record.kind)
       const scale=region?canvas.width/w:Math.min(canvas.height/(frame.box[3]*1.07),canvas.width/(frame.box[2]*1.04))
-      ctx.fillStyle=channel==='colour'?'white':'black'
+      ctx.fillStyle=channel==='colour'?'white':mapped?'#0e1518':'black'
       ctx.fillRect(0,0,canvas.width,canvas.height)
       ctx.imageSmoothingQuality='high'
-      ctx.drawImage(im,canvas.width/2-x*scale,canvas.height/2-y*scale,im.width*scale,im.height*scale)
+      ctx.drawImage(mapped?coverageCanvas(im):im,canvas.width/2-x*scale,canvas.height/2-y*scale,im.width*scale,im.height*scale)
     }).catch(()=>{throw Error('Missing image '+file)}))
     status.dataset.approved=String(!!wrap.review)
     status.textContent=assessment+' · '+(data.limitations?'Derived slopes':'Separate slopes')
     stamp.textContent=key.slice(0,9)+' · '+data.version
+    if(mapped){
+      const {eight,bands}=record.survey?.probes.relaxed||{}
+      const areas=bands||record.tolerance.regions.one
+      const score=eight||areas.body
+      status.textContent=pct(score.supported)+' eligible'
+      stamp.textContent=pct(score.repeated)+' repeated'
+      results.push([name,...[score.supported,score.repeated,score.conflict,
+        ...['centreFront','upperBack','sidesAtHip','outerWristBand','ankleAndFoot'].map(k=>areas[k].supported)].map(pct)])
+    }
     node.append(caption,canvas,status,stamp)
     $('gallery').append(node)
     const note=document.createElement('p'),open=document.createElement('a')
@@ -984,11 +1025,13 @@ async function showBatch(current){
     note.append(open,'   '+(wrap.review?.decision||data.reasons.join(', ')||original||'Awaiting visual review.'))
     $('decisions').append(note)
     const smallest=Math.min(...Object.values(m.maps).map(v=>v.minIoU))
-    results.push([name,Math.round(m.mouth)+' px',m.faces.Front?.toFixed(2)??'—',pct(m.body.sides),pct(smallest),
+    if(!mapped)results.push([name,Math.round(m.mouth)+' px',m.faces.Front?.toFixed(2)??'—',pct(m.body.sides),pct(smallest),
       pct(m.parts.palm.iou),pct(m.parts.footIoU),pct(rough['rear6-both'].unusedFront[0]),pct(rough['rear6-both'].missingOuter),pct(rough['rear6-fit'].missingOuter),
       '$'+data.cost.usd.toFixed(2)+(data.cost.unpriced?' + ?':'')])
   }
-  table('numbers','Same measurements for each set. Outline overlap in two unused front obliques tests the six-view fit. Arm losses compare strict and relaxed fits on the front input. Map overlap checks boundaries only. Cost excludes the earlier head sheets and unpriced submissions.',
+  if(mapped)table('numbers','Share of rough area below the head. Repeated means at least two eligible samples. The last five columns give eligibility within each region. Pose, lighting and an inaccurate fit can still invalidate a colour.',
+    ['Subject','Eligible','Repeated','Conflict','Centre front','Upper back','Hip sides','Wrist band','Ankle and foot'],results)
+  else table('numbers','Same measurements for each set. Outline overlap in two unused front obliques tests the six-view fit. Arm losses compare strict and relaxed fits on the front input. Map overlap checks boundaries only. Cost excludes the earlier head sheets and unpriced submissions.',
     ['Subject','Mouth','Face score','Profiles','Worst map','Palm','Foot','Unused outline','Arm lost','Relaxed','Estimate'],results)
   await Promise.all(jobs)
   save()
@@ -1075,7 +1118,7 @@ async function start(){
       $('set').dataset.approved='false'
       $('verdict').textContent=title(s.person)+' · Mixed comparison'
     }
-  }else if(s.person==='orla'&&!rows.some(r=>r.survey||r.projection||r.patch||r.bodySamples||r.edges||r.ranking||r.combinations||r.role.startsWith('confidence-'))){
+  }else if(s.person==='orla'&&catalog.orla['fine-check']&&!rows.some(r=>coverageMap(r)||r.projection||r.patch||r.bodySamples||r.edges||r.ranking||r.role.startsWith('confidence-'))){
     for(const [text,href] of [
       ['Filtered slopes','/sculpt/?a=a316f22c3ea79eac02c61c665071fc105ea5db5c13d3f7ef40d9fa2277162dec&b=7162f35137a8fe1b4668343dbf042112e4d25797daffe9bca51ee9bcd6ccaf92&v=1&mode=errors&source=mask'],
       ['Known directions','/sculpt/?a=831717675b307525476b143938bd6a360328c9c0927db50fbbdd6ba1a2c6dc9c&b=bdc3350146b60c9aeef801447f5541dcc4e0088614db3d9e7aacbf510aa3f570&v=11&mode=normal&source=normal'],
@@ -1094,7 +1137,8 @@ async function start(){
   }
   showSurvey()
   setupOpening()
-  if(rows.some(r=>r.combinations))$('legend').hidden=false
+  if(rows.some(coverageMap))$('legend').hidden=false
+  if(rows.some(r=>r.tolerance))$('legend').children[2].textContent='Blue risk only'
   if(s.study==='angles'&&s.a!==s.b)throw Error('Select the same rough surface on both sides')
   showEdges()
   $('support').hidden=!rows.some(r=>r.role.startsWith('confidence-'))
@@ -1107,6 +1151,11 @@ async function start(){
   for(const r of regions)button($('regions'),r,()=>{reset(r);draw()})
   for(const row of rows){
     const p=document.createElement('p'),t=row.stats
+    if(row.tolerance){
+      p.textContent='Offsets are in native pixels, rounded from projected height per camera. The ordinary 0.5% mask margin still applies. Direction and visibility remain fixed. A shift can cross the silhouette, hit another limb or pick up clothing. This test checks eligibility only. It cannot certify pigment alignment. Source '+row.tolerance.source
+      $('metrics').append(p)
+      continue
+    }
     if(row.combinations){
       p.textContent='Visibility on the relaxed six-view fit, using all eight fitted colour cameras. Change the included colour sources to see area and redundancy. Geometry and camera errors can move a sample onto a different body part. Marked locations belong to this diagnostic grid. Surface record '+row.inputs.source
       $('metrics').append(p)
