@@ -81,18 +81,69 @@ def review(brief):
             "portrait",
             dict(key=a, kind="face", title="Original concept", views=["Front"]),
         )
+        old = catalog.get(role, {})
         catalog[role] = dict(
-            key=b, kind="body", title="Clothed concept", views=["Front"]
+            key=b,
+            kind="body",
+            title="Clothed concept" if "archive" in brief else "Wardrobe proposal",
+            views=["Front"],
         )
+        if old.get("key") == b and "lineup" in old:
+            catalog[role]["lineup"] = old["lineup"]
     base = portrait["frames"]["Front"]["face"]
     print("Eye spans in pixels", base["pupil"], face["pupil"])
     print("Mean landmark gap in eye spans", distance(base, face))
     if outcome.get("usage"):
         print("Estimated USD", price(outcome["usage"]))
     print(f"http://127.0.0.1:5204/references/?person={name}&a={a}&b={b}&region=Face")
+    return dict(
+        name=name,
+        a=a,
+        b=b,
+        size=[w, h],
+        image=outcome["sha256"],
+        usd=price(outcome["usage"]) if outcome.get("usage") else None,
+    )
+
+
+def lineup():
+    folder = Path(__file__).parent / "looks"
+    anchors = bank.read(folder / "framing.json")
+    rows = []
+    for name in character_look.capture.DEV:
+        framing = anchors[name]
+        brief = bank.read(folder / (name + ".json"))
+        if brief["subject"] != name or brief["slot"] != "fieldlook2":
+            raise ValueError(f"Wrong brief for {name}")
+        result = review(brief)
+        if result["image"] != framing["image"]:
+            raise ValueError(f"{name} framing belongs to another image")
+        if not 0 <= framing["top"] < framing["sole"] <= result["size"][1]:
+            raise ValueError("Check framing")
+        rows.append(
+            dict(
+                **result,
+                top=framing["top"],
+                sole=framing["sole"],
+                cm=framing["cm"],
+                outfit=framing["outfit"],
+            )
+        )
+    stamp = bank.Cache(bank.BANK, False).blob(bank.encode(rows), "json").split(".")[0]
+    with bank.updating(bank.REVIEW / "catalog.json") as index:
+        for row in rows:
+            index[row["name"]]["fieldlook2"]["lineup"] = stamp
+    print(f"http://127.0.0.1:5204/references/?looks={stamp}")
 
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("brief", type=Path)
-    review(bank.read(cli.parse_args().brief))
+    cli.add_argument("brief", type=Path, nargs="?")
+    cli.add_argument("--lineup", action="store_true")
+    args = cli.parse_args()
+    if args.lineup == bool(args.brief):
+        cli.error("Pass one brief or --lineup")
+    if args.lineup:
+        lineup()
+    else:
+        review(bank.read(args.brief))

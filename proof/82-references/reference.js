@@ -985,6 +985,8 @@ const sheetViews={
   shift:['±1% shift','colour-tolerance','Front','one','tolerance']
 }
 function menu(current){
+  const looks=catalog.orla?.fieldlook2?.lineup
+  if(looks)button($('people'),'Wardrobe',()=>navigate({looks}),s.looks===looks)
   const sameCast=groups.approved&&current.split('.').sort().join('.')===groups.approved.split('.').sort().join('.')
   if(current&&!sameCast)button($('people'),'All sets',()=>navigate({batch:current}),s.batch===current)
   for(const [k,v] of Object.entries(groups)){
@@ -1192,6 +1194,61 @@ async function showBatch(current){
   save()
   document.body.dataset.ready='true'
 }
+async function showLooks(current){
+  const items=await json('data/'+s.looks+'.json')
+  if(items.map(v=>v.name).join()!=='orla,arun,mara,ivar,ren')throw Error('Wrong development group')
+  menu(current)
+  $('copy').onclick=copy
+  const batch=$('batch'),faces=s.tab==='faces'
+  batch.classList.add('looks')
+  batch.querySelector('h1').textContent='Wardrobe proposals'
+  batch.querySelectorAll('details,.table').forEach(el=>el.hidden=true)
+  const total=items.every(item=>item.usd!=null)?' · $'+items.reduce((sum,item)=>sum+item.usd,0).toFixed(2)+' estimated':''
+  $('totals').textContent='5 portraits · 5 full-length renders · 2K'+total
+  for(const [tab,label] of [[undefined,'Design heights'],['fit','Equal heights'],['faces','Compare faces']]){
+    button($('browse'),label,()=>navigate({looks:s.looks,tab}),s.tab===tab)
+  }
+  $('mapKey').hidden=false
+  $('mapKey').textContent=faces?'Original above, full-body crop below. Select a face to compare native detail.':
+    (s.tab==='fit'?'Figures shown at equal height. ':'Scaled from hair to soles using proposed heights. Hair and footwear affect the comparison. ')+
+    'Select a character to inspect the full render beside the original portrait.'
+  const cards=await Promise.all(items.map(async item=>{
+    const {name,a,b,top,sole,cm,outfit}=item
+    const node=document.createElement('a'),caption=document.createElement('strong'),label=document.createElement('span')
+    node.href=url({person:name,a,b,region:faces?'Face':'Fit'})
+    caption.textContent=title(name)+'   ·   '+cm+' cm ↗'
+    label.textContent=outfit
+    node.append(caption)
+    for(const key of faces?[a,b]:[b]){
+      if(!/^[a-f0-9]{64}$/.test(key))throw Error('Invalid asset key')
+      const row=await json('data/'+key+'.json'),frame=row.frames.Front
+      if(row.name!==name||row.role!==(key===b?'fieldlook2':'portrait'))throw Error('Wrong wardrobe source')
+      const image=new Image()
+      image.src='data/'+frame.images.colour
+      await image.decode()
+      const canvas=document.createElement('canvas')
+      canvas.width=480
+      canvas.height=faces?480:980
+      canvas.setAttribute('aria-label',title(name)+(key===a?' original':' proposal'))
+      const ctx=canvas.getContext('2d')
+      ctx.imageSmoothingQuality='high'
+      if(faces){
+        const [cx,cy,w]=focus(frame,'Face',row.kind)
+        ctx.drawImage(image,cx-w/2,cy-w/2,w,w,0,0,480,480)
+      }else{
+        const scale=(s.tab==='fit'?184:cm)*5/(sole-top)
+        ctx.drawImage(image,(480-image.width*scale)/2,960-sole*scale,image.width*scale,image.height*scale)
+      }
+      node.append(canvas)
+    }
+    node.append(label)
+    return node
+  }))
+  $('gallery').append(...cards)
+  batch.hidden=false
+  document.body.dataset.ready='true'
+}
+
 async function start(){
   archive=await json('catalog.json')
   s=parse(location.search)
@@ -1202,6 +1259,7 @@ async function start(){
   }
   const current=Object.values(catalog).map(v=>v.contour?.review).filter(Boolean).join('.')
   if(!requested.size&&current.split('.').sort().join('.')===groups.approved.split('.').sort().join('.'))s.batch=groups.approved
+  if(s.looks)return showLooks(current)
   if(s.batch)return showBatch(current)
   menu(current)
   if(s.set){

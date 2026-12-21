@@ -30,6 +30,12 @@ Start with Orla. Keep her copper bob, freckles and green eyes. Pair a forest-gre
 
 These are proposed dimensions for new designs. Existing recipes and technical approvals stay unchanged. Preserve each original portrait as the authority for the face.
 
+## First full-length renders
+
+[Proposed heights](http://127.0.0.1:5204/references/?looks=0fe6e5749e0201f2100e09d9fb25310642cce17d691945bee9b92e8da09657b8) · [Equal heights](http://127.0.0.1:5204/references/?looks=0fe6e5749e0201f2100e09d9fb25310642cce17d691945bee9b92e8da09657b8&tab=fit) · [Portrait above full-body crop](http://127.0.0.1:5204/references/?looks=0fe6e5749e0201f2100e09d9fb25310642cce17d691945bee9b92e8da09657b8&tab=faces)
+
+Each image uses one original portrait and its [visual description](looks/). The 1530 × 2720 outputs have 99–106 pixels between pupils versus 349–474 in the original portraits. Retain the portraits for fine skin and eye detail. Orla’s brows look heavier and her jaw narrower. Arun and Mara retain their facial proportions well. The coat and pleated skirt give Ivar and Ren distinct outlines. Arun’s abdomen, Mara’s muscularity and Orla’s curves are less pronounced than requested. The proposed heights set the display scale and cannot be verified from these independently framed shots.
+
 ## Shared comparison
 
 Fit the same tank and shorts pattern to all five before adding different garments. Keep the seam layout and material consistent and record any manual refit. Use a fixed-height chair, step and hand target. Replay the same chair rise, walk, quick stop, overhead reach, quarter turn and return to sitting. Include a small hop and a two-second hold to reveal residual movement.

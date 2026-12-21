@@ -58,6 +58,9 @@ export function parse(query){
     }else if(k==='drop'||k==='dropB'){
       if(!/^\d{2}$/.test(v))throw Error('Invalid opening position')
       s[k]=Number(v)
+    }else if(k==='looks'){
+      if(!/^[a-f0-9]{64}$/.test(v))throw Error('Invalid wardrobe key')
+      s.looks=v
     }else if(k==='batch'){
       if(v!=='current'&&!Object.hasOwn(groups,v)&&!/^[a-f0-9]{64}(\.[a-f0-9]{64}){0,6}$/.test(v))throw Error('Invalid set list')
       s.batch=Object.hasOwn(groups,v)?groups[v]:v
@@ -75,6 +78,7 @@ export function parse(query){
   if(!regions.includes(s.region)||[s.a,s.b,s.set].some(k=>k!==undefined&&!/^[a-f0-9]{64}$/.test(k))||
     (s.a===undefined)!==(s.b===undefined))throw Error('Invalid reference key or region')
   if((s.mx!=null)!=(s.my!=null)||(s.mx!=null&&!['a','b'].includes(s.on)))throw Error('Incomplete mark')
+  if(s.looks&&(s.batch||s.set||s.a||s.study||s.on||s.tab&&!['faces','fit'].includes(s.tab)))throw Error('Invalid wardrobe view')
   if(s.batch&&(s.set||s.a||s.study||s.on))throw Error('Conflicting review modes')
   if(s.maps&&(!s.batch||!['surface','shift'].includes(s.tab)))throw Error('Coverage maps need a matching gallery')
   if(s.opening){

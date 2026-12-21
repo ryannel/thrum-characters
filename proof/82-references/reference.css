@@ -146,3 +146,10 @@ article:first-child .cut{color:var(--gold)}
   article:has(.cut:not([hidden]))>.line{display:grid;grid-template-columns:auto minmax(0,1.8fr) minmax(0,0.8fr) minmax(0,1.5fr) auto}
   article:has(.cut:not([hidden])) select{width:100%;max-width:100%;min-width:0}
 }
+
+.looks #gallery canvas{max-height:none;background:#192529}
+.looks #gallery strong{font-size:15px;padding:10px 12px}
+.looks #gallery span{color:var(--quiet);padding:10px 12px;font-size:13px}
+.looks #gallery canvas+canvas{border-top:3px solid var(--panel)}
+.looks #mapKey{color:var(--quiet);margin-top:12px}
+.looks #gallery{grid-template-columns:repeat(5,minmax(170px,1fr));overflow-x:auto}

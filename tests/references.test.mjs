@@ -223,3 +223,15 @@ test('cheek trace returns both native source coordinates after affine registrati
   assert.ok(Math.abs((122.5+grid.left)-250)<1e-7)
   assert.ok(Math.abs((88.5+grid.top)-200)<1e-7)
 })
+
+test('wardrobe view pins a lineup and preserves comparison mode',()=>{
+  const key='c'.repeat(64)
+  for(const tab of ['','&tab=fit','&tab=faces']){
+    const state=parse('?looks='+key+tab)
+    assert.equal(state.looks,key)
+    assert.deepEqual(parse(url(state)),state)
+  }
+  assert.throws(()=>parse('?looks=missing'))
+  assert.throws(()=>parse('?looks='+key+'&batch=development'))
+  assert.throws(()=>parse('?looks='+key+'&tab=turn'))
+})
