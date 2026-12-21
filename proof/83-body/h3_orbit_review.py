@@ -41,7 +41,8 @@ def register(key, jobs, title, finding):
         raise ValueError("Both reference axes are required to estimate angles")
     book = pin(jobs)
     book["groups"][key] = dict(jobs=jobs,title="Orla · "+title,finding=finding,valid=True,
-                               calibrate=True,poseAnchor="Right",profiles=True,notes=notes)
+                               calibrate=True,poseAnchor="Right",profiles=True,bilateral=True,arcs=True,
+                               rangeAxes=True,notes=notes)
     published = publish(book,[key])["h3-"+key]["key"]
     book["published"][key] = published
     h3.write(INDEX,book)

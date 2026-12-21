@@ -43,6 +43,8 @@ def plan(cast, pins=None):
     jobs = []
     for view in cast.get("order", ORDER):
         locked = cast.get(view) if view in ("front", "rear") else None
+        if view=="right" and cast.get("profile") and cast.get("selection",{}).get(view)==cast["profile"]["job"]:
+            locked = cast["profile"]
         job = (locked["job"] if locked else
                cast.get("selection", {}).get(view, f"shot_{cast['id']}_{view}"))
         if not re.fullmatch("[a-z][a-z0-9_]{0,40}", job):
@@ -59,8 +61,11 @@ def plan(cast, pins=None):
                 if not re.fullmatch("[a-f0-9]{64}", control):
                     raise ValueError("Unpinned projection")
                 guides[job + "_rays.png"] = control
+            first = job in cast.get("cameraFirst",[])
+            if first:
+                guides=dict(reversed(list(guides.items())))
             row["inputs"] = guides
-            row["spec"] = dict(prompt=brief(view, appearance=appearance, projection=bool(control)),
+            row["spec"] = dict(prompt=brief(view, appearance=appearance, projection=bool(control), camera_first=first),
                                guides=list(guides), sampler="lcm", size=list(SIZE), view=view,
                                angle=row["angle"], source="direct", anchor=front["sha256"], seed=EDIT_SEED)
         jobs.append(row)

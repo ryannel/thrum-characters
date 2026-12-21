@@ -148,12 +148,26 @@
       "image.png": "e1ecf502d168e24dd19a8a085963e5971d4d2984b7d27353f51ab8a95bbd70b9",
       "receipt.json": "61ea862ad1205903e6145bacd1662277e9d27e89f9cf78534223250185823d72"
     },
+    "capture48_clean_left": {
+      "fields.json": "188fe7dea249d22ccf1f554a62224e1b5a799ca62daca6acf9509e8b619fc6e8",
+      "fields.npz": "4fe1a2d0665fcd23f63898766339f6856711d5f222267ddff4370ccf6a116295",
+      "graph.json": "fcf068b42debbde91dfa78294654c8c57254ed96c216dba2bffcca87b7473d8b",
+      "image.png": "f354862c0c393b5360fb9e452d661af1a52ee92b171b1a6c5d9b184977dd0998",
+      "receipt.json": "f9c68fc5cf940a4dcf162919d57ceffba0cfcb5ebffb1bb0827d3b7edf977f84"
+    },
     "capture48_clean_left45": {
       "fields.json": "95971c393f044607e12bf724cdeba3a0fc5795ff20cd1d691f13fca79e7fcb13",
       "fields.npz": "4b1408406132e07cebc5952abb57712f6416bc5761310a19ade0c485f0da7015",
       "graph.json": "99ca07d61df9fb9edee05e5d1d40f066dfe5e44e415fa0179170e8668eb09291",
       "image.png": "c6fad7fefb425c76161806096c654ffe71cd1ce87cf92a250768074ef82ad998",
       "receipt.json": "420920beaa8dc0abeef0cd68266aa1a111bb9b24ae47bc66f42f0fab87d8b702"
+    },
+    "capture48_clean_right45": {
+      "fields.json": "5bfb2161ffd59f1710aa33c6f02343501277720d81c8de19e226e94ef5efddaf",
+      "fields.npz": "67429a9d307e90cc50e0136ad197c2d51afccacfc6f3905fb20aefccd2e88be2",
+      "graph.json": "478e8970d6c5ed1e0dee98012d95c858d7b5abc117837caf4869ab1cef053e77",
+      "image.png": "35a456122a5576710f41770f2c0f24845e7d0d85cc1b7177cef3347ddadab5e2",
+      "receipt.json": "990fe77a8a4806ca0d445739b8186a95573a5fa03c649c2f332cbe0d80dff92e"
     },
     "capture48_high": {
       "fields.json": "259d684e57b3bbdf8c5166330f12e4f040ea39d357cf37d5b86865eba3c7afb2",
@@ -450,6 +464,22 @@
       "graph.json": "96908097236799b087e83ce4f970cb3ca9d087582c19266db170353b46ed3c0e",
       "image.png": "caca77ce0468278bc2a87fb091163809a3f1d4ecacabca0a480c55870c851700",
       "receipt.json": "59d822be8e757e7291176b9b0635a3437490657337ce3d1d9b90a9c8ab659952"
+    },
+    "shot_orla_high_guide": {
+      "fields.json": "5c1c90be452fff4f610af9ade9f6cf05e2b93b558113568fe2ea08c34ee6caff",
+      "fields.npz": "6e05e976ec561c512352935b1677f4391b30308e43c5c5ad642991a0b1bc49af",
+      "graph.json": "a8ea776ded14f747bcc77f81f1b7ee21e1ee1cc57c852aeb26d6f1e439766026",
+      "guide.png": "8ead8fa5bc9eff49d4a982359c6b6ee3975c93cd502a85e05b2e3f78f845f08a",
+      "image.png": "c7f1cfcbcd49ee0b02b220afcb03b75516cdc8467b16834464263c733cd02e6d",
+      "receipt.json": "82d78ef9b98e44c828558a18b2a0ffccf076cd263ee6e0ea7a3f6915c19efdf1"
+    },
+    "shot_orla_left45_guide": {
+      "fields.json": "80c9bacfb70d06491fbbe6b5499fa6038940df11f4a18882468cfc3b551332f3",
+      "fields.npz": "7c0284580f5b24ef7bb31ea3d1256128645d8a4ce14175c2d404c4a5b74eb295",
+      "graph.json": "3c56dfed4e6a2df200d75dafa070b15ac84daad450c338e63b3412382a6447dd",
+      "guide.png": "6c2244de4a275e8a0e15befc0aaa73dda92c1ced1420f58a53a6d17b49377b21",
+      "image.png": "b15179983d47a94426d7b81105c15427a10280a76fef5caea8b40e628b66c36a",
+      "receipt.json": "ea77c6de8de5c26c99f9ab434282ec705751dc8ee8d9a3be615717ed3238c752"
     },
     "spin48_left": {
       "fields.json": "249d2731884b8edbe4baed90439d0a71a19196eb44c744ad1d46c5bf24f7a547",
@@ -873,6 +903,67 @@
       ],
       "title": "Orla \u00b7 missing views trial"
     },
+    "orbitEdges": {
+      "arcs": true,
+      "bilateral": true,
+      "calibrate": true,
+      "finding": "The right oblique\u2019s large lower-boundary reading includes the leg crease. Compare the top arc separately before diagnosing pigment relief. If the visible arc is too short, no reading is shown.",
+      "jobs": [
+        "blend48",
+        "capture48_clean_left45",
+        "capture48_rear4",
+        "capture48_right",
+        "capture48_clean_right45"
+      ],
+      "notes": {
+        "capture48_rear4": "Selected coverage. The median normal change at the upper edge is 0.58\u00b0 against 0.76\u00b0 nearby. Its depth step is 1.03\u00d7 nearby. No clear hard upper seam in these predictions. Check the leg gap, thumbs and ankles against the front."
+      },
+      "poseAnchor": "Right",
+      "profiles": true,
+      "title": "Orla \u00b7 Upper edge checks",
+      "valid": true
+    },
+    "orbitGuides": {
+      "arcs": true,
+      "bilateral": true,
+      "calibrate": true,
+      "finding": "Camera diagram second, original front first. Compare High with L 45. The camera height has barely changed. The input pose is a projection from the three anchors. Inspect the disagreement with Outline error.",
+      "jobs": [
+        "blend48",
+        "shot_orla_left45_guide",
+        "shot_orla_high_guide",
+        "capture48_right",
+        "capture48_rear4"
+      ],
+      "notes": {
+        "capture48_rear4": "Selected coverage. The median normal change at the upper edge is 0.58\u00b0 against 0.76\u00b0 nearby. Its depth step is 1.03\u00d7 nearby. No clear hard upper seam in these predictions. Check the leg gap, thumbs and ankles against the front."
+      },
+      "poseAnchor": "Right",
+      "profiles": true,
+      "rangeAxes": true,
+      "title": "Orla \u00b7 Projection second",
+      "valid": true
+    },
+    "orbitLevel": {
+      "bilateral": true,
+      "calibrate": true,
+      "finding": "Left failed. Both nose and toes point right. The obliques fall short of the requested angle. Right is the previously selected profile. Compare the joint fit and bilateral spans below the images.",
+      "jobs": [
+        "blend48",
+        "capture48_clean_left45",
+        "capture48_clean_left",
+        "capture48_rear4",
+        "capture48_right",
+        "capture48_clean_right45"
+      ],
+      "notes": {
+        "capture48_rear4": "Selected coverage. The median normal change at the upper edge is 0.58\u00b0 against 0.76\u00b0 nearby. Its depth step is 1.03\u00d7 nearby. No clear hard upper seam in these predictions. Check the leg gap, thumbs and ankles against the front."
+      },
+      "poseAnchor": "Right",
+      "profiles": true,
+      "title": "Orla \u00b7 Short prompts \u00b7 level cameras",
+      "valid": true
+    },
     "orbitStart": {
       "calibrate": true,
       "finding": "Same selected front, right profile and rear. Compare the new left oblique against the body axes. The requested 45 degrees is a target. The measured angle is inferred from predicted joints. Right sets the second axis.",
@@ -1185,6 +1276,9 @@
     "native": "2ba7b2ed4a4d44ae8870cd8391507d05d038005089710af730fa383559b93c80",
     "opposite": "9deb4e95d57bb046c1119b2014dcf237d845c06d29eec3eb2a7d889713a1c670",
     "oppositeSkin": "63f45fa9618360a515a545c46cdb13f8f3f1c45a01eaed7a7eed108f1ccfaca1",
+    "orbitEdges": "2c4982c6b65746e8afed34dded6c1e6004566b729c3cea3f27a707aeea9619a7",
+    "orbitGuides": "7965b849d998cced095217061c81dd803cdf3f2436ebd0f0dcae63e7b6e5ab8c",
+    "orbitLevel": "4e44f18e4cf21f83ec50bb9cae0c467318a308d2bc04be1715ac513f72c6da39",
     "orbitStart": "13e100ef408c427a91184dbe584d73c3f12e1732930c6f4591bf4fd4d5c90bca",
     "pilot": "8e7cf369ccd5fcd20d052ad8658b0fa473d3beaa51ba10fbcc2645aa30cdca88",
     "profiles": "590fc1ee39a628b2a99aa78c485f331a057136f5a3596141cc2044972c67f413",

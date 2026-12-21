@@ -546,6 +546,7 @@ function showH3(){
         pair('Outline error',id,id,'Fit',{u:v,v,l:'guide',r:'deviation'})
       }
     }
+    if(f.images.arcSamples)pair('Edge samples',id,id,'Hips',{u:v,v,l:'arcSamples',r:'nearNormal'})
     pair('Design',set['signed-design']?.key,anchor,'Fit')
     pair('Face',pick('guide'),anchor)
     pair('Projection',pick('profiles'),pick('profiles'),'Torso',{u:'Left',v:'Right',free:1})
@@ -716,6 +717,7 @@ function showH3(){
   $('topic').textContent=rows[i].h3Study+' · '+v
   const orbitRows=rows.filter(r=>r.role?.startsWith('h3-orbit'))
   $('reason').textContent=[...new Set([...orbitRows.map(r=>r.finding),...notes.filter(n=>!orbitRows.length||n!=='Pending review')])].join(' ')
+  if([s.l,s.r].includes('arcSamples'))$('reason').textContent+=' Green marks the upper arc of the lower patch. Gold marks the ends of the comparison chords eight pixels either side. Occlusion folds can inflate the whole boundary reading.'
   const updated=rows.map((row,k)=>{
     const old=frame(k),latest=set[row.role]
     const migrated=old.maps||['h3-coverage48','h3-blend48','h3-compact48','h3-even48','h3-inset48','h3-fade48'].includes(row.role)
@@ -764,6 +766,21 @@ function showH3(){
         return [k,c.target.join(' / '),c.yaw+' / '+c.pitch,pct(c.score),c.alternative.join(' / '),
           joints?joints.yaw+' / '+joints.pitch:'—',c.status+(joints&&joints.status!=='Near target'?' · '+joints.status:'')]
       }))
+  }else if(f.bilateral){
+    $('angleTable').hidden=false
+    const showRange=Object.hasOwn(f,'rangeAxes')
+    const axisNote=showRange?' Range estimates tilt between shoulders and ankles in the point map. Overlapping wrists cannot supply yaw. All estimates are uncertain.':' Front and rear views give too little evidence for a second estimate of elevation.'
+    table('angleNumbers','Yaw / elevation in degrees. Joints use the front and right profile. Spans use the front and paired shoulders, elbows and wrists. Both use the same predicted landmarks.'+axisNote,
+      ['View','Target','Joints','Spans',...showRange?['Range']:[],'Residual','Assessment'],rows[i].views.map(k=>{
+        const {camera:c,bilateral:b,rangeAxes:r}=rows[i].frames[k]
+        const degrees=q=>q.yaw==null?'—':q.yaw+' / '+q.pitch
+        let label=b.status==='Measured'?c.status:b.status
+        if(b.status==='In line'&&c.status==='Off target')label='Verify elevation'
+        if(c.status==='Anchor'&&b.status!=='Wrong direction')label='Anchor'
+        if(r&&Math.abs(r.pitch-c.pitch)>8&&label!=='Wrong direction')label='Verify elevation'
+        return [k,c.target.join(' / '),degrees(c),degrees(b),...showRange?[r?(r.yaw??'—')+' / '+r.pitch:'—']:[],pct(c.residual),label]
+      }))
+    if(f.bilateral.status==='Wrong direction')$('reason').textContent+=' Rejected. Both nose and toes face the other way. The camera name records the request.'
   }else if(f.camera){
     $('angleTable').hidden=false
     table('angleNumbers','Target and fitted yaw / elevation in degrees. Front and '+(f.camera.profile||'Left')+' supply reference joints. Wrist sensitivity is the yaw change when both wrists are omitted. Residual is a fraction of body height. A fit can absorb pose changes.',
@@ -968,6 +985,7 @@ async function update(){
     options(p.get('.view'),row.views.map(k=>[k,display(k)]),s[angles[i]],v=>useView(i,v))
     const channelLabels={micro:'Finest residual',broad:'Broad structures',middle:'Middle band',fine:'Fine band',confidence:'Export support',skin:'Skin proxy',transfer:'Colour eligibility',canonical:'Decoded normals',four:'4 cardinal views',six:'6 with rear angles',eight:'All 8 views',nominal:'Centred on outline',shift:'Centred on skull',search:'Full mask search'}
     channelLabels.bend='Normal change'
+    channelLabels.arcSamples='Upper edge samples'
     if(f.result){
       for(const [k,text] of Object.entries({raw:'Raw fit',guard:'Hard exclusion',broad:'Gradual',volume:'Depth seed'})){
         channelLabels[k+'Normal']=text+' · normals'

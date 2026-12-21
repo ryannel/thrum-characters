@@ -117,7 +117,7 @@ def paint(cache, n, z, mask):
     return [bank.image(cache, item) for item in (gray, vector, heat)]
 
 
-def boundary(n, z, blue, body, region, split):
+def boundary(n, z, blue, body, region, split, *, samples=None):
     """Compare four-pixel chords at the edge and on two parallel strips +/- 8 px."""
     dist = cv2.distanceTransform(blue.astype('uint8'), cv2.DIST_L2, 5)
     dist -= cv2.distanceTransform((~blue).astype('uint8'), cv2.DIST_L2, 5)
@@ -133,6 +133,8 @@ def boundary(n, z, blue, body, region, split):
     i,j = i[:,take],j[:,take]
     if i.shape[1] < 30:
         return None
+    if samples is not None:
+        samples.append((y[keep][take],x[keep][take],i,j))
     samples = n[i,j]
     turns = angle(samples[::2], samples[1::2])
     steps = np.abs(z[i[::2],j[::2]] - z[i[1::2],j[1::2]])

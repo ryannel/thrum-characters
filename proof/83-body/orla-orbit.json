@@ -6,14 +6,30 @@
     "subject": "athlete"
   },
   "attempts": {
+    "shot_orla_high_camera": "high",
     "shot_orla_high_guide": "high",
+    "shot_orla_left135_camera": "left135",
     "shot_orla_left135_guide": "left135",
+    "shot_orla_left45_camera": "left45",
     "shot_orla_left45_guide": "left45",
+    "shot_orla_left_camera": "left",
     "shot_orla_left_guide": "left",
+    "shot_orla_low_camera": "low",
     "shot_orla_low_guide": "low",
+    "shot_orla_right135_camera": "right135",
     "shot_orla_right135_guide": "right135",
+    "shot_orla_right45_camera": "right45",
     "shot_orla_right45_guide": "right45"
   },
+  "cameraFirst": [
+    "shot_orla_high_camera",
+    "shot_orla_low_camera",
+    "shot_orla_left45_camera",
+    "shot_orla_right45_camera",
+    "shot_orla_right135_camera",
+    "shot_orla_left135_camera",
+    "shot_orla_left_camera"
+  ],
   "front": {
     "job": "blend48",
     "sha256": "e1ecf502d168e24dd19a8a085963e5971d4d2984b7d27353f51ab8a95bbd70b9"
@@ -37,12 +53,19 @@
     "sha256": "be77eb19c816ac0743dfdad25834be929e17c833ea1b24ea3085cfb90b926a08"
   },
   "projections": {
+    "shot_orla_high_camera": "8ead8fa5bc9eff49d4a982359c6b6ee3975c93cd502a85e05b2e3f78f845f08a",
     "shot_orla_high_guide": "8ead8fa5bc9eff49d4a982359c6b6ee3975c93cd502a85e05b2e3f78f845f08a",
+    "shot_orla_left135_camera": "8b48f2bc1ece5dda5adef86ae20a4cf66fb4493fb147ab24c3010fab7ddbca4d",
     "shot_orla_left135_guide": "8b48f2bc1ece5dda5adef86ae20a4cf66fb4493fb147ab24c3010fab7ddbca4d",
+    "shot_orla_left45_camera": "6c2244de4a275e8a0e15befc0aaa73dda92c1ced1420f58a53a6d17b49377b21",
     "shot_orla_left45_guide": "6c2244de4a275e8a0e15befc0aaa73dda92c1ced1420f58a53a6d17b49377b21",
+    "shot_orla_left_camera": "ec38fdad804defad38f70156736deed72bbf5bacfa20f62bbeff013cf5c9f2a4",
     "shot_orla_left_guide": "ec38fdad804defad38f70156736deed72bbf5bacfa20f62bbeff013cf5c9f2a4",
+    "shot_orla_low_camera": "0208a8adfab1722fe3d48d2d6fb9d73683724a98f64825bbcbc60c9e80b77145",
     "shot_orla_low_guide": "0208a8adfab1722fe3d48d2d6fb9d73683724a98f64825bbcbc60c9e80b77145",
+    "shot_orla_right135_camera": "7acd986d63e3a94d796bd5e985e026ec4b3fc93a3acb470f055bab0abfc8573e",
     "shot_orla_right135_guide": "7acd986d63e3a94d796bd5e985e026ec4b3fc93a3acb470f055bab0abfc8573e",
+    "shot_orla_right45_camera": "b82baccdc5e25e0b06fdb9d483327a6b8405ea3cca8b7121c48bb86b2a830181",
     "shot_orla_right45_guide": "b82baccdc5e25e0b06fdb9d483327a6b8405ea3cca8b7121c48bb86b2a830181"
   },
   "rear": {
@@ -57,7 +80,7 @@
     "left45": "capture48_clean_left45",
     "low": "capture48_clean_low",
     "rear": "capture48_rear4",
-    "right": "capture48_clean_right",
+    "right": "capture48_right",
     "right135": "capture48_clean_right135",
     "right45": "capture48_clean_right45"
   }

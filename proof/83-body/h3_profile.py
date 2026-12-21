@@ -10,6 +10,56 @@ BACK={"capture48_rear":"Original","capture48_rear2":"Anatomy","capture48_rear3":
 ALL_BACK={**BACK,"capture48_rear4":"Single"}
 
 
+def top_boundary(ink):
+    """Top of the main lower patch, away from side and leg boundaries.
+
+    Fixed, reproducible screen. Do not select samples based on their depth
+    or normals. Fail empty for a missing or too narrow continuous arc.
+    """
+    h,w=ink.shape
+    y,x=np.indices((h,w))
+    count,pieces,boxes,_=cv2.connectedComponentsWithStats(
+        (ink&(y>.525*h)).astype("uint8"))
+    if count<2:
+        return np.zeros_like(ink)
+    k=1+boxes[1:,4].argmax()
+    left,top,width,height,_=boxes[k]
+    keep=(pieces==k)
+    arc=keep.argmax(0)
+    return (keep & (y<=arc[None,:]+2) & (y<=top+height*.31)
+            & (x>=left+.14*width) & (x<=left+.86*width))
+
+
+def upper_arc(job,cache=None,frame=None):
+    """Use exactly the colours seen by the crop predictor."""
+    from PIL import Image
+    folder=ROOT/job
+    region=bank.read(folder/"fields.json")["regions"]["_crop"]
+    with Image.open(folder/"image.png") as original:
+        im=original.crop(tuple(region["box"])).resize(tuple(region["input"]),Image.Resampling.LANCZOS)
+        rgb=np.asarray(im.resize(tuple(region["size"])))
+    ink=pigment(rgb)
+    arc=top_boundary(ink)
+    if not arc.any():
+        return None
+    with np.load(folder/"fields.npz",allow_pickle=False) as data:
+        n=unit(data["normal_crop"])
+        z=data["pointmap_crop"][:,:,2]
+        body=subject_range(rgb,z,n)
+    samples=[]
+    result=boundary(n,z,ink,body,"Lower · top only",arc,samples=samples)
+    if result and cache is not None:
+        y,x,i,j=samples[0]
+        # Preserve the individual samples at grid resolution. Reference
+        # strips straddle the central four-pixel chords at +/- eight pixels.
+        overlay=(rgb*.68).astype("uint8")
+        overlay[i[[0,1,4,5]],j[[0,1,4,5]]]=[255,183,75]
+        overlay[y,x]=[55,255,202]
+        frame["images"]["arcSamples"]=bank.image(cache,overlay)
+        frame["placement"]["arcSamples"]=frame["placement"]["nearNormal"]
+    return result
+
+
 def upper_rear_edge(job):
     """Measure the upper arc separately from the lower contact and occlusion boundaries."""
     from PIL import Image

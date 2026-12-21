@@ -257,11 +257,26 @@ def publish(book, only=None):
             from h3_metrics import evaluate
             selected = evaluate(selected,profile=group.get("poseAnchor","Left"),
                                 pose_parameters="poseAnchor" in group)
+        if group.get("bilateral"):
+            from h3_angles import assess
+            for f in selected.values():
+                f["bilateral"] = assess(f,selected["Front"])
+        if group.get("arcs"):
+            from h3_profile import upper_arc
+            for f in selected.values():
+                arc=upper_arc(f["job"],cache,f)
+                if arc:
+                    f["edge"]=[*f["edge"],arc]
+        if group.get("rangeAxes"):
+            from h3_angles import range_axes
+            for f in selected.values():
+                with np.load(ROOT/f["job"]/"fields.npz",allow_pickle=False) as data:
+                    f["rangeAxes"]=range_axes(data["pointmap"],data["pose"])
         if group.get("profiles"):
             from h3_profile import dimensions
             for label,f in list(selected.items()):
                 view=f["study"]["view"]
-                if view not in ("left","right","rear"):
+                if view not in ("left","right","rear") or f.get("bilateral",{}).get("status")=="Wrong direction":
                     continue
                 with Image.open(ROOT/f["job"]/"image.png") as original:
                     rgb=np.asarray(original.resize((1364,2046),Image.Resampling.LANCZOS))

@@ -199,12 +199,19 @@ def validate(name):
     return name
 
 
+def wait_budget(action, items):
+    """Controller-only wait. A timeout does not retry, renew or cancel a GPU job."""
+    return 1200 if ROOT==ORBIT and action in {"submit","geometry","collect","maps"} else 720
+
+
 def connect(action, items, after=None):
     for name in items:
         validate(name)
     single=action if (len(items)==1 and items[0].startswith(("capture48_", "shot_"))
                       and action in {"submit","geometry"}) else None
     if ROOT==ORBIT:
+        if action in ("submit","geometry") and (len(items)>2 or len(set(items))!=len(items)):
+            raise ValueError("This worker estimates up to two distinct jobs per batch")
         if action in ("upload","form","panels","inputs","probe","controls"):
             raise ValueError("Use anchors for this rental. No original portrait or other inputs.")
         if action in ("submit","geometry","fetch","maps","collect","preview") and not all(
@@ -376,7 +383,7 @@ def connect(action, items, after=None):
             validate(after)
             # Only a successfully finished job can release this explicit dependency.
             marker="READY" if after=="setup" else "FINISHED"
-            call("timeout 720 sh -c 'until grep -qsx " + marker + " " + after +
+            call(f"timeout {wait_budget(action,items)} sh -c 'until grep -qsx " + marker + " " + after +
                  ".log; do grep -qs Traceback " + after + ".log && exit 1; sleep 4; done; sleep 1'")
             if after=="setup" and action=="geometry":
                 call("timeout 720 sh -c 'until grep -qsx \"FIELDS READY\" weights.log; "
@@ -471,7 +478,7 @@ def connect(action, items, after=None):
                     take.append("guide.png")
                 # Wait only for this exact submission. A timeout never queues work.
                 ready = take[0] if action != "collect" else take[-1]
-                call("timeout 720 sh -c 'until test -s " + name + "/" + ready +
+                call(f"timeout {wait_budget(action,items)} sh -c 'until test -s " + name + "/" + ready +
                      "; do sleep 3; done; sleep 1'")
             paths = [host + ":" + REMOTE + "/" + name + "/" + file for file in take]
             sp.run(scp + paths + [dest], check=True)

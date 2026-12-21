@@ -56,7 +56,7 @@ def coverage(view, appearance=ORLA):
     raise ValueError("Unknown camera")
 
 
-def brief(view,*,inward=False,appearance=ORLA,projection=False):
+def brief(view,*,inward=False,appearance=ORLA,projection=False,camera_first=False):
     if inward and view!="rear":
         raise ValueError("The edge test is a single rear comparison")
     if view not in LEVEL and view not in TILT:
@@ -79,8 +79,26 @@ def brief(view,*,inward=False,appearance=ORLA,projection=False):
     if view in LEVEL:
         camera+=" The lens is level at waist height."
     source=f"The adult {appearance.subject} in <Picture 1> is <Subject 1>."
+    target="The target image is a single full-length photograph of <Subject 1>."
     constraint=""
-    if projection:
+    if camera_first:
+        if not projection:
+            raise ValueError("A camera-first edit needs its own pinned projection")
+        source=("The grey projection in <Picture 1> is <Subject 1>. "
+                f"The adult {appearance.subject} in <Picture 2> is <Subject 2>.")
+        target=("The target image is a single head-to-toe reference photograph of <Subject 2> "
+                "in the precise framing, viewpoint and pose of <Subject 1>. "
+                "The projected outline and the positions of shoulders, hands and feet come from <Subject 1>. "
+                "The identity, build, skin colour and fine markings come from <Subject 2>.")
+        if view=="high":
+            camera=("The camera looks steeply down from 35 degrees above, 45 degrees around towards image left. "
+                    "See the crown, tops of the shoulders and tops of the feet. The nearer hand is much lower "
+                    "in the image than the far hand.")
+        if view=="low":
+            camera=("The camera looks steeply up from 35 degrees below, at a rear three-quarter view. "
+                    "Both soles are visible from below against continuous light grey, toes pointing away "
+                    "towards image right. The nearer hand is higher in the image than the far hand.")
+    elif projection:
         source+=" <Picture 2> specifies the exact pose, camera and framing."
         constraint=" Match the outline and joint positions in <Picture 2> using the appearance in <Picture 1>."
     keep=f"Preserve {appearance.pronoun} proportions, bald scalp, {appearance.markings} and relaxed A pose."
@@ -89,8 +107,7 @@ def brief(view,*,inward=False,appearance=ORLA,projection=False):
     if view not in {"front","rear"}:
         keep+=" Keep the elbows straight, fingers separated and feet parallel."
     text=" ".join((
-        source,
-        "The target image is a single full-length photograph of <Subject 1>.",
+        source,target,
         camera+constraint, keep,
         BACK+" "+INWARD if inward else coverage(view,appearance),
         "Soft, even diffuse light, matte skin and a plain light grey background. "

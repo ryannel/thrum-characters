@@ -130,6 +130,10 @@ Start with Nano Banana and keep the base hairless until Phase 7. Judge [candidat
 
   - 21 December 2026 · [Direct camera control](http://127.0.0.1:5204/references/?person=orla&a=13e100ef408c427a91184dbe584d73c3f12e1732930c6f4591bf4fd4d5c90bca&b=13e100ef408c427a91184dbe584d73c3f12e1732930c6f4591bf4fd4d5c90bca&u=Front&v=L+45&free=1) · The new left oblique estimates 32.8° against the requested 45°. Preserving one source and seed improved traceability but did not make the camera accurate. The unmodified older links still replay alongside the new study.
 
+  - 21 December 2026 · [Reject the duplicate right profile](http://127.0.0.1:5204/references/?person=orla&a=4e44f18e4cf21f83ec50bb9cae0c467318a308d2bc04be1715ac513f72c6da39&b=4e44f18e4cf21f83ec50bb9cae0c467318a308d2bc04be1715ac513f72c6da39&u=Left&v=Right&free=1). Two direction checks put the requested left profile on the wrong side. [Measure the upper arc separately](http://127.0.0.1:5204/references/?person=orla&a=2c4982c6b65746e8afed34dded6c1e6004566b729c3cea3f27a707aeea9619a7&b=2c4982c6b65746e8afed34dded6c1e6004566b729c3cea3f27a707aeea9619a7&u=R+45&v=R+45&region=Hips&l=arcSamples&r=nearNormal) to distinguish folds in the leg crease from pigment edges. The right oblique’s depth step falls from 1.61× on the whole boundary to 1.16× along the upper edge.
+
+  - 21 December 2026 · [Appearance first, projection second](../proof/83-body/ORBIT.md#reference-order) improved the level oblique by 3.5°. Reject the high view. The estimated elevation stayed below 3° against 35° requested. The viewer shows the requested guide and outline error at the original framing.
+
 ### Earlier Phase 2 evidence
 
 The completed 2.1–2.7 trials below used the earlier inputs. Their approvals cover the recorded technical experiments only. Keep both holdouts reserved.

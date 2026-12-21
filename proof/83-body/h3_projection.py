@@ -111,14 +111,24 @@ def create(views,output,cast,pins):
     mesh=volume(readings)
     output.mkdir(parents=True,exist_ok=True)
     for view in views:
-        file=output/f"shot_{cast['id']}_{view}_guide_rays.png"
         image=guide(mesh,readings,view)
-        if file.exists():
-            if not np.array_equal(np.asarray(image),np.asarray(Image.open(file))):
-                raise ValueError("Projection changed. Keep the existing study and name a new comparison")
-        else:
-            image.save(file)
-        print(view,digest(file),flush=True)
+        prefix=f"shot_{cast['id']}_{view}_"
+        requested=[prefix+"guide",*[name for name in cast.get("cameraFirst",[])
+                                      if name.startswith(prefix)]]
+        for job in requested:
+            if not job.replace("_","").isalnum():
+                raise ValueError("Invalid projection name")
+            file=output/(job+"_rays.png")
+            if file.exists():
+                with Image.open(file) as saved:
+                    if not np.array_equal(np.asarray(image),np.asarray(saved)):
+                        raise ValueError("Projection changed. Keep the existing study and name a new comparison")
+            else:
+                image.save(file)
+            sha=digest(file)
+            if sha!=cast.get("projections",{}).get(job,sha):
+                raise ValueError("Projection does not match the reviewed bytes")
+            print(job,sha,flush=True)
 
 
 if __name__=="__main__":
