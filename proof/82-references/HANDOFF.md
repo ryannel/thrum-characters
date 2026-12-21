@@ -109,3 +109,14 @@ cmp .cache/references82/footprint.json proof/82-references/footprint.json
 ```
 
 Open [the surface study](http://127.0.0.1:5204/references/?study=cutsurface). Choose 4, 6 or 8 colour views in either channel menu. The filmstrip rotates the inspection camera. It leaves the chosen observations fixed. Follow **Trace a conflict** to see a candidate and a conflicting blue sample in the centres of their native images. Check the adjacent angles before attributing a pink region to a change in cut. A bad rough wrist can hit the hip in profile. The saved source evidence is valid even if the rough correspondence is wrong.
+
+## Review a group
+
+Open [All sets](http://127.0.0.1:5204/references/?batch=current). Toggle the view above the gallery. Select a character to open the corresponding comparison. **Copy link** pins the exact list of evaluation and approval records, in order, even after subsequent approval changes. Use this link to preserve a first-attempt group. The report lists any technical failure. A recorded estimate excludes old head inputs and failures with no usage receipt.
+
+Check **Head maps** when the convention is uncertain. Exclude the cut neck edge from the boundary sign test, retaining the actual interior votes. Use the existing five head sheets to compare the original and updated tests.
+
+```sh
+THRUM_OFFLINE=1 .venv/bin/python proof/82-references/neck_check.py > .cache/references82/necks.json
+cmp .cache/references82/necks.json proof/82-references/necks.json
+```

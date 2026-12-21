@@ -72,3 +72,18 @@ th,td{text-align:right;padding:8px;border-bottom:1px solid var(--line)}
 th{font-weight:500;background:var(--panel);color:var(--quiet)}
 th:first-child,td:first-child{text-align:left}
 @media(max-width:700px){#tabs{margin-left:0}#tabs button{padding:6px 8px}#set .line{gap:4px 10px}}
+#batch h1{font-size:20px;letter-spacing:-.4px;margin:12px 0}
+#totals{margin-left:auto;color:var(--quiet);font-size:13px}
+#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));gap:10px;margin:18px 0}
+#gallery a{display:block;max-width:480px;background:var(--panel);border-radius:8px;overflow:hidden;border:1px solid var(--line);margin:0 auto;width:100%}
+#gallery a:hover{border-color:var(--mint);text-decoration:none}
+#gallery strong,#gallery span,#gallery small{padding:7px 10px;display:block;font-weight:500}
+#gallery canvas{display:block;width:100%;height:auto;max-height:40vh;object-fit:contain;background:var(--bg,white)}
+#gallery small{padding-top:0;font:11px ui-monospace,monospace;color:var(--quiet)}
+#gallery span{color:var(--gold);font-size:12px}
+#gallery span[data-approved=true]{color:var(--mint)}
+#batch table{font-variant-numeric:tabular-nums;font-size:13px}
+#decisions p{max-width:105ch}
+#batch #browse{display:flex;gap:6px;flex-wrap:wrap}
+#batch #browse button[aria-pressed=true]{color:var(--mint)}
+@media(max-width:500px){#gallery{grid-template-columns:repeat(2,minmax(0,1fr))}#totals{margin:0 0 12px}}

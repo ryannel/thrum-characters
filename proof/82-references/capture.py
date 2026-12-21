@@ -358,6 +358,10 @@ def reference_bytes(data):
 
 
 def apparel(name, role):
+    if role == "contour" and read_design(name)["frame"] == "male":
+        return CONTOUR.replace("whole bust", "chest and pectorals").replace(
+            "classic high-leg bikini shape", "classic men's high-leg swim brief shape"
+        )
     if (
         role in ("fine", "atlas", "wide", "multi")
         and read_design(name)["frame"] == "male"

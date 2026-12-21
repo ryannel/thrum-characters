@@ -59,3 +59,13 @@ test('a surface conflict reopens both corresponding native pixel centres',()=>{
     assert.ok(Math.abs((p.pixel[1]+.5)*v.scale+v.top-225)<1e-8)
   }
 })
+
+test('batch links retain all seven wrappers in order without losing the last hash',()=>{
+  const keys=Array.from('abcdef1',c=>c.repeat(64)).join('.')
+  const s=parse(url({batch:keys,tab:'slopes'}))
+  assert.equal(s.batch,keys)
+  assert.equal(s.tab,'slopes')
+  assert.throws(()=>parse('?batch='+keys+'.'+'a'.repeat(64)))
+  assert.throws(()=>parse('?batch=current&set='+'a'.repeat(64)))
+  assert.throws(()=>parse('?batch=../data'))
+})

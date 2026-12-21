@@ -39,6 +39,27 @@ diagnostics = local("measure")
 
 
 class ReferenceTest(unittest.TestCase):
+    def test_open_neck_is_not_a_silhouette_normal(self):
+        y, x = np.mgrid[-200:201, -200:201] / 180
+        inside = (x * x + y * y < 1) & (y < -0.25)
+        z = np.sqrt(np.maximum(0, 1 - x * x - y * y))
+        normal = np.uint8(np.stack([-x, -y, z], axis=2) * 110 + 127.5)
+        normal[~inside] = 0
+        gray = np.uint8(np.dstack([z, z, z]) * 224)
+        gray[~inside] = 0
+        colour = np.where(inside[:, :, None], [102, 88, 75], [255, 255, 255]).astype(
+            "uint8"
+        )
+        raw = fields.metrics(colour, gray, normal)
+        valid = fields.metrics(colour, gray, normal, neck=True)
+        self.assertEqual(raw["y"]["slope"], valid["y"]["slope"])
+        self.assertLess(raw["y"]["edge"][0], 0.70)
+        self.assertEqual(fields.orientation({"test": valid})["y"], "keep")
+        normal[inside, 1] = 255 - normal[inside, 1]
+        reverse = fields.metrics(colour, gray, normal, neck=True)
+        self.assertEqual(fields.orientation({"test": reverse})["y"], "invert")
+        self.assertEqual(fields.orientation({"a": valid, "b": reverse})["y"], "unknown")
+
     def test_map_axis_requires_agreement(self):
         y, x = np.mgrid[-100:101, -100:101] / 90
         z = np.sqrt(np.maximum(0, 1 - x * x - y * y))

@@ -8,11 +8,15 @@ export function parse(query){
       const n=Number(v),zoom=k.toLowerCase()==='z'
       if(!v||!Number.isFinite(n)||(zoom?(n<.05||n>250):Math.abs(n)>20000))throw Error('Invalid coordinate '+k)
       s[k]=n
+    }else if(k==='batch'){
+      if(v!=='current'&&!/^[a-f0-9]{64}(\.[a-f0-9]{64}){0,6}$/.test(v))throw Error('Invalid set list')
+      s.batch=v
     }else if(['a','b','person','u','v','region','l','r','on','note','cause','study','native','free','areas','set','tab','evidence'].includes(k))s[k]=v.slice(0,220)
   }
   if(!regions.includes(s.region)||[s.a,s.b,s.set].some(k=>k!==undefined&&!/^[a-f0-9]{64}$/.test(k))||
     (s.a===undefined)!==(s.b===undefined))throw Error('Invalid reference key or region')
   if((s.mx!=null)!=(s.my!=null)||(s.mx!=null&&!['a','b'].includes(s.on)))throw Error('Incomplete mark')
+  if(s.batch&&(s.set||s.a||s.study||s.on))throw Error('Conflicting review modes')
   return s
 }
 export function url(s){

@@ -173,7 +173,9 @@ function display(){
       t.components+' component'+(t.components===1?'':'s')
     fact('facts'+id,r.label+' · '+detail,r.note)
   }
-  fact('factsSource',current.source+' · '+membership,current.decision)
+  const derived=/-(?:contour|half|zone|recut)(?:slope|plane)(?:-common)?$/.test(current.subject)
+  fact('factsSource',(derived?'Predicted depth · derived normals':current.source)+' · '+membership,
+    current.decision+(derived?' The normal field inherits the depth errors.':''))
   const angle=f.search?.angle||f.angle
   const pose=angle?' · yaw '+angle[0]+'°, pitch '+angle[1]+'°':''
   const bias=current.subject.endsWith('-common')?' Raw nominal camera. No fitted depth offset.':current.absolute?' Known metric range.':f.used?

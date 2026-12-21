@@ -8,7 +8,7 @@ from measure import cell, component, iou
 from PIL import Image
 
 
-def metrics(colour, depth, normals, cut=False):
+def metrics(colour, depth, normals, cut=False, neck=False):
     """Report raw sign errors even if a deterministic decode can correct them."""
     m, _, _ = component(colour)
     gray = depth.astype("f").mean(2)
@@ -28,6 +28,11 @@ def metrics(colour, depth, normals, cut=False):
         # Exclude only the proximal 5% of each isolated hand or foot.
         yy = np.where(m)[0]
         edge[: int(yy.min() + 0.05 * np.ptp(yy))] = False
+    if neck:
+        # A cropped neck ends across a surface, not where that surface turns
+        # away from the camera. Retain all interior depth slope votes.
+        yy = np.where(m)[0]
+        edge[int(yy.max() - 0.10 * np.ptp(yy)) :] = False
     interior = valid & (dist > 7)
     result = dict(
         depthIoU=round(iou(m, d), 4),

@@ -1,4 +1,4 @@
-import {regions,clamp,parse,url,viewport,coverageBoxes,countCoverage,conflictQuery} from './state.js'
+import {regions,clamp,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery} from './state.js'
 const $=id=>document.getElementById(id)
 const names=['a','b'],angles=['u','v'],channels=['l','r']
 const pct=n=>(100*n).toFixed(1)+'%'
@@ -7,6 +7,7 @@ let s,catalog,rows,panels,report,wrapper,mark=false,revision=0
 function fail(e){
   $('error').textContent=e.message+' · Inspection open. Restore the exact bank or return to /references/.'
   $('error').hidden=false
+  $('batch').hidden=true
   document.querySelector('main').hidden=true
 }
 async function json(path){
@@ -29,6 +30,12 @@ function options(el,items,selected,fn){
 }
 function navigate(changes){location.search=url(changes)}
 function save(){history.replaceState(null,'',url(s))}
+async function copy(){
+  save()
+  try{await navigator.clipboard.writeText(location.href);$('copy').textContent='Copied'}
+  catch{$('copy').textContent='Copy address bar'}
+  setTimeout(()=>$('copy').textContent='Copy link',1800)
+}
 function clear(){
   for(const k of ['mx','my','on','note','cause'])delete s[k]
   $('annotation').hidden=true
@@ -234,6 +241,8 @@ async function update(){
   $('copy').disabled=false
 }
 const studies={
+  transfercut:['2.5   /   Coverage across builds','multi','contour','Left','Torso','Does the opaque area change the body underneath?',
+    'Both generations use the same eight head guides. Compare where the contour turns into the ribs on the left and right, then check the front, shoulder blades and sides of the hip. The abdomen and stance can also change.'],
   footprint:['2.4   /   Surface coverage','survey-contour','survey-contour','Front','Fit','How many views can supply a colour sample?',
     'Both maps use the same rough six-view fit. A tests the four cardinal images. B adds the four obliques. Turn the model or select a region. A pink triangle sees blue material in one view and eligible colour in another.','four','eight'],
   cutsurface:['2.1   /   Cut and surface area','survey-recut','survey-contour','Front','Fit','Which cut supplies more usable colour?',
@@ -336,23 +345,24 @@ function openStudy(k){
   const set=catalog[s.person]
   navigate({person:s.person,study:k,a:set[a].key,b:set[b].key,u,v,region,l,r})
 }
-const sections={turn:'Turn',transfer:'Coverage mask',face:'Face',skin:'Cheek',hands:'Palm',feet:'Foot',depth:'Depth',slopes:'Normals',part:'Part maps'}
-function preset(k){
+const sections={turn:'Turn',transfer:'Coverage mask',face:'Face',skin:'Cheek',guide:'Head maps',hands:'Palm',feet:'Foot',depth:'Depth',slopes:'Normals',part:'Part maps'}
+function preset(k,data=report){
   if(!Object.hasOwn(sections,k))throw Error('Missing set section')
-  const [head,body,field,detail]=report.roles
-  const channel=group=>Object.values(report.metrics.maps[group].axes).includes('invert')?'canonical':'normal'
+  const [head,body,field,detail]=data.roles
+  const channel=group=>Object.values(data.metrics.maps[group].axes).includes('invert')?'canonical':'normal'
   const [a,b,u,v,region,l='colour',r='colour']={
     turn:[body,body,'Front','Rear','Fit'],
     transfer:[body,body,'Front','Front','Fit','colour','transfer'],
     face:[body,head,'Front','Front','Face'],
     skin:[body,head,'Front','Front','Cheek'],
+    guide:[head,head,'Low','Low','Fit','colour','normal'],
     hands:[body,detail,'Front','Palm','Hand'],
     feet:[body,detail,'Right','Outside','Feet'],
     depth:[field,field,'Left','Left','Torso','colour','depth'],
     slopes:[field,field,'Front','Front','Torso','colour',channel('body')],
     part:[detail,detail,'Palm','Palm','Fit','depth',channel('detail')]
   }[k]
-  return {a:report.keys[a],b:report.keys[b],u,v,region,l,r,tab:k,...(k==='turn'?{free:'1'}:{})}
+  return {a:data.keys[a],b:data.keys[b],u,v,region,l,r,tab:k,...(k==='turn'?{free:'1'}:{})}
 }
 function showTab(){
   const wanted=preset(s.tab)
@@ -364,6 +374,7 @@ function showTab(){
     transfer:['Where can the body supply colour?','White shows candidate pixels at native resolution. Black excludes the head, opaque blue, silhouette and a safety margin. Shadows and non-skin details still need review. The head sheet supplies the ears and face.'],
     face:['Front and oblique correspondence','Matching face structure on the front and two obliques scores '+Object.values(m.faces).map(n=>n==null?'unknown':n.toFixed(2)).join(' / ')+'. Inspect the nose, cheeks and jaw. This similarity check does not establish identity on its own.'],
     skin:['Which marks survived?','The mouth spans '+Math.round(m.mouth)+' pixels on the body. Aligned cheek correlations are '+m.cheeks.correlation.broad.toFixed(2)+' for broad structures and '+m.cheeks.correlation.fine.toFixed(3)+' for fine detail. Prefer the head sheet here. The pore pattern is unverified.'],
+    guide:['Where does the head observation end?','This cropped neck ends across a surface. An edge at the base cannot verify normal orientation. Check the scalp and ear outline, then switch to depth to see the earlier palette. Recorded decoding · X '+m.maps.head.axes.x+', Y '+m.maps.head.axes.y+'.'],
     hands:['Inspect the right palm','Projected hand length '+p.projectedHandMm+' mm at design height. Wrist-aligned outline overlap '+pct(p.palm.iou)+'. '+(p.wristUncertain?'The wrist estimate reached a search limit. ':'')+'Check thumb side, spread, wrist twist and third finger. New creases are hypotheses.'],
     feet:['Inspect the outside and sole','Projected foot length '+p.projectedFootMm+' mm. Outline overlap after length alignment '+pct(p.footIoU)+'. Select Sole on the right. The underside is a separate prediction.'],
     depth:['How much of the outline matches?','Minimum body mask overlap '+pct(m.maps.body.minIoU)+'. This is a relative near-bright field. Ignore the apparent metric range. Inspect the chest contour, wrist occlusion and ankle.'],
@@ -471,9 +482,99 @@ function renderReport(){
   $('report').open=!!s.evidence
   $('report').ontoggle=()=>{s.evidence=$('report').open?'1':null;save()}
 }
+const sheetViews={
+  turn:['Front',1,'Front','colour','turn'],
+  side:['Profile',1,'Left','colour','turn'],
+  back:['Rear',1,'Rear','colour','turn'],
+  face:['Body face',1,'Front','colour','face','Face'],
+  head:['Head guide',0,'Front','colour','face','Face'],
+  hand:['Right palm',3,'Palm','colour','hands'],
+  foot:['Sole',3,'Sole','colour','feet'],
+  transfer:['Coverage',1,'Front','transfer','transfer'],
+  depth:['Depth',2,'Front','depth','depth'],
+  slopes:['Normals',2,'Front','normal','slopes']
+}
+async function showBatch(current){
+  if(s.batch==='current')s.batch=current
+  if(!s.batch)throw Error('Missing local evaluations')
+  const keys=s.batch.split('.')
+  const id=s.tab||'turn'
+  if(!Object.hasOwn(sheetViews,id))throw Error('Unknown batch section')
+  const [,part,angle,channel,tab,region]=sheetViews[id]
+  const sheets=await Promise.all(keys.map(async key=>{
+    const wrap=await json('data/'+key+'.json')
+    if(!/^[a-f0-9]{64}$/.test(wrap.report))throw Error('Wrong batch item')
+    const data=await json('data/'+wrap.report+'.json')
+    if(data.name!==wrap.name||wrap.review&&wrap.review.report!==wrap.report)throw Error('Wrong assessment')
+    const record=await json('data/'+data.keys[data.roles[part]]+'.json')
+    if(record.name!==data.name||record.role!==data.roles[part])throw Error('Wrong observation')
+    return {key,wrap,data,record}
+  }))
+  if(new Set(sheets.map(v=>v.data.name)).size!==sheets.length)throw Error('Repeated subject')
+  $('batch').hidden=false
+  $('copy').onclick=copy
+  const totals=k=>sheets.reduce((sum,v)=>sum+v.data.cost[k],0)
+  $('totals').textContent=sheets.filter(v=>v.wrap.review).length+' of '+sheets.length+' approved · '+totals('images')+' of '+totals('requests')+' images · $'+totals('usd').toFixed(2)+' estimated'+(totals('unpriced')?' + '+totals('unpriced')+' unpriced':'')
+  for(const [k,[label]] of Object.entries(sheetViews))button($('browse'),label,()=>navigate({batch:s.batch,tab:k}),k===id)
+  const results=[]
+  const jobs=[]
+  for(const {key,wrap,data,record} of sheets){
+    const name=title(data.name),m=data.metrics,rough=data.rough.models
+    const assessment=wrap.review?'Approved':data.reasons.length?'Flagged':'Under review'
+    const node=document.createElement('a'),caption=document.createElement('strong')
+    const extra=tab==='turn'?{u:angle,v:angle==='Rear'?'Front':'Rear'}:tab==='feet'?{v:angle}:['slopes','depth'].includes(tab)?{u:angle,v:angle,region:'Fit'}:{}
+    node.href=url({set:key,...preset(tab,data),...extra})
+    caption.textContent=name+' ↗'
+    const canvas=document.createElement('canvas'),status=document.createElement('span'),stamp=document.createElement('small')
+    canvas.setAttribute('aria-label',name+' · '+sheetViews[id][0])
+    canvas.width=440
+    canvas.height=part===3||region?500:700
+    const frame=record.frames[angle]
+    const file=channel==='transfer'?data.transfer?.[angle]?.mask:channel==='normal'&&frame.images.canonical?frame.images.canonical:frame.images[channel]
+    if(!file)throw Error('Missing '+name+' '+channel)
+    if(channel!=='colour')canvas.style.setProperty('--bg','black')
+    const im=new Image()
+    im.src='data/'+file
+    jobs.push(im.decode().then(()=>{
+      const ctx=canvas.getContext('2d')
+      const [x,y,w]=focus(frame,region||'Fit',record.kind)
+      const scale=region?canvas.width/w:Math.min(canvas.height/(frame.box[3]*1.07),canvas.width/(frame.box[2]*1.04))
+      ctx.fillStyle=channel==='colour'?'white':'black'
+      ctx.fillRect(0,0,canvas.width,canvas.height)
+      ctx.imageSmoothingQuality='high'
+      ctx.drawImage(im,canvas.width/2-x*scale,canvas.height/2-y*scale,im.width*scale,im.height*scale)
+    }).catch(()=>{throw Error('Missing image '+file)}))
+    status.dataset.approved=String(!!wrap.review)
+    status.textContent=assessment+' · '+(data.limitations?'Derived slopes':'Separate slopes')
+    stamp.textContent=key.slice(0,9)+' · '+data.version
+    node.append(caption,canvas,status,stamp)
+    $('gallery').append(node)
+    const note=document.createElement('p'),open=document.createElement('a')
+    open.href=url({set:key,evidence:'1'})
+    open.textContent=name+' ↗'
+    note.append(open,'   '+(wrap.review?.decision||data.reasons.join(', ')||'Awaiting visual review.'))
+    $('decisions').append(note)
+    const smallest=Math.min(...Object.values(m.maps).map(v=>v.minIoU))
+    results.push([name,Math.round(m.mouth)+' px',m.faces.Front?.toFixed(2)??'—',pct(m.body.sides),pct(smallest),
+      pct(m.parts.palm.iou),pct(m.parts.footIoU),pct(rough['rear6-both'].unusedFront[0]),pct(rough['rear6-both'].missingOuter),pct(rough['rear6-fit'].missingOuter),
+      '$'+data.cost.usd.toFixed(2)+(data.cost.unpriced?' + ?':'')])
+  }
+  table('numbers','Same measurements for each set. Outline overlap in two unused front obliques tests the six-view fit. Arm losses compare strict and relaxed fits on the front input. Map overlap checks boundaries only. Cost excludes the earlier head sheets and unpriced submissions.',
+    ['Subject','Mouth','Face score','Profiles','Worst map','Palm','Foot','Unused outline','Arm lost','Relaxed','Estimate'],results)
+  await Promise.all(jobs)
+  save()
+  document.body.dataset.ready='true'
+}
 async function start(){
   catalog=await json('catalog.json')
   s=parse(location.search)
+  const requested=new URLSearchParams(location.search)
+  const defaultsForLink=values=>{
+    for(const [k,v] of Object.entries(values))if(!requested.has(k))s[k]=v
+  }
+  const current=Object.values(catalog).map(v=>v.contour?.review).filter(Boolean).join('.')
+  if(s.batch)return showBatch(current)
+  if(current)button($('people'),'All sets',()=>navigate({batch:current}))
   if(s.set){
     wrapper=await json('data/'+s.set+'.json')
     s.person??=wrapper.name
@@ -495,13 +596,13 @@ async function start(){
     button($('tabs'),'Open selected set',()=>navigate({set:active,person:s.person}))
   }
   const available=Object.keys(studies).filter(k=>(k!=='half'||s.person==='orla')&&set[studies[k][1]]&&set[studies[k][2]])
-  if(!s.a&&report)Object.assign(s,preset(s.tab||'turn'))
+  if(!s.a&&report)defaultsForLink(preset(s.tab||'turn'))
   if(!s.a){
     const first=s.study||(available.includes('contour')?'contour':available.includes('cast')?'cast':available[0])
     if(first){
       if(!available.includes(first))throw Error('Unavailable comparison '+first)
       const [,a,b,u,region,,,l='colour',r='colour',v=u]=studies[first]
-      Object.assign(s,{study:first,a:set[a].key,b:set[b].key,u,v,region,l,r})
+      defaultsForLink({study:first,a:set[a].key,b:set[b].key,u,v,region,l,r})
     }else{
       const k=Object.values(set)[0]
       Object.assign(s,{a:k.key,b:k.key,u:k.views[0],v:k.views[0]})
@@ -573,12 +674,7 @@ async function start(){
     $(k).value=s[k]||''
     $(k).oninput=()=>{s[k]=$(k).value;save()}
   }
-  $('copy').onclick=async()=>{
-    save()
-    try{await navigator.clipboard.writeText(location.href);$('copy').textContent='Copied'}
-    catch{$('copy').textContent='Copy address bar'}
-    setTimeout(()=>$('copy').textContent='Copy link',1800)
-  }
+  $('copy').onclick=copy
   window.addEventListener('resize',draw)
   await update()
   document.body.dataset.ready='true'

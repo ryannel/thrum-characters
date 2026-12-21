@@ -73,6 +73,22 @@ def check(browser, names, full=False):
     missing.close()
     with (STORE / "review/catalog.json").open() as f:
         index = json.load(f)
+    if any(v.get("contour", {}).get("review") for v in index.values()):
+        page = visit("references/?batch=current&tab=slopes")
+        n = sum(bool(v.get("contour", {}).get("review")) for v in index.values())
+        assert page.locator("#gallery canvas").count() == n
+        assert page.locator("#numbers tbody tr").count() == n
+        pinned = page.url[len(URL) :]
+        assert "current" not in pinned
+        page.close()
+        page = visit(pinned, 390)
+        assert page.locator("#gallery canvas").count() == n
+        href = page.locator("#gallery a").first.get_attribute("href")
+        page.close()
+        page = visit("references/" + href)
+        assert page.locator(".view").first.input_value() == "Front"
+        assert page.locator(".channel").last.input_value() in ["normal", "canonical"]
+        page.close()
     if "survey-recut" in index.get("orla", {}) and "survey-contour" in index["orla"]:
         page = visit("references/?study=cutsurface", 390)
         assert page.locator("#legend").is_visible()

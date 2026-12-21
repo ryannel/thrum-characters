@@ -111,7 +111,7 @@ def decode(row, angle, signs=None):
     )
 
 
-def check_heads(row):
+def check_heads(row, neck=True):
     """Inspect palette and directions on a reduced grid, preserving the original pixels."""
     results = {}
     for angle in row["views"]:
@@ -131,7 +131,10 @@ def check_heads(row):
         lo, hi = np.percentile(z[m & fg], [1, 99])
         gray = np.where(fg, 16 + np.clip((z - lo) / max(1e-6, hi - lo), 0, 1) * 224, 0)
         data = metrics(
-            col, np.repeat(gray[:, :, None], 3, axis=2).astype("uint8"), normal
+            col,
+            np.repeat(gray[:, :, None], 3, axis=2).astype("uint8"),
+            normal,
+            neck=neck and angle != "High",
         )
         data["depthIoU"] = round(iou(m, fg), 4)
         data["normalIoU"] = round(iou(m, normal[:, :, 2] > 96), 4)
