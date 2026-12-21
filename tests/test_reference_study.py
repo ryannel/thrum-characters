@@ -39,6 +39,66 @@ diagnostics = local("measure")
 
 
 class DesignTest(unittest.TestCase):
+    def test_seed_follows_character_across_text_tweaks_and_image_edits(self):
+        sheet = local("character_sheet")
+        brief = bank.read(STUDY / "looks/orla-4.json")
+        first, _ = sheet.prepare(brief, "original")
+        tweak, _ = sheet.prepare(dict(brief, wardrobe="Blue tank."), "new")
+        self.assertNotEqual(first["prompt"], tweak["prompt"])
+        self.assertEqual(first["seed"], 12345)
+        self.assertEqual(tweak["seed"], first["seed"])
+        self.assertEqual(set(sheet.SEEDS), set(capture.DEV))
+        self.assertEqual(len(set(sheet.SEEDS.values())), len(capture.DEV))
+        with self.assertRaisesRegex(ValueError, "Seeds"):
+            sheet.prepare(dict(brief, seed=12346), "new")
+        with tempfile.TemporaryDirectory() as tmp, patch.object(sheet.capture, "BANK", Path(tmp)):
+            path = Path(tmp) / "inputs/orla/character-sheet/original/image.png"
+            path.parent.mkdir(parents=True)
+            path.write_bytes(b"selected sheet")
+            source = dict(role="character-sheet", attempt="original", sha256=bank.filehash(path))
+            edit = dict(subject="orla", edit="Change only tank colour", source=source)
+            receipt = path.with_name("submission.json")
+            receipt.write_bytes(bank.encode(first))
+            revision, _ = sheet.prepare(edit, "revision")
+            self.assertEqual(revision["seed"], first["seed"])
+            receipt.write_bytes(bank.encode(dict(first, seed=12346)))
+            with self.assertRaisesRegex(ValueError, "seed"):
+                sheet.prepare(edit, "revision")
+
+    def test_seed_is_sent_and_recorded_without_a_paid_call(self):
+        sheet = local("character_sheet")
+        request, image = sheet.prepare(bank.read(STUDY / "looks/orla-4.json"), "new")
+        sender = sheet.capture
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(sender, "BANK", Path(tmp)),
+            patch.object(sender, "secret", return_value="mock"),
+            patch.dict(os.environ, THRUM_OFFLINE="0"),
+            patch.object(sender.requests, "post") as post,
+            patch("builtins.print"),
+        ):
+            post.return_value.status_code = 400
+            post.return_value.content = b"mock unsupported parameter"
+            folder = Path(tmp) / "new"
+            with self.assertRaisesRegex(RuntimeError, "HTTP 400"):
+                sender.send(folder, request, image)
+            post.assert_called_once()
+            body = post.call_args.kwargs["json"]
+            self.assertEqual(body["generation_config"], dict(thinking_level="high", seed=12345))
+            self.assertEqual(bank.read(folder / "submission.json"), request)
+
+    def test_only_archived_unseeded_sheets_can_replay_without_seed(self):
+        sheet = local("character_sheet")
+        request = sheet.plan(bank.read(STUDY / "looks/orla-projection.json"), "projection")
+        saved = request.copy()
+        saved.pop("seed")
+        archived = sheet.UNSEEDED["orla", "projection"]
+        self.assertIsNone(sheet.review_seed(request, saved, archived))
+        self.assertEqual(sheet.review_seed(request, request, "new"), 12345)
+        for invalid in (saved, dict(request, seed=12346)):
+            with self.assertRaisesRegex(ValueError, "seed"):
+                sheet.review_seed(request, invalid, "new")
+
     def test_text_sheet_needs_no_portrait_or_front(self):
         sheet = local("character_sheet")
         brief = dict(subject="orla", identity="Copper curls.", build="Adult.",

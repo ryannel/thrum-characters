@@ -7,6 +7,17 @@ import re
 
 import capture
 
+# Keep these stable across prompt changes and attempt names. The numbers are
+# arbitrary. Numeric proximity says nothing about the likeness of two images.
+SEEDS = {"orla": 12345, "arun": 70481, "mara": 92317, "ivar": 36809, "ren": 51973}
+
+# Only these archived proposals predate seed control. Never infer a historical
+# seed from the character name or silently accept a missing seed on a new sheet.
+UNSEEDED = {
+    ("orla", "projection"): "f020c549ccdcb8120fe34a29a0c34417528fde0a1a041eaca926de5b05e2310a",
+    ("orla", "projection-edit"): "a7b947335705cf472ff47781035fed1678b73a9e447b43c571dcad748b17fe06",
+}
+
 VIEWS = ("Front", "L 45", "Left", "Rear")
 LAYOUT = """Exactly four complete head-to-toe figures in one horizontal row of four
 equal cells. Left to right: direct front, front three-quarter turned 45 degrees
@@ -24,7 +35,7 @@ def request(name, attempt, prompt, parent=None):
     return dict(
         subject=name, role="character-sheet", attempt=attempt, model=capture.MODEL,
         config=dict(type="image", mime_type="image/png", image_size="4K", aspect_ratio="21:9"),
-        thinking="high", prompt=prompt, input=parent, parent=parent,
+        thinking="high", seed=SEEDS[name], prompt=prompt, input=parent, parent=parent,
         calls=1, retries=0, forecastUSD=0.17,
     )
 
@@ -44,6 +55,8 @@ def plan(brief, attempt="first"):
 
 
 def prepare(brief, attempt):
+    if "seed" in brief:
+        raise ValueError("Seeds belong to the character, not the revision brief")
     if "edit" not in brief and "source" not in brief:
         return plan(brief, attempt), None
     name = brief["subject"]
@@ -61,6 +74,10 @@ def prepare(brief, attempt):
     parent = capture.digest(image)
     if parent != source["sha256"]:
         raise ValueError(f"Restore the exact source sheet at {path}")
+    if source["role"] == "character-sheet" and parent != UNSEEDED.get((name, source["attempt"])):
+        saved = json.loads(path.with_name("submission.json").read_bytes())
+        if saved.get("seed") != SEEDS[name]:
+            raise ValueError("Source sheet seed differs from the character seed")
     return request(name, attempt, brief["edit"], parent), image
 
 
@@ -87,16 +104,25 @@ def frames(cache, im):
     return result
 
 
+def review_seed(request, saved, output_sha):
+    expected = request.copy()
+    if UNSEEDED.get((request["subject"], request["attempt"])) == output_sha:
+        expected.pop("seed")
+    if saved != expected:
+        raise ValueError("Check character brief, seed and submission receipt")
+    return expected.get("seed")
+
+
 def review(folder, request):
     import bank
     from PIL import Image
 
     path = folder / "image.png"
     outcome = bank.read(folder / "outcome.json")
-    if (bank.read(folder / "submission.json") != request
-            or outcome["status"] != "received" or outcome["outputs"] != 1
+    if (outcome["status"] != "received" or outcome["outputs"] != 1
             or bank.filehash(path) != outcome["sha256"]):
         raise ValueError("Check character brief, receipt and saved sheet")
+    seed = review_seed(request, bank.read(folder / "submission.json"), outcome["sha256"])
     cache = bank.Cache(bank.BANK, False)
     name = request["subject"]
     role = request["role"] + "-" + request["attempt"]
@@ -106,11 +132,14 @@ def review(folder, request):
                    inputs=dict(files=dict(colour=outcome["sha256"]),
                                prompt=bank.digest(request["prompt"].encode()),
                                model=outcome["model"], parent=request["parent"]))
+    title = ("Sheet edit · " if request["parent"] else "Text proposal · ") + request["attempt"]
+    if seed is not None:
+        row["inputs"]["seed"] = seed
+        title += f" · seed {seed}"
     key = cache.blob(bank.encode(row), "json").split(".")[0]
     with bank.updating(bank.REVIEW / "catalog.json") as index:
         index.setdefault(name, {})[role] = dict(
-            title=("Sheet edit · " if request["parent"] else "Text proposal · ")
-            + request["attempt"], key=key, views=VIEWS, kind="body"
+            title=title, key=key, views=VIEWS, kind="body"
         )
     print(f"http://127.0.0.1:5204/references/?person={name}&a={key}&b={key}&v=Left&free=1")
 

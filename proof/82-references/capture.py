@@ -531,6 +531,8 @@ def send(folder, details, data):
         generation_config=dict(thinking_level=details["thinking"]),
         input=parts + [dict(type="text", text=details["prompt"])],
     )
+    if "seed" in details:
+        body["generation_config"]["seed"] = details["seed"]
     folder.mkdir(parents=True, exist_ok=False)
     (folder / "submission.json").write_text(json.dumps(details, indent=2))
     start = time.monotonic()

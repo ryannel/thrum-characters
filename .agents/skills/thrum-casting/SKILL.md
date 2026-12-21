@@ -11,7 +11,13 @@ Use visible identity, build, wardrobe and supplied dimensions. Skip backstory. F
 
 ## Make and review a proposal
 
-From the repository root, plan Orla with `.venv/bin/python proof/82-references/character_sheet.py proof/82-references/looks/orla-4.json`. This reads only the subject and descriptive text. No image is attached. For another development character use their visual brief. Follow the project budget and holdout rules. Check the prompt, calls, retries and cost before a requested submission. The explicit `--submit PIN` makes one request. Use a fresh `--attempt NAME` for an authorized revision and keep its brief.
+Plan a new Orla design from the repository root with `.venv/bin/python proof/82-references/character_sheet.py proof/82-references/looks/orla-4.json`. This uses the visual description alone. For another development character use their brief.
+
+**Keep the exact seed for tweaks.** The script assigns each character a stable seed in `character_sheet.SEEDS` and includes it in the plan, submission and review. For a prompt tweak, change only the requested words in a copy of the brief. Keep the model, settings and seed fixed. Use a fresh `--attempt NAME` and retain the brief. Nearby seed numbers have no reliable relationship to visual similarity.
+
+When editing an existing sheet, pin the user's chosen four-view image and describe just the change. See `proof/82-references/looks/orla-projection-edit.json` for the source slot and SHA-256. Check the planned input hash and seed against the source before spending. A sheet made before seed recording has an unknown original seed. Keep its exact image as the reference and use the character seed from this revision forward.
+
+Follow the project budget and holdout rules. Check the prompt, calls, retries and cost. The explicit `--submit PIN` makes one request. Report seed rejection without silently retrying unseeded. A fixed seed may reduce variation. Compare actual results before claiming repeatability or preserved identity. Exact offline replay uses saved pixels.
 
 Use the same command with `--review` to open the saved sheet offline. Show the full-resolution image and a viewer link. Check the face, stance, silhouette, garment fit and body depth across all four angles. Treat prompted measurements as targets. Apply requested edits to the design and get approval on the resulting sheet before making hairless views, maps, detail captures or sculpts. A request to try an edit leaves the result pending.
 

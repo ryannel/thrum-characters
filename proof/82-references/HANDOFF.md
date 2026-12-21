@@ -16,6 +16,19 @@ For a requested edit, use the exact four-view version the user selected. [This b
 
 In the [profile comparison](http://127.0.0.1:5204/references/?person=orla&a=df0bf954875c2b2c3208d2b45fdeeeb71470fe5ca265455828361167c00dc683&b=86d254ff19dad663a44de2d8ea831738f243d7c76ad0e54674a3deaba9afe062&u=Left&v=Left&region=Torso&y=0.1&Y=0.1), the tank projects about 12 pixels farther forward. In each native tile take the median green fabric edges over 11 rows centred at 34% of tile height, using green above red by more than 8 and above blue. The profile left edge moves from x 552 to 540. The front tank spans 479 pixels in both. This measures the garment outline only. The [matched front faces](http://127.0.0.1:5204/references/?person=orla&a=df0bf954875c2b2c3208d2b45fdeeeb71470fe5ca265455828361167c00dc683&b=86d254ff19dad663a44de2d8ea831738f243d7c76ad0e54674a3deaba9afe062&region=Face) have a mean landmark gap of 0.0059 eye spans. Some forehead freckles are more pronounced. The edit remains a proposal.
 
+### Character seeds
+
+[Character sheets](character_sheet.py) use a fixed integer per development subject for new proposals, prompt tweaks and edits. The seed belongs to the character and stays constant across attempts. Compare these two dry runs. Both plan Orla with seed 12345. Only the second reads the earlier four-view sheet.
+
+```sh
+.venv/bin/python proof/82-references/character_sheet.py proof/82-references/looks/orla-4.json
+.venv/bin/python proof/82-references/character_sheet.py proof/82-references/looks/orla-projection-edit.json --attempt seed-check
+```
+
+The plan pin covers the seed. [The sender](capture.py) passes it in [generation_config.seed](https://aistudio.google.com/api-reference/interactions-api) and records it in submission.json. A provider rejection consumes the attempt without an unseeded retry. New review records include the requested seed. The two archived Orla proposals above are unseeded and retain their original keys. Reopen them with their original review commands. Their original random state is unknown.
+
+The offline tests check the outgoing request with a mock, edit provenance, rejection and legacy replay. No seeded images have been requested. When authorized, test identical inputs twice for exact pixel agreement, then change one phrase while holding the seed and settings fixed and compare likeness. Nearby numbers cannot be assumed to produce similar designs. Continue to archive the original pixels.
+
 ## Signed designs
 
 Start new designs with the [character sheet](#character-sheet). For historical replay the user signed off on [these five whole subjects](http://127.0.0.1:5204/references/?looks=ba54f42e6469e307ffeef474fe2b58e6aeaf8f78484ecc66e3613a9c81d2c1ec) on 21 December 2026. Orla and Arun use fieldlook4, Mara fieldlook3, Ivar and Ren fieldlook2. The [registry](designs.json) pins exact native files. Earlier portraits, wardrobe attempts and head-led technical sets are history only. Keep them out of capture, fitting, texturing and identity evaluation for these designs.
@@ -96,7 +109,7 @@ Body grey values use (grey − 128) / 224, the hand and foot atlas (grey − 128
 
 ### New evidence and acceptance
 
-The local optional `.cache/references82/limit-to` file restricts submission to the one subject it names. It is now set to `paused`, which matches no subject. No new submissions are needed to reproduce this study. Verify the historical program at its frozen revision with `.venv/bin/python proof/82-references/contract.py`. On current main this check flags `pipeline/banana.py` because `ae6ea6d` removed backstory from the portrait prompts. The file at `a42e04d` matches the recorded digest. Preserve the original contract. After restoring the two review sets, run `.venv/bin/python proof/82-references/first_results.py` to verify that both original reports and pre-decision links still match [the recorded pair](first.json).
+The local optional `.cache/references82/limit-to` file restricts submission to the one subject it names. It is now set to `paused`, which matches no subject. No new submissions are needed to reproduce this study. Verify the historical program at its frozen revision with `.venv/bin/python proof/82-references/contract.py`. Current main differs in `pipeline/banana.py` (portrait backstory removal) and `proof/82-references/capture.py` (optional seed forwarding). The original contract matched in a clean extract of `pipeline` and `proof/82-references` at `a42e04d`. Preserve the original contract. After restoring the two review sets, run `.venv/bin/python proof/82-references/first_results.py` to verify that both original reports and pre-decision links still match [the recorded pair](first.json).
 
 [generate.py](generate.py) plans a subject by default. Its budget includes one 8K body and five 4K requests, no automatic retries. Use the existing reviewed 137-clean hairless turn, its two fields and an adult design. Confirm the plan against the authorised scope before the separate `--submit PLAN_PIN` operation. Input changes invalidate the pin. A started request occupies its slot even on failure. The optional normal pass has a predefined local derivative alternative. A 400 there permits the independent hand and foot requests. A quota error stops the batch. Never move a failed submission out of the way to generate a replacement. Preserve both first attempts before any holdout repair.
 
