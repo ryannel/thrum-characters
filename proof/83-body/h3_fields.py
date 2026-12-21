@@ -58,7 +58,7 @@ def measure(processor, model, task, img, shape):
     return value
 
 
-def main(names):
+def main(names, *, standalone=False):
     lock = open("gpu.lock", "a")
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     if not names or not torch.cuda.is_available():
@@ -69,12 +69,16 @@ def main(names):
         receipt = json.loads((folder / "receipt.json").read_bytes())
         if digest(folder / "image.png") != receipt["sha256"] or receipt["study"]["view"] == "sheet":
             raise ValueError("Expected one verified original")
-        if (folder / "fields.json").exists():
+        if (folder / "fields.json").exists() or (folder / "fields.npz").exists():
             raise FileExistsError(folder)
+        if standalone and (len(names)!=1 or receipt.get("variant")!=folder.name
+                           or receipt.get("extensions")!=digest(LOCK) or receipt["study"]["view"]!="rear"):
+            raise ValueError("Check standalone rear job and model lock")
         records[folder] = dict(image=receipt["sha256"], models=digest(LOCK), regions={},
                                view=receipt["study"]["view"], seconds={})
         arrays[folder] = {}
-    requests.post(SERVER + "/free", json={"unload_models": True, "free_memory": True}, timeout=15).raise_for_status()
+    if not standalone:
+        requests.post(SERVER + "/free", json={"unload_models": True, "free_memory": True}, timeout=15).raise_for_status()
     torch.manual_seed(12345)
     for task in ("pose", "normal", "pointmap"):
         start = time.monotonic()
@@ -117,4 +121,9 @@ def main(names):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    import argparse
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--standalone", action="store_true", help="Dedicated GPU with no image server")
+    cli.add_argument("names", nargs="+")
+    args = cli.parse_args()
+    main(args.names, standalone=args.standalone)

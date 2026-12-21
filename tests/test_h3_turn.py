@@ -242,6 +242,65 @@ class Audit(unittest.TestCase):
         with self.assertRaises(ValueError):
             measure(image,1500,region,175)
 
+    def test_field_packet_is_private_repeatable_and_refuses_existing_results(self):
+        from zipfile import ZipFile
+        with patch.object(sys, "path", [str(WORKERS), *sys.path]):
+            import h3_map_job as job
+        name = "capture48_rear4"
+        with tempfile.TemporaryDirectory() as tmp, patch.object(job, "ROOT", Path(tmp)):
+            folder = Path(tmp) / name
+            folder.mkdir()
+            png = folder / "image.png"
+            png.write_bytes(b"synthetic")
+            (folder / "graph.json").write_text("private")
+            (folder / "ssh").write_text("private")
+            home = Path(tmp) / "packets"
+            receipt = dict(variant=name, study={"view": "rear"}, sha256=h3.digest(png),
+                           extensions=h3.digest(WORKERS / "h3-turn-models.json"))
+            packet = job.stage(receipt, home)
+            self.assertEqual(packet, job.stage(receipt, home))
+            self.assertEqual(packet.stem, h3.digest(packet))
+            self.assertFalse(packet.stat().st_mode & 0o077)
+            with ZipFile(packet) as data:
+                self.assertEqual(set(data.namelist()), {*job.CODE, "requirements.txt",
+                                                     name + "/image.png", name + "/receipt.json"})
+                self.assertEqual(json.loads(data.read(name + "/receipt.json")), receipt)
+                self.assertEqual(data.read(name + "/image.png"), b"synthetic")
+            with self.assertRaises(ValueError):
+                job.stage(dict(receipt, sha256="0"*64), home)
+            (folder / "fields.npz").touch()
+            with self.assertRaises(ValueError):
+                job.stage(receipt, home)
+
+    def test_field_return_rejects_another_image_model_grid_or_nonfinite_sample(self):
+        with patch.object(sys, "path", [str(WORKERS), *sys.path]):
+            import h3_map_job as job
+        grids = {"full": {"size": [5, 6]}, "_crop": {"size": [7, 8]}}
+        with tempfile.TemporaryDirectory() as tmp, patch.object(job, "REGIONS", grids):
+            folder = Path(tmp)
+            path = folder / "fields.npz"
+            receipt = dict(study={"view": "rear"}, sha256="0"*64, extensions="a"*64)
+            values = dict(pose=np.ones((63, 3), "float32"))
+            for k in ("normal", "pointmap"):
+                values[k] = np.ones((6, 5, 3), "float32")
+                values[k + "_crop"] = np.ones((8, 7, 3), "float32")
+            np.savez(path, **values)
+            info = dict(image=receipt["sha256"], models=receipt["extensions"], view="rear",
+                        regions=grids, seconds={"normal": 1, "pose": 2, "pointmap": 3},
+                        sha256=h3.digest(path))
+            def check(**update):
+                h3.write(folder / "fields.json", dict(info, **update))
+                return job.verify_return(receipt, folder)
+            self.assertEqual(check(), info["sha256"])
+            for change in (dict(image="1"*64), dict(models="2"*64), dict(view="front"),
+                           dict(regions={}), dict(sha256="3"*64)):
+                with self.assertRaises(ValueError):
+                    check(**change)
+            values["normal_crop"][0, 0, 0] = np.nan
+            np.savez(path, **values)
+            with self.assertRaises(ValueError):
+                check(sha256=h3.digest(path))
+
     def test_camera_flags_wrap_at_the_rear_and_keep_pose_checks(self):
         with patch.object(sys,"path",[str(WORKERS),*sys.path]):
             from h3_report import camera_flags

@@ -205,6 +205,29 @@ The top transition is the median distance over the central 2% of figure height i
 
 Preview [the briefs](h3_brief.py) with `.venv/bin/python proof/83-body/h3_brief.py all --plan`. The plan takes the archived front and Single as inputs and lists eight untested camera prompts. Only Single has been tested with this structure. The proposed next rear comparison, `rear --inward --plan`, changes only the edge sentence. It is an offline preview, not a submission. Do not mix these jobs into the original ten-camera evidence.
 
+#### Resume the missing rear measurements
+
+Single has an original, graph and receipt. The [field job](h3_map_job.py) checks the source, seed, prompt, guide and model locks with the same validator used by the viewer. This step needs neither an active rental nor a new image. On the controller, run
+
+```sh
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_map_job.py capture48_rear4 --plan
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_map_job.py capture48_rear4 --stage
+```
+
+The private ZIP contains one PNG, a minimal receipt, public scripts, locks and the observed Python package versions. The graph, face guide, other images, credentials and provider ledger stay on the controller. Two local runs produced the same 42,866,177-byte packet. Its SHA-256 at this checkpoint is `0333e928f2c31f0bb064fd24cc37a7fbf50109b078dc4c04ce97fcdd200e2820`. Any worker edit changes the packet hash.
+
+On a future authorised [dedicated GPU](../../.agents/skills/thrum-runpod/SKILL.md), check placement, price, disk and the verified stop first. Estimate one prediction job, zero renders and zero retries. The three earlier rear jobs used about 19 s each for the models on a prepared A40. A fresh setup and transfer can dominate this. Use a new directory and check the ZIP against its filename after transfer. In the extracted directory use a CUDA environment matching the pinned versions.
+
+```sh
+python -m pip install -r requirements.txt
+python h3_setup.py fields
+python h3_fields.py --standalone capture48_rear4
+```
+
+That path fetches just pose, normal and pointmap weights. It skips ComfyUI. The standalone GPU run is untested. Retrieve `fields.json` and `fields.npz` to an isolated directory and use `h3_map_job.py capture48_rear4 --check-return DIRECTORY` on the controller. This checks model and image hashes, crop boxes, sample grids, array shapes and finite values. The saved Original, Anatomy and Positive pairs each passed their own checks. All three failed when paired with Single. No checker writes into a reviewed set.
+
+Inspect the raw fields and compare the upper arc before adding a new review. Preserve the existing colour-only report and the three-camera field report. If accepted, store the checked files next to the original, pin them with `h3_publish.py --pin capture48_rear4` and add a separate `singleFields` group using all four rear jobs and the settings from `rearFields`. Verify its viewer key and the updated measurement summary before publishing.
+
 ### Camera and mesh checks
 
 The [left and right obliques](http://127.0.0.1:5204/references/?person=orla&a=9deb4e95d57bb046c1119b2014dcf237d845c06d29eec3eb2a7d889713a1c670&b=9deb4e95d57bb046c1119b2014dcf237d845c06d29eec3eb2a7d889713a1c670&region=Face&u=L+45&v=R+45&free=1&native=1) retain the broad eye and mouth shapes. Hair no longer obscures the brow ridges. Skin is visibly smoother than the portrait. The [first elevated request](http://127.0.0.1:5204/references/?person=orla&a=d62798b60e4165680900e2591c75384484a04156ebfa063dfd6ea0e37f6a7fff&b=d62798b60e4165680900e2591c75384484a04156ebfa063dfd6ea0e37f6a7fff&u=L+45&v=High&region=Fit&free=1) is practically level. Treat the requested camera, estimated camera and mesh registration as three distinct values.
@@ -214,6 +237,34 @@ The user preferred the revised right profile. Front and Right supply the scale a
 The [diagnostic](h3_surfaces.py) keeps the GLB fixed. First project at the requested camera, with image framing from the source outline. Then use only the predicted joints to adjust yaw, pitch, scale and centring relative to a simple symmetric scaffold from the two reference views. This second test sees the held joints and framing, but never optimises for silhouette overlap. A changed hand pose can influence the estimated camera. Report both scores. Check the right outline at chest and upper abdomen against the registered source in each version.
 
 For [source availability](h3_sources.py), keep one reloaded mesh. Test each triangle centre for visibility against the rendered depth within two pixels in depth units and require a facing cosine above 0.45. Require warm subject pixels outside the blue, with and without a 1% body-height margin to rejected pixels. Weight by triangle area. Test subsets of four, six, eight and ten cameras on the same geometry. For each camera measure the area that loses its last candidate when omitted. Inspect points marked blue in one view and clear in another as conflicts. Do not copy their colour without checking the correspondence.
+
+#### What the 47.6 MP turn recovered
+
+The [ten individual frames](http://127.0.0.1:5204/references/?person=orla&a=aabf397add7c367d99fa2e2cd4ad8925585bd81660ff9ece393b6b044145c502&b=aabf397add7c367d99fa2e2cd4ad8925585bd81660ff9ece393b6b044145c502&u=Front&v=Right&free=1) each have 5,632 × 8,448 pixels. The front uses seed 12345. Each subsequent view uses the same front and seed 12346, with six LCM steps and the pinned base model. The preferred right profile and the new facial reference belong to this Orla proposal. The signed clothed sheet remains the design record. The original turn uses Original for the rear. Single has never entered a fit.
+
+The joints suggest +32.3° and −36.9° for the two front obliques. The first elevated request reads +32.1° yaw and +4.6° pitch. Its replacement reads +0.3° and +0.2°, against a +45° and +35° target. The low camera reads −134.6° and −8.7° against −135° and −35°. A glass support appeared and the soles are missing. Omit the support from the new briefs. We have no evidence for an invisible rotating table.
+
+The [high camera diagnostic](http://127.0.0.1:5204/references/?person=orla&a=eb85408c08f6e9031c1cc9510ce2c0222723de5896e12bba68ea170ee485e91e&b=eb85408c08f6e9031c1cc9510ce2c0222723de5896e12bba68ea170ee485e91e&u=High&v=High&l=requestedError&r=jointsError) raises outline overlap from 57.78% to 83.62% on the same six-view mesh. [Low](http://127.0.0.1:5204/references/?person=orla&a=eb85408c08f6e9031c1cc9510ce2c0222723de5896e12bba68ea170ee485e91e&b=eb85408c08f6e9031c1cc9510ce2c0222723de5896e12bba68ea170ee485e91e&u=Low&v=Low&l=requestedError&r=jointsError) moves from 42.53% to 74.86%. Joint registration accounts for some of the error. The adjusted number depends on information from the held photograph. It cannot certify the camera or the surface.
+
+Compare [four and six fit cameras](http://127.0.0.1:5204/references/?person=orla&a=874c0059f89c393f6277b746f0d4d45b3083d416b98e9ec36c59f078d312e18c&b=eb85408c08f6e9031c1cc9510ce2c0222723de5896e12bba68ea170ee485e91e&u=L+45&v=L+45&l=volumeNormal&r=volumeNormal) against the same unused left oblique. Fitting all stages took 37 and 62 seconds respectively. With unfiltered fields, overlap went from 76.39% to 77.81%. Trimming the volume early reversed the ordering, from 77.40% to 76.44%. The [strict silhouette intersection](http://127.0.0.1:5204/sculpt/?a=1d118ce19e97e6048890186303d840ee475a9123c4fd19a939c1314ebf625068&b=3f3bd8c3d25e52c82264fd1e4ad6878143cb19a373bcaea14fc48efecd38440d&v=0&mode=clay) scores 81.41% on the withheld view with six cameras but leaves broad flat facets. The early depth cut brings the right projection to 2.70% of body height against 3.11% in the registered source. It [loses both hands and much of one forearm](http://127.0.0.1:5204/sculpt/?a=717a73d4d6c63032fd2c1c3a0341630ab32ad4e47266bbb104be7b37976d9cb4&b=3f3bd8c3d25e52c82264fd1e4ad6878143cb19a373bcaea14fc48efecd38440d&v=1&mode=errors&source=mask) and leaves three disconnected parts. Reject both for character use.
+
+#### Does another view recover the covered colour?
+
+[Compare four and ten sources](http://127.0.0.1:5204/references/?person=orla&a=c3c49cd5f7fbe2c323d81b0993317dd2f6a855545b0d5525f586951b241c5b90&b=c3c49cd5f7fbe2c323d81b0993317dd2f6a855545b0d5525f586951b241c5b90&u=Rear&v=Rear&region=Hips&l=skinFour&r=skinTen) on the same damaged surface. The percentages describe candidate area on the surviving mesh. Missing fingers contribute nothing to its denominator.
+
+| Sources at a 1% margin | One or more | Two or more |
+|---|---:|---:|
+| Four principal views | 66.81% | 4.09% |
+| Add rear obliques | 71.99% | 35.04% |
+| All eight level targets | 79.13% | 58.68% |
+| Add both elevation requests | 82.66% | 64.40% |
+| Ten, requiring both registrations on held views | 79.12% | 60.55% |
+
+Discarding colour that conflicts with pigment in another view leaves 75.14% in the last row. **None of the other seven level views supplies a clear sample on the area marked blue in Original's rear.** Adding the two elevation requests produces candidates for 3.92% of that patch. Requiring agreement between camera estimates removes all of them. Preserve the unknown area explicitly.
+
+#### Does the fine texture match?
+
+Of 14 requested sites per side, 11 and 10 had a usable 64 × 64 native window. Elbow, forearm and palm failed on both sides. Median fine-band correlations were −0.005 and −0.004 across views, against 0.888 and 0.895 for the same pixels projected through the mesh and back. Downsampling gave 0.607 and 0.620. A one-pixel shift gave 0.303 and 0.266. The [cheek comparison](http://127.0.0.1:5204/references/?person=orla&a=2ba7b2ed4a4d44ae8870cd8391507d05d038005089710af730fa383559b93c80&b=2ba7b2ed4a4d44ae8870cd8391507d05d038005089710af730fa383559b93c80&u=Cheek&v=Cheek&l=fine&r=obliqueFine) crosses into the fold beside the nose in the second photograph. [The other side](http://127.0.0.1:5204/references/?person=orla&a=63f45fa9618360a515a545c46cdb13f8f3f1c45a01eaed7a7eed108f1ccfaca1&b=63f45fa9618360a515a545c46cdb13f8f3f1c45a01eaed7a7eed108f1ccfaca1&u=Cheek&v=Cheek&l=fine&r=obliqueFine) also fails to confirm pore placement. Misregistration alone can destroy this signal. The experiment cannot tell which individual marks were invented.
 
 ### Face and neck lighting
 
@@ -232,9 +283,12 @@ export THRUM_OFFLINE=1
 .venv/bin/python proof/83-body/h3_light.py
 .venv/bin/python proof/83-body/h3_feather.py
 .venv/bin/python proof/83-body/h3_sensitivity.py
-.venv/bin/python proof/83-body/h3_surfaces.py --validate direct blend volume mixed
-.venv/bin/python proof/83-body/h3_material.py native4
-.venv/bin/python proof/83-body/pod_spend.py
+.venv/bin/python proof/83-body/h3_surfaces.py --validate direct blend volume mixed pilot final
+.venv/bin/python proof/83-body/h3_material.py native4 native oppositeSkin
+.venv/bin/python proof/83-body/h3_sources.py
+.venv/bin/python proof/83-body/h3_rear.py
+.venv/bin/python proof/83-body/h3_report.py
+.venv/bin/python proof/83-body/pod_spend.py --closed
 ```
 
 [The index](h3-turns.json) pins originals, graphs, predictions and camera groups. The viewer keeps the original defect link as well as the new independent depth and normal comparisons. Click a channel, mark the pixel and copy the link. Prompt, seed, guide order, source and field hashes are below the comparison. The same seed cannot restore a missing original. Restore its private bytes before replay. See the [session procedure](../../.agents/skills/thrum-runpod/SKILL.md) for GPU work and the [operating limits](H3-IMAGE.md) before considering new images.
