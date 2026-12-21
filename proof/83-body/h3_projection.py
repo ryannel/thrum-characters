@@ -131,6 +131,9 @@ def create(views,output,cast,pins,*,standard=False):
         image=guide(mesh,readings,view,grey=standard)
         prefix=f"shot_{cast['id']}_{view}_"
         requested=[prefix+"standard"] if standard else [prefix+"guide",prefix+"camera"]
+        if standard:
+            requested += [job for job in cast.get("framing",[])
+                          if cast.get("attempts",{}).get(job)==view]
         for job in requested:
             if not job.replace("_","").isalnum():
                 raise ValueError("Invalid projection name")

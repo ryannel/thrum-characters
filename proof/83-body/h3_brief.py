@@ -56,13 +56,15 @@ def coverage(view, appearance=ORLA):
     raise ValueError("Unknown camera")
 
 
-def brief(view,*,inward=False,appearance=ORLA,projection=False,camera_first=False):
+def brief(view,*,inward=False,appearance=ORLA,projection=False,camera_first=False,frame=False):
     if inward and view!="rear":
         raise ValueError("The edge test is a single rear comparison")
     if view not in LEVEL and view not in TILT:
         raise ValueError("Unknown camera")
     if projection and (inward or view in {"front","rear"}):
         raise ValueError("Use the existing anchor in this camera")
+    if frame and not (projection and camera_first):
+        raise ValueError("Put the pinned camera diagram first")
     side="left" if view.startswith("left") else "right"
     if view.endswith("45"):
         camera=(f"A 45 degree front three-quarter view facing image {side}. The nose, shoulders, "
@@ -98,6 +100,14 @@ def brief(view,*,inward=False,appearance=ORLA,projection=False,camera_first=Fals
             camera=("The camera looks steeply up from 35 degrees below, at a rear three-quarter view. "
                     "Both soles are visible from below against continuous light grey, toes pointing away "
                     "towards image right. The nearer hand is higher in the image than the far hand.")
+        if frame:
+            # Use a single subject. The stock figure's proportions, arm bend
+            # and stance are different from those in the approved photograph.
+            source=("Use the camera angle in <Picture 1> for a head-to-toe photograph "
+                    f"of the adult {appearance.subject} in <Picture 2>.")
+            target=("The photograph fills the frame of <Picture 1>. Use its camera height, "
+                    "direction and foreshortening. Keep the full body, stance, arm angles, "
+                    "hand positions and skin of the person in <Picture 2>.")
     elif projection:
         source+=" <Picture 2> specifies the exact pose, camera and framing."
         constraint=" Match the outline and joint positions in <Picture 2> using the appearance in <Picture 1>."

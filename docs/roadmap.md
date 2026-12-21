@@ -138,6 +138,8 @@ Start with Nano Banana and keep the base hairless until Phase 7. Judge [candidat
 
   - 21 December 2026 · [Camera first](../proof/83-body/ORBIT.md#camera-first) puts the elevated pair within 2° of the elevation targets by joint fit. The point map underestimates both inclinations by about 15°. [Use the original pixels for local fields](http://127.0.0.1:5204/references/?person=orla&a=dd27cd9abb3d844f0a8af9e2b58c8c463de359b4a67ad68de517eb4deac42c35&b=dd27cd9abb3d844f0a8af9e2b58c8c463de359b4a67ad68de517eb4deac42c35&u=Front+head&v=Front+head&l=normal&r=nearNormal) to compare 186 × 248 full-frame head samples with 768 × 1,024 crop samples from one photograph.
 
+  - 21 December 2026 · [First ten distinct directions](../proof/83-body/ORBIT.md#first-ten-views) are a control for the ordered sculpt. Both [unmodified MakeHuman tests](../proof/83-body/ORBIT.md#stock-camera-test) returned the front. Reject them. The left profile and rear obliques remain open. Measure the value of each image against unused views before choosing a count.
+
 ### Earlier Phase 2 evidence
 
 The completed 2.1–2.7 trials below used the earlier inputs. Their approvals cover the recorded technical experiments only. Keep both holdouts reserved.

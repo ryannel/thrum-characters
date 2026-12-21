@@ -65,9 +65,18 @@ def plan(cast, pins=None):
             if first:
                 guides=dict(reversed(list(guides.items())))
             row["inputs"] = guides
-            row["spec"] = dict(prompt=brief(view, appearance=appearance, projection=bool(control), camera_first=first),
+            row["spec"] = dict(prompt=brief(view, appearance=appearance, projection=bool(control), camera_first=first,
+                                            frame=job in cast.get("framing",[])),
                                guides=list(guides), sampler="lcm", size=list(SIZE), view=view,
                                angle=row["angle"], source="direct", anchor=front["sha256"], seed=EDIT_SEED)
+            if job.startswith("capture48_") and not job.startswith("capture48_clean_"):
+                # Legacy photographs can enter a control set. Never attribute a
+                # newer prompt to the older photographs, or order them again.
+                from h3_turn import prescribed
+                spec = json.loads(json.dumps(prescribed(job)))
+                if spec["view"]!=view or spec["anchor"]!=front["sha256"] or spec["guides"]!=list(guides):
+                    raise ValueError("Check original source and camera for "+job)
+                row["spec"] = spec
         jobs.append(row)
     if len({r["job"] for r in jobs}) != len(ORDER):
         raise ValueError("A capture cannot represent two views")

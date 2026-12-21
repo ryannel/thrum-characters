@@ -99,6 +99,19 @@ class Cameras(unittest.TestCase):
         self.assertEqual(planned['spec']['guides'][1],control['spec']['guides'][1])
         self.assertNotEqual(planned['spec']['guides'][0],control['spec']['guides'][0])
 
+    def test_stock_camera_does_not_transfer_joint_positions(self):
+        test = orbit.attempt(self.cast,'shot_orla_right135_frame')
+        control = orbit.attempt(self.cast,'shot_orla_right135_standard')
+        self.assertEqual(list(test['inputs'].values()),list(control['inputs'].values()))
+        self.assertEqual(test['spec']['seed'],control['spec']['seed'])
+        prompt = test['spec']['prompt']
+        self.assertEqual(prompt.count("cobalt"),1)
+        self.assertNotIn("Subject 2",prompt)
+        self.assertIn("camera angle in <Picture 1>",prompt)
+        self.assertIn("person in <Picture 2>",prompt)
+        with self.assertRaises(ValueError):
+            brief("right135",frame=True)
+
     def test_bilateral_sign_and_elevation_without_requested_pose(self):
         body=np.zeros((63,3))
         for i,j,span,y in [(5,6,.22,.2),(7,8,.31,.4),(62,41,.45,.5),(13,14,.1,.95)]:

@@ -68,3 +68,26 @@ The [before and after pair](http://127.0.0.1:5204/references/?person=orla&a=7965
 The [front head at both prediction scales](http://127.0.0.1:5204/references/?person=orla&a=dd27cd9abb3d844f0a8af9e2b58c8c463de359b4a67ad68de517eb4deac42c35&b=dd27cd9abb3d844f0a8af9e2b58c8c463de359b4a67ad68de517eb4deac42c35&u=Front+head&v=Front+head&l=normal&r=nearNormal) uses one photograph. The same 1,536 × 2,048 source window corresponds to just 186 × 248 samples in the whole-body field. Predicting on that window gives 768 × 1,024 samples and clearer eyelids and lips. Median normal disagreement is 9.56° on common supported pixels. The two depth estimates differ by 8.04% of the whole-frame window's depth span after affine alignment. Reject unsupported background and measure agreement with the other views. Do not equate sharper predictions with verified anatomy. Replay with `THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_local.py --chapter orbitDetail`.
 
 The alternative standard guide is `THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_projection.py --standard high left`. It reads only the body group of the bundled HM08 base OBJ. The geometry is unchanged. The renderer rotates the camera, fits the framing and emits an achromatic diagram. Its pixels carry no coverage labels. The original appearance reference and the prompt retain opaque coverage. The two planned custom guide variations were cancelled before submission.
+
+## Stock camera test
+
+We changed only the projection input from the earlier colour-labelled diagram to a grey render of the unmodified MakeHuman base. This changes geometry, shading and pose together. It does not isolate pigment. The original photograph, order, prompt, LCM settings and seed stayed fixed for High. The [stock profile](http://127.0.0.1:5204/references/?person=orla&a=25fb4f37ad2139499d960000fa57556b693be287f51899e9fa0d0dc214f421ca&b=25fb4f37ad2139499d960000fa57556b693be287f51899e9fa0d0dc214f421ca&u=Left&v=Left&l=guide&r=colour) and [upper view](http://127.0.0.1:5204/references/?person=orla&a=25fb4f37ad2139499d960000fa57556b693be287f51899e9fa0d0dc214f421ca&b=25fb4f37ad2139499d960000fa57556b693be287f51899e9fa0d0dc214f421ca&u=High&v=High&l=guide&r=colour) both returned another front. The joint fit measured respectively 0.2° and 0.1° yaw and −0.2° pitch for both. The point map measured 1.8° and 0.7° pitch. They add no meaningful angle. Do not select either by requested filename. The pair cost 583.43 s for colour before map generation, transfers and review.
+
+## First ten views
+
+Open the [ten-camera control](http://127.0.0.1:5204/references/?person=orla&a=da8e9ef33dd3c9334e2c721ea960316fe4f1917d3b8b7263664f14b2517caa56&b=da8e9ef33dd3c9334e2c721ea960316fe4f1917d3b8b7263664f14b2517caa56&u=High&v=Low&free=1&l=colour&r=colour). The [control manifest](orla-orbit-control.json) fixes the input names and camera order. The pinned original and maps come from [the local bank](h3-turns.json). The planning and replay commands check the historical prompts against those jobs. A newer prompt cannot silently replace an earlier recipe. Keep the candidate separate from the approval record.
+
+| Target | Joint fit yaw / pitch | Read before use |
+| --- | --- | --- |
+| Front | 0 / 0 | Origin of the turn, single photograph for the first stamp |
+| L 45 | 36.3 / 0.8 | Short of the requested turn |
+| High | 43.6 / 33.8 | Median joint separation fits, check hand and depth slope |
+| R 45 | −37.8 / 1.4 | Short of the requested turn |
+| Left | 80.7 / 2.2 | The far hand shows, projection differs from Right |
+| Right | −89 / 1.4 | Preserve selected profile. Ignore support beneath the feet |
+| Rear | 179.4 / 16.8 | Near axial. Pitch is ill-conditioned. The shape and point map estimate 0° and 1.5° respectively |
+| L 135 | 147.8 / 3.9 | Check head turn, edge of pigment and arm alignment |
+| R 135 | −138.5 / 3.5 | Head and torso span ratios differ by 0.389. Check the head independently |
+| Low | −135.3 / −33.3 | Soles visible. Depth slope is shallow |
+
+The table is a joint fit against two axes for screening. The sequential solver cannot use the right camera before its turn. It starts with the paired spans against the front alone. The silhouette bracket in the reference viewer is also diagnostic only.

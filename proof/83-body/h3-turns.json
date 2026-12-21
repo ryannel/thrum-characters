@@ -481,6 +481,14 @@
       "image.png": "c7f1cfcbcd49ee0b02b220afcb03b75516cdc8467b16834464263c733cd02e6d",
       "receipt.json": "82d78ef9b98e44c828558a18b2a0ffccf076cd263ee6e0ea7a3f6915c19efdf1"
     },
+    "shot_orla_high_standard": {
+      "fields.json": "6146e3354b3397108f018b771fc4d8434c451a4f41d0c425ccabeb40d494860c",
+      "fields.npz": "53692096c976d19c9ef38ba12259fd683e4df70f6ece7f8e886773d979ab2451",
+      "graph.json": "c0079270f070a9a016295c37e0a59fbd66fa051e23ee9bfe23293df56eb9ef00",
+      "guide.png": "2700ead583dae2c60d6cc37bc5983371367e1eb17c76de98e58d06e510529605",
+      "image.png": "81348765cf63ef94f7238a7fc8b910df8cf2fdfad79d9ed2df899dbc4ee5bf31",
+      "receipt.json": "b43f4c00adf8f86687a4c66829aa987bab29a250dc54e84e0d96463bf3e3b266"
+    },
     "shot_orla_left135_guide": {
       "fields.json": "e7895d1a0db9ef24125918c00ca0922ed20938f9d22227e03e2a2fc7cc875860",
       "fields.npz": "3068827de4e55cfc1f6960f7e16983ca5365d52e2e676ba8ad9d333e22b79a91",
@@ -504,6 +512,14 @@
       "guide.png": "ec38fdad804defad38f70156736deed72bbf5bacfa20f62bbeff013cf5c9f2a4",
       "image.png": "77241c0a4d40cfd158c67fbf00aec54e6efb4f096f0577b87fd67e8d905ea38b",
       "receipt.json": "81513d2b95097c4699f39a25a9247bebd7d8da9be48d5b6fb3f3108a59506aec"
+    },
+    "shot_orla_left_standard": {
+      "fields.json": "c94ff8b0614742ebd85522712c33167bbfc18c584ee0bb6fbe57f88cd8dd37c4",
+      "fields.npz": "ff3c09c4fc9dce0bc2fc5973f765df7c8680c476c4348431a3559fe952c1cad0",
+      "graph.json": "c252d6a6004f5bda60f02014ff3721dc8d42cfa1575483ef2bbaaf2299b5833b",
+      "guide.png": "b9c24492c8a245873059fba8842046f1028291e9379c6831fc67935117d228a4",
+      "image.png": "fb05dacc66ae3e1136f051c14e97ad3a0a9893df4a67aec61fc6ea295523e36b",
+      "receipt.json": "64dacf2b4bf231529830e111b86236a791808148f6be85f8f7c1b862b07cfc42"
     },
     "shot_orla_low_camera": {
       "fields.json": "f08d1ec66ea9c136b9da5c6604def65985c550ad5354569f84107a7d4cfc3c3a",
@@ -1086,6 +1102,29 @@
       "title": "Orla \u00b7 Head versus body",
       "valid": true
     },
+    "orbitStandard": {
+      "arcs": true,
+      "bilateral": true,
+      "calibrate": true,
+      "finding": "High and Left both came back as near-frontal views. Compare the grey MakeHuman projection with the photograph. Reject both for camera coverage. The approved photograph supplied appearance and the standard base diagram came first.",
+      "jobs": [
+        "blend48",
+        "shot_orla_left45_guide",
+        "shot_orla_high_standard",
+        "shot_orla_left_standard",
+        "capture48_right",
+        "capture48_rear4"
+      ],
+      "notes": {
+        "capture48_rear4": "Selected coverage. The median normal change at the upper edge is 0.58\u00b0 against 0.76\u00b0 nearby. Its depth step is 1.03\u00d7 nearby. No clear hard upper seam in these predictions. Check the leg gap, thumbs and ankles against the front."
+      },
+      "outline": "violet",
+      "poseAnchor": "Right",
+      "profiles": true,
+      "rangeAxes": true,
+      "title": "Orla \u00b7 Standard pose",
+      "valid": true
+    },
     "orbitStart": {
       "calibrate": true,
       "finding": "Same selected front, right profile and rear. Compare the new left oblique against the body axes. The requested 45 degrees is a target. The measured angle is inferred from predicted joints. Right sets the second axis.",
@@ -1101,6 +1140,33 @@
       "poseAnchor": "Right",
       "profiles": true,
       "title": "Orla \u00b7 First oblique and anchors",
+      "valid": true
+    },
+    "orbitTen": {
+      "arcs": true,
+      "bilateral": true,
+      "calibrate": true,
+      "finding": "One full-resolution photograph per direction. The elevated pair reaches the intended pitch. Left turns less than a profile and the rear obliques disagree about coverage. Test this set before replacing individual angles. Keep the platform out of the texture.",
+      "jobs": [
+        "blend48",
+        "shot_orla_left45_guide",
+        "shot_orla_high_camera",
+        "capture48_clean_right45",
+        "capture48_left",
+        "capture48_right",
+        "capture48_rear4",
+        "shot_orla_left135_guide",
+        "capture48_right135",
+        "shot_orla_low_camera"
+      ],
+      "notes": {
+        "capture48_rear4": "Selected coverage. The median normal change at the upper edge is 0.58\u00b0 against 0.76\u00b0 nearby. Its depth step is 1.03\u00d7 nearby. No clear hard upper seam in these predictions. Check the leg gap, thumbs and ankles against the front."
+      },
+      "outline": "violet",
+      "poseAnchor": "Right",
+      "profiles": true,
+      "rangeAxes": true,
+      "title": "Orla \u00b7 Ten camera control",
       "valid": true
     },
     "photo16": {
@@ -1414,7 +1480,9 @@
     "orbitOutline": "e559bd6cfbc12b9938795944c73e70b602be38d3ae8a780413db0d55b1e23973",
     "orbitPitch": "8ff88be7daa9722d056717abf0c73d939ace6bfe8a959a6eb1345e3ce6e5de27",
     "orbitPose": "68aa4110a3964b456bf3a6b4eaa25294d398db549e04b3e9264c947368ac7187",
+    "orbitStandard": "25fb4f37ad2139499d960000fa57556b693be287f51899e9fa0d0dc214f421ca",
     "orbitStart": "13e100ef408c427a91184dbe584d73c3f12e1732930c6f4591bf4fd4d5c90bca",
+    "orbitTen": "da8e9ef33dd3c9334e2c721ea960316fe4f1917d3b8b7263664f14b2517caa56",
     "pilot": "8e7cf369ccd5fcd20d052ad8658b0fa473d3beaa51ba10fbcc2645aa30cdca88",
     "profiles": "590fc1ee39a628b2a99aa78c485f331a057136f5a3596141cc2044972c67f413",
     "rearAngles": "55935538592442a91a9d85de07449913fd83f87206928e173552f868be5e550b",
