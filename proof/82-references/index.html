@@ -43,6 +43,7 @@
 <section id="explain"><div><strong id="topic"></strong><p id="reason"></p></div><nav id="links"></nav></section>
 <section id="sampling" hidden class="line"><span id="bandscore"></span><a id="origin">Trace to native pixels ↗</a></section>
 <div class="table" id="edgeTable" hidden><table id="edgeNumbers"></table></div>
+<div class="table" id="angleTable" hidden><table id="angleNumbers"></table></div>
 <section id="surface" hidden>
 <nav id="examples" aria-label="Conflicting source pixels"></nav>
 <div class="table"><table id="survey"></table></div>
@@ -57,6 +58,10 @@
 <template id="panel">
 <article>
 <div class="line"><strong></strong><select class="pick" aria-label="Reference"></select><select class="view" aria-label="Angle"></select><select class="channel" aria-label="Channel"></select><a target="_blank" rel="noopener"></a></div>
+<section class="angles" hidden>
+  <nav class="preset" aria-label="Group of colour sources"></nav>
+  <nav class="sources" aria-label="Toggle colour sources"></nav>
+</section>
 <figure><canvas></canvas><i hidden></i></figure>
 <p class="readout"></p><p class="windows" hidden></p>
 <nav class="film" aria-label="Views"></nav>

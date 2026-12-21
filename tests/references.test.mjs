@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {edgeQuery,bodySampleQuery,patchQuery,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery,pairedDecision} from '../proof/82-references/state.js'
+import {edgeQuery,bodySampleQuery,patchQuery,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery,pairedDecision,subsets,sumRays,paintRays} from '../proof/82-references/state.js'
 
 test('native observations restore the exact pair, mismatched angles and a pixel report',()=>{
   const keys={a:'a'.repeat(64),b:'b'.repeat(64)}
@@ -39,6 +39,26 @@ test('angle lock and different regions survive a review link',()=>{
   assert.deepEqual(parse(url(s)),s)
   assert.equal(s.v,'Back of hand')
   assert.equal(s.free,'1')
+})
+
+test('a second angle can add a sample or veto one, and zero cameras stay off on replay',()=>{
+  const hist=[[1,4,.6],[3,0,.2],[0,2,.1],[0,0,.1]]
+  assert.equal(sumRays(hist,0).none,1)
+  assert.equal(sumRays(hist,3).supported,.8)
+  assert.equal(sumRays(hist,3).repeated,.2)
+  assert.equal(sumRays(hist,7).conflict,.6)
+  assert.equal(sumRays(hist,7).supported,.2)
+  const s=parse('?study=angles&chooseA=0&chooseB='+subsets['Six colour'])
+  assert.deepEqual(parse(url(s)),s)
+  assert.throws(()=>parse('?chooseB=-1'))
+  assert.throws(()=>parse('?chooseA=256'))
+  assert.throws(()=>parse('?chooseB=1.5'))
+  const target=new Uint8ClampedArray(16)
+  paintRays(target,[1,4,0,255,3,0,0,255,3,4,1,255,0,0,2,255],7)
+  assert.deepEqual([...target],[229,98,141,255,76,206,176,255,105,110,124,255,14,21,24,255])
+  const cost=JSON.parse(readFileSync(new URL('../proof/82-references/subsets.json',import.meta.url)))
+  assert.equal(subsets['Six rear'],cost.presets.six)
+  assert.equal(subsets['Six colour'],cost.best.repeated[5].mask)
 })
 
 test('a seam example pins both field pixels in the right camera with a reproducible mark',()=>{

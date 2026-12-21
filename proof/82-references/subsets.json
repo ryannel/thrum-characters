@@ -1,0 +1,3390 @@
+{
+  "keys": {
+    "orla": {
+      "report": "c4edf1a9a8d578be2a872a31bb24b0923f375c8a7aa4795eb8a63ea6b8288161",
+      "key": "ca99ba64aa8a9198bbbe090b371d2743805670d2feb13c4fca774e8a028bc405",
+      "source": "34374738d4019221884e909dc1d7663bbf6a507ca6b496a730423afaedd148d6"
+    },
+    "arun": {
+      "report": "563fa6ddd7938dbf8ab6acb2e3367699e9ac3f48eebcf83bc7454fef5ea6bd38",
+      "key": "fca89e2e2748abab2b25e239eece82b2717a0d2523f694a1ef008c1a34a6ed8e",
+      "source": "730519a95ae643bb39b9fa1ec727fcacd48277061d8db2ea87685f7c7a632fba"
+    },
+    "mara": {
+      "report": "279bde0b477a95a55b715b509fe5a800fa60014a7653a9771ace316a5b7a3d6c",
+      "key": "cb807743d2e8b74c98f22ddfb28b7eb2151aa152cf6297660359d6f84c4ea066",
+      "source": "74130cfb932b478c585cc69aee1a5d48aa1a38068e3fac083ca487960d7459f4"
+    },
+    "ivar": {
+      "report": "ca6879d108fe929dc649cfce332241ce0237c4605d720f4d0a43cab8f8ff2396",
+      "key": "e52360494e2f468b84229125af56488ae0ca8ebe170c61002e9236ac05a516ab",
+      "source": "38f41a93d3c4932f21f7b8fe6315dda5fd78b5b11116f14f80bf55217298ef94"
+    },
+    "ren": {
+      "report": "e0e70c0004fbd16e819bbc5b4c200b60935ba66d7494f08547f4f561a539001b",
+      "key": "a43f848983ab9a1999a2f993afef5055a9a3cd43bfaada4bd09550f328acde8e",
+      "source": "ae710fc0943d501c11936a0db4aa25116633f5d8c454798b6a4e160a51395d3b"
+    },
+    "sanaa": {
+      "report": "41f7db4cd57bac4a011eac58e0cbec1418fe6ee3ede6c74b0185f67ed9bdca6b",
+      "key": "8423a59e18f5f6145b75f79b68c72995d72d6c542f7619410c7caad36fe8cc0d",
+      "source": "e4e0394bda61c5a54b0c695b29441ec424e71485b31fe714da57d97f3ca5a275"
+    },
+    "lev": {
+      "report": "fde9f7ddaf91feb336acb3fcbaaf69d2884fd6779fe83cd46923bf5d9a73b4cb",
+      "key": "1ad958df351b8c34eb5dfdc46dbface8867897e021ccb85d28c08aee08bc0bc5",
+      "source": "aa8d4b05bed0bdc88449c197e7c4290b12087c897af7f0346bbe9711464f0d42"
+    }
+  },
+  "order": [
+    "Front",
+    "L 45",
+    "Left",
+    "L 135",
+    "Rear",
+    "R 135",
+    "Right",
+    "R 45"
+  ],
+  "presets": {
+    "four": 85,
+    "six": 125,
+    "eight": 255
+  },
+  "best": {
+    "supported": [
+      {
+        "mask": 8,
+        "views": [
+          "L 135"
+        ],
+        "developmentMean": {
+          "supported": 0.21063,
+          "repeated": 0.0,
+          "conflict": 0.0,
+          "blueOnly": 0.02933,
+          "none": 0.76004
+        },
+        "subjects": {
+          "orla": {
+            "supported": 0.2136,
+            "repeated": 0.0,
+            "conflict": 0.0,
+            "blueOnly": 0.02927,
+            "none": 0.75714
+          },
+          "arun": {
+            "supported": 0.20688,
+            "repeated": 0.0,
+            "conflict": 0.0,
+            "blueOnly": 0.03059,
+            "none": 0.76253
+          },
+          "mara": {
+            "supported": 0.21255,
+            "repeated": 0.0,
+            "conflict": 0.0,
+            "blueOnly": 0.02805,
+            "none": 0.7594
+          },
+          "ivar": {
+            "supported": 0.211,
+            "repeated": 0.0,
+            "conflict": 0.0,
+            "blueOnly": 0.02994,
+            "none": 0.75906
+          },
+          "ren": {
+            "supported": 0.20911,
+            "repeated": 0.0,
+            "conflict": 0.0,
+            "blueOnly": 0.02881,
+            "none": 0.76208
+          },
+          "sanaa": {
+            "supported": 0.19305,
+            "repeated": 0.0,
+            "conflict": 0.0,
+            "blueOnly": 0.0354,
+            "none": 0.77155
+          },
+          "lev": {
+            "supported": 0.1998,
+            "repeated": 0.0,
+            "conflict": 0.0,
+            "blueOnly": 0.02638,
+            "none": 0.77382
+          }
+        }
+      },
+      {
+        "mask": 136,
+        "views": [
+          "L 135",
+          "R 45"
+        ],
+        "developmentMean": {
+          "supported": 0.40836,
+          "repeated": 0.0,
+          "conflict": 0.0,
+          "blueOnly": 0.06986,
+          "none": 0.52178
+        },
+        "subjects": {
+          "orla": {
+            "supported": 0.41656,
+            "repeated": 0.0,
+            "conflict": 0.0,
+            "blueOnly": 0.0676,
+            "none": 0.51584
+          },
+          "arun": {
+            "supported": 0.39686,
+            "repeated": 0.0,
+            "conflict": 0.0,
+            "blueOnly": 0.07695,
+            "none": 0.52619
+          },
+          "mara": {
+            "supported": 0.41837,
+            "repeated": 0.0,
+            "conflict": 0.0,
+            "blueOnly": 0.06445,
+            "none": 0.51718
+          },
+          "ivar": {
+            "supported": 0.40508,
+            "repeated": 0.0,
+            "conflict": 0.0,
+            "blueOnly": 0.07461,
+            "none": 0.52031
+          },
+          "ren": {
+            "supported": 0.40496,
+            "repeated": 0.0,
+            "conflict": 0.0,
+            "blueOnly": 0.06569,
+            "none": 0.52935
+          },
+          "sanaa": {
+            "supported": 0.3796,
+            "repeated": 0.0,
+            "conflict": 0.0,
+            "blueOnly": 0.08826,
+            "none": 0.53213
+          },
+          "lev": {
+            "supported": 0.38074,
+            "repeated": 0.0,
+            "conflict": 0.0,
+            "blueOnly": 0.06711,
+            "none": 0.55216
+          }
+        }
+      },
+      {
+        "mask": 138,
+        "views": [
+          "L 45",
+          "L 135",
+          "R 45"
+        ],
+        "developmentMean": {
+          "supported": 0.50685,
+          "repeated": 0.08704,
+          "conflict": 0.00933,
+          "blueOnly": 0.0799,
+          "none": 0.40393
+        },
+        "subjects": {
+          "orla": {
+            "supported": 0.50444,
+            "repeated": 0.11224,
+            "conflict": 0.00461,
+            "blueOnly": 0.07551,
+            "none": 0.41544
+          },
+          "arun": {
+            "supported": 0.50042,
+            "repeated": 0.07525,
+            "conflict": 0.01198,
+            "blueOnly": 0.08806,
+            "none": 0.39954
+          },
+          "mara": {
+            "supported": 0.50869,
+            "repeated": 0.09133,
+            "conflict": 0.01219,
+            "blueOnly": 0.0761,
+            "none": 0.40302
+          },
+          "ivar": {
+            "supported": 0.52937,
+            "repeated": 0.06434,
+            "conflict": 0.00694,
+            "blueOnly": 0.07892,
+            "none": 0.38477
+          },
+          "ren": {
+            "supported": 0.49131,
+            "repeated": 0.09203,
+            "conflict": 0.01091,
+            "blueOnly": 0.08092,
+            "none": 0.41686
+          },
+          "sanaa": {
+            "supported": 0.44125,
+            "repeated": 0.10129,
+            "conflict": 0.02251,
+            "blueOnly": 0.10624,
+            "none": 0.43
+          },
+          "lev": {
+            "supported": 0.49093,
+            "repeated": 0.07802,
+            "conflict": 0.00791,
+            "blueOnly": 0.07279,
+            "none": 0.42837
+          }
+        }
+      },
+      {
+        "mask": 170,
+        "views": [
+          "L 45",
+          "L 135",
+          "R 135",
+          "R 45"
+        ],
+        "developmentMean": {
+          "supported": 0.60425,
+          "repeated": 0.19915,
+          "conflict": 0.01036,
+          "blueOnly": 0.08762,
+          "none": 0.29777
+        },
+        "subjects": {
+          "orla": {
+            "supported": 0.62799,
+            "repeated": 0.20237,
+            "conflict": 0.00574,
+            "blueOnly": 0.08387,
+            "none": 0.28239
+          },
+          "arun": {
+            "supported": 0.5899,
+            "repeated": 0.19518,
+            "conflict": 0.01227,
+            "blueOnly": 0.09708,
+            "none": 0.30075
+          },
+          "mara": {
+            "supported": 0.59569,
+            "repeated": 0.21404,
+            "conflict": 0.01406,
+            "blueOnly": 0.08188,
+            "none": 0.30838
+          },
+          "ivar": {
+            "supported": 0.62082,
+            "repeated": 0.1779,
+            "conflict": 0.00707,
+            "blueOnly": 0.08535,
+            "none": 0.28676
+          },
+          "ren": {
+            "supported": 0.58685,
+            "repeated": 0.20627,
+            "conflict": 0.01266,
+            "blueOnly": 0.08989,
+            "none": 0.3106
+          },
+          "sanaa": {
+            "supported": 0.52998,
+            "repeated": 0.20683,
+            "conflict": 0.03,
+            "blueOnly": 0.12213,
+            "none": 0.31789
+          },
+          "lev": {
+            "supported": 0.59773,
+            "repeated": 0.17011,
+            "conflict": 0.00871,
+            "blueOnly": 0.08128,
+            "none": 0.31228
+          }
+        }
+      },
+      {
+        "mask": 171,
+        "views": [
+          "Front",
+          "L 45",
+          "L 135",
+          "R 135",
+          "R 45"
+        ],
+        "developmentMean": {
+          "supported": 0.62595,
+          "repeated": 0.26708,
+          "conflict": 0.02133,
+          "blueOnly": 0.07944,
+          "none": 0.27329
+        },
+        "subjects": {
+          "orla": {
+            "supported": 0.64929,
+            "repeated": 0.24823,
+            "conflict": 0.01029,
+            "blueOnly": 0.0807,
+            "none": 0.25971
+          },
+          "arun": {
+            "supported": 0.61208,
+            "repeated": 0.27251,
+            "conflict": 0.02561,
+            "blueOnly": 0.08664,
+            "none": 0.27567
+          },
+          "mara": {
+            "supported": 0.61665,
+            "repeated": 0.28464,
+            "conflict": 0.03102,
+            "blueOnly": 0.06891,
+            "none": 0.28342
+          },
+          "ivar": {
+            "supported": 0.64781,
+            "repeated": 0.24597,
+            "conflict": 0.01072,
+            "blueOnly": 0.08333,
+            "none": 0.25814
+          },
+          "ren": {
+            "supported": 0.6039,
+            "repeated": 0.28406,
+            "conflict": 0.02899,
+            "blueOnly": 0.0776,
+            "none": 0.2895
+          },
+          "sanaa": {
+            "supported": 0.53641,
+            "repeated": 0.27045,
+            "conflict": 0.05649,
+            "blueOnly": 0.10522,
+            "none": 0.30189
+          },
+          "lev": {
+            "supported": 0.62637,
+            "repeated": 0.22996,
+            "conflict": 0.01167,
+            "blueOnly": 0.07978,
+            "none": 0.28218
+          }
+        }
+      },
+      {
+        "mask": 175,
+        "views": [
+          "Front",
+          "L 45",
+          "Left",
+          "L 135",
+          "R 135",
+          "R 45"
+        ],
+        "developmentMean": {
+          "supported": 0.64458,
+          "repeated": 0.31262,
+          "conflict": 0.0272,
+          "blueOnly": 0.08552,
+          "none": 0.2427
+        },
+        "subjects": {
+          "orla": {
+            "supported": 0.66825,
+            "repeated": 0.30629,
+            "conflict": 0.01703,
+            "blueOnly": 0.0881,
+            "none": 0.22662
+          },
+          "arun": {
+            "supported": 0.6284,
+            "repeated": 0.31164,
+            "conflict": 0.03044,
+            "blueOnly": 0.0944,
+            "none": 0.24677
+          },
+          "mara": {
+            "supported": 0.63552,
+            "repeated": 0.32344,
+            "conflict": 0.03442,
+            "blueOnly": 0.07545,
+            "none": 0.25461
+          },
+          "ivar": {
+            "supported": 0.6734,
+            "repeated": 0.30197,
+            "conflict": 0.01966,
+            "blueOnly": 0.0881,
+            "none": 0.21884
+          },
+          "ren": {
+            "supported": 0.61734,
+            "repeated": 0.31975,
+            "conflict": 0.03443,
+            "blueOnly": 0.08156,
+            "none": 0.26667
+          },
+          "sanaa": {
+            "supported": 0.54946,
+            "repeated": 0.29365,
+            "conflict": 0.0618,
+            "blueOnly": 0.10722,
+            "none": 0.28152
+          },
+          "lev": {
+            "supported": 0.64421,
+            "repeated": 0.29145,
+            "conflict": 0.01792,
+            "blueOnly": 0.08639,
+            "none": 0.25149
+          }
+        }
+      },
+      {
+        "mask": 239,
+        "views": [
+          "Front",
+          "L 45",
+          "Left",
+          "L 135",
+          "R 135",
+          "Right",
+          "R 45"
+        ],
+        "developmentMean": {
+          "supported": 0.65898,
+          "repeated": 0.36223,
+          "conflict": 0.03325,
+          "blueOnly": 0.09165,
+          "none": 0.21612
+        },
+        "subjects": {
+          "orla": {
+            "supported": 0.68285,
+            "repeated": 0.36863,
+            "conflict": 0.02436,
+            "blueOnly": 0.09444,
+            "none": 0.19836
+          },
+          "arun": {
+            "supported": 0.64465,
+            "repeated": 0.35402,
+            "conflict": 0.03576,
+            "blueOnly": 0.1024,
+            "none": 0.21719
+          },
+          "mara": {
+            "supported": 0.65094,
+            "repeated": 0.36798,
+            "conflict": 0.03971,
+            "blueOnly": 0.08136,
+            "none": 0.22799
+          },
+          "ivar": {
+            "supported": 0.68638,
+            "repeated": 0.36068,
+            "conflict": 0.02637,
+            "blueOnly": 0.09292,
+            "none": 0.19432
+          },
+          "ren": {
+            "supported": 0.63009,
+            "repeated": 0.35982,
+            "conflict": 0.04003,
+            "blueOnly": 0.08713,
+            "none": 0.24275
+          },
+          "sanaa": {
+            "supported": 0.56151,
+            "repeated": 0.32384,
+            "conflict": 0.06917,
+            "blueOnly": 0.10875,
+            "none": 0.26057
+          },
+          "lev": {
+            "supported": 0.67465,
+            "repeated": 0.34477,
+            "conflict": 0.02423,
+            "blueOnly": 0.09234,
+            "none": 0.20877
+          }
+        }
+      },
+      {
+        "mask": 255,
+        "views": [
+          "Front",
+          "L 45",
+          "Left",
+          "L 135",
+          "Rear",
+          "R 135",
+          "Right",
+          "R 45"
+        ],
+        "developmentMean": {
+          "supported": 0.66955,
+          "repeated": 0.43301,
+          "conflict": 0.0378,
+          "blueOnly": 0.08762,
+          "none": 0.20503
+        },
+        "subjects": {
+          "orla": {
+            "supported": 0.69539,
+            "repeated": 0.44848,
+            "conflict": 0.02843,
+            "blueOnly": 0.09103,
+            "none": 0.18514
+          },
+          "arun": {
+            "supported": 0.65256,
+            "repeated": 0.42379,
+            "conflict": 0.04532,
+            "blueOnly": 0.09376,
+            "none": 0.20837
+          },
+          "mara": {
+            "supported": 0.65808,
+            "repeated": 0.43454,
+            "conflict": 0.04414,
+            "blueOnly": 0.07714,
+            "none": 0.22065
+          },
+          "ivar": {
+            "supported": 0.70157,
+            "repeated": 0.42167,
+            "conflict": 0.02699,
+            "blueOnly": 0.09257,
+            "none": 0.17886
+          },
+          "ren": {
+            "supported": 0.64014,
+            "repeated": 0.43659,
+            "conflict": 0.0441,
+            "blueOnly": 0.08362,
+            "none": 0.23214
+          },
+          "sanaa": {
+            "supported": 0.57686,
+            "repeated": 0.39787,
+            "conflict": 0.07811,
+            "blueOnly": 0.10181,
+            "none": 0.24322
+          },
+          "lev": {
+            "supported": 0.69157,
+            "repeated": 0.40735,
+            "conflict": 0.0257,
+            "blueOnly": 0.09169,
+            "none": 0.19104
+          }
+        }
+      }
+    ],
+    "repeated": [
+      {
+        "mask": 8,
+        "views": [
+          "L 135"
+        ],
+        "developmentMean": {
+          "supported": 0.21063,
+          "repeated": 0.0,
+          "conflict": 0.0,
+          "blueOnly": 0.02933,
+          "none": 0.76004
+        },
+        "subjects": {
+          "orla": {
+            "supported": 0.2136,
+            "repeated": 0.0,
+            "conflict": 0.0,
+            "blueOnly": 0.02927,
+            "none": 0.75714
+          },
+          "arun": {
+            "supported": 0.20688,
+            "repeated": 0.0,
+            "conflict": 0.0,
+            "blueOnly": 0.03059,
+            "none": 0.76253
+          },
+          "mara": {
+            "supported": 0.21255,
+            "repeated": 0.0,
+            "conflict": 0.0,
+            "blueOnly": 0.02805,
+            "none": 0.7594
+          },
+          "ivar": {
+            "supported": 0.211,
+            "repeated": 0.0,
+            "conflict": 0.0,
+            "blueOnly": 0.02994,
+            "none": 0.75906
+          },
+          "ren": {
+            "supported": 0.20911,
+            "repeated": 0.0,
+            "conflict": 0.0,
+            "blueOnly": 0.02881,
+            "none": 0.76208
+          },
+          "sanaa": {
+            "supported": 0.19305,
+            "repeated": 0.0,
+            "conflict": 0.0,
+            "blueOnly": 0.0354,
+            "none": 0.77155
+          },
+          "lev": {
+            "supported": 0.1998,
+            "repeated": 0.0,
+            "conflict": 0.0,
+            "blueOnly": 0.02638,
+            "none": 0.77382
+          }
+        }
+      },
+      {
+        "mask": 24,
+        "views": [
+          "L 135",
+          "Rear"
+        ],
+        "developmentMean": {
+          "supported": 0.25997,
+          "repeated": 0.11601,
+          "conflict": 0.00108,
+          "blueOnly": 0.03182,
+          "none": 0.70713
+        },
+        "subjects": {
+          "orla": {
+            "supported": 0.27193,
+            "repeated": 0.11195,
+            "conflict": 0.00068,
+            "blueOnly": 0.03251,
+            "none": 0.69488
+          },
+          "arun": {
+            "supported": 0.25802,
+            "repeated": 0.11421,
+            "conflict": 0.00064,
+            "blueOnly": 0.03432,
+            "none": 0.70701
+          },
+          "mara": {
+            "supported": 0.25732,
+            "repeated": 0.11942,
+            "conflict": 0.00168,
+            "blueOnly": 0.02889,
+            "none": 0.7121
+          },
+          "ivar": {
+            "supported": 0.25075,
+            "repeated": 0.12445,
+            "conflict": 0.00023,
+            "blueOnly": 0.03235,
+            "none": 0.71667
+          },
+          "ren": {
+            "supported": 0.26182,
+            "repeated": 0.11,
+            "conflict": 0.00215,
+            "blueOnly": 0.03104,
+            "none": 0.70499
+          },
+          "sanaa": {
+            "supported": 0.25335,
+            "repeated": 0.09357,
+            "conflict": 0.0063,
+            "blueOnly": 0.0397,
+            "none": 0.70065
+          },
+          "lev": {
+            "supported": 0.25196,
+            "repeated": 0.11235,
+            "conflict": 0.0008,
+            "blueOnly": 0.03105,
+            "none": 0.7162
+          }
+        }
+      },
+      {
+        "mask": 28,
+        "views": [
+          "Left",
+          "L 135",
+          "Rear"
+        ],
+        "developmentMean": {
+          "supported": 0.29887,
+          "repeated": 0.16727,
+          "conflict": 0.0049,
+          "blueOnly": 0.04196,
+          "none": 0.65427
+        },
+        "subjects": {
+          "orla": {
+            "supported": 0.30991,
+            "repeated": 0.16561,
+            "conflict": 0.00417,
+            "blueOnly": 0.04343,
+            "none": 0.64248
+          },
+          "arun": {
+            "supported": 0.29076,
+            "repeated": 0.17186,
+            "conflict": 0.00567,
+            "blueOnly": 0.04303,
+            "none": 0.66054
+          },
+          "mara": {
+            "supported": 0.29365,
+            "repeated": 0.17416,
+            "conflict": 0.00388,
+            "blueOnly": 0.0401,
+            "none": 0.66237
+          },
+          "ivar": {
+            "supported": 0.30825,
+            "repeated": 0.15453,
+            "conflict": 0.00506,
+            "blueOnly": 0.04153,
+            "none": 0.64516
+          },
+          "ren": {
+            "supported": 0.29176,
+            "repeated": 0.17019,
+            "conflict": 0.00573,
+            "blueOnly": 0.04172,
+            "none": 0.66078
+          },
+          "sanaa": {
+            "supported": 0.27066,
+            "repeated": 0.15753,
+            "conflict": 0.0161,
+            "blueOnly": 0.04701,
+            "none": 0.66624
+          },
+          "lev": {
+            "supported": 0.30276,
+            "repeated": 0.15081,
+            "conflict": 0.00345,
+            "blueOnly": 0.04156,
+            "none": 0.65223
+          }
+        }
+      },
+      {
+        "mask": 27,
+        "views": [
+          "Front",
+          "L 45",
+          "L 135",
+          "Rear"
+        ],
+        "developmentMean": {
+          "supported": 0.48263,
+          "repeated": 0.23812,
+          "conflict": 0.01157,
+          "blueOnly": 0.07078,
+          "none": 0.43502
+        },
+        "subjects": {
+          "orla": {
+            "supported": 0.50503,
+            "repeated": 0.24974,
+            "conflict": 0.00621,
+            "blueOnly": 0.07017,
+            "none": 0.41859
+          },
+          "arun": {
+            "supported": 0.47198,
+            "repeated": 0.22914,
+            "conflict": 0.01266,
+            "blueOnly": 0.0787,
+            "none": 0.43665
+          },
+          "mara": {
+            "supported": 0.47559,
+            "repeated": 0.24007,
+            "conflict": 0.01959,
+            "blueOnly": 0.06095,
+            "none": 0.44387
+          },
+          "ivar": {
+            "supported": 0.48973,
+            "repeated": 0.2322,
+            "conflict": 0.00375,
+            "blueOnly": 0.07604,
+            "none": 0.43048
+          },
+          "ren": {
+            "supported": 0.4708,
+            "repeated": 0.23946,
+            "conflict": 0.01565,
+            "blueOnly": 0.06804,
+            "none": 0.44551
+          },
+          "sanaa": {
+            "supported": 0.42967,
+            "repeated": 0.22703,
+            "conflict": 0.03411,
+            "blueOnly": 0.08578,
+            "none": 0.45045
+          },
+          "lev": {
+            "supported": 0.48921,
+            "repeated": 0.22197,
+            "conflict": 0.00681,
+            "blueOnly": 0.075,
+            "none": 0.42899
+          }
+        }
+      },
+      {
+        "mask": 31,
+        "views": [
+          "Front",
+          "L 45",
+          "Left",
+          "L 135",
+          "Rear"
+        ],
+        "developmentMean": {
+          "supported": 0.4979,
+          "repeated": 0.28516,
+          "conflict": 0.01909,
+          "blueOnly": 0.07521,
+          "none": 0.40779
+        },
+        "subjects": {
+          "orla": {
+            "supported": 0.52029,
+            "repeated": 0.30938,
+            "conflict": 0.01454,
+            "blueOnly": 0.07598,
+            "none": 0.38919
+          },
+          "arun": {
+            "supported": 0.48267,
+            "repeated": 0.2697,
+            "conflict": 0.02162,
+            "blueOnly": 0.08232,
+            "none": 0.41339
+          },
+          "mara": {
+            "supported": 0.48944,
+            "repeated": 0.28204,
+            "conflict": 0.02477,
+            "blueOnly": 0.06572,
+            "none": 0.42007
+          },
+          "ivar": {
+            "supported": 0.51528,
+            "repeated": 0.28822,
+            "conflict": 0.0127,
+            "blueOnly": 0.0808,
+            "none": 0.39122
+          },
+          "ren": {
+            "supported": 0.48182,
+            "repeated": 0.27647,
+            "conflict": 0.02184,
+            "blueOnly": 0.07124,
+            "none": 0.4251
+          },
+          "sanaa": {
+            "supported": 0.44242,
+            "repeated": 0.25045,
+            "conflict": 0.03943,
+            "blueOnly": 0.08778,
+            "none": 0.43037
+          },
+          "lev": {
+            "supported": 0.50625,
+            "repeated": 0.28327,
+            "conflict": 0.01384,
+            "blueOnly": 0.08081,
+            "none": 0.3991
+          }
+        }
+      },
+      {
+        "mask": 187,
+        "views": [
+          "Front",
+          "L 45",
+          "L 135",
+          "Rear",
+          "R 135",
+          "R 45"
+        ],
+        "developmentMean": {
+          "supported": 0.6426,
+          "repeated": 0.33545,
+          "conflict": 0.0229,
+          "blueOnly": 0.07839,
+          "none": 0.25611
+        },
+        "subjects": {
+          "orla": {
+            "supported": 0.66933,
+            "repeated": 0.32492,
+            "conflict": 0.01147,
+            "blueOnly": 0.08019,
+            "none": 0.239
+          },
+          "arun": {
+            "supported": 0.63088,
+            "repeated": 0.34019,
+            "conflict": 0.02687,
+            "blueOnly": 0.0863,
+            "none": 0.25596
+          },
+          "mara": {
+            "supported": 0.63116,
+            "repeated": 0.34658,
+            "conflict": 0.03312,
+            "blueOnly": 0.06701,
+            "none": 0.26871
+          },
+          "ivar": {
+            "supported": 0.66306,
+            "repeated": 0.3075,
+            "conflict": 0.01132,
+            "blueOnly": 0.08301,
+            "none": 0.24262
+          },
+          "ren": {
+            "supported": 0.61859,
+            "repeated": 0.35808,
+            "conflict": 0.03172,
+            "blueOnly": 0.07543,
+            "none": 0.27426
+          },
+          "sanaa": {
+            "supported": 0.55214,
+            "repeated": 0.34429,
+            "conflict": 0.0654,
+            "blueOnly": 0.0983,
+            "none": 0.28416
+          },
+          "lev": {
+            "supported": 0.64412,
+            "repeated": 0.29293,
+            "conflict": 0.01231,
+            "blueOnly": 0.07995,
+            "none": 0.26361
+          }
+        }
+      },
+      {
+        "mask": 251,
+        "views": [
+          "Front",
+          "L 45",
+          "L 135",
+          "Rear",
+          "R 135",
+          "Right",
+          "R 45"
+        ],
+        "developmentMean": {
+          "supported": 0.65428,
+          "repeated": 0.386,
+          "conflict": 0.03028,
+          "blueOnly": 0.08319,
+          "none": 0.23226
+        },
+        "subjects": {
+          "orla": {
+            "supported": 0.68014,
+            "repeated": 0.38884,
+            "conflict": 0.0201,
+            "blueOnly": 0.08522,
+            "none": 0.21454
+          },
+          "arun": {
+            "supported": 0.64187,
+            "repeated": 0.38324,
+            "conflict": 0.03636,
+            "blueOnly": 0.09013,
+            "none": 0.23163
+          },
+          "mara": {
+            "supported": 0.64423,
+            "repeated": 0.39263,
+            "conflict": 0.03896,
+            "blueOnly": 0.07237,
+            "none": 0.24445
+          },
+          "ivar": {
+            "supported": 0.67602,
+            "repeated": 0.36565,
+            "conflict": 0.01805,
+            "blueOnly": 0.08781,
+            "none": 0.21812
+          },
+          "ren": {
+            "supported": 0.62913,
+            "repeated": 0.39963,
+            "conflict": 0.03791,
+            "blueOnly": 0.08041,
+            "none": 0.25256
+          },
+          "sanaa": {
+            "supported": 0.56411,
+            "repeated": 0.37445,
+            "conflict": 0.07279,
+            "blueOnly": 0.09981,
+            "none": 0.26329
+          },
+          "lev": {
+            "supported": 0.67453,
+            "repeated": 0.34605,
+            "conflict": 0.01866,
+            "blueOnly": 0.08587,
+            "none": 0.22093
+          }
+        }
+      },
+      {
+        "mask": 255,
+        "views": [
+          "Front",
+          "L 45",
+          "Left",
+          "L 135",
+          "Rear",
+          "R 135",
+          "Right",
+          "R 45"
+        ],
+        "developmentMean": {
+          "supported": 0.66955,
+          "repeated": 0.43301,
+          "conflict": 0.0378,
+          "blueOnly": 0.08762,
+          "none": 0.20503
+        },
+        "subjects": {
+          "orla": {
+            "supported": 0.69539,
+            "repeated": 0.44848,
+            "conflict": 0.02843,
+            "blueOnly": 0.09103,
+            "none": 0.18514
+          },
+          "arun": {
+            "supported": 0.65256,
+            "repeated": 0.42379,
+            "conflict": 0.04532,
+            "blueOnly": 0.09376,
+            "none": 0.20837
+          },
+          "mara": {
+            "supported": 0.65808,
+            "repeated": 0.43454,
+            "conflict": 0.04414,
+            "blueOnly": 0.07714,
+            "none": 0.22065
+          },
+          "ivar": {
+            "supported": 0.70157,
+            "repeated": 0.42167,
+            "conflict": 0.02699,
+            "blueOnly": 0.09257,
+            "none": 0.17886
+          },
+          "ren": {
+            "supported": 0.64014,
+            "repeated": 0.43659,
+            "conflict": 0.0441,
+            "blueOnly": 0.08362,
+            "none": 0.23214
+          },
+          "sanaa": {
+            "supported": 0.57686,
+            "repeated": 0.39787,
+            "conflict": 0.07811,
+            "blueOnly": 0.10181,
+            "none": 0.24322
+          },
+          "lev": {
+            "supported": 0.69157,
+            "repeated": 0.40735,
+            "conflict": 0.0257,
+            "blueOnly": 0.09169,
+            "none": 0.19104
+          }
+        }
+      }
+    ]
+  },
+  "cardinalPlusTwo": [
+    {
+      "mask": 95,
+      "views": [
+        "Front",
+        "L 45",
+        "Left",
+        "L 135",
+        "Rear",
+        "Right"
+      ],
+      "developmentMean": {
+        "supported": 0.58833,
+        "repeated": 0.28836,
+        "conflict": 0.02067,
+        "blueOnly": 0.0871,
+        "none": 0.3039
+      },
+      "subjects": {
+        "orla": {
+          "supported": 0.60819,
+          "repeated": 0.31643,
+          "conflict": 0.01619,
+          "blueOnly": 0.08866,
+          "none": 0.28695
+        },
+        "arun": {
+          "supported": 0.57318,
+          "repeated": 0.27208,
+          "conflict": 0.02589,
+          "blueOnly": 0.09257,
+          "none": 0.30837
+        },
+        "mara": {
+          "supported": 0.57989,
+          "repeated": 0.28569,
+          "conflict": 0.02573,
+          "blueOnly": 0.07706,
+          "none": 0.31731
+        },
+        "ivar": {
+          "supported": 0.60777,
+          "repeated": 0.28882,
+          "conflict": 0.01301,
+          "blueOnly": 0.0933,
+          "none": 0.28591
+        },
+        "ren": {
+          "supported": 0.5726,
+          "repeated": 0.2788,
+          "conflict": 0.02255,
+          "blueOnly": 0.08389,
+          "none": 0.32097
+        },
+        "sanaa": {
+          "supported": 0.53608,
+          "repeated": 0.25085,
+          "conflict": 0.03958,
+          "blueOnly": 0.10702,
+          "none": 0.31733
+        },
+        "lev": {
+          "supported": 0.59681,
+          "repeated": 0.28414,
+          "conflict": 0.0144,
+          "blueOnly": 0.09347,
+          "none": 0.29532
+        }
+      }
+    },
+    {
+      "mask": 119,
+      "views": [
+        "Front",
+        "L 45",
+        "Left",
+        "Rear",
+        "R 135",
+        "Right"
+      ],
+      "developmentMean": {
+        "supported": 0.59475,
+        "repeated": 0.30488,
+        "conflict": 0.02047,
+        "blueOnly": 0.0882,
+        "none": 0.29658
+      },
+      "subjects": {
+        "orla": {
+          "supported": 0.61073,
+          "repeated": 0.3223,
+          "conflict": 0.01725,
+          "blueOnly": 0.08848,
+          "none": 0.28354
+        },
+        "arun": {
+          "supported": 0.58406,
+          "repeated": 0.29861,
+          "conflict": 0.02607,
+          "blueOnly": 0.09676,
+          "none": 0.29311
+        },
+        "mara": {
+          "supported": 0.58749,
+          "repeated": 0.30795,
+          "conflict": 0.02668,
+          "blueOnly": 0.07571,
+          "none": 0.31012
+        },
+        "ivar": {
+          "supported": 0.61115,
+          "repeated": 0.28192,
+          "conflict": 0.0108,
+          "blueOnly": 0.09595,
+          "none": 0.2821
+        },
+        "ren": {
+          "supported": 0.58033,
+          "repeated": 0.31363,
+          "conflict": 0.02156,
+          "blueOnly": 0.08409,
+          "none": 0.31402
+        },
+        "sanaa": {
+          "supported": 0.54364,
+          "repeated": 0.30549,
+          "conflict": 0.03563,
+          "blueOnly": 0.1087,
+          "none": 0.31203
+        },
+        "lev": {
+          "supported": 0.60437,
+          "repeated": 0.28073,
+          "conflict": 0.01419,
+          "blueOnly": 0.09482,
+          "none": 0.28662
+        }
+      }
+    },
+    {
+      "mask": 125,
+      "views": [
+        "Front",
+        "Left",
+        "L 135",
+        "Rear",
+        "R 135",
+        "Right"
+      ],
+      "developmentMean": {
+        "supported": 0.58683,
+        "repeated": 0.25981,
+        "conflict": 0.01033,
+        "blueOnly": 0.09173,
+        "none": 0.31112
+      },
+      "subjects": {
+        "orla": {
+          "supported": 0.60924,
+          "repeated": 0.26913,
+          "conflict": 0.01051,
+          "blueOnly": 0.08958,
+          "none": 0.29066
+        },
+        "arun": {
+          "supported": 0.567,
+          "repeated": 0.26776,
+          "conflict": 0.01185,
+          "blueOnly": 0.10187,
+          "none": 0.31929
+        },
+        "mara": {
+          "supported": 0.5836,
+          "repeated": 0.26116,
+          "conflict": 0.00896,
+          "blueOnly": 0.08371,
+          "none": 0.32374
+        },
+        "ivar": {
+          "supported": 0.59354,
+          "repeated": 0.23077,
+          "conflict": 0.00914,
+          "blueOnly": 0.09578,
+          "none": 0.30155
+        },
+        "ren": {
+          "supported": 0.58075,
+          "repeated": 0.27024,
+          "conflict": 0.01119,
+          "blueOnly": 0.0877,
+          "none": 0.32035
+        },
+        "sanaa": {
+          "supported": 0.53816,
+          "repeated": 0.26259,
+          "conflict": 0.02986,
+          "blueOnly": 0.10804,
+          "none": 0.32394
+        },
+        "lev": {
+          "supported": 0.58547,
+          "repeated": 0.22714,
+          "conflict": 0.00873,
+          "blueOnly": 0.09427,
+          "none": 0.31153
+        }
+      }
+    },
+    {
+      "mask": 215,
+      "views": [
+        "Front",
+        "L 45",
+        "Left",
+        "Rear",
+        "Right",
+        "R 45"
+      ],
+      "developmentMean": {
+        "supported": 0.60046,
+        "repeated": 0.21538,
+        "conflict": 0.03145,
+        "blueOnly": 0.08274,
+        "none": 0.28536
+      },
+      "subjects": {
+        "orla": {
+          "supported": 0.61449,
+          "repeated": 0.19965,
+          "conflict": 0.02325,
+          "blueOnly": 0.08486,
+          "none": 0.2774
+        },
+        "arun": {
+          "supported": 0.59295,
+          "repeated": 0.21715,
+          "conflict": 0.04185,
+          "blueOnly": 0.08779,
+          "none": 0.27741
+        },
+        "mara": {
+          "supported": 0.59475,
+          "repeated": 0.22813,
+          "conflict": 0.03876,
+          "blueOnly": 0.07105,
+          "none": 0.29544
+        },
+        "ivar": {
+          "supported": 0.62448,
+          "repeated": 0.19437,
+          "conflict": 0.0184,
+          "blueOnly": 0.09243,
+          "none": 0.26469
+        },
+        "ren": {
+          "supported": 0.57563,
+          "repeated": 0.23764,
+          "conflict": 0.03496,
+          "blueOnly": 0.07756,
+          "none": 0.31185
+        },
+        "sanaa": {
+          "supported": 0.54122,
+          "repeated": 0.225,
+          "conflict": 0.04764,
+          "blueOnly": 0.10607,
+          "none": 0.30508
+        },
+        "lev": {
+          "supported": 0.62005,
+          "repeated": 0.17621,
+          "conflict": 0.01853,
+          "blueOnly": 0.09051,
+          "none": 0.2709
+        }
+      }
+    },
+    {
+      "mask": 221,
+      "views": [
+        "Front",
+        "Left",
+        "L 135",
+        "Rear",
+        "Right",
+        "R 45"
+      ],
+      "developmentMean": {
+        "supported": 0.59811,
+        "repeated": 0.3058,
+        "conflict": 0.0199,
+        "blueOnly": 0.0888,
+        "none": 0.29318
+      },
+      "subjects": {
+        "orla": {
+          "supported": 0.61783,
+          "repeated": 0.31564,
+          "conflict": 0.01555,
+          "blueOnly": 0.0888,
+          "none": 0.27782
+        },
+        "arun": {
+          "supported": 0.58109,
+          "repeated": 0.2982,
+          "conflict": 0.02606,
+          "blueOnly": 0.09513,
+          "none": 0.29773
+        },
+        "mara": {
+          "supported": 0.59598,
+          "repeated": 0.31978,
+          "conflict": 0.01925,
+          "blueOnly": 0.0812,
+          "none": 0.30356
+        },
+        "ivar": {
+          "supported": 0.61376,
+          "repeated": 0.28043,
+          "conflict": 0.01566,
+          "blueOnly": 0.09558,
+          "none": 0.27501
+        },
+        "ren": {
+          "supported": 0.58191,
+          "repeated": 0.31493,
+          "conflict": 0.023,
+          "blueOnly": 0.08332,
+          "none": 0.31177
+        },
+        "sanaa": {
+          "supported": 0.54155,
+          "repeated": 0.29472,
+          "conflict": 0.04072,
+          "blueOnly": 0.10703,
+          "none": 0.31069
+        },
+        "lev": {
+          "supported": 0.60572,
+          "repeated": 0.26948,
+          "conflict": 0.01082,
+          "blueOnly": 0.09433,
+          "none": 0.28913
+        }
+      }
+    },
+    {
+      "mask": 245,
+      "views": [
+        "Front",
+        "Left",
+        "Rear",
+        "R 135",
+        "Right",
+        "R 45"
+      ],
+      "developmentMean": {
+        "supported": 0.59221,
+        "repeated": 0.28733,
+        "conflict": 0.01941,
+        "blueOnly": 0.08738,
+        "none": 0.301
+      },
+      "subjects": {
+        "orla": {
+          "supported": 0.61037,
+          "repeated": 0.31376,
+          "conflict": 0.01537,
+          "blueOnly": 0.08837,
+          "none": 0.28588
+        },
+        "arun": {
+          "supported": 0.57931,
+          "repeated": 0.26913,
+          "conflict": 0.0264,
+          "blueOnly": 0.09253,
+          "none": 0.30176
+        },
+        "mara": {
+          "supported": 0.58966,
+          "repeated": 0.29505,
+          "conflict": 0.01986,
+          "blueOnly": 0.07917,
+          "none": 0.31131
+        },
+        "ivar": {
+          "supported": 0.60008,
+          "repeated": 0.27466,
+          "conflict": 0.01386,
+          "blueOnly": 0.09382,
+          "none": 0.29224
+        },
+        "ren": {
+          "supported": 0.5816,
+          "repeated": 0.28407,
+          "conflict": 0.02158,
+          "blueOnly": 0.083,
+          "none": 0.31381
+        },
+        "sanaa": {
+          "supported": 0.54309,
+          "repeated": 0.26046,
+          "conflict": 0.03774,
+          "blueOnly": 0.10776,
+          "none": 0.31142
+        },
+        "lev": {
+          "supported": 0.5968,
+          "repeated": 0.27624,
+          "conflict": 0.01162,
+          "blueOnly": 0.09176,
+          "none": 0.29982
+        }
+      }
+    }
+  ],
+  "contribution": {
+    "Front": {
+      "without": 254,
+      "subjects": {
+        "orla": {
+          "body": {
+            "supported": 0.01889,
+            "repeated": 0.04269,
+            "conflict": 0.005
+          },
+          "centreFront": {
+            "supported": 0.01518,
+            "repeated": 0.12506,
+            "conflict": 0.08878
+          },
+          "upperBack": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.00734,
+            "repeated": 0.05849,
+            "conflict": 0.00423
+          },
+          "outerWristBand": {
+            "supported": 0.02726,
+            "repeated": 0.0315,
+            "conflict": 0.00214
+          },
+          "ankleAndFoot": {
+            "supported": 0.04588,
+            "repeated": 0.05246,
+            "conflict": 0.0
+          }
+        },
+        "arun": {
+          "body": {
+            "supported": 0.01992,
+            "repeated": 0.07914,
+            "conflict": 0.01346
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.00636,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.01134,
+            "repeated": 0.04114,
+            "conflict": 0.0269
+          },
+          "outerWristBand": {
+            "supported": 0.04001,
+            "repeated": 0.0268,
+            "conflict": 0.00108
+          },
+          "ankleAndFoot": {
+            "supported": 0.06587,
+            "repeated": 0.04728,
+            "conflict": 0.0
+          }
+        },
+        "mara": {
+          "body": {
+            "supported": 0.01883,
+            "repeated": 0.07118,
+            "conflict": 0.01761
+          },
+          "centreFront": {
+            "supported": 0.00612,
+            "repeated": 0.07412,
+            "conflict": 0.04816
+          },
+          "upperBack": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.01341,
+            "repeated": 0.06214,
+            "conflict": 0.05668
+          },
+          "outerWristBand": {
+            "supported": 0.03647,
+            "repeated": 0.01449,
+            "conflict": 0.00925
+          },
+          "ankleAndFoot": {
+            "supported": 0.05793,
+            "repeated": 0.04464,
+            "conflict": 0.0
+          }
+        },
+        "ivar": {
+          "body": {
+            "supported": 0.02353,
+            "repeated": 0.06994,
+            "conflict": 0.00384
+          },
+          "centreFront": {
+            "supported": -0.02534,
+            "repeated": -0.00923,
+            "conflict": 0.02534
+          },
+          "upperBack": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.01196,
+            "repeated": 0.06437,
+            "conflict": 0.00413
+          },
+          "outerWristBand": {
+            "supported": 0.02494,
+            "repeated": 0.03413,
+            "conflict": 0.00123
+          },
+          "ankleAndFoot": {
+            "supported": 0.05876,
+            "repeated": 0.04927,
+            "conflict": 0.0
+          }
+        },
+        "ren": {
+          "body": {
+            "supported": 0.01584,
+            "repeated": 0.07837,
+            "conflict": 0.01628
+          },
+          "centreFront": {
+            "supported": 0.00679,
+            "repeated": 0.07099,
+            "conflict": 0.08107
+          },
+          "upperBack": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.00728,
+            "repeated": 0.03523,
+            "conflict": 0.06533
+          },
+          "outerWristBand": {
+            "supported": 0.01856,
+            "repeated": 0.02559,
+            "conflict": 0.00707
+          },
+          "ankleAndFoot": {
+            "supported": 0.05879,
+            "repeated": 0.04094,
+            "conflict": 0.0
+          }
+        },
+        "sanaa": {
+          "body": {
+            "supported": 0.00624,
+            "repeated": 0.06359,
+            "conflict": 0.02649
+          },
+          "centreFront": {
+            "supported": 0.02104,
+            "repeated": 0.07497,
+            "conflict": 0.06119
+          },
+          "upperBack": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": -0.05914,
+            "repeated": 0.06006,
+            "conflict": 0.17533
+          },
+          "outerWristBand": {
+            "supported": 0.00846,
+            "repeated": 0.01776,
+            "conflict": 0.01381
+          },
+          "ankleAndFoot": {
+            "supported": 0.06094,
+            "repeated": 0.046,
+            "conflict": 0.0
+          }
+        },
+        "lev": {
+          "body": {
+            "supported": 0.02441,
+            "repeated": 0.06039,
+            "conflict": 0.00353
+          },
+          "centreFront": {
+            "supported": 0.0368,
+            "repeated": 0.01027,
+            "conflict": 0.01634
+          },
+          "upperBack": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.00831,
+            "repeated": 0.06121,
+            "conflict": 0.00968
+          },
+          "outerWristBand": {
+            "supported": 0.02893,
+            "repeated": 0.03993,
+            "conflict": 0.00227
+          },
+          "ankleAndFoot": {
+            "supported": 0.05174,
+            "repeated": 0.04182,
+            "conflict": 0.0
+          }
+        }
+      }
+    },
+    "L 45": {
+      "without": 253,
+      "subjects": {
+        "orla": {
+          "body": {
+            "supported": 0.03971,
+            "repeated": 0.04312,
+            "conflict": 0.00996
+          },
+          "centreFront": {
+            "supported": -0.19341,
+            "repeated": -0.08852,
+            "conflict": 0.19997
+          },
+          "upperBack": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.01559,
+            "repeated": 0.05107,
+            "conflict": 0.00343
+          },
+          "outerWristBand": {
+            "supported": 0.03961,
+            "repeated": 0.02001,
+            "conflict": 0.00449
+          },
+          "ankleAndFoot": {
+            "supported": 0.05731,
+            "repeated": 0.05259,
+            "conflict": 0.0
+          }
+        },
+        "arun": {
+          "body": {
+            "supported": 0.0407,
+            "repeated": 0.06022,
+            "conflict": 0.01737
+          },
+          "centreFront": {
+            "supported": 0.00961,
+            "repeated": 0.00319,
+            "conflict": 0.01507
+          },
+          "upperBack": {
+            "supported": 0.00129,
+            "repeated": 0.01557,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.04125,
+            "repeated": 0.05498,
+            "conflict": 0.01828
+          },
+          "outerWristBand": {
+            "supported": 0.03986,
+            "repeated": 0.01821,
+            "conflict": 0.00641
+          },
+          "ankleAndFoot": {
+            "supported": 0.05778,
+            "repeated": 0.06344,
+            "conflict": 0.0
+          }
+        },
+        "mara": {
+          "body": {
+            "supported": 0.03056,
+            "repeated": 0.05498,
+            "conflict": 0.02155
+          },
+          "centreFront": {
+            "supported": -0.10751,
+            "repeated": -0.0563,
+            "conflict": 0.11387
+          },
+          "upperBack": {
+            "supported": 0.0,
+            "repeated": 0.01026,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.00355,
+            "repeated": 0.04123,
+            "conflict": 0.06044
+          },
+          "outerWristBand": {
+            "supported": 0.03151,
+            "repeated": 0.01788,
+            "conflict": 0.0112
+          },
+          "ankleAndFoot": {
+            "supported": 0.05027,
+            "repeated": 0.05766,
+            "conflict": 0.0
+          }
+        },
+        "ivar": {
+          "body": {
+            "supported": 0.05347,
+            "repeated": 0.07614,
+            "conflict": 0.00811
+          },
+          "centreFront": {
+            "supported": 0.00236,
+            "repeated": 0.00712,
+            "conflict": 0.01612
+          },
+          "upperBack": {
+            "supported": 0.00091,
+            "repeated": 0.00451,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.05612,
+            "repeated": 0.04054,
+            "conflict": 0.01089
+          },
+          "outerWristBand": {
+            "supported": 0.03983,
+            "repeated": 0.0275,
+            "conflict": 0.00162
+          },
+          "ankleAndFoot": {
+            "supported": 0.08317,
+            "repeated": 0.08553,
+            "conflict": 0.0
+          }
+        },
+        "ren": {
+          "body": {
+            "supported": 0.0257,
+            "repeated": 0.05555,
+            "conflict": 0.01693
+          },
+          "centreFront": {
+            "supported": -0.10691,
+            "repeated": -0.0354,
+            "conflict": 0.10691
+          },
+          "upperBack": {
+            "supported": 0.00821,
+            "repeated": 0.01386,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.02961,
+            "repeated": 0.04139,
+            "conflict": 0.04668
+          },
+          "outerWristBand": {
+            "supported": 0.02062,
+            "repeated": 0.02906,
+            "conflict": 0.02014
+          },
+          "ankleAndFoot": {
+            "supported": 0.03225,
+            "repeated": 0.02577,
+            "conflict": 0.0
+          }
+        },
+        "sanaa": {
+          "body": {
+            "supported": 0.01557,
+            "repeated": 0.04083,
+            "conflict": 0.02387
+          },
+          "centreFront": {
+            "supported": -0.08331,
+            "repeated": -0.01978,
+            "conflict": 0.08642
+          },
+          "upperBack": {
+            "supported": -0.00138,
+            "repeated": 0.00281,
+            "conflict": 0.00138
+          },
+          "sidesAtHip": {
+            "supported": -0.05883,
+            "repeated": 0.0174,
+            "conflict": 0.11458
+          },
+          "outerWristBand": {
+            "supported": 0.01598,
+            "repeated": 0.01614,
+            "conflict": 0.02283
+          },
+          "ankleAndFoot": {
+            "supported": 0.054,
+            "repeated": 0.04301,
+            "conflict": 0.0
+          }
+        },
+        "lev": {
+          "body": {
+            "supported": 0.05006,
+            "repeated": 0.06305,
+            "conflict": 0.01118
+          },
+          "centreFront": {
+            "supported": -0.00941,
+            "repeated": 0.0,
+            "conflict": 0.00941
+          },
+          "upperBack": {
+            "supported": 0.00056,
+            "repeated": 0.01477,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.03982,
+            "repeated": 0.04021,
+            "conflict": 0.02995
+          },
+          "outerWristBand": {
+            "supported": 0.07187,
+            "repeated": 0.02211,
+            "conflict": 0.00351
+          },
+          "ankleAndFoot": {
+            "supported": 0.03072,
+            "repeated": 0.07562,
+            "conflict": 0.0
+          }
+        }
+      }
+    },
+    "Left": {
+      "without": 251,
+      "subjects": {
+        "orla": {
+          "body": {
+            "supported": 0.01526,
+            "repeated": 0.05964,
+            "conflict": 0.00833
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.00974,
+            "repeated": 0.02013,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": -0.00528,
+            "repeated": 0.009,
+            "conflict": 0.00528
+          },
+          "outerWristBand": {
+            "supported": 0.047,
+            "repeated": 0.03411,
+            "conflict": 0.0282
+          },
+          "ankleAndFoot": {
+            "supported": 0.0362,
+            "repeated": 0.08054,
+            "conflict": 0.0
+          }
+        },
+        "arun": {
+          "body": {
+            "supported": 0.01068,
+            "repeated": 0.04056,
+            "conflict": 0.00896
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.01214,
+            "repeated": 0.02122,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": -0.00064,
+            "repeated": 0.0,
+            "conflict": 0.00064
+          },
+          "outerWristBand": {
+            "supported": 0.00021,
+            "repeated": 0.0441,
+            "conflict": 0.03638
+          },
+          "ankleAndFoot": {
+            "supported": 0.00467,
+            "repeated": 0.06515,
+            "conflict": 0.0
+          }
+        },
+        "mara": {
+          "body": {
+            "supported": 0.01385,
+            "repeated": 0.04191,
+            "conflict": 0.00518
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.01746,
+            "repeated": 0.02399,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": -0.00174,
+            "repeated": 0.0073,
+            "conflict": 0.00174
+          },
+          "outerWristBand": {
+            "supported": 0.03204,
+            "repeated": 0.05923,
+            "conflict": 0.02039
+          },
+          "ankleAndFoot": {
+            "supported": 0.01405,
+            "repeated": 0.06451,
+            "conflict": 0.0
+          }
+        },
+        "ivar": {
+          "body": {
+            "supported": 0.02555,
+            "repeated": 0.05602,
+            "conflict": 0.00895
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.01251,
+            "repeated": 0.00478,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": -0.00036,
+            "repeated": -0.00036,
+            "conflict": 0.00036
+          },
+          "outerWristBand": {
+            "supported": 0.01782,
+            "repeated": 0.02879,
+            "conflict": 0.03197
+          },
+          "ankleAndFoot": {
+            "supported": 0.06611,
+            "repeated": 0.04323,
+            "conflict": 0.0
+          }
+        },
+        "ren": {
+          "body": {
+            "supported": 0.01102,
+            "repeated": 0.03696,
+            "conflict": 0.00619
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.0,
+            "repeated": 0.03565,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.00126,
+            "repeated": 0.00018,
+            "conflict": 0.00109
+          },
+          "outerWristBand": {
+            "supported": 0.03699,
+            "repeated": 0.03937,
+            "conflict": 0.02963
+          },
+          "ankleAndFoot": {
+            "supported": 0.02369,
+            "repeated": 0.03614,
+            "conflict": 0.0
+          }
+        },
+        "sanaa": {
+          "body": {
+            "supported": 0.01275,
+            "repeated": 0.02342,
+            "conflict": 0.00532
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.0,
+            "repeated": 0.01257,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "outerWristBand": {
+            "supported": 0.0396,
+            "repeated": 0.01625,
+            "conflict": 0.01851
+          },
+          "ankleAndFoot": {
+            "supported": 0.02024,
+            "repeated": 0.04562,
+            "conflict": 0.0
+          }
+        },
+        "lev": {
+          "body": {
+            "supported": 0.01704,
+            "repeated": 0.0613,
+            "conflict": 0.00704
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.03477,
+            "repeated": 0.02422,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": -0.00106,
+            "repeated": 0.0,
+            "conflict": 0.00106
+          },
+          "outerWristBand": {
+            "supported": 0.02579,
+            "repeated": 0.04089,
+            "conflict": 0.0201
+          },
+          "ankleAndFoot": {
+            "supported": 0.02605,
+            "repeated": 0.09044,
+            "conflict": 0.0
+          }
+        }
+      }
+    },
+    "L 135": {
+      "without": 247,
+      "subjects": {
+        "orla": {
+          "body": {
+            "supported": 0.04082,
+            "repeated": 0.08771,
+            "conflict": 0.00282
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.0308,
+            "repeated": 0.07048,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.03859,
+            "repeated": 0.04617,
+            "conflict": 0.01656
+          },
+          "outerWristBand": {
+            "supported": 0.03782,
+            "repeated": 0.02524,
+            "conflict": 0.00674
+          },
+          "ankleAndFoot": {
+            "supported": 0.06125,
+            "repeated": 0.0961,
+            "conflict": 0.0
+          }
+        },
+        "arun": {
+          "body": {
+            "supported": 0.0264,
+            "repeated": 0.06545,
+            "conflict": 0.00158
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.00776,
+            "repeated": 0.05431,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.00095,
+            "repeated": 0.03663,
+            "conflict": 0.00767
+          },
+          "outerWristBand": {
+            "supported": 0.02622,
+            "repeated": 0.02737,
+            "conflict": 0.00427
+          },
+          "ankleAndFoot": {
+            "supported": 0.03598,
+            "repeated": 0.07135,
+            "conflict": 0.0
+          }
+        },
+        "mara": {
+          "body": {
+            "supported": 0.03012,
+            "repeated": 0.06036,
+            "conflict": 0.00267
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.03194,
+            "repeated": 0.05438,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": -0.00472,
+            "repeated": 0.05589,
+            "conflict": 0.02373
+          },
+          "outerWristBand": {
+            "supported": 0.02785,
+            "repeated": 0.03436,
+            "conflict": 0.00226
+          },
+          "ankleAndFoot": {
+            "supported": 0.0534,
+            "repeated": 0.06115,
+            "conflict": 0.0
+          }
+        },
+        "ivar": {
+          "body": {
+            "supported": 0.03931,
+            "repeated": 0.07858,
+            "conflict": 0.00537
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.00746,
+            "repeated": 0.04378,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.05674,
+            "repeated": 0.00728,
+            "conflict": 0.00671
+          },
+          "outerWristBand": {
+            "supported": 0.0327,
+            "repeated": 0.02974,
+            "conflict": 0.02684
+          },
+          "ankleAndFoot": {
+            "supported": 0.02556,
+            "repeated": 0.07258,
+            "conflict": 0.0
+          }
+        },
+        "ren": {
+          "body": {
+            "supported": 0.02913,
+            "repeated": 0.06169,
+            "conflict": 0.0056
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.02713,
+            "repeated": 0.07904,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.02586,
+            "repeated": 0.03552,
+            "conflict": 0.01664
+          },
+          "outerWristBand": {
+            "supported": 0.02361,
+            "repeated": 0.0285,
+            "conflict": 0.01445
+          },
+          "ankleAndFoot": {
+            "supported": 0.03961,
+            "repeated": 0.03768,
+            "conflict": 0.0
+          }
+        },
+        "sanaa": {
+          "body": {
+            "supported": 0.0144,
+            "repeated": 0.04995,
+            "conflict": 0.01737
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.00843,
+            "repeated": 0.09897,
+            "conflict": 0.00034
+          },
+          "sidesAtHip": {
+            "supported": -0.04222,
+            "repeated": 0.0,
+            "conflict": 0.04222
+          },
+          "outerWristBand": {
+            "supported": 0.01189,
+            "repeated": 0.02051,
+            "conflict": 0.0329
+          },
+          "ankleAndFoot": {
+            "supported": 0.04012,
+            "repeated": 0.04121,
+            "conflict": 0.0
+          }
+        },
+        "lev": {
+          "body": {
+            "supported": 0.03411,
+            "repeated": 0.07377,
+            "conflict": 0.00371
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.02443,
+            "repeated": 0.04226,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.0372,
+            "repeated": 0.02262,
+            "conflict": 0.01972
+          },
+          "outerWristBand": {
+            "supported": 0.03412,
+            "repeated": 0.03368,
+            "conflict": 0.00845
+          },
+          "ankleAndFoot": {
+            "supported": 0.0277,
+            "repeated": 0.10839,
+            "conflict": 0.0
+          }
+        }
+      }
+    },
+    "Rear": {
+      "without": 239,
+      "subjects": {
+        "orla": {
+          "body": {
+            "supported": 0.01255,
+            "repeated": 0.07985,
+            "conflict": 0.00407
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.00602,
+            "repeated": 0.0966,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.02186,
+            "repeated": 0.04599,
+            "conflict": 0.01523
+          },
+          "outerWristBand": {
+            "supported": 0.01102,
+            "repeated": 0.02805,
+            "conflict": 0.01901
+          },
+          "ankleAndFoot": {
+            "supported": 0.02956,
+            "repeated": 0.05233,
+            "conflict": 0.0
+          }
+        },
+        "arun": {
+          "body": {
+            "supported": 0.00791,
+            "repeated": 0.06978,
+            "conflict": 0.00956
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.0,
+            "repeated": 0.09232,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.00807,
+            "repeated": 0.00052,
+            "conflict": 0.0121
+          },
+          "outerWristBand": {
+            "supported": 0.00993,
+            "repeated": 0.01668,
+            "conflict": 0.05038
+          },
+          "ankleAndFoot": {
+            "supported": 0.01588,
+            "repeated": 0.0648,
+            "conflict": 0.0
+          }
+        },
+        "mara": {
+          "body": {
+            "supported": 0.00714,
+            "repeated": 0.06656,
+            "conflict": 0.00442
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.00081,
+            "repeated": 0.07253,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.01614,
+            "repeated": 0.0328,
+            "conflict": 0.02323
+          },
+          "outerWristBand": {
+            "supported": 0.00961,
+            "repeated": 0.04146,
+            "conflict": 0.0151
+          },
+          "ankleAndFoot": {
+            "supported": 0.01586,
+            "repeated": 0.06334,
+            "conflict": 0.0
+          }
+        },
+        "ivar": {
+          "body": {
+            "supported": 0.01519,
+            "repeated": 0.06099,
+            "conflict": 0.00062
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.0,
+            "repeated": 0.07055,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.00952,
+            "repeated": 0.00758,
+            "conflict": 0.00621
+          },
+          "outerWristBand": {
+            "supported": 0.07177,
+            "repeated": 0.0035,
+            "conflict": 9e-05
+          },
+          "ankleAndFoot": {
+            "supported": 0.0016,
+            "repeated": 0.06011,
+            "conflict": 0.0
+          }
+        },
+        "ren": {
+          "body": {
+            "supported": 0.01006,
+            "repeated": 0.07676,
+            "conflict": 0.00407
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.00115,
+            "repeated": 0.12243,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.01508,
+            "repeated": 0.00834,
+            "conflict": 0.02613
+          },
+          "outerWristBand": {
+            "supported": 0.01338,
+            "repeated": 0.03217,
+            "conflict": 0.01367
+          },
+          "ankleAndFoot": {
+            "supported": 0.02984,
+            "repeated": 0.04572,
+            "conflict": 0.0
+          }
+        },
+        "sanaa": {
+          "body": {
+            "supported": 0.01535,
+            "repeated": 0.07403,
+            "conflict": 0.00893
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.00163,
+            "repeated": 0.22607,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.00048,
+            "repeated": 0.0,
+            "conflict": 0.079
+          },
+          "outerWristBand": {
+            "supported": 0.00592,
+            "repeated": 0.02557,
+            "conflict": 0.01786
+          },
+          "ankleAndFoot": {
+            "supported": 0.04366,
+            "repeated": 0.03947,
+            "conflict": 0.0
+          }
+        },
+        "lev": {
+          "body": {
+            "supported": 0.01692,
+            "repeated": 0.06258,
+            "conflict": 0.00147
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.0004,
+            "repeated": 0.05679,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.0134,
+            "repeated": 0.02071,
+            "conflict": 0.00648
+          },
+          "outerWristBand": {
+            "supported": 0.06403,
+            "repeated": 0.0056,
+            "conflict": 0.00423
+          },
+          "ankleAndFoot": {
+            "supported": 0.0057,
+            "repeated": 0.06586,
+            "conflict": 0.0
+          }
+        }
+      }
+    },
+    "R 135": {
+      "without": 223,
+      "subjects": {
+        "orla": {
+          "body": {
+            "supported": 0.03786,
+            "repeated": 0.08972,
+            "conflict": 0.00292
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.03238,
+            "repeated": 0.07433,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.02959,
+            "repeated": 0.04219,
+            "conflict": 0.01884
+          },
+          "outerWristBand": {
+            "supported": 0.03741,
+            "repeated": 0.0183,
+            "conflict": 0.00799
+          },
+          "ankleAndFoot": {
+            "supported": 0.04105,
+            "repeated": 0.1077,
+            "conflict": 0.0
+          }
+        },
+        "arun": {
+          "body": {
+            "supported": 0.03076,
+            "repeated": 0.06537,
+            "conflict": 0.00189
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.00839,
+            "repeated": 0.06125,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 2e-05,
+            "repeated": 0.03881,
+            "conflict": 0.00808
+          },
+          "outerWristBand": {
+            "supported": 0.02916,
+            "repeated": 0.024,
+            "conflict": 0.00613
+          },
+          "ankleAndFoot": {
+            "supported": 0.04281,
+            "repeated": 0.08004,
+            "conflict": 0.0
+          }
+        },
+        "mara": {
+          "body": {
+            "supported": 0.03154,
+            "repeated": 0.05979,
+            "conflict": 0.00333
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.02993,
+            "repeated": 0.07139,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.03817,
+            "repeated": 0.04253,
+            "conflict": 0.00731
+          },
+          "outerWristBand": {
+            "supported": 0.02781,
+            "repeated": 0.03001,
+            "conflict": 0.00909
+          },
+          "ankleAndFoot": {
+            "supported": 0.03394,
+            "repeated": 0.07092,
+            "conflict": 0.0
+          }
+        },
+        "ivar": {
+          "body": {
+            "supported": 0.03434,
+            "repeated": 0.0651,
+            "conflict": 0.00323
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.00209,
+            "repeated": 0.03735,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.02239,
+            "repeated": 0.02739,
+            "conflict": 0.01073
+          },
+          "outerWristBand": {
+            "supported": 0.0287,
+            "repeated": 0.02507,
+            "conflict": 0.01383
+          },
+          "ankleAndFoot": {
+            "supported": 0.0416,
+            "repeated": 0.09697,
+            "conflict": 0.0
+          }
+        },
+        "ren": {
+          "body": {
+            "supported": 0.03253,
+            "repeated": 0.0661,
+            "conflict": 0.00417
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.03021,
+            "repeated": 0.10081,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.01265,
+            "repeated": 0.03505,
+            "conflict": 0.01577
+          },
+          "outerWristBand": {
+            "supported": 0.03217,
+            "repeated": 0.02329,
+            "conflict": 0.01399
+          },
+          "ankleAndFoot": {
+            "supported": 0.03776,
+            "repeated": 0.05712,
+            "conflict": 0.0
+          }
+        },
+        "sanaa": {
+          "body": {
+            "supported": 0.01974,
+            "repeated": 0.06232,
+            "conflict": 0.01351
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.00753,
+            "repeated": 0.15858,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": -0.03678,
+            "repeated": 0.0,
+            "conflict": 0.03806
+          },
+          "outerWristBand": {
+            "supported": 0.0226,
+            "repeated": 0.02144,
+            "conflict": 0.03686
+          },
+          "ankleAndFoot": {
+            "supported": 0.03762,
+            "repeated": 0.04535,
+            "conflict": 0.0
+          }
+        },
+        "lev": {
+          "body": {
+            "supported": 0.03578,
+            "repeated": 0.07482,
+            "conflict": 0.0037
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.02276,
+            "repeated": 0.04673,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.04678,
+            "repeated": 0.0244,
+            "conflict": 0.00757
+          },
+          "outerWristBand": {
+            "supported": 0.03182,
+            "repeated": 0.03105,
+            "conflict": 0.01439
+          },
+          "ankleAndFoot": {
+            "supported": 0.02596,
+            "repeated": 0.10023,
+            "conflict": 0.0
+          }
+        }
+      }
+    },
+    "Right": {
+      "without": 191,
+      "subjects": {
+        "orla": {
+          "body": {
+            "supported": 0.0108,
+            "repeated": 0.06392,
+            "conflict": 0.00864
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.01627,
+            "repeated": 0.01873,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": -0.00196,
+            "repeated": 0.00772,
+            "conflict": 0.00196
+          },
+          "outerWristBand": {
+            "supported": 0.04836,
+            "repeated": 0.03539,
+            "conflict": 0.0243
+          },
+          "ankleAndFoot": {
+            "supported": 0.01519,
+            "repeated": 0.08702,
+            "conflict": 0.0
+          }
+        },
+        "arun": {
+          "body": {
+            "supported": 0.011,
+            "repeated": 0.04304,
+            "conflict": 0.00949
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.00388,
+            "repeated": 0.03082,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": -0.00021,
+            "repeated": 0.0,
+            "conflict": 0.00021
+          },
+          "outerWristBand": {
+            "supported": 0.00864,
+            "repeated": 0.04005,
+            "conflict": 0.03666
+          },
+          "ankleAndFoot": {
+            "supported": 0.00601,
+            "repeated": 0.07015,
+            "conflict": 0.0
+          }
+        },
+        "mara": {
+          "body": {
+            "supported": 0.01307,
+            "repeated": 0.04605,
+            "conflict": 0.00583
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.0103,
+            "repeated": 0.03643,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.00078,
+            "repeated": 0.00161,
+            "conflict": 0.00029
+          },
+          "outerWristBand": {
+            "supported": 0.04312,
+            "repeated": 0.04965,
+            "conflict": 0.01659
+          },
+          "ankleAndFoot": {
+            "supported": 0.01609,
+            "repeated": 0.06304,
+            "conflict": 0.0
+          }
+        },
+        "ivar": {
+          "body": {
+            "supported": 0.01296,
+            "repeated": 0.05815,
+            "conflict": 0.00673
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.01319,
+            "repeated": 0.00303,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": -0.00466,
+            "repeated": 0.0007,
+            "conflict": 0.00466
+          },
+          "outerWristBand": {
+            "supported": 0.01905,
+            "repeated": 0.03436,
+            "conflict": 0.01575
+          },
+          "ankleAndFoot": {
+            "supported": 0.0113,
+            "repeated": 0.09309,
+            "conflict": 0.0
+          }
+        },
+        "ren": {
+          "body": {
+            "supported": 0.01053,
+            "repeated": 0.04155,
+            "conflict": 0.00619
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.00546,
+            "repeated": 0.03599,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.0017,
+            "repeated": 0.00256,
+            "conflict": 0.01226
+          },
+          "outerWristBand": {
+            "supported": 0.02166,
+            "repeated": 0.04701,
+            "conflict": 0.02226
+          },
+          "ankleAndFoot": {
+            "supported": 0.01833,
+            "repeated": 0.05344,
+            "conflict": 0.0
+          }
+        },
+        "sanaa": {
+          "body": {
+            "supported": 0.01198,
+            "repeated": 0.03015,
+            "conflict": 0.00739
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.0,
+            "repeated": 0.01674,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "outerWristBand": {
+            "supported": 0.04537,
+            "repeated": 0.01395,
+            "conflict": 0.02883
+          },
+          "ankleAndFoot": {
+            "supported": 0.02531,
+            "repeated": 0.03314,
+            "conflict": 0.0
+          }
+        },
+        "lev": {
+          "body": {
+            "supported": 0.03041,
+            "repeated": 0.05312,
+            "conflict": 0.00635
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.0,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.03719,
+            "repeated": 0.02177,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": -0.00095,
+            "repeated": 0.00478,
+            "conflict": 0.00252
+          },
+          "outerWristBand": {
+            "supported": 0.04504,
+            "repeated": 0.03225,
+            "conflict": 0.01639
+          },
+          "ankleAndFoot": {
+            "supported": 0.05522,
+            "repeated": 0.06266,
+            "conflict": 0.0
+          }
+        }
+      }
+    },
+    "R 45": {
+      "without": 127,
+      "subjects": {
+        "orla": {
+          "body": {
+            "supported": 0.04384,
+            "repeated": 0.03846,
+            "conflict": 0.00836
+          },
+          "centreFront": {
+            "supported": -0.06735,
+            "repeated": 0.02803,
+            "conflict": 0.08491
+          },
+          "upperBack": {
+            "supported": 0.0,
+            "repeated": 0.00054,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.01864,
+            "repeated": 0.03669,
+            "conflict": 0.00793
+          },
+          "outerWristBand": {
+            "supported": 0.0367,
+            "repeated": 0.02117,
+            "conflict": 0.00318
+          },
+          "ankleAndFoot": {
+            "supported": 0.06231,
+            "repeated": 0.05669,
+            "conflict": 0.0
+          }
+        },
+        "arun": {
+          "body": {
+            "supported": 0.04209,
+            "repeated": 0.05974,
+            "conflict": 0.01766
+          },
+          "centreFront": {
+            "supported": 0.0031,
+            "repeated": 0.00317,
+            "conflict": 0.02432
+          },
+          "upperBack": {
+            "supported": 0.00036,
+            "repeated": 0.01323,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.04117,
+            "repeated": 0.06038,
+            "conflict": 0.01543
+          },
+          "outerWristBand": {
+            "supported": 0.04171,
+            "repeated": 0.01636,
+            "conflict": 0.0054
+          },
+          "ankleAndFoot": {
+            "supported": 0.06151,
+            "repeated": 0.06693,
+            "conflict": 0.0
+          }
+        },
+        "mara": {
+          "body": {
+            "supported": 0.04047,
+            "repeated": 0.06623,
+            "conflict": 0.01478
+          },
+          "centreFront": {
+            "supported": -0.02427,
+            "repeated": 0.04755,
+            "conflict": 0.03384
+          },
+          "upperBack": {
+            "supported": 0.0,
+            "repeated": 0.00263,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.03,
+            "repeated": 0.06235,
+            "conflict": 0.03255
+          },
+          "outerWristBand": {
+            "supported": 0.03607,
+            "repeated": 0.02682,
+            "conflict": 0.00804
+          },
+          "ankleAndFoot": {
+            "supported": 0.05584,
+            "repeated": 0.05298,
+            "conflict": 0.0
+          }
+        },
+        "ivar": {
+          "body": {
+            "supported": 0.05111,
+            "repeated": 0.06117,
+            "conflict": 0.01083
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.00712,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.00081,
+            "repeated": 0.00208,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.05473,
+            "repeated": 0.04725,
+            "conflict": 0.01218
+          },
+          "outerWristBand": {
+            "supported": 0.04776,
+            "repeated": 0.01636,
+            "conflict": 0.00092
+          },
+          "ankleAndFoot": {
+            "supported": 0.06102,
+            "repeated": 0.10579,
+            "conflict": 0.0
+          }
+        },
+        "ren": {
+          "body": {
+            "supported": 0.03069,
+            "repeated": 0.06127,
+            "conflict": 0.01694
+          },
+          "centreFront": {
+            "supported": -0.03011,
+            "repeated": 0.04212,
+            "conflict": 0.05846
+          },
+          "upperBack": {
+            "supported": 0.0002,
+            "repeated": 0.00348,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.01905,
+            "repeated": 0.04502,
+            "conflict": 0.0571
+          },
+          "outerWristBand": {
+            "supported": 0.0228,
+            "repeated": 0.02508,
+            "conflict": 0.0129
+          },
+          "ankleAndFoot": {
+            "supported": 0.05163,
+            "repeated": 0.03967,
+            "conflict": 0.0
+          }
+        },
+        "sanaa": {
+          "body": {
+            "supported": 0.01882,
+            "repeated": 0.04243,
+            "conflict": 0.02511
+          },
+          "centreFront": {
+            "supported": -0.06609,
+            "repeated": 0.01216,
+            "conflict": 0.07847
+          },
+          "upperBack": {
+            "supported": 0.0,
+            "repeated": 0.00168,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": -0.06134,
+            "repeated": 0.01795,
+            "conflict": 0.11707
+          },
+          "outerWristBand": {
+            "supported": 0.0308,
+            "repeated": 0.00968,
+            "conflict": 0.02151
+          },
+          "ankleAndFoot": {
+            "supported": 0.05955,
+            "repeated": 0.02795,
+            "conflict": 0.0
+          }
+        },
+        "lev": {
+          "body": {
+            "supported": 0.05309,
+            "repeated": 0.05284,
+            "conflict": 0.0078
+          },
+          "centreFront": {
+            "supported": 0.0,
+            "repeated": 0.01027,
+            "conflict": 0.0
+          },
+          "upperBack": {
+            "supported": 0.0011,
+            "repeated": 0.01418,
+            "conflict": 0.0
+          },
+          "sidesAtHip": {
+            "supported": 0.04729,
+            "repeated": 0.04942,
+            "conflict": 0.00633
+          },
+          "outerWristBand": {
+            "supported": 0.05674,
+            "repeated": 0.0237,
+            "conflict": 0.00087
+          },
+          "ankleAndFoot": {
+            "supported": 0.06435,
+            "repeated": 0.08244,
+            "conflict": 0.0
+          }
+        }
+      }
+    }
+  }
+}

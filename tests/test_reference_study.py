@@ -535,6 +535,29 @@ class RegistryTest(unittest.TestCase):
 
 
 class TransferTest(unittest.TestCase):
+    def test_packed_camera_visibility_agrees_with_direct_area_totals(self):
+        study = local("angle_cost")
+        rays = local("footprint")
+        rng = np.random.default_rng(42)
+        areas = rng.uniform(0.03, 1, 120)
+        hits = rng.integers(0, 3, (8, len(areas)))
+        good = np.packbits(hits == 1, axis=0, bitorder="little")[0]
+        blue = np.packbits(hits == 2, axis=0, bitorder="little")[0]
+        rows = study.scores(study.histogram(areas, good, blue))
+        for mask in range(256):
+            use = ((1 << np.arange(8)) & mask) != 0
+            test, classes = rays.summaries(
+                areas,
+                (hits == 1) * use[:, None],
+                (hits == 2) & use[:, None],
+                np.zeros((8, 120, 3)),
+            )
+            for label, v in rows.items():
+                self.assertAlmostEqual(test[label], v[mask], delta=0.000006)
+            np.testing.assert_array_equal(classes, study.classify(good, blue, mask))
+        with self.assertRaisesRegex(ValueError, "contradictory"):
+            study.histogram(areas, good, good)
+
     def test_reflection_follows_pixel_centres_and_does_not_force_a_win(self):
         study = local("turns")
         face = dict(eyes=[211, 195], axis=[0.8, 0.6], pupil=58)

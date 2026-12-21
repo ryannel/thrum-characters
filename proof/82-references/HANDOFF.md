@@ -159,6 +159,7 @@ node proof/81-sculpt/validate.mjs .cache/references82/orla-check.jsonl
 - **Body samples** opens a 64-pixel primary window beside its reprojected colour. **Reduction control** keeps the site and switches to an enlarged copy of the aligned 4K colour. The trace returns to the centre of both original windows. Missing sites failed the visibility or window size requirement.
 - **Identity** starts with two obliques on the same sheet. B is reflected. The angle selector names its original view and the mark uses the original pixel. **Closest other** loads a different named character as a control only. **Against guide** uses the actual same-angle head without reflection. **One guide** and **Eight guides** refer to the early five-character trials.
 - **Colour edges** maps the vertical change in direction on the approved field grid. Follow a row to the strongest strip, switch the right channel to depth or decoded normals and inspect the adjacent folds. Confirm both endpoints were low confidence. Turn to the back as well.
+- **Choose views** uses independent A and B source switches above the panels. The lower filmstrips change only the inspection angle. A copied URL includes both bitsets in orbit order, even when no cameras are selected. **Six rear** uses the rough fitting views. **Six colour** uses the four diagonals with front and rear. Regional scores refer to area on the fixed rough surface. The two support bytes in the diagnostic PNG are decoded by the viewer.
 - **Surface coverage** on an approved set uses that exact approval’s GLBs. **Coverage and normals** compares them against the same colour projected with the common filtered slopes. To recreate the alternative, publish `contourplane` and run `footprint.py NAME contourplane` separately. The historical alternatives under **Why this recipe?** require the study originals and their own diagnostics.
 
 For the [complete report](cast.json), use the same seven names in this order. The first command alone is enough for the seven decisions, candidates, exports on demand, matched rough links and standard review tabs. Only repeat the isolated run for a clean reproduction or regression. It adds 7 × 24 temporary exports, all auxiliary measurements and seven isolated acceptance checks. Reserve about twenty minutes on this Mac.
@@ -174,7 +175,11 @@ cmp .cache/references82/check-skin.json proof/82-references/skin_overlaps.json
 .venv/bin/python proof/82-references/seam_review.py orla arun mara ivar ren sanaa lev > .cache/references82/check-edges.json
 cmp .cache/references82/check-edges.json proof/82-references/edges.json
 .venv/bin/python proof/82-references/turns.py > .cache/references82/check-turns.json
+.venv/bin/python proof/82-references/angle_cost.py > .cache/references82/check-subsets.json
+cmp .cache/references82/check-subsets.json proof/82-references/subsets.json
 .venv/bin/python proof/82-references/review_check.py --full orla arun mara ivar ren sanaa lev
 ```
 
 For the [original conditions as well](turns.json), run `bank.py orla arun mara ivar ren --only fine multi` and add `--controls` to `turns.py`. Each frame records its actual person and source digest. The alternative controls are display-only. Retaining separate five- and seven-person comparisons is essential.
+
+With the historical comparisons present, `review_check.py --links` opens the Phase 2 links in the roadmap and study notes in local Chromium. The private file `.cache/references82/links.json` lists the requested and opened locations and any missing sources. The browser test needs approval to launch Chromium on a restricted host. Rebuilding the measurements does not require the browser.

@@ -168,6 +168,25 @@ The V option gains most at the hip sides and leaves the back clear. The central 
 
 On the V fit, four, six and eight colour cameras cover 51.8%, 60.9% and 69.5%. Only 1.3%, 26.9% and 44.8% have a second usable observation. The exceptionally low first value depends on the faceted rough outline and conservative margins. A known cylinder in the unit test gives the expected 55.6% repeated with four views when all facing pixels qualify. On the strict Orla fit eight cameras reach 74.4% with 59.0% repeated, but the missing wrists change the denominator. The V option still leads on the hips and trails at the centre front on that fit. Remaining colour differences on the relaxed fit are about 7 levels out of 255 at the median and 19 at the 90th percentile, measured as the mean absolute difference over RGB channels. This includes illumination and correspondence errors. Neither score certifies matching pigment or independent observations.
 
+### Which colour cameras matter
+
+[Toggle Orla’s cameras](http://127.0.0.1:5204/references/?study=angles&person=orla&chooseA=125&chooseB=187) · [Sanaa’s hip conflicts](http://127.0.0.1:5204/references/?study=angles&person=sanaa&chooseA=85&chooseB=255&region=Hips) · [Lev’s rear](http://127.0.0.1:5204/references/?study=angles&person=lev&chooseA=187&chooseB=255&u=Rear&v=Rear) · [Contributions](subsets.json)
+
+In this retrospective [sweep](angle_cost.py), hold the relaxed six-view geometry and eight-camera registration fixed. Record two eight-bit masks per triangle, one for eligible pixels and one for blue. Group the area by these two masks. For each of the 255 nonempty subsets, count the chosen eligible bits unless any chosen camera sees blue. Score area with one or more eligible sources and with two or more. Choose subsets on the equal-weight mean of the development five. No view is removed from the original generation or pose estimate. The two test results describe the same subsets on their existing first attempts.
+
+| Colour sources | Five · eligible / repeated | Sanaa | Lev |
+| --- | ---: | ---: | ---: |
+| Four main | 50.5 / 0.7% | 49.6 / 0.1% | 49.7 / 0.6% |
+| Four diagonals | 60.4 / 19.9% | 53.0 / 20.7% | 59.8 / 17.0% |
+| Main plus both rear obliques | 58.7 / 26.0% | 53.8 / 26.3% | 58.5 / 22.7% |
+| Main plus both front obliques | 60.0 / 21.5% | 54.1 / 22.5% | 62.0 / 17.6% |
+| Front, rear and four diagonals | 64.3 / 33.5% | 55.2 / 34.4% | 64.4 / 29.3% |
+| Eight | 67.0 / 43.3% | 57.7 / 39.8% | 69.2 / 40.7% |
+
+**Use all eight for colour.** Removing any single camera reduced whole-body eligibility by 0.62–5.35 percentage points and repeat coverage by 2.34–8.97 across the seven. The front diagonals contribute the most new area on average. The rear view has a small marginal effect on eligibility but a large effect on redundancy. Locally a new angle can reveal a contradiction. Orla’s centre front falls from 65.5% eligible on the six fitting cameras to 38.0% with all eight. Earlier it had zero repeat coverage. Sanaa’s hip sides go from 29.9% on four main views to 11.1% with eight, including 31.0% of the region in conflict. Omitting the conflicting view would hide that uncertainty.
+
+If limited to six colour sources, the four diagonals with front and rear maximise repeated coverage averaged over the five. The best six for any eligible sample favour a slightly asymmetric selection (64.5%). The fit itself still needs profiles. All eight belong to one paid sheet, so dropping images now saves no API calls. Changing the original layout could alter scale, pose and quality. This sweep estimates the value of keeping observations already on hand.
+
 ## The cut at the neck
 
 [Original warning](http://127.0.0.1:5204/references/?set=89cff8d145988383f212dd5d8a85ba0a3c62f57fb2dbaf7d47690622a2627783&evidence=1) · [Arun’s underside](http://127.0.0.1:5204/references/?set=2162fdbcd05b8bf45897cd2746cb62c4c591ad3c2b1c022aa7d1b5a85a99e233&tab=guide) · [All development views](necks.json)

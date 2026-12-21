@@ -115,3 +115,15 @@ th:first-child,td:first-child{text-align:left}
 #bend small{font-size:13px}
 #edgeNumbers{font-size:13px;font-variant-numeric:tabular-nums}
 #edgeNumbers tr[data-match=true]{background:var(--panel)}
+.angles{border-top:1px solid var(--line);padding:8px 10px 10px}
+.angles nav{gap:4px}
+.angles button{font-size:12px;padding:5px 8px;white-space:nowrap}
+.angles .sources{display:grid;grid-template-columns:repeat(8,1fr);margin-top:5px}
+.angles .sources button{padding:5px 1px}
+.angles .preset strong{font-size:12px;margin:0 auto 0 0;color:var(--quiet)}
+.angles .sources button[aria-pressed=false]{color:var(--quiet)}
+.angles .sources button[aria-pressed=true]{background:#21504b}
+#angleNumbers{font-variant-numeric:tabular-nums;font-size:13px}
+#angleNumbers tr:first-child{background:var(--panel)}
+#angleTable caption{white-space:normal}
+@media(max-width:980px){.angles .sources{grid-template-columns:repeat(4,1fr)}}

@@ -1,6 +1,7 @@
 """Exercise the shared viewer on saved studies, including failure and fresh-session paths."""
 
 import argparse
+import re
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 from playwright.sync_api import sync_playwright
@@ -225,8 +226,47 @@ def check(browser, names, full=False):
             assert page.locator("figure i").first.is_visible()
             page.close()
         if "survey-approved" in index[name]:
-            page = visit("references/?study=selected&person=" + name)
+            page = visit("references/?study=selected&person=" + name, 390)
             assert page.locator("#survey tbody tr").count() == 9
+            expected_maps = page.locator("#cards canvas").evaluate_all(
+                "els=>els.map(c=>c.toDataURL())"
+            )
+            page.close()
+        if "colour-subsets" in index[name]:
+            page = visit(
+                "references/?study=angles&person=" + name + "&chooseA=85&chooseB=255",
+                390,
+            )
+            assert page.locator("#angleNumbers tbody tr").count() == 6
+            assert len(expected_maps) == 2 and expected_maps[0] != expected_maps[1]
+            assert (
+                page.locator("#cards canvas").evaluate_all(
+                    "els=>els.map(c=>c.toDataURL())"
+                )
+                == expected_maps
+            ), "Interactive four- and eight-camera maps differ from published images"
+            page.locator(".sources").first.locator("button", has_text="L 45").click()
+            page.locator(".preset").last.locator("button", has_text="None").click()
+            assert "0.0% eligible" in page.locator(".readout").last.inner_text()
+            page.locator(".view").first.select_option("Rear")
+            page.wait_for_function(
+                "new URLSearchParams(location.search).get('u')==='Rear'"
+            )
+            query = parse_qs(urlsplit(page.url).query)
+            assert query["chooseA"] == ["87"] and query["chooseB"] == ["0"]
+            original = page.url[len(URL) :]
+            table = page.locator("#angleNumbers").inner_text()
+            page.close()
+            page = visit(original)
+            assert page.locator("#angleNumbers").inner_text() == table
+            assert (
+                page.locator(".sources").first.locator("[aria-pressed=true]").count()
+                == 5
+            )
+            assert (
+                page.locator(".sources").last.locator("[aria-pressed=true]").count()
+                == 0
+            )
             page.close()
         if "skin-turned" in index[name]:
             page = visit("references/?study=cheekturn&person=" + name)
@@ -274,12 +314,99 @@ def check(browser, names, full=False):
     assert not errors, errors
 
 
+def linked_pages(browser):
+    """Open the local references and rough comparisons in the Phase 2 documents."""
+    folder = Path(__file__).parent
+    phase = (
+        (ROOT / "docs/roadmap.md")
+        .read_text()
+        .split("## Phase 2.")[1]
+        .split("## Phase 3.")[0]
+    )
+    pages = [phase] + [
+        (folder / name).read_text() for name in ("README.md", "HANDOFF.md", "freeze.md")
+    ]
+    urls = sorted(
+        set(
+            re.findall(
+                re.escape(URL) + r"(?:references|sculpt)/[^\s)]*", "\n".join(pages)
+            )
+        )
+    )
+    errors = []
+    loaded = []
+    for link in urls:
+        page = browser.new_page(viewport=dict(width=1380, height=935))
+        page.route(
+            "**/*",
+            lambda route: (
+                route.continue_()
+                if route.request.url.startswith(URL)
+                else route.abort()
+            ),
+        )
+        page.on("pageerror", lambda e: errors.append((link, str(e))))
+        page.on(
+            "response",
+            lambda response: (
+                errors.append((link, response.status, response.url))
+                if response.status >= 400
+                else None
+            ),
+        )
+        try:
+            page.goto(link)
+            if "/references/" in link:
+                page.wait_for_selector(
+                    "body[data-ready=true], #error:not([hidden])", timeout=9000
+                )
+                if page.locator("#error").is_visible():
+                    raise ValueError(page.locator("#error").inner_text())
+                if not page.evaluate(
+                    "document.documentElement.scrollWidth <= innerWidth"
+                ):
+                    raise ValueError("Overflow")
+            else:
+                page.wait_for_load_state("networkidle", timeout=12000)
+                if not page.locator("main").is_visible():
+                    raise ValueError(page.locator("body").inner_text()[:250])
+            before = parse_qs(urlsplit(link).query)
+            after = parse_qs(urlsplit(page.url).query)
+            for k in (
+                "set",
+                "a",
+                "b",
+                "study",
+                "chooseA",
+                "chooseB",
+                "mx",
+                "my",
+                "tab",
+            ):
+                if k in before and before[k] != after.get(k):
+                    raise ValueError(f"{k} changed to {after.get(k)}")
+            loaded.append(dict(request=link, opened=page.url))
+        except Exception as exc:
+            errors.append((link, str(exc)))
+        finally:
+            page.close()
+    (STORE / "links.json").write_text(
+        json.dumps(dict(opened=loaded, errors=errors), indent=2)
+    )
+    print(len(loaded), "of", len(urls), "links restored", flush=True)
+    if errors:
+        raise RuntimeError(errors)
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("names", nargs="+")
+    cli.add_argument("names", nargs="*")
     cli.add_argument("--full", action="store_true")
+    cli.add_argument("--links", action="store_true")
     cli.add_argument("--chrome")
     args = cli.parse_args()
+    if not args.names and not args.links:
+        cli.error("Supply names or --links")
     with sync_playwright() as pw:
         exe = args.chrome
         if not exe and not Path(pw.chromium.executable_path).exists():
@@ -293,5 +420,8 @@ if __name__ == "__main__":
         browser = pw.chromium.launch(
             executable_path=exe, args=["--enable-unsafe-swiftshader"]
         )
-        check(browser, args.names, args.full)
+        if args.names:
+            check(browser, args.names, args.full)
+        if args.links:
+            linked_pages(browser)
         browser.close()

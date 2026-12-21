@@ -29,6 +29,9 @@ export function parse(query){
       const n=Number(v),zoom=k.toLowerCase()==='z'
       if(!v||!Number.isFinite(n)||(zoom?(n<.05||n>250):Math.abs(n)>20000))throw Error('Invalid coordinate '+k)
       s[k]=n
+    }else if(k==='chooseA'||k==='chooseB'){
+      if(!/^\d{1,3}$/.test(v)||Number(v)>255)throw Error('Invalid camera subset')
+      s[k]=Number(v)
     }else if(k==='batch'){
       if(v!=='current'&&!Object.hasOwn(groups,v)&&!/^[a-f0-9]{64}(\.[a-f0-9]{64}){0,6}$/.test(v))throw Error('Invalid set list')
       s.batch=Object.hasOwn(groups,v)?groups[v]:v
@@ -147,4 +150,29 @@ export function edgeQuery(person,key,row,angle,band){
   return {person,study:'edges',a:key,b:key,u:angle,v:angle,r:'bend',native:'1',
     mx,my,x,y,X:x,Y:y,on:'a',note:angle+' · '+band+' · '+example.medianExcess.toFixed(1)+'° median excess over 11 columns.',
     cause:'Check depth and adjacent turns. A crease and a material boundary can coincide.'}
+}
+// Eight native cameras in orbit order, starting at Front. Red and green
+// store selected surface evidence and blue-material veto bits respectively.
+export const subsets={'None':0,'Main four':85,'Obliques':170,'Six rear':125,'Six front':215,'Six colour':187,'All':255}
+const visibilityPalette=[
+  [66,81,92],[251,184,81],[76,206,176],[229,98,141],
+  [111,149,218],[105,110,124],[14,21,24]
+]
+export function classifyRays(good,veto,mask){
+  const bits=good&mask
+  if(veto&mask)return bits?3:4
+  return bits?(bits&(bits-1)?2:1):0
+}
+export function paintRays(target,packed,mask){
+  if(target.length!==packed.length||target.length%4)throw Error('Visibility grid differs')
+  for(let i=0;i<packed.length;i+=4){
+    const category=packed[i+2]?4+packed[i+2]:classifyRays(packed[i],packed[i+1],mask)
+    const p=visibilityPalette[category]
+    target[i]=p[0];target[i+1]=p[1];target[i+2]=p[2];target[i+3]=255
+  }
+}
+export function sumRays(histogram,mask){
+  const totals=[0,0,0,0,0]
+  for(const [good,veto,weight] of histogram)totals[classifyRays(good,veto,mask)]+=weight
+  return {supported:totals[1]+totals[2],repeated:totals[2],conflict:totals[3],covered:totals[4],none:totals[0]}
 }
