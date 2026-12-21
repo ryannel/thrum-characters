@@ -1,4 +1,4 @@
-"""Plan a four-view character proposal from text alone, or inspect a saved attempt."""
+"""Plan a new four-view design or edit a pinned sheet. Replay either offline."""
 
 import argparse
 import json
@@ -20,6 +20,15 @@ light on a seamless light grey background. Crisp natural photographic detail.
 No labels, borders, extra figures or text."""
 
 
+def request(name, attempt, prompt, parent=None):
+    return dict(
+        subject=name, role="character-sheet", attempt=attempt, model=capture.MODEL,
+        config=dict(type="image", mime_type="image/png", image_size="4K", aspect_ratio="21:9"),
+        thinking="high", prompt=prompt, input=parent, parent=parent,
+        calls=1, retries=0, forecastUSD=0.17,
+    )
+
+
 def plan(brief, attempt="first"):
     name = brief["subject"]
     if name not in capture.DEV or not re.fullmatch("[a-z0-9-]+", attempt):
@@ -31,12 +40,28 @@ def plan(brief, attempt="first"):
         "Photorealistic character design sheet of one fictional adult for 3D modelling.",
         *lines, LAYOUT,
     ])
-    return dict(
-        subject=name, role="character-sheet", attempt=attempt, model=capture.MODEL,
-        config=dict(type="image", mime_type="image/png", image_size="4K", aspect_ratio="21:9"),
-        thinking="high", prompt=prompt, input=None, parent=None,
-        calls=1, retries=0, forecastUSD=0.17,
-    )
+    return request(name, attempt, prompt)
+
+
+def prepare(brief, attempt):
+    if "edit" not in brief and "source" not in brief:
+        return plan(brief, attempt), None
+    name = brief["subject"]
+    source = brief["source"]
+    if name not in capture.DEV or not all(
+        re.fullmatch("[a-z0-9-]+", value)
+        for value in (attempt, source["role"], source["attempt"])
+    ):
+        raise ValueError("Invalid subject or sheet slot")
+    root = (capture.BANK / "inputs" / name).resolve()
+    path = (root / source["role"] / source["attempt"] / "image.png").resolve()
+    if not path.is_relative_to(root) or not brief["edit"].strip():
+        raise ValueError("Check sheet path and edit")
+    image = path.read_bytes()
+    parent = capture.digest(image)
+    if parent != source["sha256"]:
+        raise ValueError(f"Restore the exact source sheet at {path}")
+    return request(name, attempt, brief["edit"], parent), image
 
 
 def frames(cache, im):
@@ -80,11 +105,12 @@ def review(folder, request):
                    frames=frames(cache, im), views=VIEWS, stats={},
                    inputs=dict(files=dict(colour=outcome["sha256"]),
                                prompt=bank.digest(request["prompt"].encode()),
-                               model=outcome["model"], parent=None))
+                               model=outcome["model"], parent=request["parent"]))
     key = cache.blob(bank.encode(row), "json").split(".")[0]
     with bank.updating(bank.REVIEW / "catalog.json") as index:
         index.setdefault(name, {})[role] = dict(
-            title="Text proposal · " + request["attempt"], key=key, views=VIEWS, kind="body"
+            title=("Sheet edit · " if request["parent"] else "Text proposal · ")
+            + request["attempt"], key=key, views=VIEWS, kind="body"
         )
     print(f"http://127.0.0.1:5204/references/?person={name}&a={key}&b={key}&v=Left&free=1")
 
@@ -97,7 +123,7 @@ if __name__ == "__main__":
     mode.add_argument("--submit", metavar="PIN")
     mode.add_argument("--review", action="store_true")
     args = cli.parse_args()
-    data = plan(json.loads(args.brief.read_bytes()), args.attempt)
+    data, attachment = prepare(json.loads(args.brief.read_bytes()), args.attempt)
     pin = capture.digest(json.dumps(data, sort_keys=True).encode())
     slot = capture.BANK / "inputs" / data["subject"] / data["role"] / args.attempt
     if args.review:
@@ -107,4 +133,4 @@ if __name__ == "__main__":
     elif args.submit != pin or slot.exists():
         cli.error("Plan changed or already attempted")
     else:
-        capture.send(slot, data, None)
+        capture.send(slot, data, attachment)

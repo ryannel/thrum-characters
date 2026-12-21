@@ -44,7 +44,8 @@ class DesignTest(unittest.TestCase):
         brief = dict(subject="orla", identity="Copper curls.", build="Adult.",
                      wardrobe="Green tank.", portrait="unread", slot="ignored")
         with patch.object(Path, "read_bytes", side_effect=AssertionError):
-            request = sheet.plan(brief)
+            request, attachment = sheet.prepare(brief, "first")
+        self.assertIsNone(attachment)
         self.assertIsNone(request["input"])
         self.assertIsNone(request["parent"])
         self.assertNotIn("unread", str(request))
@@ -54,6 +55,25 @@ class DesignTest(unittest.TestCase):
         self.assertEqual(request["config"]["image_size"], "4K")
         with self.assertRaises(ValueError):
             sheet.plan(brief, "../first")
+
+    def test_sheet_edit_requires_exact_selected_parent(self):
+        sheet = local("character_sheet")
+        with tempfile.TemporaryDirectory() as tmp, patch.object(sheet.capture, "BANK", Path(tmp)):
+            path = Path(tmp) / "inputs/orla/signed-outfit/first/image.png"
+            path.parent.mkdir(parents=True)
+            path.write_bytes(b"selected four views")
+            source = dict(role="signed-outfit", attempt="first", sha256=bank.filehash(path))
+            brief = dict(subject="orla", edit="Keep all four views", source=source)
+            request, attachment = sheet.prepare(brief, "revision")
+            self.assertEqual(attachment, path.read_bytes())
+            self.assertEqual(request["input"], source["sha256"])
+            self.assertEqual(request["parent"], source["sha256"])
+            self.assertEqual(request["prompt"], brief["edit"])
+            path.write_bytes(b"wrong version")
+            with self.assertRaisesRegex(ValueError, "exact source"):
+                sheet.prepare(brief, "revision")
+            with self.assertRaises(ValueError):
+                sheet.prepare(brief, "../revision")
 
     def test_signed_sheet_reopens_all_four_panels(self):
         import io
