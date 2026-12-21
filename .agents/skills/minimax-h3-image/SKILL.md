@@ -7,6 +7,8 @@ description: Write MiniMax H3 Image prompts and build reproducible stills and mu
 
 Decide which image is being changed and which features may move. For Thrum, use [the casting decision](../thrum-casting/SKILL.md). A requested change of build or face creates a candidate. Keep the approved source and its private bytes intact until sign-off. A character name or a trigger learned by another checkpoint cannot reproduce a face here.
 
+For controlled figure turns, see [the first paired camera and skin checks](../../../proof/83-body/H3-TURN.md#camera-and-skin-checks). Anchor each angle at the same front. Use the matching rendered pose first. A correct outline can coexist with extra fingers, strong directional shadows and an invented skin pattern. Keep camera predictions, raw normals and mesh fields distinct. Check colour boundaries in at least one oblique before deciding that a flat mark is safe for the solver.
+
 ## Writing the prompt
 
 **From words** describe the finished photograph in natural sentences. Establish the count, framing and main subject first. Specify the physical relationships that will show the requested difference. For a character sheet give rows, columns, reading order, constant pose, equal scale, floor line and outer margins. Say when the frame has no lettering. Leave pixel dimensions and seed to the graph.

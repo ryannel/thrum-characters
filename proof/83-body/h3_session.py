@@ -22,6 +22,11 @@ REMOTE = "/root/orla"
 BODY = "59e8b457526833eeddd3e45c1ac42b4336f6a8a01542d41b8d2f33e926a2c293"
 CODE = ["h3.py", "h3_setup.py", "h3-models.json", "h3-turn-models.json", "h3-photo.txt",
         "h3_turn.py", "h3_block.py", "h3_fields.py"]
+FORM_INPUTS={"cast16":"form","blank16":"blank","pale16":"pale"}
+
+
+def uses_form(name):
+    return name in FORM_INPUTS or name.startswith(("guided_", "crop_"))
 
 
 def now():
@@ -201,7 +206,7 @@ def connect(action, items, after=None):
                  ".log; do grep -q Traceback " + after + ".log && exit 1; sleep 4; done; sleep 1'")
             if verify(active=True) != endpoint:
                 raise RuntimeError("Endpoint changed during wait")
-        guides = [name for name in items if name == "cast16" or name.startswith("guided_")]
+        guides = [name for name in items if uses_form(name)]
         if action == "submit" and guides:
             form = ROOT / "form"
             proof = read(form/"summary.json")
@@ -209,9 +214,14 @@ def connect(action, items, after=None):
                 raise ValueError("Restore the fitted dummy")
             paths=[]
             for name in guides:
-                camera="front" if name == "cast16" else name.split("_")[-1]
-                path=form/(camera+"_form.png")
-                if digest(path) != proof["form"]["views"][camera]["guide"]:
+                camera="front" if name in FORM_INPUTS else name.split("_")[-1]
+                variant=FORM_INPUTS.get(name if name in FORM_INPUTS else name.split("_")[1],"form")
+                path=form/f"{camera}_{variant}.png"
+                if variant!="form":
+                    from form_guides import compose, Image, np
+                    if not np.array_equal(compose(camera,variant),np.asarray(Image.open(path))):
+                        raise ValueError("Unexpected dummy material")
+                elif digest(path) != proof["form"]["views"][camera]["guide"]:
                     raise ValueError("Wrong pose guide")
                 paths.append(path)
             send(paths, "ComfyUI/input/")
@@ -226,7 +236,7 @@ def connect(action, items, after=None):
                     "maps": ["fields.json", "fields.npz"], "inspect": ["guide.png"],
                     "collect": ["receipt.json", "graph.json", "image.png", "preview.png", "face.png"]}[action]
             if action in ("collect","maps"):
-                if action == "collect" and (name == "cast16" or name.startswith(("block_", "guided_"))):
+                if action == "collect" and (uses_form(name) or name.startswith("block_")):
                     take.append("guide.png")
                 # Wait only for this exact submission. A timeout never queues work.
                 ready = take[0] if action == "maps" else take[-1]

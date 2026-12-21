@@ -19,7 +19,8 @@ NAMES = dict(front="Front", left45="L 45", left="Left", left135="L 135", rear="R
 TITLES = {"photo48": "LCM 48 MP", "photo16": "LCM 16 MP",
           "texture16": "Spectral + texture", "spectral16": "Spectral", "euler16": "Euler",
           "tight16": "Flat light + crops", "tight48": "Flat light 48 MP",
-          "ink16": "Colour transfers", "flat16": "Flat light", "cast16":"Mannequin + portrait"}
+          "ink16": "Colour transfers", "flat16": "Flat light", "cast16":"Mannequin + portrait",
+          "blank16": "Blank face guide", "pale16":"Pale blue guide"}
 
 
 def hashes(name, include=None):
@@ -51,7 +52,7 @@ def checked(name, pinned):
     for g, sha in r["inputs"].items():
         if g in ("body.png", "portrait.png") and h3.digest(ROOT.parent / "h3" / g) != sha:
             raise ValueError("Restore the original design guides")
-        if g.endswith(("_block.png","_form.png")) and pinned.get("guide.png") != sha:
+        if (g.endswith("_block.png") or spec.get("source")=="form" and g==guides[0]) and pinned.get("guide.png") != sha:
             raise ValueError("Missing or altered camera guide")
     return r
 
@@ -99,6 +100,21 @@ def prepare_frame(cache, name, pin, book):
         frame["maps"] = fields["sha256"]
     if name in book.get("eyes", {}):
         frame["focusEyes"] = book["eyes"][name]
+    if "guide.png" in pin:
+        from h3_metrics import geometry_check
+        geometry_check(cache, frame, working, base/"guide.png")
+        if spec.get("source")=="form":
+            proof=bank.read(h3.HERE/"form-summary.json")["form"]
+            mesh=bank.read(bank.REVIEW/(proof["key"]+".json"))
+            f=mesh["frames"][NAMES[view]]
+            if list(f["angle"])!=spec["angle"] or not f.get("form"):
+                raise ValueError("Check assignment of the physical camera")
+            for key,channel in (("meshNormal","normal"),("meshDepth","depth"),("meshLabels","labels")):
+                images[key]=f["images"][channel]
+            frame["mesh"]=proof["mesh"]
+    if "angle" in spec:
+        from camera_review import compare
+        compare(frame, working)
     if "focusEyes" in frame and view == "front":
         from h3_metrics import exposure
         with Image.open(base / "image.png") as original:

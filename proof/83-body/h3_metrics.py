@@ -6,6 +6,60 @@ from scipy.optimize import least_squares
 from h3_block import axes, VIEWS
 import bank
 from capture_light import BROAD_EV, LUMA, coherent, linear
+from sculpt.evidence import iou
+
+
+def masks(rgb):
+    a = np.asarray(rgb, dtype=np.int16)
+    blue = (a[:,:,2]-a[:,:,0]>35) & (a[:,:,2]-a[:,:,1]>20)
+    shape = (np.ptp(a, axis=2)>19) | (a.mean(2)<158) | blue
+    _,labels,stats,_=cv2.connectedComponentsWithStats(shape.astype("uint8"))
+    if len(stats)<2:
+        raise ValueError("Check capture foreground")
+    largest = (labels==1+stats[1:,4].argmax()).astype("uint8")
+    body = cv2.morphologyEx(largest,cv2.MORPH_CLOSE,np.ones((5,5),np.uint8)).astype(bool)
+    return body,blue&body
+
+
+def geometry_check(cache, f, working, path):
+    """Compare untouched framing against a prescribed camera. Never align the two masks here."""
+    from PIL import Image
+    from scipy.ndimage import distance_transform_edt
+    with Image.open(path) as guide:
+        raw=np.asarray(guide.convert("RGB"))
+        rgb=np.asarray(working.resize(guide.size,Image.Resampling.LANCZOS))
+    expected=raw.mean(2)<227
+    colour=raw[:,:,2].astype(int)-raw[:,:,0]>35
+    fg,blue=masks(rgb)
+    if not expected.any() or not fg.any():
+        raise ValueError("Missing subject in a camera comparison")
+    def boundary(mask):
+        return mask&~cv2.erode(mask.astype('uint8'),np.ones((3,3),np.uint8)).astype(bool)
+    actual,goal=boundary(fg),boundary(expected)
+    deltas=np.r_[distance_transform_edt(~goal)[actual], distance_transform_edt(~actual)[goal]]
+    area=expected | fg
+    comp=np.full_like(rgb,23)
+    comp[area]=[81,147,143]
+    comp[expected&~fg]=[63,147,255]
+    comp[fg&~expected]=[255,135,47]
+    comp[(blue&colour)&area]=[170,195,245]
+    comp[(blue^colour)&fg&expected]=[225,85,157]
+    f["images"]["deviation"]=bank.image(cache,comp)
+    f["matching"]=dict(overlap=round(float(iou(expected,fg)),4),
+                       pigment=round(float(iou(blue,colour)),4) if colour.any() else None,
+                       contour90=round(float(np.percentile(deltas,90)),2), width=rgb.shape[1])
+
+    # Limit candidate sample regions to interior, mutually visible pixels.
+    # Later texture fitting still needs shading, visibility and consistency checks.
+    inside = distance_transform_edt(fg & expected & ~blue & ~colour)>8
+    eligible = (np.asarray(rgb)[:,:,0]>np.asarray(rgb)[:,:,2]) & (np.ptp(rgb,axis=2)>22) & inside
+    support = np.full_like(rgb,20)
+    support[area]=[115,76,108]
+    support[fg&expected]=[188,127,45]
+    support[(blue|colour)&area]=[55,111,205]
+    support[eligible]=rgb[eligible]
+    f["images"]["candidate"]=bank.image(cache,support)
+    f["matching"]["interior"]=round(float(eligible.sum()/expected.sum()),4)
 
 
 def exposure(im, eyes):

@@ -51,7 +51,7 @@ def project(m,view,capture):
     return fg,n,z,p
 
 
-def paint_form(fg,n,z,p,mode,guide=False):
+def material(p,mode):
     # All optional labels are evaluated in object coordinates on the reloaded mesh.
     x,y,d=p.T
     t=FLOOR-y/SCALE
@@ -67,6 +67,11 @@ def paint_form(fg,n,z,p,mode,guide=False):
             (t>upper)&(t<edge)&(u<106+21*rear))
     else:
         paint=np.zeros(len(t),bool)
+    return paint
+
+
+def paint_form(fg,n,z,p,mode,guide=False):
+    paint=material(p,mode)
     # Opaque, deliberately diagrammatic untextured teal surface.
     c=np.where(paint[:,None],[34,83,187],[174,174,174] if guide else [119,180,180])
     light=(.73+.27*np.maximum(0,n[fg,2])) if guide else (

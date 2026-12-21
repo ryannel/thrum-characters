@@ -1,5 +1,10 @@
 {
   "eyes": {
+    "blank16": [
+      1664,
+      512,
+      170
+    ],
     "cast16": [
       1664,
       515,
@@ -37,6 +42,12 @@
     ]
   },
   "files": {
+    "blank16": {
+      "graph.json": "b160374dd3820774ce1cad5d8c4030945eca130451a9953079aa38ebfe727712",
+      "guide.png": "12e96a0562a506d9e7b77c384b74e2116ebf10c1017ab35fec4e923c66ea145e",
+      "image.png": "9b622731eb2ceb32b7697451734f9df3884b5d2def92c5ea8dbad76d90ca29d6",
+      "receipt.json": "dd8ffe6d394b16062f0c8d76ae5c3c6a9ee1cab28e40629a71b0305f10eebf07"
+    },
     "cast16": {
       "fields.json": "92bf9c34257b7682da92fc731ffc94167e41d3e8cad8842aa776d1a2e29edfdc",
       "fields.npz": "a0dd839082be6d14e659814b23118ada2ff54b143c5ccb281cbb377b2596c9c0",
@@ -45,12 +56,34 @@
       "image.png": "d7f1eea3cd69722e6dcdecf784d444aa65f35069e01a0bc5b178087e5821ece7",
       "receipt.json": "12df192bee722be33054c401ae54bf1c6bf2343c2a043d15f7ed7f0fbb327dcd"
     },
+    "crop_cast16_left": {
+      "graph.json": "13d421c70d3e442dc0a7a85b2bfb413b38907f0fb21b97570dfa2e565dacef27",
+      "guide.png": "6a6f9bc9094be860c52fa40bd83153b5fb6adfe811757c10532225c368e041e8",
+      "image.png": "64228490579ed056e441a873afeb1068a32ff912f47eb5e2a7911f31eea09942",
+      "receipt.json": "2898e06d5c302eab99d179bd19f04ff07e301fd247f624950eb1bd7c90911c16"
+    },
     "flat16": {
       "fields.json": "b806f7b546bb9f6d5e630776972bf04ee2a81b123ea44808a14c210f2ea7893b",
       "fields.npz": "b78b313b82042a71b297b9728fac59f263543b41c0f47c150d481c701317a87d",
       "graph.json": "f5f88c11c4fd49f98cc314d87a36c93360e3f31a30f995c1905bbdaac0f5e627",
       "image.png": "d9e4155b639de8dcb79b2fbe1c5a066444b8ca40f2162a3214395a252387623c",
       "receipt.json": "c03526bd61234fc7518cb97b2250e15494a07d4a967d70f252201f0c8d2caa6f"
+    },
+    "guided_cast16_high": {
+      "fields.json": "36ecfdc01a289c38edfcaab9a8e40d73cbbbd80328e2b173fcfa073cc25422d7",
+      "fields.npz": "52f41738f57e1650998e05c5b3715abfc1d0757780aab6854f3ca0ad6e4b6f17",
+      "graph.json": "a895ed427d03596531c0226345d16b777387213c82184e56babc8b166f9bd5f5",
+      "guide.png": "c82d484d59654ced1583ce6b9b4500bdb17849c040d3d141050c355aecdd33c4",
+      "image.png": "b71969780fdb58c5a216a8eec9fdb1a5dc219ee13742873cb568ff1b2230515c",
+      "receipt.json": "2a00e29d874ca2bda3d46608b452abc29feb4e360d1d3c86c894ca798b1b4e29"
+    },
+    "guided_cast16_left": {
+      "fields.json": "353b6115cdf382c8698fb61c9a144176cc1e7ca41481b3d2c3300e8180c63266",
+      "fields.npz": "eb3672e5e751cc4c5d56d191da5007ef99e38f43c8ee7b33afdeb23fa1ae5bfa",
+      "graph.json": "b8d0ac585df6a8b6b83a75988bd5cf3e9f808e92f0cd878eb6846c75524b79df",
+      "guide.png": "6a6f9bc9094be860c52fa40bd83153b5fb6adfe811757c10532225c368e041e8",
+      "image.png": "6bc446347b82dfb3dab771eac831e32d169597265d5f0a440ab9fcf0efa9cf82",
+      "receipt.json": "b85d15a572ff7e155cce19973cc11722ef3aedbcd59c4ee72d5bec8d54537f21"
     },
     "ink16": {
       "fields.json": "41a22a22897081cbf48af4ff6bc38bc888813e3a71d42d0c4f4d769d14b0dfcc",
@@ -86,20 +119,51 @@
       "graph.json": "93560bb92e54746e73768f30f4202577173baefe53aa09cd314798d7617cf9e9",
       "image.png": "a024391fc50013ba5f8aa54eeaa3a82b6c8022ac9eb47141447f8275eb525298",
       "receipt.json": "29a4559421f269cb7f0c7a0377e9f901f9a180f46226159ee4485e6fbc873e3e"
+    },
+    "words_cast16_high": {
+      "fields.json": "5b44f326b6da4885abe32d1fea0f0b332016e6464b6fcc17f90d69a97b6d6b69",
+      "fields.npz": "303b830f1cb43652dc361c6c6a6a174cc0c4c915369bfb257aa67b095e7a2df5",
+      "graph.json": "9b325aba23dcad3e958a48ef0e8c787a21c95c2a658589283f7b2cb609bffa74",
+      "image.png": "f39ee5dd8dfd019eec59ee61fc13de1e47fcf05e1b3fdca8a915a24757033131",
+      "receipt.json": "b3f7072ae7d9659efddaeea07bf6c4e326554c92fc36138bed644b6d71fe2afb"
     }
   },
   "groups": {
+    "blank16": {
+      "jobs": [
+        "blank16"
+      ],
+      "title": "Blank face guide"
+    },
     "cast16": {
       "jobs": [
         "cast16"
       ],
       "title": "Mannequin + portrait"
     },
+    "crop_cast16_left": {
+      "jobs": [
+        "crop_cast16_left"
+      ],
+      "title": "Profile \u00b7 face crop"
+    },
     "flat16": {
       "jobs": [
         "flat16"
       ],
       "title": "Flat light"
+    },
+    "guided_cast16_high": {
+      "jobs": [
+        "guided_cast16_high"
+      ],
+      "title": "35\u00b0 \u00b7 with guide"
+    },
+    "guided_cast16_left": {
+      "jobs": [
+        "guided_cast16_left"
+      ],
+      "title": "Guided profile"
     },
     "ink16": {
       "jobs": [
@@ -119,6 +183,16 @@
       ],
       "title": "LCM 48 MP"
     },
+    "ring": {
+      "calibrate": true,
+      "finding": "Orla \u00b7 First camera checks. Predicted fields are sensitive to colour, mannequin fields are an inferred shape.",
+      "jobs": [
+        "cast16",
+        "guided_cast16_left",
+        "guided_cast16_high"
+      ],
+      "title": "Guided turn"
+    },
     "texture16": {
       "jobs": [
         "texture16"
@@ -130,15 +204,26 @@
         "tight16"
       ],
       "title": "Flat light + crops"
+    },
+    "words_cast16_high": {
+      "jobs": [
+        "words_cast16_high"
+      ],
+      "title": "35\u00b0 \u00b7 words alone"
     }
   },
   "notes": {
+    "blank16": "Suppressing facial shading in the dummy reverses the lighting and deepens the chin shadow. The silhouette stays fixed and the portrait smile is still missing.",
     "cast16": "The fixed guide clears the hip sides and keeps the spacing of the hands. The jaw and expression follow the dummy. A dark patch remains under the chin and the upper blue reads as raised.",
+    "crop_cast16_left": "Changing only the second input to a head crop removes the extra fingers and reduces backdrop mottling. Check the pointed lower tip of the upper colour on the far side and the shoulder highlight.",
     "flat16": "The flat-light instruction on its own leaves a strong cast across the nose and distinct waist edging. Small bright points remain on the forehead and bridge.",
+    "guided_cast16_high": "Follows the elevated guide, including the hand overlap and projected shape of the colour. Check the lit scalp, neck shadow and the extra blue spot under the arm.",
+    "guided_cast16_left": "The profile follows the broad pose but exposes far fingers beyond the front of the hip. The white background has blocks and streaks. The stronger skin mottling is unverified.",
     "ink16": "The transfer wording brings the upper discs inside the contour. The lower area still forms a waistband. Compare the eye colour and chin shadow.",
     "photo16": "LCM smooths the cheeks and leaves a distinct band of freckles below the former hairline. Round chest panels have a dark lower edge.",
     "photo48": "The larger output keeps the smile and smooths transitions. A white highlight on the forehead and a dark right cheek are baked into the colour. The high waist covers the navel.",
     "texture16": "Spectral sampling with a texture pass gives more local contrast around the mouth and eyelids. It also invents shine, a waistband, teardrop panels and a visible edge of the backdrop.",
-    "tight16": "Removing the competing face from the body input and enlarging the portrait crop brings out cheek variation. The sharp freckle band, bright nose and waist seam remain."
+    "tight16": "Removing the competing face from the body input and enlarging the portrait crop brings out cheek variation. The sharp freckle band, bright nose and waist seam remain.",
+    "words_cast16_high": "Same front and requested 45\u00b0 / 35\u00b0. The camera looks much closer to level. The surface on the legs and background is mottled."
   }
 }

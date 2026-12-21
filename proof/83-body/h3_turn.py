@@ -61,15 +61,19 @@ def take(src, name, crop=None, size=None):
     return name
 
 
-def from_result(name):
+def from_result(name, face_only=False):
     src = HERE / name / "image.png"
     if digest(src) != json.loads((src.parent / "receipt.json").read_bytes())["sha256"]:
         raise ValueError("Wrong front")
+    if face_only:
+        if name != "cast16":
+            raise ValueError("Review facial bounds for this anchor first")
+        return take(src, name + "_face.png", crop=(1280, 150, 2050, 970))
     return take(src, name + "_guide.png", size=(2048, 3072))
 
 
 def design(name):
-    if name == "cast16":
+    if name in ("cast16","blank16","pale16"):
         prompt = (
             "The grey mannequin in <Picture 1> is <Subject 1>. The adult woman in <Picture 2> is <Subject 2>. "
             "The target image is a single head-to-toe reference photograph of <Subject 2>, aged 26, for a 3D figure modelling studio. "
@@ -83,7 +87,8 @@ def design(name):
             "all around the lens and subject, including below the lens. Matte skin reflects the same soft light on both sides, "
             "with no hotspots or cast shadows. Preserve fine facial lines, faint capillaries and the variation in pigment on the arms "
             "and legs in the unretouched file. The entire figure is in focus on seamless uniform pale grey. No lettering.")
-        return dict(prompt=prompt,guides=["front_form.png","portrait.png"],sampler="texture",
+        style={"cast16":"form","blank16":"blank","pale16":"pale"}[name]
+        return dict(prompt=prompt,guides=[f"front_{style}.png","portrait.png"],sampler="texture",
                     size=STD,view="front",angle=[0,0],source="form")
     if name in FRONTS:
         sampler, size = FRONTS[name]
@@ -97,7 +102,7 @@ def design(name):
         return dict(prompt=prompt, guides=files, size=size, sampler=sampler,
                     lora=0, view="front")
     method, anchor, view = name.split("_")
-    files = [from_result(anchor)]
+    files = [from_result(anchor, method=="crop")]
     if method == "sheet":
         prompt = ("The woman in <Picture 1> is <Subject 1>. The target image is a contact sheet of four equally wide "
                   "full-length photographs of <Subject 1> in a single row. From left to right the views are straight front, "
@@ -111,7 +116,15 @@ def design(name):
     change = f"Orbit the camera {abs(yaw)} degrees so she faces image {az}, {tilt}."
     if view == "rear":
         change = "Orbit the camera 180 degrees at waist height."
-    if method == "block":
+    if method in ("guided","crop"):
+        style={"blank16":"blank","pale16":"pale"}.get(anchor,"form")
+        files.insert(0,f"{view}_{style}.png")
+        binding = ("The grey mannequin in <Picture 1> is <Subject 1>. The adult woman in <Picture 2> is <Subject 2>. "
+                   "The target image is a single head-to-toe reference photograph of <Subject 2> in the precise "
+                   "framing, viewpoint and pose of <Subject 1>. Its outline, silhouette of the nose, placement of the "
+                   "hands, feet and all opaque blue pigment areas determine where these appear in the photograph. "
+                   "All complexion, identity, facial features, skin colour and fine markings come from <Subject 2>. ")
+    elif method == "block":
         path = INPUT / (view + "_block.png")
         guide(view, path)
         files.insert(0, path.name)
@@ -124,9 +137,12 @@ def design(name):
                    "of <Subject 1> from a new camera. ")
     else:
         raise ValueError(name)
-    return dict(prompt=binding + change + " " + DIRECTIONS[view] + " " + KEEP.split("The background")[0] +
+    result=dict(prompt=binding + change + " " + DIRECTIONS[view] + " " + KEEP.split("The background")[0] +
                 "Keep her entire figure in focus, crown through soles with clear margins on all sides. " + FLAT,
                 guides=files, size=STD, sampler="texture", view=view, angle=[yaw, pitch])
+    if method in ("guided","crop"):
+        result["source"]="form"
+    return result
 
 
 def previews(name):

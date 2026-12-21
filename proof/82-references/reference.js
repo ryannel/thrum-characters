@@ -284,8 +284,11 @@ function draw(){
       const box=f.placement?.[s[channels[i]]]||[0,0,...f.size]
       label[1]=(ratio*v.scale*box[2]/p.image.width).toFixed(2)+'×'
       if(f.form)label.push(f.angle.join('° / ')+'° · '+(s[channels[i]]==='design'?'Signed sheet':'Prescribed camera'))
-      else if(s[channels[i]]!=='colour')label.push(s[channels[i]]==='guide'?'Camera guide':'Predicted · RGB coordinates')
-      if(f.camera)label.push('Fit '+f.camera.yaw+'° / '+f.camera.pitch+'°')
+      else if(f.sample)label.push(f.sample.views[+s[channels[i]].startsWith('oblique')]+' · native window')
+      else if(s[channels[i]].startsWith('mesh'))label.push('Mannequin · inferred')
+      else if(s[channels[i]]!=='colour')label.push(({guide:'Camera guide',deviation:'Fixed camera',candidate:'Interior only'})[s[channels[i]]]||'Predicted · RGB coordinates')
+      if(f.projectionFit)label.push('Outline '+f.projectionFit.yaw+'° / '+f.projectionFit.pitch+'°')
+      else if(f.camera)label.push('Joints '+f.camera.yaw+'° / '+f.camera.pitch+'°')
     }
     if(rows[i].ranking){
       p.get('strong').textContent=names[i].toUpperCase()+' · '+title(f.actor)
@@ -452,13 +455,13 @@ function showH3(){
   }
   const pick=k=>set['h3-'+k]?.key
   const i=rows[1].h3Study?1:0,f=frame(i),id=s[names[i]],v=s[angles[i]]
-  const at=f.form?v:'Front'
+  const at=(f.form||f.mesh)?v:'Front'
   pair('Design fit',pick('shape'),pick('shape'),'Fit',{u:'Left',v:'Left',l:'design'})
   pair('Withheld',pick('rest'),pick('shape'),'Fit',{u:'L 45',v:'L 45',l:'difference',r:'difference'})
   pair('Mannequin',pick('form'),pick('form'),'Fit',{u:at,v:at,r:'labels'})
   pair('Layer vs normals',pick('form'),pick('form'),'Torso',{u:at,v:at,l:'labels',r:'normal'})
   pair('Layer vs depth',pick('form'),pick('form'),'Torso',{u:at,v:at,l:'bands',r:'depth'})
-  pair('Portrait',pick('guide'),f.form?pick('ink16'):id,'Face',{v:f.form?'Front':v})
+  pair('Portrait',pick('guide'),f.form||f.sample?pick('cast16'):id,'Face',{v:f.form||f.sample?'Front':v})
   pair('Prompt',pick('portrait'),pick('photo48'))
   pair('Resolution',pick('photo16'),pick('photo48'))
   pair('Sampler',pick('photo16'),pick('texture16'))
@@ -468,16 +471,41 @@ function showH3(){
   }else pair('Light + crops',pick('texture16'),pick('tight16'))
   pair('Colour',pick('tight16'),pick('ink16'),'Torso')
   pair('First guided front',pick('cast16'),pick('cast16'),'Fit',{l:'guide'})
+  pair('Face guide',pick('cast16'),pick('blank16'),'Face')
+  pair('35° above',pick('words_cast16_high'),pick('guided_cast16_high'),'Fit',{u:'High',v:'High'})
+  pair('Profile crop',pick('guided_cast16_left'),pick('crop_cast16_left'),'Fit',{u:'Left',v:'Left'})
   pair('Turn',pick('ring'),pick('ring'),'Fit',{u:'Front',v:'Left',free:1})
+  pair('Skin samples',pick('pores'),pick('pores'),'Fit',{u:'Cheek',v:'Cheek',r:'obliqueColour'})
+  if(f.sample){
+    for(const [name,l,r] of [['Same rays','colour','obliqueColour'],['Broad','broad','obliqueBroad'],
+        ['Fine','fine','obliqueFine'],['Round trip','fine','returnFine'],['Half size','fine','halfFine'],['1 px shift','fine','offsetFine']]){
+      if(f.images[r])pair(name,id,id,'Fit',{u:v,v,l,r})
+    }
+  }
   if(f.images.guide)pair('Target vs result',id,id,'Fit',{u:v,v,l:'guide'})
+  if(f.matching){
+    pair('Alignment',id,id,'Fit',{u:v,v,r:'deviation'})
+    pair('Skin check',id,id,'Torso',{u:v,v,r:'candidate'})
+  }
   if(f.maps){
     pair('Depth',id,id,'Torso',{u:v,v,r:'nearDepth'})
     pair('Normals',id,id,'Torso',{u:v,v,r:'nearNormal'})
     pair('Edges',id,id,'Torso',{u:v,v,r:'nearBend'})
+    if(f.mesh){
+      pair('Normals vs mesh',id,id,'Torso',{u:v,v,l:'nearNormal',r:'meshNormal'})
+      pair('Depth vs mesh',id,id,'Torso',{u:v,v,l:'nearDepth',r:'meshDepth'})
+    }
   }
   const notes=rows.flatMap((r,j)=>r.h3Study?[frame(j).note]:[])
   $('topic').textContent=rows[i].h3Study+' · '+v
   $('reason').textContent=[...new Set(notes)].join(' ')
+  if([s.l,s.r].some(c=>c.startsWith('mesh')))$('reason').textContent+=' Mesh channels show a fitted mannequin. Its surface ignores all colour labels. Raw predictions may read colour as relief. Depth scales and normal conventions differ.'
+  if(f.matching){
+    const m=f.matching
+    $('reason').textContent+=' Fixed camera · '+pct(m.overlap)+' outline overlap'+(m.pigment==null?'':' · '+pct(m.pigment)+' blue overlap')+' · 90th percentile edge distance '+m.contour90+' px at '+m.width+' px wide.'
+    if([s.l,s.r].includes('deviation'))$('reason').textContent+=' Blue is missing, orange is extra, pink marks a colour mismatch.'
+    if([s.l,s.r].includes('candidate'))$('reason').textContent+=' Blue is masked. Amber and purple lack support. Remaining pixels still need lighting and consistency checks.'
+  }
   $('angleTable').hidden=true
   $('angleNumbers').replaceChildren()
   $('edgeTable').hidden=true
@@ -491,7 +519,19 @@ function showH3(){
   $('lightTable').hidden=!lights.length||s.region!=='Face'
   if(lights.length)table('lightNumbers','Face exposure in stops. Negative means image right is darker. Check a median difference over ⅓ stop. Local brightening is the 99th percentile over a soft neighbourhood. Pigment and shape also contribute.',
     ['Front','Forehead','Temple','Cheek','Median','Local brightening','Clipped'],lights)
-  if(f.camera){
+  if(f.projectionFit){
+    $('angleTable').hidden=false
+    const selected=rows[i].views.length>1||s.a===s.b?rows[i].views.map(k=>[k,rows[i].frames[k]]):
+      rows.flatMap((r,j)=>frame(j).projectionFit?[[names[j].toUpperCase()+' · '+s[angles[j]],frame(j)]]:[])
+    table('angleNumbers','Yaw / elevation in degrees. Search uses the fitted mannequin, centered outlines and a small weight for blue placement. The alternative is another plausible direction. Joint estimates are separate. A match can partly reflect the guide itself.',
+      ['View','Target','Outline fit','Overlap','Alternative','Joints','Check'],selected.map(([k,a])=>{
+        const c=a.projectionFit
+        if(!c)return [k,'—','—','—','—','—','Missing']
+        const joints=a.camera
+        return [k,c.target.join(' / '),c.yaw+' / '+c.pitch,pct(c.score),c.alternative.join(' / '),
+          joints?joints.yaw+' / '+joints.pitch:'—',c.status+(joints&&joints.status!=='Near target'?' · '+joints.status:'')]
+      }))
+  }else if(f.camera){
     $('angleTable').hidden=false
     table('angleNumbers','Yaw / elevation in degrees. Fit uses estimated joints against fixed front and side anchors. Residual is measured as a fraction of body height. A fit can absorb pose changes.',
       ['View','Target','Fit','Residual','Assessment'],rows[i].views.map(k=>{
@@ -505,6 +545,16 @@ function showH3(){
       ['View','Use','Outline','Middle','Forward shortfall'],rows[i].views.map(k=>{
         const c=rows[i].frames[k].score
         return [k,c.held?'Withheld':'Fit',pct(c.overlap),pct(c.middle),c.profile?c.profile.chest+' px at chest · '+c.profile.abdomen+' px at waist':'—']
+      }))
+  }
+  if(f.sample){
+    $('angleTable').hidden=false
+    const sample=f.sample
+    $('reason').textContent+=' '+sample.views.map((label,j)=>label+' at '+sample.pixels[j].join(', ')).join(' → ')+'.'
+    table('angleNumbers','Correlation on fixed mannequin rays. The shift is chosen on broad detail alone. The last three columns use the first image as a control. Round trip sends it through the other camera and back. A low score cannot distinguish drift, light and invented texture.',
+      ['Site','Broad','Middle','Fine','Fine after shift','Round trip','½ size','1 px shift'],rows[i].views.map(k=>{
+        const p=rows[i].frames[k].sample,d=p.projected
+        return [k,...[d.fixed.broad,d.fixed.middle,d.fixed.fine,d.aligned.fine,p.returned?.fixed.fine,p.reduced.fixed.fine,p.shifted.fixed.fine].map(n=>n==null?'—':n.toFixed(3))]
       }))
   }
   if(f.changed)$('reason').textContent+=' Small and broad colour layers affect '+f.changed.map(n=>n.toLocaleString()).join(' and ')+' pixels. Geometry replay changed 0 depth and 0 normal samples.'
@@ -546,8 +596,11 @@ async function update(){
     options(p.get('.view'),row.views.map(k=>[k,display(k)]),s[angles[i]],v=>useView(i,v))
     const channelLabels={micro:'Finest residual',broad:'Broad structures',middle:'Middle band',fine:'Fine band',confidence:'Export support',skin:'Skin proxy',transfer:'Colour eligibility',canonical:'Decoded normals',four:'4 cardinal views',six:'6 with rear angles',eight:'All 8 views',nominal:'Centred on outline',shift:'Centred on skull',search:'Full mask search'}
     channelLabels.bend='Normal change'
-    if(row.h3Study)Object.assign(channelLabels,{guide:'3D camera guide',nearNormal:'Torso normals',nearDepth:'Torso depth',nearBend:'Torso change',normal:'Normals',depth:'Relative depth',control:'Added colour test'})
+    if(row.h3Study)Object.assign(channelLabels,{guide:'3D camera guide',nearNormal:'Torso normals',nearDepth:'Torso depth',nearBend:'Torso change',normal:'Normals',depth:'Relative depth',control:'Added colour test',deviation:'Guide mismatch',candidate:'Interior colour'})
     if(row.form)Object.assign(channelLabels,{colour:'Plain surface',normal:'Mesh normals',depth:'Mesh depth',labels:'Small colour layer',bands:'Wide colour layer',design:'Signed sheet',difference:'Outline error',blocking:'H3 position guide'})
+    if(f.mesh)Object.assign(channelLabels,{meshDepth:'Mannequin depth',meshNormal:'Mannequin normals',meshLabels:'Mannequin colour layer'})
+    if(f.sample)for(const [prefix,label] of [['oblique',f.sample.views[1]],['half','Half size'],['offset','1 px shift'],['return','Round trip']])
+      for(const band of ['Colour','Broad','Middle','Fine'])channelLabels[prefix+band]=label+' · '+band.toLowerCase()
     channelLabels.visibility='Source coverage'
     if(row.cut)Object.assign(channelLabels,{edit:'Edited sheet alone',union:'Either sheet · upper bound',repeat:'Add repeated samples',guard:'Add repeats · ±0.5%'})
     if(row.tolerance)Object.assign(channelLabels,{base:'No extra shift',quarter:'±0.25% height',half:'±0.5% height',one:'±1% height',two:'±2% height'})
@@ -1580,6 +1633,11 @@ async function start(){
       link.download='orla-'+row.role+'.glb'
       link.textContent='Download rough GLB'
       p.append(link)
+      $('metrics').append(p)
+      continue
+    }
+    if(row.h3Detail){
+      p.textContent=row.h3Study+' · '+row.finding+' Windows without full support are omitted. Available widths in pixels · '+Object.entries(row.capacity).map(([k,n])=>k+' '+n).join(' · ')
       $('metrics').append(p)
       continue
     }
