@@ -1,15 +1,24 @@
 ---
 name: thrum-casting
-description: Describe a Thrum asset and inspect one clothed full-body proposal against its source portrait before technical capture. Use for silhouette, wardrobe and likeness review.
+description: Establish the user-approved whole-subject reference for a Thrum asset. Use when creating or revising a character, creature, building or other asset from a description, sketch, portrait or image, or deciding which design to take into technical capture.
 ---
 
-# Thrum asset review
+# Step 1 · Approve the complete asset
 
-Use only visible design attributes and supplied measurements. Keep the description to the face, hair, skin, build, garments and materials. Skip biographies, occupations, props and scene development. A portrait alone leaves the body unspecified. Keep design proposals distinct from measured features and approved technical shots.
+The user signs off on one image showing the whole subject with their edits. That exact version becomes the sole design reference for every later view, including the face. If the user already chose a complete image, keep that decision. No replacement render or second approval is needed.
 
-For a new development asset, copy the visual fields of `proof/82-references/orla-look.json`. Omit `archive`, choose a fresh `slot` such as `fieldlook2`, set `subject` and pin the SHA-256 of `sources/<subject>/concept.png` in `portrait`. Supply `identity`, `build` and `wardrobe`. When a portrait-led draft misses the silhouette, an optional `"layout": "build-first"` puts proportions and garment fit first while retaining the same source portrait. The [five asset proposals](../../../proof/82-references/wardrobe.md) are options for review.
+## Before sign-off
 
-- Plan with `.venv/bin/python proof/82-references/character_look.py BRIEF`. Inspect the prompt, one call, zero retries and spend estimate. Use 2K for mockups.
-- Only for an authorized generation, pass the printed pin with `--submit PIN`. Respect the local generation pause. Do not retry a saved request.
-- Replay offline with `.venv/bin/python proof/82-references/look_review.py BRIEF`. Open the printed link. Compare Fit, Face and native Cheek. Check expression, proportions, freckle placement and resolved detail. A still cannot verify cloth or soft tissue in motion.
-- Show the full shot, comparison link and cost. Wait for design sign-off. Review face, neck and build together. For weight or muscle changes, compare matched eye spacing and inspect cheek volume, jaw, neck and shoulders alongside eye shape, nose, mouth and distinguishing marks. Expression, head angle and lighting can also change the impression. Use the approved combined design to set the facial fullness and body shape for subsequent shots. Keep the original portrait for likeness and fine detail where consistent. Resolve any conflict before technical capture. Never promote a mockup to a sculpting reference automatically.
+Start from the supplied description or images. Describe visible attributes and supplied dimensions. Skip backstory. A portrait, a cropped wing or a facade can guide a proposal but leaves the rest of the design open.
+
+Show the complete subject in one readable frame. Check the silhouette and all major parts, such as a person's hair through feet, a dragon's wings and tail, or a house's roofline and foundation. One view can leave the far side unknown. Give the user a full-resolution link and a comparison for revisions. Apply requested edits and get sign-off on the resulting image before making turnarounds, maps, close-ups or sculpts. A request to try an edit or a technical quality score does not approve the result.
+
+For the development cast, `proof/82-references/character_look.py BRIEF` plans one 2K portrait-led mockup. Use a fresh slot, review cost and retries before submission and use `look_review.py BRIEF` to inspect the saved proposal. These helpers serve the design discussion only. Use the project's capture budget and holdout rules.
+
+## After sign-off
+
+Keep the native image private. Record the asset ID, exact file, SHA-256, decision and review link in the project handoff. Pin the selected version in `proof/82-references/designs.json` only after user approval. The path is relative to `.cache/references82/`. Preserve previous versions as history. A later edit needs sign-off on its own version.
+
+Run `.venv/bin/python proof/82-references/designs.py ID` from the repository root to verify the approved file. If it is missing or changed, identify the exact input needed and stop dependent work. Never substitute a portrait, another attempt or a regeneration.
+
+Use only the signed image and traceable derivatives for technical references. Record the signed hash for each branch. Keep earlier portraits and proposals out of generation, fitting, texturing and identity checks. Judge likeness against the signed image, using crops of its own pixels where useful. Mark hidden geometry and newly generated detail as inferred. Design approval alone does not approve technical outputs or authorize new spending.

@@ -38,6 +38,32 @@ capture = local("capture")
 diagnostics = local("measure")
 
 
+class DesignTest(unittest.TestCase):
+    def test_signed_asset_uses_only_exact_approved_bytes(self):
+        import json
+        designs = local("designs")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            registry = root / "designs.json"
+            image = root / "whole.png"
+            image.write_bytes(b"approved image")
+            item = dict(path=image.name, status="signed-off", sha256=bank.filehash(image))
+            registry.write_text(json.dumps(dict(assets=dict(
+                orla=item, dragon=dict(item, status="cropped"),
+                house=dict(item, status="edit-requested")
+            ))))
+            self.assertEqual(designs.approved("orla", registry, root)[1], image.read_bytes())
+            for name in ("dragon", "house", "unknown"):
+                with self.assertRaisesRegex(ValueError, "sign-off"):
+                    designs.approved(name, registry, root)
+            image.write_bytes(b"replacement")
+            with self.assertRaisesRegex(ValueError, "Changed design"):
+                designs.approved("orla", registry, root)
+            image.rename(root / "portrait.png")
+            with self.assertRaises(FileNotFoundError):
+                designs.approved("orla", registry, root)
+
+
 class LookTest(unittest.TestCase):
     def test_only_visual_descriptions_and_one_portrait(self):
         look = local("character_look")

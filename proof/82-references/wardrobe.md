@@ -28,13 +28,13 @@ Start with Orla. Keep her copper bob, freckles and green eyes. Pair a forest-gre
 | Ivar | 184 cm, long lean limbs, prominent joints, mature skin and a slight forward shoulder set | High-neck knit, lined coat, stiff boots | Turn, climb a step and sit. Check neck folds, coat against chair, cuffs, ankle clearance and sole contact. |
 | Ren | 156 cm, narrow shoulders, shorter reach and smaller hands and feet | Pleated knee-length skirt, loose blouse, low shoes | Grip the same handle, pivot and sit. Check reach, foot sliding, skirt against thighs and chair, and cloth settling. |
 
-These are proposed dimensions for new designs. Existing recipes and technical approvals stay unchanged. Use each portrait to judge likeness and fine detail. Review facial fullness with the proposed build.
+These are proposed dimensions for new designs. Existing recipes and technical approvals stay unchanged. The signed full-body image now determines both likeness and build.
 
 ## First full-length renders
 
 [Proposed heights](http://127.0.0.1:5204/references/?looks=0fe6e5749e0201f2100e09d9fb25310642cce17d691945bee9b92e8da09657b8) · [Equal heights](http://127.0.0.1:5204/references/?looks=0fe6e5749e0201f2100e09d9fb25310642cce17d691945bee9b92e8da09657b8&tab=fit) · [Portrait above full-body crop](http://127.0.0.1:5204/references/?looks=0fe6e5749e0201f2100e09d9fb25310642cce17d691945bee9b92e8da09657b8&tab=faces)
 
-Each image uses one original portrait and its [visual description](looks/). The 1530 × 2720 outputs have 99–106 pixels between pupils versus 349–474 in the original portraits. Retain the portraits for fine skin and eye detail. Orla’s brows look heavier and her jaw narrower. Arun and Mara retain their facial proportions well. The coat and pleated skirt give Ivar and Ren distinct outlines. Arun’s abdomen, Mara’s muscularity and Orla’s curves are less pronounced than requested. The proposed heights set the display scale and cannot be verified from these independently framed shots.
+Each image uses one original portrait and its [visual description](looks/). The 1530 × 2720 outputs have 99–106 pixels between pupils versus 349–474 in the original portraits. These portrait comparisons are design history only. Orla’s brows look heavier and her jaw narrower. Arun and Mara retain their facial proportions well. The coat and pleated skirt give Ivar and Ren distinct outlines. Arun’s abdomen, Mara’s muscularity and Orla’s curves are less pronounced than requested. The proposed heights set the display scale and cannot be verified from these independently framed shots.
 
 ## Selected revisions for design review
 
@@ -46,7 +46,7 @@ Each revision took the original portrait alone. One 2K revision each for Orla, A
 - Arun’s second revision shows a fuller abdomen, cheeks and neck. His smile, brows, nose and beard remain recognisable. His untucked centre hem obscures part of the belt. The front view cannot establish abdominal depth.
 - Mara retains the shape of her eyes, nose and mouth. The high collar conceals the base of her neck. Keep Ivar and Ren’s first proposals.
 
-The numbers in the prompts are design cues. They do not measure weight, circumference or stature. The face and neck view matches eye spacing across full-body crops. Assess the lower face and neck as part of the body design. Changes there can be plausible while changes to feature spacing, expression or skin markings still need review. The crop has about 100 pixels between pupils. It cannot verify individual pores or freckles. Once the design is approved, keep its facial volume consistent across later captures and use the original portrait for compatible fine detail.
+The numbers in the prompts are design cues. They do not measure weight, circumference or stature. The face and neck view matches eye spacing across full-body crops. Assess the lower face and neck as part of the body design. Changes there can be plausible while changes to feature spacing, expression or skin markings still need review. The crop has about 100 pixels between pupils. It cannot verify individual pores or freckles. Use only the [signed full-body images](http://127.0.0.1:5204/references/?looks=ba54f42e6469e307ffeef474fe2b58e6aeaf8f78484ecc66e3613a9c81d2c1ec) and their derivatives for later captures. Unresolved detail remains inferred.
 
 ## Shared comparison
 

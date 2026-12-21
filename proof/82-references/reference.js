@@ -258,7 +258,8 @@ function draw(){
     if(!w||!h)continue
     c.width=Math.round(w*ratio)
     c.height=Math.round(h*ratio)
-    const v=p.v=viewport(s,i,f,rows[i].kind,w,h,ratio)
+    const overview=i===0&&s.a===s.b&&rows[i].role==='signed-design'
+    const v=p.v=viewport(overview?{...s,region:'Fit',native:null}:s,i,f,rows[i].kind,w,h,ratio)
     const ctx=c.getContext('2d')
     ctx.fillStyle=coverageMap(rows[i])?'#0e1518':['colour','skin'].includes(s[channels[i]])?'white':'black'
     ctx.fillRect(0,0,c.width,c.height)
@@ -694,6 +695,10 @@ function openStudy(k){
 async function changePerson(person){
   if(person===s.person)return
   const index=catalog[person]
+  if(s.a===s.b&&rows[0].role==='signed-design'&&index['signed-design']){
+    const key=index['signed-design'].key
+    return navigate({person,a:key,b:key,region:s.region,native:s.native,free:s.free})
+  }
   const edition=archive[person]['v2-contour']?s.edition:null
   const context={person,region:s.region,free:s.free,areas:s.areas,edition}
   const roles=studies[s.study]?.slice(1,3)
@@ -985,15 +990,17 @@ const sheetViews={
   shift:['±1% shift','colour-tolerance','Front','one','tolerance']
 }
 function menu(current){
+  const signed=catalog.orla?.['signed-design']?.lineup
+  if(signed)button($('people'),'Signed designs',()=>navigate({looks:signed}),s.looks===signed)
   const looks=catalog.orla?.fieldlook2?.revised||catalog.orla?.fieldlook2?.lineup
-  if(looks)button($('people'),'Wardrobe',()=>navigate({looks}),s.looks===looks)
+  if(looks)button($('people'),'Wardrobe history',()=>navigate({looks}),s.looks===looks)
   const sameCast=groups.approved&&current.split('.').sort().join('.')===groups.approved.split('.').sort().join('.')
   if(current&&!sameCast)button($('people'),'All sets',()=>navigate({batch:current}),s.batch===current)
   for(const [k,v] of Object.entries(groups)){
     if(!hasGroup(k))continue
     button($('people'),({development:'Development',first:'First attempts',approved:'Reviewed cast'})[k],()=>navigate({batch:v}),s.batch===v||k==='approved'&&sameCast&&s.batch===current)
   }
-  if(!s.batch&&current)button($('people'),'Why this recipe?',()=>navigate({batch:sameCast?groups.approved:current,guide:'1'}))
+  if(!s.batch&&!s.looks&&current&&!(s.a&&s.a===s.b&&catalog[s.person]?.['signed-design']?.key===s.a))button($('people'),'Why this recipe?',()=>navigate({batch:sameCast?groups.approved:current,guide:'1'}))
 }
 function hasGroup(k){
   const people={development:['orla','arun','mara','ivar','ren'],first:['sanaa','lev']}
@@ -1200,17 +1207,18 @@ async function showLooks(current){
   menu(current)
   $('copy').onclick=copy
   const batch=$('batch'),faces=s.tab==='faces'
+  const signed=items.every(item=>item.slot==='signed-design')
   const revisions=items.filter(v=>v.history?.length)
   const neck=s.tab==='neck',changes=s.tab==='changes'||neck
   if(changes&&!revisions.length)throw Error('This lineup has no earlier renders')
   batch.classList.add('looks')
   batch.classList.toggle('changes',changes)
-  batch.querySelector('h1').textContent='Wardrobe proposals'
+  batch.querySelector('h1').textContent=signed?'Signed designs':'Wardrobe proposals'
   batch.querySelectorAll('details,.table').forEach(el=>el.hidden=true)
   const attempts=items.flatMap(item=>[...(item.history||[]),item])
   const total=attempts.every(item=>item.usd!=null)?' · $'+attempts.reduce((sum,item)=>sum+item.usd,0).toFixed(2)+' estimated':''
-  $('totals').textContent='5 portraits · '+attempts.length+' renders including revisions · 2K'+total
-  const tabs=[[undefined,'Design heights'],['fit','Equal heights'],['faces','Compare faces']]
+  $('totals').textContent=signed?'Step 1 · Five complete designs · User approved':'5 portraits · '+attempts.length+' renders including revisions · 2K'+total
+  const tabs=[[undefined,'Design heights'],['fit','Equal heights'],['faces',signed?'Face crops':'Compare faces']]
   if(revisions.length)tabs.push(['changes','Before and after'],['neck','Face and neck'])
   for(const [tab,label] of tabs){
     button($('browse'),label,()=>navigate({looks:s.looks,tab}),s.tab===tab)
@@ -1219,14 +1227,15 @@ async function showLooks(current){
   $('mapKey').textContent=neck?'First full-body crop on the left, selected revision on the right. Match eye spacing and inspect the cheeks, jaw and neck together.':changes?'First proposal on the left, selected revision on the right. Matched hair-to-sole height. Select a pair for closer inspection.':faces?'Original above, full-body crop below. Select a face to compare native detail.':
     (s.tab==='fit'?'Figures shown at equal height. ':'Scaled from hair to soles using proposed heights. Hair and footwear affect the comparison. ')+
     'Select a character to inspect the full render beside the original portrait.'
+  if(signed)$('mapKey').textContent=(faces?'Face crops use the signed images only. ':s.tab==='fit'?'Figures shown at equal height. ':'Scaled to proposed heights from hair to soles. ')+'Select a design to examine the original and mark a detail.'
   const cards=await Promise.all((changes?revisions:items).map(async item=>{
     const {name,a,b,cm,outfit}=item
     const node=document.createElement('a'),caption=document.createElement('strong'),label=document.createElement('span')
-    node.href=url({person:name,a:changes?item.history[0].b:a,b,region:faces||neck?'Face':'Fit'})
+    node.href=signed?url({person:name,a:b,b,region:'Face',native:1,free:1}):url({person:name,a:changes?item.history[0].b:a,b,region:faces||neck?'Face':'Fit'})
     caption.textContent=title(name)+'   ·   '+cm+' cm ↗'
     label.textContent=outfit
     node.append(caption)
-    const frames=faces?[{b:a,slot:'portrait'},item]:changes?[item.history[0],item]:[item]
+    const frames=faces&&!signed?[{b:a,slot:'portrait'},item]:changes?[item.history[0],item]:[item]
     for(const {b:key,slot='fieldlook2',top,sole} of frames){
       if(!/^[a-f0-9]{64}$/.test(key))throw Error('Invalid asset key')
       const row=await json('data/'+key+'.json'),frame=row.frames.Front
@@ -1368,17 +1377,29 @@ async function start(){
   }
   if(rows.some(r=>r.name!==s.person))throw Error('Wrong subject for requested build')
   for(const name of Object.keys(catalog)){
+    if(s.a===s.b&&rows[0].role==='signed-design'&&!catalog[name]['signed-design'])continue
     const tab=button($('people'),title(name),()=>changePerson(name).catch(fail),name===s.person)
     const carry=s.study?rows.every(r=>catalog[name][r.role]):s.tab&&catalog[name].contour?.review
     tab.title=carry?'Same comparison on '+title(name):'Open '+title(name)
   }
+  const design=s.a===s.b&&rows[0].role==='signed-design'
   const study=studies[s.study]
   if(study&&(sourceRole(study[1])!==rows[0].role||sourceRole(study[2])!==rows[1].role))throw Error('Wrong study for selected builds')
   if(study&&study.slice(1,3).some((role,i)=>role!==sourceRole(role)&&s[names[i]]!==set[role]?.key))throw Error('Wrong edition for selected builds')
   options($('finding'),[['','Choose a comparison'],...available.map(k=>[k,studies[k][0]])],s.study,k=>{if(k)openStudy(k)})
   $('topic').textContent=study?.[5]||'Inspect the source pixels'
   $('reason').textContent=study?.[6]||'Pick any two references. Selecting an angle changes both panels when available. Choose different channels to check registration. All map values are predictions.'
-  if(report){
+  if(design){
+    $('set').hidden=false
+    $('verdict').textContent=title(s.person)+' · Signed design'
+    $('tabs').replaceChildren()
+    const original=document.createElement('a')
+    original.href='data/'+rows[0].frames.Front.images.colour
+    original.textContent='Full resolution ↗'
+    $('tabs').append(original)
+    $('topic').textContent='One approved image'
+    $('reason').textContent='A shows the complete subject. B shows pixels from that same image. Select a region or use Shift while zooming one side. Hidden surfaces and finer detail remain unknown.'
+  }else if(report){
     if(s.tab)showTab()
     if(names.some(k=>!Object.values(report.keys).includes(s[k]))){
       $('set').dataset.approved='false'

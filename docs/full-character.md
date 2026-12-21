@@ -14,14 +14,18 @@ In the [first review shot](playable-character.md#the-shot-that-decides-whether-t
 
 ## 1. Cast the whole person
 
-Choose two things together before spending on coverage.
+Follow [asset creation](../.agents/skills/thrum-casting/SKILL.md). Work with the user on the complete design and their edits. A description or portrait may help propose it. The user signs off on the full-length image. Pin that exact file, record any agreed dimensions separately and start technical work from it alone. Earlier portraits are design history. They cannot supply missing face shape, skin pixels or a second likeness target.
 
-- **Identity.** A native-resolution portrait with a relaxed expression and a readable hairline, plus a short description of the features to retain. Keep the approved original even when the performance calls for a different expression.
-- **Physical design.** Height or an explicit scale assumption, frame, limb and torso proportions, muscle and fat distribution, stance, hands and silhouette. Start with an approved body reference, measurements or a designed preset. For a portrait alone, show several plausible silhouette choices under the same head. Save the choice as art direction. A batch can specify the preset or a seeded range in advance.
+### Orla from one signed image
 
-Render the proposed proportions as a simple posed figure. Review the portrait beside front and side full-length concepts and a shoulder-up view at matching scale. Check how big the head feels, how the neck carries it and how the person stands. Save the accepted pair, body settings and characteristic asymmetries. Clothing, grooming and desired performance are separate choices. Record whether each detail was supplied, chosen, generated or inferred.
+[Inspect Orla at native scale](http://127.0.0.1:5204/references/?person=orla&a=c8736989d0eecb8a5e3b0ec98a97cf2b2e541c2c45578872f00cb1fab4026055&b=c8736989d0eecb8a5e3b0ec98a97cf2b2e541c2c45578872f00cb1fab4026055&region=Face&free=1&native=1). The 1530 × 2720 front image gives us the overall silhouette, eye spacing of about 101 pixels, mouth width of 88 pixels, and some visible pigment. The curls conceal the scalp and ears. The tank and shorts hide skin and change the visible contour. Depth, the back, soles and individual pores remain unresolved. Keep the approved person distinct from interpretations of those areas.
 
-**Resolve contradictions here.** If the customer specified height, keep it fixed. If a body image depicts another face, use only its pose and silhouette. If the portrait is expressive, preserve it as the likeness reference and record the relaxed pose as an interpretation. When the evidence does not settle a hidden dimension, retain the recipe default with its uncertainty.
+1. **Check the conversion first.** Test one front-facing, hairless modelling view in the same stance and framing with opaque, non-compressive coverage. Use only the signed frame. Compare the face crop, neck, shoulder line, waist, hip width and limb lengths at matched scale. Check whether changing hair and clothing also changed identity or shape. A mismatch here makes further angles expensive to discard.
+2. **Measure the value of more views.** Start with front, back and both profiles. Compare a rough fit with and without rear obliques. Keep front obliques out of fitting and camera tuning for the comparison. Inspect silhouette error, asymmetry and arm crossings. Agreement across generated views tests consistency. Known geometry is needed to test accuracy.
+3. **Target unresolved features.** Compare a face crop to a dedicated head, neck and shoulder sheet derived from the signed design. Check overlap and match at the original scale. Add hands, feet and hidden surfaces where the fit shows a gap. Test one overlapping skin patch before buying a full texture set. Label new marks and fine relief as inferred.
+4. **Test compatible fields.** Generate depth and normals against each retained colour grid. Compare colour-only, depth and slope contributions on a rough fit before standardising. Reject displaced contours and isolate garment edges. Keep map predictions separate from independent evidence.
+
+These are proposed comparisons. Plan each expense separately, keep the work on Orla and stop before production sculpting.
 
 ## 2. Discover the full-body references
 
@@ -31,9 +35,9 @@ Render the proposed proportions as a simple posed figure. Review the portrait be
 
 Image count alone tells us little about useful detail. At 2,048 pixels vertically, a 216.4 mm crown-to-chin extent occupies about 231 pixels in a 1.92 m frame and 1,641 in a 0.27 m frame. Enlarging a crop cannot recover the missing detail.
 
-The [reference study](../proof/82-references/README.md) compares eight level views, pitched additions, overlapping close-ups and map resolutions. The [approved-set reader](../proof/82-references/HANDOFF.md#selected-sets) keeps the 8K turn for colour and aligns its own 4K grid to the range and slope fields. The original head supplies facial detail. Mark colour hidden by opaque coverage as unknown. The filtered slope fallback shares every depth error.
+The [reference study](../proof/82-references/README.md) compares eight level views, pitched additions, overlapping close-ups and map resolutions. The [approved-set reader](../proof/82-references/HANDOFF.md#selected-sets) keeps the 8K turn for colour and aligns its own 4K grid to the range and slope fields. That historical method used the original head for detail. The signed-design trial excludes it. Mark colour hidden by opaque coverage as unknown. The filtered slope fallback shares every depth error.
 
-Use the [five frozen development sets](http://127.0.0.1:5204/references/?batch=development) for the next method. Read each decision before taking measurements from the exported arrays. Check camera centres and yaw against a fixed rough fit before interpreting arm loss as missing anatomy. Reserve the front obliques from the fit being tested and record any target-based framing. The hand and foot views have independent scale, and only the right side is requested. [Skin overlaps](../proof/82-references/README.md#body-samples) show little positional agreement at fine scales. Treat guessed relief and concealed colour separately from visible features. Keep the two [Phase 2 holdouts](../proof/82-references/README.md#holdout-transfer) out of development again in Phase 3.
+The [five frozen development sets](http://127.0.0.1:5204/references/?batch=development) remain a method comparison only. Read each decision before taking measurements from the exported arrays. Check camera centres and yaw against a fixed rough fit before interpreting arm loss as missing anatomy. Reserve the front obliques from the fit being tested and record any target-based framing. The hand and foot views have independent scale, and only the right side is requested. [Skin overlaps](../proof/82-references/README.md#body-samples) show little positional agreement at fine scales. Treat guessed relief and concealed colour separately from visible features. Keep the two [Phase 2 holdouts](../proof/82-references/README.md#holdout-transfer) out of development again in Phase 3.
 
 These are possibilities to explore as the evidence warrants.
 
@@ -66,7 +70,7 @@ Each observation needs a role, source hashes, prompt and provider version, inten
 | --- | --- |
 | Cropped feet, reversed profile, inconsistent pose, missing fingers | Flag the exact slot and hold its sheet for review. Keep the assigned view fixed. |
 | Head size changes between scales | Reproject shared landmarks, inspect perspective and pose, then compare both profiles. Do not resize a finished head to hide the discrepancy. |
-| Neutral face loses likeness | Compare the chosen portrait, neutral view and reprojection at matched expression. Exclude a drifting generated view from identity fitting. |
+| Neutral face loses likeness | Compare the face in the signed design, neutral view and reprojection at matched expression. Exclude a drifting generated view from identity fitting. |
 | Apparent shadow beside nose, in ear or on limb | Check unlit colour, material channels and a moving light. Extend the existing checks with limb gradients and overlap comparisons. Keep asymmetric pigmentation where supported. |
 | Depth or normal boundary differs from colour | Register, mask or downweight the field. Treat generated depth as relative. Never derive centimetres from it alone. |
 | Several views repeat the same failure | Check shared guides, prompts, registration and renderer before buying replacements. |
@@ -147,13 +151,13 @@ A change to shoes should refit feet contacts, affected garments and movement tes
 | C | B plus shared-region views | Value of shoulder overlap |
 | Reference | Saved close-up references | How well the full-body fit preserves identity |
 
-The portrait is the evaluation reference for all variants. Keep it out of the geometric fit in A so it cannot substitute for the missing close-ups. Freeze solver settings, budgets per texture region, pose and evaluation cameras. Compare neutral geometry first. Then apply the same diagnostic motions to each candidate and label inferred expressions. Generated panels share a source and can agree on the same error. Use known geometry for dimensional accuracy and human comparison for likeness.
+The signed full-body image supplies the evaluation crop for all variants. Keep it out of the geometric fit in A so it cannot substitute for the missing close-ups. Freeze solver settings, budgets per texture region, pose and evaluation cameras. Compare neutral geometry first. Then apply the same diagnostic motions to each candidate and label inferred expressions. Generated panels share a source and can agree on the same error. Use known geometry for dimensional accuracy and human comparison for likeness.
 
 **Decide before scaling.** Record the following separately for each subject and each side.
 
 - Wide shot — silhouette overlap, segment ratios and foot placement. Report physical errors only when scale is known.
 - Shoulder shot — head-to-shoulder ratio, neck contour, landmark reprojection and colour or normal discontinuities in the overlap.
-- Close shot — blinded portrait comparison, pupil-normalised facial landmarks, eyelid and lip boundaries, tooth exposure, texture detail and hairline at fixed screen size.
+- Close shot — blinded comparison with the signed face crop, pupil-normalised facial landmarks, eyelid and lip boundaries, tooth exposure, texture detail and hairline at fixed screen size.
 - Motion — foot slip, skin collapse, jaw and neck seams, lash and mouth contacts, hair and cloth crossings, plus time and memory per stage.
 
 Estimate measurement noise by repeating the baseline with camera and landmark perturbations. Set tolerances from that spread and the intended screen size before opening the held results. Require no meaningful close-up regression relative to the saved reference and no body regression relative to B. Report whether C improves the overlap beyond repeat variation on a second, untuned design. Use that result when choosing the standard capture format for the five characters. Record ambiguous results and per-person regressions. A failure at all scales sends us back to casting or calibration.
