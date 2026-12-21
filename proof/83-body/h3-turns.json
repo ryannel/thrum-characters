@@ -1,5 +1,15 @@
 {
   "eyes": {
+    "active16": [
+      1688,
+      649,
+      190
+    ],
+    "active48": [
+      2857,
+      1094,
+      323
+    ],
     "blank16": [
       1664,
       512,
@@ -42,6 +52,16 @@
     ]
   },
   "files": {
+    "active16": {
+      "graph.json": "85eee5f7f3fbe6593fe82ff90b7b2da65676601c9f9bacb5a19395f25f81d467",
+      "image.png": "90483b43f69c331c1361641fed7bd27efba96ade8c14a461981b815ea27204a7",
+      "receipt.json": "2669a80807d7bbc2f8d8b4fa2f17aaf2590f398c02690ef03138b8b2de858336"
+    },
+    "active48": {
+      "graph.json": "110393d96f436519ea4893f3916ba435e7d7777877f2eabb565e87de98ad1204",
+      "image.png": "5763ba8dc75c4024fc7457ed56eb06b8b44cbfedd0745f642f55d1bb6b558a49",
+      "receipt.json": "61a6bc03c399fcdfe29045574ffa96b8e53ae46c4e060d5097dbae3ba5e89a22"
+    },
     "blank16": {
       "graph.json": "b160374dd3820774ce1cad5d8c4030945eca130451a9953079aa38ebfe727712",
       "guide.png": "12e96a0562a506d9e7b77c384b74e2116ebf10c1017ab35fec4e923c66ea145e",
@@ -56,11 +76,70 @@
       "image.png": "d7f1eea3cd69722e6dcdecf784d444aa65f35069e01a0bc5b178087e5821ece7",
       "receipt.json": "12df192bee722be33054c401ae54bf1c6bf2343c2a043d15f7ed7f0fbb327dcd"
     },
+    "compact_cast16_left45": {
+      "fields.json": "b844fc9601f3980af449e9be72c2a0199b9c052e5acef3e236afc8b03463100c",
+      "fields.npz": "870e41029cf2a181383617b5ed040f39f54b2436d10e05070fda38c9e6b37c57",
+      "graph.json": "1582468530c9b5beb66f2cdeb467f673c7e34054b9d9d44a54ed0b17ccdd82d8",
+      "guide.png": "87df9c89d140bc2e245f9ac1a412349cdcf692ccbedf385da34edded4635cf8a",
+      "image.png": "c594d856a8f446860632f6ff04b91cfcc795a2dffe1d8c276b1f23e2e3366637",
+      "receipt.json": "7f4e9d46d3c78aed26a8970484f770895d747fba959dfaaed12ac3a787cbc60b"
+    },
     "crop_cast16_left": {
+      "fields.json": "a9f1b74089bb1838fad817ff3a5fd487668adfc71c82a553879811aedbff0df0",
+      "fields.npz": "7602e46126dca1aa33a8e2f31935568f847f3a00f215d9c1c47b2cb0a0e028cc",
       "graph.json": "13d421c70d3e442dc0a7a85b2bfb413b38907f0fb21b97570dfa2e565dacef27",
       "guide.png": "6a6f9bc9094be860c52fa40bd83153b5fb6adfe811757c10532225c368e041e8",
       "image.png": "64228490579ed056e441a873afeb1068a32ff912f47eb5e2a7911f31eea09942",
       "receipt.json": "2898e06d5c302eab99d179bd19f04ff07e301fd247f624950eb1bd7c90911c16"
+    },
+    "crop_cast16_left45": {
+      "fields.json": "23cfebfd129cd767040aa1fa30b4bb54980884da1084bf66f5363e4070c401fb",
+      "fields.npz": "09183263be929cb520aea9ff6f12f8eb38553d3e8f87e5a2474ea3defacb75ca",
+      "graph.json": "ddf671e66ee3afcca2f960918be308a2da005247b97a0158986bdcfbfe3c4972",
+      "guide.png": "87df9c89d140bc2e245f9ac1a412349cdcf692ccbedf385da34edded4635cf8a",
+      "image.png": "f565e6f5df189aca2eea3ba76cf1ee44d60efe2da537c1081dd7bd4d80c8582e",
+      "receipt.json": "2a8169caacd97f77d0a8a90c68ee3612342e20049708be318c57d456e51cc9a8"
+    },
+    "crop_cast16_rear": {
+      "fields.json": "4c10828103b6a63e6c9cd49cc2592fef07f45ddd3ec323a489c88636ec8ffffe",
+      "fields.npz": "39ebe6eae0095ae87ccca7c0ea4d4acf9c5f286ef69be5f7a46e8b5b0666e59b",
+      "graph.json": "d003f7ce95d02f23d67492a2513b01eba5881827d7aa1d8c51051be9ac102b81",
+      "guide.png": "ec63fffdfa23193d156c581927dfe6d7a78682a5af6881e1e5690509ff54dbf7",
+      "image.png": "4b650a94fd3e99f5cef3d9308ff21226ffa46cfd98350640b753c8b2817cc65c",
+      "receipt.json": "9c2d33a45210a2cea87b44d3cba24c0326aced0a31bb15a27b42b17a90362736"
+    },
+    "direct4": {
+      "graph.json": "bf7f04c1ff90699ebf7b09aafe1a9e12b5cd672e7f1911a2a04415ac6b2f113a",
+      "image.png": "f34dfa4bd84bb7de402520e800e4892d3b483b096960ef5757aa7e29644330f5",
+      "receipt.json": "6441df59680cdd7458ccbe988e0bd7f1b8e649b5b482ef6fba3378a1c20a1278"
+    },
+    "direct4_front": {
+      "fields.json": "f4847fc803d56168f4bf6ad3af170d6d49d2e15053ae1879cc6a7ae2161d3ab0",
+      "fields.npz": "e76e512d6600da069a7340e790eb742a11b343a388732c07e3d7004bc79b4a3a",
+      "graph.json": "bf7f04c1ff90699ebf7b09aafe1a9e12b5cd672e7f1911a2a04415ac6b2f113a",
+      "image.png": "1735c43d069b8d31cdcdb57beda92c7f3f300f7a9b1e5b00636879ff72baa7b4",
+      "receipt.json": "a88d3261bdb968b6e5a91c0c50e688cc201b2f0c739bccbcee2143c759640e29"
+    },
+    "direct4_left": {
+      "fields.json": "f7143b4d0cde7c035dca06dfcc100704683666012bf059974e7d161e48225d5d",
+      "fields.npz": "935964fe92abbc6b777e7fe79066c485fabeeea800657162f180ce818bdc3b2a",
+      "graph.json": "bf7f04c1ff90699ebf7b09aafe1a9e12b5cd672e7f1911a2a04415ac6b2f113a",
+      "image.png": "fe6f14a0b592ca0cde18fc6b34aa92f118fc444c512d1f7a0ab4834bb66b733c",
+      "receipt.json": "65c53ea4cc642926fce35c1355c277c3151bae69013be8aaade64ea67362d21a"
+    },
+    "direct4_left45": {
+      "fields.json": "8595a01de56bb47f39a49c397053b2c485e74b198b14c1f7851bb86436facd51",
+      "fields.npz": "c427e113c4799a3d16af6163c2312c820d581364b8ff94ea04d8300af8ccfa39",
+      "graph.json": "bf7f04c1ff90699ebf7b09aafe1a9e12b5cd672e7f1911a2a04415ac6b2f113a",
+      "image.png": "a0bc292da0eb1c5d30e506e4cea50e37130c88fd3db77258a7ce35eafbda0ba5",
+      "receipt.json": "7b58f5ab67deff800327f25b5500dcbbd7bf6879061121878ae27e3b43668d3f"
+    },
+    "direct4_rear": {
+      "fields.json": "c23061ba46e74bcefb52ae3b4843096b96779017ed7db3b9e03fa77577453c64",
+      "fields.npz": "31789767ced8809ea54dd455d936891d2268022b73d0860b9efa5a77bfd24e71",
+      "graph.json": "bf7f04c1ff90699ebf7b09aafe1a9e12b5cd672e7f1911a2a04415ac6b2f113a",
+      "image.png": "006dbf9703854dc902d807ada4d0f9a7a35db67efe957a27c460303c2d8f2acf",
+      "receipt.json": "351bfd194d42d9c6bfbf165a3c1a05e44faf3fb1c96426407fb18aa865a89a11"
     },
     "flat16": {
       "fields.json": "b806f7b546bb9f6d5e630776972bf04ee2a81b123ea44808a14c210f2ea7893b",
@@ -85,12 +164,25 @@
       "image.png": "6bc446347b82dfb3dab771eac831e32d169597265d5f0a440ab9fcf0efa9cf82",
       "receipt.json": "b85d15a572ff7e155cce19973cc11722ef3aedbcd59c4ee72d5bec8d54537f21"
     },
+    "guided_cast16_left45": {
+      "fields.json": "097d12fd1230e56d132a97ccb1adcf00aeceae5c3229519f565061e871168724",
+      "fields.npz": "8f683f5aaeee096ec940a746eaa10e9d55697c8c22d503f25e6b1039aef58a97",
+      "graph.json": "f1a3052f93656b07133b5dcc6daabdd4912194151b799a22843b582afa37b74c",
+      "guide.png": "87df9c89d140bc2e245f9ac1a412349cdcf692ccbedf385da34edded4635cf8a",
+      "image.png": "dd372c277223171e8ba5a23d95af0b763937c94b019ff7105283ec2894a089c9",
+      "receipt.json": "049890459123936abd6c3956c631e9a2c9be9db48ed4817f8bd8a1fbe0a7402a"
+    },
     "ink16": {
       "fields.json": "41a22a22897081cbf48af4ff6bc38bc888813e3a71d42d0c4f4d769d14b0dfcc",
       "fields.npz": "ff007921587c93707e83a9f62002ac18003382c6dfa692ef97cdc3347bca127e",
       "graph.json": "47bdd4bee03f6ab623a1e9e6a4e3d359d2189b584e847a3e35d78284a58f8525",
       "image.png": "7f7178a65c9a87a26a158550bcb8a7317bab31dd265fec75c720daea127fd153",
       "receipt.json": "65c1500ba2ddb7c4892374c61ddc6eab42ace42a477983d740616559cd46369a"
+    },
+    "orbit4": {
+      "graph.json": "ea054deb83a4b84fea5c42a174880b73b68cf44467706142b28f3329382e21c8",
+      "image.png": "c77b045fb5adf37a5199fde5b9890e1a416b5fbe227171b2be5c8016e1606482",
+      "receipt.json": "82be54970ff795b27c9491c96605f6654eeef5d6a8634fa122feef220f77f0dc"
     },
     "photo16": {
       "fields.json": "3a551c98f63ff39b4e05008064b171b0c22af7a403b1124621ab04cb89b3b01c",
@@ -129,6 +221,19 @@
     }
   },
   "groups": {
+    "active16": {
+      "jobs": [
+        "active16"
+      ],
+      "title": "Orla \u00b7 athletic 16 MP"
+    },
+    "active48": {
+      "finding": "Same direct front, prompt, sampler and seed as 16 MP. Check the lid margin, mouth, wrists and lit cheek.",
+      "jobs": [
+        "active48"
+      ],
+      "title": "Orla \u00b7 athletic 48 MP"
+    },
     "blank16": {
       "jobs": [
         "blank16"
@@ -141,11 +246,37 @@
       ],
       "title": "Mannequin + portrait"
     },
+    "compact_cast16_left45": {
+      "finding": "Discarded shape study. This comparison has no part in the direct reconstruction.",
+      "jobs": [
+        "compact_cast16_left45"
+      ],
+      "title": "45\u00b0 \u00b7 smaller front"
+    },
     "crop_cast16_left": {
       "jobs": [
         "crop_cast16_left"
       ],
       "title": "Profile \u00b7 face crop"
+    },
+    "crop_cast16_left45": {
+      "jobs": [
+        "crop_cast16_left45"
+      ],
+      "title": "45\u00b0 \u00b7 face crop"
+    },
+    "crop_cast16_rear": {
+      "jobs": [
+        "crop_cast16_rear"
+      ],
+      "title": "Back \u00b7 face crop"
+    },
+    "direct4": {
+      "finding": "One render with the signed clothed sheet and supplied face. Native panels are preserved without retouching.",
+      "jobs": [
+        "direct4"
+      ],
+      "title": "Orla \u00b7 direct sheet"
     },
     "flat16": {
       "jobs": [
@@ -165,11 +296,24 @@
       ],
       "title": "Guided profile"
     },
+    "guided_cast16_left45": {
+      "jobs": [
+        "guided_cast16_left45"
+      ],
+      "title": "45\u00b0 \u00b7 full front"
+    },
     "ink16": {
       "jobs": [
         "ink16"
       ],
       "title": "Colour transfers"
+    },
+    "orbit4": {
+      "finding": "Reject as a rotation. Two repeated directions and changed background.",
+      "jobs": [
+        "orbit4"
+      ],
+      "title": "Orla \u00b7 missing views trial"
     },
     "photo16": {
       "jobs": [
@@ -182,6 +326,17 @@
         "photo48"
       ],
       "title": "LCM 48 MP"
+    },
+    "primary": {
+      "calibrate": true,
+      "finding": "Signed design and supplied portrait. Appearance study. The direct panel pixels have only white margins added for measurement.",
+      "jobs": [
+        "direct4_front",
+        "direct4_left45",
+        "direct4_left",
+        "direct4_rear"
+      ],
+      "title": "Orla \u00b7 direct four"
     },
     "ring": {
       "calibrate": true,
@@ -213,13 +368,25 @@
     }
   },
   "notes": {
+    "active16": "Open palms, bare brow ridges and a more defined waist. The forehead and cheek on image left catch more light. Inspect the lids and lower blue border.",
+    "active48": "The face, shoulders and spacing of fingers change slightly at the larger size. Fine lip texture, a hot forehead and a shaded lower blue border remain. A complete native frame.",
     "blank16": "Suppressing facial shading in the dummy reverses the lighting and deepens the chin shadow. The silhouette stays fixed and the portrait smile is still missing.",
     "cast16": "The fixed guide clears the hip sides and keeps the spacing of the hands. The jaw and expression follow the dummy. A dark patch remains under the chin and the upper blue reads as raised.",
+    "compact_cast16_left45": "Archived. The pose dummy already altered the approved build. This shot was in flight at diagnosis.",
     "crop_cast16_left": "Changing only the second input to a head crop removes the extra fingers and reduces backdrop mottling. Check the pointed lower tip of the upper colour on the far side and the shoulder highlight.",
+    "crop_cast16_left45": "Crucial failure. It cleans up the background but invents a connecting hip band across the bare gap. Keep these pixels out of the texture.",
+    "crop_cast16_rear": "Stable stance. The bright rim on both sides of the back and the scalp is unsuitable for direct albedo. Check the right hand and two blue side slivers against the guide.",
+    "direct4": "The full signed design restores the waist and hip line. H3 kept the original arm position. Check the hands touching the thighs, directional lighting, and the blue edges before fitting.",
+    "direct4_front": "Full body and facial reference. Compare the waist, shoulder line, freckles and expression with the sources. The hands nearly meet the thighs.",
+    "direct4_left": "Side profile from the direct sheet. Check the nose, chest projection, ankle separation and hand against the thigh.",
+    "direct4_left45": "Check the junction of the far arm with the torso. The hip remains clear.",
+    "direct4_rear": "Rear stance from the direct sheet. The outer hips are clear and no back band is present.",
     "flat16": "The flat-light instruction on its own leaves a strong cast across the nose and distinct waist edging. Small bright points remain on the forehead and bridge.",
     "guided_cast16_high": "Follows the elevated guide, including the hand overlap and projected shape of the colour. Check the lit scalp, neck shadow and the extra blue spot under the arm.",
     "guided_cast16_left": "The profile follows the broad pose but exposes far fingers beyond the front of the hip. The white background has blocks and streaks. The stronger skin mottling is unverified.",
+    "guided_cast16_left45": "The stance stays close. Notice the speckling of the backdrop and lower legs, fingers of the far hand, slight upward chin and neck shadow.",
     "ink16": "The transfer wording brings the upper discs inside the contour. The lower area still forms a waistband. Compare the eye colour and chin shadow.",
+    "orbit4": "Requested L 135, R 135, Right, R 45. The first and last views returned to the back and front. Background detail also appeared. Excluded from the fit.",
     "photo16": "LCM smooths the cheeks and leaves a distinct band of freckles below the former hairline. Round chest panels have a dark lower edge.",
     "photo48": "The larger output keeps the smile and smooths transitions. A white highlight on the forehead and a dark right cheek are baked into the colour. The high waist covers the navel.",
     "texture16": "Spectral sampling with a texture pass gives more local contrast around the mouth and eyelids. It also invents shine, a waistband, teardrop panels and a visible edge of the backdrop.",

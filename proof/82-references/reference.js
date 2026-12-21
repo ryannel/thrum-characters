@@ -286,7 +286,8 @@ function draw(){
       if(f.form)label.push(f.angle.join('° / ')+'° · '+(s[channels[i]]==='design'?'Signed sheet':'Prescribed camera'))
       else if(f.sample)label.push(f.sample.views[+s[channels[i]].startsWith('oblique')]+' · native window')
       else if(s[channels[i]].startsWith('mesh'))label.push('Mannequin · inferred')
-      else if(s[channels[i]]!=='colour')label.push(({guide:'Camera guide',deviation:'Fixed camera',candidate:'Interior only'})[s[channels[i]]]||'Predicted · RGB coordinates')
+      else if(s[channels[i]]!=='colour')label.push(({guide:'Camera guide',deviation:'Fixed camera',candidate:'Interior only',
+        spot:'Input · extra colour',control:'Normal change · 0–12°',controlZ:'Depth change · 0–5%'})[s[channels[i]]]||'Predicted · RGB coordinates')
       if(f.projectionFit)label.push('Outline '+f.projectionFit.yaw+'° / '+f.projectionFit.pitch+'°')
       else if(f.camera)label.push('Joints '+f.camera.yaw+'° / '+f.camera.pitch+'°')
     }
@@ -456,26 +457,43 @@ function showH3(){
   const pick=k=>set['h3-'+k]?.key
   const i=rows[1].h3Study?1:0,f=frame(i),id=s[names[i]],v=s[angles[i]]
   const at=(f.form||f.mesh)?v:'Front'
-  pair('Design fit',pick('shape'),pick('shape'),'Fit',{u:'Left',v:'Left',l:'design'})
-  pair('Withheld',pick('rest'),pick('shape'),'Fit',{u:'L 45',v:'L 45',l:'difference',r:'difference'})
-  pair('Mannequin',pick('form'),pick('form'),'Fit',{u:at,v:at,r:'labels'})
-  pair('Layer vs normals',pick('form'),pick('form'),'Torso',{u:at,v:at,l:'labels',r:'normal'})
-  pair('Layer vs depth',pick('form'),pick('form'),'Torso',{u:at,v:at,l:'bands',r:'depth'})
-  pair('Portrait',pick('guide'),f.form||f.sample?pick('cast16'):id,'Face',{v:f.form||f.sample?'Front':v})
-  pair('Prompt',pick('portrait'),pick('photo48'))
-  pair('Resolution',pick('photo16'),pick('photo48'))
-  pair('Sampler',pick('photo16'),pick('texture16'))
-  if(pick('flat16')){
-    pair('Light',pick('texture16'),pick('flat16'))
-    pair('Crops',pick('flat16'),pick('tight16'))
-  }else pair('Light + crops',pick('texture16'),pick('tight16'))
-  pair('Colour',pick('tight16'),pick('ink16'),'Torso')
-  pair('First guided front',pick('cast16'),pick('cast16'),'Fit',{l:'guide'})
-  pair('Face guide',pick('cast16'),pick('blank16'),'Face')
-  pair('35° above',pick('words_cast16_high'),pick('guided_cast16_high'),'Fit',{u:'High',v:'High'})
-  pair('Profile crop',pick('guided_cast16_left'),pick('crop_cast16_left'),'Fit',{u:'Left',v:'Left'})
-  pair('Turn',pick('ring'),pick('ring'),'Fit',{u:'Front',v:'Left',free:1})
-  pair('Skin samples',pick('pores'),pick('pores'),'Fit',{u:'Cheek',v:'Cheek',r:'obliqueColour'})
+  const fresh=['direct','signed'].includes(f.study?.source)
+  const turn=pick('final')||pick('sweep')||pick('primary')
+  const anchor=pick('active16')||pick('primary')
+  if(turn){
+    pair('Design',set['signed-design']?.key,anchor,'Fit')
+    pair('First sheet',pick('primary'),pick('primary'),'Fit',{u:'Front',v:'Left',free:1})
+    pair('Face',pick('guide'),anchor)
+    pair('Brow & lashes',pick('primary'),anchor)
+    pair('16 vs 48 MP',pick('active16'),pick('active48'))
+    pair('Hands',pick('active16'),pick('active48'),'Hand')
+    if(turn!==pick('primary'))pair('Rotation',turn,turn,'Fit',{u:'Front',v:'Left',free:1})
+    pair('Sheet failure',pick('direct4'),pick('orbit4'),'Fit',{u:'Sheet',v:'Sheet'})
+  }
+  if(fresh){
+    pair('Earlier tests',pick('photo16'),pick('texture16'))
+  }else{
+    pair('Design fit',pick('shape'),pick('shape'),'Fit',{u:'Left',v:'Left',l:'design'})
+    pair('Withheld',pick('rest'),pick('shape'),'Fit',{u:'L 45',v:'L 45',l:'difference',r:'difference'})
+    pair('Mannequin',pick('form'),pick('form'),'Fit',{u:at,v:at,r:'labels'})
+    pair('Layer vs normals',pick('form'),pick('form'),'Torso',{u:at,v:at,l:'labels',r:'normal'})
+    pair('Layer vs depth',pick('form'),pick('form'),'Torso',{u:at,v:at,l:'bands',r:'depth'})
+    pair('Portrait',pick('guide'),f.form||f.sample?pick('cast16'):id,'Face',{v:f.form||f.sample?'Front':v})
+    pair('Prompt',pick('portrait'),pick('photo48'))
+    pair('Resolution',pick('photo16'),pick('photo48'))
+    pair('Sampler',pick('photo16'),pick('texture16'))
+    if(pick('flat16')){
+      pair('Light',pick('texture16'),pick('flat16'))
+      pair('Crops',pick('flat16'),pick('tight16'))
+    }else pair('Light + crops',pick('texture16'),pick('tight16'))
+    pair('Colour',pick('tight16'),pick('ink16'),'Torso')
+    pair('First guided front',pick('cast16'),pick('cast16'),'Fit',{l:'guide'})
+    pair('Face guide',pick('cast16'),pick('blank16'),'Face')
+    pair('35° above',pick('words_cast16_high'),pick('guided_cast16_high'),'Fit',{u:'High',v:'High'})
+    pair('Profile crop',pick('guided_cast16_left'),pick('crop_cast16_left'),'Fit',{u:'Left',v:'Left'})
+    pair('Turn',pick('ring'),pick('ring'),'Fit',{u:'Front',v:'Left',free:1})
+    pair('Skin samples',pick('pores'),pick('pores'),'Fit',{u:'Cheek',v:'Cheek',r:'obliqueColour'})
+  }
   if(f.sample){
     for(const [name,l,r] of [['Same rays','colour','obliqueColour'],['Broad','broad','obliqueBroad'],
         ['Fine','fine','obliqueFine'],['Round trip','fine','returnFine'],['Half size','fine','halfFine'],['1 px shift','fine','offsetFine']]){
@@ -491,6 +509,11 @@ function showH3(){
     pair('Depth',id,id,'Torso',{u:v,v,r:'nearDepth'})
     pair('Normals',id,id,'Torso',{u:v,v,r:'nearNormal'})
     pair('Edges',id,id,'Torso',{u:v,v,r:'nearBend'})
+    if(f.control?.clear){
+      pair('Test spot',id,id,'Waist',{u:v,v,l:f.images.spot?'spot':'nearNormal',r:'control'})
+      if(f.images.controlZ)pair('Depth change',id,id,'Waist',{u:v,v,l:'spot',r:'controlZ'})
+    }
+    if(f.images.excluded)pair('Excluded',id,id,'Torso',{u:v,v,l:'nearNormal',r:'excluded'})
     if(f.mesh){
       pair('Normals vs mesh',id,id,'Torso',{u:v,v,l:'nearNormal',r:'meshNormal'})
       pair('Depth vs mesh',id,id,'Torso',{u:v,v,l:'nearDepth',r:'meshDepth'})
@@ -566,7 +589,9 @@ function showH3(){
   }
   if(f.control?.clear){
     $('reason').textContent+=' Adding a flat blue test mark to the abdomen changed the predicted normals at its edge by '+f.control.median+'° median and '+f.control.p90+'° at the 90th percentile.'
-    if(f.control.outer!=null)$('reason').textContent+=' Distant foreground changed by '+f.control.outer+'°. Median depth change at the mark was '+pct(f.control.zMedian)+' of the depth span.'
+    if(f.control.outer!=null)$('reason').textContent+=' Distant foreground changed by '+f.control.outer+'°. Median depth change at the mark was '+pct(f.control.zMedian)+' of the depth span versus '+pct(f.control.zOuter)+' farther away.'
+    if([s.l,s.r].includes('control'))$('reason').textContent+=' Bright areas show a larger change in normal direction, from black at 0° to white at 12°.'
+    if([s.l,s.r].includes('controlZ'))$('reason').textContent+=' Depth change uses the same torso camera. The scale runs from 0 to 5% of the depth span.'
   }
 }
 function angleEvidence(){
@@ -596,7 +621,7 @@ async function update(){
     options(p.get('.view'),row.views.map(k=>[k,display(k)]),s[angles[i]],v=>useView(i,v))
     const channelLabels={micro:'Finest residual',broad:'Broad structures',middle:'Middle band',fine:'Fine band',confidence:'Export support',skin:'Skin proxy',transfer:'Colour eligibility',canonical:'Decoded normals',four:'4 cardinal views',six:'6 with rear angles',eight:'All 8 views',nominal:'Centred on outline',shift:'Centred on skull',search:'Full mask search'}
     channelLabels.bend='Normal change'
-    if(row.h3Study)Object.assign(channelLabels,{guide:'3D camera guide',nearNormal:'Torso normals',nearDepth:'Torso depth',nearBend:'Torso change',normal:'Normals',depth:'Relative depth',control:'Added colour test',deviation:'Guide mismatch',candidate:'Interior colour'})
+    if(row.h3Study)Object.assign(channelLabels,{guide:'3D camera guide',nearNormal:'Torso normals',nearDepth:'Torso depth',nearBend:'Torso change',normal:'Normals',depth:'Relative depth',control:'Normal change · spot',controlZ:'Depth change · spot',spot:'Test input',excluded:'Fit exclusions',deviation:'Guide mismatch',candidate:'Interior colour'})
     if(row.form)Object.assign(channelLabels,{colour:'Plain surface',normal:'Mesh normals',depth:'Mesh depth',labels:'Small colour layer',bands:'Wide colour layer',design:'Signed sheet',difference:'Outline error',blocking:'H3 position guide'})
     if(f.mesh)Object.assign(channelLabels,{meshDepth:'Mannequin depth',meshNormal:'Mannequin normals',meshLabels:'Mannequin colour layer'})
     if(f.sample)for(const [prefix,label] of [['oblique',f.sample.views[1]],['half','Half size'],['offset','1 px shift'],['return','Round trip']])
@@ -1138,8 +1163,9 @@ const sheetViews={
   shift:['±1% shift','colour-tolerance','Front','one','tolerance']
 }
 function menu(current){
-  const h3=catalog.orla?.['h3-ring']||catalog.orla?.['h3-photo16']
-  if(h3)button($('people'),'H3 Image',()=>navigate({person:'orla',a:catalog.orla['h3-guide'].key,b:h3.key,region:'Face'}),s.b===h3.key)
+  const h3=catalog.orla?.['h3-final']||catalog.orla?.['h3-sweep']||catalog.orla?.['h3-active16']||
+    catalog.orla?.['h3-primary']||catalog.orla?.['h3-photo16']
+  if(h3)button($('people'),'H3 Image',()=>navigate({person:'orla',a:catalog.orla['h3-primary']?.key||catalog.orla['h3-guide'].key,b:h3.key,region:'Fit'}),s.b===h3.key)
   const signed=catalog.orla?.['signed-design']?.lineup
   if(signed)button($('people'),'Signed designs',()=>navigate({looks:signed}),s.looks===signed)
   const looks=catalog.orla?.fieldlook2?.revised||catalog.orla?.fieldlook2?.lineup
@@ -1647,10 +1673,11 @@ async function start(){
       div.append(p)
       for(const v of row.views){
         const f=row.frames[v],details=document.createElement('details'),summary=document.createElement('summary')
-        summary.textContent=v+' · '+f.study.sampler+' · '+f.size.join(' × ')+' · '+f.seconds+' s · prompt and provenance'
+        summary.textContent=v+' · '+f.study.sampler+' · '+f.size.join(' × ')+' · '+f.seconds+(f.origin?' s for sheet':' s')+' · prompt and provenance'
         details.append(summary,document.createTextNode(f.study.prompt))
         const info=document.createElement('p')
-        info.textContent='Original '+f.source+' · Graph '+f.graph+' · '+Object.keys(f.guides).join(', ')+(f.maps?' · Fields '+f.maps:'')
+        info.textContent='Original '+f.source+' · Graph '+f.graph+' · '+Object.keys(f.guides).join(', ')+(f.maps?' · Fields '+f.maps:'')+
+          (f.origin?' · Source '+f.origin.sheet+' · Window '+f.origin.box.join(', ')+' · '+f.origin.pixels:'')
         details.append(info)
         div.append(details)
       }

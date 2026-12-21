@@ -61,18 +61,158 @@ def take(src, name, crop=None, size=None):
     return name
 
 
-def from_result(name, face_only=False):
+def from_result(name, method):
     src = HERE / name / "image.png"
     if digest(src) != json.loads((src.parent / "receipt.json").read_bytes())["sha256"]:
         raise ValueError("Wrong front")
-    if face_only:
+    if method=="crop":
         if name != "cast16":
             raise ValueError("Review facial bounds for this anchor first")
         return take(src, name + "_face.png", crop=(1280, 150, 2050, 970))
+    if method=="compact":
+        return take(src, name + "_small.png", size=(1024,1536))
     return take(src, name + "_guide.png", size=(2048, 3072))
 
 
 def design(name):
+    if name.startswith(("turn16_", "turn48_", "base16_", "base48_")):
+        # A single common Orla anchor for the entire sweep. No chained edits.
+        family,view=name.split("_")
+        base="active16" if family.startswith("turn") else "active48"
+        size=SIZE if family.endswith("48") else STD
+        yaw,pitch=VIEWS[view]
+        if view not in DIRECTIONS:
+            raise ValueError("The original front is the anchor")
+        guide=HERE/base/"image.png"
+        origin=json.loads((guide.parent/"receipt.json").read_bytes())
+        if (origin["variant"]!=base or origin["study"].get("source")!="direct" or
+                origin["inputs"]!={"direct4_front.png":"1735c43d069b8d31cdcdb57beda92c7f3f300f7a9b1e5b00636879ff72baa7b4"}
+                or digest(guide)!=origin["sha256"]):
+            raise ValueError("Check stationary subject and anchor")
+        filename=base+".png"
+        if (INPUT/filename).exists():
+            if digest(INPUT/filename)!=origin["sha256"]:
+                raise ValueError("Refusing to replace an anchor")
+        else:
+            shutil.copyfile(guide,INPUT/filename)
+        tilt=(f"{abs(pitch)} degrees {'above' if pitch>0 else 'below'} horizontal, aimed at the waist"
+              if pitch else "level at waist height")
+        change=f"Move only the camera {abs(yaw)} degrees around her, {tilt}."
+        prompt=(
+            "The 26 year old athlete in <Picture 1> is <Subject 1>. The target image is a single full-length "
+            "photograph of <Subject 1> taken simultaneously by a second camera during the same 3D scan. "
+            +DIRECTIONS[view]+" "+change+" "
+            "Her pose is frozen. Keep the same head, neck, shoulders, hips, feet and hands aligned in that pose. "
+            "Straight arms angle away from the torso 22 degrees from vertical. The fingers are relaxed and slightly "
+            "separated, pointing down. Open palms face in the same direction as her chest. The subject does not "
+            "turn to look at the camera. Preserve her exact identity and proportions, the same strong shoulders, "
+            "full projecting bust, narrow athletic waist, rounded hips, powerful thighs and calves. Same facial "
+            "features, green eyes and expression. Fully bald, completely bare brow ridges, bare pink lid margins "
+            "without lash hair. No eyebrow hair or stubble. Preserve her freckles and natural skin variation. "
+            "The exact same flat opaque cobalt pigment remains on her skin throughout. Two separate round patches "
+            "fully cover the chest and a low tapered patch covers the entire pelvis and extends under to a fully "
+            "covered rounded seat. Clear outer hips and back above the seat. The blue has zero thickness with "
+            "smooth uninterrupted shading across its edges. No seams, ridges or straps. "
+            "One subject, same magnification, long lens, crown to soles, all fingertips inside the frame. "+FLAT)
+        return dict(prompt=prompt,guides=[filename],sampler="texture",size=size,view=view,
+                    angle=[yaw,pitch],source="direct")
+    if name in ("active16","active48"):
+        guide=HERE/"direct4_front"/"image.png"
+        origin=json.loads((guide.parent/"receipt.json").read_bytes())
+        if (origin["origin"]["pixels"]!="f34dfa4bd84bb7de402520e800e4892d3b483b096960ef5757aa7e29644330f5"
+                or digest(guide)!=origin["sha256"]):
+            raise ValueError("Restore the selected direct front")
+        filename=take(guide,"direct4_front.png")
+        prompt=(
+            "The adult woman in <Picture 1> is <Subject 1>. The target image is a single unretouched full-body "
+            "photograph of this same 26 year old athlete during a cross-polarised 3D scan, seen straight on. "
+            "Make her completely hairless, including her face. Both brow ridges show only continuous, softly freckled "
+            "bare skin from temple to nose. No eyebrow hair or dark brow pigment at all. Both upper and lower eyelids "
+            "have bare, fine pink rims without eyelashes or liner. Preserve the natural lids and crease over the green "
+            "eyes. Smooth bald scalp and bare ears. Keep her exact facial proportions, nose, jaw, smile and expression. "
+            "Give her a more athletic and curvier physique while preserving her height and face. Rounded deltoids with "
+            "visible separation at the upper arms, a narrower ribcage tapering into a distinctly defined waist, a flat "
+            "athletic abdomen with soft oblique lines and subtle muscle definition. Keep her very full naturally "
+            "projecting bust. Full high rounded hips and powerful sculpted thighs taper towards the knees, firm calves. "
+            "Keep the exact opaque cobalt-blue pigment shapes from <Picture 1> covering her chest, pelvis and seat. "
+            "Clear outer hips. The colour lies flat, with uninterrupted surface shading at its boundary. "
+            "Both straight arms now angle out 22 degrees away from her sides with open hands clear of her hips. "
+            "Palms point at the camera, finger tips down slightly separated, thumbs out. Neutral stance and parallel bare "
+            "feet hip width apart. Waist-height long lens, frame from crown to toes with a small clear margin all around. "
+            "Clinical daylight colour photograph with the even exposure of a polarised light tent. White fill above, "
+            "below and all around the lens and subject, equal light on both sides, matte diffuse skin, no glare, hot spots "
+            "or cast shadows. Preserve actual pores, small freckles of uneven size and colour, natural creases around "
+            "knuckles and joints, subtle capillaries. No makeup, smoothing, added sharpness or film grain. "
+            "All in focus on seamless uniform pale grey. No writing.")
+        return dict(prompt=prompt,guides=[filename],sampler="texture",size=SIZE if name=="active48" else STD,
+                    view="front",angle=[0,0],source="direct")
+    if name in ("orbit4","tilts2"):
+        guide=HERE/"direct4"/"image.png"
+        if digest(guide)!="f34dfa4bd84bb7de402520e800e4892d3b483b096960ef5757aa7e29644330f5":
+            raise ValueError("Restore the selected direct sheet before expanding the orbit")
+        filename=take(guide,"direct4_small.png",size=(3584,1536))
+        if name=="orbit4":
+            layout=["left135","right135","right","right45"]
+            shot=(
+                "The target image is the four missing views in this 3D modelling turnaround. "
+                "Make ONE wide horizontal row of FOUR equally spaced, uncropped, head-to-toe photographs. "
+                "All cameras are level at waist height. These are four new camera positions. Left to right, "
+                "first a BACK three-quarter view, 135 degrees, facing away and towards image LEFT, see her back and one ear. "
+                "Second a BACK three-quarter view from the other side, facing away and towards image RIGHT, see her back "
+                "and the other ear. Third a true side profile facing RIGHT, her nose points horizontally to the RIGHT edge, "
+                "one eye is visible. Fourth a FRONT three-quarter view facing towards us and to image RIGHT, both eyes visible. "
+                "The first two frames show the back of her head and her heels. The last two show her nose pointing right. ")
+            size=(7168,3072)
+        else:
+            layout=["high","low"]
+            shot=(
+                "The target image is a two-view full body photographic reference for 3D reconstruction. Exactly TWO "
+                "equally wide panels side by side. Left panel, the camera is high ABOVE her, looking DOWN 35 degrees "
+                "in the front three-quarter view, her nose points towards image LEFT and towards us. Show the top of "
+                "the scalp, shoulders, nose, toes and floor. She looks at the horizon, not up at the lens. "
+                "Right panel, the other camera photographs her through a clear glass platform from low BELOW her, looking "
+                "UP 35 degrees in rear three-quarter view, facing AWAY and towards image RIGHT. See the undersides of both "
+                "feet, the back of her head and her back. No floor line or reflection. No part of her face visible in this panel. ")
+            size=(4096,3072)
+        prompt=(
+            "The same adult woman in all four photographs of <Picture 1> is <Subject 1>. "+shot+
+            "The camera moves around <Subject 1> and her pose stays exactly as in the photographs. Head and feet face "
+            "the same direction as her torso. Her arms hang relaxed with a narrow gap to the thighs and fingers down. "
+            "Copy her fit and curvy proportions, naturally projecting full bust, defined waist, rounded hips, strong thighs "
+            "and calves exactly from <Picture 1>. Keep her very same face, slight smile, fine freckles, bald scalp, bare ears "
+            "and feet. Keep the opaque blue markings from <Picture 1>, two round chest patches and a tapered front pelvic "
+            "patch continuing below to full seat coverage. Unbroken clear skin on both outer hips, shoulders and back above "
+            "the waist. Pigment only, flush, no bands, straps, pressure or seams. Preserve the same natural diffuse colour, "
+            "flat and even cross-polarised studio light, without glare, rim light or cast shadows. Long lens, constant scale, "
+            "whole figure in focus, seamless pale neutral background without text. Clear margins around the crown and feet.")
+        return dict(prompt=prompt,guides=[filename],sampler="texture",size=size,view="sheet",
+                    layout=layout,source="direct")
+    if name=="direct4":
+        prompt=(
+            "The adult woman shown four times in <Picture 1> is <Subject 1>. The portrait in <Picture 2> is <Subject 2>. "
+            "The target image is a precise photographic full body turnaround for a 3D character modelling studio. "
+            "Keep the composition of <Picture 1>, one horizontal row of FOUR equally spaced full-length views of the SAME "
+            "26 year old woman on an even white cyclorama. Left to right, exactly front, front three-quarter facing "
+            "45 degrees towards image left, exact 90 degree profile facing image left, exact rear with both heels visible. "
+            "Only the camera moves. Fixed waist-height long lens, constant scale, equal crown height and common ground line. "
+            "Preserve the distinctive fit and curvy athletic silhouette in <Picture 1>. She has strong rounded shoulders, "
+            "subtle deltoid and arm definition, a very full naturally projecting bust with the same forward reach visible in "
+            "the side view of <Picture 1>, a defined narrow waist, a flat gently toned abdomen, rounded hips, strong full "
+            "thighs tapering to the knees and defined calves. Balanced erect posture with a relaxed lower back. "
+            "Take her facial identity, green eyes, individual copper freckles, fair warm skin and slight closed mouth smile "
+            "from <Subject 2>. Use the exact same face, expression and build in every panel. Completely bald smooth scalp, "
+            "bare ears and feet, hairless body. Replace the green tank and shorts with flat opaque cobalt colour markings. "
+            "Two separate round opaque patches give full chest coverage. One compact opaque tapered pelvic marking "
+            "continues underneath to a rounded fully covered seat. The outer hips and back above the waist are clear. "
+            "Only the pigment changes across the edges. No straps, seams, folds, tightening or lift. "
+            "She holds the same low A pose in all four views. Feet hip width apart, knees straight, arms straight and about "
+            "22 degrees from vertical, relaxed separated fingers pointing down, palms facing forward with the chest. "
+            "Head, shoulders, hips, toes and gaze face together. Precisely one unmoving pose. "
+            "Unretouched, evenly exposed diffuse colour photography. Large cross-polarised sources surrounding the subject, "
+            "equal frontal fill on both sides, matte skin, fine natural variation, no highlights, shadows or reflections. "
+            "No writing. Show all four figures from the top of the head to the soles including all fingertips, clear margins.")
+        return dict(prompt=prompt,guides=["signed.png","portrait.png"],sampler="texture",
+                    size=(7168,3072),view="sheet",layout=["front","left45","left","rear"],source="signed")
     if name in ("cast16","blank16","pale16"):
         prompt = (
             "The grey mannequin in <Picture 1> is <Subject 1>. The adult woman in <Picture 2> is <Subject 2>. "
@@ -102,7 +242,7 @@ def design(name):
         return dict(prompt=prompt, guides=files, size=size, sampler=sampler,
                     lora=0, view="front")
     method, anchor, view = name.split("_")
-    files = [from_result(anchor, method=="crop")]
+    files = [from_result(anchor, method)]
     if method == "sheet":
         prompt = ("The woman in <Picture 1> is <Subject 1>. The target image is a contact sheet of four equally wide "
                   "full-length photographs of <Subject 1> in a single row. From left to right the views are straight front, "
@@ -116,7 +256,7 @@ def design(name):
     change = f"Orbit the camera {abs(yaw)} degrees so she faces image {az}, {tilt}."
     if view == "rear":
         change = "Orbit the camera 180 degrees at waist height."
-    if method in ("guided","crop"):
+    if method in ("guided","crop","compact"):
         style={"blank16":"blank","pale16":"pale"}.get(anchor,"form")
         files.insert(0,f"{view}_{style}.png")
         binding = ("The grey mannequin in <Picture 1> is <Subject 1>. The adult woman in <Picture 2> is <Subject 2>. "
@@ -140,7 +280,7 @@ def design(name):
     result=dict(prompt=binding + change + " " + DIRECTIONS[view] + " " + KEEP.split("The background")[0] +
                 "Keep her entire figure in focus, crown through soles with clear margins on all sides. " + FLAT,
                 guides=files, size=STD, sampler="texture", view=view, angle=[yaw, pitch])
-    if method in ("guided","crop"):
+    if method in ("guided","crop","compact"):
         result["source"]="form"
     return result
 

@@ -40,9 +40,49 @@ def checked(name, pinned):
             or r["modelLock"] != h3.digest(h3.HERE / "h3-models.json") or r["seed"] != h3.SEED
             or r["extensions"] != h3.digest(h3.HERE / "h3-turn-models.json") or r["design"] != h3.DESIGN):
         raise ValueError("Mismatched recipe or capture")
+    if "origin" in r:
+        from h3_panels import bounds,extract
+        origin=r["origin"]
+        sheet=origin["sheet"]
+        if not sheet.isalnum() or name!=sheet+"_"+spec["view"] or sheet==name:
+            raise ValueError("Invalid panel linkage")
+        src=checked(sheet,bank.read(INDEX)["files"][sheet])
+        layout=src["study"]["layout"]
+        if (src["graph"]!=r["graph"] or src["sha256"]!=origin["pixels"] or r["inputs"]!=src["inputs"]
+                or src["study"]["prompt"]!=spec["prompt"] or spec["source"]!=src["study"]["source"]
+                or spec["guides"]!=src["study"]["guides"] or spec["sampler"]!=src["study"]["sampler"]):
+            raise ValueError("Changed sheet or source")
+        with Image.open(ROOT/sheet/"image.png") as original, Image.open(base/"image.png") as tile:
+            box=bounds(original,layout)[layout.index(spec["view"])]
+            reference,at=extract(original,box)
+            if box!=r["crop"] or list(at)!=origin["position"] or not np.array_equal(np.asarray(tile),np.asarray(reference)):
+                raise ValueError("Altered source pixels in panel")
+        return r
     nodes = bank.read(base / "graph.json")
     if spec.get("lora") or any("lora" in v["class_type"].lower() for v in nodes.values()):
         raise ValueError("This study compares the base model only")
+    def one(kind):
+        node,=[v["inputs"] for v in nodes.values() if v["class_type"]==kind]
+        return node
+    files={Path(p).parent.name:Path(p).name for p in h3.LOCK["files"]}
+    if (one("UNETLoader")["unet_name"]!=files["diffusion_models"]
+            or one("CLIPLoader")["clip_name"]!=files["text_encoders"]
+            or one("VAELoader")["vae_name"]!=files["vae"]
+            or one("RandomNoise")["noise_seed"]!=r["seed"]):
+        raise ValueError("Weights or noise seed changed")
+    sched=one("BasicScheduler")
+    if [sched["scheduler"],sched["steps"],sched["denoise"]]!=["simple",6,1.0]:
+        raise ValueError("Unexpected sampling schedule")
+    sampler=nodes[one("SamplerCustomAdvanced")["sampler"][0]]
+    expected={"lcm":("SamplerLCM",dict(s_noise=1.1,s_noise_end=.9,noise_clip_std=0.)),
+              "texture":("H3RealismSampler",dict(mode="spectral + texture 8 (richest detail)",eta=.85,
+                          spectral_cutoff=.25,hf_scale=1.,detail=.07,texture_from=.55)),
+              "spectral":("H3RealismSampler",dict(mode="spectral 6 (fast, highest likeness)",eta=.85,
+                           spectral_cutoff=.25,hf_scale=1.,detail=.07,texture_from=.55)),
+              "euler":("KSamplerSelect",dict(sampler_name="euler"))}
+    kind,settings=expected[spec["sampler"]]
+    if sampler["class_type"]!=kind or any(sampler["inputs"].get(k)!=v for k,v in settings.items()):
+        raise ValueError("Sampler mismatch")
     cond, = [v["inputs"] for v in nodes.values() if v["class_type"] == "MiniMaxH3ImageConditioning"]
     guides = [nodes[cond[f"images.image_{i}"][0]]["inputs"]["image"] for i in range(1, len(spec["guides"])+1)]
     if (guides != spec["guides"] or set(r["inputs"]) != set(guides) or
@@ -50,10 +90,26 @@ def checked(name, pinned):
             r["size"] != spec["size"] or "vae" not in cond):
         raise ValueError("Check guide order, text and camera")
     for g, sha in r["inputs"].items():
-        if g in ("body.png", "portrait.png") and h3.digest(ROOT.parent / "h3" / g) != sha:
-            raise ValueError("Restore the original design guides")
-        if (g.endswith("_block.png") or spec.get("source")=="form" and g==guides[0]) and pinned.get("guide.png") != sha:
-            raise ValueError("Missing or altered camera guide")
+        if g in ("body.png", "portrait.png"):
+            path=ROOT.parent/"h3"/g
+        elif g in ("direct4_front.png","active16.png","active48.png"):
+            anchor=Path(g).stem
+            saved=bank.read(INDEX)["files"][anchor]
+            if saved["image.png"]!=sha or spec.get("source")!="direct":
+                raise ValueError("Changed capture anchor")
+            path=ROOT/anchor/"image.png"
+        elif g=="signed.png" and sha==h3.DESIGN:
+            path=ROOT/"inputs"/g
+        elif g.endswith("_block.png") or spec.get("source")=="form" and g==guides[0]:
+            path=base/"guide.png"
+            if pinned.get("guide.png")!=sha:
+                raise ValueError("Missing or altered camera guide")
+        elif g in ("shoulders_down.png","face_crop.png","cast16_guide.png","cast16_face.png","cast16_small.png","direct4_small.png"):
+            path=ROOT/"inputs"/g
+        else:
+            raise ValueError("Unregistered input guide")
+        if h3.digest(path)!=sha:
+            raise ValueError(f"Restore the verified guide {path.name}")
     return r
 
 
@@ -70,7 +126,7 @@ def box_for(im):
     return np.rint(stats[i, :4] * (np.array(im.size*2) / np.array(small.size*2))).astype(int).tolist()
 
 
-def prepare_frame(cache, name, pin, book):
+def prepare_frame(cache, name, pin, book, *, legacy=False):
     base = ROOT / name
     r = checked(name, pin)
     spec = r["study"]
@@ -93,10 +149,11 @@ def prepare_frame(cache, name, pin, book):
         from h3_metrics import channels
         fields = bank.read(base / "fields.json")
         if (fields["image"] != r["sha256"] or fields["sha256"] != pin["fields.npz"] or
-                fields["models"] != r["extensions"]):
+                fields["models"] != r["extensions"] or fields["view"]!=view):
             raise ValueError("Check field registration")
         with np.load(base / "fields.npz", allow_pickle=False) as arrays:
-            channels(cache, frame, working, arrays, fields)
+            channels(cache, frame, working, arrays, fields,
+                     base/"image.png" if not legacy and spec.get("source") in {"direct","signed"} else None)
         frame["maps"] = fields["sha256"]
     if name in book.get("eyes", {}):
         frame["focusEyes"] = book["eyes"][name]
@@ -112,7 +169,9 @@ def prepare_frame(cache, name, pin, book):
             for key,channel in (("meshNormal","normal"),("meshDepth","depth"),("meshLabels","labels")):
                 images[key]=f["images"][channel]
             frame["mesh"]=proof["mesh"]
-    if "angle" in spec:
+    if "origin" in r:
+        frame["origin"]=dict(r["origin"],box=r["crop"])
+    if "angle" in spec and spec.get("source") not in {"direct","signed"}:
         from camera_review import compare
         compare(frame, working)
     if "focusEyes" in frame and view == "front":
@@ -129,6 +188,7 @@ def publish(book, only=None):
         if only and key not in only:
             continue
         selected = {}
+        original = {} if key=="primary" else None
         for name in group["jobs"]:
             if name not in frames:
                 frames[name] = prepare_frame(cache, name, book["files"][name], book)
@@ -137,13 +197,23 @@ def publish(book, only=None):
             if angle in selected:
                 raise ValueError("Duplicate view")
             selected[angle] = f
+            if original is not None:
+                # Preserve the first torso report, including its exact source and framing.
+                prior = prepare_frame(cache,name,book["files"][name],book,legacy=True) if "controlZ" in f["images"] else f
+                original[angle]=prior
         if group.get("calibrate"):
             from h3_metrics import evaluate
             selected = evaluate(selected)
+            if original is not None:
+                original=evaluate(original)
         role = "h3-" + key
         data = dict(name="orla", role=role, kind="body", h3Study=group["title"], frames=selected,
                     inputs={"seed":h3.SEED, "design":h3.DESIGN}, stats={}, views=list(selected),
                     finding=group.get("finding", "Unapproved reference study"))
+        if original is not None:
+            old=cache.blob(bank.encode(dict(data,frames=original)), "json").split(".")[0]
+            if old!="5a877071f3d4e45f8d9f51ae1e7a08d8f4e44553a9aad8a611144976f5967895":
+                raise ValueError("Original torso report changed")
         ident = cache.blob(bank.encode(data), "json").split(".")[0]
         updates[role] = dict(title="H3 · " + group["title"], key=ident, views=data["views"], kind="body")
         print(key, ident)
@@ -163,9 +233,10 @@ def pin(names):
         for file, sha in book["files"].get(name, {}).items():
             if sha != files.get(file):
                 raise ValueError(f"Refusing replacement of {name}/{file}")
-        checked(name, files)
+        capture=checked(name, files)
         book["files"][name] = files
-        book["groups"].setdefault(name, dict(jobs=[name], title=TITLES.get(name, name.replace("_"," "))))
+        if not capture.get("origin"):
+            book["groups"].setdefault(name, dict(jobs=[name], title=TITLES.get(name, name.replace("_"," "))))
     h3.write(INDEX, book)
     return book
 

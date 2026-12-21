@@ -11,6 +11,7 @@ import requests
 import torch
 
 from h3 import digest, write, SERVER
+from h3_colour import spot
 
 LOCK = Path("h3-turn-models.json")
 
@@ -87,11 +88,7 @@ def main(names):
                     if suffix and record["view"] == "front":
                         # Negative control on clear abdomen. Only add an opaque mark to a copy.
                         # Preserve the local shading and use the exact same camera and pixel grid.
-                        rgb = np.asarray(img).copy()
-                        y, x = np.indices(rgb.shape[:2])
-                        circle = ((x-.5*img.width)**2 + (y-.53*img.height)**2) < (.05*img.width)**2
-                        rgb[circle] = (rgb[circle].mean(1)[:, None] * [.12, .36, .95]).astype("uint8")
-                        data[task+"_control"] = measure(processor, model, task, Image.fromarray(rgb), shape)
+                        data[task+"_control"] = measure(processor, model, task, spot(img), shape)
             record["seconds"][task] = round(time.monotonic()-start, 3)
             print(task, folder, record["seconds"][task], flush=True)
             if task == "pointmap":

@@ -7,7 +7,7 @@ description: Write MiniMax H3 Image prompts and build reproducible stills and mu
 
 Decide which image is being changed and which features may move. For Thrum, use [the casting decision](../thrum-casting/SKILL.md). A requested change of build or face creates a candidate. Keep the approved source and its private bytes intact until sign-off. A character name or a trigger learned by another checkpoint cannot reproduce a face here.
 
-For controlled figure turns, see [the first paired camera and skin checks](../../../proof/83-body/H3-TURN.md#camera-and-skin-checks). Anchor each angle at the same front. Use the matching rendered pose first. A correct outline can coexist with extra fingers, strong directional shadows and an invented skin pattern. Keep camera predictions, raw normals and mesh fields distinct. Check colour boundaries in at least one oblique before deciding that a flat mark is safe for the solver.
+For a character turn, use [the direct photographic study](../../../proof/83-body/DIRECT.md) first. Check a front and profile against the design, including the actual pose, palms, shape, colour boundaries and lighting. Keep one selected complete photograph as the common anchor. The [earlier controls](../../../proof/83-body/H3-TURN.md#camera-and-skin-checks) show that a posed guide can improve the requested angle while changing the character.
 
 ## Writing the prompt
 
@@ -41,9 +41,9 @@ Read [the evidence and sources](../../../proof/83-body/H3-TURN.md) before choosi
 
 Try a single sheet for continuity and separate frames for detail. State the reading order in words. In a single-view edit use one fixed anchor for the entire orbit. Each successive re-edit can accumulate a new identity, new fingers and a new camera. Use image-left or image-right for the nose and toes, identify the visible ear, palm or back of hand and state which limb hides the other. Specify azimuth separately from height and elevation. A named bearing in a prompt is a target.
 
-For difficult cameras test an orthographic dummy with nose, hands and feet. Assign the dummy only the camera, proportions, pose and opaque colour placement, then the photographic guide the actual person. Compare against the same target requested in words. Check for borrowed facial structure, material, camera scale and altered colour coverage. Use independent projected landmarks and a second view to check correspondence. If other views fail, retain the first good frame as a proposal and the failures as evidence.
+When a sheet repeats the front and back instead of providing obliques, keep it as a failure. Ask for one camera per file, with visible landmarks, the viewing direction and the stationary pose. Check the nose, ear, palms, heels, occluded limbs and joint residuals. Use an outline projection from the original observations as a second check. Only label a target as achieved after inspecting the result.
 
-For garment pressure, use [the editable form study](../../../proof/83-body/H3-TURN.md#geometry-and-colour). Fit broad proportions first. Hold back an oblique and a rear panel. Render depth and normals from the neutral form before applying any colour layer. Replay after swapping layers. Compute colour masks in object space so the same patch rotates with the surface. Keep model predictions separately to expose disagreement. A contact ridge present only in predicted maps is a reason to exclude that area. Keep all hidden anatomy and detail marked as supplied by the prior. Never describe a mannequin map as measured character geometry.
+For flat colour coverage, request an opaque continuous colour change in the original image, with unbroken shading. Inspect at native size. Preserve the actual borders and all raw predictions. Test sensitivity to a flat extra mark on clear skin. A ridge induced by colour alone can corrupt geometry. Record what you exclude, keep the full silhouette and check the reloaded mesh against unused views. Never treat a filled gap as a measurement.
 
 ## Choosing a sampler
 
@@ -53,7 +53,7 @@ Run a same-size comparison first. The pinned [community sampler](https://github.
 
 Use [the ComfyScript study](../../../proof/83-body/h3.py) and [operating notes](../../../proof/83-body/H3-IMAGE.md). Keep the controller key off the pod. Budget before renting and respect the approved data transfer, region and stop time. Check current [licence and acceptable use](https://huggingface.co/MiniMaxAI/MiniMax-H3-Image/blob/main/LICENSE) and any applicable written waiver before reuse or publication.
 
-For a rolling two-hour stop use the [bounded session controller](../../../proof/83-body/h3_session.py). Read the [rental checklist](../../../proof/83-body/H3-TURN.md#rental-and-provenance). The provider must report a valid stop before upload. Refresh during active work only and keep an absolute cost limit. Fetch, verify and terminate promptly. Never deploy a background process that can renew itself indefinitely.
+Use [Thrum RunPod](../thrum-runpod/SKILL.md) to check existing work, budget elapsed time, verify a rolling two-hour stop and confirm deletion. Do not copy controller secrets to a GPU.
 
 - Use the image DiT, image VAE, MiniMax Qwen3-VL encoder and `MiniMaxH3ImageConditioning`. Connect the VAE for image anchors. The pinned node takes `images.image_1`, `images.image_2` and so on. Its vision input uses a 1,024 px short edge and its VAE guide a 1,024–2,048 px short edge. Set both output dimensions explicitly on a 32 px grid.
 - [ComfyUI's edit template](https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_minimax_h3_image_edit.json) uses six steps, CFG 1, Euler and simple. Treat LCM and larger canvases as experiments. Freeze the final prompt or store the exact expansion. Do not expand an already authored edit silently.

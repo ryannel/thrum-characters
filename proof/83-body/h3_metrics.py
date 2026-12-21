@@ -142,7 +142,7 @@ def boundary(n, z, blue, body, region, split):
                 ratio=round(float(np.median(steps[1])/max(1e-7,np.median(steps[[0,2]]))),2))
 
 
-def channels(cache, f, working, arrays, fields):
+def channels(cache, f, working, arrays, fields, source=None):
     w,h = f["size"]
     f["placement"] = {}
     points = arrays["pose"]*np.array([w,h,1])
@@ -198,6 +198,17 @@ def channels(cache, f, working, arrays, fields):
                 heat[~mask]=18
                 f["images"]["control"] = bank.image(cache,heat)
                 f["placement"]["control"] = [x,y,r-x,b-y]
+                if source and f["control"]["clear"]:
+                    from h3_colour import spot
+                    from PIL import Image
+                    with Image.open(source) as original:
+                        patch=original.crop(box).resize(tuple(region["input"]), Image.Resampling.LANCZOS)
+                        rgb_control=spot(patch.convert("RGB"))
+                    depth_change=cv2.applyColorMap(byte(residual/.05),cv2.COLORMAP_INFERNO)[:,:,::-1].copy()
+                    depth_change[~mask]=18
+                    for key,img in (("controlZ",depth_change),("spot",np.asarray(rgb_control))):
+                        f["images"][key]=bank.image(cache,img)
+                        f["placement"][key]=[x,y,r-x,b-y]
 
 
 # Goliath 308 layout. Wrists are 62 and 41, not COCO's hips at 9 and 10.

@@ -1,0 +1,22 @@
+---
+name: thrum-runpod
+description: Operate a bounded RunPod session for Thrum captures and surface checks. Use for planning GPU time, finding a prior submission, checking remaining spend, renewing a server stop or retrieving evidence and closing the rental.
+---
+
+# RunPod in Thrum
+
+Start with the elapsed cost of the whole job. A successful image can be cheap while preparation, waiting and downloads are expensive. Read the [rental evidence](../../../proof/83-body/H3-TURN.md#rental-and-provenance) and the user's current limits on location, spend and transfers. Record the estimate, number of planned attempts and retry limit before a batch. For stills use [H3 Image](../minimax-h3-image/SKILL.md).
+
+## Find the session
+
+From the repository root, `.venv/bin/python proof/83-body/pod_spend.py` reads local receipts without contacting the provider. Use `--json` for arithmetic and `--closed` to require verified deletion. The figures include the earlier A100, the A40 and a disk allowance up to the last provider check. Confirm actual charges in [RunPod billing](https://console.runpod.io/billing). Other projects are outside these totals.
+
+Use `.venv/bin/python proof/83-body/h3_session.py` with the following actions for the existing Canadian study. Its [controller](../../../proof/83-body/h3_session.py) binds one placement and an absolute time ceiling to one request. A deleted session is final. Retain the receipts. A future study needs its own directory, current quote and authority.
+
+- Use `status` for fresh timing and placement. If a submission response was lost, use `recover` to look up that exact name before any other placement. Treat a missing receipt or ambiguous match as unresolved.
+- Check the GPU, region, combined hourly cost and returned UTC stop before sending any assets. The two-hour stop is enforced by RunPod and survives a lost connection. Keep the token and SSH private key on the controller. Transfer only the required approved inputs, using the verified host.
+- Use `logs submit_JOB comfy` to follow an existing job. Reads never extend the lease. `renew` refreshes the stop during active work, with a readback and a fixed maximum. Reserve time for transfer, validation and shutdown. An expired timer can leave billable storage.
+- Queue a named `submit JOB` or `geometry JOB` once. `--after submit_JOB` waits for success. Check logs before assuming failure. A disconnected transfer can be repeated independently with `collect JOB` or `maps JOB`. Verify hashes, cache every guide and inspect the results before continuing.
+- After retrieval use `terminate` and check `pod_spend.py --closed`. A successful deletion requires a provider readback. Report the last verified state, duration, cost estimate, failures and remaining gaps. Never extend a rental to keep it available for a future request.
+
+For new integrations compare the [current pod lifecycle](https://docs.runpod.io/pods/pod-lifecycle) to the [media-lab session accounting](https://github.com/ryannel/media-lab/blob/e7d006f8693d1c4ff3f399f59c155e5f07781137/scripts/lab.py#L738-L795) and [runtime checks](https://github.com/ryannel/media-lab/blob/e7d006f8693d1c4ff3f399f59c155e5f07781137/scripts/runpod_runtime.py#L141-L225). Recheck rate units, stop semantics and API availability before reusing a controller.

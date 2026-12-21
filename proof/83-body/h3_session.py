@@ -3,16 +3,19 @@ A server-side lease survives a controller failure. Polling cannot extend it.
 """
 import argparse
 from datetime import datetime, timezone, timedelta
+import fcntl
 import json
 from pathlib import Path
 import re
 import secrets
 import shlex
 import subprocess as sp
+import tempfile
 import time
 
 from h3 import digest, HERE, PORTRAIT, write
 from h3_pod import api, CACHE, IMAGE, transport, terminate
+from pod_spend import estimate, display
 
 ROOT = CACHE.parent / "turn"
 GPU, DC = "NVIDIA A40", "CA-MTL-1"
@@ -21,12 +24,12 @@ MAX_MINUTES = 225   # $2.31 at $0.615/h, leaving room for stop lag and the origi
 REMOTE = "/root/orla"
 BODY = "59e8b457526833eeddd3e45c1ac42b4336f6a8a01542d41b8d2f33e926a2c293"
 CODE = ["h3.py", "h3_setup.py", "h3-models.json", "h3-turn-models.json", "h3-photo.txt",
-        "h3_turn.py", "h3_block.py", "h3_fields.py"]
+        "h3_turn.py", "h3_block.py", "h3_fields.py", "h3_panels.py", "h3_colour.py"]
 FORM_INPUTS={"cast16":"form","blank16":"blank","pale16":"pale"}
 
 
 def uses_form(name):
-    return name in FORM_INPUTS or name.startswith(("guided_", "crop_"))
+    return name in FORM_INPUTS or name.startswith(("guided_", "crop_", "compact_"))
 
 
 def now():
@@ -95,11 +98,19 @@ def recover():
 
 
 def verify(active=False, renew=False):
+    # Concurrent transfers and jobs can observe opposite sides of a renewal.
+    # Serialise the GET/PATCH/readback so a late GET cannot shorten the ledger.
+    with (ROOT / "billing.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return _verify(active,renew)
+
+
+def _verify(active=False, renew=False):
     p = read(ROOT / "pod.json")
     path = "pods/" + p["id"]
     data = api("GET", path)
     start = datetime.fromisoformat(p["requested"])
-    if not data or data["name"] != p["name"]:
+    if not data or data.get("id") != p["id"] or data["name"] != p["name"]:
         raise RuntimeError("Pod missing or changed")
     if (data["dataCenterId"] != DC or data["gpu"]["id"] != GPU or data["gpu"]["count"] != 1
             or data["cloud"] != "SECURE" or not 0 < float(data["cost"]) <= LIMIT + .03
@@ -113,7 +124,7 @@ def verify(active=False, renew=False):
         if data.get("status") != "RUNNING":
             raise RuntimeError("Cannot renew an inactive pod")
         api("PATCH", path, {"stopAt": target.isoformat()})
-        verified = verify()
+        verified = _verify()
         if datetime.fromisoformat(read(ROOT / "billing.json")["stopAt"]) != target:
             raise RuntimeError("Server did not confirm the requested expiry")
         return verified
@@ -125,7 +136,9 @@ def verify(active=False, renew=False):
     if not (ROOT / "billing.json").exists() or read(ROOT / "billing.json")["stopAt"] != data["stopAt"]:
         with (ROOT / "leases.jsonl").open("a") as out:
             out.write(json.dumps(summary) + "\n")
-    write(ROOT / "billing.json", summary)
+    tmp = ROOT / "billing.tmp"
+    write(tmp, summary)
+    tmp.replace(ROOT / "billing.json")
     print(summary, flush=True)
     return direct
 
@@ -196,17 +209,48 @@ def connect(action, items, after=None):
         if (digest(form/"cage.npz") != out["cage"] or out["source"] != digest(source)
                 or out["script"] != digest(HERE / "form_fit.py")):
             raise ValueError("Check geometry receipt")
+    elif action=="panels":
+        if not items:
+            raise ValueError("Name each captured sheet")
+        send([HERE/"h3_panels.py"])
+        call("env/bin/python h3_panels.py "+shlex.join(items))
+        children=[job+"_"+k for job in items for k in read(ROOT/job/"receipt.json")["study"]["layout"]]
+        for job in children:
+            validate(job)
+            dest=ROOT/job
+            dest.mkdir(exist_ok=True)
+            files=["image.png","receipt.json","graph.json"]
+            sp.run(scp+[host+":"+REMOTE+"/"+job+"/"+f for f in files]+[dest],check=True)
+            manifest=read(dest/"receipt.json")
+            if digest(dest/"image.png")!=manifest["sha256"] or digest(dest/"graph.json")!=manifest["graph"]:
+                raise ValueError("Check panel")
+            print("Panel",job,flush=True)
     elif action in {"submit", "geometry"}:
         if not items:
             raise ValueError("Explicit variant list required")
+        # Snapshot dependencies before waiting. A controller edit while queued
+        # must not leave the remote worker with a partial revision.
+        modules={name:(HERE/name).read_bytes() for name in CODE if name.endswith(".py")}
         if after:
             validate(after)
             # Only a successfully finished job can release this explicit dependency.
-            call("timeout 720 sh -c 'until grep -qx FINISHED " + after +
-                 ".log; do grep -q Traceback " + after + ".log && exit 1; sleep 4; done; sleep 1'")
+            call("timeout 720 sh -c 'until grep -qsx FINISHED " + after +
+                 ".log; do grep -qs Traceback " + after + ".log && exit 1; sleep 4; done; sleep 1'")
             if verify(active=True) != endpoint:
                 raise RuntimeError("Endpoint changed during wait")
         guides = [name for name in items if uses_form(name)]
+        if action=="submit" and "direct4" in items:
+            import sys
+            from h3 import DESIGN
+            sys.path.insert(0,str(HERE.parent/"82-references"))
+            import designs
+            asset,raw=designs.approved("orla")
+            if asset["sha256"]!=DESIGN:
+                raise ValueError("Check signed original")
+            target=ROOT/"inputs"/"signed.png"
+            target.parent.mkdir(exist_ok=True)
+            target.write_bytes(raw)
+            send([target],"ComfyUI/input/")
         if action == "submit" and guides:
             form = ROOT / "form"
             proof = read(form/"summary.json")
@@ -225,9 +269,45 @@ def connect(action, items, after=None):
                     raise ValueError("Wrong pose guide")
                 paths.append(path)
             send(paths, "ComfyUI/input/")
-        send([HERE / name for name in CODE if name.endswith(".py")])
+        with tempfile.TemporaryDirectory() as tmp:
+            for name,data in modules.items():
+                (Path(tmp)/name).write_bytes(data)
+            send([Path(tmp)/name for name in modules])
         worker = "h3_turn.py" if action == "submit" else "h3_fields.py"
         launch(shlex.join([worker, *items]), action + "_" + items[0])
+    elif action=="inputs":
+        # Retrieve only derived guide files explicitly named by pinned graphs.
+        allowed={"shoulders_down.png","face_crop.png","cast16_guide.png","cast16_face.png","cast16_small.png","direct4_small.png"}
+        pins=read(HERE/"h3-turns.json")["files"]
+        refs={}
+        for job in pins:
+            path=ROOT/job/"receipt.json"
+            if digest(path)!=pins[job]["receipt.json"]:
+                raise ValueError("Check pinned receipt")
+            for f,sha in read(path)["inputs"].items():
+                if f in allowed and refs.setdefault(f,sha)!=sha:
+                    raise ValueError("Conflicting input hashes")
+        for job in items:
+            path=ROOT/job/"receipt.json"
+            if digest(ROOT/job/"image.png")!=read(path)["sha256"]:
+                raise ValueError("Retrieve the original before its guides")
+            for f,sha in read(path)["inputs"].items():
+                if f in allowed and refs.setdefault(f,sha)!=sha:
+                    raise ValueError("Conflicting input hashes")
+        dest=ROOT/"inputs"
+        dest.mkdir(exist_ok=True)
+        need=[]
+        for f,sha in refs.items():
+            path=dest/f
+            if not path.exists():
+                need.append(host+":"+REMOTE+"/ComfyUI/input/"+f)
+            elif digest(path)!=sha:
+                raise ValueError("Restore the private guide")
+        if need:
+            sp.run(scp+need+[dest],check=True)
+        if any(digest(dest/f)!=sha for f,sha in refs.items()):
+            raise ValueError("Incorrect derived guide")
+        print("Verified",sorted(refs))
     elif action in {"fetch", "maps", "preview", "inspect", "collect"}:
         for name in items:
             dest = ROOT / name
@@ -262,7 +342,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("action", choices=["quote", "create", "recover", "status", "renew", "setup", "weights",
                                         "upload", "submit", "geometry", "logs", "progress", "fetch",
-                                        "maps", "preview", "inspect", "collect", "form", "terminate"])
+                                        "maps", "preview", "inspect", "collect", "inputs", "panels", "form", "terminate"])
     cli.add_argument("items", nargs="*")
     cli.add_argument("--after", help="Require FINISHED in the named pod log before a planned batch")
     args = cli.parse_args()
@@ -272,3 +352,5 @@ if __name__ == "__main__":
         dict(create=create, recover=recover, quote=quote, status=verify)[args.action]()
     else:
         connect(args.action, args.items, args.after)
+    if args.action in {"status", "renew", "terminate", "recover", "create"}:
+        display(estimate())
