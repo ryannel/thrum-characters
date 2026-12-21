@@ -1,7 +1,36 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {edgeQuery,bodySampleQuery,patchQuery,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery,pairedDecision,subsets,sumRays,paintRays} from '../proof/82-references/state.js'
+import {edgeQuery,bodySampleQuery,patchQuery,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery,pairedDecision,subsets,sumRays,paintRays,openingGuide,scoreOpening} from '../proof/82-references/state.js'
+
+test('opening probes restore independent positions and reject incompatible ranges',()=>{
+  const s=parse('?region=Neckline&opening=v&drop=26&dropB=31&mx=145&my=257&on=b')
+  assert.deepEqual(parse(url(s)),s)
+  assert.equal(parse('?opening=hip').drop,44)
+  for(const q of ['drop=26','opening=v&dropB=44','opening=leg','opening=hip&drop=20','opening=v&drop=NaN'])assert.throws(()=>parse('?'+q))
+})
+test('coverage windows count half-open pixel centres and report the last third separately',()=>{
+  const width=100,height=100,data=new Uint8ClampedArray(width*height*4)
+  const packed=new Uint8ClampedArray(data.length)
+  for(let i=0;i<width*height;i++){
+    if(i<width*27)packed[4*i]=3
+    else packed[4*i+1]=1
+  }
+  paintRays(data,packed,255)
+  const window=openingGuide([0,0,width,height],'v',31)
+  const d=scoreOpening({width,height,data},window)
+  assert.equal(d.total,60)
+  assert.equal(d.eligible,d.repeated)
+  assert.equal(d.atTip,d.blue)
+  assert.ok(d.atTip>0)
+  assert.equal(d.usableTip,0)
+  const hips=openingGuide([0,0,width,height],'hip',44)
+  // The base at y=53.5 excludes the final row of pixel centres.
+  for(const triangle of hips)assert.equal(scoreOpening({width,height,data},[triangle]).total,30)
+  packed.fill(2)
+  paintRays(data,packed,255)
+  assert.equal(scoreOpening({width,height,data},window).total,0)
+})
 
 test('native observations restore the exact pair, mismatched angles and a pixel report',()=>{
   const keys={a:'a'.repeat(64),b:'b'.repeat(64)}

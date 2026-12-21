@@ -39,6 +39,24 @@ diagnostics = local("measure")
 
 
 class ReferenceTest(unittest.TestCase):
+    def test_projected_opening_separates_tip_and_omits_background(self):
+        study = local("openings")
+        box = [0, 0, 100, 100]
+        grid = np.full((100, 100), 2)
+        grid[27:] = 4
+        v = study.measure(grid, box, "v", 31)
+        self.assertEqual(v["total"], 60)
+        self.assertEqual(v["atTip"], v["blue"])
+        self.assertEqual(v["usableTip"], 0)
+        self.assertEqual(v["repeated"], v["eligible"])
+        hips = study.measure(grid, box, "hip", 44)
+        grid[:, 50:] = 6
+        one_side = study.measure(grid, box, "hip", 44)
+        self.assertGreater(hips["total"], 0)
+        self.assertEqual(hips["total"], 2 * one_side["total"])
+        grid[:, :] = 5
+        self.assertEqual(study.measure(grid, box, "v", 31)["total"], 0)
+
     def test_open_neck_is_not_a_silhouette_normal(self):
         y, x = np.mgrid[-200:201, -200:201] / 180
         inside = (x * x + y * y < 1) & (y < -0.25)

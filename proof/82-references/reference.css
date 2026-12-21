@@ -93,7 +93,8 @@ th:first-child,td:first-child{text-align:left}
 #support span:nth-child(3){--swatch:#ff336a}
 #support span:nth-child(4){--swatch:#4b83fc}
 #findings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:10px;margin-bottom:8px}
-#findings a{display:flex;flex-flow:column;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;font-size:13px}
+#findings>*{display:flex;flex-flow:column;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;font-size:13px}
+#findings section{color:var(--gold);background:transparent}
 #findings strong{color:#f4f6f7;font-size:15px}
 #findings p{flex:1;margin:7px 0 12px}
 #findings a:hover{border-color:var(--mint);text-decoration:none}
@@ -127,3 +128,10 @@ th:first-child,td:first-child{text-align:left}
 #angleNumbers tr:first-child{background:var(--panel)}
 #angleTable caption{white-space:normal}
 @media(max-width:980px){.angles .sources{grid-template-columns:repeat(4,1fr)}}
+#opening{margin:8px 0 12px;font-size:13px;border-top:1px solid var(--line);padding-top:10px}
+#opening label{flex:1 1 320px;max-width:505px;gap:8px;margin-left:10px}
+#opening input{min-width:100px;padding:0;accent-color:var(--mint)}
+#opening output{min-width:130px;font-variant-numeric:tabular-nums;color:var(--mint)}
+#openingHelp{max-width:120ch;margin:5px 0 0}
+.openingScore{margin:8px 11px;color:var(--gold);font-variant-numeric:tabular-nums;font-size:13px}
+@media(max-width:700px){#opening label{margin:8px 0}#opening button{padding:6px 8px}}

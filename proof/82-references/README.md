@@ -48,6 +48,24 @@ The V-shaped masks balance the two requested clothing openings with a clear back
 
 [V-mask depth](http://127.0.0.1:5204/references/?study=vdepth) follows both outer contours. Google blocked the normal request for unspecified reasons. Retain the failed slot. [Local slopes](http://127.0.0.1:5204/references/?study=rawslopes) computed from 8-bit depth in a 6 mm radius amplify quantisation and structured noise. Their overlap with the original depth mask follows by construction. Treat these as a diagnostic only. On the broad mask the front central upper edge still gives a 14.4° median change of predicted normal over 0.4% of stature, despite [99% mask agreement](http://127.0.0.1:5204/references/?study=masknormal). Inspect the internal edges separately.
 
+### Testing a proposed opening
+
+The amount of skin above an opening can hide a gap exactly where the extra colour matters. Move the tips in [Orla’s neckline test](http://127.0.0.1:5204/references/?study=selected&person=orla&l=eight&r=eight&region=Neckline&opening=v&drop=26&dropB=31). At 26% down her projected height the entire triangle has at least two eligible samples. At 31%, 78% still has a sample, but **the third closest to the tip has none**. Even the [edited swimwear](http://127.0.0.1:5204/references/?study=cutsurface&opening=v&region=Neckline&drop=31) loses 95.5% there. These projections do not support transferring a deep neckline without additional inference.
+
+The same risk applies at the hips. At 44% down, the [broad mask and V mask](http://127.0.0.1:5204/references/?study=broadsurface&region=Hips&opening=hip&drop=44) leave 95% and 54% of Orla’s rear test area without colour respectively. The [lower opening](http://127.0.0.1:5204/references/?study=selected&person=orla&u=Rear&v=Rear&l=eight&r=eight&region=Hips&opening=hip&drop=49&dropB=44) still leaves 18%. On [Sanaa](http://127.0.0.1:5204/references/?study=selected&person=sanaa&u=Rear&v=Rear&l=eight&r=eight&region=Hips&opening=hip&drop=49&dropB=44) the gap exceeds 99% at both heights. Use the blue and pink regions as exclusions. A projected gap does not license a second body generation as a matching texture.
+
+| Unusable share of each projected opening | Front V 26% | Front V 31% | Tip of V 31% | Hip 44% front | Hip 44% rear |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Orla | 0% | 22% | 100% | 16% | 54% |
+| Arun | 77% | 85% | 90% | 72% | 93% |
+| Mara | 0% | 16% | 100% | 55% | 56% |
+| Ivar | 78% | 86% | 93% | 36% | 81% |
+| Ren | 0% | 14% | 100% | 81% | 81% |
+| Sanaa | 0% | 24% | 100% | 87% | 100% |
+| Lev | 15% | 47% | 100% | 69% | 92% |
+
+These are supplementary tests on the frozen results. [Counts](openings.json) retain the exact denominators. Measure pixel centres on the eight-colour projection of each relaxed six-view fit. Set the horizontal origin halfway across the projected bounding box and the vertical origin at its top. Use projected height for both axes. The V starts at ±5% at 19% down and ends at the selected depth on the centre line. Each hip triangle spans 4–11% to the side at 53.5% down. Its outer tip rises vertically. The short line separates the third of the vertical span closest to the tip. Exclude pixels outside the surface and head. Count blue, contradictions and missing colour as gaps. A sample can still have lighting, occlusion or registration errors. The fractions are sensitive to framing, especially for narrow bodies. Only 59 pixels of Lev’s front hip tips intersect his projection at 44%. Use these windows to check risk, never as garment patterns or skin area measurements. The [independent integer calculation](openings.py) and the [interactive scanline calculation](state.js) use the same half-open pixel convention.
+
 ## Anchors and scope
 
 The text-only Phase 1 body never established Orla’s identity. An initial approval check also prevented a Phase 2 image submission. After explicit permission, the guided trials used the first tile of the reviewed fictional hairless sheet at up to 1,200 pixels on its long side. [Compare to the text pilot](http://127.0.0.1:5204/references/?study=likeness). The target is a consistent person across views and scales. The concept can suggest a design without requiring the final face to copy a past head. The [wide image](http://127.0.0.1:5204/references/?study=close) cannot certify the fine markings in the close-up.

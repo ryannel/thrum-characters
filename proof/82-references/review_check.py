@@ -13,7 +13,41 @@ URL = "http://127.0.0.1:5204/"
 LEGACY = "references/?a=6969c7fce4cd24e276e5e2405c04bab44aad013d6a964a08fac477496c82579c&b=91d39fdd98f2017fb81b5aaaf65d14c54784057f077fbef80d7da503ae430436&person=orla&region=Torso&study=cut&areas=1"
 
 
-def check(browser, names, full=False):
+def openings(visit, names, controls):
+    """Compare browser scanlines with an independent integer pixel-centre test."""
+    data = json.loads(Path(__file__).with_name("openings.json").read_text())
+
+    def counts(page, label, view, a, b):
+        scores = page.locator(".openingScore").evaluate_all(
+            "els=>els.map(e=>JSON.parse(e.dataset.score))"
+        )
+        expected = [data[label][view][key] for key in (a, b)]
+        assert scores == expected, (label, view, scores, expected)
+
+    keys = list(names)
+    if controls:
+        keys += ["zoneplane", "recutplane", "contourplane"]
+    for label in keys:
+        key = data[label]["key"]
+        person = label if label in names else "orla"
+        query = f"references/?person={person}&a={key}&b={key}&l=eight&r=eight"
+        page = visit(query + "&region=Neckline&opening=v&drop=26&dropB=31", 390)
+        counts(page, label, "Front", "v26", "v31")
+        page.locator("#outlines button", has_text="Hip sides").click()
+        page.locator("#dropB").press("End")
+        counts(page, label, "Front", "hip44", "hip49")
+        page.locator(".view").first.select_option("Rear")
+        page.wait_for_function("new URLSearchParams(location.search).get('u')==='Rear'")
+        counts(page, label, "Rear", "hip44", "hip49")
+        pinned = page.url[len(URL) :]
+        page.close()
+        page = visit(pinned)
+        counts(page, label, "Rear", "hip44", "hip49")
+        page.close()
+    print(6 * len(keys), "projected opening counts matched", flush=True)
+
+
+def check(browser, names, full=False, approved_only=False):
     errors = []
 
     def visit(path, w=1360, ready=True):
@@ -43,9 +77,16 @@ def check(browser, names, full=False):
             page.wait_for_selector("#error:not([hidden])")
         return page
 
-    page = visit(LEGACY)
-    assert "32.2%" in page.locator(".windows").first.inner_text()
-    assert "83.7%" in page.locator(".windows").last.inner_text()
+    with (STORE / "review/catalog.json").open() as f:
+        index = json.load(f)
+    if approved_only:
+        page = visit(
+            "references/?set=" + index[names[0]]["contour"]["review"] + "&tab=transfer"
+        )
+    else:
+        page = visit(LEGACY)
+        assert "32.2%" in page.locator(".windows").first.inner_text()
+        assert "83.7%" in page.locator(".windows").last.inner_text()
     page.locator("#pixels").click()
     assert "1.00×" in page.locator(".readout").first.inner_text()
     page.locator("#mark").click()
@@ -72,8 +113,6 @@ def check(browser, names, full=False):
     missing = visit("references/?set=" + "0" * 64, ready=False)
     assert "Missing" in missing.locator("#error").inner_text()
     missing.close()
-    with (STORE / "review/catalog.json").open() as f:
-        index = json.load(f)
     if any(v.get("contour", {}).get("review") for v in index.values()):
         page = visit("references/?batch=current&tab=slopes")
         n = sum(bool(v.get("contour", {}).get("review")) for v in index.values())
@@ -144,6 +183,28 @@ def check(browser, names, full=False):
             if href.startswith(URL + "references/"):
                 page = visit(href[len(URL) :])
                 page.close()
+    if full and all("survey-approved" in index[name] for name in names):
+        openings(
+            visit, names, not approved_only and "survey-recut" in index.get("orla", {})
+        )
+    if full and all("survey-approved" in index.get(k, {}) for k in ("orla", "sanaa")):
+        page = visit(
+            "references/?study=selected&l=eight&r=eight&region=Neckline&opening=v&drop=26&dropB=31"
+        )
+        page.locator("#mark").click()
+        page.locator("canvas").first.click(position={"x": 256, "y": 194})
+        page.locator("#note").fill("Orla only")
+        page.locator("#people button", has_text="Sanaa").click()
+        page.wait_for_url("**/*person=sanaa*")
+        page.wait_for_selector("body[data-ready=true]")
+        assert "Orla" not in page.url and "mx=" not in page.url
+        assert page.locator("#dropB").input_value() == "31"
+        assert page.locator("#drop").input_value() == "26"
+        assert [x.input_value() for x in page.locator(".channel").all()] == [
+            "eight"
+        ] * 2
+        assert index["sanaa"]["survey-approved"]["key"] in page.url
+        page.close()
     for name in names:
         pointer = index[name]["contour"]["review"]
         expected = json.loads((STORE / "review" / (pointer + ".json")).read_text())
@@ -379,6 +440,9 @@ def linked_pages(browser):
                 "study",
                 "chooseA",
                 "chooseB",
+                "opening",
+                "drop",
+                "dropB",
                 "mx",
                 "my",
                 "tab",
@@ -402,9 +466,18 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("names", nargs="*")
     cli.add_argument("--full", action="store_true")
+    cli.add_argument(
+        "--approved-only",
+        action="store_true",
+        help="Require only the seven selected sets",
+    )
+    cli.add_argument("--port", type=int, default=5204)
     cli.add_argument("--links", action="store_true")
     cli.add_argument("--chrome")
     args = cli.parse_args()
+    URL = f"http://127.0.0.1:{args.port}/"
+    if args.links and (args.port != 5204 or args.approved_only):
+        cli.error("--links needs the complete archive at the published address")
     if not args.names and not args.links:
         cli.error("Supply names or --links")
     with sync_playwright() as pw:
@@ -421,7 +494,7 @@ if __name__ == "__main__":
             executable_path=exe, args=["--enable-unsafe-swiftshader"]
         )
         if args.names:
-            check(browser, args.names, args.full)
+            check(browser, args.names, args.full, args.approved_only)
         if args.links:
             linked_pages(browser)
         browser.close()

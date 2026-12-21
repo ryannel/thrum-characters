@@ -25,6 +25,14 @@
 <nav id="regions" aria-label="Inspect region"></nav>
 <button id="pixels" title="One source pixel per display pixel">1∶1</button><button id="areas" title="Measure visible warm pixels in fixed windows on the front and back">Coverage</button><button id="sync" aria-pressed="true" title="Change the angles together">Link angles</button><button id="mark">Mark a spot</button>
 <button id="reset">Reset</button></div>
+<section id="opening" hidden aria-label="Projected opening test">
+  <div class="line"><strong>Opening test</strong><nav id="outlines" aria-label="Proposed opening"></nav>
+    <button hidden id="split">Separate tips</button>
+    <label hidden id="adjust"><span id="sideA">Tip</span><input id="drop" type="range" step="1"><output id="dropValue" for="drop"></output></label>
+    <label hidden id="adjustB">B<input id="dropB" type="range" step="1"><output id="dropValueB" for="dropB"></output></label>
+  </div>
+  <p id="openingHelp" hidden></p>
+</section>
 <section id="legend" hidden aria-label="Surface colour evidence">
 <span>Two or more views</span><span>One view</span><span>Blue only</span><span>Conflicting views</span><span>No usable colour</span><span>Head excluded</span>
 </section>
@@ -63,6 +71,7 @@
   <nav class="sources" aria-label="Toggle colour sources"></nav>
 </section>
 <figure><canvas></canvas><i hidden></i></figure>
+<p class="openingScore" hidden></p>
 <p class="readout"></p><p class="windows" hidden></p>
 <nav class="film" aria-label="Views"></nav>
 </article></template>

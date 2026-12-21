@@ -1,4 +1,4 @@
-import {edgeQuery,bodySampleQuery,patchQuery,groups,pairedDecision,regions,clamp,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery,subsets,paintRays,sumRays} from './state.js'
+import {edgeQuery,bodySampleQuery,patchQuery,groups,pairedDecision,regions,clamp,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery,subsets,paintRays,sumRays,openings,openingGuide,scoreOpening} from './state.js'
 const $=id=>document.getElementById(id)
 const names=['a','b'],angles=['u','v'],channels=['l','r']
 const pct=n=>(100*n).toFixed(1)+'%'
@@ -51,6 +51,11 @@ function choose(i,key){
   if(!catalog[s.person][key].views.includes(angle))angle=catalog[s.person][key].views[0]
   clear()
   const channel=key.startsWith('survey-')?'eight':key==='colour-subsets'?'visibility':'colour'
+  if(!['eight','visibility'].includes(channel)&&!rows[1-i].survey&&!rows[1-i].combinations){
+    delete s.opening
+    delete s.drop
+    delete s.dropB
+  }
   navigate({...s,[names[i]]:catalog[s.person][key].key,[view]:angle,[channels[i]]:channel,study:null,tab:null})
 }
 function frame(i){return rows[i].frames[s[angles[i]]]}
@@ -109,6 +114,94 @@ function showWindows(ctx,p,scale){
   }
   ctx.restore()
 }
+function setupOpening(){
+  if(!rows.some(r=>r.survey||r.combinations))return
+  $('opening').hidden=false
+  const controls={}
+  const pair=rows.every(r=>r.survey||r.combinations)
+  if(!pair)delete s.dropB
+  const sync=()=>{
+    const option=openings[s.opening]
+    $('split').hidden=!option||!pair
+    $('split').setAttribute('aria-pressed',String(s.dropB!=null))
+    $('adjust').hidden=$('openingHelp').hidden=!option
+    $('adjustB').hidden=!option||s.dropB==null
+    $('sideA').textContent=s.dropB==null?'Tip':'A'
+    for(const [k,b] of Object.entries(controls))b.setAttribute('aria-pressed',String((s.opening||'off')===k))
+    if(!option)return
+    for(const suffix of ['','B']){
+      const value=s['drop'+suffix]??s.drop
+      Object.assign($('drop'+suffix),{min:option.min,max:option.max,value})
+      $('dropValue'+suffix).textContent=value+'% down from crown'
+    }
+    $('openingHelp').textContent='White outlines test a proposed opening on the projected rough surface. The short line separates the third nearest the tip. Gaps include blue, conflicts and missing colour. '+
+      (s.opening==='v'?'Use Front.':'Use Front or Rear.')+' These pixel shares depend on pose and framing.'
+  }
+  controls.off=button($('outlines'),'Off',()=>{delete s.opening;delete s.drop;delete s.dropB;sync();draw()})
+  for(const [k,p] of Object.entries(openings)){
+    controls[k]=button($('outlines'),p.label,()=>{
+      if(s.opening!==k){
+        s.drop=p.initial
+        if(s.dropB!=null)s.dropB=p.initial
+      }
+      s.opening=k
+      const target=k==='hip'&&s.u==='Rear'?'Rear':'Front'
+      const change=rows.every(r=>r.views.includes(target))&&(s.u!==target||s.v!==target)
+      sync()
+      reset(p.region)
+      if(change){
+        clear()
+        s.u=s.v=target
+        update().catch(fail)
+      }else draw()
+    })
+  }
+  $('split').onclick=()=>{
+    if(s.dropB==null)s.dropB=s.drop
+    else delete s.dropB
+    sync()
+    draw()
+  }
+  for(const key of ['drop','dropB'])$(key).oninput=e=>{s[key]=Number(e.target.value);sync();draw()}
+  sync()
+}
+function showOpening(ctx,p,i,scale){
+  const el=p.get('.openingScore')
+  el.hidden=!s.opening||!(rows[i].survey||rows[i].combinations)
+  delete el.dataset.score
+  if(el.hidden)return
+  const view=s[angles[i]]
+  if(view!=='Front'&&!(s.opening==='hip'&&view==='Rear')){
+    el.textContent=s.opening==='v'?'Use Front for the neckline test.':'Use Front or Rear for the hip test.'
+    return
+  }
+  const guide=openingGuide(frame(i).box,s.opening,i===1?s.dropB??s.drop:s.drop)
+  if(!p.buffer)p.buffer=p.image.getContext('2d').getImageData(0,0,p.image.width,p.image.height)
+  const d=scoreOpening(p.buffer,guide)
+  el.dataset.score=JSON.stringify(d)
+  el.textContent=d.total?[
+    pct(1-d.eligible/d.total)+' gap',pct(d.repeated/d.total)+' repeated',
+    d.atTip?pct(1-d.usableTip/d.atTip)+' gap at tip ('+d.atTip+' px)':'No tip samples',
+    d.total+' projected pixels'
+  ].join(' · '):'Opening outside the rough surface'
+  ctx.save()
+  ctx.lineJoin='round'
+  for(const [[x,y],[a,b],[c]] of guide){
+    ctx.beginPath()
+    ctx.moveTo(x,y)
+    ctx.lineTo(a,b)
+    ctx.lineTo(c,b)
+    ctx.closePath()
+    ctx.moveTo(x+(a-x)/3,y+(b-y)/3)
+    ctx.lineTo(x+(c-x)/3,y+(b-y)/3)
+    for(const [colour,weight] of [['#0c1820',3],['white',1.4]]){
+      ctx.lineWidth=weight/scale
+      ctx.strokeStyle=colour
+      ctx.stroke()
+    }
+  }
+  ctx.restore()
+}
 function draw(){
   if(!panels)return
   $('areas').setAttribute('aria-pressed',String(!!s.areas))
@@ -131,6 +224,7 @@ function draw(){
     ctx.setTransform(ratio*v.sx,0,0,ratio*v.scale,v.left*ratio,v.top*ratio)
     ctx.drawImage(p.image,0,0)
     showWindows(ctx,p,ratio*v.scale)
+    showOpening(ctx,p,i,v.scale)
     p.dot.hidden=s.on!==names[i]
     if(!p.dot.hidden){
       p.dot.style.left=v.left+(s.mx+.5)*v.sx+'px'
@@ -322,7 +416,7 @@ async function update(){
     image.src='data/'+f.images[s[channels[i]]]
     await image.decode().catch(()=>{throw Error('Missing pixels '+image.src)})
     if(row.combinations)return bitGrid(image)
-    if(row.survey)return {image:coverageCanvas(image),windows:null}
+    if(row.survey)return {image:coverageCanvas(image),windows:null,buffer:null}
     return {image,windows:await measureWindows(f,s[angles[i]])}
   }))
   if(rev!==revision)return
@@ -473,6 +567,37 @@ function openStudy(k){
   if(['bodyskin','bodycontrol'].includes(k)&&catalog[s.person]['body-source'].views.includes(s.u))options.u=options.v=s.u
   if(Object.hasOwn(turnStudies,k)&&catalog[s.person][turnStudies[k][1]].views.includes(s.u))options.u=options.v=s.u
   navigate(options)
+}
+// Carry a measurement across the cast. Never move a source pixel or a note to
+// a different person. Explicitly pin both inputs to avoid angle defaults.
+async function changePerson(person){
+  if(person===s.person)return
+  const index=catalog[person]
+  const context={person,region:s.region,free:s.free,areas:s.areas}
+  if(s.study&&rows.every(row=>index[row.role])){
+    const target={...context,study:s.study,chooseA:s.chooseA,chooseB:s.chooseB,
+      opening:s.opening,drop:s.drop,dropB:s.dropB}
+    for(const [i,row] of rows.entries()){
+      const {key,views}=index[row.role]
+      const angle=views.includes(s[angles[i]])?s[angles[i]]:views[0]
+      const next=await json('data/'+key+'.json')
+      const images=next.frames[angle].images
+      const prefer=s[channels[i]]
+      target[names[i]]=key
+      target[angles[i]]=angle
+      target[channels[i]]=images[prefer]?prefer:images.normal?'normal':Object.keys(images)[0]
+    }
+    return navigate(target)
+  }
+  const active=index.contour?.review
+  if(report&&active&&s.tab){
+    const set=groups.first.split('.').includes(s.set)?pairedDecision(active)||active:active
+    const decision=await json('data/'+set+'.json')
+    const data=await json('data/'+decision.report+'.json')
+    const query=preset(s.tab,data)
+    return navigate({...query,...context,set,u:s.u,v:s.v,evidence:s.evidence})
+  }
+  navigate({person})
 }
 const sections={turn:'Turn',transfer:'Coverage mask',face:'Face',skin:'Cheek',guide:'Head maps',hands:'Palm',feet:'Foot',depth:'Depth',slopes:'Normals',part:'Part maps'}
 function preset(k,data=report){
@@ -737,21 +862,38 @@ function menu(current){
   const sameCast=groups.approved&&current.split('.').sort().join('.')===groups.approved.split('.').sort().join('.')
   if(current&&!sameCast)button($('people'),'All sets',()=>navigate({batch:current}),s.batch===current)
   for(const [k,v] of Object.entries(groups)){
+    if(!hasGroup(k))continue
     button($('people'),({development:'Development',first:'First attempts',approved:'Reviewed cast'})[k],()=>navigate({batch:v}),s.batch===v||k==='approved'&&sameCast&&s.batch===current)
   }
-  if(!s.batch)button($('people'),'Why this recipe?',()=>navigate({batch:sameCast?groups.approved:groups.development,guide:'1'}))
+  if(!s.batch&&current)button($('people'),'Why this recipe?',()=>navigate({batch:sameCast?groups.approved:current,guide:'1'}))
 }
-function findings(){
+function hasGroup(k){
+  const people={development:['orla','arun','mara','ivar','ren'],first:['sanaa','lev']}
+  return (people[k]||[...people.development,...people.first]).every(n=>catalog[n]?.contour?.review)
+}
+function canOpen(href,rough){
+  const q=new URL(href,location.href)
+  const get=k=>q.searchParams.get(k)
+  if(q.pathname==='/sculpt/')return [get('a'),get('b')].every(k=>rough.has(k))
+  if(get('batch'))return hasGroup(get('batch'))
+  if(get('set'))return Object.values(catalog).some(r=>r.contour?.review===get('set'))
+  const role=catalog[get('person')||'orla'],study=studies[get('study')]
+  return role&&study&&role[study[1]]&&role[study[2]]
+}
+async function findings(){
   const [orla,,mara,ivar,ren]=groups.development.split('.')
+  const rough=new Set((await json('/sculpt/catalog.json')).map(row=>row.key))
   const rows=[
     ['Test the frozen recipe','Both first attempts passed the checks within six requests each. Sanaa supplied separate normals. Google blocked Lev’s body normal and the script estimated slopes from depth.','?batch=first&tab=slopes','Inspect both first attempts'],
     ['Keep the open back','On Orla, the V masks leave about 70% of the rough body eligible for colour. Edited swimwear reaches 61% and exposes more of the central neckline.','?study=cutsurface','Compare coverage'],
+    ['Test a deeper V','The short opening on Orla has almost continuous coverage. Move the tip from 26% to 31% down her projected height and the last third loses all usable colour.','?study=selected&person=orla&l=eight&r=eight&region=Neckline&opening=v&drop=26&dropB=31','Adjust both openings'],
+    ['Raise the hip opening','Switching from broad to V masks reduces the gap on Orla’s rear projection from 95% to 54%. The very top of the proposed opening still lacks colour.','?study=broadsurface&region=Hips&opening=hip&drop=44','Try a higher cut'],
     ['Trust the head for marks','All 21 front and oblique faces scored highest with their own guide among seven. The crossing lines on Ivar’s cheek still disappear on his body sheet.','?set='+ivar+'&tab=skin','Inspect the scar'],
     ['Check the weaker transfer','Only 58% of Sanaa’s rough body is eligible for colour. Just 11% of the hip sides qualify. Use the marked conflicts to compare the original pixels.','?study=selected&person=sanaa','Inspect Sanaa’s coverage'],
     ['Look for residual seams','The middle neckline is usually smooth. On Sanaa the normal turns 36° across the lower edge of the top and 94° at the front leg opening. Keep these areas uncertain.','?study=edges&person=sanaa&region=Hips','Check the edge in the field'],
     ['Read the actual turn','Lev’s front obliques fit nearer 28° than 45°. His left view scores only 0.011 higher against his guide than against Ivar’s.','?study=guidematch&person=lev','Compare Lev to his guide'],
     ['Compare the two sides','All seven selected turns pair with themselves in both directions. The original one-guide and eight-guide trials each miss one comparison. This test can favour similarity in lighting or pose.','?study=contourmatch&person=ren&u=R+45&v=R+45','Inspect the narrowest match'],
-    ['Keep eight colour angles','A second usable angle covers 45% of Orla’s rough body with eight views, 27% with six. Rough fits still cut through wrists.','?study=footprint&l=six&r=eight','Inspect repeat coverage'],
+    ['Keep eight colour angles','A second usable angle covers 45% of Orla’s rough body with eight views, 27% with six. Rough fits still cut through wrists.','?study=selected&person=orla&l=six&r=eight','Inspect repeat coverage'],
     ['Try a different six','The camera set used to check shape gives two usable colours over 26% of the average development body. Keeping front, rear and the four diagonals gives 34%.','?study=angles&person=orla&chooseA=125&chooseB=187','Toggle each source'],
     ['Check camera centres','Moving the camera 19 pixels removes much of Ivar’s outline error. The same rule hurts Mara’s right oblique.','?study=offset&person=ivar','Hold the mesh fixed'],
     ['Spend pixels on colour','On four extra cameras, raising the body fields from 4K to 8K changes mean outline overlap from 87.29 to 87.32%. The fit uses a 9 mm grid.','/sculpt/?a=06e11f99e4b2716d50e26a49b31c74a6fe6cc4c541ee5e2b335527166510576f&b=cbc53201092d1ecf32aafd7878737b31f58c1c20784ac991fd6659debb491e18&v=3&mode=errors&source=mask','Compare reloaded sculpts'],
@@ -763,11 +905,12 @@ function findings(){
     ['Inspect rejected pixels','A first visible surface must face its camera. Exclude backwards directions, and downweight discontinuities and covered areas.','?study=headtrust','Inspect exclusions']
   ]
   for(const [heading,body,href,label] of rows){
-    const link=document.createElement('a'),strong=document.createElement('strong'),p=document.createElement('p')
-    link.href=href
+    const available=canOpen(href,rough)
+    const link=document.createElement(available?'a':'section'),strong=document.createElement('strong'),p=document.createElement('p')
+    if(available)link.href=href
     strong.textContent=heading
     p.textContent=body
-    link.append(strong,p,label+' ↗')
+    link.append(strong,p,available?label+' ↗':'Requires the local study archive')
     $('findings').append(link)
   }
   $('guide').open=!!s.guide
@@ -791,7 +934,7 @@ async function showBatch(current){
   }))
   if(new Set(sheets.map(v=>v.data.name)).size!==sheets.length)throw Error('Repeated subject')
   menu(current)
-  findings()
+  await findings()
   $('batch').hidden=false
   $('copy').onclick=copy
   const totals=k=>sheets.reduce((sum,v)=>sum+v.data.cost[k],0)
@@ -916,7 +1059,11 @@ async function start(){
     if(s[names[i]]===report.keys[report.roles[1]])for(const [angle,item] of Object.entries(report.transfer))row.frames[angle].images.transfer=item.mask
   }
   if(rows.some(r=>r.name!==s.person))throw Error('Wrong subject for requested build')
-  for(const name of Object.keys(catalog))button($('people'),title(name),()=>navigate({person:name}),name===s.person)
+  for(const name of Object.keys(catalog)){
+    const tab=button($('people'),title(name),()=>changePerson(name).catch(fail),name===s.person)
+    const carry=s.study?rows.every(r=>catalog[name][r.role]):s.tab&&catalog[name].contour?.review
+    tab.title=carry?'Same comparison on '+title(name):'Open '+title(name)
+  }
   const study=studies[s.study]
   if(study&&(study[1]!==rows[0].role||study[2]!==rows[1].role))throw Error('Wrong study for selected builds')
   options($('finding'),[['','Choose a comparison'],...available.map(k=>[k,studies[k][0]])],s.study,k=>{if(k)openStudy(k)})
@@ -946,6 +1093,7 @@ async function start(){
     }
   }
   showSurvey()
+  setupOpening()
   if(rows.some(r=>r.combinations))$('legend').hidden=false
   if(s.study==='angles'&&s.a!==s.b)throw Error('Select the same rough surface on both sides')
   showEdges()

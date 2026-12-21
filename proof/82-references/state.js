@@ -20,6 +20,10 @@ export function pairedDecision(set){
   if(decisions.includes(set))return first[decisions.indexOf(set)]
 }
 export const regions=['Fit','Face','Cheek','Torso','Neckline','Waist','Hips','Hand','Other hand','Feet']
+export const openings={
+  v:{label:'V neckline',min:23,max:35,initial:31,region:'Neckline'},
+  hip:{label:'Hip sides',min:40,max:49,initial:44,region:'Hips'}
+}
 export const clamp=(n,a,b)=>Math.max(a,Math.min(b,n))
 export const defaults={region:'Fit',u:'Front',v:'Front',l:'colour',r:'colour',x:0,y:0,z:1,X:0,Y:0,Z:1}
 export function parse(query){
@@ -32,6 +36,12 @@ export function parse(query){
     }else if(k==='chooseA'||k==='chooseB'){
       if(!/^\d{1,3}$/.test(v)||Number(v)>255)throw Error('Invalid camera subset')
       s[k]=Number(v)
+    }else if(k==='opening'){
+      if(!Object.hasOwn(openings,v))throw Error('Unknown opening')
+      s.opening=v
+    }else if(k==='drop'||k==='dropB'){
+      if(!/^\d{2}$/.test(v))throw Error('Invalid opening position')
+      s[k]=Number(v)
     }else if(k==='batch'){
       if(v!=='current'&&!Object.hasOwn(groups,v)&&!/^[a-f0-9]{64}(\.[a-f0-9]{64}){0,6}$/.test(v))throw Error('Invalid set list')
       s.batch=Object.hasOwn(groups,v)?groups[v]:v
@@ -41,6 +51,11 @@ export function parse(query){
     (s.a===undefined)!==(s.b===undefined))throw Error('Invalid reference key or region')
   if((s.mx!=null)!=(s.my!=null)||(s.mx!=null&&!['a','b'].includes(s.on)))throw Error('Incomplete mark')
   if(s.batch&&(s.set||s.a||s.study||s.on))throw Error('Conflicting review modes')
+  if(s.opening){
+    const p=openings[s.opening]
+    s.drop??=p.initial
+    if([s.drop,s.dropB].some(n=>n!=null&&(n<p.min||n>p.max)))throw Error('Opening outside the measurement range')
+  }else if(s.drop!=null||s.dropB!=null)throw Error('Choose an opening')
   return s
 }
 export function url(s){
@@ -175,4 +190,40 @@ export function sumRays(histogram,mask){
   const totals=[0,0,0,0,0]
   for(const [good,veto,weight] of histogram)totals[classifyRays(good,veto,mask)]+=weight
   return {supported:totals[1]+totals[2],repeated:totals[2],conflict:totals[3],covered:totals[4],none:totals[0]}
+}
+// Screen-space probes only. The first point is the movable tip, the other
+// two share a row. A shortfall in this projected window is not a UV area.
+export function openingGuide([x,y,w,h],kind,drop){
+  const scale=([u,v])=>[x+w/2+u*h,y+v*h]
+  const outlines=kind==='v'
+    ?[[[0,drop/100],[-.05,.19],[.05,.19]]]
+    :[-1,1].map(side=>[[side*.11,drop/100],[side*.04,.535],[side*.11,.535]])
+  return outlines.map(points=>points.map(scale))
+}
+const rgbKey=([r,g,b])=>(r<<16)|(g<<8)|b
+const classes=new Map(visibilityPalette.map((rgb,i)=>[rgbKey(rgb),i]))
+export function scoreOpening(grid,triangles){
+  const {width,height,data}=grid,counts=[0,0,0,0,0]
+  let atTip=0,usableTip=0
+  // Keep the half-open pixel rule when interpolation lands on a pixel centre.
+  const eps=1e-8
+  for(const [[x,y],[a,b],[c]] of triangles){
+    for(let row=Math.max(0,Math.ceil(Math.min(y,b)-.5-eps));row<height&&row+.5<Math.max(y,b)-eps;row++){
+      const t=(row+.5-y)/(b-y)
+      const left=x+t*(Math.min(a,c)-x),right=x+t*(Math.max(a,c)-x)
+      for(let col=Math.max(0,Math.ceil(left-.5-eps));col<width&&col+.5<right-eps;col++){
+        const k=4*(row*width+col)
+        const category=classes.get(data[k]<<16|data[k+1]<<8|data[k+2])
+        if(category==null)throw Error('Unknown coverage colour')
+        if(category>=5)continue
+        counts[category]++
+        if(t<1/3-eps){
+          atTip++
+          if(category===1||category===2)usableTip++
+        }
+      }
+    }
+  }
+  const [missing,one,repeated,conflict,blue]=counts
+  return {total:missing+one+repeated+conflict+blue,eligible:one+repeated,repeated,conflict,blue,missing,atTip,usableTip}
 }
