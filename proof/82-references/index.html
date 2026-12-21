@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thrum · Reference studies</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="reference.css">
+<header><b>THRUM</b><span>02 &nbsp; / &nbsp; Reference studies</span><nav id="people" aria-label="Characters"></nav>
+<a href="/sculpt/">Sculpts ↗</a><button id="copy">Copy link</button></header>
+<p id="error" role="alert" hidden></p>
+<main hidden>
+<div class="line"><select id="finding" aria-label="Study"></select>
+<nav id="regions" aria-label="Inspect region"></nav>
+<button id="pixels" title="One source pixel per display pixel">1∶1</button><button id="mark">Mark a spot</button>
+<button id="reset">Reset</button></div>
+<section id="cards"></section>
+<div id="annotation" hidden><label>Observed <input id="note" maxlength="220"></label>
+<label>Possible cause <input id="cause" maxlength="220"></label><button id="clear">Clear mark</button></div>
+<div class="line" id="foot"><span>Drag to pan · Wheel to zoom · Shift for one side</span><span id="status"></span></div>
+<section id="explain"><div><strong id="topic"></strong><p id="reason"></p></div><nav id="links"></nav></section>
+<details><summary>Inputs, measurements and limitations</summary><section id="metrics"></section></details>
+</main>
+<template id="panel">
+<article>
+<div class="line"><strong></strong><select class="pick" aria-label="Reference"></select><select class="view" aria-label="Angle"></select><select class="channel" aria-label="Channel"></select><a target="_blank" rel="noopener"></a></div>
+<figure><canvas></canvas><i hidden></i></figure>
+<p class="readout"></p>
+<nav class="film" aria-label="Views"></nav>
+</article></template>
+<script type="module" src="reference.js"></script>
+</html>

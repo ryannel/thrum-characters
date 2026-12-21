@@ -39,6 +39,11 @@ for item in ("index.html", "review.css", "review.js", "state.js", "overlay.js", 
     FILES["/sculpt/" + ("" if item == "index.html" else item)] = HERE.parent / "81-sculpt" / item
 
 
+REFERENCES = ROOT / ".cache/references82/review"
+for item in ("index.html", "reference.css", "reference.js", "state.js"):
+    FILES["/references/" + ("" if item == "index.html" else item)] = HERE.parent / "82-references" / item
+
+
 def study_keys():
     """Keep guide links pinned to the measured study, even after newer runs."""
     result = {}
@@ -346,16 +351,24 @@ class Request(BaseHTTPRequestHandler):
             return self.metadata(sculpt_catalog())
         if path == "/sculpt/study.json":
             return self.metadata(study_keys())
-        if path.startswith("/sculpt/data/"):
-            match = re.fullmatch(r"/sculpt/data/([0-9a-f]{64})\.(json|png|glb)", path)
+        if path == "/references/catalog.json":
+            index = REFERENCES / "catalog.json"
+            if not index.is_file() or index.is_symlink():
+                return self.send_error(404)
+            return self.metadata(json.loads(index.read_bytes()))
+        if path.startswith(("/sculpt/data/", "/references/data/")):
+            references = path.startswith("/references/")
+            pattern = (r"/references/data/([0-9a-f]{64})\.(json|png|jpg)" if references
+                       else r"/sculpt/data/([0-9a-f]{64})\.(json|png|glb)")
+            match = re.fullmatch(pattern, path)
             if not match:
                 return self.send_error(404)
-            target = SCULPT / path.split("/")[-1]
+            target = (REFERENCES if references else SCULPT) / path.split("/")[-1]
             if not target.is_file() or target.is_symlink():
                 return self.send_error(404)
             payload = target.read_bytes()
             if sha256(payload).hexdigest() != match[1]:
-                return self.send_error(409, "Sculpt checksum mismatch")
+                return self.send_error(409, "Review checksum mismatch")
             self.send_response(200)
             self.send_header("Content-Type", mimetypes.guess_type(target)[0] or "application/octet-stream")
             self.send_header("Content-Length", str(len(payload)))
@@ -435,7 +448,7 @@ class Request(BaseHTTPRequestHandler):
             if path == "/version.json":
                 return self.metadata({"updated": summary(current() / "steps.json").get("updated")})
             file = FILES.get(path)
-            if file is None and not path.startswith("/sculpt/") and (current() / "steps.json").is_file():
+            if file is None and not path.startswith(("/sculpt/", "/references/")) and (current() / "steps.json").is_file():
                 file = routes(current()).get(path)
         compressed = False
         if file is not None and file.suffix == ".bin" and not file.is_file():

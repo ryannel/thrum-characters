@@ -78,12 +78,12 @@ Use the same starting experiment for each subject. Create a ten-view turnaround,
 
 Start with Nano Banana and keep the base hairless until Phase 7. Judge [candidate sets](full-character.md#choosing-the-reference-set) by what we can recover from them. Rough sculpts and texture samples are enough to guide this decision. Phase 3 and Phase 5 take them to production quality.
 
-- [ ] **2.1** Which opaque coverage preserves a fictional adult’s natural contours and leaves the most useful skin visible?
+- [x] **2.1** Which opaque coverage preserves a fictional adult’s natural contours and leaves the most useful skin visible? 21 December 2026 · [Open-back digital swimwear](http://127.0.0.1:5204/references/?a=145b509bcfa7718c6455bbb42a05091142e39acca1ee87deb601ec683e191048&b=794edf90d038cfb97040696604894b2bb06991c8de0a607190772b3f71ccf229&person=orla&study=skin&u=Rear&v=Rear) raises the rear skin proxy from 62% to 86%. [Profile comparison](../proof/82-references/README.md#coverage) shows lower chest contours than the sports control. Covered shape and pressure remain uncertain.
 - [ ] **2.2** Which views and levels of detail give us enough evidence to reconstruct the whole person, including the face, hands and easily hidden areas?
 - [ ] **2.3** How can we generate that set while keeping identity, proportions, pose and skin markings consistent?
 - [ ] **2.4** What detail survives from the whole silhouette down to individual skin pores? Where would different references improve the sculpt or texture, and which images can we drop?
 - [ ] **2.5** Which set should we standardise for scripted production, given the quality, consistency and cost per usable set?
-- [ ] **2.6** Orla, Arun, Mara, Ivar and Ren each have an approved, replayable set of colour, depth and normal references from that recipe.
+- [ ] **2.6** Orla, Arun, Mara, Ivar and Ren each have an approved, replayable set of colour, depth and normal references from that recipe. 21 December 2026 · [Study inputs](../proof/82-references/HANDOFF.md) replay locally. Gemini returned HTTP 429 to prevent exceeding the project spending cap after 17 outputs. Recheck availability before further generation.
 - [ ] **2.7** Does the frozen recipe produce usable reference sets for Sanaa and Lev within the same budget?
 
 ## Phase 3. Full-body sculpting

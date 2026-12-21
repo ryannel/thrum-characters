@@ -260,6 +260,7 @@ async function start(){
   for(const subject of [...new Set(catalog.map(r=>r.subject))].sort((a,b)=>
     task(a).localeCompare(task(b),undefined,{numeric:true})||a.localeCompare(b))){
     const row=catalog.find(r=>r.subject===subject)
+    if(row.task.startsWith('2.') && subject!==current.subject)continue
     const tab=button('subjects',row.task+' '+row.title,()=>{location.search='?subject='+encodeURIComponent(subject)})
     if(row.task.localeCompare('1.4',undefined,{numeric:true})<0)findings.before(tab)
     selected(tab,subject===current.subject)
