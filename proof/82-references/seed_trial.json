@@ -1,0 +1,78 @@
+{
+  "model": "gemini-nano-banana-3",
+  "seed": 12345,
+  "addedInC": " with pronounced additional forward projection in profile and three-quarter view",
+  "panels": {
+    "A": {
+      "key": "774c7e57706867a6f9d06efaf9461e1b4afae4fd8b18658eb9e20d7e117d687e",
+      "sha256": "7e562a72545008c3c35e5fba8eec75913259758cbd9a44fb19f4ad7ac92f5145",
+      "size": [
+        3061,
+        1312
+      ],
+      "pixels": "d3fafc61baff201ec7665f80cce425cdf16eef369c0b857b6b81631a5141f1be",
+      "seconds": 36.046,
+      "usd": 0.086193,
+      "pupil": 49.63,
+      "mouth": 44.65,
+      "tankProjectionPx": {
+        "8": 19,
+        "16": 19
+      }
+    },
+    "B": {
+      "key": "4069eb070234443d872977ebbca5bfb394348323a041d5a8b5539b1044f8ad8f",
+      "sha256": "5930e00aaabdf2a13c0e6c71d2dbd6a8d9fae89b49b1ebe42ae8939a1780c090",
+      "size": [
+        3061,
+        1312
+      ],
+      "pixels": "87c98c97e2f249b3477df96f4a9cd4d2b23d8270fb387adc7cc66a8e1e82b72d",
+      "seconds": 48.687,
+      "usd": 0.099708,
+      "pupil": 50.32,
+      "mouth": 43.24,
+      "tankProjectionPx": {
+        "8": 16,
+        "16": 16
+      }
+    },
+    "C": {
+      "key": "3b4fc09b9eb33b79a055c4014b58b9143439e2dc428aac2f882ea61158ad6668",
+      "sha256": "32ee81c6d1e8bbada0a745494d3c3d3e0aae8eeaa0eaa910c362b50b46c28836",
+      "size": [
+        3061,
+        1312
+      ],
+      "pixels": "3c50b28525d3aa94f70214e560ce511938db9caf09d9439f8f1910c084c87b02",
+      "seconds": 33.353,
+      "usd": 0.0837585,
+      "pupil": 51.9,
+      "mouth": 46.0,
+      "tankProjectionPx": {
+        "8": 20,
+        "16": 20
+      }
+    }
+  },
+  "pairs": {
+    "AB": {
+      "sameFile": false,
+      "sameRGB": false,
+      "fractionChanged": 0.994007,
+      "landmarkGapInEyeSpans": 0.0192
+    },
+    "AC": {
+      "sameFile": false,
+      "sameRGB": false,
+      "fractionChanged": 0.988338,
+      "landmarkGapInEyeSpans": 0.0145
+    },
+    "BC": {
+      "sameFile": false,
+      "sameRGB": false,
+      "fractionChanged": 0.985685,
+      "landmarkGapInEyeSpans": 0.0209
+    }
+  }
+}

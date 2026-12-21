@@ -39,6 +39,33 @@ diagnostics = local("measure")
 
 
 class DesignTest(unittest.TestCase):
+    def test_seed_trial_repeats_identical_payload_then_changes_one_phrase(self):
+        trial = local("seed_trial")
+        rows = trial.plans()
+        self.assertEqual(len({r["attempt"] for r in rows}), 3)
+        sender = trial.capture
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(sender, "BANK", Path(tmp)),
+            patch.object(sender, "secret", return_value="mock"),
+            patch.dict(os.environ, THRUM_OFFLINE="0"),
+            patch.object(sender.requests, "post") as post,
+            patch("builtins.print"),
+        ):
+            post.return_value.status_code = 400
+            post.return_value.content = b"offline mock"
+            for entry in rows:
+                with self.assertRaisesRegex(RuntimeError, "HTTP 400"):
+                    sender.send(trial.slot(entry), entry, None)
+            a, b, c = [call.kwargs["json"] for call in post.call_args_list]
+        self.assertEqual(a, b)
+        self.assertEqual(a["generation_config"]["seed"], 12345)
+        self.assertEqual(a["response_format"]["image_size"], "2K")
+        self.assertEqual([x["type"] for x in a["input"]], ["text"])
+        self.assertEqual(c["input"][0]["text"].count(trial.CHANGE), 1)
+        c["input"][0]["text"] = c["input"][0]["text"].replace(trial.CHANGE, "")
+        self.assertEqual(a, c)
+
     def test_seed_follows_character_across_text_tweaks_and_image_edits(self):
         sheet = local("character_sheet")
         brief = bank.read(STUDY / "looks/orla-4.json")

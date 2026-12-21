@@ -142,6 +142,7 @@ def review(folder, request):
             title=title, key=key, views=VIEWS, kind="body"
         )
     print(f"http://127.0.0.1:5204/references/?person={name}&a={key}&b={key}&v=Left&free=1")
+    return key, row
 
 
 if __name__ == "__main__":
