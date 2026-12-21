@@ -107,6 +107,18 @@ export function comparePrompts(a,b){
     return lines.map(text=>({text,changed:!other.has(text.trim())}))
   })
 }
+// Compare the two selected photos, even when neither is the original baseline.
+// The blue percentage is a relative area change. Colour is a share of the window.
+export function rearComparison(a,b){
+  if(!a?.rearRead||!b?.rearRead)return ''
+  const share=n=>(100*n).toFixed(2)+'%'
+  const label=f=>share(f.rearRead.clear[10])
+  const upper=f=>share(f.rearRead.upper)
+  if(a.job===b.job)return 'Candidate colour '+label(b)+' · Upper window '+upper(b)+' · Top fade '+b.rearRead.fade+' px'
+  const area=(b.posterior.area/a.posterior.area-1)*100
+  const change=(area<0?'−':area>0?'+':'')+Math.abs(area).toFixed(1)+'%'
+  return 'B vs A · Blue area '+change+' · Candidate colour '+label(a)+' → '+label(b)+' · Upper window '+upper(a)+' → '+upper(b)
+}
 export function focus(frame,region,kind){
   const [x,y,w,h]=frame.box,mid=x+w/2
   if(frame.study?.view==='sheet'&&region==='Fit')return [mid,y+h/2,Math.max(h,w)*1.02]

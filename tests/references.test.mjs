@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {nativeSampleQuery,comparePrompts} from '../proof/82-references/state.js'
+import {nativeSampleQuery,comparePrompts,rearComparison} from '../proof/82-references/state.js'
 import {editionIndex,edgeQuery,bodySampleQuery,patchQuery,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery,pairedDecision,subsets,sumRays,paintRays,openingGuide,scoreOpening} from '../proof/82-references/state.js'
 
 test('submitted prompt comparisons keep decimal values and exact text through a bookmarked change',()=>{
@@ -14,6 +14,15 @@ test('submitted prompt comparisons keep decimal values and exact text through a 
   assert.equal(s.prompts,'1')
   assert.deepEqual(parse(url(s)),s)
   assert.throws(()=>parse('?prompts=not-a-flag'))
+})
+
+test('rear summary compares the selected pair and distinguishes area from useful colour',()=>{
+  const a={job:'old',posterior:{area:.0077901},rearRead:{clear:{10:.543551},upper:.483963,fade:40}}
+  const b={job:'new',posterior:{area:.0067744},rearRead:{clear:{10:.54723},upper:.471033,fade:87}}
+  assert.equal(rearComparison(a,b),'B vs A · Blue area −13.0% · Candidate colour 54.36% → 54.72% · Upper window 48.40% → 47.10%')
+  assert.match(rearComparison(b,a),/Blue area \+15.0% · Candidate colour 54.72% → 54.36%/)
+  assert.equal(rearComparison(b,b),'Candidate colour 54.72% · Upper window 47.10% · Top fade 87 px')
+  assert.equal(rearComparison({},a),'')
 })
 
 test('the evidence guide restores the chosen topic and rejects invalid links',()=>{

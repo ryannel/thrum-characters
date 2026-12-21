@@ -1,5 +1,5 @@
 import {editionIndex,edgeQuery,bodySampleQuery,patchQuery,groups,chapters,pairedDecision,regions,clamp,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery,subsets,paintRays,sumRays,openings,openingGuide,scoreOpening} from './state.js'
-import {nativeSampleQuery,comparePrompts} from './state.js'
+import {nativeSampleQuery,comparePrompts,rearComparison} from './state.js'
 const nativeReports=new Map()
 const $=id=>document.getElementById(id)
 const names=['a','b'],angles=['u','v'],channels=['l','r']
@@ -500,6 +500,7 @@ function showPrompts(tabs){
 function showH3(){
   const set=catalog.orla,tabs=$('tabs')
   tabs.replaceChildren()
+  $('budget').textContent=s.a===s.b?rearComparison(frame(0),frame(1)):''
   showPrompts(tabs)
   const history=document.createElement('details')
   const summary=document.createElement('summary')
@@ -848,7 +849,12 @@ function showH3(){
       if([s.l,s.r].includes('textureMargin')){
         $('reason').textContent+=' Green passes the colour screen. Amber is within 1% of figure height of a rejected pixel. Blue shades show the centre and fade. Grey fails the warm colour check.'
       }
-      $('reason').textContent+=' Only Original, Anatomy and Positive have depth and normal predictions. Single has colour only.'
+      $('reason').textContent+=' The summary uses a 1% margin in both windows.'
+      if(set['h3-singleFields']?.views.includes('Single')){
+        $('reason').textContent+=' Open Rear depth or Rear normals for the separate geometry comparison.'
+      }else if(set['h3-rearFields']){
+        $('reason').textContent+=' Only Original, Anatomy and Positive have depth and normal predictions. Single has colour only.'
+      }else $('reason').textContent+=' This study contains colour only.'
       table('edgeNumbers','Native RGB, inner 80% of hip width, from 38% to 55% of figure height. Each margin column counts the warm pixels that remain. Upper window ends at 50% of height with a 1% margin. Fade is the median distance from faint to strong blue on the top edge.',
         ['Rear wording','Words','Top fade','No margin','0.5%','1%','1.5%','Upper window'],rows[i].views.map(k=>{
           const d=rows[i].frames[k].rearRead
