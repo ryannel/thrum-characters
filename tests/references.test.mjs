@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {parse,url,viewport,focus} from '../proof/82-references/state.js'
+import {parse,url,viewport,focus,coverageBoxes,countCoverage} from '../proof/82-references/state.js'
 
 test('native observations restore the exact pair, mismatched angles and a pixel report',()=>{
   const keys={a:'a'.repeat(64),b:'b'.repeat(64)}
@@ -24,4 +24,14 @@ test('angle lock and different regions survive a review link',()=>{
   assert.deepEqual(parse(url(s)),s)
   assert.equal(s.v,'Back of hand')
   assert.equal(s.free,'1')
+})
+
+test('coverage windows use figure height and exclude the white background',()=>{
+  const s=parse('?region=Hips&areas=1')
+  assert.equal(parse(url(s)).areas,'1')
+  const boxes=coverageBoxes([20,12,300,1000])
+  assert.deepEqual(boxes.Neckline,[[151,242,39,70]])
+  assert.deepEqual(boxes.Hips,[[60,442,56,105],[225,442,56,105]])
+  assert.deepEqual(countCoverage(new Uint8ClampedArray([255,255,255,255,36,65,84,255,195,92,75,255,0,0,0,0])),
+    {total:2,visible:1})
 })

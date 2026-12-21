@@ -8,7 +8,7 @@ from measure import cell, component, iou
 from PIL import Image
 
 
-def metrics(colour, depth, normals):
+def metrics(colour, depth, normals, cut=False):
     """Report raw sign errors even if a deterministic decode can correct them."""
     m, _, _ = component(colour)
     gray = depth.astype("f").mean(2)
@@ -23,6 +23,11 @@ def metrics(colour, depth, normals):
     dy, dx = np.gradient(cv2.GaussianBlur(dist, (5, 5), 1))
     gy, gx = np.gradient(cv2.GaussianBlur(gray, (7, 7), 1.3))
     edge = valid & (dist >= 2) & (dist <= 7)
+    if cut:
+        # A cropped limb ends in a transverse cut, not an occluding contour.
+        # Exclude only the proximal 5% of each isolated hand or foot.
+        yy = np.where(m)[0]
+        edge[: int(yy.min() + 0.05 * np.ptp(yy))] = False
     interior = valid & (dist > 7)
     result = dict(
         depthIoU=round(iou(m, d), 4),
@@ -72,7 +77,8 @@ def sheet(name, role, spec=None):
                         im.crop(box).convert("RGB").resize(size, Image.Resampling.BOX)
                     )
                     for im in [src, depth, normal]
-                )
+                ),
+                cut=role.endswith(("-detail", "-extremities")),
             )
     return result
 

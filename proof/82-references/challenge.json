@@ -1,0 +1,574 @@
+{
+  "input": "50f5229e26044e0ef8b6a7167b3ae506388fa2df374df0548672db7ad0611aaa",
+  "proxy": "ff318cb82d629e176f5110f63f4cefcfaa69a9150c5435aeebd61bff5403fa7b.glb",
+  "search": {
+    "L 25": [
+      {
+        "angle": [
+          11.5,
+          6.0
+        ],
+        "zoom": 0.975,
+        "initialLoss": 0.20300489168413693,
+        "finalLoss": 0.12790385208012328,
+        "start": [
+          25,
+          0
+        ],
+        "before": 0.79218,
+        "after": 0.86639
+      },
+      {
+        "angle": [
+          -8.5,
+          -6.0
+        ],
+        "zoom": 0.975,
+        "initialLoss": 0.3060817547357926,
+        "finalLoss": 0.157504351174432,
+        "start": [
+          -25,
+          0
+        ],
+        "before": 0.69094,
+        "after": 0.84305
+      }
+    ],
+    "L 155 request": [
+      {
+        "angle": [
+          149.0,
+          0.0
+        ],
+        "zoom": 0.95,
+        "initialLoss": 0.4971325083006338,
+        "finalLoss": 0.28660145985401453,
+        "start": [
+          155,
+          0
+        ],
+        "before": 0.50223,
+        "after": 0.70942
+      },
+      {
+        "angle": [
+          228.0,
+          1.5
+        ],
+        "zoom": 0.9874999999999999,
+        "initialLoss": 0.44804193647856927,
+        "finalLoss": 0.13819955089820357,
+        "start": [
+          205,
+          0
+        ],
+        "before": 0.54799,
+        "after": 0.85424
+      }
+    ],
+    "High": [
+      {
+        "angle": [
+          0,
+          29.0
+        ],
+        "zoom": 0.8999999999999999,
+        "initialLoss": 0.24895599100546095,
+        "finalLoss": 0.11343532110091747,
+        "start": [
+          0,
+          35
+        ],
+        "before": 0.75327,
+        "after": 0.88644
+      }
+    ],
+    "Low": [
+      {
+        "angle": [
+          0,
+          -27.5
+        ],
+        "zoom": 0.8999999999999999,
+        "initialLoss": 0.24640400250156347,
+        "finalLoss": 0.13683449217327992,
+        "start": [
+          0,
+          -35
+        ],
+        "before": 0.75183,
+        "after": 0.85964
+      }
+    ]
+  },
+  "results": {
+    "4-strict": {
+      "key": "a5fe706fa6a51532b8d4f0b966a8a9eddd3db958f2d4ca07f6d790170c60d167",
+      "mean": 0.8276,
+      "scores": {
+        "L 25": {
+          "iou": 0.84999,
+          "missed": 1710,
+          "outside": 7778
+        },
+        "L 155 request": {
+          "iou": 0.75848,
+          "missed": 786,
+          "outside": 15804
+        },
+        "High": {
+          "iou": 0.88026,
+          "missed": 887,
+          "outside": 6631
+        },
+        "Low": {
+          "iou": 0.82165,
+          "missed": 1065,
+          "outside": 11001
+        }
+      }
+    },
+    "4-both": {
+      "key": "50193e9360c94cef79e87bf1a3e77aa4c539d71b3ad2dd366bee1d4933d48e26",
+      "mean": 0.83174,
+      "scores": {
+        "L 25": {
+          "iou": 0.85172,
+          "missed": 1955,
+          "outside": 7362
+        },
+        "L 155 request": {
+          "iou": 0.76606,
+          "missed": 972,
+          "outside": 14882
+        },
+        "High": {
+          "iou": 0.88025,
+          "missed": 782,
+          "outside": 6751
+        },
+        "Low": {
+          "iou": 0.82894,
+          "missed": 983,
+          "outside": 10505
+        }
+      }
+    },
+    "6-both": {
+      "key": "bb996f194b4d625334f7cb98c90e0b0a3a4c8c90165e3e2974baab92097663cc",
+      "mean": 0.86225,
+      "scores": {
+        "L 25": {
+          "iou": 0.85432,
+          "missed": 3767,
+          "outside": 5050
+        },
+        "L 155 request": {
+          "iou": 0.86865,
+          "missed": 4876,
+          "outside": 2384
+        },
+        "High": {
+          "iou": 0.88968,
+          "missed": 1842,
+          "outside": 4893
+        },
+        "Low": {
+          "iou": 0.83635,
+          "missed": 2109,
+          "outside": 8564
+        }
+      }
+    },
+    "front6-both": {
+      "key": "76ff87e47e776fd7ac99ddac2d3a74a11e531d3c403f3dc9b0f696f3b9ade8e8",
+      "mean": 0.85711,
+      "scores": {
+        "L 25": {
+          "iou": 0.8587,
+          "missed": 4150,
+          "outside": 4295
+        },
+        "L 155 request": {
+          "iou": 0.84747,
+          "missed": 4627,
+          "outside": 4059
+        },
+        "High": {
+          "iou": 0.87339,
+          "missed": 3418,
+          "outside": 4227
+        },
+        "Low": {
+          "iou": 0.84887,
+          "missed": 3221,
+          "outside": 6292
+        }
+      }
+    },
+    "rear6-both": {
+      "key": "cbc53201092d1ecf32aafd7878737b31f58c1c20784ac991fd6659debb491e18",
+      "mean": 0.87318,
+      "scores": {
+        "L 25": {
+          "iou": 0.86726,
+          "missed": 3760,
+          "outside": 4155
+        },
+        "L 155 request": {
+          "iou": 0.86799,
+          "missed": 3670,
+          "outside": 3815
+        },
+        "High": {
+          "iou": 0.89302,
+          "missed": 2974,
+          "outside": 3397
+        },
+        "Low": {
+          "iou": 0.86443,
+          "missed": 2207,
+          "outside": 6332
+        }
+      }
+    },
+    "8-strict": {
+      "key": "09d249c4936c04a930a09b7690c670fc55c779c6818566ac94d438c6c5fb88be",
+      "mean": 0.8515,
+      "scores": {
+        "L 25": {
+          "iou": 0.85065,
+          "missed": 5411,
+          "outside": 3378
+        },
+        "L 155 request": {
+          "iou": 0.8526,
+          "missed": 6276,
+          "outside": 1782
+        },
+        "High": {
+          "iou": 0.85426,
+          "missed": 5595,
+          "outside": 3031
+        },
+        "Low": {
+          "iou": 0.84847,
+          "missed": 4195,
+          "outside": 5174
+        }
+      }
+    },
+    "8-both": {
+      "key": "52e006d4ceb2063be5ddc65e7b86783699acd6bd021c275f621c58bf96624f66",
+      "mean": 0.85132,
+      "scores": {
+        "L 25": {
+          "iou": 0.84752,
+          "missed": 5586,
+          "outside": 3389
+        },
+        "L 155 request": {
+          "iou": 0.86258,
+          "missed": 5748,
+          "outside": 1762
+        },
+        "High": {
+          "iou": 0.84955,
+          "missed": 5594,
+          "outside": 3360
+        },
+        "Low": {
+          "iou": 0.84561,
+          "missed": 4294,
+          "outside": 5266
+        }
+      }
+    },
+    "8-relaxed": {
+      "key": "9f4ef82f45dfcf0fd76fe4c57b0c5f55131a0094169ec122658279edfdf7e7c6",
+      "mean": 0.86668,
+      "scores": {
+        "L 25": {
+          "iou": 0.86639,
+          "missed": 2610,
+          "outside": 5542
+        },
+        "L 155 request": {
+          "iou": 0.85424,
+          "missed": 2667,
+          "outside": 5902
+        },
+        "High": {
+          "iou": 0.88644,
+          "missed": 1895,
+          "outside": 5056
+        },
+        "Low": {
+          "iou": 0.85964,
+          "missed": 1386,
+          "outside": 7638
+        }
+      }
+    },
+    "8-fit": {
+      "key": "eb0a67b5920313a2c3eaacd4e54fc8201ce0b530acf5e7452c27ffb4a780c493",
+      "mean": 0.86297,
+      "scores": {
+        "L 25": {
+          "iou": 0.86071,
+          "missed": 3097,
+          "outside": 5379
+        },
+        "L 155 request": {
+          "iou": 0.8587,
+          "missed": 2514,
+          "outside": 5775
+        },
+        "High": {
+          "iou": 0.88045,
+          "missed": 2232,
+          "outside": 5090
+        },
+        "Low": {
+          "iou": 0.85201,
+          "missed": 1725,
+          "outside": 7816
+        }
+      }
+    },
+    "half-4-strict": {
+      "key": "9e8fe52f79c4b197693d68ac0d94f6622cfa8016e9e4c515635f78a23aec44e0",
+      "mean": 0.82754,
+      "scores": {
+        "L 25": {
+          "iou": 0.85,
+          "missed": 1702,
+          "outside": 7787
+        },
+        "L 155 request": {
+          "iou": 0.75858,
+          "missed": 772,
+          "outside": 15814
+        },
+        "High": {
+          "iou": 0.88011,
+          "missed": 887,
+          "outside": 6642
+        },
+        "Low": {
+          "iou": 0.82146,
+          "missed": 1064,
+          "outside": 11018
+        }
+      }
+    },
+    "half-4-both": {
+      "key": "88d6d32fa0a955c3919970efa855219b17288a59e688261a96de41658830bfe1",
+      "mean": 0.83214,
+      "scores": {
+        "L 25": {
+          "iou": 0.85273,
+          "missed": 1687,
+          "outside": 7602
+        },
+        "L 155 request": {
+          "iou": 0.76542,
+          "missed": 913,
+          "outside": 15016
+        },
+        "High": {
+          "iou": 0.88168,
+          "missed": 766,
+          "outside": 6667
+        },
+        "Low": {
+          "iou": 0.82874,
+          "missed": 976,
+          "outside": 10530
+        }
+      }
+    },
+    "half-6-both": {
+      "key": "6b2fce0176bdb2cad05582d836342f53b1b07f1f2b0ef1e52c1cc4fc783a1f74",
+      "mean": 0.86127,
+      "scores": {
+        "L 25": {
+          "iou": 0.85307,
+          "missed": 3675,
+          "outside": 5246
+        },
+        "L 155 request": {
+          "iou": 0.86579,
+          "missed": 4680,
+          "outside": 2793
+        },
+        "High": {
+          "iou": 0.88807,
+          "missed": 1854,
+          "outside": 4990
+        },
+        "Low": {
+          "iou": 0.83815,
+          "missed": 2040,
+          "outside": 8506
+        }
+      }
+    },
+    "half-front6-both": {
+      "key": "aeb0f11fc7cca6a6af52ca690bcf81ac8d06a8d9f100a3c2a6fef5a50bf684e6",
+      "mean": 0.85846,
+      "scores": {
+        "L 25": {
+          "iou": 0.86053,
+          "missed": 4021,
+          "outside": 4318
+        },
+        "L 155 request": {
+          "iou": 0.84854,
+          "missed": 4582,
+          "outside": 4040
+        },
+        "High": {
+          "iou": 0.87526,
+          "missed": 3452,
+          "outside": 4059
+        },
+        "Low": {
+          "iou": 0.84951,
+          "missed": 3198,
+          "outside": 6272
+        }
+      }
+    },
+    "half-rear6-both": {
+      "key": "06e11f99e4b2716d50e26a49b31c74a6fe6cc4c541ee5e2b335527166510576f",
+      "mean": 0.87289,
+      "scores": {
+        "L 25": {
+          "iou": 0.86733,
+          "missed": 3466,
+          "outside": 4489
+        },
+        "L 155 request": {
+          "iou": 0.86115,
+          "missed": 3402,
+          "outside": 4577
+        },
+        "High": {
+          "iou": 0.89669,
+          "missed": 2844,
+          "outside": 3298
+        },
+        "Low": {
+          "iou": 0.86639,
+          "missed": 1885,
+          "outside": 6561
+        }
+      }
+    },
+    "half-8-strict": {
+      "key": "ab3baeb0bce3596adeaa8ef4ef6850c533049d73870fd279066561d6fc88e499",
+      "mean": 0.85179,
+      "scores": {
+        "L 25": {
+          "iou": 0.85233,
+          "missed": 5221,
+          "outside": 3485
+        },
+        "L 155 request": {
+          "iou": 0.84802,
+          "missed": 6177,
+          "outside": 2194
+        },
+        "High": {
+          "iou": 0.85903,
+          "missed": 5382,
+          "outside": 2950
+        },
+        "Low": {
+          "iou": 0.8478,
+          "missed": 4158,
+          "outside": 5266
+        }
+      }
+    },
+    "half-8-both": {
+      "key": "03c9dba5a86aea70d0212d485c724485433dffd7704f1bc146eaab5b5bc5d3e0",
+      "mean": 0.85226,
+      "scores": {
+        "L 25": {
+          "iou": 0.85034,
+          "missed": 5295,
+          "outside": 3536
+        },
+        "L 155 request": {
+          "iou": 0.85846,
+          "missed": 5602,
+          "outside": 2194
+        },
+        "High": {
+          "iou": 0.85557,
+          "missed": 5361,
+          "outside": 3214
+        },
+        "Low": {
+          "iou": 0.84465,
+          "missed": 4239,
+          "outside": 5401
+        }
+      }
+    },
+    "half-8-relaxed": {
+      "key": "3da1c36fa852474d02f7e1d04d272d89fef747e75a4aec68882b8c8d84460e1b",
+      "mean": 0.86614,
+      "scores": {
+        "L 25": {
+          "iou": 0.86694,
+          "missed": 2493,
+          "outside": 5638
+        },
+        "L 155 request": {
+          "iou": 0.85051,
+          "missed": 2666,
+          "outside": 6161
+        },
+        "High": {
+          "iou": 0.88707,
+          "missed": 1831,
+          "outside": 5085
+        },
+        "Low": {
+          "iou": 0.86005,
+          "missed": 1258,
+          "outside": 7756
+        }
+      }
+    },
+    "half-8-fit": {
+      "key": "35a6303a38a35b0fb37fbfd3951933a86bc53066691262c8db79a3e2b0a808ec",
+      "mean": 0.86398,
+      "scores": {
+        "L 25": {
+          "iou": 0.86267,
+          "missed": 2847,
+          "outside": 5530
+        },
+        "L 155 request": {
+          "iou": 0.85525,
+          "missed": 2453,
+          "outside": 6083
+        },
+        "High": {
+          "iou": 0.88248,
+          "missed": 2196,
+          "outside": 4990
+        },
+        "Low": {
+          "iou": 0.8555,
+          "missed": 1548,
+          "outside": 7760
+        }
+      }
+    }
+  }
+}

@@ -176,9 +176,11 @@ function display(){
   fact('factsSource',current.source+' · '+membership,current.decision)
   const angle=f.search?.angle||f.angle
   const pose=angle?' · yaw '+angle[0]+'°, pitch '+angle[1]+'°':''
-  const bias=current.absolute?' Known metric range.':f.used?
+  const bias=current.subject.endsWith('-common')?' Raw nominal camera. No fitted depth offset.':current.absolute?' Known metric range.':f.used?
     ' Depth offset '+mm(f.bias)+' from the fixed seed.':' Nominal view. No fitted depth offset.'
-  $('detail').textContent=current.outlineOnly?
+  $('detail').textContent=current.outlineOnly&&f.newOutlineIoU==null?
+    'Only masks are scored.'+pose+'. The estimated camera is shared by all rough fits. Compare the requested angles with the search in the record.':
+    current.outlineOnly?
     'Only masks can be scored against this design. The two source silhouettes overlap by '+pct(f.newOutlineIoU)+'. Support refers to the ten fit cameras.':
     'Overlap is silhouette intersection over union. Depth and triangle normal agreement count all valid map pixels, including misses, within '+mm(records[0].stats.views[f.name].depth.tolerance)+' and 25°.'+bias+' '+f.name+pose+'. Support counts cameras with at least one nearby agreeing depth hit on an incident triangle. '+current.rights+'.'
   $('exports').replaceChildren()

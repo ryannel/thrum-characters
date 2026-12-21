@@ -1,6 +1,6 @@
 # Phase 2 · private reference studies
 
-Start at the [comparison desk](http://127.0.0.1:5204/references/?study=skin). The [roadmap](../../docs/roadmap.md#phase-2-human-reference-generation) tracks completion. Stay within reference evaluation. Sanaa and Lev are reserved until development is demonstrated and a test contract is committed.
+Start at the [comparison desk](http://127.0.0.1:5204/references/?study=contour&areas=1). The [roadmap](../../docs/roadmap.md#phase-2-human-reference-generation) tracks completion. Stay within reference evaluation. Sanaa and Lev are reserved until development is demonstrated and a test contract is committed.
 
 ## Reopen
 
@@ -41,8 +41,31 @@ export THRUM_OFFLINE=1
 node proof/81-sculpt/validate.mjs .cache/references82/control.jsonl
 .venv/bin/python proof/82-references/garment.py > .cache/references82/garment.json
 .venv/bin/python proof/82-references/fields.py orla swim smooth orbit atlas fine
-.venv/bin/python proof/82-references/views.py orla orbit > .cache/references82/orbit.json
-.venv/bin/python proof/82-references/views.py orla fine --counts 4 6 8 front6 rear6 > .cache/references82/fine.json
+.venv/bin/python proof/82-references/refits.py orla orbit > .cache/references82/orbit.json
+.venv/bin/python proof/82-references/refits.py orla fine --counts 4 6 8 front6 rear6 > .cache/references82/fine.json
 ```
 
 The Antigravity pilot is a private JPEG at `.cache/references82/subscription/sheet.jpg`. Preserve the exact bytes for replay. It used the API text pilot's brief with extra credits disabled. No relay session or CLI is needed to inspect it. The CLI itself was staged outside version control.
+
+## Test the coverage and identity decision
+
+Use **Coverage** in the [V mask comparison](http://127.0.0.1:5204/references/?study=contour&areas=1). The linked windows are defined in fractions of the body bounding height. Front and back show the same windows. Inspect the skin proxy beside colour before interpreting them. Check each side profile separately. A band that disappears in the normal map can still have changed the colour silhouette. Use **Mark a spot** on the exact build to record the disagreement. Compare registration using the matching half-resolution grid, then return to the native sheet for texture.
+
+Run from the root with the archived sources in place. The command with no person on bank.py refreshes the entire *development study*. It does not create new captures. The camera trial takes longer than the image samples.
+
+```sh
+export THRUM_OFFLINE=1
+.venv/bin/python proof/82-references/bank.py
+.venv/bin/python proof/82-references/likeness.py > .cache/references82/identity.json
+.venv/bin/python proof/82-references/texture.py orla body subscription ten guided matched orbit shaded-bust atlas fine wide > .cache/references82/samples.json
+.venv/bin/python proof/82-references/revision.py beach recut > .cache/references82/revision.json
+.venv/bin/python proof/82-references/coverage_study.py multi scan zones beach recut contour core scanmaps zonemaps recutmaps contourslope > .cache/references82/coverage.json
+.venv/bin/python proof/82-references/refits.py orla contourslope --counts 4 rear6 8 > .cache/references82/orla-contourslope.json
+.venv/bin/python proof/82-references/challenge.py --half > .cache/references82/challenge.json
+.venv/bin/python proof/82-references/parts.py orla arun mara ivar ren
+.venv/bin/python proof/82-references/ledger.py
+```
+
+[Sources](sources.json) is a study registry, including intentionally unsuccessful comparisons. Intake records exact existing bytes after inspection. It never grants production approval. A source from the API has the raw PNG, submission and outcome side by side. The colour half-size grids are local 2 × 2 box reductions. Every field request uses the full parent, transferred as a high-quality JPEG if over 14 MB. Its exact conditioning hash is in the receipt. An unexpected HTTP result stops submission. The first shaped-mask request (local) returned 400 with unknown cause. The V-mask normal pass also returned HTTP 400. Google reported a block for unspecified reasons. These two failures and the two earlier limit responses have no usage data. The registry marks the local slope diagnosis explicitly. No failed request is resubmitted by the replay. Keep failures even when a subsequent plan succeeds.
+
+Set a single subject in the optional private file `.cache/references82/limit-to` to fence submissions during focused experiments. This restriction applies only to paid calls.

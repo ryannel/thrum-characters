@@ -22,6 +22,7 @@ export function defaultPair(rows) {
 export function historyLabel(rows) {
   const r=rows[0]
   if(r.subject?.endsWith('-common'))return 'Matched cameras'
+  if(r.subject==='orla-camera-test')return 'Extra cameras'
   if(r.outlineOnly)return 'Design check'
   if(r.absolute)return (1000*r.step).toFixed(1)+' mm · '+r.fitCount+' fit'
   if(r.fitCount<r.views)return r.fitCount+' fit · '+(r.views-r.fitCount)+' withheld'

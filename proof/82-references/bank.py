@@ -7,6 +7,7 @@ import time
 
 import cv2
 import numpy as np
+from layouts import PARENTS, SLOPES
 from PIL import Image
 
 from measure import (
@@ -32,12 +33,34 @@ REVIEW = BANK / "review"
 LOCK = HERE / "sources.json"
 OLD = ROOT / "proof/65-body-study"
 TITLES = {
+    "contourslope": "V mask · slopes from depth",
+    "zoneslope": "Broad mask · slopes from depth",
+    "recutslope": "Redraw · slopes from depth",
+    "halfslope": "Baseline · slopes from depth",
+    "contour": "V-neck colour masks · 8K",
+    "contourmaps": "V-neck mask fields · 4K",
+    "beach": "V-neck swimwear · 8K",
+    "recut": "Revised colour mask · 8K",
+    "beachmaps": "V-neck fields · 4K",
+    "recutmaps": "Revised mask fields · 4K",
+    "local": "Shaped colour masks · 8K",
+    "localmaps": "Shaped mask fields · 4K",
+    "scan": "Seamless scanwear · 8K",
+    "zones": "Opaque colour masks · 8K",
+    "scanmaps": "Scanwear fields · 4K",
+    "zonemaps": "Colour mask fields · 4K",
+    "core": "Body fields · 4K",
+    "multi-detail": "Hand and foot fields · 4K",
     "subscription": "Antigravity · text pilot",
     "wide": "Wide A-pose · 4K",
     "fine-check": "Additional cameras · 4K",
     "atlas": "Palm request · 4K",
+    "fine-detail": "Hand and foot · explicit side",
     "fine-extremities": "Palm and sole · 4K",
     "fine": "Open hands · 8K",
+    "multi": "Body · eight anchors · 8K",
+    "scaled-detail": "Hand-specific range",
+    "half": "Single guide · 4K maps",
     "portrait": "Original concept",
     "head": "Hairless head · 8K",
     "design": "Study 65 · one-piece",
@@ -87,6 +110,16 @@ def receipt(name, role):
 def sources(name, role):
     if not re.fullmatch("[a-z]+", name) or not re.fullmatch("[a-z0-9-]+", role):
         raise ValueError("Invalid source name")
+    if role in SLOPES:
+        return {
+            "colour": BANK / role / name / "sheet.png",
+            "depth": sources(name, SLOPES[role])["depth"],
+            "normal": BANK / role / name / "normal.png",
+        }
+    if role == "scaled-detail":
+        paths = sources(name, "fine-detail")
+        paths["depth"] = receipt(name, "scaled-detail-depth") / "image.png"
+        return paths
     if role == "subscription":
         return {"colour": BANK / "subscription/sheet.jpg"}
     head = ROOT / f".cache/surface80/sheets/{name}/137-clean"
@@ -108,7 +141,9 @@ def sources(name, role):
             "colour": OLD / ("sheet.png" if role == "design" else "text-only/sheet.png")
         }
     return {
-        k: receipt(name, ("swim" if role == "smooth" and not s else role) + s)
+        k: BANK / role / name / "sheet.png"
+        if role in PARENTS and not s
+        else receipt(name, ("swim" if role == "smooth" and not s else role) + s)
         / "image.png"
         for k, s in (("colour", ""), ("depth", "-depth"), ("normal", "-normal"))
     }
@@ -116,6 +151,8 @@ def sources(name, role):
 
 def layout(role):
     sub = role.split("-")[-1]
+    if sub == "detail":
+        sub = "extremities"
     if sub in LAYOUT:
         return LAYOUT[sub], NAMES[sub]
     if role == "fine-check":
@@ -124,9 +161,25 @@ def layout(role):
         return (1, 1), ["Front"]
     if role in ("ten", "head"):
         return (5, 2), ORBIT
-    if role in ("orbit", "eight", "atlas", "fine", "wide"):
+    if role in ("orbit", "eight", "atlas", "fine", "wide", *PARENTS, *PARENTS.values()):
         return (4, 2), ORBIT[:8]
     return (4, 1), CARDINAL
+
+
+def reference_grid(name, parent, target, role):
+    """Produce the 4K comparison grid from the pinned double-size original."""
+    original = sources(name, PARENTS[role])["colour"]
+    if filehash(original) != parent:
+        raise ValueError(f"Changed {original}")
+    with Image.open(original) as src:
+        grid = src.convert("RGB").resize(
+            (src.width // 2, src.height // 2), Image.Resampling.BOX
+        )
+    import io
+
+    buf = io.BytesIO()
+    grid.save(buf, format="PNG", compress_level=2)
+    atomic(target, buf.getvalue())
 
 
 def register(name, role, fields=False):
@@ -135,9 +188,23 @@ def register(name, role, fields=False):
     paths = sources(name, role)
     keys = list(paths) if fields else ["colour"]
     spec = dict(files={}, height=read(ROOT / f"sources/{name}/recipe.json")["height"])
+    if role in PARENTS:
+        spec["parent"] = data[name][PARENTS[role]]["files"]["colour"]
+        spec["model"] = "BOX 2:1"
+        reference_grid(name, spec["parent"], paths["colour"], role)
     for k in keys:
         p = paths[k]
+        if k == "normal" and role in SLOPES:
+            from slopes import VERSION, derive
+
+            derive(paths["depth"], p, layout(role)[0], spec["height"])
+            spec["normalSource"] = VERSION
+            spec["files"][k] = filehash(p)
+            continue
         code = filehash(p)
+        if role in PARENTS and k == "colour":
+            spec["files"][k] = code
+            continue
         if role == "subscription":
             pilot = read(receipt(name, "body") / "submission.json")
             spec.update(
@@ -150,14 +217,20 @@ def register(name, role, fields=False):
             want = (
                 ("swim" if role == "smooth" else role)
                 if k == "colour"
-                else role + "-" + k
+                else SLOPES.get(role, role) + "-" + k
             )
+            if role == "scaled-detail" and k != "depth":
+                want = want.replace("scaled-", "fine-")
             if (
                 outcome["status"] != "received"
                 or code != outcome["sha256"]
                 or details["subject"] != name
                 or details["role"] != want
-                or (k != "colour" and details["parent"] != spec["files"]["colour"])
+                or (
+                    k != "colour"
+                    and details["parent"]
+                    != (spec["parent"] if role in PARENTS else spec["files"]["colour"])
+                )
             ):
                 raise ValueError(f"Unmatched capture {name} {want}")
             if k == "colour":
@@ -176,7 +249,11 @@ def register(name, role, fields=False):
     if fields and role not in ("head", "ten"):
         from fields import sheet, orientation
 
-        spec["axes"] = orientation(sheet(name, role, spec))
+        spec["axes"] = (
+            dict(x="keep", y="keep")
+            if role in SLOPES
+            else orientation(sheet(name, role, spec))
+        )
     prior = data.setdefault(name, {}).get(role, {})
     if any(v != spec["files"].get(k) for k, v in prior.get("files", {}).items()):
         raise ValueError("Refusing to overwrite pinned source")
@@ -212,7 +289,7 @@ def native(cache, name, role, spec):
         "face"
         if role in ("portrait", "head") or role.endswith("-bust")
         else "detail"
-        if role.endswith("-extremities")
+        if role.endswith(("-extremities", "-detail"))
         else "body"
     )
     frames = {}
@@ -289,6 +366,24 @@ def native(cache, name, role, spec):
 
 
 def registered(name, role, spec):
+    if role in PARENTS:
+        target = sources(name, role)["colour"]
+        if not target.is_file() or filehash(target) != spec["files"]["colour"]:
+            reference_grid(name, spec["parent"], target, role)
+    if role in SLOPES:
+        from slopes import VERSION, derive
+
+        paths = sources(name, role)
+        if (
+            spec.get("normalSource") != VERSION
+            or filehash(paths["depth"]) != spec["files"]["depth"]
+        ):
+            raise ValueError(f"Changed depth or derivation for {paths['depth']}")
+        if (
+            not paths["normal"].is_file()
+            or filehash(paths["normal"]) != spec["files"]["normal"]
+        ):
+            derive(paths["depth"], paths["normal"], layout(role)[0], spec["height"])
     verify(name, role, spec)
     cache = Cache(BANK, False)
     fingerprint = key(
@@ -319,14 +414,20 @@ def registered(name, role, spec):
     return row, sha, False
 
 
-def publish(people=None, plan=False):
+def publish(people=None, plan=False, only=None):
     lock = read(LOCK)
     catalog = REVIEW / "catalog.json"
     index = read(catalog) if catalog.exists() else {}
     issues = []
     for name in people or lock:
         entries = index.setdefault(name, {})
+        if only:
+            issues.extend(
+                f"{name}/{r} is not registered" for r in only if r not in lock[name]
+            )
         for role, spec in lock[name].items():
+            if only and role not in only:
+                continue
             start = time.perf_counter()
             try:
                 if plan:
@@ -335,9 +436,12 @@ def publish(people=None, plan=False):
                     continue
                 row, sha, hit = registered(name, role, spec)
                 title = TITLES.get(role, role.replace("-", " ").title())
+                current = entries.get(role, {})
                 entries[role] = dict(
                     title=title, key=sha, views=row["views"], kind=row["kind"]
                 )
+                if current.get("key") == sha and "review" in current:
+                    entries[role]["review"] = current["review"]
                 print(
                     name,
                     role,
@@ -363,11 +467,14 @@ if __name__ == "__main__":
     parser.add_argument("--plan", action="store_true")
     parser.add_argument("--intake", nargs="+")
     parser.add_argument("--fields", action="store_true")
+    parser.add_argument(
+        "--only", nargs="+", help="Limit verification or publication to these roles"
+    )
     args = parser.parse_args()
     if args.intake:
-        if len(args.people) != 1 or args.plan:
+        if len(args.people) != 1 or args.plan or args.only:
             parser.error("Intake needs one subject")
         for role in args.intake:
             register(args.people[0], role, args.fields)
     else:
-        publish(args.people, args.plan)
+        publish(args.people, args.plan, args.only)

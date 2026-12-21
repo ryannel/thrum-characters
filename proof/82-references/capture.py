@@ -14,6 +14,7 @@ import time
 
 from PIL import Image
 import requests
+from layouts import FIELD_PARENTS
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pipeline"))
@@ -40,12 +41,16 @@ Hairless model with completely smooth bare scalp, no brows, lashes, beard, stubb
 Neutral expression with closed relaxed lips. Broad diffuse even studio light, minimal shading,
 natural skin tones, preserve small asymmetric skin markings. No contrast grade or smoothing."""
 DESIGN = {
-    "orla": "Fair skin with scattered freckles on cheeks and arms, round face, green eyes. Ordinary curvy build, relaxed abdomen, broad hips, strong thighs and calves."
+    "arun": "Medium build, compact torso and shoulders, moderately soft waist and ordinary muscle tone.",
+    "mara": "Sturdy athletic build, substantial shoulders and forearms, strong legs, natural waist, no exaggerated muscle definition.",
+    "ivar": "Tall older adult with a long torso, broad ribcage, softer waist, long limbs and age-appropriate skin on the arms and legs.",
+    "ren": "Light build, slender shoulders, long limbs and a softly rounded abdomen.",
+    "orla": "Fair skin with scattered freckles on cheeks and arms, round face, green eyes. Ordinary curvy build, relaxed abdomen, broad hips, strong thighs and calves.",
 }
 
 
 def design(name):
-    recipe = json.loads((ROOT / "sources" / name / "recipe.json").read_text())
+    recipe = read_design(name)
     age = recipe["ageYears"]
     if not 18 <= age <= 100 or recipe["frame"] not in ("male", "female"):
         raise ValueError("Expected an adult design")
@@ -75,7 +80,7 @@ and soles aligned, crown to toe fills 92 percent of cell height. Centre in each 
 air on every side. Pure white background, no ground, no shadows on background, no text or guides."""
 
 
-def anchor(name):
+def anchor(name, multi=False):
     path = ROOT / f".cache/surface80/sheets/{name}/137-clean/colour/sheet.jpg"
     code = sha(path)
     if (
@@ -86,8 +91,21 @@ def anchor(name):
     ):
         raise ValueError("Unreviewed source")
     with Image.open(path) as im:
-        tile = im.crop((0, 0, im.width // 5, im.height // 2))
-        tile.thumbnail((1200, 1200), Image.Resampling.LANCZOS)
+        if multi:
+            w, h = im.width / 5, im.height / 2
+            tile = Image.new("RGB", (4 * 640, 2 * 686), "white")
+            for i in range(8):
+                x, y = i % 5, i // 5
+                patch = im.crop(
+                    (round(x * w), round(y * h), round((x + 1) * w), round((y + 1) * h))
+                )
+                tile.paste(
+                    patch.resize((640, 686), Image.Resampling.LANCZOS),
+                    ((i % 4) * 640, (i // 4) * 686),
+                )
+        else:
+            tile = im.crop((0, 0, im.width // 5, im.height // 2))
+            tile.thumbnail((1200, 1200), Image.Resampling.LANCZOS)
         out = io.BytesIO()
         tile.save(out, format="PNG")
     return code, out.getvalue()
@@ -109,7 +127,31 @@ LOCK = """Return a single lossless map for this exact pixel grid. Lock every sil
 margin, internal feature, pose and apparent size to this image. Each view has its OWN camera axes.
 No labels, legend, reframing or rearrangement. Ignore pigment, texture and shadows.
 Treat garments as smooth close-fitting surfaces. No wrinkles or seams in the prediction."""
+PART_DEPTH = """Measure a technical camera depth field on the exact six input tiles. No colour
+or lighting. An orthographic imaging volume 24 cm deep surrounds each hand or foot. Place the
+middle of the palm, or the middle of the foot, at its own tile centre plane at gray 128. Use one
+and the same LINEAR scale in all tiles. One centimetre closer to the camera adds exactly 9 gray
+levels. A 3 cm step is 27 levels. Gray 20 is 12 cm behind centre. Gray 236 is 12 cm in front.
+The palm is shallow in front and back views. The thumb edge reveals its thickness. The side of a
+foot is narrow in depth. The nearer part of an overlapping digit hides the underlying surface.
+Only encode the first surface, no shadows or outlines. Pure black background, including all gaps
+between digits. Copy every view, silhouette and location exactly. No text or calibration marks."""
 REGIONS = {
+    "detail": (
+        "3:2",
+        """Technical detail for the 3D scan, three columns by two rows of equal square cells.
+Match visible proportions, folds, marks and fingernail shapes in the source. Sharply resolved.
+Top row: the adult's anatomical RIGHT hand, on the LEFT in the source front view.
+Show wrist at top, fingertips down, same gentle spread and rotation about the wrist in each.
+1. Open palm facing viewer, THUMB ON IMAGE LEFT. 2. Dorsal view with nails, THUMB ON IMAGE
+RIGHT. 3. Exact side from the thumb edge, thumb in foreground. Keep all five digits.
+Bottom row: same adult's anatomical RIGHT foot and ankle, held flat, same shape and toe lengths.
+4. Instep from above, toes down and big toe on image RIGHT.
+5. Outer side profile, toes pointing image RIGHT, little toe nearest, heel on image left.
+6. Sole from directly below, toes down and big toe on image LEFT.
+Orthographic, identical scale within each row. Clear white margin around every fingertip,
+toe and heel. Soft even studio light without shadows on white. No text or dividers.""",
+    ),
     "check": (
         "21:9",
         """Create a new orthographic technical reference from FOUR additional cameras
@@ -198,6 +240,10 @@ and occlusion across each colour change, no thickness, shaping or strap pressure
 each form at rest under gravity and the natural contours turning under the lower chest into
 the ribcage. Relaxed abdomen and hips, no lift or compression. Neutral modest mannequin
 finish over all covered areas."""
+VEST = STANDARD.replace(
+    "A simple scoop-neck top with slim straps,",
+    "A short, flat mens swim vest ending at the lower ribs with wide shoulder straps,",
+)
 STANCE = """Freeze a low symmetrical A-pose. Straight elbows, arms angled 26 degrees from
 torso, hands clear of thighs. In front view show BOTH complete open palms facing camera,
 thumbs out, four fingers pointing down with daylight between fingers. Keep the exact wrist
@@ -206,7 +252,62 @@ forward. No twist, no lean. Level chin and gaze."""
 WIDE = STANCE.replace("low symmetrical", "wide symmetrical").replace(
     "26 degrees", "45 degrees"
 )
+SCAN = """Record the adult in standard opaque anthropometric scanwear. Matte azure blue,
+thin seamless non-forming scan top with full chest coverage, narrow shoulder straps, low back
+and separate soft panels. A matching laser-cut edge scan brief fully covers the pelvis and
+seat and leaves the upper legs clear. Light contact with no compression or suspension. No
+padding, underwires, elastic bands, wrinkles or decorations. Leave the shoulder blades,
+lower ribs, navel and hip landmarks visible for surface measurement. Bare feet. Preserve
+the natural contour and weight at rest, including the turn under the lower chest."""
+ZONES = """Produce a colour scan for a 3D modelling team with two fully opaque matte blue
+privacy masks in the colour channel. A broad local blue mask fully covers the entire bust
+on the front and sides. It ends at the sides of the chest so the back and shoulders remain
+clear for skin measurement. A continuous lower mask fully covers the pelvis and entire seat
+up to the hip line. Keep the waist and legs visible. Bare feet. The mask is a colour attribute
+of the scan, with no straps, back band, thickness, seams, support, pressure or surface relief.
+The blue areas have smooth neutral mannequin detail with continuous diffuse shading. Record
+the natural weight and contours at rest, including the turn under the lower chest into the
+ribcage. No lifting or flattening. Same mask coordinates in every view."""
+LOCAL = """Technical colour scan with opaque blue material IDs on the continuous digital
+surface. Record skin texture on the shoulders, entire back, lateral ribs, waist, upper hips
+and upper legs. Bare feet. Apply the following fixed fully opaque blue coverage on every view.
+Upper region: two broad rounded blue areas joined at the centre, covering the whole bust
+including the sides and lower contours. Follow the individual curves with a scalloped outline,
+leaving the shoulders, back, underarms and ribcage clear. No straight band or straps.
+Lower region: a low curved blue area covering the pelvis and full seat, ending at the hip creases.
+Keep the waist, hip bones and thighs clear. No high horizontal waist edge.
+These are changes of surface colour only with zero thickness. Fully opaque, neutral featureless
+mannequin finish inside the blue areas. Preserve continuous soft shading, weight, individual
+rounded forms at rest and the visible turn under the lower chest. No ridges or indents at a
+colour boundary. Preserve the same dimensions, relaxed posture and diffuse light in every cell."""
+BEACH = """For a technical 3D scan, assign a fully opaque matte blue two-piece swimsuit
+as a colour attribute of the digital model. Use a classic beach bikini cut. The top has
+a V neckline, complete opaque bust coverage and open shoulders and back. The bottom has
+a low curved waist and high leg openings with narrow solid sides, a conventional bikini
+back and secure opaque coverage of the pelvis and seat. Preserve visible skin texture at
+the centre of the neckline, shoulder blades, hip bones and upper thighs. Bare feet.
+No strings, hardware, pads, support or compression. Flat blue material IDs, zero thickness,
+no raised edges or seam lines, smooth modest mannequin detail in covered areas. Retain the
+natural contour under gravity. Keep the coverage identical at every rotation."""
+CONTOUR = """Technical 3D scan with two fully opaque blue privacy masks printed as
+material IDs on the colour channel. The upper mask is a single connected shape with a
+pronounced V neckline at centre front and rounded sides, covering the whole bust. The
+mask ends on the sides of the chest, with shoulder blades, back, shoulders and neck clear.
+The lower mask is a classic high-leg bikini shape with low curved waist and slim solid
+side panels. Fully cover the pelvis and seat. Keep the hip bones and upper thighs visible.
+Bare feet. The colour masks are opaque and matte, smoothly shaded with neutral mannequin
+detail. They have no thickness, straps, back band, seams, support, pressure or surface
+relief. Retain the natural weight at rest and the visible turn under the lower chest.
+Hold mask coordinates constant through the rotation. No additional accessories."""
+ANCHORED = ("multi", "scan", "zones", "local", "beach", "recut", "contour")
 COVERAGE = {
+    "beach": BEACH,
+    "recut": BEACH,
+    "contour": CONTOUR,
+    "scan": SCAN,
+    "zones": ZONES,
+    "local": LOCAL,
+    "multi": STANDARD,
     "wide": STANDARD,
     "atlas": STANDARD,
     "fine": STANDARD,
@@ -256,24 +357,68 @@ def reference_bytes(data):
     raise ValueError("Reference too large")
 
 
+def apparel(name, role):
+    if (
+        role in ("fine", "atlas", "wide", "multi")
+        and read_design(name)["frame"] == "male"
+    ):
+        return VEST
+    return COVERAGE.get(role, SUIT)
+
+
+def read_design(name):
+    return json.loads((ROOT / "sources" / name / "recipe.json").read_text())
+
+
 def plan(name, role):
     base, _, part = role.partition("-")
-    if base not in ("body", "guided", "eight", "smooth", *COVERAGE):
+    if base not in (
+        "body",
+        "guided",
+        "eight",
+        "smooth",
+        *FIELD_PARENTS,
+        "scaled",
+        *COVERAGE,
+    ):
         raise ValueError(role)
-    if base == "smooth" and part not in MAPS:
+    if base in ("smooth", *FIELD_PARENTS) and part not in MAPS:
+        raise ValueError(role)
+    if base == "scaled" and part != "detail-depth":
         raise ValueError(role)
     if part:
-        source_role = "swim" if base == "smooth" else base
-        if part in {"extremities-depth", "extremities-normal"}:
-            source_role, part = base + "-extremities", part.split("-")[1]
+        source_role = {
+            "smooth": "swim",
+            **FIELD_PARENTS,
+        }.get(base, base)
+        if part in {
+            "extremities-depth",
+            "extremities-normal",
+            "detail-depth",
+            "detail-normal",
+        }:
+            source_role, part = base + "-" + part.split("-")[0], part.split("-")[1]
+        if base == "scaled":
+            source_role = "fine-detail"
         source, data, config = parent(name, source_role)
-        if base in ("atlas", "fine"):
+        if base in FIELD_PARENTS:
+            config = dict(config, image_size="4K")
+        if base in (
+            "atlas",
+            "fine",
+            *FIELD_PARENTS,
+            *ANCHORED,
+        ):
             data = reference_bytes(data)
-        if part in MAPS:
+        if base == "scaled" or (
+            base in ANCHORED and part == "depth" and source_role.endswith("-detail")
+        ):
+            prompt = PART_DEPTH
+        elif part in MAPS:
             prompt = "\n".join(
                 (
                     SMOOTH
-                    if source_role in ("swim", "atlas", "fine", "wide")
+                    if source_role in ("swim", "atlas", "fine", "wide", *ANCHORED)
                     and base != "swim"
                     else LOCK,
                     MAPS[part],
@@ -291,8 +436,21 @@ def plan(name, role):
             config = dict(config, aspect_ratio=ratio, image_size="4K")
         else:
             raise ValueError(role)
+    elif role == "recut":
+        source, data, config = parent(name, "zones")
+        data = reference_bytes(data)
+        prompt = (
+            """Revise only the cut of the opaque blue swimwear in this eight-view
+character reference. Return the original sheet at the same size, preserving each silhouette,
+face, posture, lighting, skin tone and visible skin marks in the exact same pixel positions.
+Do not reshape the body. Preserve the white margins and the four-by-two camera layout.
+"""
+            + BEACH
+        )
     else:
-        source, data = (None, None) if role == "body" else anchor(name)
+        source, data = (
+            (None, None) if role == "body" else anchor(name, multi=role in ANCHORED)
+        )
         prompt = "\n".join(
             (
                 LOOK,
@@ -305,25 +463,25 @@ def plan(name, role):
                     if role in COVERAGE and name == "orla"
                     else []
                 ),
-                COVERAGE.get(role, SUIT),
+                apparel(name, role),
                 WIDE
                 if role == "wide"
                 else STANCE
-                if role in ("atlas", "fine")
+                if role in ("atlas", "fine", *ANCHORED)
                 else POSE,
                 EIGHT
-                if role in ("eight", "orbit", "atlas", "fine", "wide")
+                if role in ("eight", "orbit", "atlas", "fine", "wide", *ANCHORED)
                 else CAMERAS,
             )
         )
         config = dict(
             type="image",
             mime_type="image/png",
-            image_size="8K" if role == "fine" else "4K",
+            image_size="8K" if role in ("fine", *ANCHORED) else "4K",
             aspect_ratio="16:9"
             if role == "wide"
             else "5:4"
-            if role in ("eight", "orbit", "atlas", "fine", "wide")
+            if role in ("eight", "orbit", "atlas", "fine", "wide", *ANCHORED)
             else "21:9",
         )
     return dict(
@@ -344,6 +502,10 @@ def plan(name, role):
 def send(folder, details, data):
     if os.getenv("THRUM_OFFLINE") == "1":
         raise RuntimeError("Offline")
+    if (BANK / "limit-to").exists() and details["subject"] != (
+        BANK / "limit-to"
+    ).read_text().strip():
+        raise RuntimeError("Cast generation paused before submission")
     key = secret("GEMINI_API_KEY")
     if not key:
         raise RuntimeError("Missing credential")
@@ -379,6 +541,9 @@ def send(folder, details, data):
         )
         report.update(http=r.status_code, status="failed")
         if r.status_code != 200:
+            # Keep provider details only in the private receipt, including
+            # non-quota failures. An error never triggers an automatic retry.
+            (folder / "provider-error.json").write_bytes(r.content)
             if r.status_code == 429:
                 message = r.text.lower()
                 report["limitHints"] = [
@@ -401,7 +566,6 @@ def send(folder, details, data):
                     if s in message
                 ]
                 report["cooldown"] = r.headers.get("Retry-After")
-                (folder / "provider-error.json").write_bytes(r.content)
             raise RuntimeError(f"HTTP {r.status_code}")
         result = r.json()
         images = [

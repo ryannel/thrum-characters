@@ -44,3 +44,4 @@ label,input{flex:1}
 @media(max-width:700px){#cards,#metrics{grid-template-columns:1fr}figure{height:42vh}.line{gap:4px}header span{margin-right:auto}header nav{order:4;flex-wrap:nowrap;overflow:auto;width:100%}article .line{min-height:0}#pixels{margin-left:0}#finding{width:100%}#regions{width:100%;flex-wrap:nowrap;overflow:auto}#links{margin-left:0}}
 #links{display:grid;grid-template-columns:repeat(2,1fr)}
 #links a{white-space:nowrap}
+.windows{padding:0 12px;color:var(--gold);font-size:12px;margin:6px 0;font-variant-numeric:tabular-nums}
