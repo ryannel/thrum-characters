@@ -4,6 +4,7 @@ A server-side lease survives a controller failure. Polling cannot extend it.
 import argparse
 from datetime import datetime, timezone, timedelta
 import fcntl
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -15,9 +16,11 @@ import time
 
 from h3 import digest, HERE, PORTRAIT, write
 from h3_pod import api, CACHE, IMAGE, transport, terminate
-from pod_spend import CAP, MONTHLY, estimate, display
+from pod_spend import CAP, ORBIT_CAP, MONTHLY, estimate, display
 
 ROOT = CACHE.parent / "turn"
+ORBIT = CACHE.parent / "orbit"
+ART = CACHE.parent / "turn"
 GPU, DC = "NVIDIA A40", "CA-MTL-1"
 DISK, LIMIT, HOURS = 180, .59, 2
 MAX_MINUTES = 235   # includes the requested matched rear comparison
@@ -25,7 +28,7 @@ RESERVE = .14       # leave more than 13 minutes of stop/transfer contingency at
 REMOTE = "/root/orla"
 BODY = "59e8b457526833eeddd3e45c1ac42b4336f6a8a01542d41b8d2f33e926a2c293"
 CODE = ["h3.py", "h3_setup.py", "h3-models.json", "h3-turn-models.json", "h3-photo.txt",
-        "h3_turn.py", "h3_brief.py", "h3_block.py", "h3_fields.py", "h3_panels.py", "h3_colour.py", "h3_probe.py"]
+        "h3_turn.py", "h3_brief.py", "h3_orbit.py", "h3_block.py", "h3_fields.py", "h3_panels.py", "h3_colour.py", "h3_probe.py"]
 FORM_INPUTS={"cast16":"form","blank16":"blank","pale16":"pale"}
 SCULPT_MODULES = {
     "": ["base.py", "native_build.py", "raster.py", "raster.cpp"],
@@ -47,11 +50,15 @@ def read(path):
 
 
 def lease(start, current):
-    return min(current + timedelta(hours=HOURS), start + timedelta(minutes=MAX_MINUTES))
+    limit = 630 if ROOT == ORBIT else MAX_MINUTES
+    return min(current + timedelta(hours=HOURS), start + timedelta(minutes=limit))
 
 
 def remaining_deadline(start, cost):
     """Keep earlier session charges and storage inside the same permission."""
+    if ROOT == ORBIT:
+        seconds = int(3600 * (ORBIT_CAP - RESERVE) / (float(cost) + DISK * MONTHLY / 720))
+        return start + timedelta(seconds=seconds)
     earlier = ROOT.parent / "h3"
     prior = .45
     if (earlier / "requested.json").is_file():
@@ -86,13 +93,22 @@ def create():
     ROOT.mkdir(mode=0o700, parents=True, exist_ok=True)
     if (ROOT / "requested.json").exists():
         raise FileExistsError("One request only. Use recover for a lost response.")
+    if ROOT == ORBIT:
+        prior=estimate()
+        if not prior["verifiedClosed"] or prior["estimateUSD"]>CAP:
+            raise RuntimeError("Check prior charges and closure")
     price = quote()
     key = ROOT / "ssh"
     if not key.exists():
         sp.run(["ssh-keygen", "-q", "-t", "ed25519", "-f", key, "-N", "", "-C", "orla-turn"], check=True)
     start = now()
-    req = dict(name="orla-turn-" + secrets.token_hex(6), requested=start.isoformat(),
+    prefix="orla-orbit-" if ROOT==ORBIT else "orla-turn-"
+    req = dict(name=prefix + secrets.token_hex(6), requested=start.isoformat(),
                rate=price, stopAt=lease(start, start).isoformat())
+    if ROOT==ORBIT:
+        req["allocationUSD"]=ORBIT_CAP
+    if lease(start,start)>remaining_deadline(start,price):
+        raise RuntimeError("Insufficient funds for the initial lease")
     spec = dict(name=req["name"], image=IMAGE, disk=DISK, ports=["22/tcp"], cloud="SECURE",
                 dataCenterIds=[DC], gpu=dict(id=GPU, count=1), stopAt=req["stopAt"],
                 env={"PUBLIC_KEY": key.with_suffix(".pub").read_text().strip()})
@@ -131,6 +147,8 @@ def verify(active=False, renew=False, *, fit=False, single=None):
 
 def _verify(active=False, renew=False, *, fit=False, single=None):
     p = read(ROOT / "pod.json")
+    if ROOT==ORBIT and p.get("allocationUSD")!=ORBIT_CAP:
+        raise ValueError("Check study allocation")
     path = "pods/" + p["id"]
     data = api("GET", path)
     start = datetime.fromisoformat(p["requested"])
@@ -152,7 +170,7 @@ def _verify(active=False, renew=False, *, fit=False, single=None):
         if data.get("status") != "RUNNING":
             raise RuntimeError("Cannot renew an inactive pod")
         api("PATCH", path, {"stopAt": target.isoformat()})
-        verified = _verify()
+        verified = _verify(active=active,fit=fit,single=single)
         if datetime.fromisoformat(read(ROOT / "billing.json")["stopAt"]) != target:
             raise RuntimeError("Server did not confirm the requested expiry")
         return verified
@@ -184,8 +202,15 @@ def validate(name):
 def connect(action, items, after=None):
     for name in items:
         validate(name)
-    single=action if (len(items)==1 and items[0].startswith("capture48_")
+    single=action if (len(items)==1 and items[0].startswith(("capture48_", "shot_"))
                       and action in {"submit","geometry"}) else None
+    if ROOT==ORBIT:
+        if action in ("upload","form","panels","inputs","probe","controls"):
+            raise ValueError("Use anchors for this rental. No original portrait or other inputs.")
+        if action in ("submit","geometry","fetch","maps","collect","preview") and not all(
+                name.startswith(("capture48_clean_","shot_orla_")) or
+                (action in ("geometry","maps") and name=="capture48_rear4") for name in items):
+            raise ValueError("Outside this turn")
     endpoint = verify(active=action in {"setup", "submit", "geometry", "weights", "renew","form","solver","sculpt","probe"},
                       renew=action == "renew", fit=action == "sculpt",single=single)
     if action == "renew":
@@ -220,6 +245,25 @@ def connect(action, items, after=None):
         call("nvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv; df -h . | tail -1; "
              "for f in " + (" ".join(f"{n}.log" for n in items) or "*.log") +
              "; do test -f $f || continue; echo ==== $f; tail -c 1500 $f | tr '\\r' '\\n' | tail -10; done")
+    elif action == "anchors":
+        if ROOT!=ORBIT or items:
+            raise ValueError("Use only with --orbit")
+        # Send only the selected covered photographs. A minimal receipt is
+        # enough for the map worker. The original source guides stay local.
+        from h3_publish import checked
+        pins=read(HERE/"h3-turns.json")["files"]
+        for name,view in (("blend48","front"),("capture48_rear4","rear"),("capture48_right","right")):
+            r=checked(name,pins[name])
+            if r["study"]["view"]!=view:
+                raise ValueError("Changed anchor")
+            call("mkdir -p "+name)
+            send([ART/name/"image.png"], name+"/")
+            with tempfile.TemporaryDirectory() as tmp:
+                info=Path(tmp)/"receipt.json"
+                write(info,{k:r[k] for k in ("variant","sha256","study","seed","inputs","extensions")})
+                send([info],name+"/")
+                call("echo '"+r["sha256"]+"  "+name+"/image.png' | sha256sum -c - && "
+                     "echo '"+digest(info)+"  "+name+"/receipt.json' | sha256sum -c -")
     elif action == "upload":
         call("grep -qx READY setup.log && curl -fsS http://127.0.0.1:8188/system_stats >/dev/null")
         if digest(CACHE / "portrait.png") != PORTRAIT or digest(CACHE / "body.png") != BODY:
@@ -306,11 +350,37 @@ def connect(action, items, after=None):
         # Snapshot dependencies before waiting. A controller edit while queued
         # must not leave the remote worker with a partial revision.
         modules={name:(HERE/name).read_bytes() for name in CODE if name.endswith(".py")}
+        extra={}
+        if action=="submit" and any(n.startswith("shot_") for n in items):
+            if ROOT!=ORBIT:
+                raise ValueError("Only on the separate turn worker")
+            from h3_orbit import attempt
+            from h3_turn import ANCHOR, ANCHOR_SHA
+            modules["orbit.json"]=(HERE/"orla-orbit.json").read_bytes()
+            cast=json.loads(modules["orbit.json"])
+            if cast["id"]!="orla" or cast["front"]!={"job":ANCHOR,"sha256":ANCHOR_SHA}:
+                raise ValueError("Outside this turn")
+            for name in items:
+                if not name.startswith("shot_"):
+                    continue
+                row=attempt(cast,name)
+                for filename,sha in row["inputs"].items():
+                    if filename==ANCHOR+".png" and sha==ANCHOR_SHA:
+                        continue
+                    if filename!=name+"_rays.png":
+                        raise ValueError("Unexpected additional guide")
+                    extra[filename]=(ART/"inputs"/filename).read_bytes()
+                    if hashlib.sha256(extra[filename]).hexdigest()!=sha:
+                        raise ValueError("Regenerate the pinned projection")
         if after:
             validate(after)
             # Only a successfully finished job can release this explicit dependency.
-            call("timeout 720 sh -c 'until grep -qsx FINISHED " + after +
+            marker="READY" if after=="setup" else "FINISHED"
+            call("timeout 720 sh -c 'until grep -qsx " + marker + " " + after +
                  ".log; do grep -qs Traceback " + after + ".log && exit 1; sleep 4; done; sleep 1'")
+            if after=="setup" and action=="geometry":
+                call("timeout 720 sh -c 'until grep -qsx \"FIELDS READY\" weights.log; "
+                     "do grep -qs Traceback weights.log && exit 1; sleep 4; done'")
             if verify(active=True,single=single) != endpoint:
                 raise RuntimeError("Endpoint changed during wait")
         guides = [name for name in items if uses_form(name)]
@@ -345,6 +415,10 @@ def connect(action, items, after=None):
                 paths.append(path)
             send(paths, "ComfyUI/input/")
         with tempfile.TemporaryDirectory() as tmp:
+            for name,data in extra.items():
+                (Path(tmp)/name).write_bytes(data)
+            if extra:
+                send([Path(tmp)/name for name in extra], "ComfyUI/input/")
             for name,data in modules.items():
                 (Path(tmp)/name).write_bytes(data)
             send([Path(tmp)/name for name in modules])
@@ -385,14 +459,15 @@ def connect(action, items, after=None):
         print("Verified",sorted(refs))
     elif action in {"fetch", "maps", "preview", "inspect", "collect", "controls"}:
         for name in items:
-            dest = ROOT / name
+            dest = ART / name if ROOT==ORBIT else ROOT / name
             dest.mkdir(exist_ok=True)
             take = {"preview": ["preview.png", "face.png"], "fetch": ["receipt.json", "graph.json", "image.png"],
                     "controls":["probe.json","probe.npz"],
                     "maps": ["fields.json", "fields.npz"], "inspect": ["guide.png"],
                     "collect": ["receipt.json", "graph.json", "image.png", "preview.png", "face.png"]}[action]
             if action in ("collect","maps","controls"):
-                if action == "collect" and (uses_form(name) or name.startswith("block_")):
+                if action == "collect" and (uses_form(name) or name.startswith("block_")
+                        or name.startswith("shot_") and name in read(HERE/"orla-orbit.json").get("projections",{})):
                     take.append("guide.png")
                 # Wait only for this exact submission. A timeout never queues work.
                 ready = take[0] if action != "collect" else take[-1]
@@ -423,12 +498,15 @@ def connect(action, items, after=None):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("action", choices=["quote", "create", "recover", "status", "renew", "setup", "weights",
-                                        "upload", "submit", "geometry", "logs", "progress", "fetch",
+                                        "upload", "anchors", "submit", "geometry", "logs", "progress", "fetch",
                                         "maps", "preview", "inspect", "collect", "inputs", "panels", "form", "solver",
                                         "sculpt", "surface", "probe", "controls", "terminate"])
     cli.add_argument("items", nargs="*")
+    cli.add_argument("--orbit",action="store_true",help="Use the separate Orla turnaround rental")
     cli.add_argument("--after", help="Require FINISHED in the named pod log before a planned batch")
     args = cli.parse_args()
+    if args.orbit:
+        ROOT=ORBIT
     if args.action == "terminate":
         terminate(ROOT)
     elif args.action in {"create", "recover", "quote", "status"}:

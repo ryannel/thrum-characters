@@ -63,6 +63,9 @@ def checked(name, pinned):
     if name.startswith("capture48_"):
         from h3_turn import verify_camera
         verify_camera(name,r)
+    if name.startswith("shot_"):
+        from h3_orbit import attempt,check_receipt
+        check_receipt(attempt(bank.read(h3.HERE/"orla-orbit.json"),name),r)
     nodes = bank.read(base / "graph.json")
     if spec.get("lora") or any("lora" in v["class_type"].lower() for v in nodes.values()):
         raise ValueError("This study compares the base model only")
@@ -104,7 +107,7 @@ def checked(name, pinned):
             saved=bank.read(INDEX)["files"][anchor]
             if saved["image.png"]!=sha or spec.get("source")!="direct":
                 raise ValueError("Changed capture anchor")
-            if "anchor" in spec and (spec["anchor"]!=sha or len(guides)!=1 or
+            if "anchor" in spec and (spec["anchor"]!=sha or (len(guides)!=1 and not name.startswith("shot_")) or
                     r["seed"]==bank.read(ROOT/anchor/"receipt.json")["seed"]):
                 raise ValueError("Mismatched turn source or seed")
             path=ROOT/anchor/"image.png"
@@ -120,7 +123,8 @@ def checked(name, pinned):
                     raise ValueError("Unexpected change inside the crop")
         elif g=="signed.png" and sha==h3.DESIGN:
             path=ROOT/"inputs"/g
-        elif g.endswith("_block.png") or spec.get("source")=="form" and g==guides[0]:
+        elif (g.endswith("_block.png") or spec.get("source")=="form" and g==guides[0]
+              or name.startswith("shot_") and g==name+"_rays.png"):
             path=base/"guide.png"
             if pinned.get("guide.png")!=sha:
                 raise ValueError("Missing or altered camera guide")
@@ -224,6 +228,10 @@ def publish(book, only=None):
                     pins={k:v for k,v in pins.items() if not k.startswith("fields.")}
                 collection[name] = prepare_frame(cache,name,pins,book,current=current)
             f = collection[name]
+            if name in group.get("notes", {}):
+                # A colour-only comparison may predate the first map for this
+                # image. Preserve its dated review, even on a full replay.
+                f = dict(f, note=group["notes"][name])
             angle = NAMES[f["study"]["view"]]
             if group.get("rearTest"):
                 from h3_profile import BACK, ALL_BACK, posterior, upper_rear_edge
@@ -335,7 +343,7 @@ def pin(names):
                 raise ValueError(f"Refusing replacement of {name}/{file}")
         capture=checked(name, files)
         book["files"][name] = files
-        if not capture.get("origin") and not name.startswith("capture48_"):
+        if not capture.get("origin") and not name.startswith(("capture48_", "shot_")):
             book["groups"].setdefault(name, dict(jobs=[name], title=TITLES.get(name, name.replace("_"," "))))
     h3.write(INDEX, book)
     return book

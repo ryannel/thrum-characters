@@ -1,0 +1,34 @@
+# Orla’s ten cameras
+
+The user selected the coverage in [Single](http://127.0.0.1:5204/references/?person=orla&a=61890a0c8f73df13d0e00524f5774bad1937c4856f4cee8e0462fca4b54f04b6&b=61890a0c8f73df13d0e00524f5774bad1937c4856f4cee8e0462fca4b54f04b6&u=Original&v=Single&free=1&region=Hips&l=nearNormal&r=nearNormal). The first two rentals produced the individual front, profile and rear controls. See [the earlier turn](DIRECT.md) for the controls, including failures. The separately metered orbit session is restricted to Orla. Only the three selected covered images and guides derived from them can leave the local bank.
+
+## Plan before capture
+
+From the repository root, run `.venv/bin/python proof/83-body/h3_orbit.py --plan`. Add `--view left45` to see one prompt, inputs, seed, size and proposed camera. No credentials or requests are involved. A design height supplies scale. It is not a measurement of the subject. Make a separate subject file for a new approved complete figure. Omit Orla's job selections and do not recycle her anchors.
+
+Keep the same original full figure as the appearance source for each camera. Never feed an accumulation of edits back into the turn. Use a single pose and one coverage sentence group per visible region. Verify visible coverage, anatomy, foreshortening, the direction of eyes and feet and the actual profile. The targets are in degrees. Looking towards image left is positive yaw, looking down from above is positive elevation. A camera request does not certify the returned angle.
+
+## Selected rear
+
+The third rental used one Canadian A40 at an estimated $0.615/h including disk. The initial estimate was eight separate 5,632 × 8,448 images plus nine map jobs at 285 s and 25 s apiece, about $0.43 of worker time. No automatic retries. Setup, inspection and teardown also count. The project limit includes previous rentals. Check `pod_spend.py` for current receipts.
+
+The worker received the selected rear photograph and returned a point map, normal map and joint estimates in 19.638 s of reported model time, excluding loading. Run the following to verify source binding.
+
+```sh
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_map_job.py capture48_rear4 --check-return .cache/body83/turn/capture48_rear4
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_report.py
+```
+
+In the torso prediction the upper edge changes direction by 0.58° against 0.76° on adjacent strips (155 crossings). The corresponding absolute depth step is 1.03× the local comparison. Over 545 crossings around the full lower patch those values are 0.73°, 1.09° and 0.91×. Both the normals and depth look smooth across the top. The predictor can smooth across a real transition. Pair this test with a silhouette and cross-camera check. Treat the affected pixels as missing for skin colour.
+
+## Reproduce the first control
+
+[First oblique and anchors](http://127.0.0.1:5204/references/?person=orla&a=13e100ef408c427a91184dbe584d73c3f12e1732930c6f4591bf4fd4d5c90bca&b=13e100ef408c427a91184dbe584d73c3f12e1732930c6f4591bf4fd4d5c90bca&u=Front&v=L+45&free=1) compares the 47.6 MP front, new left oblique, selected right profile and selected rear. The oblique took 277 seconds. The estimated yaw is 32.8° against a request for 45°. Omitting the wrists moves it by 0.5°. Compare to the earlier 32.3° via **Previous turn**. Check **Face**, **Hand**, **Both · Normals** and **Both · Depth** at fixed framing. Some forehead and cheek markings change. The rear joint fit estimates an implausible 16.8° elevation. Check against the outline before using that estimate.
+
+To prepare a second camera cue, run the following. These commands do not call a model. The projection uses a bracket between the opposing point maps and an approximate profile extent. The profile only adjusts slow changes in range with height. A per-row correction introduced a visible ridge where the outstretched fingers overlapped the thighs. The guide is a diagram for camera conditioning only. Its estimated thickness, blunt fingers, coverage and face do not supply a sculpt observation.
+
+```sh
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_projection.py left45 high
+.venv/bin/python proof/83-body/h3_orbit.py --plan --attempt shot_orla_left45_guide
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_replay.py --history --check
+```

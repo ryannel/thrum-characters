@@ -1,4 +1,4 @@
-"""Report only the two Thrum H3 rentals from controller receipts.
+"""Report the Thrum H3 rentals from controller receipts.
 
 An estimate from the provider timestamps and rate, including transfers and idle
 time. This command never contacts the provider and never extends a lease.
@@ -11,8 +11,9 @@ import math
 
 BASE=Path(__file__).resolve().parents[2]/".cache/body83"
 CAP=3.
+ORBIT_CAP=7.  # $10 total, preserving the original $3 allocation separately
 # Ephemeral container GB and the rate ceiling used at placement.
-SESSIONS={"h3":("A100 80 GB",160),"turn":("A40 48 GB",180)}
+SESSIONS={"h3":("A100 80 GB",160),"turn":("A40 48 GB",180),"orbit":("A40 48 GB",180)}
 MONTHLY=.10
 
 
@@ -65,8 +66,13 @@ def estimate(base=BASE):
             hourly=round(rate,6),estimate=round(charges,5),stopAt=b["stopAt"] if running else None,
             timerMinutes=round(remaining/60,1),untilStop=round(charges+rate*remaining/3600,5)))
     total=sum(x["estimate"] for x in items)
-    return dict(pods=items,active=sum(x["state"]=="RUNNING" for x in items),capUSD=CAP,
-                estimateUSD=round(total,4),remainingUSD=round(CAP-total,4),
+    cap=CAP
+    for row in items:
+        if row["session"]=="orbit":
+            cap+=ORBIT_CAP
+            row.update(allocationUSD=ORBIT_CAP, availableUSD=round(ORBIT_CAP-row["estimate"],4))
+    return dict(pods=items,active=sum(x["state"]=="RUNNING" for x in items),capUSD=cap,
+                estimateUSD=round(total,4),remainingUSD=round(cap-total,4),
                 throughStopsUSD=round(sum(x["untilStop"] for x in items),4),
                 verifiedClosed=bool(items) and all(x["state"]=="DELETED" for x in items))
 
@@ -77,11 +83,14 @@ def display(data):
         stamp=p["checked"] if not p["stopAt"] else p["checked"]+" · confirmed stop "+p["stopAt"]
         print(f'{p["gpu"]} · {p["region"]} · {p["state"]} · {p["elapsedMinutes"]:.1f} min '
               f'× ${p["hourly"]:.4f}/h including disk · ${p["estimate"]:.3f} · {stamp}')
-    print(f'${data["estimateUSD"]:.3f} of ${CAP:.2f} · ${data["remainingUSD"]:.3f} left · '
+        if p.get("allocationUSD"):
+            print(f'  Separate Orla allocation · ${p["availableUSD"]:.3f} left of ${p["allocationUSD"]:.2f}')
+    print(f'${data["estimateUSD"]:.3f} of ${data["capUSD"]:.2f} · ${data["remainingUSD"]:.3f} left · '
           f'${data["throughStopsUSD"]:.3f} projected at current stops')
     if not data["verifiedClosed"]:
         print("Open or unresolved rental. Use h3_session.py status for a fresh read.")
-    if data["throughStopsUSD"]>CAP:
+    if data["throughStopsUSD"]>data["capUSD"] or any(
+            p.get("allocationUSD",math.inf)<p["untilStop"] for p in data["pods"]):
         print("Projected over budget. End the active rental.")
 
 

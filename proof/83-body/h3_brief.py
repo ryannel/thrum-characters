@@ -1,5 +1,25 @@
 """Preview the current H3 briefs or list exact worker jobs. No submissions."""
 import argparse
+from dataclasses import dataclass
+import re
+
+
+@dataclass(frozen=True)
+class Appearance:
+    """Only carry over visible features of the selected full figure."""
+    pronoun: str = "her"
+    markings: str = "freckles"
+    coverage: str = "upper-and-lower"
+    subject: str = "athlete"
+
+    def __post_init__(self):
+        if self.pronoun not in ("her", "his", "their") or self.coverage not in ("upper-and-lower", "lower"):
+            raise ValueError("Check possessive pronoun and opaque coverage")
+        if self.subject not in ("person", "athlete") or self.markings not in ("freckles", "skin markings", "complexion"):
+            raise ValueError("Use features visible in the approved complete source")
+
+
+ORLA = Appearance()
 
 LEVEL={
     "front":"A straight front view, with both palms, knees and toes facing the lens.",
@@ -20,11 +40,13 @@ EDGE="Its edges fade softly into the surrounding skin."
 INWARD="A narrow soft transition stays inside its upper and side edges."
 
 
-def coverage(view):
+def coverage(view, appearance=ORLA):
     if view in {"rear","left135","right135"}:
         return BACK+" "+EDGE
     if view=="low":
-        return "A single opaque cobalt patch covers the perineum and centre of the buttocks. "+EDGE
+        return "A continuous opaque cobalt patch covers the pelvic underside and low gluteal midline. "+EDGE
+    if appearance.coverage=="lower" and view in {"left","right","front","left45","right45","high"}:
+        return "The compact opaque cobalt pelvic marking keeps the same shape and continuous shading. "+EDGE
     if view in {"left","right"}:
         return ("Opaque cobalt pigment covers the visible areola and nipple, with curved edges of the "
                 "pelvic marking visible in profile. The pigment follows the contours of the skin.")
@@ -34,19 +56,49 @@ def coverage(view):
     raise ValueError("Unknown camera")
 
 
-def brief(view,*,inward=False):
+def brief(view,*,inward=False,appearance=ORLA,projection=False):
     if inward and view!="rear":
         raise ValueError("The edge test is a single rear comparison")
-    camera=LEVEL[view]+" The lens is level at waist height." if view in LEVEL else TILT[view]
-    return " ".join((
-        "The adult athlete in <Picture 1> is <Subject 1>.",
+    if view not in LEVEL and view not in TILT:
+        raise ValueError("Unknown camera")
+    if projection and (inward or view in {"front","rear"}):
+        raise ValueError("Use the existing anchor in this camera")
+    side="left" if view.startswith("left") else "right"
+    if view.endswith("45"):
+        camera=(f"A 45 degree front three-quarter view facing image {side}. The nose, shoulders, "
+                f"knees and parallel feet turn together halfway between front and profile. Both eyes are visible.")
+    elif view.endswith("135"):
+        camera=(f"A 135 degree rear three-quarter view, halfway between profile and back. The head, "
+                f"shoulders and feet face diagonally away towards image {side}. One ear and both heels are visible.")
+    elif view in {"left","right"}:
+        camera=(LEVEL[view]+" The near shoulder, wrist and foot line up with the far ones.")
+    elif view in LEVEL:
+        camera=LEVEL[view]
+    else:
+        camera=TILT[view]
+    if view in LEVEL:
+        camera+=" The lens is level at waist height."
+    source=f"The adult {appearance.subject} in <Picture 1> is <Subject 1>."
+    constraint=""
+    if projection:
+        source+=" <Picture 2> specifies the exact pose, camera and framing."
+        constraint=" Match the outline and joint positions in <Picture 2> using the appearance in <Picture 1>."
+    keep=f"Preserve {appearance.pronoun} proportions, bald scalp, {appearance.markings} and relaxed A pose."
+    if view in {"left45","right45","high","left","right"}:
+        keep+=" Keep the same face and expression, smooth bare brow ridges and bare eyelid margins."
+    if view not in {"front","rear"}:
+        keep+=" Keep the elbows straight, fingers separated and feet parallel."
+    text=" ".join((
+        source,
         "The target image is a single full-length photograph of <Subject 1>.",
-        camera,
-        "Preserve her proportions, bald scalp, freckles and relaxed A pose.",
-        BACK+" "+INWARD if inward else coverage(view),
+        camera+constraint, keep,
+        BACK+" "+INWARD if inward else coverage(view,appearance),
         "Soft, even diffuse light, matte skin and a plain light grey background. "
         "The complete figure is in sharp focus with a small margin around it.",
     ))
+    if text.count("cobalt")!=1 or re.search(r"\b(seat|turntable|platform|floor|glass|pedestal)\b",text,re.I):
+        raise ValueError("Repeated coverage or unintended support")
+    return text
 
 
 def camera_job(view,*,inward=False):

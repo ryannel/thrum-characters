@@ -299,6 +299,9 @@ def verify_camera(name,r):
 
 
 def design(name):
+    if name.startswith("shot_"):
+        from h3_orbit import on_pod
+        return on_pod(json.loads((HERE/"orbit.json").read_bytes()), name, INPUT)
     if name.startswith("capture48_"):
         return camera_input(prescribed(name))
     if name=="blend48":
@@ -703,6 +706,8 @@ def main(names):
         previews(name)
         if name.startswith("block_") or spec.get("source")=="form":
             shutil.copyfile(INPUT / spec["guides"][0], HERE / name / "guide.png")
+        if name.startswith("shot_") and len(spec["guides"])==2:
+            shutil.copyfile(INPUT / spec["guides"][1], HERE / name / "guide.png")
     print("FINISHED", flush=True)
 
 

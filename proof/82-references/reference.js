@@ -521,7 +521,8 @@ function showH3(){
   const at=(f.form||f.mesh)?v:'Front'
   const fresh=['direct','signed'].includes(f.study?.source)||!!f.sample?.fit
   const surfaces=set['h3-review_final']||set['h3-review_pilot']||set['h3-review_mixed']||set['h3-review_volume']||set['h3-review_blend']
-  const turn=pick('final')||pick('pilot')||pick('mixed')||pick('sweep')||pick('primary')
+  const orbit=orbitStudy(set)
+  const turn=orbit?.key||pick('final')||pick('pilot')||pick('mixed')||pick('sweep')||pick('primary')
   const anchor=pick('final')||pick('pilot')||pick('blend48')||pick('even48')||pick('active48')||pick('active16')||pick('primary')
   const proof=pick('sensitivity48')
   if(rows.every((row,k)=>row.h3Study&&frame(k).images.nearNormal&&frame(k).images.nearDepth)){
@@ -536,7 +537,15 @@ function showH3(){
     }
   }
   if(turn){
-    if(turn!==pick('primary'))pair('Rotation',turn,turn,'Fit',{u:'Front',v:set['h3-final']?'Right':'Left',free:1})
+    if(turn!==pick('primary'))pair('Rotation',turn,turn,'Fit',{u:'Front',v:orbit?'L 45':set['h3-final']?'Right':'Left',free:1})
+    if(orbit){
+      const angle=orbit.views.includes(v)?v:'L 45'
+      if(set['h3-final']?.views.includes(angle))pair('Previous turn',pick('final'),orbit.key,s.region,{u:angle,v:angle})
+      if(f.images.guide&&rows[i].role.startsWith('h3-orbit')){
+        pair('Camera guide',id,id,'Fit',{u:v,v,l:'guide',r:'colour'})
+        pair('Outline error',id,id,'Fit',{u:v,v,l:'guide',r:'deviation'})
+      }
+    }
     pair('Design',set['signed-design']?.key,anchor,'Fit')
     pair('Face',pick('guide'),anchor)
     pair('Projection',pick('profiles'),pick('profiles'),'Torso',{u:'Left',v:'Right',free:1})
@@ -705,7 +714,8 @@ function showH3(){
   }
   const notes=rows.flatMap((r,j)=>r.h3Study?[frame(j).note]:[])
   $('topic').textContent=rows[i].h3Study+' · '+v
-  $('reason').textContent=[...new Set(notes)].join(' ')
+  const orbitRows=rows.filter(r=>r.role?.startsWith('h3-orbit'))
+  $('reason').textContent=[...new Set([...orbitRows.map(r=>r.finding),...notes.filter(n=>!orbitRows.length||n!=='Pending review')])].join(' ')
   const updated=rows.map((row,k)=>{
     const old=frame(k),latest=set[row.role]
     const migrated=old.maps||['h3-coverage48','h3-blend48','h3-compact48','h3-even48','h3-inset48','h3-fade48'].includes(row.role)
@@ -1511,11 +1521,14 @@ const sheetViews={
   surface:['Surface coverage','survey-approved','Front','eight','selected'],
   shift:['±1% shift','colour-tolerance','Front','one','tolerance']
 }
+function orbitStudy(set){
+  return ['orbitSelected','orbitTen','orbitGuides','orbitLevel','orbitStart'].map(k=>set?.['h3-'+k]).find(r=>r?.views.includes('L 45'))
+}
 function menu(current){
-  const h3=catalog.orla?.['h3-final']||catalog.orla?.['h3-pilot']||catalog.orla?.['h3-mixed']||catalog.orla?.['h3-sweep']||catalog.orla?.['h3-active16']||
+  const h3=orbitStudy(catalog.orla)||catalog.orla?.['h3-final']||catalog.orla?.['h3-pilot']||catalog.orla?.['h3-mixed']||catalog.orla?.['h3-sweep']||catalog.orla?.['h3-active16']||
     catalog.orla?.['h3-primary']||catalog.orla?.['h3-photo16']
-  if(h3)button($('people'),'H3 Image',()=>navigate(h3.views.includes('Left')?
-    {person:'orla',a:h3.key,b:h3.key,u:'Front',v:h3.views.includes('Right')?'Right':'Left',free:1,region:'Fit'}:
+  if(h3)button($('people'),'H3 Image',()=>navigate(h3.views.includes('Left')||h3.views.includes('Right')?
+    {person:'orla',a:h3.key,b:h3.key,u:'Front',v:h3===orbitStudy(catalog.orla)?'L 45':h3.views.includes('Right')?'Right':'Left',free:1,region:'Fit'}:
     {person:'orla',a:catalog.orla['h3-guide'].key,b:h3.key,region:'Fit'}),s.b===h3.key)
   const signed=catalog.orla?.['signed-design']?.lineup
   if(signed)button($('people'),'Signed designs',()=>navigate({looks:signed}),s.looks===signed)

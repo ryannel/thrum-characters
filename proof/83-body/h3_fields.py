@@ -88,7 +88,7 @@ def main(names, *, standalone=False):
             start = time.monotonic()
             record, data = records[folder], arrays[folder]
             with Image.open(folder / "image.png") as original:
-                crops=folder.name in {"compact48","blend48","capture48_left45"}
+                crops=folder.name in {"compact48","blend48","capture48_left45"} or folder.name.startswith("shot_")
                 for suffix, box, img, shape in panels(original,data.get("pose") if crops else None):
                     record["regions"][suffix or "full"] = dict(box=box, size=shape[::-1], input=img.size)
                     data[task+suffix] = measure(processor, model, task, img, shape)

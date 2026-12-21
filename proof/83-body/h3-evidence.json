@@ -398,12 +398,12 @@
     },
     "includingComparisons": {
       "captures": 14,
-      "mapped": 13,
+      "mapped": 14,
       "seconds": {
         "image": 3652.78,
-        "models": 276.5
+        "models": 296.14
       },
-      "workerUSD": 0.6713
+      "workerUSD": 0.6746
     },
     "jobs": {
       "blend48": {
@@ -448,7 +448,7 @@
       },
       "capture48_rear4": {
         "image": 282.675,
-        "models": null
+        "models": 19.638
       },
       "capture48_right": {
         "image": 261.584,
@@ -524,6 +524,7 @@
     "rearFields": "edd08275b4fef2dd51d7b6a39af08b5f2c0e9ece78bcdc9630a63c2b0e73a5f1",
     "review_final": "eb85408c08f6e9031c1cc9510ce2c0222723de5896e12bba68ea170ee485e91e",
     "review_pilot": "874c0059f89c393f6277b746f0d4d45b3083d416b98e9ec36c59f078d312e18c",
+    "singleFields": "61890a0c8f73df13d0e00524f5774bad1937c4856f4cee8e0462fca4b54f04b6",
     "singleRear": "1ce4df4ad56afa6a72541cf063a3dfa5da32dcbcd6b2a775af2b47b5e79a9510",
     "sources": "c3c49cd5f7fbe2c323d81b0993317dd2f6a855545b0d5525f586951b241c5b90"
   },
@@ -699,7 +700,24 @@
       }
     },
     "Single": {
-      "edges": null,
+      "edges": [
+        {
+          "count": 545,
+          "near": 1.09,
+          "p90": 1.19,
+          "ratio": 0.91,
+          "region": "Lower",
+          "turn": 0.73
+        },
+        {
+          "count": 155,
+          "near": 0.76,
+          "p90": 0.84,
+          "ratio": 1.03,
+          "region": "Rear · top only",
+          "turn": 0.58
+        }
+      ],
       "shape": {
         "area": 0.0067744,
         "height": 1920,
