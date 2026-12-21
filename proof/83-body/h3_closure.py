@@ -8,6 +8,7 @@ from h3_sequence import (HERE, HOME, OUTPUT, ROOT, LIMIT, Camera, Cache, Surface
                          atomic, encode, digest, read_photo, working_view, fit, checks, fingerprint)
 from depth.shell import field, surface, outline, normal_fit
 from sculpt.sequence import on_grid
+from sculpt import paired
 
 
 def read_build(home, name):
@@ -80,8 +81,16 @@ def one(cache, series, accepted, raw, exposures, count, settings, environment):
     if not 3<=count<=len(exposures) or count!=accepted['sequence']['index']:
         raise ValueError("Check count")
     inputs = exposures[:count]
+    keep = settings.get('paired',False)
+    if keep and not series['options'].get('rim'):
+        raise ValueError("Use the rim profile to retain the observed front")
+    front = read_mesh(cache.home,read_build(cache.home,series['builds'][raw[0].name])) if keep else None
+    front_view = raw[0]
     def run(out):
-        model = close(inputs,**settings)
+        model = close(inputs,**{k:v for k,v in settings.items() if k!='paired'})
+        extra = {}
+        if keep:
+            model,extra = paired.close(front,front_view.camera,front_view.foreground,model)
         support = fit.support(model,raw[:count],LIMIT)
         # Mark every unsupported vertex of a closed estimate as inferred.
         model = replace(model,prior=(support==0).astype('f'))
@@ -94,8 +103,10 @@ def one(cache, series, accepted, raw, exposures, count, settings, environment):
         detail = surface.topology(actual.xyz,actual.faces)
         if not detail['closed']:
             raise ValueError("Not a single closed exterior")
+        if keep:
+            extra['export'] = paired.compare_front(front,actual,front_view.camera,front_view.z.shape)
         return dict(topology=actual.topology(),audit=detail,changed=movement(before,actual,raw[:count]),
-                    unknown=int((seen==0).sum()))
+                    unknown=int((seen==0).sum()),**extra)
     folder,result = cache.stage("Extract closed "+str(count),dict(
         solver=accepted['solver'],settings=settings,environment=environment),run)
     def score(out):
@@ -113,6 +124,13 @@ def one(cache, series, accepted, raw, exposures, count, settings, environment):
         diagnostic=result,settings=settings,
         stats=dict(topology=result['topology'],views=stats,unsupported=result['unknown'],supplied=result['unknown']))
     record['closure'] = record.pop('sequence')
+    if keep:
+        record.update(stage=f"paired-{count:02d}-{settings['step']}",
+            label=f"{count:02d} · Front retained · {1000*settings['step']:g} mm",
+            source="Front retained",note="The original front is unchanged at 1× and 2× after export.",
+            decision="Front lock only. The opposite side comes from the head solver’s closed fit. "
+                     f"{result['missingRear']:,} front rays had no compatible opposite hit. "
+                     "This two-layer estimate merges overlapping forms. Check the sides, wrists and toes.")
     k = cache.blob(encode(record),'json').split('.')[0]
     entry = dict({name:record[name] for name in ('subject','title','task','stage','label','registration','calibration')},key=k)
     atomic(cache.home/'review/catalog'/(k+'.json'),encode(entry))
@@ -144,7 +162,9 @@ if __name__=='__main__':
     cli.add_argument('history',type=Path)
     cli.add_argument('--counts',nargs='+',type=int,required=True)
     cli.add_argument('--step',type=float,default=.006)
+    cli.add_argument('--paired',action='store_true',help="Keep a rim stamp and estimate its far side")
     cli.add_argument('--out',type=Path)
     args = cli.parse_args()
-    output = build(read(args.history),args.counts,dict(step=args.step))
-    atomic(args.out or OUTPUT/(args.history.stem+'-closed.json'),encode(output))
+    output = build(read(args.history),args.counts,dict(step=args.step,paired=args.paired))
+    suffix = '-paired' if args.paired else '-closed'
+    atomic(args.out or OUTPUT/(args.history.stem+suffix+'.json'),encode(output))

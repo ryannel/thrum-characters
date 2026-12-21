@@ -25,10 +25,12 @@ def front_camera(view):
     offset = np.rint(c.offset)
     reach = np.max(np.maximum(offset[:2], np.array(view.z.shape[::-1])-offset[:2]))
     power = int(np.floor(np.log2((2**24-1)*c.scale / reach)))
-    stride = np.rint(2.**power / c.scale)
+    # An even number of binary steps keeps the half-pixel rim representable
+    # in GLB float32 too. Otherwise the back can win a silhouette tie.
+    stride = 2 * np.rint(2.**(power-1) / c.scale)
     if stride <= 0 or reach * stride >= 2**24:
         power -= 1
-        stride = np.rint(2.**power / c.scale)
+        stride = 2 * np.rint(2.**(power-1) / c.scale)
     return replace(view, camera=Camera(c.R, 2.**power / stride, offset))
 
 
@@ -40,7 +42,53 @@ def complete(view):
                  for field in (view.z,view.normal))
 
 
-def stamp(view):
+def rim_cells(mask, q, code, faces):
+    """Clip the remaining cells at the half-pixel contour of an 8-connected mask.
+
+    All complete quads and sensor vertices retain their original indices. Each
+    crossing has one owner, the foreground endpoint of that sensor edge. The
+    appended vertices are support only. No new measured depth is implied.
+    """
+    if mask[[0,-1]].any() or mask[:,[0,-1]].any():
+        raise ValueError("A closed outline needs a margin around the subject")
+    ids = np.full(mask.shape,-1,dtype=np.int32)
+    ids[mask] = np.arange(len(q))
+    # Walking down first gives the same positive camera Z winding as relief.mesh.
+    corners = np.stack((ids[:-1,:-1],ids[1:,:-1],ids[1:,1:],ids[:-1,1:]),axis=-1)
+    occupancy = np.count_nonzero(corners>=0,axis=2)
+    rim = {}
+    owner,extra,tri = [],[],[]
+    shifts = ((0,1),(1,0),(0,-1),(-1,0))
+    for cell in corners[(occupancy>0)&(occupancy<4)]:
+        # A fan from a measured vertex keeps every internal edge off the rim.
+        first = int(np.argmax(cell>=0))
+        loop = []
+        for k in range(first,first+4):
+            i = k%4
+            a,b = int(cell[i]),int(cell[(i+1)%4])
+            if a>=0:
+                loop.append(a)
+            if (a>=0)==(b>=0):
+                continue
+            ref = max(a,b)
+            dx,dy = shifts[i]
+            direction = .5 if a>=0 else -.5
+            x,y,z = q[ref]
+            point = (float(x)+direction*dx,float(y)+direction*dy)
+            if point not in rim:
+                rim[point] = len(q)+len(extra)
+                extra.append((*point,z))
+                owner.append(ref)
+            loop.append(rim[point])
+        # When both endpoints are on the rim, put the first shared vertex
+        # first. The opposing triangle uses the same interpolation origin.
+        tri.extend((a,b,loop[0]) for a,b in zip(loop[1:],loop[2:]))
+    return (np.vstack((q,np.asarray(extra,dtype='f'))),
+            np.vstack((faces,np.asarray(tri,dtype='i'))),
+            np.vstack((code,code[owner])))
+
+
+def stamp(view, *, rim=False):
     """One visible sheet, open on its far side. Respect holes in the silhouette."""
     z,n = complete(view)
     mask = view.foreground
@@ -54,7 +102,9 @@ def stamp(view):
     # A thin tip can be narrower than a complete quad. The two missing
     # support vertices lie inside its own pixel. They contain no new data.
     orphan = np.flatnonzero(np.bincount(faces.ravel(),minlength=len(q))==0)
-    if len(orphan):
+    if rim:
+        q,faces,code = rim_cells(mask,q,code,faces)
+    elif len(orphan):
         extra = np.repeat(q[orphan],2,axis=0)
         extra[:,:2] += np.tile([[-.25,.25],[.25,.25]],(len(orphan),1))
         fringe = np.c_[orphan,len(q)+np.arange(len(extra)).reshape(-1,2)]
@@ -110,12 +160,12 @@ class WorldLocks(History):
 
 
 class Sequence:
-    def __init__(self,front,span,*,subpixel=True):
+    def __init__(self,front,span,*,subpixel=True,rim=False):
         if not np.isfinite(span) or span<=0:
             raise ValueError("A positive design span is required")
         self.front = front.camera
         self.span = span
-        self.mesh,self.base = stamp(front)
+        self.mesh,self.base = stamp(front,rim=rim)
         self.surface = as_surface(self.front,self.mesh)
         self.views = []
         self.scales = (1,2) if subpixel else (1,)

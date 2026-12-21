@@ -151,8 +151,15 @@ function draw(){
     'Matched camera · drag clay to orbit · scroll to zoom · Shift-drag to pan')
 }
 function progress(f){
+  const record=current.sequence||current.closure
+  if(record){
+    const native=$('native')
+    native.hidden=!record.reference||record.control.includes(f.name)
+    if(!native.hidden)native.href='/references/?'+new URLSearchParams({
+      person:current.subject.split('-')[0],a:record.reference,b:record.reference,u:f.name,v:f.name,l:'colour',r:'normal'})
+  }
   if(current.closure){
-    $('lockState').textContent='Separate closure · '+current.closure.index+' inputs'
+    $('lockState').textContent=(current.diagnostic.export?'Front lock only · ':'Separate closure · ')+current.closure.index+' inputs'
     $('lockState').classList.add('warn')
     const row=current.diagnostic.changed[f.name]
     $('gain').textContent=row?f.name+' · '+row.lost.toLocaleString('en')+' rays lost · '+
@@ -160,7 +167,7 @@ function progress(f){
     return
   }
   if(!current.sequence)return
-  const {index,total,reference,control}=current.sequence
+  const {index,total}=current.sequence
   const {stage}=current.diagnostic
   const checks=Object.values(stage.verified||{})
   const ok=checks.length===2*index&&checks.every(row=>!row.changed&&!row.filled)
@@ -172,10 +179,6 @@ function progress(f){
     pct(first.iou)+' → '+pct(here.iou)+' overlap · '+here.gained.toLocaleString('en')+' new hits':
     'Hollow · '+stage.support.toLocaleString('en')+' pixels lack depth')+
     ' · '+current.stats.topology.components+' components'
-  const native=$('native')
-  native.hidden=!reference||control.includes(f.name)
-  if(!native.hidden)native.href='/references/?'+new URLSearchParams({
-    person:current.subject.split('-')[0],a:reference,b:reference,u:f.name,v:f.name,l:'colour',r:'normal'})
 }
 function display(){
   const f=current.frames[s.v]

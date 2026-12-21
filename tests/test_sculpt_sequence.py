@@ -24,6 +24,34 @@ def ball(yaw=0, pitch=0):
 
 
 class SequenceTest(unittest.TestCase):
+    def test_paired_closure_welds_rim_and_keeps_real_front_hits(self):
+        from sculpt import paired
+        from depth.shell.surface import topology
+        v = front_camera(ball())
+        mask = v.foreground.copy()
+        mask[36,64:68] = True
+        v = replace(v,foreground=mask)
+        front = Sequence(v,1.18,rim=True).surface
+        self.assertEqual(front.topology()['components'],1)
+        hit,z = on_grid(v.camera,front,v.z.shape)
+        np.testing.assert_array_equal(hit>=0,mask)
+        np.testing.assert_array_equal(z[v.valid],v.z[v.valid])
+        model = paired.join(front,v.camera,mask,-np.maximum(z,.001))
+        self.assertTrue(topology(model.xyz,model.faces)['closed'])
+        self.assertEqual(topology(model.xyz,model.faces)['euler'],2)
+        final,stats = paired.close(front,v.camera,mask,model)
+        self.assertEqual(stats['rays']['2']['changed'],0)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/"paired.glb"
+            final.export(path,np.ones(len(final.xyz)))
+            actual,_ = type(final).reload(path)
+            paired.compare_front(front,actual,v.camera,v.z.shape)
+            actual.xyz[0,2] += .003
+            with self.assertRaises(ValueError):
+                paired.compare_front(front,actual,v.camera,v.z.shape)
+        with self.assertRaises(ValueError):
+            paired.join(front,v.camera,mask,z)
+
     def test_resume_uses_the_same_scalar_precision_and_first_triangle(self):
         from unittest.mock import patch
         folder = Path(__file__).resolve().parents[1]/'proof'/'83-body'

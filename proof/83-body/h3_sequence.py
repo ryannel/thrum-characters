@@ -29,6 +29,8 @@ PROFILES = {
                 strategy=dict(tangents=True,reconcile=True,max_departure=.036,horizon=.04,overlap=2)),
     'bounded':dict(length=.009,mute=True,correct=True,align=True,
                    strategy=dict(tangents=True,reconcile=True,max_departure=.079,horizon=.05,overlap=2,shrink=0)),
+    'rim':dict(length=.009,mute=True,correct=True,align=True,rim=True,
+               strategy=dict(tangents=True,reconcile=True,max_departure=.079,horizon=.05,overlap=2,shrink=0)),
 }
 LIMIT = .02
 
@@ -88,7 +90,7 @@ def restore_stage(folder, data, sequence, photo, options):
     with np.load(folder/'stamp.npz',allow_pickle=False) as arrays:
         mesh = tuple(arrays[k] for k in ('q','faces','code'))
     if sequence is None:
-        sequence = Sequence(incoming,raw.meta['span'])
+        sequence = Sequence(incoming,raw.meta['span'],rim=options.get('rim',False))
     else:
         for old,new in zip(sequence.mesh,mesh,strict=True):
             if not np.array_equal(old,new[:len(old)]):
@@ -118,7 +120,7 @@ def solve(cache, rows, photos, options, environment):
             nonlocal sequence
             raw,incoming = prepare(photo, accepted[0] if accepted else None, sequence, options)
             if sequence is None:
-                sequence = Sequence(incoming,raw.meta['span'])
+                sequence = Sequence(incoming,raw.meta['span'],rim=options.get('rim',False))
             else:
                 sequence.add(incoming,max_step=.016,**options.get('strategy',{}))
             accepted.append(raw)
