@@ -39,7 +39,7 @@ def review(outfit=False):
     ):
         raise ValueError("Check signed design, capture receipt and output")
     cache = bank.Cache(bank.BANK, False)
-    asset, source, a = designs.review_image(cache, name)
+    asset, source, a = designs.review_image(cache, name, signed_turn.FRONT)
     frames = {}
     with Image.open(path) as im:
         if list(im.size) != outcome["size"]:
@@ -81,11 +81,8 @@ def review(outfit=False):
     b = cache.blob(bank.encode(row), "json").split(".")[0]
     with bank.updating(bank.REVIEW / "catalog.json") as index:
         catalog = index.setdefault(name, {})
-        current = catalog.get("signed-design", {})
-        if current.get("key", a) != a:
-            raise ValueError("Signed design has changed in the viewer")
-        catalog["signed-design"] = dict(
-            current, title="Signed design", key=a, views=["Front"], kind="body"
+        catalog["historical-front"] = dict(
+            title="Earlier design · front only", key=a, views=["Front"], kind="body"
         )
         catalog[role] = dict(
             title=title, key=b, views=list(frames), kind="body"

@@ -25,19 +25,20 @@ def approved(name, registry=REGISTRY, root=BANK):
     return asset, data
 
 
-def review_image(cache, name):
+def review_image(cache, name, registry=REGISTRY):
     """Register one verified design without changing its lineup."""
     import io
     import bank
     import numpy as np
     from PIL import Image
 
-    asset, raw = approved(name)
+    asset, raw = approved(name, registry)
     with Image.open(io.BytesIO(raw)) as im:
         w, h = im.size
         if asset.get("layout") == "four-view":
             from character_sheet import frames, VIEWS
 
+            cache.blob(raw, "png")
             row = dict(
                 name=name, role="signed-design", kind="body", size=[w, h],
                 inputs=dict(files=dict(colour=asset["sha256"])),

@@ -1,4 +1,4 @@
-"""Plan one Orla turnaround from the signed full-length design."""
+"""Historical turnaround experiment from the first approved front only."""
 
 import argparse
 import json
@@ -8,6 +8,7 @@ import designs
 
 SUBJECT = "orla"
 ROLE = "signed-ten"
+FRONT = designs.HERE / "signed-front.json"
 PROMPT = """Create one photographic full-body turnaround sheet for 3D character modelling.
 The attached full-length photograph is the single source of truth for this fictional
 adult woman. Reproduce this specific person ten times from different cameras.
@@ -72,7 +73,7 @@ Seamless pure white background, no cast shadows, labels, borders, extra figures 
 
 
 def plan(outfit=False):
-    design, image = designs.approved(SUBJECT)
+    design, image = designs.approved(SUBJECT, FRONT)
     return dict(
         subject=SUBJECT,
         role="signed-outfit" if outfit else ROLE,

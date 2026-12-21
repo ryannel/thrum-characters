@@ -1394,11 +1394,12 @@ async function start(){
     $('verdict').textContent=title(s.person)+' · Signed design'
     $('tabs').replaceChildren()
     const original=document.createElement('a')
-    original.href='data/'+rows[0].frames.Front.images.colour
-    original.textContent='Full resolution ↗'
+    const sheet=rows[0].views.length===4
+    original.href='data/'+(sheet?rows[0].inputs.files.colour+'.png':rows[0].frames.Front.images.colour)
+    original.textContent=sheet?'Original sheet ↗':'Full resolution ↗'
     $('tabs').append(original)
-    $('topic').textContent='One approved image'
-    $('reason').textContent='A shows the complete subject. B shows pixels from that same image. Select a region or use Shift while zooming one side. Hidden surfaces and finer detail remain unknown.'
+    $('topic').textContent=sheet?'Four approved views':'One approved image'
+    $('reason').textContent=sheet?'Both panels show the signed sheet. Choose an angle on each side. Check proportions in profile and use 1∶1 to see the detail available for the face.':'A shows the complete subject. B shows pixels from that same image. Select a region or use Shift while zooming one side. Hidden surfaces and finer detail remain unknown.'
   }else if(report){
     if(s.tab)showTab()
     if(names.some(k=>!Object.values(report.keys).includes(s[k]))){
