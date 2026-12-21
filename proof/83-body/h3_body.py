@@ -169,6 +169,60 @@ def adapter(recipe):
         yield calibrated.get(view[0].name,view)
 
 
+def carve(observations,recipe):
+    """Bound the visual hull by the nearest observed surface along a ray.
+
+    Range calibration is shared with the other stages. This only removes
+    material in front of a predicted surface. It supplies no body template.
+    """
+    from scipy.ndimage import gaussian_filter, map_coordinates
+    from raster import raster
+
+    step = recipe["step"]
+    strict = hull.sample_grid(observations,recipe["bounds"],step)
+    original,_ = hull.extract(*strict,step)
+    original.xyz=original.xyz.astype("f").astype(float)
+    registered,_ = fit.register_ranges(original,observations)
+    del original,strict
+    jobs={s["name"]:s["job"] for s in recipe["cameras"]}
+    def constrain(axes,field):
+        proxy,_=hull.extract([a.ravel() for a in axes],field.copy(),step)
+        ii=np.where(field>-3*step)
+        xyz=np.column_stack([a.ravel()[k] for a,k in zip(axes,ii,strict=True)])
+        limit=field[ii].copy()
+        for v in registered:
+            with Image.open(RAW/jobs[v.name]/"image.png") as original:
+                rgb=np.asarray(original.convert("RGB").resize(DIM,Image.Resampling.LANCZOS))
+            z,n=broad(rgb,v)
+            # Protect thin structures and reduce the effect of grazing rays.
+            # Estimate local thickness in the same camera as the constraint.
+            h,w=v.z.shape
+            proj=v.camera.project(proxy.xyz)
+            first,_,near=raster(proj,proxy.faces,w,h)
+            last,_,rev=raster(proj*[1,1,-1],proxy.faces,w,h)
+            valid=v.valid&(first>=0)&(last>=0)
+            facing=np.clip((n[:,:,2]-.16)/.5,0,1)
+            weight=valid.astype("f")*(.2+.8*facing)
+            def blur(image):
+                return cv2.GaussianBlur(image,(0,0),3.)
+            mass=blur(weight)
+            mean=blur(weight*z)/np.maximum(mass,1e-6)
+            # A single view cannot remove more than 43% of the ray span.
+            # Low-confidence pixels keep the silhouette estimate.
+            thick=np.where(valid,np.maximum(near+rev,0),0)
+            cut=np.clip(near-mean-.75*step,0,np.minimum(.43*thick,.12))
+            strength=np.clip(mass/.5,0,1)
+            before=np.where(valid,near,0)
+            depth=np.where(valid,before-strength*cut,1.)
+            coord=v.camera.project(xyz)
+            q=map_coordinates(depth,coord[:,[1,0]].T,order=1,mode="constant",cval=1.)
+            limit=np.minimum(limit,q-coord[:,2])
+        field[ii]=limit
+        # A small blur in voxel space limits stair stepping at occlusion edges.
+        return gaussian_filter(field,.75),np.zeros_like(field,dtype="uint8")
+    return constrain
+
+
 def recipe(name,book):
     config=book["fits"][name]
     group=book["groups"][config["group"]]
@@ -207,6 +261,16 @@ def recipe(name,book):
         decision=f"{len(used)} fit. {len(withheld)} withheld. No human template. Common field scoring even under blue. "
                  "Judge held cameras by outline. Camera, depth scale and unobserved surfaces are inferred.",
         stages=stages)
+    if config.get("carve"):
+        policy=next(item["settings"] for item in stages if item["id"]==parent)
+        out["priors"]={"depth":dict(source="Calibrated depth from fit cameras only",code=job.code("sculpt/fit.py"))}
+        stages.extend([
+            dict(id="carved",label="Depth seed",settings=policy,constraint="depth",
+                 note="Trim the silhouette volume along visible rays before moving any vertices."),
+            dict(id="volume",label="Refined depth seed",parent="carved",settings=settings,
+                 fieldFilter="broad",exclude="pigment",
+                 note="Same gradual filter on the depth seed. Measure the unused outlines again.")
+        ])
     if len(used)>3:
         out["alignment"]=dict(anchors=["Front","Left"],step=.014)
     return out
@@ -215,7 +279,8 @@ def recipe(name,book):
 def solve(name,plan=False,home=HOME):
     book=read(HERE/"h3-turns.json")
     cfg=recipe(name,book)
-    report=job.run(cfg,home,plan=plan,adapter=adapter,exclusions={"pigment":exclude},field_filters={"broad":broad})
+    report=job.run(cfg,home,plan=plan,adapter=adapter,constraints={"depth":carve},
+                   exclusions={"pigment":exclude},field_filters={"broad":broad})
     if report["issues"]:
         raise ValueError(report["issues"])
     if not plan:

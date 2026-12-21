@@ -323,7 +323,7 @@ def connect(action, items, after=None):
         launch(shlex.join([*worker, *items]), action + "_" + items[0])
     elif action=="inputs":
         # Retrieve only derived guide files explicitly named by pinned graphs.
-        allowed={"shoulders_down.png","face_crop.png","cast16_guide.png","cast16_face.png","cast16_small.png","direct4_small.png"}
+        allowed={"shoulders_down.png","face_crop.png","cast16_guide.png","cast16_face.png","cast16_small.png","direct4_small.png","athlete.png"}
         pins=read(HERE/"h3-turns.json")["files"]
         refs={}
         for job in pins:

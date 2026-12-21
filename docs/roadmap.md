@@ -104,6 +104,10 @@ Start with Nano Banana and keep the base hairless until Phase 7. Judge [candidat
 
   - 21 December 2026 · [Direct photographic turn](../proof/83-body/DIRECT.md) · Retire the mannequin for Orla. A complete sheet plus the face donor gave a stronger starting shape. The athletic edit opened the hands and cleared the brows. A second sheet repeated two angles. [One flat test spot](http://127.0.0.1:5204/references/?person=orla&a=fff38dc38660b972cdd892c996336793ebbf23e7cb9e76f1daa5a9931ade3e4d&b=fff38dc38660b972cdd892c996336793ebbf23e7cb9e76f1daa5a9931ade3e4d&region=Waist&l=spot&r=controlZ) changed predicted depth by 2.13% of its span at the boundary, 0.47% farther away. Treat colour boundaries as suspect input. The intended likeness, flat lighting and geometry are still under review.
 
+  - 21 December 2026 · [Hue and brightness controls](../proof/83-body/DIRECT.md#separating-hue-and-brightness) · Swapping real coverage for equal-luminance grey moves the predicted normals by 2.50° at the edge on the 48 MP front against 0.46° away. Exact repetition gives zero. Grey alone also produces false edges. The [first oblique](http://127.0.0.1:5204/references/?person=orla&a=3c87a84ab957f593291dcebc25431a064fbb1f3a7b0b2b61fd3a093cce027446&b=3c87a84ab957f593291dcebc25431a064fbb1f3a7b0b2b61fd3a093cce027446&u=Front&v=L+45&free=1) fails orientation despite a convincing head turn.
+
+  - 21 December 2026 · [High-resolution audit](../proof/83-body/DIRECT.md#checking-high-resolution-settings) · [Changing only the rear seed](http://127.0.0.1:5204/references/?person=orla&a=ff0258efe9b1c67c90aacc1283a48b1d6a0aeeaf1d69fcc5afb6b0ffb67500ae&b=ff0258efe9b1c67c90aacc1283a48b1d6a0aeeaf1d69fcc5afb6b0ffb67500ae&u=Euler&v=New+seed&free=1&native=1&region=Hand) at 47.6 MP reduced backdrop noise from 3.80 to 1.15 levels out of 255. A repeated edit at 16.6 MP reads 1.05. [Three samples on the first sculpt](../proof/83-body/DIRECT.md#measuring-real-samples) show no repeatable fine detail on the unused oblique.
+
 ### Earlier Phase 2 evidence
 
 The completed 2.1–2.7 trials below used the earlier inputs. Their approvals cover the recorded technical experiments only. Keep both holdouts reserved.
@@ -132,6 +136,7 @@ Use the shared design from Phase 1 and the references chosen in Phase 2. Rebuild
 
 - [ ] **3.1** One complete sculpt preserves the intended proportions without copying garment pressure into anatomy.
   - 21 December 2026 · [Three photographic views and one unused angle](../proof/83-body/DIRECT.md#the-first-sculpt) · The shared rough solver reached 80.0% unused outline overlap. [Gradual filtering](http://127.0.0.1:5204/references/?person=orla&a=7a8a79181743d1a99ed952ed83fc3206bcd9c75320988b4148d3b213e97f7613&b=7a8a79181743d1a99ed952ed83fc3206bcd9c75320988b4148d3b213e97f7613&region=Torso&l=guardNormal&r=broadNormal) makes the circular edges fainter. The silhouette seed still leaves a shelf across both arms. No technical approval.
+  - 21 December 2026 · [Trim the initial volume using visible depth](../proof/83-body/DIRECT.md#using-depth-earlier) · 85.64% on the same unused angle. The arms separate more cleanly at chest height, with new gaps near the outer contour. Keep for comparison with a wider set.
 - [ ] **3.2** The person remains recognisable in close-up, with a natural transition from face to shoulders.
 - [ ] **3.3** Hands, feet and partially hidden surfaces hold up on inspection. Inferred regions are identifiable.
 - [ ] **3.4** A macro zoom in the shared viewer reveals natural pores and fine creases under moving light, without visible seams, repeated patterns or surface noise.

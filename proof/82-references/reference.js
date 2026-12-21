@@ -262,7 +262,7 @@ function draw(){
     const overview=i===0&&s.a===s.b&&rows[i].role==='signed-design'
     const v=p.v=viewport(overview?{...s,region:'Fit',native:null}:s,i,f,rows[i].kind,w,h,ratio)
     const ctx=c.getContext('2d')
-    ctx.fillStyle=coverageMap(rows[i])?'#0e1518':['colour','skin'].includes(s[channels[i]])?'white':'black'
+    ctx.fillStyle=coverageMap(rows[i])?'#0e1518':['colour','before','skin'].includes(s[channels[i]])?'white':'black'
     ctx.fillRect(0,0,c.width,c.height)
     ctx.imageSmoothingEnabled=v.scale*ratio<1
     ctx.imageSmoothingQuality='high'
@@ -287,6 +287,7 @@ function draw(){
       else if(f.sample)label.push(f.sample.views[+s[channels[i]].startsWith('oblique')]+' · native window')
       else if(s[channels[i]].startsWith('mesh'))label.push('Mannequin · inferred')
       else if(f.result&&/^(raw|guard|broad|volume|surfaceSupport)/.test(s[channels[i]]))label.push('Reloaded GLB · '+(f.result.used?'fit':'withheld'))
+      else if(f.probe&&['before','colour'].includes(s[channels[i]]))label.push(s[channels[i]]==='before'?'First input':'Second input')
       else if(s[channels[i]]!=='colour')label.push(({guide:'Camera guide',deviation:'Fixed camera',candidate:'Interior only',
         spot:'Input · extra colour',control:'Normal change · 0–12°',controlZ:'Depth change · 0–5%',
         excluded:'Blue + amber excluded'})[s[channels[i]]]||'Predicted · RGB coordinates')
@@ -459,28 +460,46 @@ function showH3(){
   const pick=k=>set['h3-'+k]?.key
   const i=rows[1].h3Study?1:0,f=frame(i),id=s[names[i]],v=s[angles[i]]
   const at=(f.form||f.mesh)?v:'Front'
-  const fresh=['direct','signed'].includes(f.study?.source)
-  const surfaces=pick('review_final')||pick('review_sweep')||pick('review_blend')
+  const fresh=['direct','signed'].includes(f.study?.source)||!!f.sample?.fit
+  const surfaces=pick('review_final')||pick('review_sweep')||pick('review_volume')||pick('review_blend')
   const turn=pick('final')||pick('sweep')||pick('primary')
-  const anchor=pick('active16')||pick('primary')
+  const anchor=pick('active48')||pick('active16')||pick('primary')
   const proof=pick('sensitivity48')
   if(turn){
     pair('Design',set['signed-design']?.key,anchor,'Fit')
     pair('First sheet',pick('primary'),pick('primary'),'Fit',{u:'Front',v:'Left',free:1})
     pair('Face',pick('guide'),anchor)
+    if(pick('portrait48'))pair('Portrait only',pick('guide'),pick('portrait48'))
     pair('Brow & lashes',pick('primary'),anchor)
     pair('16 vs 48 MP',pick('active16'),pick('active48'))
     pair('Hands',pick('active16'),pick('active48'),'Hand')
     if(turn!==pick('primary'))pair('Rotation',turn,turn,'Fit',{u:'Front',v:'Left',free:1})
+    if(!f.quality)pair('Edit settings',pick('settings'),pick('settings'),'Fit',{u:'Euler',v:'New seed',free:1})
     pair('Sheet failure',pick('direct4'),pick('orbit4'),'Fit',{u:'Sheet',v:'Sheet'})
     if(!f.probe)pair('Is it colour?',proof,proof,'Fit',{u:'Hue',v:'Hue',l:'before',r:'colour'})
     if(!f.result)pair('Sculpt comparison',surfaces,surfaces,'Torso',{l:'guardNormal',r:'broadNormal'})
+    if(!f.sample){
+      const sample=set['h3-native']||set['h3-native4']
+      if(sample){
+        const k=sample.views.includes('Waist')?'Waist':sample.views[0]
+        pair('Skin patches',sample.key,sample.key,'Fit',{u:k,v:k,l:'fine',r:'obliqueFine'})
+      }
+    }
+  }
+  if(f.quality){
+    for(const [name,v] of [['Sampler','Texture'],['Guide','Trim'],['Size','16 MP'],['Seed','New seed']]){
+      pair(name,id,id,'Fit',{u:'Euler',v,free:1})
+    }
   }
   if(f.probe){
     pair('Inputs',id,id,'Fit',{u:v,v,l:'before'})
     pair('Normal change',id,id,'Fit',{u:v,v,r:'control'})
     pair('Depth change',id,id,'Fit',{u:v,v,r:'controlZ'})
     pair('Two fronts',pick('sensitivity4'),proof,'Fit',{u:v,v,l:'control',r:'control'})
+    if(rows[i].frames.Filtered){
+      pair('Filter · normals',id,id,'Fit',{u:'Blue',v:'Filtered',l:'control',r:'control',free:1})
+      pair('Filter · depth',id,id,'Fit',{u:'Blue',v:'Filtered',l:'controlZ',r:'controlZ',free:1})
+    }
   }
   if(fresh){
     pair('Earlier tests',pick('photo16'),pick('texture16'))
@@ -535,6 +554,7 @@ function showH3(){
     const {index,builds,stage}=f.result
     pair('Before & after',id,id,'Torso',{u:v,v,l:'rawNormal',r:stage+'Normal'})
     if(builds.broad)pair('Hard vs gradual',id,id,'Torso',{u:v,v,l:'guardNormal',r:'broadNormal'})
+    if(builds.volume)pair('Starting shape',id,id,'Fit',{u:v,v,l:'broadNormal',r:'volumeNormal'})
     pair('Surface depth',id,id,'Torso',{u:v,v,l:'rawDepth',r:stage+'Depth'})
     pair('Support',id,id,'Fit',{u:v,v,r:'surfaceSupport'})
     const open=document.createElement('a')
@@ -598,7 +618,9 @@ function showH3(){
     $('angleTable').hidden=false
     const sample=f.sample
     $('reason').textContent+=' '+sample.views.map((label,j)=>label+' at '+sample.pixels[j].join(', ')).join(' → ')+'.'
-    table('angleNumbers','Correlation on fixed mannequin rays. The shift is chosen on broad detail alone. The last three columns use the first image as a control. Round trip sends it through the other camera and back. A low score cannot distinguish drift, light and invented texture.',
+    const surface=sample.fit?'the reloaded sculpt':'the fitted mannequin'
+    if(Object.keys(rows[i].missing||{}).length)$('reason').textContent+=' Unavailable sites include '+Object.keys(rows[i].missing).join(', ')+'.'
+    table('angleNumbers','Correlation on fixed rays through '+surface+'. The shift is chosen on broad detail alone. The last three columns use the first image as a control. Round trip sends it through the other camera and back. A low score cannot distinguish drift, light and invented texture.',
       ['Site','Broad','Middle','Fine','Fine after shift','Round trip','½ size','1 px shift'],rows[i].views.map(k=>{
         const p=rows[i].frames[k].sample,d=p.projected
         return [k,...[d.fixed.broad,d.fixed.middle,d.fixed.fine,d.aligned.fine,p.returned?.fixed.fine,p.reduced.fixed.fine,p.shifted.fixed.fine].map(n=>n==null?'—':n.toFixed(3))]
@@ -627,6 +649,14 @@ function showH3(){
       ['Test','Edge pixels','Normals','Far away','Depth','Far away'],subset.map(([k,a,b])=>
         [k,a.n,a.normal.toFixed(2)+'°',b.normal.toFixed(2)+'°',a.depth.toFixed(2)+'%',b.depth.toFixed(2)+'%']))
     $('reason').textContent+=' Select a test below either image. Light areas show a larger change. Normal differences span 0–12°, depth differences 0–5%.'
+  }
+  if(f.quality){
+    $('angleTable').hidden=false
+    table('angleNumbers','Same rear prompt. Differences checked on the actual graph against Euler. Background residuals use the two windows to either side of the head, measured at 1,600 px wide. Lower RMS means less variation in the paper. Correlation with Euler measures the repeated pattern. Neither scores skin realism.',
+      ['Test','Changed','MP','Seed','Time','Paper RMS / 255','95th / 255','Correlation'],rows[i].views.map(k=>{
+        const row=rows[i].frames[k],m=row.quality
+        return [k,m.change,(row.size[0]*row.size[1]/1e6).toFixed(1),m.seed,Math.round(row.seconds)+' s',m.rms,m.tail,m.repeat]
+      }))
   }
   if(f.result){
     const d=f.result
@@ -670,7 +700,6 @@ async function update(){
     options(p.get('.view'),row.views.map(k=>[k,display(k)]),s[angles[i]],v=>useView(i,v))
     const channelLabels={micro:'Finest residual',broad:'Broad structures',middle:'Middle band',fine:'Fine band',confidence:'Export support',skin:'Skin proxy',transfer:'Colour eligibility',canonical:'Decoded normals',four:'4 cardinal views',six:'6 with rear angles',eight:'All 8 views',nominal:'Centred on outline',shift:'Centred on skull',search:'Full mask search'}
     channelLabels.bend='Normal change'
-    if(f.probe)Object.assign(channelLabels,{before:'First input',colour:'Second input'})
     if(f.result){
       for(const [k,text] of Object.entries({raw:'Raw fit',guard:'Hard exclusion',broad:'Gradual',volume:'Depth seed'})){
         channelLabels[k+'Normal']=text+' · normals'
@@ -679,6 +708,7 @@ async function update(){
       channelLabels.surfaceSupport='Surface support'
     }
     if(row.h3Study)Object.assign(channelLabels,{guide:'3D camera guide',nearNormal:'Torso normals',nearDepth:'Torso depth',nearBend:'Torso change',normal:'Normals',depth:'Relative depth',control:'Normal change · spot',controlZ:'Depth change · spot',spot:'Test input',excluded:'Fit exclusions',deviation:'Guide mismatch',candidate:'Interior colour'})
+    if(f.probe)Object.assign(channelLabels,{before:'First input',colour:'Second input',control:'Normal change',controlZ:'Depth change'})
     if(row.form)Object.assign(channelLabels,{colour:'Plain surface',normal:'Mesh normals',depth:'Mesh depth',labels:'Small colour layer',bands:'Wide colour layer',design:'Signed sheet',difference:'Outline error',blocking:'H3 position guide'})
     if(f.mesh)Object.assign(channelLabels,{meshDepth:'Mannequin depth',meshNormal:'Mannequin normals',meshLabels:'Mannequin colour layer'})
     if(f.sample)for(const [prefix,label] of [['oblique',f.sample.views[1]],['half','Half size'],['offset','1 px shift'],['return','Round trip']])
@@ -1731,7 +1761,7 @@ async function start(){
       for(const v of row.views){
         const f=row.frames[v],details=document.createElement('details'),summary=document.createElement('summary')
         summary.textContent=f.probe?v+' · controlled inputs and provenance':
-          v+' · '+f.study.sampler+' · '+f.size.join(' × ')+' · '+f.seconds+(f.origin?' s for sheet':' s')+' · prompt and provenance'
+          v+' · '+f.study.sampler+' · '+f.size.join(' × ')+' · seed '+(f.study.seed??12345)+' · '+f.seconds+(f.origin?' s for sheet':' s')+' · prompt and provenance'
         details.append(summary,document.createTextNode(f.study.prompt))
         const info=document.createElement('p')
         info.textContent='Original '+f.source+' · Graph '+f.graph+' · '+Object.keys(f.guides).join(', ')+(f.maps?' · Fields '+f.maps:'')+

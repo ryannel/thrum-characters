@@ -13,10 +13,58 @@ from PIL import Image
 WORKERS = Path(__file__).resolve().parents[1] / "proof/83-body"
 with patch.object(sys, "path", [str(WORKERS), *sys.path]):
     import h3_colour
+    import h3
+    import h3_quality
+    import h3_turn
     import h3_probe
     import h3_panels
     import h3_session
     import pod_spend
+
+
+class Audit(unittest.TestCase):
+    def test_seed_controls_and_camera_cues(self):
+        self.assertEqual(h3.job_seed(None), 12345)
+        self.assertEqual(h3.job_seed({"seed":12346}), 12346)
+        with self.assertRaises(ValueError):
+            h3.job_seed({"seed":0})
+        for key,(yaw,tilt) in h3_turn.VIEWS.items():
+            if not yaw:
+                continue
+            prompt = h3_turn.turntable(key)
+            self.assertIn(f"{abs(yaw)} degrees",prompt)
+            self.assertIn("opaque blue",prompt)
+            if tilt:
+                self.assertIn("DOWN" if tilt > 0 else "UP",prompt)
+
+    def test_graph_comparison_counts_each_intervention(self):
+        from copy import deepcopy
+        def node(kind,**values):
+            return dict(class_type=kind,inputs=values)
+        original={
+            "out":node("SaveImage",images=["decode",0],filename_prefix="A"),
+            "decode":node("VAEDecode",samples=["sample",0]),
+            "sample":node("SamplerCustomAdvanced",guider=["g",0],latent_image=["c",1],
+                          noise=["n",0],sampler=["s",0]),
+            "g":node("BasicGuider",conditioning=["c",0]),
+            "n":node("RandomNoise",noise_seed=12345),
+            "s":node("KSamplerSelect",sampler_name="euler"),
+            "c":node("C",width=5632,height=8448,prompt="A",**{"images.image_1":["in",0]}),
+            "in":node("LoadImage",image="source.png"),
+        }
+        changed=deepcopy(original)
+        changed["out"]["inputs"]["filename_prefix"]="B"
+        self.assertEqual(h3_quality.compare(original,changed),[])
+        for key,field,value,diff in [("s","sampler_name","lcm","sampler"),
+                                    ("n","noise_seed",12346,"seed"),
+                                    ("in","image","new.png","input"),
+                                    ("c","height",4096,"canvas"),
+                                    ("c","prompt","B","other")]:
+            edit=deepcopy(changed)
+            edit[key]["inputs"][field]=value
+            self.assertEqual(h3_quality.compare(original,edit),[diff])
+        edit["n"]["inputs"]["noise_seed"]=42
+        self.assertEqual(h3_quality.compare(original,edit),["seed","other"])
 
 
 class Coverage(unittest.TestCase):

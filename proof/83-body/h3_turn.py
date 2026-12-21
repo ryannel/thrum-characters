@@ -3,7 +3,7 @@ import sys
 import shutil
 import json
 from PIL import Image
-from h3 import HERE, SERVER, SIZE, graph, render, digest
+from h3 import HERE, SERVER, SIZE, EDIT_SEED, PORTRAIT, graph, render, digest
 from h3_block import VIEWS, guide
 
 STD = (3328, 4992)
@@ -74,7 +74,116 @@ def from_result(name, method):
     return take(src, name + "_guide.png", size=(2048, 3072))
 
 
+def turntable(view):
+    """Describe the azimuth as a rigid rotation of the subject on a stage."""
+    yaw,pitch=VIEWS[view]
+    side="left" if yaw>0 else "right"
+    near="right" if yaw>0 else "left"
+    angle=abs(yaw)
+    if angle==45:
+        cue=(f"A three-quarter view from the front. Her entire body, from the top of her head down "
+             f"to the tips of both feet, has rotated together exactly halfway between facing the camera "
+             f"and facing the {side} edge. Her nose, navel, kneecaps, palms and BOTH sets of toes point "
+             f"diagonally towards the {side} edge. The nearer arm on the {near} is seen obliquely to "
+             f"one side of the hip. The nearer ankle is lower in the frame than the far ankle. "
+             f"The two feet are parallel foreshortened diagonals, with both heels towards image {near}.")
+    elif angle==135:
+        cue=(f"A three-quarter view from BEHIND. The whole body from scalp to soles faces diagonally "
+             f"away towards the {side} edge, exactly halfway between a profile and a back view. "
+             f"Her spine is visible. See the back of her head with one ear in view, one cheek in outline, "
+             f"the backs of the hands and both heels. Heels towards image {near}, both feet pointing "
+             f"diagonally away towards image {side}. The two ankles must appear at different heights.")
+    elif angle==90:
+        cue=(f"A strict {side}-facing side elevation. The nearer arm hides the farther arm, the nearer "
+             f"leg obscures the farther leg. Nose, both kneecaps and both toes point directly at the {side} "
+             f"edge. Heels perfectly superimposed. One hand edge-on below the elbow and one foot in profile.")
+    elif angle==180:
+        cue=DIRECTIONS["rear"]
+    else:
+        raise ValueError("Use the original front")
+    height="The lens is level at navel height."
+    if pitch>0:
+        height=("The camera is high up on a crane, looking DOWN at a steep 35 degree angle. "
+                "The crown and tops of the shoulders and feet are in plain view. She looks at the horizon far below the lens.")
+    if pitch<0:
+        height=("The lens looks steeply UP from 35 degrees below the plane of a clear glass floor. "
+                "The soles of both feet and the undersides of both arms face the lens. Her head is far above the camera.")
+    return ("The woman in <Picture 1> is <Subject 1>. The target image is a new full-length colour photograph "
+            f"of <Subject 1> on a motorised turntable after the entire platform rotated {angle} degrees. "
+            +height+" "+cue+" "
+            "Keep her low A pose rigid, the same separation of the feet, elbows extended, fingers apart and palms "
+            "facing the same way as the chest. She is the same adult athlete with the same curvy build, proportions, "
+            "facial features and expression, smooth bald scalp and bare eyelids and brow ridges. Keep identical opaque "
+            "blue pigment fully covering chest, pelvis and seat, outer hips clear. It lies flush with no seam. "
+            "Entire figure in focus, fingertips included. Soft diffuse white light from every side with even exposure, "
+            "matte complexion. A distant studio camera, plain light grey seamless background. An unretouched photograph without text.")
+
+
 def design(name):
+    if name=="portrait48":
+        if digest(INPUT/"portrait.png")!=PORTRAIT:
+            raise ValueError("Restore the original portrait")
+        # A photograph with a single identity reference. Specify visible
+        # anatomy positively. 'Lashless eyelids' alone erased both eyes.
+        prompt=(
+            "The adult woman in <Picture 1> is <Subject 1>. Photograph <Subject 1> standing straight "
+            "for a full-length 3D scan, alone, facing the camera. The unretouched photograph shows "
+            "her entire figure from crown to toes. Her face has the same proportions, freckles, nose, "
+            "lips and slight smile as <Picture 1>. Both green eyes are fully open and looking straight "
+            "ahead. Green irises, dark round pupils, white sclera, natural eyelid creases and fine bare "
+            "pink lid rims are clearly visible. Bare freckled skin across the brow ridges, bald scalp, "
+            "bare ears. She is 26, athletic and curvy with rounded deltoids, a very full projecting bust, "
+            "a defined waist, strong abdomen, high rounded hips and powerful thighs and calves. Opaque matte "
+            "cobalt blue pigment fully covers the chest in two separate round patches and the pelvis and "
+            "seat in a compact tapered patch. Only colour changes at the boundaries. Arms straight at "
+            "22 degrees from vertical, palms facing forward, fingertips down and slightly apart. Parallel "
+            "bare feet hip width apart. Level distant camera at waist height. Cross-polarised studio, "
+            "uniform neutral grey sweep. White light fills the entire room evenly from every direction, "
+            "equal exposure on both sides, matte skin, fine natural colour variation, deep focus.")
+        return dict(prompt=prompt,guides=["portrait.png"],sampler="lcm",size=SIZE,view="front",
+                    angle=[0,0],source="direct",originType="portrait")
+    if name=="portrait16":
+        if digest(INPUT/"portrait.png")!=PORTRAIT:
+            raise ValueError("Restore the original portrait")
+        prompt=(
+            "The adult woman in <Picture 1> is <Subject 1>. The target image is a single unretouched "
+            "full-length studio photograph of <Subject 1>, age 26, for a 3D scan. Straight front view "
+            "from a level waist-high telephoto camera, crown to bare feet, on plain light grey. Her green "
+            "eyes, freckles, face shape and slight smile match the portrait. She has a smooth bald head, "
+            "bare ears, hairless brow ridges and lashless eyelids. Her build is athletic and curvy with "
+            "strong shoulders, a full projecting bust, a defined waist, rounded hips and powerful thighs. "
+            "Opaque matte cobalt blue pigment covers her chest in two separate round patches and her pelvis "
+            "and seat in a compact tapered patch. The colour lies flat with continuous shading. "
+            "She stands evenly on parallel feet, straight arms angled out 22 degrees, open palms forward, "
+            "fingers slightly apart. Even diffuse daylight from all sides, matte skin, natural skin detail "
+            "and the whole figure in focus.")
+        return dict(prompt=prompt,guides=["portrait.png"],sampler="euler",size=STD,view="front",
+                    angle=[0,0],source="direct",originType="portrait")
+    if name.startswith(("lcm48_", "pivot48_", "delta48_")):
+        family, view = name.split("_")
+        spec = design("fresh48_" + view)
+        if family in {"pivot48", "delta48"}:
+            spec["prompt"]=turntable(view)
+        return dict(spec,sampler="euler" if family=="pivot48" else "lcm")
+    if name.startswith(("fresh48_", "fresh16_", "clean16_")):
+        family, view = name.split("_")
+        spec = design("clean48_" + view)
+        if family.startswith("fresh"):
+            spec["seed"]=EDIT_SEED
+        return dict(spec,size=STD if family.endswith("16") else SIZE)
+    if name.startswith(("trim48_", "slim48_", "slim16_")):
+        family, view = name.split("_")
+        # All of Orla remains visible. The direct panel's white padding was
+        # repeated by the edit model, including its dotted vertical boundary.
+        spec = design(("clean48_" if family=="trim48" else "arc48_") + view)
+        name=take(HERE/"active48"/"image.png","athlete.png",
+                  crop=(352,0,5280,8448),size=(1120,1920))
+        return dict(spec,guides=[name],size=STD if family.endswith("16") else SIZE)
+    if name.startswith(("arc16_", "arc48_", "dial16_", "dial48_")):
+        family, view = name.split("_")
+        spec = design("spin48_" + view)
+        return dict(spec, sampler="euler" if family.startswith("arc") else "lcm",
+                    size=STD if family.endswith("16") else SIZE, prompt=turntable(view))
     if name.startswith(("clean48_", "light48_", "plain48_")):
         # Isolate resampling from the camera instruction and anchor. The
         # earlier texture pass repeated a speckled pattern behind the subject.

@@ -37,7 +37,7 @@ def checked(name, pinned):
     r = bank.read(base / "receipt.json")
     spec = r["study"]
     if (r["variant"] != name or r["sha256"] != pinned["image.png"] or r["graph"] != pinned["graph.json"]
-            or r["modelLock"] != h3.digest(h3.HERE / "h3-models.json") or r["seed"] != h3.SEED
+            or r["modelLock"] != h3.digest(h3.HERE / "h3-models.json") or r["seed"] != h3.job_seed(spec)
             or r["extensions"] != h3.digest(h3.HERE / "h3-turn-models.json") or r["design"] != h3.DESIGN):
         raise ValueError("Mismatched recipe or capture")
     if "origin" in r:
@@ -58,6 +58,8 @@ def checked(name, pinned):
             if box!=r["crop"] or list(at)!=origin["position"] or not np.array_equal(np.asarray(tile),np.asarray(reference)):
                 raise ValueError("Altered source pixels in panel")
         return r
+    if spec.get("originType")=="portrait" and r["inputs"]!={"portrait.png":h3.PORTRAIT}:
+        raise ValueError("Expected the original portrait as the only visual input")
     nodes = bank.read(base / "graph.json")
     if spec.get("lora") or any("lora" in v["class_type"].lower() for v in nodes.values()):
         raise ValueError("This study compares the base model only")
@@ -98,6 +100,16 @@ def checked(name, pinned):
             if saved["image.png"]!=sha or spec.get("source")!="direct":
                 raise ValueError("Changed capture anchor")
             path=ROOT/anchor/"image.png"
+        elif g=="athlete.png":
+            path=ROOT/"inputs"/g
+            src=ROOT/"active48/image.png"
+            if h3.digest(src)!=bank.read(INDEX)["files"]["active48"]["image.png"] or spec.get("source")!="direct":
+                raise ValueError("Check cropped anchor")
+            with Image.open(src) as original, Image.open(path) as stored:
+                body=original.crop((352,0,5280,8448))
+                body.thumbnail((1120,1920),Image.Resampling.LANCZOS)
+                if not np.array_equal(np.asarray(body.convert("RGB")),np.asarray(stored)):
+                    raise ValueError("Unexpected change inside the crop")
         elif g=="signed.png" and sha==h3.DESIGN:
             path=ROOT/"inputs"/g
         elif g.endswith("_block.png") or spec.get("source")=="form" and g==guides[0]:
@@ -200,8 +212,10 @@ def publish(book, only=None):
             from h3_metrics import evaluate
             selected = evaluate(selected)
         role = "h3-" + key
+        seeds = sorted({h3.job_seed(f["study"]) for f in selected.values()})
         data = dict(name="orla", role=role, kind="body", h3Study=group["title"], frames=selected,
-                    inputs={"seed":h3.SEED, "design":h3.DESIGN}, stats={}, views=list(selected),
+                    inputs={"seed":seeds[0] if len(seeds)==1 else " / ".join(map(str,seeds)),
+                            "design":h3.DESIGN}, stats={}, views=list(selected),
                     finding=group.get("finding", "Unapproved reference study"))
         if key in {"primary","active16","active48"}:
             import copy
@@ -219,12 +233,11 @@ def publish(book, only=None):
             old=cache.blob(bank.encode(legacy), "json").split(".")[0]
             if old!="5a877071f3d4e45f8d9f51ae1e7a08d8f4e44553a9aad8a611144976f5967895":
                 raise ValueError("Original torso report changed")
-        elif key in {"active16","active48","spin48_left"} and "fields.json" in book["files"][key]:
-            if key=="spin48_left":
-                import copy
-                legacy=copy.deepcopy(data)
+        elif group["jobs"]==[key] and "fields.json" in book["files"][key]:
+            # Links previously shared before the maps were available.
+            legacy=data.copy()
             before={k:v for k,v in book["files"][key].items() if not k.startswith("fields.")}
-            legacy["frames"]={"Front":prepare_frame(cache,key,before,book)}
+            legacy["frames"]={angle:prepare_frame(cache,key,before,book)}
             cache.blob(bank.encode(legacy),"json")
         ident = cache.blob(bank.encode(data), "json").split(".")[0]
         updates[role] = dict(title="H3 · " + group["title"], key=ident, views=data["views"], kind="body")

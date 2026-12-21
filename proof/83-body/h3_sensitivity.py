@@ -1,6 +1,7 @@
 """Compare colour-dependent Sapiens2 predictions in the original camera."""
 import argparse
 import copy
+from types import SimpleNamespace
 import cv2
 import numpy as np
 from PIL import Image
@@ -9,7 +10,7 @@ from h3 import digest, write, SEED, DESIGN
 from h3_publish import bank, INDEX, ROOT, prepare_frame
 from h3_metrics import byte, unit
 from h3_probe import signature,control,KINDS,spot
-from h3_colour import pigment
+from h3_colour import pigment, broad
 
 
 # Both inputs to each pair are real model evaluations.
@@ -19,7 +20,8 @@ PAIRS=[
     ("Grey","source","grey","Same disk and same linear luminance as the dark blue mark, in neutral grey."),
     ("Tint","source","bright","Added a light blue tint with the original skin's luminance at each pixel."),
     ("Hue","grey","blue","Dark blue versus neutral grey at the same luminance. Both already contain the disk."),
-    ("Coverage","source","neutral","Changed only the existing opaque blue areas to equally dark neutral grey. Edge contrast remains.")
+    ("Coverage","source","neutral","Changed only the existing opaque blue areas to equally dark neutral grey. Edge contrast remains."),
+    ("Filtered","source","filtered","Same dark blue disk as Blue. Apply the gradual field filter only at that disk and compare with the original predictions on clear skin. Both existing opaque coverings stay untouched.")
 ]
 
 
@@ -80,6 +82,13 @@ def evaluate(cache,book,name):
     if ink[target<.06].any() or np.mean(fg[target<.06])<.98:
         raise ValueError("Additional mark needs a clear patch")
     span=np.ptp(np.percentile(z["source"][fg],(1,99)))
+    # Isolate the processing of the extra disk. Passing a classification map
+    # prevents any changes to the other coverage from entering registration.
+    classes=np.zeros_like(rgb)
+    classes[target<.05]=[0,0,180]
+    changed=SimpleNamespace(z=z["blue"],normal=n["blue"],valid=fg)
+    z["filtered"],n["filtered"]=broad(classes,changed)
+    pictures["filtered"]=pictures["blue"]
     refs={k:bank.image(cache,np.asarray(v)) for k,v in pictures.items()}
     result={}
     for title,first,last,note in PAIRS:
@@ -123,6 +132,9 @@ def publish(names,pin=False):
         data=dict(name="orla",role=role,kind="body",h3Study=title,frames=frames,
                   views=list(frames),inputs={"seed":SEED,"design":DESIGN},stats={},
                   finding="Same camera and exact saved input. Only the marked colours change. No new H3 generation.")
+        # Rebuild the first six-view reports for their original marked URLs.
+        original={k:f for k,f in frames.items() if k!="Filtered"}
+        cache.blob(bank.encode(dict(data,frames=original,views=list(original))),"json")
         ident=cache.blob(bank.encode(data),"json").split(".")[0]
         updates[role]=dict(title="H3 · "+title,key=ident,views=data["views"],kind="body")
         print(code,ident)

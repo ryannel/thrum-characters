@@ -45,7 +45,15 @@ When a sheet repeats the front and back instead of providing obliques, keep it a
 
 For flat colour coverage, request an opaque continuous colour change in the original image, with unbroken shading. Inspect at native size. Preserve the actual borders and all raw predictions. Test sensitivity to a flat extra mark on clear skin. A ridge induced by colour alone can corrupt geometry. Record what you exclude, keep the full silhouette and check the reloaded mesh against unused views. Never treat a filled gap as a measurement.
 
+Use the [paired controls](../../../proof/83-body/DIRECT.md#separating-hue-and-brightness) to distinguish a visible seam in the generator from a colour response downstream. Repeat the original crop first, then compare a test spot, a neutral mark with matching luminance and a tint at constant luminance. Compare depth only after registering scale and offset on distant foreground. Grey can still induce false geometry. Keep edited inputs out of the texture bank.
+
+When judging a turn, check the feet and hands before the face. The [48 MP pilot](../../../proof/83-body/DIRECT.md#single-camera-pilot) produced a plausible oblique head with a body within a degree of frontal. A prompt or file name is insufficient evidence to count an angle.
+
 ## Choosing a sampler
+
+For a high-resolution reference edit start with [the community workflow](https://huggingface.co/buckets/n8te0/diffusion/tree/Minimax-H3-Image-20MP/Minimax-H3-Image-20MP.json) as a control. Use BasicGuider, Simple at six steps and denoise 1, SamplerLCM with noise 1.10 to 0.90 and clipping 0. Save a lossless original. For comparison use Euler and keep the seed, dimensions, guides, weights and prompt identical.
+
+Avoid chaining camera edits. If the source and edit share a seed and dimensions, inspect the backdrop and wrists at 1∶1. Try a separate edit seed before reducing resolution. [A paired test](../../../proof/83-body/DIRECT.md#checking-high-resolution-settings) substantially reduced speckle this way. The proximity of two seed numbers carries no promise of similar faces. For hairless capture describe both open eyes, iris, pupil, sclera and eyelid creases explicitly. Reject a missing feature even if the pose network reports keypoints.
 
 Run a same-size comparison first. The pinned [community sampler](https://github.com/igorls/comfyui-h3-sampler/tree/b50253713a8ae0936f88083c59cb3cdaadf752b4) offers six spectral evaluations or eight with a late texture step. Both keep six distilled intervals. Its classic texture setting uses a different noise schedule. Record which was used. A 16 MP baseline is useful before a 48 MP trial. Compare within a canvas at one seed. Changing resolution, GPU or quantisation can change composition. A new realism LoRA adds another variable. Check that the adapter is for stills and loaded successfully, then inspect the same face and hand without it. Preserve raw frames and all failures.
 

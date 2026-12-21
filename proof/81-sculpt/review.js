@@ -167,7 +167,8 @@ function display(){
   ;[...$('modes').children].forEach((el,i)=>selected(el,Object.keys(modes)[i]===s.mode))
   for(const [i,id] of ['A','B'].entries()){
     const r=records[i],v=r.stats.views[f.name],t=r.stats.topology
-    $('stats'+id).textContent='Overlap '+pct(v.iou)+(r.outlineOnly||s.mode==='errors'?
+    const nominalDepth=r.subject.startsWith('orla-h3-')&&!r.frames[s.v].used
+    $('stats'+id).textContent='Overlap '+pct(v.iou)+(r.outlineOnly||nominalDepth||s.mode==='errors'?
       ' · '+v.missed+' missed · '+v.outside+' outside':' · depth '+pct(v.depth.within)+' · normals '+pct(v.angle.within))
     const detail=r.absolute?(mm(r.step)+' · '+r.frames.filter(f=>f.used).length+' fit views'):
       t.components+' component'+(t.components===1?'':'s')
@@ -180,7 +181,9 @@ function display(){
   const pose=angle?' · yaw '+angle[0]+'°, pitch '+angle[1]+'°':''
   const bias=current.subject.endsWith('-common')?' Raw nominal camera. No fitted depth offset.':current.absolute?' Known metric range.':f.used?
     ' Depth offset '+mm(f.bias)+' from the fixed seed.':' Nominal view. No fitted depth offset.'
-  $('detail').textContent=current.outlineOnly&&f.newOutlineIoU==null?
+  $('detail').textContent=current.subject.startsWith('orla-h3-')&&!f.used?
+    'Only outline overlap is comparable on this unused view. Its monocular depth origin is arbitrary. '+f.name+pose+'. '+current.rights+'.':
+    current.outlineOnly&&f.newOutlineIoU==null?
     'Only masks are scored.'+pose+'. The estimated camera is shared by all rough fits. Compare the requested angles with the search in the record.':
     current.outlineOnly?
     'Only masks can be scored against this design. The two source silhouettes overlap by '+pct(f.newOutlineIoU)+'. Support refers to the ten fit cameras.':

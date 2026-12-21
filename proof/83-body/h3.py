@@ -14,6 +14,17 @@ PORTRAIT = "13d97a39f9ed338e49fe3ea8f555ba88ddda2f435ab9401d95debd2afd1317ce"
 CROP = (0, 0, 765, 1312)
 SIZE = (5632, 8448)
 SEED = 12345
+EDIT_SEED = 12346
+
+
+def job_seed(spec):
+    """Keep edits paired. An explicit control can break a seed shared with its input."""
+    seed = (spec or {}).get("seed", SEED)
+    if seed not in (SEED, EDIT_SEED):
+        raise ValueError("Unregistered noise experiment")
+    return seed
+
+
 SERVER = "http://127.0.0.1:8188"
 BASE = "The standing adult woman in <Picture 1> is <Subject 1>."
 DONOR = "The facial identity of the adult woman in <Picture 2> is <Subject 2>."
@@ -72,7 +83,7 @@ def graph(variant, nodes, spec=None):
         sampler = nodes["H3RealismSampler"](mode=mode, eta=.65 if spec["sampler"] == "classic" else .85,
                                             spectral_cutoff=.25, hf_scale=1., detail=.07, texture_from=.55)
     samples, _ = nodes["SamplerCustomAdvanced"](
-        noise=nodes["RandomNoise"](noise_seed=SEED),
+        noise=nodes["RandomNoise"](noise_seed=job_seed(spec)),
         guider=nodes["BasicGuider"](model=model, conditioning=cond),
         sampler=sampler,
         sigmas=nodes["BasicScheduler"](model=model, scheduler="simple", steps=6, denoise=1.0),
@@ -129,7 +140,7 @@ def render(variant, data, spec=None):
     path.rename(dest / "image.png")
     files = spec["guides"] if spec else ["body.png"] + (["portrait.png"] if variant == "portrait" else [])
     meta = dict(variant=variant, seconds=round(time.monotonic()-start, 3), design=DESIGN,
-                seed=SEED, size=size, crop=CROP, modelLock=digest(HERE / "h3-models.json"),
+                seed=job_seed(spec), size=size, crop=CROP, modelLock=digest(HERE / "h3-models.json"),
                 inputs={p: digest(HERE / "ComfyUI/input" / p) for p in files},
                 graph=digest(dest / "graph.json"), sha256=digest(dest / "image.png"))
     if spec:

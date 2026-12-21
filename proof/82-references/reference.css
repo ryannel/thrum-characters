@@ -21,6 +21,13 @@ article .line{padding:9px;gap:6px}
 article a{font:12px ui-monospace,monospace}
 article strong{color:var(--mint);margin:0 5px}
 .pick{max-width:44%}
+/* A longer angle or channel on either side must not shift one camera down. */
+@media(min-width:981px){
+  #cards article .line:has(.pick){flex-wrap:nowrap}
+  #cards article .line .pick{flex:1 1 36%;min-width:0}
+  #cards article .line .channel{min-width:0;max-width:30%}
+  #cards article .line a{white-space:nowrap;flex-shrink:0}
+}
 figure{background:white;height:clamp(285px,52vh,950px);margin:0;position:relative;cursor:grab;overflow:hidden;touch-action:none}
 canvas{width:100%;height:100%;display:block}
 .marking figure{cursor:crosshair}
