@@ -217,25 +217,66 @@ def compact_rear(view):
         +prompt[end:])
 
 
-def positive_rear():
-    """Matched language comparison on the same anatomical coverage."""
-    return (compact_rear("rear")
+def affirmative(prompt):
+    return (prompt
+            .replace(", without any lift or compression", " at natural rest")
             .replace("The blue lies flush with no seam.", "The blue follows the skin exactly.")
             .replace("The colour lies flush, with no waistband, seam or compression.",
                      "The colour is a flush, smooth change of hue following the natural contours.")
             .replace("An unretouched scan photograph without text.", "A plain photographic scan."))
 
 
+def positive_rear():
+    """Matched language comparison on the same anatomical coverage."""
+    return affirmative(compact_rear("rear"))
+
+
+def elevated(view,*,positive=True):
+    """Lead with the camera's physical vantage instead of the platform rotation."""
+    location={
+        "high":("A steep bird's-eye photograph from a ceiling-mounted camera aimed diagonally DOWN "
+                "at her waist at 35 degrees below horizontal. The camera is above and in front of her, "
+                "45 degrees around to one side. The floor fills the frame behind her. We see a broad "
+                "oval of scalp above the forehead, the tops of both shoulders, and both insteps from "
+                "above. Her chin is foreshortened. Her nose, knees and toes all face diagonally towards "
+                "image left, her eyes looking horizontally straight ahead well below the camera. "),
+        "low":("A steep low-angle photograph from a camera underneath a transparent glass floor, "
+               "aimed diagonally UP at her waist at 35 degrees above horizontal. The camera is behind "
+               "her and to one side, halfway between rear and profile, looking up at BOTH soles in the "
+               "foreground, the backs of her calves, her back and the back of her head. The heels are "
+               "closer than the toes. Both feet point diagonally away towards image right. The ceiling "
+               "fills the background. Her gaze is horizontal and directed away from the lens. ")
+    }[view]
+    original=compact_rear(view)
+    remaining=original[original.index("Keep her low A pose"):original.index("Entire figure in focus")]
+    if positive:
+        remaining=affirmative(remaining)
+    return ("The woman in <Picture 1> is <Subject 1>. The target image is a new photograph of "
+            "<Subject 1> at a dramatically different camera height. "+location+
+            "One entire adult from head to feet is centred in a vertical frame with space around "
+            "head, hands and feet. "+remaining+"Even diffuse fill on all sides. Flat matte colour, "
+            "natural freckling, plain light grey studio. The entire body is in sharp focus.")
+
+
 def prescribed(name):
     view=name.removeprefix("capture48_")
-    if name in {"capture48_rear2","capture48_rear3"}:
+    if name in {"capture48_rear2","capture48_rear3","capture48_rear4"}:
         view="rear"
+    if name=="capture48_high2":
+        view="high"
     if name==view or view not in VIEWS or view=="front":
         raise ValueError("Unknown camera")
     spec=camera_spec(view,ANCHOR,ANCHOR_SHA)
-    if name=="capture48_rear3":
+    if name=="capture48_rear4":
+        from h3_brief import brief
+        spec["prompt"]=brief(view)
+    elif name=="capture48_high2":
+        spec["prompt"]=elevated("high")
+    elif name=="capture48_rear3":
         spec["prompt"]=positive_rear()
-    elif name in {"capture48_rear2","capture48_low"}:
+    elif name=="capture48_low":
+        spec["prompt"]=elevated("low")
+    elif name=="capture48_rear2":
         spec["prompt"]=compact_rear(view)
     elif view not in {"left","left45"}:
         spec["prompt"]=projection_prompt(view)

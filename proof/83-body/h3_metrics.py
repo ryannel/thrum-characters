@@ -279,13 +279,15 @@ def points(f):
     return (p[:,:2]-[x+w/2,y+h/2])/h, p[:,2]
 
 
-def evaluate(frames):
+def evaluate(frames,*,profile="Left",pose_parameters=False):
     """Two orthographic anchors, all other views independent. No target yaw in optimiser."""
     frames = copy.deepcopy(frames)
     front,fc = points(frames["Front"])
-    side,sc = points(frames["Left"])
+    if profile not in ("Left","Right"):
+        raise ValueError("Orthogonal side required")
+    side,sc = points(frames[profile])
     # Enforce paired depths on the anchor, suppress guessed occluded-side scatter.
-    depth = -side[:,0].reshape(-1,2).mean(axis=1).repeat(2)
+    depth = (-1 if profile=="Left" else 1)*side[:,0].reshape(-1,2).mean(axis=1).repeat(2)
     xyz = np.column_stack((front[:,0], front[:,1], depth))
     for label, f in frames.items():
         target = VIEWS[f["study"]["view"]]
@@ -308,9 +310,12 @@ def evaluate(frames):
         # Compare with a fit excluding both wrists, which may drift or turn.
         alt = fit(np.arange(len(c)) < len(c)-2)
         swing = abs((alt.x[0]-yaw+180)%360-180)
-        status = "Anchor" if label in ("Front","Left") else (
+        status = "Anchor" if label in ("Front",profile) else (
             "Check pose" if rms>.025 or swing>8 else
             "Off target" if delta>8 or abs(pitch-target[1])>8 else "Near target")
         f["camera"] = dict(target=target, yaw=round(float(yaw),1), pitch=round(float(pitch),1),
                            residual=round(rms,4), status=status, wristSensitivity=round(float(swing),1))
+        if pose_parameters:
+            f["camera"].update(profile=profile,scale=round(float(result.x[2]),6),
+                               offset=np.round(result.x[3:],6).tolist())
     return frames

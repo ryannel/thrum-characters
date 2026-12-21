@@ -25,7 +25,7 @@ RESERVE = .14       # leave more than 13 minutes of stop/transfer contingency at
 REMOTE = "/root/orla"
 BODY = "59e8b457526833eeddd3e45c1ac42b4336f6a8a01542d41b8d2f33e926a2c293"
 CODE = ["h3.py", "h3_setup.py", "h3-models.json", "h3-turn-models.json", "h3-photo.txt",
-        "h3_turn.py", "h3_block.py", "h3_fields.py", "h3_panels.py", "h3_colour.py", "h3_probe.py"]
+        "h3_turn.py", "h3_brief.py", "h3_block.py", "h3_fields.py", "h3_panels.py", "h3_colour.py", "h3_probe.py"]
 FORM_INPUTS={"cast16":"form","blank16":"blank","pale16":"pale"}
 SCULPT_MODULES = {
     "": ["base.py", "native_build.py", "raster.py", "raster.cpp"],
@@ -121,15 +121,15 @@ def recover():
     register(req, matches[0]["id"])
 
 
-def verify(active=False, renew=False, *, fit=False):
+def verify(active=False, renew=False, *, fit=False, single=None):
     # Concurrent transfers and jobs can observe opposite sides of a renewal.
     # Serialise the GET/PATCH/readback so a late GET cannot shorten the ledger.
     with (ROOT / "billing.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        return _verify(active,renew,fit=fit)
+        return _verify(active,renew,fit=fit,single=single)
 
 
-def _verify(active=False, renew=False, *, fit=False):
+def _verify(active=False, renew=False, *, fit=False, single=None):
     p = read(ROOT / "pod.json")
     path = "pods/" + p["id"]
     data = api("GET", path)
@@ -156,9 +156,11 @@ def _verify(active=False, renew=False, *, fit=False):
         if datetime.fromisoformat(read(ROOT / "billing.json")["stopAt"]) != target:
             raise RuntimeError("Server did not confirm the requested expiry")
         return verified
-    # A cached-input CPU rough fit has no model startup or diffusion. Keep
-    # time for its archive to come down. Neither class may extend the cap.
-    if active and stop - now() < timedelta(minutes=4 if fit else 8):
+    # Separate the measured duration of one LCM frame (261–286 s) or a
+    # single map set from longer queues. Retain time to transfer and close.
+    # Neither a short job nor a CPU fit can move the budget deadline.
+    minimum={"submit":400,"geometry":180}.get(single,240 if fit else 480)
+    if active and stop - now() < timedelta(seconds=minimum):
         raise RuntimeError("Session exhausted. Retrieve results and terminate.")
     summary = {k: data.get(k) for k in ("name", "status", "dataCenterId", "cost", "createdAt", "stopAt")}
     direct = (data.get("ssh") or {}).get("direct")
@@ -182,8 +184,10 @@ def validate(name):
 def connect(action, items, after=None):
     for name in items:
         validate(name)
+    single=action if (len(items)==1 and items[0].startswith("capture48_")
+                      and action in {"submit","geometry"}) else None
     endpoint = verify(active=action in {"setup", "submit", "geometry", "weights", "renew","form","solver","sculpt","probe"},
-                      renew=action == "renew", fit=action == "sculpt")
+                      renew=action == "renew", fit=action == "sculpt",single=single)
     if action == "renew":
         return
     if action == "setup":
@@ -307,7 +311,7 @@ def connect(action, items, after=None):
             # Only a successfully finished job can release this explicit dependency.
             call("timeout 720 sh -c 'until grep -qsx FINISHED " + after +
                  ".log; do grep -qs Traceback " + after + ".log && exit 1; sleep 4; done; sleep 1'")
-            if verify(active=True) != endpoint:
+            if verify(active=True,single=single) != endpoint:
                 raise RuntimeError("Endpoint changed during wait")
         guides = [name for name in items if uses_form(name)]
         if action=="submit" and "direct4" in items:

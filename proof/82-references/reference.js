@@ -322,7 +322,10 @@ function draw(){
     if(s[channels[i]]==='transfer')label.push(pct(report.transfer[s[angles[i]]].portion)+' eligible colours')
     else if(f.skin)label.push(pct(f.skin)+' warm pixels')
     if(Number.isFinite(f.profile?.prominence))label.push('Peak '+f.profile.peak+'% down','Projection '+(f.profile.prominence*rows[i].inputs.height).toFixed(1)+' mm*')
-    if(Number.isFinite(f.profile?.projection))label.push('Projection '+(100*f.profile.projection).toFixed(2)+'% of height')
+    const side=f.result?.profile
+    const variant=/^(raw|guard|broad|volume)(Normal|Depth)$/.exec(s[channels[i]])?.[1]
+    const projection=side?side[variant||'reference']?.projection:f.profile?.projection
+    if(Number.isFinite(projection))label.push((variant?'Mesh':'Source')+' projection '+(100*projection).toFixed(2)+'% of height')
     if(Number.isFinite(f.profile?.top))label.push('Rear blue starts '+(100*f.profile.top).toFixed(2)+'% down')
     if(rows[i].inputs.normalSource&&['normal','bend'].includes(s[channels[i]]))label.push('Derived from depth')
     if(f.depthIoU)label.push('Map overlap '+pct(f.depthIoU)+' / '+pct(f.normalIoU))
@@ -486,12 +489,13 @@ function showH3(){
     }
   }
   if(turn){
-    if(turn!==pick('primary'))pair('Rotation',turn,turn,'Fit',{u:'Front',v:'Left',free:1})
+    if(turn!==pick('primary'))pair('Rotation',turn,turn,'Fit',{u:'Front',v:set['h3-final']?'Right':'Left',free:1})
     pair('Design',set['signed-design']?.key,anchor,'Fit')
     pair('Face',pick('guide'),anchor)
     pair('Projection',pick('profiles'),pick('profiles'),'Torso',{u:'Left',v:'Right',free:1})
-    const rear=pick('rearFields')||pick('afterRear')
-    pair('Rear change',rear,rear,'Hips',{u:'Anatomy',v:'Positive',free:1})
+    const single=pick('singleFields')||pick('singleRear')
+    const rear=single||pick('rearFields')||pick('afterRear')
+    pair('Rear change',rear,rear,'Hips',{u:'Original',v:single?'Single':'Positive',free:1})
     if(pick('sources')){
       const angle=set['h3-sources'].views.includes(v)?v:'Rear'
       pair('Colour sources',pick('sources'),pick('sources'),'Fit',{u:angle,v:angle,l:'skinFour',r:'skinTen'})
@@ -506,6 +510,12 @@ function showH3(){
     if(!f.result&&surfaces){
       const angle=surfaces.views.includes(v)?v:'Front'
       pair('Sculpt comparison',surfaces.key,surfaces.key,'Torso',{u:angle,v:angle,l:'guardNormal',r:'broadNormal'})
+    }
+    if(pick('review_final')){
+      pair('Right contour',pick('review_final'),pick('review_final'),'Torso',{u:'Right',v:'Right',r:'volumeNormal'})
+      pair('4 vs 6 fitted',pick('review_pilot'),pick('review_final'),'Fit',{u:'L 45',v:'L 45',l:'volumeNormal',r:'volumeNormal'})
+      const check=['L 45','R 45','High','Low'].includes(v)?v:'L 45'
+      pair('Camera check',pick('review_final'),pick('review_final'),'Fit',{u:check,v:check,l:'requestedError',r:'jointsError'})
     }
     if(!f.sample){
       const sample=set['h3-native']||set['h3-native4']
@@ -603,6 +613,7 @@ function showH3(){
   if(f.sources){
     pair('4 vs 6 cameras',id,id,'Fit',{u:v,v,l:'skinFour',r:'skinSix'})
     pair('8 vs 10 cameras',id,id,'Fit',{u:v,v,l:'skinLevel',r:'skinTen'})
+    pair('Pose sensitivity',id,id,'Fit',{u:v,v,l:'skinTen',r:'skinStable'})
     pair('Original vs sources',id,id,'Hips',{u:'Rear',v:'Rear',r:'skinTen'})
   }
   if(f.result){
@@ -670,7 +681,7 @@ function showH3(){
       }))
   }else if(f.camera){
     $('angleTable').hidden=false
-    table('angleNumbers','Target and fitted yaw / elevation in degrees. Front and side supply reference joints. Wrist sensitivity is the yaw change when both wrists are omitted. Residual is a fraction of body height. A fit can absorb pose changes.',
+    table('angleNumbers','Target and fitted yaw / elevation in degrees. Front and '+(f.camera.profile||'Left')+' supply reference joints. Wrist sensitivity is the yaw change when both wrists are omitted. Residual is a fraction of body height. A fit can absorb pose changes.',
       ['View','Target','Fit','Without wrists · Δ','Residual','Assessment'],rows[i].views.map(k=>{
         const c=rows[i].frames[k].camera
         const warning=c.status==='Anchor'&&(c.wristSensitivity>8||c.residual>.025||Math.abs(c.yaw-c.target[0])>8)
@@ -784,10 +795,20 @@ function showH3(){
         return [k,m.change,(row.size[0]*row.size[1]/1e6).toFixed(1),m.seed,Math.round(row.seconds)+' s',m.rms,m.tail,m.repeat]
       }))
   }
-  if(f.sources&&[s.l,s.r].some(c=>/^skin(Four|Six|Level|Ten)$/.test(c))){
+  if(f.result?.diagnostic&&[s.l,s.r].some(c=>/^(requested|joints)Error$/.test(c))){
+    $('reason').textContent='Same mesh at two camera settings. Teal overlaps. Blue is missing geometry, orange is extra. The joint estimate uses landmarks from the held photograph. Pose changes can look like camera errors.'
+    $('angleTable').hidden=false
+    table('angleNumbers','These views were excluded from the shape fit. The joint estimate changes orientation, scale and centring without fitting the outline.',
+      ['View','Requested','From joints','Requested overlap','Joint overlap','Change'],rows[i].views.flatMap(k=>{
+        const row=rows[i].frames[k],d=row.result.diagnostic
+        if(!d)return []
+        return [[k,row.camera.target.join(' / '),[row.camera.yaw,row.camera.pitch].join(' / '),pct(d.requested),pct(d.joints),((d.joints-d.requested)*100).toFixed(2)+' pp']]
+      }))
+  }else if(f.sources&&[s.l,s.r].some(c=>/^skin(Four|Six|Level|Ten|Stable)$/.test(c))){
     const stats=rows[i].sourceArea
-    const menu={four:'4 cardinal',six:'6 with rear angles',level:'8 level targets',ten:'All 10'}
+    const menu={four:'4 cardinal',six:'6 with rear angles',level:'8 level targets',ten:'All 10',stable:'10 · both poses'}
     $('reason').textContent='Colour sources on the same rough mesh. Green has at least two clear views, amber one, grey none. Blue is covered. Pink means clear in one view and covered in another. Check alignment before using those pixels.'
+    $('reason').textContent+=' The last row counts a held view only if it is clear at both the requested and estimated camera.'
     $('angleTable').hidden=false
     table('angleNumbers','Fractions of mesh area. The 1% margin around rejected pixels tests sensitivity to misregistration. Rear overlap is the share of the rear blue area with a possible clear source elsewhere. It cannot confirm matching skin.',
       ['Sources','No margin','With 1% margin','Two or more','Conflicts','Clear without conflicts','Rear overlap'],
@@ -805,6 +826,10 @@ function showH3(){
     $('angleTable').hidden=false
     const labels={raw:'Raw fields',guard:'Hard exclusion',broad:'Gradual',volume:'Depth seed'}
     const list=Object.keys(d.metrics)
+    if(d.profile){
+      const read=k=>d.profile[k]?(100*d.profile[k].projection).toFixed(2)+'%':'—'
+      $('reason').textContent+=' Chest projection relative to the upper abdomen in this view, as a fraction of figure height. Source '+read('reference')+' · '+list.map(k=>labels[k]+' '+read(k)).join(' · ')+'.'
+    }
     table('angleNumbers','Overlap of the projected GLB and reference silhouettes. Joint estimates are independent of the silhouette search. A high front score can hide excess side volume.',
       ['View','Use','Fit camera','Joints',...list.map(k=>labels[k])],rows[i].views.map(k=>{
         const row=rows[i].frames[k],m=row.result
@@ -846,7 +871,8 @@ async function update(){
         channelLabels[k+'Depth']=text+' · depth'
       }
       channelLabels.surfaceSupport='Surface support'
-      Object.assign(channelLabels,{skinFour:'Colour sources · 4',skinSix:'Colour sources · 6',skinLevel:'Colour sources · 8',skinTen:'Colour sources · 10'})
+      Object.assign(channelLabels,{requestedError:'Outline · requested',jointsError:'Outline · joints'})
+      Object.assign(channelLabels,{skinFour:'Colour sources · 4',skinSix:'Colour sources · 6',skinLevel:'Colour sources · 8',skinTen:'Colour sources · 10',skinStable:'Colour sources · both poses'})
     }
     if(row.h3Study)Object.assign(channelLabels,{guide:'3D camera guide',nearNormal:'Torso normals',nearDepth:'Torso depth',nearBend:'Torso change',normal:'Normals',depth:'Relative depth',control:'Normal change · spot',controlZ:'Depth change · spot',spot:'Test input',excluded:'Fit exclusions',deviation:'Guide mismatch',candidate:'Interior colour'})
     if(f.probe)Object.assign(channelLabels,{before:'First input',colour:'Second input',control:'Normal change',controlZ:'Depth change'})
@@ -1395,7 +1421,7 @@ function menu(current){
   const h3=catalog.orla?.['h3-final']||catalog.orla?.['h3-pilot']||catalog.orla?.['h3-mixed']||catalog.orla?.['h3-sweep']||catalog.orla?.['h3-active16']||
     catalog.orla?.['h3-primary']||catalog.orla?.['h3-photo16']
   if(h3)button($('people'),'H3 Image',()=>navigate(h3.views.includes('Left')?
-    {person:'orla',a:h3.key,b:h3.key,u:'Front',v:'Left',free:1,region:'Fit'}:
+    {person:'orla',a:h3.key,b:h3.key,u:'Front',v:h3.views.includes('Right')?'Right':'Left',free:1,region:'Fit'}:
     {person:'orla',a:catalog.orla['h3-guide'].key,b:h3.key,region:'Fit'}),s.b===h3.key)
   const signed=catalog.orla?.['signed-design']?.lineup
   if(signed)button($('people'),'Signed designs',()=>navigate({looks:signed}),s.looks===signed)

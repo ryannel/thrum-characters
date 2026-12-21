@@ -16,6 +16,22 @@ def pigment(rgb):
     return (a[:,:,2]-a[:,:,0]>35) & (a[:,:,2]-a[:,:,1]>20)
 
 
+def interior_figure(rgb):
+    """Conservative framing when a dark floor connects the outline to a border."""
+    import cv2
+    a=np.asarray(rgb,dtype="int16")
+    warm=(a[:,:,0]-a[:,:,2]>18)&(a[:,:,0]-a[:,:,1]>6)
+    m=warm|pigment(a)
+    _,labels,stats,_=cv2.connectedComponentsWithStats(m.astype("uint8"))
+    if len(stats)<2:
+        raise ValueError("No unbroken foreground")
+    idx=1+stats[1:,4].argmax()
+    x,y,w,h,_=stats[idx]
+    if x<=0 or y<=0 or x+w>=m.shape[1] or y+h>=m.shape[0] or h<.55*m.shape[0]:
+        raise ValueError("Inspect the clipped camera and floor")
+    return labels==idx
+
+
 RIMS={"Hard":0.,"Quarter":.25,"Half":.50}
 
 

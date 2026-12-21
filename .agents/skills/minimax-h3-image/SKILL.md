@@ -37,6 +37,13 @@ Compare against the donor and the last result separately. Check at matched eye s
 
 ## Building a turn
 
+Preview [the camera briefs](../../../proof/83-body/h3_brief.py) with `.venv/bin/python proof/83-body/h3_brief.py all`. Read the entire assembled text as if it were the only instruction the photographer received. The direct photographic tests used longer prompts with accumulated edits. Keep those exact receipts for comparisons.
+
+1. Use one composition sentence for the camera and what the lens sees. The visible surface of a sole can establish a low angle. A glass floor alone cannot. A named object such as a turntable may appear in the result.
+2. Set the features that stay constant once. Put a change of proportions in the design review, then use that design in every camera. Asking one profile to change shape invalidates a strict rotation test.
+3. Give coverage in one place. Name only landmarks relevant to this camera. For a rear view describe the location of the visible patch with a direction towards its lower boundary. Leave out front anatomy, facial expression and wardrobe terms. Keep opaque central coverage. Do not recast it in a second negative instruction.
+4. Finish with the lighting, background and framing. Inspect the final text recorded in the graph. A new paragraph can undo an earlier constraint. Judge the photograph, camera measurements and geometry separately.
+
 Read [the evidence and sources](../../../proof/83-body/H3-TURN.md) before choosing a recipe. Distinguish the **H3 Image** checkpoint from H3 video workflows even when the titles overlap. Use the [official still instructions](https://github.com/MiniMax-AI/MiniMax-H3-Image/tree/main/skills/h3-image-prompt-writing) first. Preserve a base frame, original portrait, order, crops and the exact submitted graph. For a face donor try a native crop with scalp and jaw included. If two guides contain competing faces, keep a separate experiment that excludes the face from the body input. Check body proportions after cropping.
 
 Try a single sheet for continuity and separate frames for detail. State the reading order in words. In a single-view edit use one fixed anchor for the entire orbit. Each successive re-edit can accumulate a new identity, new fingers and a new camera. Use image-left or image-right for the nose and toes, identify the visible ear, palm or back of hand and state which limb hides the other. Specify azimuth separately from height and elevation. A named bearing in a prompt is a target.

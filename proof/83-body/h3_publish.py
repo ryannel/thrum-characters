@@ -155,6 +155,12 @@ def prepare_frame(cache, name, pin, book, *, current=False):
         if list(im.size) != r["size"] or im.format != "PNG":
             raise ValueError("Mismatched output")
         box = box_for(im) if view != "sheet" else [0, 0, *im.size]
+        if name.startswith("capture48_") and (min(box[:2])<=0 or box[0]+box[2]>=im.width or box[1]+box[3]>=im.height):
+            from h3_colour import interior_figure
+            small=im.resize((682,1023),Image.Resampling.LANCZOS)
+            yy,xx=np.nonzero(interior_figure(np.asarray(small.convert("RGB"))))
+            box=np.rint(np.array([xx.min(),yy.min(),np.ptp(xx)+1,np.ptp(yy)+1])*
+                        (np.array(im.size*2)/np.array(small.size*2))).astype(int).tolist()
         im.thumbnail((1364, 2046), Image.Resampling.LANCZOS)
         working = im.convert("RGB")
         im.thumbnail((150, 150))
@@ -220,11 +226,11 @@ def publish(book, only=None):
             f = collection[name]
             angle = NAMES[f["study"]["view"]]
             if group.get("rearTest"):
-                from h3_profile import BACK, posterior
+                from h3_profile import BACK, ALL_BACK, posterior, upper_rear_edge
                 from h3_quality import compare
-                if list(BACK)!=group["jobs"] or angle!="Rear":
-                    raise ValueError("Require the three matched rear cameras")
-                angle=BACK[name]
+                if group["jobs"] not in (list(BACK),list(ALL_BACK)) or angle!="Rear":
+                    raise ValueError("Require the matched rear cameras")
+                angle=ALL_BACK[name]
                 base=next(iter(BACK))
                 changes=compare(bank.read(ROOT/base/"graph.json"),bank.read(ROOT/name/"graph.json"))
                 if changes!=([] if name==base else ["other"]):
@@ -232,12 +238,17 @@ def publish(book, only=None):
                 with Image.open(ROOT/name/"image.png") as original:
                     rgb=np.asarray(original.resize((1364,2046),Image.Resampling.LANCZOS))
                     f=dict(f,posterior=posterior(rgb))
+                if f.get("maps"):
+                    arc=upper_rear_edge(name)
+                    if arc:
+                        f["edge"]=[*f["edge"],arc]
             if angle in selected:
                 raise ValueError("Duplicate view")
             selected[angle] = f
         if group.get("calibrate"):
             from h3_metrics import evaluate
-            selected = evaluate(selected)
+            selected = evaluate(selected,profile=group.get("poseAnchor","Left"),
+                                pose_parameters="poseAnchor" in group)
         if group.get("profiles"):
             from h3_profile import dimensions
             for label,f in list(selected.items()):

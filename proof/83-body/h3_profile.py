@@ -2,11 +2,35 @@
 import numpy as np
 import cv2
 from h3_colour import pigment
-from h3_publish import bank  # Initialise the shared gallery import path.
-from h3_metrics import masks
+from h3_publish import bank, ROOT
+from h3_metrics import masks, boundary, subject_range, unit
 
 
 BACK={"capture48_rear":"Original","capture48_rear2":"Anatomy","capture48_rear3":"Positive"}
+ALL_BACK={**BACK,"capture48_rear4":"Single"}
+
+
+def upper_rear_edge(job):
+    """Measure the upper arc separately from the lower contact and occlusion boundaries."""
+    from PIL import Image
+    if job not in ALL_BACK:
+        raise ValueError("Check rear camera")
+    folder=ROOT/job
+    region=bank.read(folder/"fields.json")["regions"]["_crop"]
+    with Image.open(folder/"image.png") as original:
+        im=original.crop(tuple(region["box"])).resize(tuple(region["input"]),Image.Resampling.LANCZOS)
+        rgb=np.asarray(im.resize(tuple(region["size"])))
+    ink=pigment(rgb)
+    h,w=ink.shape
+    yy,xx=np.indices((h,w))
+    line=int(.525*h)
+    top=ink[line:].argmax(0)+line
+    arc=(np.abs(xx-w/2)<.1*w)&(np.abs(yy-top[None,:])<=3)&(yy>line)
+    with np.load(folder/"fields.npz",allow_pickle=False) as data:
+        n=unit(data["normal_crop"])
+        z=data["pointmap_crop"][:,:,2]
+        body=subject_range(rgb,z,n)
+    return boundary(n,z,ink,body,"Rear · top only",arc)
 
 
 def posterior(rgb):
@@ -43,6 +67,24 @@ def posterior(rgb):
                 area=round(float(core.sum()/height**2),7))
 
 
+def projection(body,reference):
+    """Image-left contour relative to the same registered reference in each stage."""
+    ys=np.nonzero(reference)[0]
+    height=int(np.ptp(ys)+1)
+    if body.shape!=reference.shape or height<100:
+        raise ValueError("Check profile registration")
+    y=(np.arange(len(body))-ys.min())/height
+    chest=(y>.225)&(y<.298)
+    abdomen=(y>.319)&(y<.37)
+    if not body[chest|abdomen].any(axis=1).all():
+        return None
+    margin=body.argmax(1)
+    leading=float(np.percentile(margin[chest],10))
+    middle=float(np.median(margin[abdomen]))
+    return dict(projection=round((middle-leading)/height,5),
+                chest=round(leading,1),abdomen=round(middle,1))
+
+
 def dimensions(rgb,view):
     """Compare two profiles after orienting their measurement axes towards image left."""
     if view not in ("left","right","rear"):
@@ -61,12 +103,11 @@ def dimensions(rgb,view):
     measurements={"height":height,"top":None,"blueSpan":0.}
     if view!="rear":
         # Watch the contour just above the navel, away from the raised hand.
-        chest=(y>.225)&(y<.298)
         abdomen=(y>.319)&(y<.37)
-        boundary=float(np.percentile(lx[chest],10))
-        abdomen_x=float(np.median(lx[abdomen]))
-        measurements.update(projection=round((abdomen_x-boundary)/height,5),
-                            chest=round(boundary,1),abdomen=round(abdomen_x,1))
+        measures=projection(body,body)
+        if measures is None:
+            raise ValueError("Missing chest or abdomen contour")
+        measurements.update(measures)
         # Count only the back half of the profile at these heights.
         # The far hand can extend forward, so use the centre between the
         # margins at the waist, which precedes the wrists.

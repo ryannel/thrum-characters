@@ -118,6 +118,8 @@ Start with Nano Banana and keep the base hairless until Phase 7. Judge [candidat
 
   - 21 December 2026 · [Rear obliques](http://127.0.0.1:5204/references/?person=orla&a=55935538592442a91a9d85de07449913fd83f87206928e173552f868be5e550b&b=55935538592442a91a9d85de07449913fd83f87206928e173552f868be5e550b&u=L+135&v=R+135&region=Fit&free=1) still show a broad upper edge and inconsistent side coverage. The user prefers the new right profile. For the next fit keep Front and Right as the two anchors and check the same unused left oblique.
 
+  - 21 December 2026 · [Rear prompt audit](../proof/83-body/DIRECT.md#rear-prompt-audit) · Naming extra regions increased the measured blue area by 53%. Rephrasing the same request positively gave 66% more than the original. The [low camera](http://127.0.0.1:5204/references/?person=orla&a=2c0824b1bd787393dc9a77e0d07d9c8ce07d3cc125845196ce40e733b432512f&b=2c0824b1bd787393dc9a77e0d07d9c8ce07d3cc125845196ce40e733b432512f&u=R+135&v=Low&region=Fit&free=1) sees the top of the glass, with no view of the soles. Keep the floor out of the measured silhouette.
+
 ### Earlier Phase 2 evidence
 
 The completed 2.1–2.7 trials below used the earlier inputs. Their approvals cover the recorded technical experiments only. Keep both holdouts reserved.

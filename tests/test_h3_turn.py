@@ -107,6 +107,18 @@ class Audit(unittest.TestCase):
         self.assertEqual(revised["angle"],[180,0])
         self.assertNotIn("perineum",baseline["prompt"])
 
+    def test_elevation_cues_are_explicit_and_keep_the_same_anchor(self):
+        baseline=h3_turn.prescribed("capture48_high")
+        revision=h3_turn.prescribed("capture48_high2")
+        self.assertEqual([k for k in baseline if revision[k]!=baseline[k]],["prompt"])
+        for item, cue in ((revision,"ceiling-mounted"),(h3_turn.prescribed("capture48_low"),"glass floor")):
+            p=item["prompt"]
+            self.assertIn(cue,p[:250])
+            self.assertIn("entire underside from every angle",p)
+            self.assertIn("fully covering chest, pelvis and seat",p)
+            self.assertNotIn("turntable",p)
+            self.assertEqual(item["guides"],["blend48.png"])
+
     def test_profile_measurement_is_independent_of_facing_direction(self):
         with patch.object(sys,"path",[str(WORKERS),*sys.path]):
             import h3_publish
@@ -134,9 +146,21 @@ class Audit(unittest.TestCase):
         self.assertEqual((tip["top"],tip["upper"]),(.40,.25))
         self.assertGreater(tip["area"],measure["area"])
 
+    def test_registered_projection_uses_original_height_and_rejects_gaps(self):
+        with patch.object(sys,"path",[str(WORKERS),*sys.path]):
+            from h3_profile import projection
+        ref=np.zeros((1100,300),bool)
+        ref[50:1050,100:200]=True
+        mesh=ref.copy()
+        mesh[50:112]=False
+        mesh[280:345,68:100]=True
+        self.assertAlmostEqual(projection(mesh,ref)["projection"],.032)
+        mesh[315]=False
+        self.assertIsNone(projection(mesh,ref))
+
     def test_possible_skin_sources_count_triangles_once_and_separate_conflicts(self):
         with patch.object(sys,"path",[str(WORKERS),*sys.path]):
-            from h3_sources import TEN, table
+            from h3_sources import TEN, table, agreement
         def view(margin):
             return dict(margin=np.array(margin),ink=np.zeros(5,bool),clean=np.array(margin)>0)
         views={k:view([0]*5) for k in TEN}
@@ -154,6 +178,10 @@ class Audit(unittest.TestCase):
         self.assertEqual(only["High"],.2)
         self.assertEqual(only["Front"],0.)
         self.assertEqual(images["ten"].tolist(),[2,4,3,0,1])
+        both=agreement(views["High"],views["Rear"])
+        self.assertFalse(both["clean"].any())
+        self.assertTrue(both["ink"][1])
+        self.assertFalse(both["margin"].any())
 
     def test_preferred_profile_is_an_anchor_and_never_held(self):
         with patch.object(sys,"path",[str(WORKERS),*sys.path]):
@@ -175,6 +203,63 @@ class Audit(unittest.TestCase):
             config["withheld"]=["Left"]
             with self.assertRaises(ValueError):
                 h3_body.recipe("trial",book)
+
+    def test_joint_camera_keeps_signs_offsets_and_pixel_centres(self):
+        with patch.object(sys,"path",[str(WORKERS),*sys.path]):
+            from h3_surfaces import joint_camera
+            from h3_block import axes
+        f=dict(camera=dict(yaw=-45,pitch=35,offset=[.03,-.05],scale=1.09),
+               box=[80,60,640,1080], size=[800,1200])
+        p=np.array([[.2,.25,.05],[-.07,-.19,-.08]])
+        expected=(p@axes(-45,35)[:2].T*1.09+[.03,-.05])*1080+[400,600]
+        xyz=p*[1.71,-1.71,1.71]
+        pixels=joint_camera(f,(600,400)).project(xyz)[:,:2]
+        np.testing.assert_allclose(pixels,(expected+.5)/2-.5,atol=1e-6)
+        with self.assertRaises(ValueError):
+            joint_camera(f,(600,450))
+
+    def test_camera_flags_wrap_at_the_rear_and_keep_pose_checks(self):
+        with patch.object(sys,"path",[str(WORKERS),*sys.path]):
+            from h3_report import camera_flags
+        rear=dict(target=[180,0],yaw=-179.9,pitch=-.7,residual=.005,wristSensitivity=2)
+        self.assertEqual(camera_flags(rear),[])
+        missed=dict(rear,target=[45,35],yaw=30,pitch=2,wristSensitivity=9.)
+        self.assertEqual(camera_flags(missed),["yaw","pitch","pose"])
+
+    def test_direct_camera_prompts_have_one_local_coverage_instruction(self):
+        with patch.object(sys,"path",[str(WORKERS),*sys.path]):
+            from h3_brief import brief,coverage
+            clean=h3_turn.prescribed("capture48_rear4")
+        for view in h3_turn.VIEWS:
+            p=brief(view)
+            self.assertEqual(p.count(coverage(view)),1)
+            self.assertEqual(p.count("cobalt"),1)
+            if view in {"rear","low","left135","right135"}:
+                self.assertNotRegex(p,r"nipple|areola|chest|pubic|bust|eyes|navel|cleft")
+            elif view in {"front","left45","right45","high"}:
+                self.assertNotRegex(p,r"buttock|perineum|cleft|back of")
+        self.assertEqual(clean["prompt"],brief("rear"))
+        original=h3_turn.prescribed("capture48_rear")
+        self.assertEqual([k for k in clean if clean[k]!=original[k]],["prompt"])
+
+    def test_dark_floor_cannot_extend_the_mask_or_framing(self):
+        with patch.object(sys,"path",[str(WORKERS),*sys.path]):
+            from h3_body import observed
+        image=np.full((256,180,3),220,"uint8")
+        image[20:233,60:120]=[209,165,148]
+        image[120:145,75:100]=[35,59,132]
+        image[233:236,:]=90
+        image[238:,65:115]=[158,121,108]
+        normal=np.ones(image.shape,"f")
+        seen=h3_colour.interior_figure(image)
+        self.assertTrue(seen[125,91])
+        self.assertFalse(seen[233:].any())
+        mask,_=observed(image,normal)
+        self.assertFalse(mask[:,0].any())
+        self.assertFalse(mask[238:].any())
+        image[0:20,60:120]=[199,141,120]
+        with self.assertRaises(ValueError):
+            h3_colour.interior_figure(image)
 
     def test_graph_requires_a_connected_sampler_and_conditioning(self):
         def node(kind,**links):
@@ -394,12 +479,15 @@ class Expenses(unittest.TestCase):
                 patch.object(h3_session,"now",lambda:self.now),patch("builtins.print"):
             with self.assertRaises(RuntimeError):
                 h3_session.verify(active=True)
+            with self.assertRaises(RuntimeError):
+                h3_session.verify(active=True,single="submit")
+            h3_session.verify(active=True,single="geometry")
             h3_session.verify(active=True,fit=True)
             self.now=stop-timedelta(minutes=3)
             with self.assertRaises(RuntimeError):
                 h3_session.verify(active=True,fit=True)
             h3_session.verify()
-            self.assertEqual([c.args[0] for c in api.call_args_list],["GET"]*4)
+            self.assertEqual([c.args[0] for c in api.call_args_list],["GET"]*6)
 
     def test_read_only_then_bounded_renewal(self):
         calls=[]

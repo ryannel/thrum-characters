@@ -71,6 +71,12 @@ def observed(rgb,n):
     ink=pigment(a)
     warm=(a[:,:,0]-a[:,:,2]>18)&(a[:,:,0]-a[:,:,1]>6)
     strong=warm|ink|(a.mean(2)<146)
+    primary=largest(strong)
+    if primary[[0,-1]].any() or primary[:,[0,-1]].any():
+        from h3_colour import interior_figure
+        # A glass floor or reflection connected to the figure can span the
+        # frame. Drop achromatic dark pixels before closing internal holes.
+        strong=interior_figure(rgb)
     surface=n[:,:,2]>.055
     kernel=np.ones((5,5),np.uint8)
     near=cv2.dilate(surface.astype('uint8'),kernel).astype(bool)

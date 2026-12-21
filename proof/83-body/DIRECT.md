@@ -163,6 +163,30 @@ Keep the [first profile and revised profile](http://127.0.0.1:5204/references/?p
 
 At matched scale the chest extends past the upper abdomen by 1.79% of image height on the left and 3.13% on the right. [The measurement](h3_profile.py) uses the leading contour between 22.5% and 29.8% of the height and the median upper abdomen between 31.9% and 37%. The far hand disappears and the two feet remain offset. Either pose or camera angle can bias the difference. The first rear blue row is 40.82%, 41.38% and 42.63% down the body on the left, right and rear. Never infer a precise change in volume from this pair.
 
+### Rear prompt audit
+
+The [paired rear views](http://127.0.0.1:5204/references/?person=orla&a=1879ae69eb01cb757a70b1c2023fea777c67f4de7480e1f3f1350cdf2443bc03&b=1879ae69eb01cb757a70b1c2023fea777c67f4de7480e1f3f1350cdf2443bc03&region=Hips&u=Anatomy&v=Positive&free=1) show a larger patch in both revisions. The graph check fixes seed, weights, guide, size and schedule. Original asks for a small rear arc and also repeats the word seat. Anatomy specifies additional locations and repeats the opaque core. Positive replaces three negative phrases with a description of the desired result. The latter is a comparison of two texts. It cannot isolate the effect of a specific token.
+
+| Rear | Top from crown | Upper width / hip | Area relative to Original |
+|---|---:|---:|---:|
+| Original | 42.63% | 47.32% | 100% |
+| Anatomy | 41.93% | 58.37% | 152.66% |
+| Positive | 41.87% | 58.61% | 166.36% |
+
+Use the [connected component measurement](h3_profile.py) at 1,364 × 2,046. Normalise area by the square of figure height. Upper width is the largest count in the top fifth of the blue. Exclude hands from the hip width. A lower top has a larger percentage from the crown. The fade is partly outside the measured region.
+
+[The new brief](h3_brief.py) states coverage once, omits hidden details, keeps one camera cue and avoids conflicting proportion requests. Print all camera texts offline with `.venv/bin/python proof/83-body/h3_brief.py all`. The archived experiments use their own exact prompts. Only the single rear is the subject of this rewrite test.
+
+### Camera and mesh checks
+
+The [left and right obliques](http://127.0.0.1:5204/references/?person=orla&a=9deb4e95d57bb046c1119b2014dcf237d845c06d29eec3eb2a7d889713a1c670&b=9deb4e95d57bb046c1119b2014dcf237d845c06d29eec3eb2a7d889713a1c670&region=Face&u=L+45&v=R+45&free=1&native=1) retain the broad eye and mouth shapes. Hair no longer obscures the brow ridges. Skin is visibly smoother than the portrait. The [first elevated request](http://127.0.0.1:5204/references/?person=orla&a=d62798b60e4165680900e2591c75384484a04156ebfa063dfd6ea0e37f6a7fff&b=d62798b60e4165680900e2591c75384484a04156ebfa063dfd6ea0e37f6a7fff&u=L+45&v=High&region=Fit&free=1) is practically level. Treat the requested camera, estimated camera and mesh registration as three distinct values.
+
+The user preferred the revised right profile. For the next fits use Front and Right to set the broad depth correction and register the remaining fit silhouettes. Keep both anchors in the initial intersection. Allow at most one other silhouette to disagree. The four-view fit uses the cardinal directions, the six-view fit adds both rear obliques. Hold out the same left oblique in both. The six-view fit also holds out the right front oblique and both elevation requests. Fit all stages from scratch on each selected set at the same 8 mm grid spacing. Use the same filter and conditions. The assumed height remains 1.71 m.
+
+The [diagnostic](h3_surfaces.py) keeps the GLB fixed. First project at the requested camera, with image framing from the source outline. Then use only the predicted joints to adjust yaw, pitch, scale and centring relative to a simple symmetric scaffold from the two reference views. This second test sees the held joints and framing, but never optimises for silhouette overlap. A changed hand pose can influence the estimated camera. Report both scores. Check the right outline at chest and upper abdomen against the registered source in each version.
+
+For [source availability](h3_sources.py), keep one reloaded mesh. Test each triangle centre for visibility against the rendered depth within two pixels in depth units and require a facing cosine above 0.45. Require warm subject pixels outside the blue, with and without a 1% body-height margin to rejected pixels. Weight by triangle area. Test subsets of four, six, eight and ten cameras on the same geometry. For each camera measure the area that loses its last candidate when omitted. Inspect points marked blue in one view and clear in another as conflicts. Do not copy their colour without checking the correspondence.
+
 ### Face and neck lighting
 
 The [light tent and frontal fill](http://127.0.0.1:5204/references/?person=orla&a=ddae4b30b4a7e0502bc399b553c797bf83c270c30b5aae0611d47bd09912de54&b=ddae4b30b4a7e0502bc399b553c797bf83c270c30b5aae0611d47bd09912de54&region=Face&u=Tent&v=Fill&free=1) both have less than 0.07 stops difference between facial halves. The darkest neck window relative to cheeks reads −0.25 and −3.41 stops. The tent introduces visible rim lighting and a backdrop seam. Frontal fill has a clearer silhouette but a shadow under the chin. Exclude these regions from direct albedo claims.

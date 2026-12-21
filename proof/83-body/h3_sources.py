@@ -4,7 +4,7 @@ import numpy as np
 
 from h3_colour import pigment
 from h3_publish import INDEX, bank, h3
-from h3_surfaces import HOME, record
+from h3_surfaces import HOME, record, joint_camera
 from depth.camera import Camera
 from raster import raster
 from sculpt.surface import Surface
@@ -67,6 +67,13 @@ def count(views, names, radius):
     return sum((views[k]["clean"] & (views[k]["margin"] > radius)).astype("int16") for k in names)
 
 
+def agreement(requested, alternative):
+    """Keep candidates only where both projections pass. Either can veto a pigment edge."""
+    return dict(ink=requested["ink"]|alternative["ink"],
+                clean=requested["clean"]&alternative["clean"],
+                margin=np.minimum(requested["margin"],alternative["margin"]))
+
+
 def measure(views, names, area, radius=.01):
     counts = count(views, names, radius)
     any_ink = np.logical_or.reduce([views[k]["ink"] for k in names])
@@ -115,7 +122,7 @@ def publish():
         raise ValueError("Wrong sculpt")
     mesh, _ = Surface.reload(path)
     centres, normal, area = geometry(mesh)
-    views = {}
+    views, stable = {}, {}
     for frame in model["frames"]:
         name = frame["name"]
         source = data["frames"][name]
@@ -123,9 +130,17 @@ def publish():
                 or name in views):
             raise ValueError("Mismatched surface or source")
         views[name] = candidate(frame, mesh, centres, normal, review)
+        if frame["used"]:
+            stable[name]=views[name]
+        else:
+            camera=joint_camera(source,frame["shape"])
+            check=candidate(dict(frame,camera=camera.record()),mesh,centres,normal,review)
+            stable[name]=agreement(views[name],check)
     if set(views) != set(TEN):
         raise ValueError("Must include all ten observations")
     stats, shades, gain = table(views, area)
+    stats["stable"], shades["stable"]=measure(stable,TEN,area)
+    stats["stable"]["optimistic"]=measure(stable,TEN,area,0.)[0]["eligible"]
     cache = bank.Cache(bank.BANK, False)
     for name, result in views.items():
         hit = result["hit"]
