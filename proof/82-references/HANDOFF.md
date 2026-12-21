@@ -120,3 +120,17 @@ Check **Head maps** when the convention is uncertain. Exclude the cut neck edge 
 THRUM_OFFLINE=1 .venv/bin/python proof/82-references/neck_check.py > .cache/references82/necks.json
 cmp .cache/references82/necks.json proof/82-references/necks.json
 ```
+
+## Repeat the transfer checks
+
+After a replay, run the camera and sampling checks on the same list of people. The sampling check compares each person with **every other guide in the supplied list**. Preserve that list when quoting a rank. The earlier chest-covering sheets with measured depth exist for Arun, Mara and Ivar. The same local plane calculation on both cuts keeps a changed normal source out of this comparison. For Ren use just `contourplane`. Keep the main approval and the supplementary surface measurements distinct.
+
+```sh
+export THRUM_OFFLINE=1
+.venv/bin/python proof/82-references/framing.py orla arun mara ivar > .cache/references82/framing4.json
+.venv/bin/python proof/82-references/sampling.py orla arun mara ivar > .cache/references82/sampling4.json
+.venv/bin/python proof/82-references/bank.py ivar --only multi coreplane contourplane
+.venv/bin/python proof/82-references/footprint.py ivar coreplane contourplane > .cache/references82/ivar-area.json
+```
+
+Open **Centring** from the set to see camera errors. The test holds the rough mesh fixed and changes how the camera lines up with the image. Full mask search fits to the target it scores. The angle selector switches between the two unused obliques. **Surface coverage** compares projection from four, six or all eight original colour cameras. Publishing either diagnostic uses a short lock on the shared catalogue. Independent character jobs may finish in either order. The catalogue points at the current decision. A cold replay also restores the link to the same report before approval.

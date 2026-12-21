@@ -173,7 +173,7 @@ function display(){
       t.components+' component'+(t.components===1?'':'s')
     fact('facts'+id,r.label+' · '+detail,r.note)
   }
-  const derived=/-(?:contour|half|zone|recut)(?:slope|plane)(?:-common)?$/.test(current.subject)
+  const derived=/-(?:contour|half|zone|recut|core)(?:slope|plane)(?:-common)?$/.test(current.subject)
   fact('factsSource',(derived?'Predicted depth · derived normals':current.source)+' · '+membership,
     current.decision+(derived?' The normal field inherits the depth errors.':''))
   const angle=f.search?.angle||f.angle

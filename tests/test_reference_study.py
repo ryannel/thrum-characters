@@ -411,3 +411,88 @@ class SurfaceCoverageTest(unittest.TestCase):
         self.assertEqual(stats["four"]["supported"], 1)
         self.assertAlmostEqual(stats["four"]["repeated"], 200 / 360, places=3)
         self.assertAlmostEqual(stats["eight"]["repeated"], 1)
+
+
+class CameraCentreTest(unittest.TestCase):
+    def test_head_translation_does_not_fit_arm_errors(self):
+        module = local("framing")
+        observed = np.zeros((600, 375), bool)
+        observed[20:85, 165:209] = True
+        observed[85:577, 123:253] = True
+        expected = np.roll(observed, -13, axis=1)
+        self.assertEqual(module.centre(observed, expected), 13)
+        corrected = np.roll(expected, 13, axis=1)
+        self.assertEqual(module.score(observed, corrected)["below"], 1.0)
+        observed[144:267, 8:151] = True
+        self.assertEqual(module.centre(observed, expected), 13)
+        self.assertLess(module.score(observed, corrected)["below"], 0.9)
+
+
+class RegistryTest(unittest.TestCase):
+    def test_signed_replay_restores_the_original_candidate_link(self):
+        sets = local("sets")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            review = path / "review"
+            review.mkdir()
+            catalog = review / "catalog.json"
+            catalog.write_text('{"dev":{"body":{"key":"p"}}}')
+            summary = dict(name="dev", keys=dict(body="p"))
+            with patch.object(sets, "BANK", path), patch.object(sets, "REVIEW", review):
+                first = sets.attach(summary, "report")
+                candidate = review / (first + ".json")
+                contents = candidate.read_bytes()
+                candidate.unlink()
+                approved = sets.attach(summary, "report", {"decision": "usable"})
+                self.assertNotEqual(first, approved)
+                self.assertEqual(contents, candidate.read_bytes())
+                self.assertIsNone(bank.read(candidate)["review"])
+                self.assertEqual(bank.read(catalog)["dev"]["body"]["review"], approved)
+
+    def test_projected_grid_uses_matching_anatomical_distances(self):
+        grid = local("sampling")
+        full = dict(box=[0, 0, 200, 3200], face=dict(pupil=120))
+        head = dict(face=dict(pupil=600))
+        parts = dict(
+            projectedHandMm=150,
+            detailWrist=dict(length=1000),
+            projectedFootMm=210,
+            detailFootPx=1200,
+        )
+        expected = dict(body=0.5, bodyFields=1.0, head=0.1, hand=0.15, foot=0.175)
+        self.assertEqual(grid.projected_size(1.6, full, head, parts), expected)
+
+    def test_slow_publisher_preserves_intervening_reviews_and_diagnostics(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            catalog = path / "catalog.json"
+            sources = path / "sources.json"
+            sources.write_text('{"dev":{"body":{},"head":{}}}')
+
+            def slow(name, role, spec):
+                if role == "head":
+                    with bank.updating(catalog) as latest:
+                        latest["dev"] = {
+                            "body": {"key": "body", "review": "approved"},
+                            "survey": {"key": "other"},
+                        }
+                return {"views": ["Front"], "kind": "body"}, role, True
+
+            with (
+                patch.object(bank, "BANK", path),
+                patch.object(bank, "REVIEW", path),
+                patch.object(bank, "LOCK", sources),
+                patch.object(bank, "registered", slow),
+                patch("builtins.print"),
+            ):
+                bank.publish(["dev"])
+                self.assertEqual(
+                    bank.read(catalog)["dev"]["body"]["review"], "approved"
+                )
+                self.assertEqual(bank.read(catalog)["dev"]["survey"]["key"], "other")
+                before = catalog.read_bytes()
+                with self.assertRaises(RuntimeError):
+                    with bank.updating(catalog) as change:
+                        change.clear()
+                        raise RuntimeError("interrupted publication")
+                self.assertEqual(catalog.read_bytes(), before)

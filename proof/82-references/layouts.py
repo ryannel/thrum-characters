@@ -18,6 +18,7 @@ SLOPES = {
     "halfslope": "half",
 }
 PLANE_ROLES = {
+    "coreplane": "core",
     "contourplane": "contourmaps",
     "halfplane": "half",
     "zoneplane": "zonemaps",

@@ -1,6 +1,7 @@
 """Private offline reference bank. Publish only verified image derivatives to loopback."""
 
 import json
+from contextlib import contextmanager
 import re
 import os
 import time
@@ -93,6 +94,36 @@ LAYOUT = {"bust": (3, 1), "extremities": (3, 2)}
 
 def read(path):
     return json.loads(path.read_bytes())
+
+
+@contextmanager
+def updating(path, pretty=False):
+    """Lock a stable companion file while merging *only* this writer's changes.
+
+    The JSON itself is atomically replaced, so locking its old inode would
+    still allow a concurrent publisher to overwrite another completed entry.
+    Keep the slow image processing outside this section.
+    """
+    folder = BANK / "writers"
+    folder.mkdir(parents=True, exist_ok=True)
+    with (folder / (path.name + ".lock")).open("a+b") as handle:
+        if os.name == "nt":
+            import msvcrt
+
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(handle, fcntl.LOCK_EX)
+        data = read(path) if path.exists() else {}
+        yield data
+        out = (
+            (json.dumps(data, indent=2, sort_keys=True) + "\n").encode()
+            if pretty
+            else encode(data)
+        )
+        atomic(path, out)
 
 
 def filehash(path):
@@ -258,11 +289,11 @@ def register(name, role, fields=False):
             if role in SLOPES
             else orientation(sheet(name, role, spec))
         )
-    prior = data.setdefault(name, {}).get(role, {})
-    if any(v != spec["files"].get(k) for k, v in prior.get("files", {}).items()):
-        raise ValueError("Refusing to overwrite pinned source")
-    data[name][role] = spec
-    atomic(LOCK, (json.dumps(data, indent=2, sort_keys=True) + "\n").encode())
+    with updating(LOCK, pretty=True) as current:
+        prior = current.setdefault(name, {}).get(role, {})
+        if any(v != spec["files"].get(k) for k, v in prior.get("files", {}).items()):
+            raise ValueError("Refusing to overwrite pinned source")
+        current[name][role] = spec
 
 
 def verify(name, role, spec):
@@ -427,10 +458,9 @@ def registered(name, role, spec):
 def publish(people=None, plan=False, only=None):
     lock = read(LOCK)
     catalog = REVIEW / "catalog.json"
-    index = read(catalog) if catalog.exists() else {}
     issues = []
     for name in people or lock:
-        entries = index.setdefault(name, {})
+        changes = {}
         if only:
             issues.extend(
                 f"{name}/{r} is not registered" for r in only if r not in lock[name]
@@ -446,12 +476,9 @@ def publish(people=None, plan=False, only=None):
                     continue
                 row, sha, hit = registered(name, role, spec)
                 title = TITLES.get(role, role.replace("-", " ").title())
-                current = entries.get(role, {})
-                entries[role] = dict(
+                changes[role] = dict(
                     title=title, key=sha, views=row["views"], kind=row["kind"]
                 )
-                if current.get("key") == sha and "review" in current:
-                    entries[role]["review"] = current["review"]
                 print(
                     name,
                     role,
@@ -462,9 +489,18 @@ def publish(people=None, plan=False, only=None):
                 )
             except (OSError, ValueError) as e:
                 issues.append(f"{name}/{role} {e}")
-                entries.pop(role, None)
+                changes[role] = None
         if not plan:
-            atomic(catalog, encode(index))
+            with updating(catalog) as index:
+                entries = index.setdefault(name, {})
+                for role, entry in changes.items():
+                    if entry is None:
+                        entries.pop(role, None)
+                        continue
+                    current = entries.get(role, {})
+                    if current.get("key") == entry["key"] and "review" in current:
+                        entry["review"] = current["review"]
+                    entries[role] = entry
     if issues:
         raise SystemExit("\n".join(issues))
 

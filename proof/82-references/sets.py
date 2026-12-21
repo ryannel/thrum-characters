@@ -10,9 +10,9 @@ import sys
 import time
 from pathlib import Path
 import numpy as np
-from bank import BANK, REVIEW, LOCK, read, sources, filehash, publish
+from bank import BANK, REVIEW, LOCK, read, sources, filehash, publish, updating
 from measure import HERE, ROOT
-from sculpt.store import key, atomic, Cache, encode
+from sculpt.store import key, Cache, encode
 from recipe import (
     SLOTS,
     VERSION,
@@ -366,15 +366,18 @@ def evaluate(name, cap, selection):
 
 def attach(summary, stamp, decision=None):
     wrapper = dict(name=summary["name"], report=stamp, review=decision)
-    pointer = Cache(BANK, False).blob(encode(wrapper), "json").split(".")[0]
+    cache = Cache(BANK, False)
+    if decision:
+        # A cold replay must also restore the link shared before visual approval.
+        cache.blob(encode(dict(wrapper, review=None)), "json")
+    pointer = cache.blob(encode(wrapper), "json").split(".")[0]
     f = REVIEW / "catalog.json"
-    catalog = read(f)
-    for role, code in summary["keys"].items():
-        row = catalog[summary["name"]][role]
-        if row["key"] != code:
-            raise ValueError("Stale study registry")
-        row["review"] = pointer
-    atomic(f, encode(catalog))
+    with updating(f) as catalog:
+        for role, code in summary["keys"].items():
+            row = catalog[summary["name"]][role]
+            if row["key"] != code:
+                raise ValueError("Stale study registry")
+            row["review"] = pointer
     return pointer
 
 
@@ -414,9 +417,10 @@ def run(name, action="replay", pin=None, decision=None):
         entry = dict(report=stamp, sources=key(cap), decision=decision.strip())
         if approved and approved != entry:
             raise ValueError("Preserve the original signed-off assessment")
-        prior = reviewed()
-        prior[name] = entry
-        atomic(APPROVALS, (json.dumps(prior, indent=2, sort_keys=True) + "\n").encode())
+        with updating(APPROVALS, pretty=True) as prior:
+            if prior.get(name, entry) != entry:
+                raise ValueError("Conflicting assessment")
+            prior[name] = entry
         approved = entry
     link = attach(summary, stamp, approved)
     result.update(

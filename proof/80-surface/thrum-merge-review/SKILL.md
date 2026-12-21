@@ -15,6 +15,9 @@ Read the [reference handoff](../../82-references/HANDOFF.md) for missing sources
 - Use **Surface coverage** where available. Pink marks disagreement between eligible colour and blue. **Trace a conflict** centres both native samples. Check if a hand hides the hip, an angle has shifted or the garment itself changed. Area fractions depend on which triangles the rough fit retained.
 - Compare both profiles and the lower turn of the chest. Projection uses an abdomen reference. Posture and camera changes can mimic lift. A normal edge exactly on a colour boundary may be a seam. Check the corresponding depth and the form in adjacent views.
 - A decoded normal can differ from raw red or green. A normal derived from depth inherits its errors. Check the report before treating the two as corroboration. A close-up can add credible marks without repeating any of the original marks. Check the thumb and big toe sides, wrist orientation and foot length before using local maps.
+- Open **Centring** on a poor oblique. Look at both angles. If a translation measured on the skull removes the blue strip on one side and orange strip on the other, inspect the camera first. Full mask search sees the entire target. Keep the nominal result for comparison.
+- Use **Head maps** when one direction seems reversed. The base of a cropped neck is an artificial cut. Keep it out of silhouette sign checks. Verify the interior slope independently.
+- **All sets** pins the group after loading. Retain the candidate link for the first assessment and the approval link for the actual decision. Check both after a replay.
 - Follow the matched rough links. Check the worst wrist as well as silhouette coverage. Distinguish an unused cell from a new sheet conditioned on the original, and both from a known control. A phase approval can permit broad shape and visible colour while excluding particular features. Preserve those limits.
 
 ## Rough subjects in /sculpt/

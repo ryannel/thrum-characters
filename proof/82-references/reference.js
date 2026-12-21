@@ -140,6 +140,12 @@ function draw(){
       const score=rows[i].survey.probes.relaxed[s[channels[i]]]
       label.push(pct(score.supported)+' eligible',pct(score.repeated)+' repeated',pct(score.conflict)+' conflict')
     }
+    if(rows[i].projection&&s[channels[i]]!=='colour'){
+      const rec=rows[i].projection.views[s[angles[i]]],ch=s[channels[i]],score=rec.scores['rear6-both'][ch]
+      label.push(pct(score.below)+' below head',pct(score.overall)+' whole')
+      if(ch==='shift')label.push('Offset '+rec.offsetPx+' px')
+      if(ch==='search')label.push('Fit '+rec.estimated.join('° / ')+'°')
+    }
     if(f.face)label.push('Mouth '+Math.round(f.face.mouth)+' px','Eyes '+Math.round(f.face.pupil)+' px')
     if(s[channels[i]]==='transfer')label.push(pct(report.transfer[s[angles[i]]].portion)+' eligible colours')
     else if(f.skin)label.push(pct(f.skin)+' warm pixels')
@@ -215,7 +221,7 @@ async function update(){
     const p=panels[i],f=frame(i)
     if(!f||!Object.hasOwn(f.images,s[channels[i]]))throw Error('Unavailable view or channel')
     options(p.get('.view'),row.views.map(k=>[k,k]),s[angles[i]],v=>useView(i,v))
-    const channelLabels={skin:'Skin proxy',transfer:'Colour eligibility',canonical:'Decoded normals',four:'4 cardinal views',six:'6 with rear angles',eight:'All 8 views'}
+    const channelLabels={skin:'Skin proxy',transfer:'Colour eligibility',canonical:'Decoded normals',four:'4 cardinal views',six:'6 with rear angles',eight:'All 8 views',nominal:'Centred on outline',shift:'Centred on skull',search:'Full mask search'}
     options(p.get('.channel'),Object.keys(f.images).map(k=>[k,channelLabels[k]||title(k)]),s[channels[i]],v=>{
       s[channels[i]]=v
       update().catch(fail)
@@ -241,8 +247,12 @@ async function update(){
   $('copy').disabled=false
 }
 const studies={
+  offset:['2.2   /   Camera centre','projection','projection','L 45','Fit','What changes if the camera shifts horizontally?',
+    'Identical six-view mesh in two unused angles. A centres on the full outline. B estimates a horizontal shift from a strip across the skull on a four-view proxy. Score the body below the head. Blue is missing, orange is extra. Full mask search also sees the body it scores.','nominal','shift'],
   transfercut:['2.5   /   Coverage across builds','multi','contour','Left','Torso','Does the opaque area change the body underneath?',
     'Both generations use the same eight head guides. Compare where the contour turns into the ribs on the left and right, then check the front, shoulder blades and sides of the hip. The abdomen and stance can also change.'],
+  transfersurface:['2.5   /   Surface across builds','survey-multi','survey-contour','Front','Fit','Does the coverage gain survive reprojection?',
+    'The baseline and the V mask use the same eight face guides and the same depth-derived normal method on different body generations. Inspect the hips and back. Pink can mark a missed occlusion as well as a changed cut.','eight','eight'],
   footprint:['2.4   /   Surface coverage','survey-contour','survey-contour','Front','Fit','How many views can supply a colour sample?',
     'Both maps use the same rough six-view fit. A tests the four cardinal images. B adds the four obliques. Turn the model or select a region. A pink triangle sees blue material in one view and eligible colour in another.','four','eight'],
   cutsurface:['2.1   /   Cut and surface area','survey-recut','survey-contour','Front','Fit','Which cut supplies more usable colour?',
@@ -407,7 +417,7 @@ function showSurvey(){
   for(const [i,row] of rows.entries()){
     if(!row.survey||added.has(s[names[i]]))continue
     added.add(s[names[i]])
-    const tag=({'survey-recut':'Swimwear','survey-zones':'Broad mask','survey-contour':'V mask'})[row.role]||title(row.role.slice(7))
+    const tag=({'survey-recut':'Swimwear','survey-zones':'Broad mask','survey-contour':'V mask','survey-multi':'Baseline'})[row.role]||title(row.role.slice(7))
     const d=row.survey.probes.relaxed
     const line=(label,r)=>{
       if(r)lines.push([tag+' · '+label,...[r.supported,r.repeated,r.conflict,r.blueOnly,r.none].map(pct),r.medianRgbGap??'—',r.p90RgbGap??'—'])
@@ -441,6 +451,7 @@ function renderReport(){
   $('stamp').textContent=wrapper.report.slice(0,8)+' ↗'
   for(const [k,v] of Object.entries(sections))if(k!=='transfer'||report.transfer)button($('tabs'),v,()=>navigate({set:s.set,person:s.person,...preset(k)}),k===(s.tab||(!s.a?'turn':null)))
   if(catalog[s.person]['survey-contour']&&catalog[s.person].contour?.key===report.keys.contour)button($('tabs'),'Surface coverage ↗',()=>openStudy('footprint'))
+  if(catalog[s.person].projection?.report===wrapper.report)button($('tabs'),'Centring ↗',()=>openStudy('offset'))
   const links=[
     ['Wrist loss','rear6-both','rear6-fit',0,'errors'],
     ['Chest profile','rear6-both','rear6-fit',2,'clay'],
@@ -625,7 +636,7 @@ async function start(){
       $('set').dataset.approved='false'
       $('verdict').textContent=title(s.person)+' · Mixed comparison'
     }
-  }else if(s.person==='orla'&&!rows.some(r=>r.survey)){
+  }else if(s.person==='orla'&&!rows.some(r=>r.survey||r.projection)){
     for(const [text,href] of [
       ['Filtered slopes','/sculpt/?a=a316f22c3ea79eac02c61c665071fc105ea5db5c13d3f7ef40d9fa2277162dec&b=7162f35137a8fe1b4668343dbf042112e4d25797daffe9bca51ee9bcd6ccaf92&v=1&mode=errors&source=mask'],
       ['Known directions','/sculpt/?a=831717675b307525476b143938bd6a360328c9c0927db50fbbdd6ba1a2c6dc9c&b=bdc3350146b60c9aeef801447f5541dcc4e0088614db3d9e7aacbf510aa3f570&v=11&mode=normal&source=normal'],
@@ -652,6 +663,11 @@ async function start(){
   for(const r of regions)button($('regions'),r,()=>{reset(r);draw()})
   for(const row of rows){
     const p=document.createElement('p'),t=row.stats
+    if(row.projection){
+      p.textContent='The original and reprojected masks share a 600 px grid. The median head centre comes from rows 3–8% down the reference. Keep yaw and scale fixed. Begin scoring at 16%. The same image supplies framing, so this is a partial holdback. Report '+row.projection.report
+      $('metrics').append(p)
+      continue
+    }
     if(row.survey){
       p.textContent='Diagnostic projected from the reloaded six-view fit. Exclude the upper 14% of height, blue material and borders. Check one centroid per triangle, reject occluded or grazing samples beyond 70°. Geometry and registration are approximate. Original colour SHA-256 '+row.inputs.files.colour
       $('metrics').append(p)

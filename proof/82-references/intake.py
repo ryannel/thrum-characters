@@ -1,12 +1,11 @@
 """Verify archived submissions against the exact recipe and register a candidate."""
 
 import argparse
-import json
 from pathlib import Path
 import sys
 import generate
 from recipe import VERSION, BODY, MAPS, OPTIONAL, PLANE, DETAIL, DEVELOPMENT, TEST
-from bank import read, register, LOCK, atomic, key, filehash, sources, verify, publish
+from bank import read, register, LOCK, updating, key, filehash, sources, verify, publish
 
 HERE = Path(__file__).resolve().parent
 RECEIPTS = HERE / "captures.json"
@@ -94,14 +93,10 @@ def retain(name):
         reason=reason,
         registry={k: key(registry[k]) for k in roles},
     )
-    prior = read(RECEIPTS) if RECEIPTS.is_file() else {}
-    if name in prior and (
-        prior[name]["slots"] != candidate["slots"]
-        or prior[name]["registry"] != candidate["registry"]
-    ):
-        raise ValueError("A different first capture is already recorded")
-    prior[name] = candidate
-    atomic(RECEIPTS, (json.dumps(prior, indent=2, sort_keys=True) + "\n").encode())
+    with updating(RECEIPTS, pretty=True) as prior:
+        if prior.get(name, candidate) != candidate:
+            raise ValueError("A different first capture is already recorded")
+        prior[name] = candidate
     publish([name], only=roles)
     return candidate
 

@@ -38,6 +38,21 @@
       "model": "BOX 2:1",
       "parent": "0eaa877ef66d77ed3b71e7e3d3127787870cf7a39f787468583e9bc6368bf6ed"
     },
+    "contourplane": {
+      "axes": {
+        "x": "keep",
+        "y": "keep"
+      },
+      "files": {
+        "colour": "73827b37a50c926f59979649c035882b928ec76829c6a20626ec08c6e42ee498",
+        "depth": "8eceb686c065f8f644d27d00c851bb37bfd1d93278b9ef3a8d7fead305b73cfd",
+        "normal": "c69aa16ba6396727bfd59d92afe45f1260dadf467a19b8a34d595a8902692132"
+      },
+      "height": 1.71,
+      "model": "BOX 2:1",
+      "normalSource": "plane-6mm-v1",
+      "parent": "0eaa877ef66d77ed3b71e7e3d3127787870cf7a39f787468583e9bc6368bf6ed"
+    },
     "core": {
       "axes": {
         "x": "keep",
@@ -50,6 +65,21 @@
       },
       "height": 1.71,
       "model": "BOX 2:1",
+      "parent": "ace21e581a71d9c455e764126ab8b27fe4bfd5d7ba1b86a5cf6dde883658bc59"
+    },
+    "coreplane": {
+      "axes": {
+        "x": "keep",
+        "y": "keep"
+      },
+      "files": {
+        "colour": "b5a068563581e0ebbe3096e70dd97621b83193bc0239f42f42558e3dbc5fa417",
+        "depth": "4c7da4b2d92689a27c46fd90263eeb4f8832007fa821bd89caccef7e5d03a51b",
+        "normal": "def7abdef168cf53bcba8346d85821ee826cabded11a5452777b5232082ef0c0"
+      },
+      "height": 1.71,
+      "model": "BOX 2:1",
+      "normalSource": "plane-6mm-v1",
       "parent": "ace21e581a71d9c455e764126ab8b27fe4bfd5d7ba1b86a5cf6dde883658bc59"
     },
     "fine": {
@@ -124,6 +154,74 @@
     }
   },
   "ivar": {
+    "contour": {
+      "files": {
+        "colour": "8efe6c0eb8f616a217f30f40970c96c6d00bea661b5e12b2730d9841288b40ff"
+      },
+      "height": 1.84,
+      "model": "gemini-nano-banana-3",
+      "parent": "0934bbb0cc83de1fa4cf8721f94432c9ef54b7adf4a6c40e848cee4a0236a6cb",
+      "prompt": "8001d7d958372bf25d4d0d7b12f94759b9744b2a92e2383c7ef14d1ab667ae78"
+    },
+    "contour-detail": {
+      "axes": {
+        "x": "keep",
+        "y": "keep"
+      },
+      "files": {
+        "colour": "0d0349c7e8f88c33362460cf3e20837c64f0dda801498a589b90bad6f1bc5001",
+        "depth": "1d059ee8a8b4e546783ebea4dd491be4485c17e8eeabf87238bddd47a29376b9",
+        "normal": "5cdf6bf22579a1f94ebd838e4d78abfa96bd23aaa01a4a43aca719d6cdd518bb"
+      },
+      "height": 1.84,
+      "model": "gemini-nano-banana-3",
+      "parent": "8efe6c0eb8f616a217f30f40970c96c6d00bea661b5e12b2730d9841288b40ff",
+      "prompt": "8bee2be6cf8f8bfd83210842e760e904057a07e2f02e20365a24766ed13ac1e8"
+    },
+    "contourmaps": {
+      "axes": {
+        "x": "keep",
+        "y": "keep"
+      },
+      "files": {
+        "colour": "a75ff9a3e4e73e38612a5e102f851fe9e1cc4eb40cbb8e60b462d1faafe85ac4",
+        "depth": "e77ba9e0f62743acfcc9060c09f98f3c330f624de04802502d35b07f0ac5904a",
+        "normal": "06f6a1d5007f9787b93ba106ac3ba530c370c6ad34fd980f18c530c78f4ba547"
+      },
+      "height": 1.84,
+      "model": "BOX 2:1",
+      "parent": "8efe6c0eb8f616a217f30f40970c96c6d00bea661b5e12b2730d9841288b40ff"
+    },
+    "contourplane": {
+      "axes": {
+        "x": "keep",
+        "y": "keep"
+      },
+      "files": {
+        "colour": "a75ff9a3e4e73e38612a5e102f851fe9e1cc4eb40cbb8e60b462d1faafe85ac4",
+        "depth": "e77ba9e0f62743acfcc9060c09f98f3c330f624de04802502d35b07f0ac5904a",
+        "normal": "73f23337d9780b0a916e8f8a3fca74cd2a5bb07f35e32fa1f5af5b6ce3322f00"
+      },
+      "height": 1.84,
+      "model": "BOX 2:1",
+      "normalSource": "plane-6mm-v1",
+      "parent": "8efe6c0eb8f616a217f30f40970c96c6d00bea661b5e12b2730d9841288b40ff"
+    },
+    "coreplane": {
+      "axes": {
+        "x": "keep",
+        "y": "keep"
+      },
+      "files": {
+        "colour": "74ed028d94838303d3aa71e4bb60d68dcd9bda870fa9976e3da8fbc37b240541",
+        "depth": "d759bf268332b57b513ef206a8cd492d8218e132818df63e9e1b3f3adf59594e",
+        "normal": "7b6e8c86fce413ccb1d8f168d23be7293ed4ecf0f8beadb174ba694a1772fbc8"
+      },
+      "height": 1.84,
+      "model": "BOX 2:1",
+      "normalSource": "plane-6mm-v1",
+      "parent": "43ddd3fa609c70477f741155832e6f065045dc047dc1d309730d39c8346f14ac"
+    },
     "fine": {
       "files": {
         "colour": "693518e56c7126c0dbe2f4bfb724ca2e560eab8c21ce878ad35db3a200751e7a"
@@ -189,6 +287,65 @@
       "model": "gemini-nano-banana-3",
       "parent": "e22156251a8591d8c0fd7844974c7ce67e191e8dd201e7771d16568275f91eca",
       "prompt": "f58b9a942f538d47a068c38bc8bfe395619cfe63563671fdcebbc55e7f8565dc"
+    },
+    "contour-detail": {
+      "axes": {
+        "x": "keep",
+        "y": "keep"
+      },
+      "files": {
+        "colour": "352af26e22ab1c29366a390efa76e6d3524aeb78ac66a54ee0e8b1b9502ebb00",
+        "depth": "5dab7d81715124bf7eaceaff9791c2fb44093968f5fbf160b11a0ca5af5234eb",
+        "normal": "bbffaf9cf92f9215520397893d14b1374a664e97d1b4c0e0c8a536c329cef7de"
+      },
+      "height": 1.73,
+      "model": "gemini-nano-banana-3",
+      "parent": "ac098575569135560af51450b205fac17a63d90bcf4a37b34ed9d4f69bc58165",
+      "prompt": "8bee2be6cf8f8bfd83210842e760e904057a07e2f02e20365a24766ed13ac1e8"
+    },
+    "contourmaps": {
+      "axes": {
+        "x": "invert",
+        "y": "keep"
+      },
+      "files": {
+        "colour": "4298bee57e67dc7cc396863dff07e51787333d7fab1f026a145b581395ae9e66",
+        "depth": "cd91b5988cf82df8226414e64a8726a88cfb24d3d9422d8a47910694efca6e50",
+        "normal": "becd42fe84eb58770a82fbe3b6967ce1e0ea1c85a69fe24a477d5c5fbb6fba05"
+      },
+      "height": 1.73,
+      "model": "BOX 2:1",
+      "parent": "ac098575569135560af51450b205fac17a63d90bcf4a37b34ed9d4f69bc58165"
+    },
+    "contourplane": {
+      "axes": {
+        "x": "keep",
+        "y": "keep"
+      },
+      "files": {
+        "colour": "4298bee57e67dc7cc396863dff07e51787333d7fab1f026a145b581395ae9e66",
+        "depth": "cd91b5988cf82df8226414e64a8726a88cfb24d3d9422d8a47910694efca6e50",
+        "normal": "1032a784078b7eaa8834115a59cada242827beca537cc341bae37982d5aaccae"
+      },
+      "height": 1.73,
+      "model": "BOX 2:1",
+      "normalSource": "plane-6mm-v1",
+      "parent": "ac098575569135560af51450b205fac17a63d90bcf4a37b34ed9d4f69bc58165"
+    },
+    "coreplane": {
+      "axes": {
+        "x": "keep",
+        "y": "keep"
+      },
+      "files": {
+        "colour": "ff0ff940a89e155f305b63d4499bd231ced2be40d7f5828dc6e67eef7c1ce174",
+        "depth": "89520704c32b303a869e0dc15641c1395b4b60f7126656aa531844c7b2dceeea",
+        "normal": "b6b4bc6a6ff54704c4d78681ab280bf231d6cebb415fef3401dfcd05e56c483a"
+      },
+      "height": 1.73,
+      "model": "BOX 2:1",
+      "normalSource": "plane-6mm-v1",
+      "parent": "070f577bc7a8ab4ae692e7090d01c6e0302f9551d65c9ef940999e6f5d12ac55"
     },
     "fine": {
       "files": {
@@ -346,6 +503,21 @@
       },
       "height": 1.71,
       "model": "BOX 2:1",
+      "parent": "b89d8bc0b294b304cbd76aa00f8e32fef656def0c5dfb3661a46db4b914c5203"
+    },
+    "coreplane": {
+      "axes": {
+        "x": "keep",
+        "y": "keep"
+      },
+      "files": {
+        "colour": "a8c8e91cb8ec883c64cc2e802579a35cfc877d2bae0740ff06e07f3dbbf9189f",
+        "depth": "a53760eb8c0dfbc3ba936afb910b5ca2c2a69f8636833a452acd15d41b895884",
+        "normal": "0e27a6d0fdb4125aa6282c5b983d18e175eaaab7b2776b9090116a89469b91e6"
+      },
+      "height": 1.71,
+      "model": "BOX 2:1",
+      "normalSource": "plane-6mm-v1",
       "parent": "b89d8bc0b294b304cbd76aa00f8e32fef656def0c5dfb3661a46db4b914c5203"
     },
     "design": {
@@ -791,6 +963,30 @@
     }
   },
   "ren": {
+    "contour": {
+      "files": {
+        "colour": "2c8704eebf14fff15763b124c8b9de62dd8379d666aa392299bedcd9c575e835"
+      },
+      "height": 1.71,
+      "model": "gemini-nano-banana-3",
+      "parent": "c8e360ae4bf0f6916d1a28a12eee2c0d4fd8a6f000f89898206320c198e1e71f",
+      "prompt": "55792d8e688f1cb17a1246ecbd2a9df49fedfbbb825905962adaecf4a158a879"
+    },
+    "contourplane": {
+      "axes": {
+        "x": "keep",
+        "y": "keep"
+      },
+      "files": {
+        "colour": "ba30473e86d5a15a37c595589fa81c2bc7e70b1270c3100802312826735250bd",
+        "depth": "0b848d78595277b16bdc0d97450b51e82fecd56f76f209be8a52be31b9e38501",
+        "normal": "bd4f025b444b3dbf8bb0504d06ea288f12ec6e752d43fd733c334d4c4f6ae143"
+      },
+      "height": 1.71,
+      "model": "BOX 2:1",
+      "normalSource": "plane-6mm-v1",
+      "parent": "2c8704eebf14fff15763b124c8b9de62dd8379d666aa392299bedcd9c575e835"
+    },
     "fine": {
       "files": {
         "colour": "c38ef9cc0698c9acb06bc974ab48a3873fad44c6fde49f10ead2cf35fbbf1cd9"

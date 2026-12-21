@@ -3,7 +3,7 @@
 import argparse
 import json
 import numpy as np
-from bank import BANK, REVIEW, read, image
+from bank import BANK, REVIEW, updating, image
 from challenge import mesh
 from layouts import PARENTS
 from measure import ORBIT, CARDINAL
@@ -13,7 +13,7 @@ from texture import sheet, rgb
 from depth.rays import face_geometry
 from depth.camera import Camera
 from raster import raster, sample
-from sculpt.store import Cache, atomic, encode
+from sculpt.store import Cache, encode
 
 # One geometry, many source subsets. Six means the two rear obliques plus cardinals.
 RINGS = {"four": CARDINAL, "six": CARDINAL + ["L 135", "R 135"], "eight": ORBIT[:8]}
@@ -256,11 +256,15 @@ def evaluate(name, role):
     )
     stamp = Cache(BANK, False).blob(encode(row), "json").split(".")[0]
     f = REVIEW / "catalog.json"
-    catalog = read(f)
-    catalog[name][label] = dict(
-        key=stamp, kind="body", views=ORBIT[:8], title="Surface coverage · " + parent
-    )
-    atomic(f, encode(catalog))
+    with updating(f) as catalog:
+        if catalog[name][parent]["key"] != code:
+            raise ValueError("Source changed during surface check")
+        catalog[name][label] = dict(
+            key=stamp,
+            kind="body",
+            views=ORBIT[:8],
+            title="Surface coverage · " + parent,
+        )
     return dict(key=stamp, **analysis)
 
 
