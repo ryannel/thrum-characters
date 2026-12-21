@@ -1,11 +1,12 @@
 """What reaches the geometry models from one high-resolution full-body image?"""
 import argparse
 import copy
+import re
 import cv2
 import numpy as np
 from PIL import Image
 
-from h3_publish import bank, INDEX, ROOT, NAMES, prepare_frame
+from h3_publish import bank, INDEX, ROOT, NAMES, prepare_frame, h3
 from h3_colour import detail_boxes
 from h3_metrics import byte, unit, angle
 from h3_feather import register
@@ -119,6 +120,48 @@ def publish():
              "No new photograph. Each pair uses the identical area of one source image. Compare the features and the outline. Agreement is not anatomical ground truth.")
 
 
+def windows(name,jobs=None):
+    """Same-photo detail. Require original pixels and separate crop predictions."""
+    book = bank.read(INDEX)
+    groups = book.setdefault("nativeWindows",{})
+    if not re.fullmatch("orbit[A-Z][A-Za-z0-9]{0,20}",name):
+        raise ValueError("Invalid name for native-window comparison")
+    if jobs and (name in book["published"] or name in groups):
+        raise ValueError("Choose a new comparison name")
+    cache = bank.Cache(bank.BANK,False)
+    frames = {}
+    for job in jobs or groups[name]:
+        if job not in book["files"] or not re.fullmatch("[a-z][a-z0-9_]{0,40}",job):
+            raise ValueError("Expected a pinned photograph")
+        pair = report(cache,book,job)
+        if set(frames)&set(pair):
+            raise ValueError("Pick one image per camera")
+        frames.update(pair)
+    seeds = " / ".join(map(str,sorted({h3.job_seed(f["study"]) for f in frames.values()})))
+    key = register(cache,frames,name,"Head and hand detail · "+name.removeprefix('orbit'),
+                   "One photograph per view. Compare the full-frame field with a separate prediction on its original head or hand pixels. Overlap can include background and hidden joints. Neither estimate establishes pore geometry.",
+                   seed=seeds)
+    if jobs:
+        # Preserve other comparison updates made while windows were built.
+        current=bank.read(INDEX)
+        if name in current["published"] or any(current['files'][j]!=book['files'][j] for j in jobs):
+            raise ValueError("Input changed while preparing windows")
+        current.setdefault("nativeWindows",{})[name]=jobs
+        current["published"][name]=key
+        h3.write(INDEX,current)
+    elif key!=book["published"][name]:
+        raise ValueError("Native detail comparison changed")
+    return key
+
+
 if __name__=="__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
-    publish()
+    cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--chapter")
+    cli.add_argument("--pin",nargs="+")
+    args=cli.parse_args()
+    if args.chapter:
+        windows(args.chapter,args.pin)
+    elif args.pin:
+        cli.error("--pin requires --chapter")
+    else:
+        publish()

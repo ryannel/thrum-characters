@@ -136,6 +136,8 @@ Start with Nano Banana and keep the base hairless until Phase 7. Judge [candidat
 
   - 21 December 2026 · [Reject the head-only turn](http://127.0.0.1:5204/references/?person=orla&a=68aa4110a3964b456bf3a6b4eaa25294d398db549e04b3e9264c947368ac7187&b=68aa4110a3964b456bf3a6b4eaa25294d398db549e04b3e9264c947368ac7187&u=Left&v=Left&l=guide&r=colour). The left profile fits a 0.3° body yaw. Eye and ear spans are 28.3% of frontal width while shoulders, elbows and wrists retain 100.2%. [Keep soft colour inside the measured shape](../proof/83-body/ORBIT.md#what-the-camera-can-explain). The fitted front’s 90th percentile edge error is now 2.2 px at 958 px subject height.
 
+  - 21 December 2026 · [Camera first](../proof/83-body/ORBIT.md#camera-first) puts the elevated pair within 2° of the elevation targets by joint fit. The point map underestimates both inclinations by about 15°. [Use the original pixels for local fields](http://127.0.0.1:5204/references/?person=orla&a=dd27cd9abb3d844f0a8af9e2b58c8c463de359b4a67ad68de517eb4deac42c35&b=dd27cd9abb3d844f0a8af9e2b58c8c463de359b4a67ad68de517eb4deac42c35&u=Front+head&v=Front+head&l=normal&r=nearNormal) to compare 186 × 248 full-frame head samples with 768 × 1,024 crop samples from one photograph.
+
 ### Earlier Phase 2 evidence
 
 The completed 2.1–2.7 trials below used the earlier inputs. Their approvals cover the recorded technical experiments only. Keep both holdouts reserved.

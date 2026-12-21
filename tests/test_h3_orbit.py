@@ -82,6 +82,23 @@ class Cameras(unittest.TestCase):
             self.assertLessEqual(limit-start,timedelta(hours=7/.615))
             self.assertEqual(h3_session.lease(start,start),start+timedelta(hours=2))
 
+    def test_standard_guide_is_grey_and_unmodified(self):
+        with patch.object(sys,"path",[str(HERE),str(HERE.parents[1]/"pipeline"),*sys.path]):
+            from h3_projection import standard_body, guide
+            import base
+            body = standard_body()
+            points,_,q,_,groups = base.obj(base.T/'base.obj')
+            ids = np.unique(q[groups['body']])
+            np.testing.assert_array_equal(body.xyz,points[ids])
+            sample = np.asarray(guide(body,[], 'high',width=192,grey=True))
+            self.assertEqual(np.ptp(sample,axis=2).max(),0)
+            self.assertGreater(np.ptp(sample),50)
+        planned = orbit.attempt(self.cast,'shot_orla_high_standard')
+        control = orbit.attempt(self.cast,'shot_orla_high_camera')
+        self.assertEqual(planned['spec']['prompt'],control['spec']['prompt'])
+        self.assertEqual(planned['spec']['guides'][1],control['spec']['guides'][1])
+        self.assertNotEqual(planned['spec']['guides'][0],control['spec']['guides'][0])
+
     def test_bilateral_sign_and_elevation_without_requested_pose(self):
         body=np.zeros((63,3))
         for i,j,span,y in [(5,6,.22,.2),(7,8,.31,.4),(62,41,.45,.5),(13,14,.1,.95)]:

@@ -548,6 +548,14 @@ function showH3(){
     }
     if(f.images.arcSamples)pair('Edge samples',id,id,'Hips',{u:v,v,l:'arcSamples',r:'nearNormal'})
     if(f.images.outlineFit)pair('Fitted outline',id,id,'Fit',{u:v,v,l:'colour',r:'outlineFit'})
+    if(!f.window&&rows[i].role.startsWith('h3-orbit')){
+      const local=set['h3-orbitSelectedDetail']||set['h3-orbitDetail']
+      for(const site of ['head','hand']){
+        const label=v+' '+site
+        if(local?.views.includes(label)&&local.sources?.[label]===f.source)
+          pair('Local '+site,local.key,local.key,'Fit',{u:label,v:label,l:'normal',r:'nearNormal'})
+      }
+    }
     pair('Design',set['signed-design']?.key,anchor,'Fit')
     pair('Face',pick('guide'),anchor)
     pair('Projection',pick('profiles'),pick('profiles'),'Torso',{u:'Left',v:'Right',free:1})
@@ -738,8 +746,13 @@ function showH3(){
   if([s.l,s.r].some(c=>c.startsWith('mesh')))$('reason').textContent+=' Mesh channels show a fitted mannequin. Its surface ignores all colour labels. Raw predictions may read colour as relief. Depth scales and normal conventions differ.'
   if(f.matching){
     const m=f.matching
+    if(f.job?.startsWith('shot_')&&[s.l,s.r].some(c=>c==='guide'||c==='deviation')){
+      $('reason').textContent+=f.job.endsWith('_standard')?
+        ' The grey figure is the standard MakeHuman HM08 body. Only its camera changes. The photograph supplies appearance. The template supplies no vertices to the sculpt.':
+        ' The grey figure is a camera guide. It uses Orla’s front outline, profile thickness and estimated front and rear depth. Only the resulting photographs and their own maps go into the sequential sculpt.'
+    }
     $('reason').textContent+=' Fixed camera · '+pct(m.overlap)+' outline overlap'+(m.pigment==null?'':' · '+pct(m.pigment)+' blue overlap')+' · 90th percentile edge distance '+m.contour90+' px at '+m.width+' px wide.'
-    if([s.l,s.r].includes('deviation'))$('reason').textContent+=' Blue is missing, orange is extra, pink marks a colour mismatch.'
+    if([s.l,s.r].includes('deviation'))$('reason').textContent+=' Blue is missing, orange is extra.'+(m.pigment==null?'':' Pink marks a colour mismatch.')
     if([s.l,s.r].includes('candidate'))$('reason').textContent+=' Blue is masked. Amber and purple lack support. Remaining pixels still need lighting and consistency checks.'
   }
   $('angleTable').hidden=true
@@ -1550,7 +1563,7 @@ const sheetViews={
   shift:['±1% shift','colour-tolerance','Front','one','tolerance']
 }
 function orbitStudy(set){
-  return ['orbitSelected','orbitTen','orbitGuides','orbitLevel','orbitStart'].map(k=>set?.['h3-'+k]).find(r=>r?.views.includes('L 45'))
+  return ['orbitSelected','orbitTen','orbitPitch','orbitPose','orbitGuides','orbitLevel','orbitStart'].map(k=>set?.['h3-'+k]).find(r=>r?.views.includes('L 45'))
 }
 function menu(current){
   const h3=orbitStudy(catalog.orla)||catalog.orla?.['h3-final']||catalog.orla?.['h3-pilot']||catalog.orla?.['h3-mixed']||catalog.orla?.['h3-sweep']||catalog.orla?.['h3-active16']||

@@ -85,6 +85,7 @@ def direct(book,history):
     tasks.append(["h3_feather"])
     if book.get("local48"):
         tasks.append(["h3_local"])
+    tasks.extend(["h3_local","--chapter",chapter] for chapter in book.get("nativeWindows",{}))
     if exports:
         tasks.append(["h3_surfaces","--validate",*exports])
     if windows:

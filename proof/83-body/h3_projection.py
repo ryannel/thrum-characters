@@ -1,7 +1,7 @@
-"""Reproject three selected observations for H3 camera conditioning only.
+"""Render a guide for H3 camera conditioning only.
 
-The auxiliary volume uses the measured front silhouette and coarse range
-estimates. It is never a source of shape or texture in the sequential fit.
+Use --standard for the stock HM08 body. Earlier diagrams reprojected three
+observations. Neither is a shape or texture input to the sequential fit.
 """
 import argparse
 from pathlib import Path
@@ -82,7 +82,16 @@ def volume(readings, step=.0035):
     return hull.extract((x,y,z),ndimage.gaussian_filter(field,.8),step,smooth=3,min_voxels=14)[0]
 
 
-def guide(mesh,readings,view,width=768):
+def standard_body():
+    """Unmodified MakeHuman HM08 body group, excluding rig helpers."""
+    import base
+    from sculpt.surface import Surface
+    v,_,q,_,groups = base.obj(base.T/'base.obj')
+    ids,faces = np.unique(q[groups["body"]],return_inverse=True)
+    return Surface(v[ids],base.triangles(faces.reshape(-1,4)),np.ones(len(ids)))
+
+
+def guide(mesh,readings,view,width=768,*,grey=False):
     """Encode the measured framing, normals and coverage as a flat diagram."""
     height=width*3//2
     R=orbit(*VIEWS[view])
@@ -95,26 +104,33 @@ def guide(mesh,readings,view,width=768):
     pts=cam.unproject(np.c_[x,y,depth[y,x]])
     directions=mesh.axes()[mesh.faces[hit[y,x]]].mean(axis=1)
     tone=145+directions@(np.array([-.24,.38,.77])@R)*64.
+    canvas=np.full((height,width,3),245,"uint8")
+    if grey:
+        # Pose only. No painted labels in the camera condition. Opaque
+        # coverage remains required in the photograph and its appearance guide.
+        canvas[y,x]=tone[:,None].astype("uint8")
+        return Image.fromarray(canvas)
     ink=np.zeros(len(y),bool)
     for v,rgb,_ in readings[::2]:
         xy=v.camera.project(pts)[:,:2]
         i,j=np.rint(xy).astype(int).T
         label=cv2.dilate(pigment(rgb).astype("uint8"),np.ones((7,7),"uint8"))
         ink|=(label[j,i]>0)&(directions@v.camera.R[2]>-.10)
-    canvas=np.full((height,width,3),245,"uint8")
     canvas[y,x]=(tone[:,None]*np.where(ink[:,None], [.17,.39,1.], [1.,.98,.97])).astype("uint8")
     return Image.fromarray(canvas)
 
 
-def create(views,output,cast,pins):
-    readings=scan(cast,pins)
-    mesh=volume(readings)
+def create(views,output,cast,pins,*,standard=False):
+    import re
+    if not re.fullmatch(r"[a-z][a-z0-9]{0,15}",cast['id']):
+        raise ValueError("Invalid character name")
+    readings=[] if standard else scan(cast,pins)
+    mesh=standard_body() if standard else volume(readings)
     output.mkdir(parents=True,exist_ok=True)
     for view in views:
-        image=guide(mesh,readings,view)
+        image=guide(mesh,readings,view,grey=standard)
         prefix=f"shot_{cast['id']}_{view}_"
-        requested=[prefix+"guide",*[name for name in cast.get("cameraFirst",[])
-                                      if name.startswith(prefix)]]
+        requested=[prefix+"standard"] if standard else [prefix+"guide",prefix+"camera"]
         for job in requested:
             if not job.replace("_","").isalnum():
                 raise ValueError("Invalid projection name")
@@ -137,5 +153,6 @@ if __name__=="__main__":
     cli.add_argument("--subject",type=Path,default=HERE/"orla-orbit.json")
     cli.add_argument("--inputs",type=Path,default=HERE/"h3-turns.json")
     cli.add_argument("--output",type=Path,default=RAW/"inputs")
+    cli.add_argument("--standard",action="store_true",help="Pure grey unmodified MakeHuman HM08 in its original pose")
     args=cli.parse_args()
-    create(args.views,args.output,read(args.subject),read(args.inputs)["files"])
+    create(args.views,args.output,read(args.subject),{} if args.standard else read(args.inputs)["files"],standard=args.standard)

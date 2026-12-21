@@ -43,7 +43,8 @@ def geometry_check(cache, f, working, path):
     comp[expected&~fg]=[63,147,255]
     comp[fg&~expected]=[255,135,47]
     comp[(blue&colour)&area]=[170,195,245]
-    comp[(blue^colour)&fg&expected]=[225,85,157]
+    if colour.any():
+        comp[(blue^colour)&fg&expected]=[225,85,157]
     f["images"]["deviation"]=bank.image(cache,comp)
     f["matching"]=dict(overlap=round(float(iou(expected,fg)),4),
                        pigment=round(float(iou(blue,colour)),4) if colour.any() else None,

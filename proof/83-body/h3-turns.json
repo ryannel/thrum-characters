@@ -465,6 +465,14 @@
       "image.png": "caca77ce0468278bc2a87fb091163809a3f1d4ecacabca0a480c55870c851700",
       "receipt.json": "59d822be8e757e7291176b9b0635a3437490657337ce3d1d9b90a9c8ab659952"
     },
+    "shot_orla_high_camera": {
+      "fields.json": "5499a7de94dd655cb499bdbc3cfde1b10abd3b0ced434b921b2a42069a8922fc",
+      "fields.npz": "c5294146b1f2ebf2a8d622baecf0cd6ce5d7c3d698324ce2dd93a97d5b79252a",
+      "graph.json": "2d9118496a5a625f439e072f778992fcdf15d39a0a9cbb71972a3210651016c6",
+      "guide.png": "8ead8fa5bc9eff49d4a982359c6b6ee3975c93cd502a85e05b2e3f78f845f08a",
+      "image.png": "c4aff25b1e8c0f604233eeececd7411a1865193512c17de61af6110826af778f",
+      "receipt.json": "81023e72e2535883f040ed4562c09c17e65447322f4bfaff4be3cc37d81613f8"
+    },
     "shot_orla_high_guide": {
       "fields.json": "5c1c90be452fff4f610af9ade9f6cf05e2b93b558113568fe2ea08c34ee6caff",
       "fields.npz": "6e05e976ec561c512352935b1677f4391b30308e43c5c5ad642991a0b1bc49af",
@@ -496,6 +504,14 @@
       "guide.png": "ec38fdad804defad38f70156736deed72bbf5bacfa20f62bbeff013cf5c9f2a4",
       "image.png": "77241c0a4d40cfd158c67fbf00aec54e6efb4f096f0577b87fd67e8d905ea38b",
       "receipt.json": "81513d2b95097c4699f39a25a9247bebd7d8da9be48d5b6fb3f3108a59506aec"
+    },
+    "shot_orla_low_camera": {
+      "fields.json": "f08d1ec66ea9c136b9da5c6604def65985c550ad5354569f84107a7d4cfc3c3a",
+      "fields.npz": "9d7fa312939f46e5561208b7b5ef6ef79b0650c18e3f91b7f0d72ab04e280f9b",
+      "graph.json": "02181d2c416151877747904ddce8f1a9b9a5f4ac671f54b9ff184bb8c9a2786a",
+      "guide.png": "0208a8adfab1722fe3d48d2d6fb9d73683724a98f64825bbcbc60c9e80b77145",
+      "image.png": "676f8e00a93cca78d9e30e5c9d3d315f50d6e2c737350fa3c1b934496fc7fdf3",
+      "receipt.json": "e4ff3485d2290740faf3637f9fba3746efce1ee6308137ff2318f8d5a39c69d1"
     },
     "spin48_left": {
       "fields.json": "249d2731884b8edbe4baed90439d0a71a19196eb44c744ad1d46c5bf24f7a547",
@@ -1024,6 +1040,29 @@
       "title": "Orla \u00b7 Check the outline",
       "valid": true
     },
+    "orbitPitch": {
+      "arcs": true,
+      "bilateral": true,
+      "calibrate": true,
+      "finding": "The high and low photographs now show the top of the scalp and both soles respectively. Check the estimated elevation against the outline and the predicted point map. Both edits use the same front and seed, with the camera diagram first.",
+      "jobs": [
+        "blend48",
+        "shot_orla_left45_guide",
+        "shot_orla_high_camera",
+        "shot_orla_low_camera",
+        "capture48_right",
+        "capture48_rear4"
+      ],
+      "notes": {
+        "capture48_rear4": "Selected coverage. The median normal change at the upper edge is 0.58\u00b0 against 0.76\u00b0 nearby. Its depth step is 1.03\u00d7 nearby. No clear hard upper seam in these predictions. Check the leg gap, thumbs and ankles against the front."
+      },
+      "outline": "violet",
+      "poseAnchor": "Right",
+      "profiles": true,
+      "rangeAxes": true,
+      "title": "Orla \u00b7 Guide first",
+      "valid": true
+    },
     "orbitPose": {
       "arcs": true,
       "bilateral": true,
@@ -1275,6 +1314,14 @@
     "blend48",
     "capture48_left45"
   ],
+  "nativeWindows": {
+    "orbitDetail": [
+      "blend48",
+      "shot_orla_left45_guide",
+      "shot_orla_high_camera",
+      "shot_orla_low_camera"
+    ]
+  },
   "notes": {
     "active16": "Open palms, bare brow ridges and a more defined waist. The forehead and cheek on image left catch more light. Inspect the lids and lower blue border.",
     "active48": "The face, shoulders and spacing of fingers change slightly at the larger size. Fine lip texture, a hot forehead and a shaded lower blue border remain. A complete native frame.",
@@ -1359,11 +1406,13 @@
     "native": "2ba7b2ed4a4d44ae8870cd8391507d05d038005089710af730fa383559b93c80",
     "opposite": "9deb4e95d57bb046c1119b2014dcf237d845c06d29eec3eb2a7d889713a1c670",
     "oppositeSkin": "63f45fa9618360a515a545c46cdb13f8f3f1c45a01eaed7a7eed108f1ccfaca1",
+    "orbitDetail": "dd27cd9abb3d844f0a8af9e2b58c8c463de359b4a67ad68de517eb4deac42c35",
     "orbitEdges": "2c4982c6b65746e8afed34dded6c1e6004566b729c3cea3f27a707aeea9619a7",
     "orbitGuides": "7965b849d998cced095217061c81dd803cdf3f2436ebd0f0dcae63e7b6e5ab8c",
     "orbitLevel": "4e44f18e4cf21f83ec50bb9cae0c467318a308d2bc04be1715ac513f72c6da39",
     "orbitMasks": "61da368da9a2f37f51cf855d8d8127c06a5043a48f013da6518a0ef8c82979a5",
     "orbitOutline": "e559bd6cfbc12b9938795944c73e70b602be38d3ae8a780413db0d55b1e23973",
+    "orbitPitch": "8ff88be7daa9722d056717abf0c73d939ace6bfe8a959a6eb1345e3ce6e5de27",
     "orbitPose": "68aa4110a3964b456bf3a6b4eaa25294d398db549e04b3e9264c947368ac7187",
     "orbitStart": "13e100ef408c427a91184dbe584d73c3f12e1732930c6f4591bf4fd4d5c90bca",
     "pilot": "8e7cf369ccd5fcd20d052ad8658b0fa473d3beaa51ba10fbcc2645aa30cdca88",

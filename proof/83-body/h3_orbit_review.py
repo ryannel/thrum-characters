@@ -44,8 +44,12 @@ def register(key, jobs, title, finding):
                                calibrate=True,poseAnchor="Right",profiles=True,bilateral=True,arcs=True,
                                rangeAxes=True,outline="violet",notes=notes)
     published = publish(book,[key])["h3-"+key]["key"]
-    book["published"][key] = published
-    h3.write(INDEX,book)
+    latest = bank.read(INDEX)
+    if key in latest["published"] or any(book["files"][j]!=latest["files"][j] for j in jobs):
+        raise ValueError("Check concurrent changes before registering "+key)
+    latest["groups"][key] = book["groups"][key]
+    latest["published"][key] = published
+    h3.write(INDEX,latest)
     for name,row in bank.read(bank.REVIEW/(published+".json"))["frames"].items():
         print(name,row["camera"],row.get("edge"))
 

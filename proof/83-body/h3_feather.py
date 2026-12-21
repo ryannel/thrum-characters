@@ -91,14 +91,17 @@ def study(cache,book):
     return frames
 
 
-def register(cache,frames,code,title,finding):
+def register(cache,frames,code,title,finding,*,seed=h3.SEED):
     role="h3-"+code
     data=dict(name="orla",role=role,kind="body",h3Study="Orla · "+title,frames=frames,
-              views=list(frames),inputs={"seed":h3.SEED,"design":h3.DESIGN},stats={},finding=finding)
+              views=list(frames),inputs={"seed":seed,"design":h3.DESIGN},stats={},finding=finding)
     ident=cache.blob(bank.encode(data),"json").split(".")[0]
     with bank.updating(bank.REVIEW/"catalog.json") as catalog:
         catalog["orla"][role]=dict(title="H3 · "+title,key=ident,views=data["views"],kind="body")
+        if code.startswith("orbit") and all("window" in frame for frame in frames.values()):
+            catalog["orla"][role]["sources"]={k:f["source"] for k,f in frames.items()}
     print(code,ident)
+    return ident
 
 
 def extent(im,navel):
