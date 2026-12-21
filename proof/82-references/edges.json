@@ -1,0 +1,1822 @@
+{
+  "orla": {
+    "key": "01f18d1620448ffafd8cf20c574e43c7cd8a9f0db9bedd34f89e35902d78336b",
+    "report": "c4edf1a9a8d578be2a872a31bb24b0923f375c8a7aa4795eb8a63ea6b8288161",
+    "field": "fb746f932868f398d493372c0ccf3a1abdc96924d83a5cbb1b22b1a0ad041557",
+    "normals": "plane-6mm-v1",
+    "views": {
+      "Front": {
+        "gap": 7,
+        "bands": {
+          "Neckline": {
+            "candidates": 203,
+            "columns": 203,
+            "degrees": {
+              "sweep": [
+                3.495,
+                3.308,
+                3.264,
+                3.437,
+                4.326
+              ],
+              "edge": 3.264,
+              "adjacent": 4.191,
+              "p90": 6.608,
+              "excess": -1.066,
+              "p90Excess": 1.64
+            },
+            "nominalMm": {
+              "sweep": [
+                5.952,
+                5.952,
+                5.952,
+                4.464,
+                4.464
+              ],
+              "edge": 5.952,
+              "adjacent": 5.952,
+              "p90": 8.929,
+              "excess": -0.0,
+              "p90Excess": 4.464
+            },
+            "example": {
+              "pixel": [
+                617,
+                528
+              ],
+              "medianExcess": 2.466
+            }
+          },
+          "Lower edge": {
+            "candidates": 203,
+            "columns": 203,
+            "degrees": {
+              "sweep": [
+                38.041,
+                11.436,
+                7.325,
+                6.291,
+                6.454
+              ],
+              "edge": 7.325,
+              "adjacent": 22.395,
+              "p90": 12.579,
+              "excess": -11.843,
+              "p90Excess": 3.515
+            },
+            "nominalMm": {
+              "sweep": [
+                2.976,
+                2.976,
+                2.976,
+                1.488,
+                1.488
+              ],
+              "edge": 2.976,
+              "adjacent": 2.232,
+              "p90": 5.952,
+              "excess": 0.0,
+              "p90Excess": 4.315
+            },
+            "example": {
+              "pixel": [
+                596,
+                627
+              ],
+              "medianExcess": 6.653
+            }
+          },
+          "Waistband": {
+            "candidates": 237,
+            "columns": 237,
+            "degrees": {
+              "sweep": [
+                4.766,
+                3.043,
+                3.96,
+                3.357,
+                3.384
+              ],
+              "edge": 3.96,
+              "adjacent": 4.139,
+              "p90": 7.638,
+              "excess": 0.152,
+              "p90Excess": 3.003
+            },
+            "nominalMm": {
+              "sweep": [
+                1.488,
+                2.976,
+                2.976,
+                1.488,
+                2.976
+              ],
+              "edge": 2.976,
+              "adjacent": 2.232,
+              "p90": 5.952,
+              "excess": 0.0,
+              "p90Excess": 4.018
+            },
+            "example": {
+              "pixel": [
+                578,
+                868
+              ],
+              "medianExcess": 3.505
+            }
+          },
+          "Leg opening": {
+            "candidates": 237,
+            "columns": 207,
+            "degrees": {
+              "sweep": [
+                8.253,
+                15.336,
+                18.438,
+                12.35,
+                5.033
+              ],
+              "edge": 18.438,
+              "adjacent": 6.467,
+              "p90": 56.356,
+              "excess": 11.383,
+              "p90Excess": 49.215
+            },
+            "nominalMm": {
+              "sweep": [
+                4.464,
+                4.464,
+                2.976,
+                2.976,
+                2.976
+              ],
+              "edge": 2.976,
+              "adjacent": 3.72,
+              "p90": 6.548,
+              "excess": -2.232,
+              "p90Excess": 1.488
+            },
+            "example": {
+              "pixel": [
+                547,
+                1002
+              ],
+              "medianExcess": 52.546
+            }
+          }
+        }
+      },
+      "Rear": {
+        "gap": 7,
+        "bands": {
+          "Neckline": {
+            "candidates": 0,
+            "columns": 0
+          },
+          "Lower edge": {
+            "candidates": 0,
+            "columns": 0
+          },
+          "Waistband": {
+            "candidates": 236,
+            "columns": 236,
+            "degrees": {
+              "sweep": [
+                4.652,
+                3.233,
+                3.85,
+                3.645,
+                4.243
+              ],
+              "edge": 3.85,
+              "adjacent": 4.301,
+              "p90": 8.173,
+              "excess": -0.102,
+              "p90Excess": 4.374
+            },
+            "nominalMm": {
+              "sweep": [
+                2.976,
+                4.464,
+                2.976,
+                4.464,
+                4.464
+              ],
+              "edge": 2.976,
+              "adjacent": 3.72,
+              "p90": 7.44,
+              "excess": -0.744,
+              "p90Excess": 3.72
+            },
+            "example": {
+              "pixel": [
+                635,
+                804
+              ],
+              "medianExcess": 8.26
+            }
+          },
+          "Leg opening": {
+            "candidates": 236,
+            "columns": 209,
+            "degrees": {
+              "sweep": [
+                5.301,
+                5.263,
+                5.932,
+                6.257,
+                5.494
+              ],
+              "edge": 5.932,
+              "adjacent": 5.594,
+              "p90": 27.37,
+              "excess": 0.453,
+              "p90Excess": 23.176
+            },
+            "nominalMm": {
+              "sweep": [
+                4.464,
+                7.44,
+                7.44,
+                7.441,
+                7.44
+              ],
+              "edge": 7.44,
+              "adjacent": 6.696,
+              "p90": 46.131,
+              "excess": 0.744,
+              "p90Excess": 34.375
+            },
+            "example": {
+              "pixel": [
+                549,
+                1021
+              ],
+              "medianExcess": 27.767
+            }
+          }
+        }
+      }
+    }
+  },
+  "arun": {
+    "key": "c424701175e7473ec8f8ed569885cb8ae3f861d9ba4bc7614d63d417a237d287",
+    "report": "563fa6ddd7938dbf8ab6acb2e3367699e9ac3f48eebcf83bc7454fef5ea6bd38",
+    "field": "3710eb3db18a1d2604d97092c36e58b0f306a82dbeae61a8eae6aed8e54b6976",
+    "normals": "colour prediction",
+    "views": {
+      "Front": {
+        "gap": 7,
+        "bands": {
+          "Neckline": {
+            "candidates": 200,
+            "columns": 200,
+            "degrees": {
+              "sweep": [
+                3.659,
+                2.516,
+                2.514,
+                2.013,
+                1.632
+              ],
+              "edge": 2.514,
+              "adjacent": 2.821,
+              "p90": 4.619,
+              "excess": -0.485,
+              "p90Excess": 1.411
+            },
+            "nominalMm": {
+              "sweep": [
+                4.464,
+                4.464,
+                4.464,
+                2.976,
+                4.464
+              ],
+              "edge": 4.464,
+              "adjacent": 3.72,
+              "p90": 7.44,
+              "excess": -0.0,
+              "p90Excess": 3.72
+            },
+            "example": {
+              "pixel": [
+                476,
+                405
+              ],
+              "medianExcess": 3.692
+            }
+          },
+          "Lower edge": {
+            "candidates": 200,
+            "columns": 200,
+            "degrees": {
+              "sweep": [
+                4.388,
+                8.517,
+                6.95,
+                4.416,
+                2.744
+              ],
+              "edge": 6.95,
+              "adjacent": 3.566,
+              "p90": 10.365,
+              "excess": 3.084,
+              "p90Excess": 6.813
+            },
+            "nominalMm": {
+              "sweep": [
+                2.976,
+                2.976,
+                1.488,
+                1.488,
+                1.488
+              ],
+              "edge": 1.488,
+              "adjacent": 2.232,
+              "p90": 5.952,
+              "excess": -0.744,
+              "p90Excess": 2.976
+            },
+            "example": {
+              "pixel": [
+                664,
+                603
+              ],
+              "medianExcess": 8.303
+            }
+          },
+          "Waistband": {
+            "candidates": 234,
+            "columns": 234,
+            "degrees": {
+              "sweep": [
+                3.023,
+                2.25,
+                5.996,
+                8.201,
+                9.263
+              ],
+              "edge": 5.996,
+              "adjacent": 6.026,
+              "p90": 12.398,
+              "excess": -0.083,
+              "p90Excess": 5.847
+            },
+            "nominalMm": {
+              "sweep": [
+                4.464,
+                2.976,
+                1.488,
+                1.488,
+                1.488
+              ],
+              "edge": 1.488,
+              "adjacent": 3.348,
+              "p90": 4.464,
+              "excess": -1.488,
+              "p90Excess": 2.232
+            },
+            "example": {
+              "pixel": [
+                669,
+                849
+              ],
+              "medianExcess": 8.269
+            }
+          },
+          "Leg opening": {
+            "candidates": 183,
+            "columns": 167,
+            "degrees": {
+              "sweep": [
+                11.625,
+                27.628,
+                6.197,
+                2.318,
+                3.317
+              ],
+              "edge": 6.197,
+              "adjacent": 7.321,
+              "p90": 21.138,
+              "excess": -3.3,
+              "p90Excess": 16.332
+            },
+            "nominalMm": {
+              "sweep": [
+                2.976,
+                5.952,
+                5.952,
+                1.488,
+                1.488
+              ],
+              "edge": 5.952,
+              "adjacent": 2.976,
+              "p90": 23.81,
+              "excess": 2.232,
+              "p90Excess": 20.089
+            },
+            "example": {
+              "pixel": [
+                610,
+                990
+              ],
+              "medianExcess": 33.003
+            }
+          }
+        }
+      },
+      "Rear": {
+        "gap": 7,
+        "bands": {
+          "Neckline": {
+            "candidates": 0,
+            "columns": 0
+          },
+          "Lower edge": {
+            "candidates": 0,
+            "columns": 0
+          },
+          "Waistband": {
+            "candidates": 234,
+            "columns": 234,
+            "degrees": {
+              "sweep": [
+                3.066,
+                3.802,
+                4.216,
+                3.667,
+                1.67
+              ],
+              "edge": 4.216,
+              "adjacent": 2.7,
+              "p90": 5.956,
+              "excess": 0.054,
+              "p90Excess": 3.602
+            },
+            "nominalMm": {
+              "sweep": [
+                2.976,
+                2.976,
+                4.464,
+                2.976,
+                4.464
+              ],
+              "edge": 4.464,
+              "adjacent": 2.976,
+              "p90": 7.44,
+              "excess": 1.488,
+              "p90Excess": 5.208
+            },
+            "example": {
+              "pixel": [
+                650,
+                811
+              ],
+              "medianExcess": 4.369
+            }
+          },
+          "Leg opening": {
+            "candidates": 177,
+            "columns": 147,
+            "degrees": {
+              "sweep": [
+                6.704,
+                6.254,
+                9.154,
+                13.978,
+                6.526
+              ],
+              "edge": 9.154,
+              "adjacent": 8.6,
+              "p90": 36.344,
+              "excess": 0.502,
+              "p90Excess": 26.955
+            },
+            "nominalMm": {
+              "sweep": [
+                4.464,
+                8.929,
+                4.464,
+                2.976,
+                2.976
+              ],
+              "edge": 4.464,
+              "adjacent": 4.464,
+              "p90": 10.417,
+              "excess": 0.744,
+              "p90Excess": 6.25
+            },
+            "example": {
+              "pixel": [
+                530,
+                1015
+              ],
+              "medianExcess": 40.257
+            }
+          }
+        }
+      }
+    }
+  },
+  "mara": {
+    "key": "ac137e5eeff3647e9ba5bd857a65555901de5420605c29cfb7a52af44f6ef735",
+    "report": "279bde0b477a95a55b715b509fe5a800fa60014a7653a9771ace316a5b7a3d6c",
+    "field": "76abd253b6723baba93d405b9d56b6b720daa90de11062aa6cd2e0117edbff87",
+    "normals": "colour prediction",
+    "views": {
+      "Front": {
+        "gap": 7,
+        "bands": {
+          "Neckline": {
+            "candidates": 207,
+            "columns": 207,
+            "degrees": {
+              "sweep": [
+                1.687,
+                2.267,
+                2.893,
+                2.939,
+                3.317
+              ],
+              "edge": 2.893,
+              "adjacent": 2.474,
+              "p90": 4.953,
+              "excess": 0.076,
+              "p90Excess": 0.994
+            },
+            "nominalMm": {
+              "sweep": [
+                4.464,
+                4.464,
+                8.929,
+                4.464,
+                4.464
+              ],
+              "edge": 8.929,
+              "adjacent": 5.208,
+              "p90": 19.345,
+              "excess": 2.232,
+              "p90Excess": 17.857
+            },
+            "example": {
+              "pixel": [
+                566,
+                548
+              ],
+              "medianExcess": 2.614
+            }
+          },
+          "Lower edge": {
+            "candidates": 207,
+            "columns": 207,
+            "degrees": {
+              "sweep": [
+                19.83,
+                4.721,
+                2.746,
+                3.95,
+                3.341
+              ],
+              "edge": 2.746,
+              "adjacent": 12.326,
+              "p90": 4.174,
+              "excess": -10.01,
+              "p90Excess": 1.365
+            },
+            "nominalMm": {
+              "sweep": [
+                1.488,
+                2.976,
+                1.488,
+                1.488,
+                1.488
+              ],
+              "edge": 1.488,
+              "adjacent": 1.488,
+              "p90": 4.464,
+              "excess": 0.0,
+              "p90Excess": 2.976
+            },
+            "example": {
+              "pixel": [
+                538,
+                621
+              ],
+              "medianExcess": 1.481
+            }
+          },
+          "Waistband": {
+            "candidates": 241,
+            "columns": 241,
+            "degrees": {
+              "sweep": [
+                1.519,
+                1.481,
+                1.441,
+                1.59,
+                1.701
+              ],
+              "edge": 1.441,
+              "adjacent": 1.557,
+              "p90": 2.352,
+              "excess": -0.172,
+              "p90Excess": 0.954
+            },
+            "nominalMm": {
+              "sweep": [
+                2.976,
+                2.976,
+                1.488,
+                1.488,
+                1.488
+              ],
+              "edge": 1.488,
+              "adjacent": 2.232,
+              "p90": 4.464,
+              "excess": -0.0,
+              "p90Excess": 2.976
+            },
+            "example": {
+              "pixel": [
+                575,
+                860
+              ],
+              "medianExcess": 1.448
+            }
+          },
+          "Leg opening": {
+            "candidates": 241,
+            "columns": 212,
+            "degrees": {
+              "sweep": [
+                3.947,
+                8.604,
+                17.001,
+                6.826,
+                3.394
+              ],
+              "edge": 17.001,
+              "adjacent": 4.585,
+              "p90": 77.187,
+              "excess": 13.01,
+              "p90Excess": 69.989
+            },
+            "nominalMm": {
+              "sweep": [
+                4.464,
+                4.464,
+                2.976,
+                1.488,
+                2.232
+              ],
+              "edge": 2.976,
+              "adjacent": 3.72,
+              "p90": 10.417,
+              "excess": -0.744,
+              "p90Excess": 3.72
+            },
+            "example": {
+              "pixel": [
+                544,
+                989
+              ],
+              "medianExcess": 97.383
+            }
+          }
+        }
+      },
+      "Rear": {
+        "gap": 7,
+        "bands": {
+          "Neckline": {
+            "candidates": 0,
+            "columns": 0
+          },
+          "Lower edge": {
+            "candidates": 0,
+            "columns": 0
+          },
+          "Waistband": {
+            "candidates": 241,
+            "columns": 241,
+            "degrees": {
+              "sweep": [
+                3.69,
+                4.0,
+                3.447,
+                2.018,
+                1.507
+              ],
+              "edge": 3.447,
+              "adjacent": 2.608,
+              "p90": 7.906,
+              "excess": 0.884,
+              "p90Excess": 5.016
+            },
+            "nominalMm": {
+              "sweep": [
+                2.976,
+                5.952,
+                5.952,
+                5.952,
+                5.952
+              ],
+              "edge": 5.952,
+              "adjacent": 4.464,
+              "p90": 8.929,
+              "excess": 1.488,
+              "p90Excess": 5.208
+            },
+            "example": {
+              "pixel": [
+                633,
+                802
+              ],
+              "medianExcess": 7.229
+            }
+          },
+          "Leg opening": {
+            "candidates": 241,
+            "columns": 175,
+            "degrees": {
+              "sweep": [
+                3.836,
+                4.123,
+                4.576,
+                5.016,
+                5.944
+              ],
+              "edge": 4.576,
+              "adjacent": 5.134,
+              "p90": 11.505,
+              "excess": -0.126,
+              "p90Excess": 2.074
+            },
+            "nominalMm": {
+              "sweep": [
+                4.464,
+                4.464,
+                5.952,
+                5.952,
+                7.44
+              ],
+              "edge": 5.952,
+              "adjacent": 5.952,
+              "p90": 22.619,
+              "excess": 0.0,
+              "p90Excess": 13.393
+            },
+            "example": {
+              "pixel": [
+                601,
+                1018
+              ],
+              "medianExcess": 3.727
+            }
+          }
+        }
+      }
+    }
+  },
+  "ivar": {
+    "key": "ba36a46997291fb9e98b92380183f2c360f1c3e48717a01917ac1853cd7c62ed",
+    "report": "ca6879d108fe929dc649cfce332241ce0237c4605d720f4d0a43cab8f8ff2396",
+    "field": "70e39634f2a3d4424cff0f69d21ce200471f10db6c956fa155fa7b9d011206be",
+    "normals": "colour prediction",
+    "views": {
+      "Front": {
+        "gap": 7,
+        "bands": {
+          "Neckline": {
+            "candidates": 201,
+            "columns": 201,
+            "degrees": {
+              "sweep": [
+                5.691,
+                4.318,
+                4.433,
+                4.04,
+                3.06
+              ],
+              "edge": 4.433,
+              "adjacent": 4.214,
+              "p90": 6.686,
+              "excess": 0.052,
+              "p90Excess": 2.121
+            },
+            "nominalMm": {
+              "sweep": [
+                2.976,
+                2.976,
+                2.976,
+                2.976,
+                2.976
+              ],
+              "edge": 2.976,
+              "adjacent": 3.72,
+              "p90": 5.952,
+              "excess": -0.0,
+              "p90Excess": 3.72
+            },
+            "example": {
+              "pixel": [
+                573,
+                443
+              ],
+              "medianExcess": 2.969
+            }
+          },
+          "Lower edge": {
+            "candidates": 201,
+            "columns": 201,
+            "degrees": {
+              "sweep": [
+                3.357,
+                13.259,
+                7.607,
+                2.592,
+                2.324
+              ],
+              "edge": 7.607,
+              "adjacent": 2.758,
+              "p90": 17.075,
+              "excess": 4.884,
+              "p90Excess": 13.7
+            },
+            "nominalMm": {
+              "sweep": [
+                1.488,
+                2.976,
+                1.488,
+                1.488,
+                1.488
+              ],
+              "edge": 1.488,
+              "adjacent": 2.232,
+              "p90": 5.952,
+              "excess": 0.0,
+              "p90Excess": 3.72
+            },
+            "example": {
+              "pixel": [
+                645,
+                596
+              ],
+              "medianExcess": 15.158
+            }
+          },
+          "Waistband": {
+            "candidates": 233,
+            "columns": 233,
+            "degrees": {
+              "sweep": [
+                3.94,
+                4.239,
+                9.041,
+                6.667,
+                1.918
+              ],
+              "edge": 9.041,
+              "adjacent": 3.492,
+              "p90": 11.567,
+              "excess": 5.452,
+              "p90Excess": 9.817
+            },
+            "nominalMm": {
+              "sweep": [
+                2.976,
+                2.976,
+                1.488,
+                1.488,
+                1.488
+              ],
+              "edge": 1.488,
+              "adjacent": 2.232,
+              "p90": 5.952,
+              "excess": 0.0,
+              "p90Excess": 2.976
+            },
+            "example": {
+              "pixel": [
+                522,
+                852
+              ],
+              "medianExcess": 11.516
+            }
+          },
+          "Leg opening": {
+            "candidates": 188,
+            "columns": 188,
+            "degrees": {
+              "sweep": [
+                19.908,
+                17.209,
+                2.654,
+                3.094,
+                4.004
+              ],
+              "edge": 2.654,
+              "adjacent": 12.668,
+              "p90": 7.05,
+              "excess": -7.96,
+              "p90Excess": -1.178
+            },
+            "nominalMm": {
+              "sweep": [
+                4.464,
+                8.929,
+                4.464,
+                1.488,
+                1.488
+              ],
+              "edge": 4.464,
+              "adjacent": 3.348,
+              "p90": 25.298,
+              "excess": 1.488,
+              "p90Excess": 20.312
+            },
+            "example": {
+              "pixel": [
+                626,
+                958
+              ],
+              "medianExcess": -0.297
+            }
+          }
+        }
+      },
+      "Rear": {
+        "gap": 7,
+        "bands": {
+          "Neckline": {
+            "candidates": 0,
+            "columns": 0
+          },
+          "Lower edge": {
+            "candidates": 0,
+            "columns": 0
+          },
+          "Waistband": {
+            "candidates": 233,
+            "columns": 233,
+            "degrees": {
+              "sweep": [
+                5.18,
+                3.139,
+                4.349,
+                3.258,
+                1.458
+              ],
+              "edge": 4.349,
+              "adjacent": 3.469,
+              "p90": 5.334,
+              "excess": 0.672,
+              "p90Excess": 3.061
+            },
+            "nominalMm": {
+              "sweep": [
+                2.976,
+                2.976,
+                2.976,
+                4.464,
+                2.976
+              ],
+              "edge": 2.976,
+              "adjacent": 2.976,
+              "p90": 5.952,
+              "excess": -0.744,
+              "p90Excess": 2.976
+            },
+            "example": {
+              "pixel": [
+                495,
+                804
+              ],
+              "medianExcess": 3.424
+            }
+          },
+          "Leg opening": {
+            "candidates": 135,
+            "columns": 135,
+            "degrees": {
+              "sweep": [
+                5.831,
+                5.238,
+                6.216,
+                15.167,
+                12.418
+              ],
+              "edge": 6.216,
+              "adjacent": 10.484,
+              "p90": 21.156,
+              "excess": -3.125,
+              "p90Excess": 10.576
+            },
+            "nominalMm": {
+              "sweep": [
+                5.952,
+                8.929,
+                7.441,
+                5.952,
+                2.976
+              ],
+              "edge": 7.441,
+              "adjacent": 4.464,
+              "p90": 23.809,
+              "excess": 3.72,
+              "p90Excess": 18.601
+            },
+            "example": {
+              "pixel": [
+                623,
+                1008
+              ],
+              "medianExcess": 12.448
+            }
+          }
+        }
+      }
+    }
+  },
+  "ren": {
+    "key": "9d60959f326080d14763ed0dcc8d8895976055133ddaafab172255fe1a7f50ee",
+    "report": "e0e70c0004fbd16e819bbc5b4c200b60935ba66d7494f08547f4f561a539001b",
+    "field": "66eb2f915df94b7d8f5eec7f4c71a7f849f9c863a68a5a66b4a441cd55b3fda7",
+    "normals": "colour prediction",
+    "views": {
+      "Front": {
+        "gap": 7,
+        "bands": {
+          "Neckline": {
+            "candidates": 202,
+            "columns": 202,
+            "degrees": {
+              "sweep": [
+                1.243,
+                1.581,
+                1.892,
+                2.172,
+                2.709
+              ],
+              "edge": 1.892,
+              "adjacent": 1.878,
+              "p90": 3.465,
+              "excess": -0.146,
+              "p90Excess": 1.044
+            },
+            "nominalMm": {
+              "sweep": [
+                4.464,
+                4.464,
+                4.464,
+                5.952,
+                4.464
+              ],
+              "edge": 4.464,
+              "adjacent": 4.464,
+              "p90": 10.417,
+              "excess": 0.0,
+              "p90Excess": 5.134
+            },
+            "example": {
+              "pixel": [
+                553,
+                562
+              ],
+              "medianExcess": 1.143
+            }
+          },
+          "Lower edge": {
+            "candidates": 202,
+            "columns": 202,
+            "degrees": {
+              "sweep": [
+                31.055,
+                3.256,
+                1.73,
+                2.276,
+                2.58
+              ],
+              "edge": 1.73,
+              "adjacent": 16.62,
+              "p90": 4.683,
+              "excess": -15.738,
+              "p90Excess": 0.575
+            },
+            "nominalMm": {
+              "sweep": [
+                1.488,
+                1.488,
+                1.488,
+                1.488,
+                1.488
+              ],
+              "edge": 1.488,
+              "adjacent": 1.488,
+              "p90": 2.976,
+              "excess": -0.744,
+              "p90Excess": 2.232
+            },
+            "example": {
+              "pixel": [
+                552,
+                637
+              ],
+              "medianExcess": 1.123
+            }
+          },
+          "Waistband": {
+            "candidates": 236,
+            "columns": 236,
+            "degrees": {
+              "sweep": [
+                2.606,
+                2.312,
+                1.966,
+                1.637,
+                1.214
+              ],
+              "edge": 1.966,
+              "adjacent": 1.955,
+              "p90": 2.696,
+              "excess": -0.057,
+              "p90Excess": 0.781
+            },
+            "nominalMm": {
+              "sweep": [
+                2.976,
+                2.976,
+                2.976,
+                2.976,
+                2.976
+              ],
+              "edge": 2.976,
+              "adjacent": 2.976,
+              "p90": 5.952,
+              "excess": -0.0,
+              "p90Excess": 2.976
+            },
+            "example": {
+              "pixel": [
+                636,
+                871
+              ],
+              "medianExcess": 1.005
+            }
+          },
+          "Leg opening": {
+            "candidates": 236,
+            "columns": 193,
+            "degrees": {
+              "sweep": [
+                3.969,
+                6.381,
+                10.45,
+                7.753,
+                4.377
+              ],
+              "edge": 10.45,
+              "adjacent": 6.136,
+              "p90": 82.391,
+              "excess": 1.697,
+              "p90Excess": 74.271
+            },
+            "nominalMm": {
+              "sweep": [
+                4.464,
+                5.952,
+                2.976,
+                1.488,
+                2.976
+              ],
+              "edge": 2.976,
+              "adjacent": 3.72,
+              "p90": 7.44,
+              "excess": -0.744,
+              "p90Excess": 2.976
+            },
+            "example": {
+              "pixel": [
+                588,
+                1010
+              ],
+              "medianExcess": 103.298
+            }
+          }
+        }
+      },
+      "Rear": {
+        "gap": 7,
+        "bands": {
+          "Neckline": {
+            "candidates": 0,
+            "columns": 0
+          },
+          "Lower edge": {
+            "candidates": 0,
+            "columns": 0
+          },
+          "Waistband": {
+            "candidates": 235,
+            "columns": 235,
+            "degrees": {
+              "sweep": [
+                2.033,
+                1.925,
+                3.011,
+                3.186,
+                2.055
+              ],
+              "edge": 3.011,
+              "adjacent": 2.098,
+              "p90": 7.004,
+              "excess": 1.049,
+              "p90Excess": 4.454
+            },
+            "nominalMm": {
+              "sweep": [
+                4.464,
+                2.976,
+                4.464,
+                2.976,
+                4.464
+              ],
+              "edge": 4.464,
+              "adjacent": 4.464,
+              "p90": 7.441,
+              "excess": 0.0,
+              "p90Excess": 3.72
+            },
+            "example": {
+              "pixel": [
+                511,
+                825
+              ],
+              "medianExcess": 6.225
+            }
+          },
+          "Leg opening": {
+            "candidates": 141,
+            "columns": 130,
+            "degrees": {
+              "sweep": [
+                3.463,
+                3.796,
+                4.301,
+                5.429,
+                6.351
+              ],
+              "edge": 4.301,
+              "adjacent": 5.022,
+              "p90": 8.448,
+              "excess": -0.508,
+              "p90Excess": 0.56
+            },
+            "nominalMm": {
+              "sweep": [
+                2.976,
+                2.976,
+                4.464,
+                5.952,
+                7.44
+              ],
+              "edge": 4.464,
+              "adjacent": 5.208,
+              "p90": 11.905,
+              "excess": -0.744,
+              "p90Excess": 2.976
+            },
+            "example": {
+              "pixel": [
+                640,
+                1010
+              ],
+              "medianExcess": 0.882
+            }
+          }
+        }
+      }
+    }
+  },
+  "sanaa": {
+    "key": "cc54d8a2ff9226ff2c2fb385584ccad0e7c6de07a3f4fd22c50ae994e00d3289",
+    "report": "41f7db4cd57bac4a011eac58e0cbec1418fe6ee3ede6c74b0185f67ed9bdca6b",
+    "field": "4449ce8f481a722309a8983444c37c518e28f55b5e0f4eaeaa8961ae09f2b269",
+    "normals": "colour prediction",
+    "views": {
+      "Front": {
+        "gap": 7,
+        "bands": {
+          "Neckline": {
+            "candidates": 199,
+            "columns": 192,
+            "degrees": {
+              "sweep": [
+                0.846,
+                1.028,
+                2.64,
+                2.329,
+                1.792
+              ],
+              "edge": 2.64,
+              "adjacent": 1.316,
+              "p90": 18.385,
+              "excess": 1.39,
+              "p90Excess": 15.928
+            },
+            "nominalMm": {
+              "sweep": [
+                7.44,
+                7.441,
+                10.417,
+                7.44,
+                5.952
+              ],
+              "edge": 10.417,
+              "adjacent": 6.696,
+              "p90": 20.833,
+              "excess": 2.976,
+              "p90Excess": 14.881
+            },
+            "example": {
+              "pixel": [
+                562,
+                535
+              ],
+              "medianExcess": 46.549
+            }
+          },
+          "Lower edge": {
+            "candidates": 199,
+            "columns": 199,
+            "degrees": {
+              "sweep": [
+                9.979,
+                38.632,
+                36.253,
+                7.116,
+                8.904
+              ],
+              "edge": 36.253,
+              "adjacent": 9.24,
+              "p90": 71.359,
+              "excess": 27.807,
+              "p90Excess": 56.954
+            },
+            "nominalMm": {
+              "sweep": [
+                10.417,
+                19.345,
+                7.44,
+                5.952,
+                4.464
+              ],
+              "edge": 7.44,
+              "adjacent": 7.44,
+              "p90": 22.321,
+              "excess": 0.744,
+              "p90Excess": 10.417
+            },
+            "example": {
+              "pixel": [
+                475,
+                660
+              ],
+              "medianExcess": 64.512
+            }
+          },
+          "Waistband": {
+            "candidates": 233,
+            "columns": 233,
+            "degrees": {
+              "sweep": [
+                10.462,
+                11.279,
+                11.636,
+                14.306,
+                2.794
+              ],
+              "edge": 11.636,
+              "adjacent": 7.048,
+              "p90": 15.774,
+              "excess": 5.22,
+              "p90Excess": 9.358
+            },
+            "nominalMm": {
+              "sweep": [
+                4.464,
+                8.929,
+                8.929,
+                1.488,
+                2.976
+              ],
+              "edge": 8.929,
+              "adjacent": 2.976,
+              "p90": 13.393,
+              "excess": 5.208,
+              "p90Excess": 9.673
+            },
+            "example": {
+              "pixel": [
+                575,
+                862
+              ],
+              "medianExcess": 11.119
+            }
+          },
+          "Leg opening": {
+            "candidates": 233,
+            "columns": 216,
+            "degrees": {
+              "sweep": [
+                8.526,
+                11.071,
+                94.452,
+                14.4,
+                10.545
+              ],
+              "edge": 94.452,
+              "adjacent": 9.428,
+              "p90": 110.845,
+              "excess": 84.176,
+              "p90Excess": 101.422
+            },
+            "nominalMm": {
+              "sweep": [
+                8.929,
+                20.089,
+                5.952,
+                7.44,
+                4.464
+              ],
+              "edge": 5.952,
+              "adjacent": 5.952,
+              "p90": 14.881,
+              "excess": -0.744,
+              "p90Excess": 5.208
+            },
+            "example": {
+              "pixel": [
+                599,
+                982
+              ],
+              "medianExcess": 102.365
+            }
+          }
+        }
+      },
+      "Rear": {
+        "gap": 7,
+        "bands": {
+          "Neckline": {
+            "candidates": 0,
+            "columns": 0
+          },
+          "Lower edge": {
+            "candidates": 0,
+            "columns": 0
+          },
+          "Waistband": {
+            "candidates": 232,
+            "columns": 232,
+            "degrees": {
+              "sweep": [
+                7.154,
+                4.533,
+                9.321,
+                6.638,
+                3.17
+              ],
+              "edge": 9.321,
+              "adjacent": 5.541,
+              "p90": 24.033,
+              "excess": 6.489,
+              "p90Excess": 17.678
+            },
+            "nominalMm": {
+              "sweep": [
+                4.464,
+                2.976,
+                5.952,
+                5.952,
+                7.44
+              ],
+              "edge": 5.952,
+              "adjacent": 5.952,
+              "p90": 8.929,
+              "excess": 0.0,
+              "p90Excess": 4.464
+            },
+            "example": {
+              "pixel": [
+                677,
+                779
+              ],
+              "medianExcess": 18.231
+            }
+          },
+          "Leg opening": {
+            "candidates": 114,
+            "columns": 110,
+            "degrees": {
+              "sweep": [
+                4.755,
+                7.69,
+                6.435,
+                9.353,
+                10.621
+              ],
+              "edge": 6.435,
+              "adjacent": 7.746,
+              "p90": 13.854,
+              "excess": -1.92,
+              "p90Excess": 2.921
+            },
+            "nominalMm": {
+              "sweep": [
+                5.952,
+                8.185,
+                8.185,
+                5.952,
+                10.417
+              ],
+              "edge": 8.185,
+              "adjacent": 8.929,
+              "p90": 17.857,
+              "excess": 0.0,
+              "p90Excess": 5.208
+            },
+            "example": {
+              "pixel": [
+                641,
+                1003
+              ],
+              "medianExcess": 5.164
+            }
+          }
+        }
+      }
+    }
+  },
+  "lev": {
+    "key": "2cd569e9a79304ddce4f0c004b6fe9d51e8c25dab0d148909fadb16af3beaa34",
+    "report": "fde9f7ddaf91feb336acb3fcbaaf69d2884fd6779fe83cd46923bf5d9a73b4cb",
+    "field": "0a0e736278670300d09fc3bdeb387de5ea765474c7a7129effad4b6072115930",
+    "normals": "plane-6mm-v1",
+    "views": {
+      "Front": {
+        "gap": 7,
+        "bands": {
+          "Neckline": {
+            "candidates": 208,
+            "columns": 208,
+            "degrees": {
+              "sweep": [
+                3.439,
+                4.405,
+                4.25,
+                3.865,
+                3.524
+              ],
+              "edge": 4.25,
+              "adjacent": 4.068,
+              "p90": 9.529,
+              "excess": 0.326,
+              "p90Excess": 5.06
+            },
+            "nominalMm": {
+              "sweep": [
+                4.464,
+                5.952,
+                4.464,
+                5.952,
+                4.464
+              ],
+              "edge": 4.464,
+              "adjacent": 5.208,
+              "p90": 8.929,
+              "excess": -0.0,
+              "p90Excess": 4.464
+            },
+            "example": {
+              "pixel": [
+                561,
+                470
+              ],
+              "medianExcess": 7.301
+            }
+          },
+          "Lower edge": {
+            "candidates": 208,
+            "columns": 208,
+            "degrees": {
+              "sweep": [
+                6.984,
+                5.111,
+                2.746,
+                4.044,
+                3.293
+              ],
+              "edge": 2.746,
+              "adjacent": 5.872,
+              "p90": 6.432,
+              "excess": -3.21,
+              "p90Excess": 1.343
+            },
+            "nominalMm": {
+              "sweep": [
+                1.488,
+                1.488,
+                1.488,
+                1.488,
+                1.488
+              ],
+              "edge": 1.488,
+              "adjacent": 1.86,
+              "p90": 4.464,
+              "excess": -0.0,
+              "p90Excess": 2.976
+            },
+            "example": {
+              "pixel": [
+                581,
+                596
+              ],
+              "medianExcess": 2.851
+            }
+          },
+          "Waistband": {
+            "candidates": 244,
+            "columns": 244,
+            "degrees": {
+              "sweep": [
+                3.31,
+                3.639,
+                4.252,
+                5.047,
+                5.15
+              ],
+              "edge": 4.252,
+              "adjacent": 4.484,
+              "p90": 14.352,
+              "excess": 0.163,
+              "p90Excess": 4.557
+            },
+            "nominalMm": {
+              "sweep": [
+                2.976,
+                2.976,
+                2.976,
+                2.976,
+                2.976
+              ],
+              "edge": 2.976,
+              "adjacent": 2.976,
+              "p90": 5.952,
+              "excess": -0.0,
+              "p90Excess": 3.72
+            },
+            "example": {
+              "pixel": [
+                478,
+                868
+              ],
+              "medianExcess": 15.921
+            }
+          },
+          "Leg opening": {
+            "candidates": 170,
+            "columns": 170,
+            "degrees": {
+              "sweep": [
+                4.828,
+                3.828,
+                2.874,
+                3.171,
+                3.377
+              ],
+              "edge": 2.874,
+              "adjacent": 4.733,
+              "p90": 7.901,
+              "excess": -1.12,
+              "p90Excess": 1.955
+            },
+            "nominalMm": {
+              "sweep": [
+                1.488,
+                1.488,
+                1.488,
+                1.488,
+                1.488
+              ],
+              "edge": 1.488,
+              "adjacent": 2.232,
+              "p90": 4.464,
+              "excess": 0.0,
+              "p90Excess": 2.976
+            },
+            "example": {
+              "pixel": [
+                651,
+                958
+              ],
+              "medianExcess": 2.759
+            }
+          }
+        }
+      },
+      "Rear": {
+        "gap": 7,
+        "bands": {
+          "Neckline": {
+            "candidates": 0,
+            "columns": 0
+          },
+          "Lower edge": {
+            "candidates": 0,
+            "columns": 0
+          },
+          "Waistband": {
+            "candidates": 244,
+            "columns": 244,
+            "degrees": {
+              "sweep": [
+                5.533,
+                4.836,
+                4.495,
+                4.936,
+                6.06
+              ],
+              "edge": 4.495,
+              "adjacent": 6.548,
+              "p90": 12.358,
+              "excess": -2.124,
+              "p90Excess": 3.873
+            },
+            "nominalMm": {
+              "sweep": [
+                2.976,
+                2.976,
+                4.464,
+                4.464,
+                4.464
+              ],
+              "edge": 4.464,
+              "adjacent": 4.464,
+              "p90": 10.417,
+              "excess": 0.744,
+              "p90Excess": 5.208
+            },
+            "example": {
+              "pixel": [
+                629,
+                830
+              ],
+              "medianExcess": 9.149
+            }
+          },
+          "Leg opening": {
+            "candidates": 65,
+            "columns": 65,
+            "degrees": {
+              "sweep": [
+                5.481,
+                6.504,
+                7.284,
+                7.599,
+                8.332
+              ],
+              "edge": 7.284,
+              "adjacent": 7.007,
+              "p90": 9.641,
+              "excess": -0.136,
+              "p90Excess": 3.44
+            },
+            "nominalMm": {
+              "sweep": [
+                4.464,
+                4.464,
+                4.464,
+                7.44,
+                8.929
+              ],
+              "edge": 4.464,
+              "adjacent": 6.696,
+              "p90": 8.929,
+              "excess": -1.488,
+              "p90Excess": 2.976
+            },
+            "example": {
+              "pixel": [
+                462,
+                1001
+              ],
+              "medianExcess": 3.161
+            }
+          }
+        }
+      }
+    }
+  }
+}

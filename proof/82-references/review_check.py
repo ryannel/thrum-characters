@@ -172,6 +172,21 @@ def check(browser, names, full=False):
             page = visit("references/?study=offset&person=" + name)
             assert "below head" in page.locator(".readout").first.inner_text()
             page.close()
+        if "mask-edges" in index[name]:
+            page = visit("references/?study=edges&person=" + name, 390)
+            assert page.locator("#bend").is_visible()
+            trace = page.locator(
+                "#edgeNumbers a", has_text="Rear · Waistband"
+            ).get_attribute("href")
+            page.close()
+            page = visit("references/" + trace)
+            assert "11 columns" in page.locator("#note").input_value()
+            assert page.locator(".view").last.input_value() == "Rear"
+            assert page.locator("figure i").first.is_visible()
+            page.locator(".channel").last.select_option("depth")
+            page.wait_for_selector("#bend", state="hidden")
+            assert page.locator("figure i").first.is_visible()
+            page.close()
         if "body-warp" in index[name]:
             page = visit("references/?study=bodyskin&person=" + name, 390)
             assert "RGB gap" in page.locator("#bandscore").inner_text()

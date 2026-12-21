@@ -102,3 +102,15 @@ th:first-child,td:first-child{text-align:left}
 #sampling{margin:0 0 12px;font-variant-numeric:tabular-nums;font-size:13px}
 #bandscore{color:var(--quiet);flex:1 1 540px}
 #origin{border:1px solid var(--line);border-radius:6px;padding:7px 10px}
+#bend{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:10px 0;color:var(--quiet);font-size:13px}
+#bend span{display:inline-flex;gap:5px;align-items:center}
+#bend span::before{content:"";width:13px;height:13px;background:var(--tone);border:1px solid #485657;border-radius:4px}
+#bend span:nth-of-type(1){--tone:#182c37}
+#bend span:nth-of-type(2){--tone:#33b0a3}
+#bend span:nth-of-type(3){--tone:#ffcd7e}
+#bend span:nth-of-type(4){--tone:#f86260}
+#bend span:nth-of-type(5){--tone:#ffebef}
+#bend span:nth-of-type(6){--tone:black}
+#bend small{font-size:13px}
+#edgeNumbers{font-size:13px;font-variant-numeric:tabular-nums}
+#edgeNumbers tr[data-match=true]{background:var(--panel)}

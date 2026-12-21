@@ -1,4 +1,4 @@
-import {bodySampleQuery,patchQuery,groups,pairedDecision,regions,clamp,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery} from './state.js'
+import {edgeQuery,bodySampleQuery,patchQuery,groups,pairedDecision,regions,clamp,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery} from './state.js'
 const $=id=>document.getElementById(id)
 const names=['a','b'],angles=['u','v'],channels=['l','r']
 const pct=n=>(100*n).toFixed(1)+'%'
@@ -155,7 +155,7 @@ function draw(){
     if(s[channels[i]]==='transfer')label.push(pct(report.transfer[s[angles[i]]].portion)+' eligible colours')
     else if(f.skin)label.push(pct(f.skin)+' warm pixels')
     if(f.profile)label.push('Peak '+f.profile.peak+'% down','Projection '+(f.profile.prominence*rows[i].inputs.height).toFixed(1)+' mm*')
-    if(rows[i].inputs.normalSource&&s[channels[i]]==='normal')label.push('Derived from depth')
+    if(rows[i].inputs.normalSource&&['normal','bend'].includes(s[channels[i]]))label.push('Derived from depth')
     if(f.depthIoU)label.push('Map overlap '+pct(f.depthIoU)+' / '+pct(f.normalIoU))
     const camera=report?.rough.cameras[s[angles[i]]]
     if(camera&&report.keys[rows[i].role]===s[names[i]]&&rows[i].kind==='body'){
@@ -166,6 +166,7 @@ function draw(){
   }
   patchEvidence()
   bodyEvidence()
+  edgeLegend()
   $('status').textContent=s.on?s.on.toUpperCase()+' · pixel '+s.mx+', '+s.my:s.native?'Source pixels · display zoom':'Linked framing · '+s.region
   save()
 }
@@ -229,6 +230,7 @@ async function update(){
     if(!f||!Object.hasOwn(f.images,s[channels[i]]))throw Error('Unavailable view or channel')
     options(p.get('.view'),row.views.map(k=>[k,k]),s[angles[i]],v=>useView(i,v))
     const channelLabels={micro:'Finest residual',broad:'Broad structures',middle:'Middle band',fine:'Fine band',confidence:'Export support',skin:'Skin proxy',transfer:'Colour eligibility',canonical:'Decoded normals',four:'4 cardinal views',six:'6 with rear angles',eight:'All 8 views',nominal:'Centred on outline',shift:'Centred on skull',search:'Full mask search'}
+    channelLabels.bend='Normal change'
     options(p.get('.channel'),Object.keys(f.images).map(k=>[k,channelLabels[k]||title(k)]),s[channels[i]],v=>{
       s[channels[i]]=v
       update().catch(fail)
@@ -256,6 +258,8 @@ async function update(){
 const supportNote='Grey green marks usable directions. Amber includes uncertain edges, depth jumps and blue coverage. Pink points away from the camera. Blue lacks a registered field. The latter two have no exported direction or depth. The confidence fraction is among retained samples. Rejections are among registered samples.'
 const supportLinks=[['Body','body','bodytrust'],['Head','head','headtrust'],['Hand and foot','detail','parttrust']]
 const studies={
+  edges:['2.1   /   Colour edges','mask-edges','mask-edges','Front','Torso','Did the field retain the edge?',
+    'B shows how much the surface normal turns across a short vertical span. Change to depth to check a suspected ridge. The table links to the strongest strip at each boundary. An anatomical fold and a colour edge can coincide.','colour','bend'],
   cheekturn:['2.4   /   Cheek across angles','skin-facing','skin-turned','L 45','Fit','What repeats on the same head?',
     'A is the front. B is the near cheek from the selected oblique. Anatomical landmarks predict a local affine map. Only broad structure steers the final translation. Select a band on both sides or mark a point to trace it to both sources.'],
   cheektest:['2.4   /   Same cheek resampled','skin-facing','skin-repeat','L 45','Fit','What does resampling alone cost?',
@@ -431,8 +435,42 @@ function table(id,caption,columns,lines){
   const body=t.createTBody()
   for(const cells of lines){
     const r=body.insertRow()
-    for(const value of cells)r.insertCell().textContent=value
+    for(const value of cells)r.insertCell().append(value)
   }
+}
+function edgeLegend(){
+  const signals=rows.flatMap((row,i)=>{
+    if(!row.edges||s[channels[i]]!=='bend')return []
+    return [names[i].toUpperCase()+' · '+row.edges[s[angles[i]]].gap+' px · '+(row.inputs.normalSource?'derived from depth':'separate prediction')]
+  })
+  $('bend').hidden=!signals.length
+  $('span').textContent=signals.join('   /   ')
+  for(const tr of $('edgeNumbers').querySelectorAll('tbody tr'))tr.dataset.match=String(s.u===s.v&&tr.dataset.angle===s.u)
+}
+function showEdges(){
+  if(!rows[0].edges||s.a!==s.b)return
+  const row=rows[0],lines=[],angles=[]
+  const header='Vertical pairs span 0.4% of stature. Compare each blue crossing to the same interval two spans above and below. Excess is the median paired difference. Distances use nominal depth. All measured endpoints are low confidence. Select an edge to mark its strongest 11-column strip.'
+  for(const angle of row.views){
+    for(const band of ['Neckline','Lower edge','Waistband','Leg opening']){
+      const record=row.edges[angle].bands[band]
+      if(!record.columns)continue
+      let label=angle+' · '+band
+      if(record.example){
+        const link=document.createElement('a')
+        link.textContent=label+' ↗'
+        link.href=url(edgeQuery(s.person,s.a,row,angle,band))
+        label=link
+      }
+      const {degrees:d,nominalMm:m}=record
+      lines.push([label,record.columns,...[d.edge,d.adjacent,d.excess,d.p90].map(x=>x.toFixed(1)+'°'),m.edge.toFixed(1)+' mm',m.excess.toFixed(1)+' mm'])
+      angles.push(angle)
+    }
+  }
+  if(!lines.length)return
+  $('edgeTable').hidden=false
+  table('edgeNumbers',header,['Angle and edge','Columns','Median turn','Nearby','Excess','90th pct.','Depth change','Depth excess'],lines)
+  for(const [i,tr] of [...$('edgeNumbers').querySelectorAll('tbody tr')].entries())tr.dataset.angle=angles[i]
 }
 function bodyEvidence(){
   if(!['bodyskin','bodycontrol'].includes(s.study))return
@@ -521,6 +559,7 @@ function renderReport(){
   if(catalog[s.person]['survey-approved']?.report===wrapper.report)button($('tabs'),'Surface coverage ↗',()=>openStudy('selected'))
   else if(catalog[s.person]['survey-contour']&&catalog[s.person].contour?.key===report.keys.contour)button($('tabs'),'Surface coverage ↗',()=>openStudy('footprint'))
   if(catalog[s.person]['body-source']?.report===wrapper.report)button($('tabs'),'Body samples ↗',()=>openStudy('bodyskin'))
+  if(catalog[s.person]['mask-edges']?.report===wrapper.report)button($('tabs'),'Colour edges ↗',()=>openStudy('edges'))
   if(catalog[s.person]['skin-facing']?.source===report.keys.head)button($('tabs'),'Cheek angles ↗',()=>openStudy('cheekturn'))
   if(catalog[s.person]['confidence-body']?.report===wrapper.report)button($('tabs'),'Field support ↗',()=>openStudy('bodytrust'))
   if(catalog[s.person].projection?.report===wrapper.report)button($('tabs'),'Centring ↗',()=>openStudy('offset'))
@@ -595,6 +634,7 @@ function findings(){
     ['Keep the open back','On Orla, the V masks leave about 70% of the rough body eligible for colour. Edited swimwear reaches 61% and exposes more of the central neckline.','?study=cutsurface','Compare coverage'],
     ['Trust the head for marks','All 21 front and oblique faces scored highest with their own guide among seven. The crossing lines on Ivar’s cheek still disappear on his body sheet.','?set='+ivar+'&tab=skin','Inspect the scar'],
     ['Check the weaker transfer','Only 58% of Sanaa’s rough body is eligible for colour. Just 11% of the hip sides qualify. Use the marked conflicts to compare the original pixels.','?study=selected&person=sanaa','Inspect Sanaa’s coverage'],
+    ['Look for residual seams','The middle neckline is usually smooth. On Sanaa the normal turns 36° across the lower edge of the top and 94° at the front leg opening. Keep these areas uncertain.','?study=edges&person=sanaa&region=Hips','Check the edge in the field'],
     ['Read the actual turn','Lev’s front obliques fit nearer 28° than 45°. His left view scores only 0.011 higher against his guide than against Ivar’s.','?set=c9919b157bd0045c73dd5cfa38a6ba1c6eda90c2e934c4b9b25d9fbf759e8ff6&tab=face&u=L+45&v=L+45','Compare Lev to his guide'],
     ['Keep eight colour angles','A second usable angle covers 45% of Orla’s rough body with eight views, 27% with six. Rough fits still cut through wrists.','?study=footprint&l=six&r=eight','Inspect repeat coverage'],
     ['Check camera centres','Moving the camera 19 pixels removes much of Ivar’s outline error. The same rule hurts Mara’s right oblique.','?study=offset&person=ivar','Hold the mesh fixed'],
@@ -766,7 +806,7 @@ async function start(){
       $('set').dataset.approved='false'
       $('verdict').textContent=title(s.person)+' · Mixed comparison'
     }
-  }else if(s.person==='orla'&&!rows.some(r=>r.survey||r.projection||r.patch||r.bodySamples||r.role.startsWith('confidence-'))){
+  }else if(s.person==='orla'&&!rows.some(r=>r.survey||r.projection||r.patch||r.bodySamples||r.edges||r.role.startsWith('confidence-'))){
     for(const [text,href] of [
       ['Filtered slopes','/sculpt/?a=a316f22c3ea79eac02c61c665071fc105ea5db5c13d3f7ef40d9fa2277162dec&b=7162f35137a8fe1b4668343dbf042112e4d25797daffe9bca51ee9bcd6ccaf92&v=1&mode=errors&source=mask'],
       ['Known directions','/sculpt/?a=831717675b307525476b143938bd6a360328c9c0927db50fbbdd6ba1a2c6dc9c&b=bdc3350146b60c9aeef801447f5541dcc4e0088614db3d9e7aacbf510aa3f570&v=11&mode=normal&source=normal'],
@@ -784,6 +824,7 @@ async function start(){
     }
   }
   showSurvey()
+  showEdges()
   $('support').hidden=!rows.some(r=>r.role.startsWith('confidence-'))
   $('sync').setAttribute('aria-pressed',String(!s.free))
   $('sync').onclick=()=>{

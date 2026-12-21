@@ -535,6 +535,44 @@ class RegistryTest(unittest.TestCase):
 
 
 class TransferTest(unittest.TestCase):
+    def test_matched_material_edge_reports_a_known_turn_and_rejects_occlusion(self):
+        study = local("seam_review")
+        # A 60-degree crease is exactly on the upper blue edge. The reverse
+        # colour transition has no geometrical effect. Only the first may score.
+        height, width = 1000, 220
+        normals = np.zeros((height, width, 3), "f")
+        normals[:, :, 2] = 1
+        normals[230:] = [np.sqrt(0.75), 0, 0.5]
+        blue = np.zeros((height, width), bool)
+        blue[230:310] = True
+        depth = np.zeros((height, width), "f")
+        depth[230:] = 0.012
+        valid = np.ones_like(blue)
+        all_fields = dict(
+            normal=normals,
+            depth=depth,
+            valid=valid,
+            blueCoverage=blue,
+            lowConfidence=np.ones_like(blue),
+        )
+        box = [0, 0, width, height]
+        result, picture = study.inspect(all_fields, box)
+        edge = result["bands"]["Neckline"]
+        self.assertEqual(edge["degrees"]["sweep"], [0, 0, 60, 0, 0])
+        self.assertEqual(edge["degrees"]["excess"], 60)
+        self.assertEqual(edge["nominalMm"]["excess"], 12)
+        self.assertEqual(result["bands"]["Lower edge"]["degrees"]["edge"], 0)
+        self.assertEqual(edge["columns"], 119)
+        self.assertEqual(result["bands"]["Waistband"]["columns"], 0)
+        self.assertEqual(picture[230, 110].tolist(), [255, 235, 239])
+        all_fields["lowConfidence"][228, 110] = False
+        with self.assertRaisesRegex(ValueError, "high-confidence"):
+            study.inspect(all_fields, box)
+        valid[229, :] = False
+        result, picture = study.inspect(all_fields, box)
+        self.assertEqual(result["bands"]["Neckline"]["columns"], 0)
+        self.assertFalse(picture[230, 110].any())
+
     def test_patch_reprojection_rejects_occlusion_material_and_back_faces(self):
         samples = local("body_samples")
         shape = (136, 136)

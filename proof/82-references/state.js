@@ -138,3 +138,12 @@ export function bodySampleQuery(person,data,region){
   }
   return state
 }
+export function edgeQuery(person,key,row,angle,band){
+  const example=row.edges[angle].bands[band].example
+  const [mx,my]=example.pixel
+  const [cx,cy,span]=focus(row.frames[angle],'Fit','body')
+  const x=(mx+.5-cx)/span,y=(my+.5-cy)/span
+  return {person,study:'edges',a:key,b:key,u:angle,v:angle,r:'bend',native:'1',
+    mx,my,x,y,X:x,Y:y,on:'a',note:angle+' · '+band+' · '+example.medianExcess.toFixed(1)+'° median excess over 11 columns.',
+    cause:'Check depth and adjacent turns. A crease and a material boundary can coincide.'}
+}

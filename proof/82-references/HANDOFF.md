@@ -157,6 +157,7 @@ node proof/81-sculpt/validate.mjs .cache/references82/orla-check.jsonl
 - **Field support** shows grey green on valid directions, amber on low confidence, pink on rejected directions and blue on missing fields. Front-facing Z is positive. Preserve the source and uncertainty flags.
 - **Cheek angles** uses aligned 184-pixel windows. Switch both panels to **Fine** and then **Finest residual**. Select the same oblique on both sides. A always shows the front patch. Mark it to change the destination of **Trace to native pixels**. The two originals open at 1∶1, centred at approximate correspondences. Keep the patch URL with the original note. The native link makes a separate annotation.
 - **Body samples** opens a 64-pixel primary window beside its reprojected colour. **Reduction control** keeps the site and switches to an enlarged copy of the aligned 4K colour. The trace returns to the centre of both original windows. Missing sites failed the visibility or window size requirement.
+- **Colour edges** maps the vertical change in direction on the approved field grid. Follow a row to the strongest strip, switch the right channel to depth or decoded normals and inspect the adjacent folds. Confirm both endpoints were low confidence. Turn to the back as well.
 - **Surface coverage** on an approved set uses that exact approval’s GLBs. **Coverage and normals** compares them against the same colour projected with the common filtered slopes. To recreate the alternative, publish `contourplane` and run `footprint.py NAME contourplane` separately. The historical alternatives under **Why this recipe?** require the study originals and their own diagnostics.
 
 For the [complete report](cast.json), use the same seven names in this order. The first command alone is enough for the seven decisions, candidates, exports on demand, matched rough links and standard review tabs. Only repeat the isolated run for a clean reproduction or regression. It adds 7 × 24 temporary exports, all auxiliary measurements and seven isolated acceptance checks. Reserve about twenty minutes on this Mac.
@@ -169,5 +170,7 @@ export THRUM_OFFLINE=1
 .venv/bin/python proof/82-references/suite.py cast --isolated > .cache/references82/check-cast.json
 .venv/bin/python proof/82-references/body_samples.py orla arun mara ivar ren sanaa lev > .cache/references82/check-skin.json
 cmp .cache/references82/check-skin.json proof/82-references/skin_overlaps.json
+.venv/bin/python proof/82-references/seam_review.py orla arun mara ivar ren sanaa lev > .cache/references82/check-edges.json
+cmp .cache/references82/check-edges.json proof/82-references/edges.json
 .venv/bin/python proof/82-references/review_check.py --full orla arun mara ivar ren sanaa lev
 ```

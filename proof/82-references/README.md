@@ -249,6 +249,24 @@ This supplementary check uses the approved six-view mesh with one allowed miss. 
 
 Twenty-nine of 35 windows qualify. Only Sanaa has a forearm window large enough. Her nearest centre is 68 px from the target. For the other six the largest odd square there spans 23–79 px. Across all qualifying pairs, the median of patch median absolute channel gaps is 6.7 out of 255. Median broad, middle and fine correlations are .045, −.008 and −.002. Choosing a translation of up to ten pixels per axis on broad structure brings fine agreement to .012. Nineteen shifts reach the search limit. Reducing the same primary image on the actual 4K grid and enlarging it gives .999, .966 and .545. A small colour gap does not demonstrate that freckles or pores are interchangeable. Use one original for a detailed patch, choose the second view to check gross colour and boundaries, and flag interpolated regions.
 
+### Residual colour edges
+
+[Orla’s V](http://127.0.0.1:5204/references/?study=edges&person=orla) · [Ivar’s waist](http://127.0.0.1:5204/references/?study=edges&person=ivar&region=Waist) · [Sanaa’s hips](http://127.0.0.1:5204/references/?study=edges&person=sanaa&region=Hips) · [Sanaa’s back](http://127.0.0.1:5204/references/?study=edges&person=sanaa&u=Rear&v=Rear&region=Hips) · [Measurements](edges.json)
+
+The [fixed-input trial](#ignore-clothing-in-the-fields) shows a benefit from asking for a smooth measurement pass. Do the selected maps actually look continuous at the boundaries? This supplementary [check](seam_review.py) measures changes in normal and relative depth across seven vertical pixels (0.4% of stature) centred on the first pixel after crossing into or out of saturated blue. Use the central ±6% of stature at the chest and ±7% at the hips. Require a single crossing in the given direction per column in each window and valid samples in a seven-pixel neighbourhood. Repeat the measurement in the same column at offsets −14, −7, +7 and +14. The controls at ±14 must each stay on their own side of the edge. For each column subtract the mean of those two controls from the crossing, then take the median. The heat map shows absolute change. Black means missing. The links underneath mark the strongest median excess over 11 consecutive columns. The analytic test resolves a 60° step and ignores an unchanged surface.
+
+| Front · median normal turn at the edge | Neckline | Lower edge of top | Waistband | Leg opening |
+| --- | ---: | ---: | ---: | ---: |
+| Orla · derived | 3.3° | 7.3° | 4.0° | 18.4° |
+| Arun | 2.5° | 7.0° | 6.0° | 6.2° |
+| Mara | 2.9° | 2.7° | 1.4° | 17.0° |
+| Ivar | 4.4° | 7.6° | 9.0° | 2.7° |
+| Ren | 1.9° | 1.7° | 2.0° | 10.5° |
+| Sanaa | 2.6° | 36.3° | 11.6° | 94.5° |
+| Lev · derived | 4.3° | 2.7° | 4.3° | 2.9° |
+
+All 8,470 accepted pairs had both endpoints flagged as low confidence by the frozen reader. The central neckline usually has little excess. [Sanaa’s lower edge](http://127.0.0.1:5204/references/?study=edges&person=sanaa) exceeds the matched controls by 27.8° and her front leg openings by 84.2°. The corresponding relative depth excesses are about +0.7 and −0.7 nominal mm. Under the chest, the strongest turn can be displaced from the edge. On Orla the median is 38° fourteen pixels above the lower edge but only 7° at the edge. On Sanaa it is 39° seven pixels above and 36° at the edge. Folds and the leg junction can closely follow a material boundary. A large response is a warning. A small response cannot establish lack of compression. Exclude covered colour, keep the low-confidence band and inspect the adjacent area too. Two of the seven direction maps are filtered range derivatives.
+
 ### Total cost and replay
 
 [Attempts](attempts.json) records 132 API submissions in this phase including experiments, two successful retries after quota failures, three HTTP 400s and two HTTP 429s. The 127 priced responses total **$27.60**. Aggregate API waiting was 8,081 seconds. The 42 selected submissions contributed **$8.75** for 40 priced responses and two failures without usage, about $1.25 in priced calls per approved set. The all-in exploration figure is about $3.94 per character when amortised over seven. The subscription pilot, past head work, labour and local computation are separate. No invoice or charge for the five failures was available. API time for the seven selected attempts was 2,700 seconds in total. Each required one visual decision. No human labour timer was run.

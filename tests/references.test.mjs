@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {bodySampleQuery,patchQuery,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery,pairedDecision} from '../proof/82-references/state.js'
+import {edgeQuery,bodySampleQuery,patchQuery,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery,pairedDecision} from '../proof/82-references/state.js'
 
 test('native observations restore the exact pair, mismatched angles and a pixel report',()=>{
   const keys={a:'a'.repeat(64),b:'b'.repeat(64)}
@@ -25,6 +25,19 @@ test('angle lock and different regions survive a review link',()=>{
   assert.deepEqual(parse(url(s)),s)
   assert.equal(s.v,'Back of hand')
   assert.equal(s.free,'1')
+})
+
+test('a seam example pins both field pixels in the right camera with a reproducible mark',()=>{
+  const example={pixel:[513,728],medianExcess:16.5}
+  const row={edges:{Rear:{bands:{Waistband:{example}}}},frames:{Rear:{box:[10,90,1038,1599]}}}
+  const k='d'.repeat(64)
+  const s=parse(url(edgeQuery('sanaa',k,row,'Rear','Waistband')))
+  assert.deepEqual([s.a,s.b,s.u,s.v,s.r,s.study],[k,k,'Rear','Rear','bend','edges'])
+  for(const i of [0,1]){
+    const v=viewport(s,i,row.frames.Rear,'body',610,512,1)
+    assert.ok(Math.abs((s.mx+.5)+v.left-305)<1e-8)
+    assert.ok(Math.abs((s.my+.5)+v.top-256)<1e-8)
+  }
 })
 
 test('coverage windows use figure height and exclude the white background',()=>{
