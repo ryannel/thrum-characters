@@ -57,6 +57,20 @@ def plan(brief, attempt="first"):
 def prepare(brief, attempt):
     if "seed" in brief:
         raise ValueError("Seeds belong to the character, not the revision brief")
+    if "face_reference" in brief:
+        if "source" in brief or "edit" in brief:
+            raise ValueError("Choose either a portrait or a sheet edit")
+        # Older text-only briefs carry a historical 'portrait' digest. Only
+        # face_reference opts into attaching the original concept photograph.
+        data = plan(brief, attempt)
+        path = capture.ROOT / "sources" / data["subject"] / "concept.png"
+        image = path.read_bytes()
+        parent = capture.digest(image)
+        if parent != brief["face_reference"]:
+            raise ValueError(f"Restore the exact portrait at {path}")
+        data.update(parent=parent, input=parent, sourceKind="portrait", forecastUSD=0.10)
+        data["config"]["image_size"] = "2K"
+        return data, image
     if "edit" not in brief and "source" not in brief:
         return plan(brief, attempt), None
     name = brief["subject"]
@@ -133,6 +147,9 @@ def review(folder, request):
                                prompt=bank.digest(request["prompt"].encode()),
                                model=outcome["model"], parent=request["parent"]))
     title = ("Sheet edit · " if request["parent"] else "Text proposal · ") + request["attempt"]
+    if request.get("sourceKind") == "portrait":
+        title = "Original portrait · " + request["attempt"]
+        row["inputs"]["sourceKind"] = "portrait"
     if seed is not None:
         row["inputs"]["seed"] = seed
         title += f" · seed {seed}"

@@ -39,6 +39,26 @@ diagnostics = local("measure")
 
 
 class DesignTest(unittest.TestCase):
+    def test_portrait_to_sheet_uses_only_the_requested_original(self):
+        sheet = local("character_sheet")
+        brief = bank.read(STUDY / "looks/orla-portrait-full.json")
+        with tempfile.TemporaryDirectory() as tmp, patch.object(sheet.capture, "ROOT", Path(tmp)):
+            path = Path(tmp) / "sources/orla/concept.png"
+            path.parent.mkdir(parents=True)
+            path.write_bytes(b"selected portrait")
+            brief["face_reference"] = bank.filehash(path)
+            request, attachment = sheet.prepare(brief, "portrait-full")
+            self.assertEqual(attachment, path.read_bytes())
+            self.assertEqual(request["input"], brief["face_reference"])
+            self.assertEqual(request["parent"], brief["face_reference"])
+            self.assertEqual(request["seed"], 12345)
+            self.assertEqual(request["config"]["image_size"], "2K")
+            with self.assertRaises(ValueError):
+                sheet.prepare(dict(brief, source={}), "mixed")
+            path.write_bytes(b"wrong portrait")
+            with self.assertRaisesRegex(ValueError, "exact portrait"):
+                sheet.prepare(brief, "portrait-full")
+
     def test_seed_trial_repeats_identical_payload_then_changes_one_phrase(self):
         trial = local("seed_trial")
         rows = trial.plans()
