@@ -278,6 +278,55 @@
       "prompt": "82a58f824d785819727da523903b550a7d47598a52eb90335e34fd9ef59d7ddd"
     }
   },
+  "lev": {
+    "contour": {
+      "files": {
+        "colour": "8f53a6e991d434888fda2e45b875c6f1ab1a7a451848d068aef72d6d6f8df418"
+      },
+      "height": 1.71,
+      "model": "gemini-nano-banana-3",
+      "parent": "9c7ef9af04dac2538cc967ad8829d4cf468be2374cd2bf40742656857d632f8d",
+      "prompt": "b6bdc443d7494023e00e1a8efcf76d2eb8f751ad7973a0b207f0e9cfe133e1ac"
+    },
+    "contour-detail": {
+      "axes": {
+        "x": "keep",
+        "y": "keep"
+      },
+      "files": {
+        "colour": "9a2c92af9f515c05278fd2f84bd3e238ad3adef35d840df6420b56724eb4c1ca",
+        "depth": "d25320caac9b95cee891057f69e03c9d8d3f0c30f6d9ddb3612634b1d021a1b2",
+        "normal": "0f5a876640aec87c422a84553f4e457ca5361b819724a86da987682cdf110c08"
+      },
+      "height": 1.71,
+      "model": "gemini-nano-banana-3",
+      "parent": "8f53a6e991d434888fda2e45b875c6f1ab1a7a451848d068aef72d6d6f8df418",
+      "prompt": "8bee2be6cf8f8bfd83210842e760e904057a07e2f02e20365a24766ed13ac1e8"
+    },
+    "contourplane": {
+      "axes": {
+        "x": "keep",
+        "y": "keep"
+      },
+      "files": {
+        "colour": "f1143d076e61cc0cadcb355808c602748160eea2187b01b4c47b0bdfd6c51402",
+        "depth": "f0bd65d307cd704a3d3e76e05be88eddd93017098be3876421567d898c412689",
+        "normal": "023ddcb2ed708c8a339172b940ded45a06c5624e857fe930239ebcbc1e6bc510"
+      },
+      "height": 1.71,
+      "model": "BOX 2:1",
+      "normalSource": "plane-6mm-v1",
+      "parent": "8f53a6e991d434888fda2e45b875c6f1ab1a7a451848d068aef72d6d6f8df418"
+    },
+    "head": {
+      "files": {
+        "colour": "9c7ef9af04dac2538cc967ad8829d4cf468be2374cd2bf40742656857d632f8d",
+        "depth": "d5c87b610295fc18a6fffd4c6efa9129d071237428db74997d55d502d848b899",
+        "normal": "2f2c119e0654718568c50d840c8dc0d7aac899bae87ffbcda56722657b0dcc8c"
+      },
+      "height": 1.71
+    }
+  },
   "mara": {
     "contour": {
       "files": {
@@ -1070,6 +1119,54 @@
       "model": "gemini-nano-banana-3",
       "parent": "c8e360ae4bf0f6916d1a28a12eee2c0d4fd8a6f000f89898206320c198e1e71f",
       "prompt": "07bb16da2aaf32db5e0c56add3277db90516cbcd52b31e4d73c1e9673acf5ccf"
+    }
+  },
+  "sanaa": {
+    "contour": {
+      "files": {
+        "colour": "6178f7d17b8b8eec54bd7feed608b9592069e99fa73632d7d0fe17d830640367"
+      },
+      "height": 1.71,
+      "model": "gemini-nano-banana-3",
+      "parent": "6af6bdb9200b9a190847ee67ed69d6fa2ec819c8cb111c4b438864caca6587f4",
+      "prompt": "9d2dd7cb6ec5153a17c86911f911765f2b89105472a66ddb0636e88e98b319af"
+    },
+    "contour-detail": {
+      "axes": {
+        "x": "keep",
+        "y": "keep"
+      },
+      "files": {
+        "colour": "fe4da2bfc35152a46d6e01ee6fe3c328f523cefbc157f39d9368b5ed8e20108a",
+        "depth": "fc0d356c678ca7eeea81202cc11bd00d5cb1891ceb9c0ba18e31306984183085",
+        "normal": "e460ff151813788dc643c224822ad17af15ed57dba1021f69ad8b86fccf20a96"
+      },
+      "height": 1.71,
+      "model": "gemini-nano-banana-3",
+      "parent": "6178f7d17b8b8eec54bd7feed608b9592069e99fa73632d7d0fe17d830640367",
+      "prompt": "8bee2be6cf8f8bfd83210842e760e904057a07e2f02e20365a24766ed13ac1e8"
+    },
+    "contourmaps": {
+      "axes": {
+        "x": "keep",
+        "y": "keep"
+      },
+      "files": {
+        "colour": "4f3bf4d50af7cf325f71d59f7f4ddf85d75e82957dfb82c3b0f88ecc1da88c47",
+        "depth": "140938d1d267ddc5ff899eb09d67febb5c9bba7b8e5f4f832d150dfc932ee5d6",
+        "normal": "3f32ac86a5ad1655608a3951b10e773555b89506cbd2433f641a90e2ef89aa94"
+      },
+      "height": 1.71,
+      "model": "BOX 2:1",
+      "parent": "6178f7d17b8b8eec54bd7feed608b9592069e99fa73632d7d0fe17d830640367"
+    },
+    "head": {
+      "files": {
+        "colour": "6af6bdb9200b9a190847ee67ed69d6fa2ec819c8cb111c4b438864caca6587f4",
+        "depth": "1f79204161457887741aca5d5dc5e70e4c50231a5eeaee8a0eae98602fdea0d0",
+        "normal": "ec40df200cbd31dcbfe645f6ad3d17879e2455984c0ab5b987fe2a40cae5d61b"
+      },
+      "height": 1.71
     }
   }
 }

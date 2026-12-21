@@ -535,6 +535,56 @@ class RegistryTest(unittest.TestCase):
 
 
 class TransferTest(unittest.TestCase):
+    def test_patch_reprojection_rejects_occlusion_material_and_back_faces(self):
+        samples = local("body_samples")
+        shape = (136, 136)
+        camera = samples.Camera(np.eye(3), 100, [34, 34, 0])
+        target = samples.Camera(np.eye(3), 100, [36, 34, 0])
+        a = dict(
+            camera=camera,
+            factor=np.array([2, 2]),
+            use=np.ones(shape, bool),
+            tri=np.zeros(shape, int),
+            z=np.ones(shape),
+        )
+        b = dict(
+            camera=target,
+            factor=np.array([2, 2]),
+            use=np.ones(shape, bool),
+            tri=np.zeros(shape, int),
+            z=np.ones(shape),
+        )
+        normals = np.array([[0, 0, 1], [0, 0, -1]])
+        y, x = np.mgrid[33:34, 24:30]
+        a["use"][33, 24] = False
+        b["use"][33, 29] = False
+        b["z"][33, 30] = 1.05
+        a["tri"][33, 27:29] = [-1, 1]
+        q, selected = samples.match(a, b, normals, x, y)
+        np.testing.assert_allclose(q[..., 0], x + 4)
+        np.testing.assert_allclose(q[..., 1], y)
+        self.assertEqual(selected.tolist(), [[False] * 5 + [True]])
+        self.assertEqual(samples.capacity(np.ones((10, 20), bool)), 9)
+        self.assertEqual(samples.capacity(np.zeros(shape, bool)), 0)
+        # A hole near one corner moves the chosen window. A central
+        # occluder defeats every 96-pixel window in the search rectangle.
+        pair, _ = samples.witness(a, b, normals, (0, 0.5), 1)
+        self.assertIsNotNone(pair)
+        self.assertGreater(pair["squaredDistance"], 0)
+        b["z"][70, 70] = 1.2
+        pair, largest = samples.witness(a, b, normals, (0, 0.5), 1)
+        self.assertIsNone(pair)
+        self.assertLess(largest, samples.SIDE)
+
+    def test_known_shift_in_patch_recovers_all_bands(self):
+        samples = local("body_samples")
+        source = np.random.default_rng(59).normal(128, 18, (96, 96, 3)).astype("f")
+        b = np.roll(source, [4, -7], (0, 1))
+        score = samples.differences(source, b)
+        self.assertEqual(score["offset"], [-7, 4])
+        self.assertGreater(score["aligned"]["fine"], 0.999)
+        self.assertLess(abs(score["fixed"]["fine"]), 0.08)
+
     def test_freeze_identifies_a_changed_setting_and_program(self):
         module = local("contract")
         prior = {"sha256": {"file": "a"}, "budget": 6}

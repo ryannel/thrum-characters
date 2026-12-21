@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {patchQuery,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery} from '../proof/82-references/state.js'
+import {bodySampleQuery,patchQuery,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery} from '../proof/82-references/state.js'
 
 test('native observations restore the exact pair, mismatched angles and a pixel report',()=>{
   const keys={a:'a'.repeat(64),b:'b'.repeat(64)}
@@ -76,6 +76,19 @@ test('named review groups expand into immutable keys before sharing',()=>{
   assert.ok(!url(s).includes('development'))
   assert.deepEqual(parse(url(s)),s)
   assert.throws(()=>parse('?batch=constructor'))
+})
+
+test('body samples return to the two cameras at the actual native pixel centres',()=>{
+  const pair=[{angle:'Rear',pixel:[1313,854]},{angle:'R 135',pixel:[573,806]}]
+  const data={source:'a'.repeat(64),mesh:'b'.repeat(64)+'.glb',windows:{Shin:{pair}},
+    boxes:{Rear:[10,40,1643,3200],'R 135':[55,72,1033,3122]}}
+  const s=parse(url(bodySampleQuery('arun',data,'Shin')))
+  assert.deepEqual([s.mx,s.my,s.u,s.v,s.a,s.b],[1313,854,'Rear','R 135',data.source,data.source])
+  for(const [i,p] of pair.entries()){
+    const v=viewport(s,i,{box:data.boxes[p.angle]},'body',640,480,1)
+    assert.ok(Math.abs((p.pixel[0]+.5)+v.left-320)<1e-8)
+    assert.ok(Math.abs((p.pixel[1]+.5)+v.top-240)<1e-8)
+  }
 })
 
 test('cheek trace returns both native source coordinates after affine registration',()=>{

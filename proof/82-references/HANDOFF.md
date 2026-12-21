@@ -1,6 +1,6 @@
 # Phase 2 · private reference studies
 
-Start with the [development group](http://127.0.0.1:5204/references/?batch=development) or the [recipe and alternatives](http://127.0.0.1:5204/references/?batch=development&guide=1). The [roadmap](../../docs/roadmap.md#phase-2-human-reference-generation) tracks completion. Stay within reference evaluation. Sanaa and Lev are reserved until development is demonstrated and a test contract is committed.
+Start with the [development group](http://127.0.0.1:5204/references/?batch=development) or the [recipe and alternatives](http://127.0.0.1:5204/references/?batch=development&guide=1). The [roadmap](../../docs/roadmap.md#phase-2-human-reference-generation) tracks completion. [Sanaa and Lev](http://127.0.0.1:5204/references/?batch=first) are the original pre-decision records. The test used the [frozen contract](freeze.md) from commit `a42e04d`. Preserve these distinct from any later review or repair. Both subjects are reserved again for the end of Phase 3.
 
 ## Reopen
 
@@ -34,6 +34,8 @@ Use a fresh output filename for each export. Other examples are `--group head --
 Body grey values use (grey − 128) / 224, the hand and foot atlas (grey − 128) / 900, both nominal metres towards the lens. The head uses the earlier inverse distance palette and the prior fit's orientation only. Each source has its own local frame and estimated scale. Treat all depth as relative. The reported body cameras are effective estimates on the 600 px fit grid. Cardinal orientations stay fixed. Do not copy offsets into another grid unscaled. The three hand and three foot views describe a requested anatomical right side. A visible wrist or ankle cut is intentional. Check pose and actual handedness before any left-side inference.
 
 ### New evidence and acceptance
+
+The local optional `.cache/references82/limit-to` file restricts submission to the one subject it names. It is now set to `paused`, which matches no subject. No new submissions are needed to reproduce this study. Verify the frozen program with `.venv/bin/python proof/82-references/contract.py`. After restoring the two review sets, run `.venv/bin/python proof/82-references/first_results.py` to verify that both original reports and pre-decision links still match [the recorded pair](first.json).
 
 [generate.py](generate.py) plans a subject by default. Its budget includes one 8K body and five 4K requests, no automatic retries. Use the existing reviewed 137-clean hairless turn, its two fields and an adult design. Confirm the plan against the authorised scope before the separate `--submit PLAN_PIN` operation. Input changes invalidate the pin. A started request occupies its slot even on failure. The optional normal pass has a predefined local derivative alternative. A 400 there permits the independent hand and foot requests. A quota error stops the batch. Never move a failed submission out of the way to generate a replacement. Preserve both first attempts before any holdout repair.
 

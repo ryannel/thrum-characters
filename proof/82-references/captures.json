@@ -645,6 +645,329 @@
     },
     "version": "opaque-v1"
   },
+  "lev": {
+    "head": {
+      "colour": {
+        "file": "9c7ef9af04dac2538cc967ad8829d4cf468be2374cd2bf40742656857d632f8d",
+        "model": null,
+        "process": {
+          "format": "JPEG",
+          "method": "ungroomed-v3",
+          "optimize": true,
+          "quality": 97,
+          "subsampling": 0
+        },
+        "prompt": null
+      },
+      "depth": {
+        "file": "d5c87b610295fc18a6fffd4c6efa9129d071237428db74997d55d502d848b899",
+        "model": "gemini-nano-banana-3",
+        "prompt": "221d2b77421584f8e723687d13272bfdd48c63d5ea56a2abd7753a3c749d44c3"
+      },
+      "normal": {
+        "file": "2f2c119e0654718568c50d840c8dc0d7aac899bae87ffbcda56722657b0dcc8c",
+        "model": "gemini-nano-banana-3",
+        "prompt": "9e0db0f6c3dbc8e362c43fb2b1dd17303239a9549ef71c4e5894b8b6a5aa12ae"
+      }
+    },
+    "name": "lev",
+    "reason": "Body normal request failed with HTTP 400",
+    "registry": {
+      "contour": "777b3cd6d975a834b4085c9bfcdbbca3f076e482218a420b696099b0d83b82fc",
+      "contour-detail": "5639498044882254d7eaa5a79dc5bfa5c62749f6a1c39eecfc405a6f6cebde10",
+      "contourplane": "b9956550da0bd9aa3ad69d2ceeaa845ba26f0458780fb575219fb6ce0be87ca2",
+      "head": "068ca14aa2a0f4b102a53ae01e6a7089e8f9929680347b175c54de5eed4c6dd4"
+    },
+    "roles": [
+      "head",
+      "contour",
+      "contourplane",
+      "contour-detail"
+    ],
+    "rotations": {
+      "above": [
+        [
+          0.9967359420680275,
+          -0.07695059414853565,
+          -0.024414500813017225
+        ],
+        [
+          0.006196175428514318,
+          0.3744450532993455,
+          -0.9272284019968916
+        ],
+        [
+          0.08049266550326524,
+          0.9240505982465665,
+          0.3736996423337087
+        ]
+      ],
+      "below": [
+        [
+          0.9997795581045429,
+          0.019622631863233146,
+          0.007469104032280231
+        ],
+        [
+          -0.020470948381574747,
+          0.9900736337707008,
+          0.1390508539507739
+        ],
+        [
+          -0.004666419252906847,
+          -0.13917310096006547,
+          0.990257073946213
+        ]
+      ],
+      "front": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          -0.0
+        ],
+        [
+          -0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "left": [
+        [
+          0.01858381292092853,
+          0.01652652234799656,
+          -0.9996907101480943
+        ],
+        [
+          -0.06000345610052885,
+          0.9980796080213638,
+          0.01538445019858691
+        ],
+        [
+          0.9980251635872274,
+          0.059698995896095806,
+          0.019539773173865124
+        ]
+      ],
+      "left135": [
+        [
+          -0.7372253269546803,
+          0.026341880347881305,
+          -0.6751332628720811
+        ],
+        [
+          -0.016929976474603533,
+          0.9982057273939163,
+          0.05743432505524755
+        ],
+        [
+          0.6754348178715205,
+          0.05377202932492292,
+          -0.735456576331428
+        ]
+      ],
+      "left45": [
+        [
+          0.859366448601616,
+          0.036582815217419344,
+          -0.5100500021062779
+        ],
+        [
+          -0.04013384938224673,
+          0.9991861232273147,
+          0.004045402789883686
+        ],
+        [
+          0.509782876479398,
+          0.016993786533242575,
+          0.8601352394057887
+        ]
+      ],
+      "rear": [
+        [
+          -0.999587409302028,
+          0.002023436766478722,
+          -0.028651646872594746
+        ],
+        [
+          0.000996641158198755,
+          0.9993582533536624,
+          0.03580625867525163
+        ],
+        [
+          0.02870571147457576,
+          0.035762929935469645,
+          -0.9989479440747496
+        ]
+      ],
+      "right": [
+        [
+          0.10192844511989588,
+          -0.0038830310939572486,
+          0.994784154550606
+        ],
+        [
+          0.026365887190266866,
+          0.9996516387110146,
+          0.0012005061653492125
+        ],
+        [
+          -0.994442271863033,
+          0.026106001070755377,
+          0.10199531675514921
+        ]
+      ],
+      "right135": [
+        [
+          -0.7072396956340457,
+          -0.02300700834692051,
+          0.7065993847197911
+        ],
+        [
+          -0.008128779395822629,
+          0.9996689029994028,
+          0.024413261181266167
+        ],
+        [
+          -0.7069271078866595,
+          0.011522236887661961,
+          -0.7071925495875278
+        ]
+      ],
+      "right45": [
+        [
+          0.816388871021577,
+          -0.01700956966310835,
+          0.5772520123931928
+        ],
+        [
+          0.011705067843146339,
+          0.9998481774763651,
+          0.01290788069274615
+        ],
+        [
+          -0.5773839300317444,
+          -0.0037810761783771698,
+          0.8164640229698006
+        ]
+      ]
+    },
+    "slots": {
+      "contour": {
+        "conditioning": "7310dd37bb3fd8d49827c55a24a7035eca85369d43850cba7c86d56fc5ef5b26",
+        "config": {
+          "aspect_ratio": "5:4",
+          "image_size": "8K",
+          "mime_type": "image/png",
+          "type": "image"
+        },
+        "http": 200,
+        "model": "gemini-nano-banana-3",
+        "parent": "9c7ef9af04dac2538cc967ad8829d4cf468be2374cd2bf40742656857d632f8d",
+        "prompt": "b6bdc443d7494023e00e1a8efcf76d2eb8f751ad7973a0b207f0e9cfe133e1ac",
+        "request": "a4b942f9c5ed5c41e008d7d5c099a6229cddf44046ea397928d649e388fbb7d9",
+        "response": "8f53a6e991d434888fda2e45b875c6f1ab1a7a451848d068aef72d6d6f8df418",
+        "seconds": 70.652,
+        "status": "ready",
+        "usd": 0.4121235
+      },
+      "contour-detail": {
+        "conditioning": "e3fb897171364982ee6005dd0f2852d8315f3fc2198fa5817383b89fb6eb7fc1",
+        "config": {
+          "aspect_ratio": "3:2",
+          "image_size": "4K",
+          "mime_type": "image/png",
+          "type": "image"
+        },
+        "http": 200,
+        "model": "gemini-nano-banana-3",
+        "parent": "8f53a6e991d434888fda2e45b875c6f1ab1a7a451848d068aef72d6d6f8df418",
+        "prompt": "8bee2be6cf8f8bfd83210842e760e904057a07e2f02e20365a24766ed13ac1e8",
+        "request": "eb82c55b82e760d9d8a3962e27f8ee1ab5f05d0fab706de7f62225269874bb2b",
+        "response": "9a2c92af9f515c05278fd2f84bd3e238ad3adef35d840df6420b56724eb4c1ca",
+        "seconds": 50.707,
+        "status": "ready",
+        "usd": 0.160149
+      },
+      "contour-detail-depth": {
+        "conditioning": "9a2c92af9f515c05278fd2f84bd3e238ad3adef35d840df6420b56724eb4c1ca",
+        "config": {
+          "aspect_ratio": "3:2",
+          "image_size": "4K",
+          "mime_type": "image/png",
+          "type": "image"
+        },
+        "http": 200,
+        "model": "gemini-nano-banana-3",
+        "parent": "9a2c92af9f515c05278fd2f84bd3e238ad3adef35d840df6420b56724eb4c1ca",
+        "prompt": "f1fe0359acea3cce8322d770bbdd41d6b8e45dac2729be2d713ac3156f0a73d3",
+        "request": "878dffcfe3926a558a830f4a5528bf4763a1b2bfc137b1669d6c7dd5388aa76c",
+        "response": "d25320caac9b95cee891057f69e03c9d8d3f0c30f6d9ddb3612634b1d021a1b2",
+        "seconds": 65.567,
+        "status": "ready",
+        "usd": 0.1765755
+      },
+      "contour-detail-normal": {
+        "conditioning": "9a2c92af9f515c05278fd2f84bd3e238ad3adef35d840df6420b56724eb4c1ca",
+        "config": {
+          "aspect_ratio": "3:2",
+          "image_size": "4K",
+          "mime_type": "image/png",
+          "type": "image"
+        },
+        "http": 200,
+        "model": "gemini-nano-banana-3",
+        "parent": "9a2c92af9f515c05278fd2f84bd3e238ad3adef35d840df6420b56724eb4c1ca",
+        "prompt": "c7941d7ce7e2c7481ce9323510412b7f598ffa8cd58f38c7a82513dab5444d09",
+        "request": "8dacfe02436bbc4ea3c329f3e4712944df7ee97e8c85e4981af1341a09598307",
+        "response": "0f5a876640aec87c422a84553f4e457ca5361b819724a86da987682cdf110c08",
+        "seconds": 60.717,
+        "status": "ready",
+        "usd": 0.1693995
+      },
+      "contourmaps-depth": {
+        "conditioning": "e3fb897171364982ee6005dd0f2852d8315f3fc2198fa5817383b89fb6eb7fc1",
+        "config": {
+          "aspect_ratio": "5:4",
+          "image_size": "4K",
+          "mime_type": "image/png",
+          "type": "image"
+        },
+        "http": 200,
+        "model": "gemini-nano-banana-3",
+        "parent": "8f53a6e991d434888fda2e45b875c6f1ab1a7a451848d068aef72d6d6f8df418",
+        "prompt": "f1fb0b402962dfcf3e648619976f33685f96dd71c84fee1d111b03b97d8b7748",
+        "request": "70e6fdc6eb0ba60f88221028ea71ec76faaee004bddf2514efc09b877eab64ab",
+        "response": "f0bd65d307cd704a3d3e76e05be88eddd93017098be3876421567d898c412689",
+        "seconds": 48.131,
+        "status": "ready",
+        "usd": 0.1585875
+      },
+      "contourmaps-normal": {
+        "conditioning": "e3fb897171364982ee6005dd0f2852d8315f3fc2198fa5817383b89fb6eb7fc1",
+        "config": {
+          "aspect_ratio": "5:4",
+          "image_size": "4K",
+          "mime_type": "image/png",
+          "type": "image"
+        },
+        "http": 400,
+        "model": "gemini-nano-banana-3",
+        "parent": "8f53a6e991d434888fda2e45b875c6f1ab1a7a451848d068aef72d6d6f8df418",
+        "prompt": "92df4e1fc0f401ecfc637678578440c416e07b6fa1c6f1e9c626cdcf0f0509da",
+        "request": "f50c7f9b4657b08479333e8e9ff2b786ef804e8a763439eef8b55fc60361ad10",
+        "response": null,
+        "seconds": 48.435,
+        "status": "failed",
+        "usd": null
+      }
+    },
+    "version": "opaque-v1"
+  },
   "mara": {
     "head": {
       "colour": {
@@ -1610,6 +1933,329 @@
         "seconds": 63.939,
         "status": "ready",
         "usd": 0.181101
+      }
+    },
+    "version": "opaque-v1"
+  },
+  "sanaa": {
+    "head": {
+      "colour": {
+        "file": "6af6bdb9200b9a190847ee67ed69d6fa2ec819c8cb111c4b438864caca6587f4",
+        "model": null,
+        "process": {
+          "format": "JPEG",
+          "method": "ungroomed-v3",
+          "optimize": true,
+          "quality": 97,
+          "subsampling": 0
+        },
+        "prompt": null
+      },
+      "depth": {
+        "file": "1f79204161457887741aca5d5dc5e70e4c50231a5eeaee8a0eae98602fdea0d0",
+        "model": "gemini-nano-banana-3",
+        "prompt": "221d2b77421584f8e723687d13272bfdd48c63d5ea56a2abd7753a3c749d44c3"
+      },
+      "normal": {
+        "file": "ec40df200cbd31dcbfe645f6ad3d17879e2455984c0ab5b987fe2a40cae5d61b",
+        "model": "gemini-nano-banana-3",
+        "prompt": "9e0db0f6c3dbc8e362c43fb2b1dd17303239a9549ef71c4e5894b8b6a5aa12ae"
+      }
+    },
+    "name": "sanaa",
+    "reason": null,
+    "registry": {
+      "contour": "e78d22ccaae24edd72110a2ed1968d6f4527a6065a25c4f678c1f49a76a4646a",
+      "contour-detail": "96cf08e93584e0758aebf2e0db5ea96f5ef7efbd4b55245b3522ba3f9c7eba82",
+      "contourmaps": "c0788196fff8cb6b87d1ea4e75d94b6d6debebbd4ba1aebbe32c14df51b9b1c6",
+      "head": "60f61a8a9c95200bfd314c9dffcfe4c7ee9fe73223b0b47f2fcc3a18aaecc15f"
+    },
+    "roles": [
+      "head",
+      "contour",
+      "contourmaps",
+      "contour-detail"
+    ],
+    "rotations": {
+      "above": [
+        [
+          0.9998204927056126,
+          -0.017091719018748137,
+          0.008176521686543835
+        ],
+        [
+          0.012564653937622447,
+          0.2751069338689436,
+          -0.9613315267942983
+        ],
+        [
+          0.014181390528934293,
+          0.9612616959383188,
+          0.27527230170224715
+        ]
+      ],
+      "below": [
+        [
+          0.9999989135153065,
+          -0.001457382838849185,
+          -0.00022136726873382234
+        ],
+        [
+          0.0009600236117754295,
+          0.529917260183799,
+          0.8480488050306779
+        ],
+        [
+          -0.0011186254384164705,
+          -0.8480480961564367,
+          0.5299180835587437
+        ]
+      ],
+      "front": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          -0.0
+        ],
+        [
+          -0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "left": [
+        [
+          0.024565651186288638,
+          0.020275316664304318,
+          -0.9994925914262476
+        ],
+        [
+          0.021182279453868812,
+          0.999559294763236,
+          0.020797290437946578
+        ],
+        [
+          0.9994737814564881,
+          -0.021682430366180828,
+          0.024125347551567346
+        ]
+      ],
+      "left135": [
+        [
+          -0.8410476139485169,
+          -0.019724672587360048,
+          -0.540601376582439
+        ],
+        [
+          -0.03201955610580348,
+          0.9993980780767511,
+          0.013350264539837509
+        ],
+        [
+          0.5400126471651325,
+          0.02853802424516783,
+          -0.8411729442117646
+        ]
+      ],
+      "left45": [
+        [
+          0.8458022923423736,
+          -0.008226301482791009,
+          -0.5334330419390051
+        ],
+        [
+          0.010379096520381726,
+          0.9999455987138471,
+          0.0010363243828355932
+        ],
+        [
+          0.53339549737864,
+          -0.006413078568058408,
+          0.8458416611869346
+        ]
+      ],
+      "rear": [
+        [
+          -0.99973711934183,
+          -0.005602983656628974,
+          -0.022232831224182573
+        ],
+        [
+          -0.0052052160711396,
+          0.9998260766947314,
+          -0.017908715388711506
+        ],
+        [
+          0.022329306656324755,
+          -0.017788280843428095,
+          -0.9995924064982102
+        ]
+      ],
+      "right": [
+        [
+          0.06074290941712414,
+          -0.007718632731700263,
+          0.9981236003944082
+        ],
+        [
+          0.04690514680124373,
+          0.9988874761578196,
+          0.0048700286051663105
+        ],
+        [
+          -0.9970507540537227,
+          0.04652131429586323,
+          0.061037375083539465
+        ]
+      ],
+      "right135": [
+        [
+          -0.6986987384714702,
+          0.04108424575985111,
+          0.7142353656944748
+        ],
+        [
+          0.017276207960133568,
+          0.9990275071809862,
+          -0.040565657079143835
+        ],
+        [
+          -0.7152073863551006,
+          -0.01600389471624427,
+          -0.6987290389392852
+        ]
+      ],
+      "right45": [
+        [
+          0.8513248617585787,
+          0.0317231546971904,
+          0.523678929505279
+        ],
+        [
+          -0.027598610545128858,
+          0.9994960852112108,
+          -0.01568095480008801
+        ],
+        [
+          -0.5239124893030468,
+          -0.0011032241486787376,
+          0.8517713815624252
+        ]
+      ]
+    },
+    "slots": {
+      "contour": {
+        "conditioning": "0855012a4a35967e0ce1aafad64473137ed03255e927221b3a8ee8a505ccd772",
+        "config": {
+          "aspect_ratio": "5:4",
+          "image_size": "8K",
+          "mime_type": "image/png",
+          "type": "image"
+        },
+        "http": 200,
+        "model": "gemini-nano-banana-3",
+        "parent": "6af6bdb9200b9a190847ee67ed69d6fa2ec819c8cb111c4b438864caca6587f4",
+        "prompt": "9d2dd7cb6ec5153a17c86911f911765f2b89105472a66ddb0636e88e98b319af",
+        "request": "cf80eb9a2ae6d8cfb48a6c35981b47478b96093ed0cf89b19ff81dc1b57d6dca",
+        "response": "6178f7d17b8b8eec54bd7feed608b9592069e99fa73632d7d0fe17d830640367",
+        "seconds": 86.438,
+        "status": "ready",
+        "usd": 0.427617
+      },
+      "contour-detail": {
+        "conditioning": "d0382b8885c0f4342f0f078316064a55d8980ae8619131935c7902818a42bdd2",
+        "config": {
+          "aspect_ratio": "3:2",
+          "image_size": "4K",
+          "mime_type": "image/png",
+          "type": "image"
+        },
+        "http": 200,
+        "model": "gemini-nano-banana-3",
+        "parent": "6178f7d17b8b8eec54bd7feed608b9592069e99fa73632d7d0fe17d830640367",
+        "prompt": "8bee2be6cf8f8bfd83210842e760e904057a07e2f02e20365a24766ed13ac1e8",
+        "request": "18ebb75b72f470f80d8773f28b6207aab95034f1b50c2c8bc34520472ef283d1",
+        "response": "fe4da2bfc35152a46d6e01ee6fe3c328f523cefbc157f39d9368b5ed8e20108a",
+        "seconds": 55.271,
+        "status": "ready",
+        "usd": 0.169719
+      },
+      "contour-detail-depth": {
+        "conditioning": "eb83ba74846387f637b4e78e994ef6efa94c74086d725e5d88c8713d11ab14e0",
+        "config": {
+          "aspect_ratio": "3:2",
+          "image_size": "4K",
+          "mime_type": "image/png",
+          "type": "image"
+        },
+        "http": 200,
+        "model": "gemini-nano-banana-3",
+        "parent": "fe4da2bfc35152a46d6e01ee6fe3c328f523cefbc157f39d9368b5ed8e20108a",
+        "prompt": "f1fe0359acea3cce8322d770bbdd41d6b8e45dac2729be2d713ac3156f0a73d3",
+        "request": "3a0cd9e5117a98d590e395d589e4f4e658d21b3b974867952f90347860cd4f1e",
+        "response": "fc0d356c678ca7eeea81202cc11bd00d5cb1891ceb9c0ba18e31306984183085",
+        "seconds": 74.809,
+        "status": "ready",
+        "usd": 0.1856955
+      },
+      "contour-detail-normal": {
+        "conditioning": "eb83ba74846387f637b4e78e994ef6efa94c74086d725e5d88c8713d11ab14e0",
+        "config": {
+          "aspect_ratio": "3:2",
+          "image_size": "4K",
+          "mime_type": "image/png",
+          "type": "image"
+        },
+        "http": 200,
+        "model": "gemini-nano-banana-3",
+        "parent": "fe4da2bfc35152a46d6e01ee6fe3c328f523cefbc157f39d9368b5ed8e20108a",
+        "prompt": "c7941d7ce7e2c7481ce9323510412b7f598ffa8cd58f38c7a82513dab5444d09",
+        "request": "38b8a9fd83eb674ed5bb7496e948902a1fb193f9d068915c221999a7b54b5557",
+        "response": "e460ff151813788dc643c224822ad17af15ed57dba1021f69ad8b86fccf20a96",
+        "seconds": 42.933,
+        "status": "ready",
+        "usd": 0.167892
+      },
+      "contourmaps-depth": {
+        "conditioning": "d0382b8885c0f4342f0f078316064a55d8980ae8619131935c7902818a42bdd2",
+        "config": {
+          "aspect_ratio": "5:4",
+          "image_size": "4K",
+          "mime_type": "image/png",
+          "type": "image"
+        },
+        "http": 200,
+        "model": "gemini-nano-banana-3",
+        "parent": "6178f7d17b8b8eec54bd7feed608b9592069e99fa73632d7d0fe17d830640367",
+        "prompt": "f1fb0b402962dfcf3e648619976f33685f96dd71c84fee1d111b03b97d8b7748",
+        "request": "658621541a96701ea7e8cc9786628ea6410102470f38be671a31d5ef51167865",
+        "response": "140938d1d267ddc5ff899eb09d67febb5c9bba7b8e5f4f832d150dfc932ee5d6",
+        "seconds": 64.432,
+        "status": "ready",
+        "usd": 0.1776975
+      },
+      "contourmaps-normal": {
+        "conditioning": "d0382b8885c0f4342f0f078316064a55d8980ae8619131935c7902818a42bdd2",
+        "config": {
+          "aspect_ratio": "5:4",
+          "image_size": "4K",
+          "mime_type": "image/png",
+          "type": "image"
+        },
+        "http": 200,
+        "model": "gemini-nano-banana-3",
+        "parent": "6178f7d17b8b8eec54bd7feed608b9592069e99fa73632d7d0fe17d830640367",
+        "prompt": "92df4e1fc0f401ecfc637678578440c416e07b6fa1c6f1e9c626cdcf0f0509da",
+        "request": "76ad360bea268b96bee12ffff63a57b533aa78308ec7c86ab1d1714ae501782c",
+        "response": "3f32ac86a5ad1655608a3951b10e773555b89506cbd2433f641a90e2ef89aa94",
+        "seconds": 64.836,
+        "status": "ready",
+        "usd": 0.1799685
       }
     },
     "version": "opaque-v1"

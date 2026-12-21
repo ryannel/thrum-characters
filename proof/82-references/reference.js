@@ -1,4 +1,4 @@
-import {patchQuery,groups,regions,clamp,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery} from './state.js'
+import {bodySampleQuery,patchQuery,groups,regions,clamp,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery} from './state.js'
 const $=id=>document.getElementById(id)
 const names=['a','b'],angles=['u','v'],channels=['l','r']
 const pct=n=>(100*n).toFixed(1)+'%'
@@ -165,6 +165,7 @@ function draw(){
     p.get('.readout').textContent=label.join(' · ')
   }
   patchEvidence()
+  bodyEvidence()
   $('status').textContent=s.on?s.on.toUpperCase()+' · pixel '+s.mx+', '+s.my:s.native?'Source pixels · display zoom':'Linked framing · '+s.region
   save()
 }
@@ -263,6 +264,10 @@ const studies={
     'Same six-view rough mesh and fields as the approval. A shows four cardinal colours. B adds the four obliques. Turn the model or trace a conflicting triangle at native resolution.','four','eight'],
   dependency:['2.5   /   Coverage and normals','survey-contour','survey-approved','Front','Fit','Does the normal source affect measured coverage?',
     'The same eight colour sources projected onto six-view fits from depth-derived slopes and approved fields. Orla uses computed slopes for both. Fixed colour evidence can give different area estimates after a change of geometry.','eight','eight'],
+  bodyskin:['2.4   /   Skin on the rough fit','body-source','body-warp','Upper back','Fit','What repeats on the body?',
+    'A shows a native 64 × 64 sample. B projects the same rays through the relaxed six-view mesh into an oblique. Only fully eligible windows with a margin qualify. A shift or illumination change can spoil a match. Compare the reduction control.'],
+  bodycontrol:['2.4   /   Body sampling control','body-source','body-half','Upper back','Fit','What does halving the colour grid remove?',
+    'Compare native pixels with the registered 4K colour enlarged onto those exact samples. Change both channels to Fine to see the loss on this grid.','fine','fine'],
   bodytrust:['2.6   /   Body field support','confidence-body','confidence-body','Front','Fit','Where can we use the maps?',supportNote,'colour','confidence'],
   headtrust:['2.6   /   Head field support','confidence-head','confidence-head','Low','Fit','Which directions face away?',supportNote,'normal','confidence'],
   parttrust:['2.6   /   Hand and foot support','confidence-detail','confidence-detail','Thumb edge','Fit','Check gaps and cut edges',supportNote,'normal','confidence'],
@@ -429,6 +434,29 @@ function table(id,caption,columns,lines){
     for(const value of cells)r.insertCell().textContent=value
   }
 }
+function bodyEvidence(){
+  if(!['bodyskin','bodycontrol'].includes(s.study))return
+  const data=rows[0].bodySamples
+  if(!data||data.report!==rows[1].bodySamples?.report)throw Error('Different body sources')
+  const k=s.u
+  const d=data.windows[k]
+  const compare=s.study==='bodyskin'?d.oblique:d.reduced
+  const missing=Object.entries(data.windows).filter(([,v])=>!v).map(([k])=>k+' up to '+Math.max(...Object.values(data.largestOddSquare[k]))+' px')
+  const pair=d.pair.map(v=>v.angle)
+  $('sampling').hidden=false
+  $('bandscore').textContent=s.u===s.v?[
+    s.study==='bodyskin'?pair.join(' → '):pair[0]+' → half size',
+    'Fixed · Broad '+compare.fixed.broad.toFixed(2)+' · Middle '+compare.fixed.middle.toFixed(2)+' · Fine '+compare.fixed.fine.toFixed(3),
+    'RGB gap '+compare.medianMeanChannelGap.toFixed(1)+' / 255',
+    missing.length?'No full window · '+missing.join(', '):null
+  ].filter(Boolean).join('   /   '):'Different sites. Link the views and select a site to compare measurements.'
+  const link=$('origin')
+  link.hidden=s.u!==s.v||s.study!=='bodyskin'
+  if(!link.hidden){
+    link.textContent='Trace centre to originals ↗'
+    link.href=url(bodySampleQuery(s.person,data,k))
+  }
+}
 function patchEvidence(){
   if(!['cheekturn','cheektest'].includes(s.study))return
   const patch=rows[0].patch
@@ -480,15 +508,17 @@ function showSurvey(){
 function renderReport(){
   const m=report.metrics,c=report.cost,r=report.rough
   const ok=Boolean(wrapper.review)
+  const first=groups.first?.split('.').includes(s.set)
   $('set').hidden=$('report').hidden=false
   $('set').dataset.approved=String(ok)
-  $('verdict').textContent=title(s.person)+' · '+(ok?'Approved':report.reasons.length?'Flagged':'Candidate')+' · '+report.version
+  $('verdict').textContent=title(s.person)+' · '+(ok?'Approved':report.reasons.length?'Flagged':first?'First attempt':'Candidate')+' · '+report.version
   $('budget').textContent=c.images+'/'+c.requests+' delivered · $'+c.usd.toFixed(2)+' est.'+(c.unpriced?' + '+c.unpriced+' unpriced':'')+' · '+(report.limitations?'Derived body normals':'Separate body normals')
   $('stamp').href='data/'+wrapper.report+'.json'
   $('stamp').textContent=wrapper.report.slice(0,8)+' ↗'
   for(const [k,v] of Object.entries(sections))if(k!=='transfer'||report.transfer)button($('tabs'),v,()=>navigate({set:s.set,person:s.person,...preset(k)}),k===(s.tab||(!s.a?'turn':null)))
   if(catalog[s.person]['survey-approved']?.report===wrapper.report)button($('tabs'),'Surface coverage ↗',()=>openStudy('selected'))
   else if(catalog[s.person]['survey-contour']&&catalog[s.person].contour?.key===report.keys.contour)button($('tabs'),'Surface coverage ↗',()=>openStudy('footprint'))
+  if(catalog[s.person]['body-source']?.report===wrapper.report)button($('tabs'),'Body samples ↗',()=>openStudy('bodyskin'))
   if(catalog[s.person]['skin-facing']?.source===report.keys.head)button($('tabs'),'Cheek angles ↗',()=>openStudy('cheekturn'))
   if(catalog[s.person]['confidence-body']?.report===wrapper.report)button($('tabs'),'Field support ↗',()=>openStudy('bodytrust'))
   if(catalog[s.person].projection?.report===wrapper.report)button($('tabs'),'Centring ↗',()=>openStudy('offset'))
@@ -506,6 +536,7 @@ function renderReport(){
   }
   const text=[
     wrapper.review?.decision,
+    first?'Archived before visual review. The holdout budget was six requests and zero retries.':null,
     report.reasons.length?'Open checks · '+report.reasons.join(', '):null,
     report.limitations?report.limitations+'. Computed slopes inherit the depth errors.':null,
     'Eight level views preserve coverage. Six of them can supply a first fit. Two front obliques stay out of that comparison. The ten head views are reused. The six hand and foot views supply local shape at a different scale.',
@@ -546,9 +577,10 @@ const sheetViews={
   slopes:['Normals',2,'Front','normal','slopes']
 }
 function menu(current){
-  if(current)button($('people'),'All sets',()=>navigate({batch:current}),s.batch===current)
+  const sameCast=groups.approved&&current.split('.').sort().join('.')===groups.approved.split('.').sort().join('.')
+  if(current&&!sameCast)button($('people'),'All sets',()=>navigate({batch:current}),s.batch===current)
   for(const [k,v] of Object.entries(groups)){
-    button($('people'),({development:'Development',first:'First attempts',approved:'Reviewed cast'})[k],()=>navigate({batch:v}),s.batch===v)
+    button($('people'),({development:'Development',first:'First attempts',approved:'Reviewed cast'})[k],()=>navigate({batch:v}),s.batch===v||k==='approved'&&sameCast&&s.batch===current)
   }
   if(!s.batch)button($('people'),'Why this recipe?',()=>navigate({batch:groups.development,guide:'1'}))
 }
@@ -564,6 +596,7 @@ function findings(){
     ['Label derived normals','One of Orla’s six requests failed. Local slopes from depth can guide broad shape. They contain no independent measurement.','?set='+orla+'&tab=slopes','Review the fallback'],
     ['Keep the close views','The far foot appears above Ren’s near foot in profile. The single foot helps read that outline. Individual toe positions and scale remain uncertain.','?set='+ren+'&tab=feet','Compare both scales'],
     ['Separate marks from pores','Fine cheek structures show some agreement across head views. The smallest variations in quieter areas give nearly zero correspondence. A one-pixel error also hurts the control.','?study=cheekturn&person=ivar','Compare registered patches'],
+    ['Check a body overlap','A small median colour gap can hide completely different fine patterns. Use the same triangle to find both source pixels. The forearm search often lacks a wide enough window.','?study=bodyskin&person=orla','Check projected skin'],
     ['Inspect rejected pixels','A first visible surface must face its camera. Exclude backwards directions, and downweight discontinuities and covered areas.','?study=headtrust','Inspect exclusions']
   ]
   for(const [heading,body,href,label] of rows){
@@ -599,17 +632,21 @@ async function showBatch(current){
   $('batch').hidden=false
   $('copy').onclick=copy
   const totals=k=>sheets.reduce((sum,v)=>sum+v.data.cost[k],0)
-  $('totals').textContent=sheets.filter(v=>v.wrap.review).length+' of '+sheets.length+' approved · '+totals('images')+' of '+totals('requests')+' images · $'+totals('usd').toFixed(2)+' estimated'+(totals('unpriced')?' + '+totals('unpriced')+' unpriced':'')
+  const archive=s.batch===groups.first
+  const status=archive
+    ?'First attempts · '+sheets.filter(v=>!v.data.reasons.length).length+' of '+sheets.length+' passed technical checks · before visual review'
+    :sheets.filter(v=>v.wrap.review).length+' of '+sheets.length+' approved'
+  $('totals').textContent=status+' · '+totals('images')+' of '+totals('requests')+' images · $'+totals('usd').toFixed(2)+' estimated'+(totals('unpriced')?' + '+totals('unpriced')+' unpriced':'')
   for(const [k,[label]] of Object.entries(sheetViews))button($('browse'),label,()=>navigate({batch:s.batch,tab:k,guide:s.guide}),k===id)
   const results=[]
   const jobs=[]
   for(const {key,wrap,data,record} of sheets){
     const name=title(data.name),m=data.metrics,rough=data.rough.models
-    const assessment=wrap.review?'Approved':data.reasons.length?'Flagged':'Under review'
+    const assessment=wrap.review?'Approved':data.reasons.length?'Flagged':archive?'Technical pass':'Under review'
     const node=document.createElement('a'),caption=document.createElement('strong')
     const extra=tab==='turn'?{u:angle,v:angle==='Rear'?'Front':'Rear'}:tab==='feet'?{v:angle}:['slopes','depth'].includes(tab)?{u:angle,v:angle,region:'Fit'}:{}
     node.href=url({set:key,...preset(tab,data),...extra})
-    caption.textContent=name+' ↗'
+    caption.textContent=name+(['sanaa','lev'].includes(data.name)?' · Holdout':'')+' ↗'
     const canvas=document.createElement('canvas'),status=document.createElement('span'),stamp=document.createElement('small')
     canvas.setAttribute('aria-label',name+' · '+sheetViews[id][0])
     canvas.width=440
@@ -637,7 +674,8 @@ async function showBatch(current){
     const note=document.createElement('p'),open=document.createElement('a')
     open.href=url({set:key,evidence:'1'})
     open.textContent=name+' ↗'
-    note.append(open,'   '+(wrap.review?.decision||data.reasons.join(', ')||'Awaiting visual review.'))
+    const original=archive?(data.limitations||'All six responses delivered. Separate body normals.')+' No retries.':null
+    note.append(open,'   '+(wrap.review?.decision||data.reasons.join(', ')||original||'Awaiting visual review.'))
     $('decisions').append(note)
     const smallest=Math.min(...Object.values(m.maps).map(v=>v.minIoU))
     results.push([name,Math.round(m.mouth)+' px',m.faces.Front?.toFixed(2)??'—',pct(m.body.sides),pct(smallest),
@@ -680,6 +718,9 @@ async function start(){
     $('verdict').textContent=title(s.person)+' · Experiments'
     button($('tabs'),'Open selected set',()=>navigate({set:active,person:s.person}))
   }
+  if(s.study==='bodyskin'||s.study==='bodycontrol'){
+    for(const [label,k] of [['Across cameras','bodyskin'],['Reduction control','bodycontrol']])button($('tabs'),label,()=>openStudy(k),s.study===k)
+  }
   if(s.study==='cheekturn'||s.study==='cheektest'){
     for(const [label,k] of [['Across cameras','cheekturn'],['Resampling control','cheektest']])button($('tabs'),label,()=>openStudy(k),s.study===k)
   }
@@ -693,7 +734,8 @@ async function start(){
     if(first){
       if(!available.includes(first))throw Error('Unavailable comparison '+first)
       const [,a,b,u,region,,,l='colour',r='colour',v=u]=studies[first]
-      defaultsForLink({study:first,a:set[a].key,b:set[b].key,u,v,region,l,r})
+      const auto=['bodyskin','bodycontrol'].includes(first)&&!set[a].views.includes(u)?set[a].views[0]:null
+      defaultsForLink({study:first,a:set[a].key,b:set[b].key,u:auto||u,v:auto||v,region,l,r})
     }else{
       const k=Object.values(set)[0]
       Object.assign(s,{a:k.key,b:k.key,u:k.views[0],v:k.views[0]})
@@ -716,7 +758,7 @@ async function start(){
       $('set').dataset.approved='false'
       $('verdict').textContent=title(s.person)+' · Mixed comparison'
     }
-  }else if(s.person==='orla'&&!rows.some(r=>r.survey||r.projection||r.patch||r.role.startsWith('confidence-'))){
+  }else if(s.person==='orla'&&!rows.some(r=>r.survey||r.projection||r.patch||r.bodySamples||r.role.startsWith('confidence-'))){
     for(const [text,href] of [
       ['Filtered slopes','/sculpt/?a=a316f22c3ea79eac02c61c665071fc105ea5db5c13d3f7ef40d9fa2277162dec&b=7162f35137a8fe1b4668343dbf042112e4d25797daffe9bca51ee9bcd6ccaf92&v=1&mode=errors&source=mask'],
       ['Known directions','/sculpt/?a=831717675b307525476b143938bd6a360328c9c0927db50fbbdd6ba1a2c6dc9c&b=bdc3350146b60c9aeef801447f5541dcc4e0088614db3d9e7aacbf510aa3f570&v=11&mode=normal&source=normal'],
@@ -744,6 +786,11 @@ async function start(){
   for(const r of regions)button($('regions'),r,()=>{reset(r);draw()})
   for(const row of rows){
     const p=document.createElement('p'),t=row.stats
+    if(row.bodySamples){
+      p.textContent='Supplementary measurement on the approved rough fit. Samples are selected geometrically in two views. The 64 px square requires an additional 16 px border on every side. Scores use the original registration. RGB gap is the median mean absolute channel difference. Fixed geometry, camera and lighting errors all contribute. Mesh '+row.bodySamples.mesh
+      $('metrics').append(p)
+      continue
+    }
     if(row.patch){
       p.textContent='Each 184 × 184 comparison window is sampled at 512 pixels between pupils. Band views show amplified grey differences, clipped for display. Finest residual subtracts a 0.8 px Gaussian blur. Its score uses the 60% of the front window with the least middle-band energy. Full head key '+row.patch.head
       $('metrics').append(p)

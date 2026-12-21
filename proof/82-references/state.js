@@ -6,7 +6,11 @@ const development = [
   "3cab4abc01eb286f948e31430f71f83a675cbae291f50ab03a7d4e37b3e7a882",
   "4cbaa77d123f6ff7494308f91a23b14461fe29daf0d96fefa6d0fd25884cef35"
 ]
-export const groups={development:development.join('.')}
+const first=[
+  "50f1642b8dbb4f9d2e226628c0d755b61f6f73a9bd38a9f6c25d914859ee37cf",
+  "fced494debd8da8bc016bc0ab45121cb1c68d4789157a29c346d6f9c7741e502"
+]
+export const groups={development:development.join('.'),first:first.join('.')}
 export const regions=['Fit','Face','Cheek','Torso','Neckline','Waist','Hips','Hand','Other hand','Feet']
 export const clamp=(n,a,b)=>Math.max(a,Math.min(b,n))
 export const defaults={region:'Fit',u:'Front',v:'Front',l:'colour',r:'colour',x:0,y:0,z:1,X:0,Y:0,Z:1}
@@ -109,5 +113,20 @@ export function patchQuery(person,patch,angle,point=[92,92]){
     state[i?'X':'x']=(x+.5-cx)/span
     state[i?'Y':'y']=(y+.5-cy)/span
   })
+  return state
+}
+
+export function bodySampleQuery(person,data,region){
+  const pair=data.windows[region].pair
+  const state={a:data.source,b:data.source,person,native:'1',free:'1',on:'a',
+    mx:pair[0].pixel[0],my:pair[0].pixel[1],
+    note:region+' · centre of the primary and reprojected body patch.',
+    cause:'Check occlusion and illumination. Correspondence uses the rough six-view mesh '+data.mesh+'.'}
+  for(const [i,p] of pair.entries()){
+    const [cx,cy,span]=focus({box:data.boxes[p.angle]},'Fit','body')
+    state[i?'v':'u']=p.angle
+    state[i?'X':'x']=(p.pixel[0]+.5-cx)/span
+    state[i?'Y':'y']=(p.pixel[1]+.5-cy)/span
+  }
   return state
 }

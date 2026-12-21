@@ -1,0 +1,314 @@
+{
+  "frozenCommit": "a42e04d48f4642e78a3707386ebeacbd4694bc37",
+  "contract": "0d3ecee7526908f315d31421ea87c4ff2e530b127e30f71403c6ee44a5ca299d",
+  "subjects": {
+    "sanaa": {
+      "originalPlan": "e27cb97ba2bde451b3036076e5dfd48456ae05a5e3a34562b4e22e0fead96d67",
+      "set": "50f1642b8dbb4f9d2e226628c0d755b61f6f73a9bd38a9f6c25d914859ee37cf",
+      "report": "41f7db4cd57bac4a011eac58e0cbec1418fe6ee3ede6c74b0185f67ed9bdca6b",
+      "evidence": "ed97ef885261644da5f653659202cdb5d74518a01c8974a681e5c492a8516e48",
+      "reasons": [],
+      "cost": {
+        "forecast": 1.75,
+        "images": 6,
+        "requests": 6,
+        "retries": 0,
+        "seconds": 388.719,
+        "unpriced": 0,
+        "usd": 1.30859
+      },
+      "bodyNormals": "colour prediction",
+      "limitations": null,
+      "maps": {
+        "body": {
+          "axes": {
+            "x": "keep",
+            "y": "keep"
+          },
+          "minIoU": 0.99117
+        },
+        "detail": {
+          "axes": {
+            "x": "keep",
+            "y": "keep"
+          },
+          "minIoU": 0.99448
+        },
+        "head": {
+          "axes": {
+            "x": "keep",
+            "y": "keep"
+          },
+          "minIoU": 0.9956
+        }
+      },
+      "body": {
+        "facing": 0.9549,
+        "minMargin": 108,
+        "sides": 0.9772,
+        "spread": 0.0039,
+        "warm": 0.859
+      },
+      "mouth": 131.04,
+      "face": {
+        "Front": 0.9403,
+        "L 45": 0.8106,
+        "R 45": 0.8987
+      },
+      "parts": {
+        "armDegrees": [
+          19.94,
+          20.16
+        ],
+        "bodyFootPx": 515,
+        "bodyWrist": {
+          "edge": false,
+          "length": 375,
+          "width": 130.0,
+          "wrist": [
+            350.52,
+            1770.97
+          ]
+        },
+        "detailFootPx": 1453,
+        "detailWrist": {
+          "edge": false,
+          "length": 1276,
+          "width": 440.7,
+          "wrist": [
+            909.0,
+            279.52
+          ]
+        },
+        "footIoU": 0.8604,
+        "nominalPalmRangeMm": 38.5,
+        "palm": {
+          "degrees": -5,
+          "iou": 0.913
+        },
+        "projectedFootMm": 265.7,
+        "projectedHandMm": 193.3,
+        "thumbEdgeWidthMm": 65.0,
+        "wristUncertain": false
+      },
+      "cheeks": {
+        "broad": 0.9397,
+        "fine": 0.1297,
+        "middle": 0.5132
+      },
+      "rough": {
+        "4-both": {
+          "components": 1,
+          "extraOuter": 0.0667,
+          "glb": "0e262d313cfdac12b69a89d7130f02c33d895186ee7438bb5bd77c0cbd103fa4.glb",
+          "inputLeftMAEmm": 8.01,
+          "key": "315e78c9950c5224bde60a34c2f5aa1cbe70e6d2a3babcb1a2c856903e87aa33",
+          "missingOuter": 0.0297,
+          "unusedFront": [
+            0.72828,
+            0.05084,
+            0.38178
+          ]
+        },
+        "8-both": {
+          "components": 4,
+          "extraOuter": 0.0977,
+          "glb": "811d0b49012c9b1d997b238b4df960ac3977659b243715a0dd54cea310ad27e9.glb",
+          "inputLeftMAEmm": 4.02,
+          "key": "ac2ed7b367b58ffb69fe22890081a7183f5a4b0c3a032f686d37f5ccd4c9a798",
+          "missingOuter": 0.3018,
+          "unusedFront": null
+        },
+        "8-fit": {
+          "components": 9,
+          "extraOuter": 0.1471,
+          "glb": "2d1bb8a69d6569b6a8d9c3cca1dfcd70f8b69372ebc22f7145affdfec6912e14.glb",
+          "inputLeftMAEmm": 6.21,
+          "key": "b39a38e626dd66439069ee8e6147d103a8208e5431ce04c827029cb192a86fbc",
+          "missingOuter": 0.0357,
+          "unusedFront": null
+        },
+        "rear6-both": {
+          "components": 3,
+          "extraOuter": 0.0494,
+          "glb": "302da3d8078c12b694181646889cbba39446c68c5377d84ff9b1ae5dd6239837.glb",
+          "inputLeftMAEmm": 5.71,
+          "key": "33f2e4ccf68e29512c8170a43b6f9c9e3f2311133c0118b09500eca306f825ea",
+          "missingOuter": 0.0584,
+          "unusedFront": [
+            0.72442,
+            0.06526,
+            0.3634
+          ]
+        },
+        "rear6-fit": {
+          "components": 1,
+          "extraOuter": 0.1228,
+          "glb": "59063de0d37923eb45ea2c7c89af41b5a449d641d97303ed075a91764ef228ac.glb",
+          "inputLeftMAEmm": 8.52,
+          "key": "53847038a56583ad134a8eeacc080633c8669e995f5bef693acd6530aab36498",
+          "missingOuter": 0.0063,
+          "unusedFront": [
+            0.72758,
+            0.05286,
+            0.36866
+          ]
+        }
+      }
+    },
+    "lev": {
+      "originalPlan": "4af26d272104a430c805d073d2933dbbdf78bb4860b069083e1bbd34b302501c",
+      "set": "fced494debd8da8bc016bc0ab45121cb1c68d4789157a29c346d6f9c7741e502",
+      "report": "fde9f7ddaf91feb336acb3fcbaaf69d2884fd6779fe83cd46923bf5d9a73b4cb",
+      "evidence": "85c5fd7c6892cf654474b565852def212bd69acbeb7f0d55d90701d53a697e50",
+      "reasons": [],
+      "cost": {
+        "forecast": 1.75,
+        "images": 5,
+        "requests": 6,
+        "retries": 0,
+        "seconds": 344.209,
+        "unpriced": 1,
+        "usd": 1.076835
+      },
+      "bodyNormals": "plane-6mm-v1",
+      "limitations": "Body normal request failed with HTTP 400",
+      "maps": {
+        "body": {
+          "axes": {
+            "x": "keep",
+            "y": "keep"
+          },
+          "minIoU": 0.98971
+        },
+        "detail": {
+          "axes": {
+            "x": "keep",
+            "y": "keep"
+          },
+          "minIoU": 0.99228
+        },
+        "head": {
+          "axes": {
+            "x": "keep",
+            "y": "keep"
+          },
+          "minIoU": 0.9875
+        }
+      },
+      "body": {
+        "facing": 0.9489,
+        "minMargin": 74,
+        "sides": 0.974,
+        "spread": 0.0009,
+        "warm": 0.8811
+      },
+      "mouth": 102.34,
+      "face": {
+        "Front": 0.9025,
+        "L 45": 0.8337,
+        "R 45": 0.8455
+      },
+      "parts": {
+        "armDegrees": [
+          22.46,
+          22.64
+        ],
+        "bodyFootPx": 526,
+        "bodyWrist": {
+          "edge": false,
+          "length": 374,
+          "width": 120.1,
+          "wrist": [
+            344.02,
+            1811.44
+          ]
+        },
+        "detailFootPx": 1498,
+        "detailWrist": {
+          "edge": false,
+          "length": 1298,
+          "width": 405.1,
+          "wrist": [
+            935.99,
+            297.67
+          ]
+        },
+        "footIoU": 0.9063,
+        "nominalPalmRangeMm": 34.1,
+        "palm": {
+          "degrees": 1,
+          "iou": 0.8421
+        },
+        "projectedFootMm": 258.8,
+        "projectedHandMm": 184.1,
+        "thumbEdgeWidthMm": 56.4,
+        "wristUncertain": false
+      },
+      "cheeks": {
+        "broad": 0.8554,
+        "fine": 0.0197,
+        "middle": 0.3918
+      },
+      "rough": {
+        "4-both": {
+          "components": 1,
+          "extraOuter": 0.0541,
+          "glb": "280eb6c42e03cf0f4377e874df336962c4111c35ef6d014b2084530f42247fc2.glb",
+          "inputLeftMAEmm": 11.43,
+          "key": "40dc2f03a7ca0a5de3fd2403905202d5915809d9c4b7da6b9e6a2c3ef9b1450d",
+          "missingOuter": 0.0648,
+          "unusedFront": [
+            0.64523,
+            0.0788,
+            0.30809
+          ]
+        },
+        "8-both": {
+          "components": 1,
+          "extraOuter": 0.0055,
+          "glb": "3bb230fd3e08f9ad8c2322a15d02f310420c236fd6b6289d7453643e69c899a6.glb",
+          "inputLeftMAEmm": 4.67,
+          "key": "c6bb7ff74dd00fd5cfd24ffcaa4ed18e28f2e066f963e2bb22c3d45abdaa03a0",
+          "missingOuter": 0.358,
+          "unusedFront": null
+        },
+        "8-fit": {
+          "components": 2,
+          "extraOuter": 0.0471,
+          "glb": "9a49357bae3c0c5a97c0e82716b1a474f7bf7e42792e213a93f702ec3eb983a5.glb",
+          "inputLeftMAEmm": 5.86,
+          "key": "05de040b70994304d25c0904dc48efb94326b7ae5a7c5959741ce98c4f4b7e5d",
+          "missingOuter": 0.1416,
+          "unusedFront": null
+        },
+        "rear6-both": {
+          "components": 1,
+          "extraOuter": 0.022,
+          "glb": "1fa57efccbf0702d32c78fd1a5ac0d95b472997acd98a5af4a0845504e35e6d8.glb",
+          "inputLeftMAEmm": 6.8,
+          "key": "acfc8641df5f8845093400da8b6765cfcf565d2205170d643177c439a5db8c53",
+          "missingOuter": 0.1712,
+          "unusedFront": [
+            0.67015,
+            0.08684,
+            0.29618
+          ]
+        },
+        "rear6-fit": {
+          "components": 5,
+          "extraOuter": 0.1061,
+          "glb": "8d8181a7ec6561cf48ca6f13c3f6470c02b00317b736732f98fdadd99c1b7ad7.glb",
+          "inputLeftMAEmm": 7.73,
+          "key": "6230cff57a3802b57d3b4369ecd5a21f68f2d3112d5a85f43861614ab4fad8bf",
+          "missingOuter": 0.0175,
+          "unusedFront": [
+            0.65453,
+            0.08304,
+            0.304
+          ]
+        }
+      }
+    }
+  }
+}
