@@ -25,41 +25,51 @@ def approved(name, registry=REGISTRY, root=BANK):
     return asset, data
 
 
-def publish(names):
-    """Make the five signed human designs reviewable without any portrait files."""
+def review_image(cache, name):
+    """Register one verified design without changing its lineup."""
     import io
     import bank
     import numpy as np
     from PIL import Image
 
+    asset, raw = approved(name)
+    with Image.open(io.BytesIO(raw)) as im:
+        w, h = im.size
+        top = np.asarray(im.crop((0, 0, w, h // 4)).convert("RGB"))
+        face = bank.detect(top, [w // 4, 0, w // 2, h // 4]) or bank.detect(top)
+        im.thumbnail((150, 150))
+        thumb = bank.image(cache, np.asarray(im.convert("RGB")))
+    frame = dict(
+        images=dict(colour=cache.blob(raw, "png")),
+        thumb=thumb,
+        box=[0, 0, w, h],
+        crop=[0, 0, w, h],
+        face=face,
+    )
+    row = dict(
+        name=name,
+        role="signed-design",
+        kind="body",
+        size=[w, h],
+        inputs=dict(files=dict(colour=asset["sha256"])),
+        frames=dict(Front=frame),
+        views=["Front"],
+        stats={},
+    )
+    key = cache.blob(bank.encode(row), "json").split(".")[0]
+    return asset, row, key
+
+
+def publish(names):
+    """Make the five signed human designs reviewable without any portrait files."""
+    import bank
+
     cache = bank.Cache(BANK, False)
     gallery = []
     for name in names:
-        asset, raw = approved(name)
-        with Image.open(io.BytesIO(raw)) as im:
-            w, h = im.size
-            top = np.asarray(im.crop((0, 0, w, h // 4)).convert("RGB"))
-            face = bank.detect(top, [w // 4, 0, w // 2, h // 4]) or bank.detect(top)
-            im.thumbnail((150, 150))
-            thumb = bank.image(cache, np.asarray(im.convert("RGB")))
-        frame = dict(
-            images=dict(colour=cache.blob(raw, "png")),
-            thumb=thumb,
-            box=[0, 0, w, h],
-            crop=[0, 0, w, h],
-            face=face,
-        )
-        row = dict(
-            name=name,
-            role="signed-design",
-            kind="body",
-            size=[w, h],
-            inputs=dict(files=dict(colour=asset["sha256"])),
-            frames=dict(Front=frame),
-            views=["Front"],
-            stats={},
-        )
-        key = cache.blob(bank.encode(row), "json").split(".")[0]
+        asset, row, key = review_image(cache, name)
+        w, h = row["size"]
+        face = row["frames"]["Front"]["face"]
         gallery.append(
             dict(
                 name=name,
