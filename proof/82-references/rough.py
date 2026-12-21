@@ -8,6 +8,8 @@ from pathlib import Path
 from PIL import Image
 from bank import LOCK, ROOT, TITLES, layout, read, sources, verify
 from measure import CARDINAL, YAW
+from fields import canonical_sources
+from bank import filehash
 from sculpt.job import run
 
 HOME = ROOT / ".cache/sculpt81"
@@ -19,10 +21,16 @@ def recipe(name, role, spec, count=None):
     with Image.open(sources(name, role)["colour"]) as im:
         aspect = (im.width / grid[0]) / (im.height / grid[1])
     fit = names
+    if count == 8 and len(names) != 8:
+        raise ValueError("This test needs the level eight")
     if count == 4:
         fit = CARDINAL
     if count == 6:
         fit = CARDINAL + ["L 45", "R 135"]
+    if count == "front6":
+        fit = CARDINAL + ["L 45", "R 45"]
+    if count == "rear6":
+        fit = CARDINAL + ["L 135", "R 135"]
     if not set(fit) <= set(names):
         raise ValueError("Missing selected view")
     data = dict(
@@ -97,8 +105,12 @@ def study(name, role, count=None, plan=False, home=HOME):
     spec = read(LOCK)[name][role]
     verify(name, role, spec)
     data = recipe(name, role, spec, count)
+    paths = canonical_sources(name, role, spec)
+    if paths["normal"] != sources(name, role)["normal"]:
+        data["inputs"]["normal"] = filehash(paths["normal"])
+        data["decision"] += " Normal axes corrected from the raw map."
     with tempfile.TemporaryDirectory() as tmp:
-        for k, p in sources(name, role).items():
+        for k, p in paths.items():
             (Path(tmp) / (("sheet" if k == "colour" else k) + ".png")).symlink_to(p)
         return run(data, home, source=Path(tmp), plan=plan)
 

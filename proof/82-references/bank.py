@@ -1,6 +1,7 @@
 """Private offline reference bank. Publish only verified image derivatives to loopback."""
 
 import json
+import re
 import os
 import time
 
@@ -31,6 +32,12 @@ REVIEW = BANK / "review"
 LOCK = HERE / "sources.json"
 OLD = ROOT / "proof/65-body-study"
 TITLES = {
+    "subscription": "Antigravity · text pilot",
+    "wide": "Wide A-pose · 4K",
+    "fine-check": "Additional cameras · 4K",
+    "atlas": "Palm request · 4K",
+    "fine-extremities": "Palm and sole · 4K",
+    "fine": "Open hands · 8K",
     "portrait": "Original concept",
     "head": "Hairless head · 8K",
     "design": "Study 65 · one-piece",
@@ -66,10 +73,22 @@ def filehash(path):
 
 
 def receipt(name, role):
-    return BANK / "inputs" / name / role / "first"
+    slot = BANK / "inputs" / name / role
+    # Failed HTTP submissions contain no image. A retry can only fill an empty
+    # slot. Verification still pins the approved bytes if the disk changes.
+    return (
+        slot / "retry"
+        if (slot / "retry/image.png").exists()
+        and not (slot / "first/image.png").exists()
+        else slot / "first"
+    )
 
 
 def sources(name, role):
+    if not re.fullmatch("[a-z]+", name) or not re.fullmatch("[a-z0-9-]+", role):
+        raise ValueError("Invalid source name")
+    if role == "subscription":
+        return {"colour": BANK / "subscription/sheet.jpg"}
     head = ROOT / f".cache/surface80/sheets/{name}/137-clean"
     if role == "portrait":
         return {"colour": ROOT / f"sources/{name}/concept.png"}
@@ -99,11 +118,13 @@ def layout(role):
     sub = role.split("-")[-1]
     if sub in LAYOUT:
         return LAYOUT[sub], NAMES[sub]
+    if role == "fine-check":
+        return (4, 1), ["L 25", "L 155", "High", "Low"]
     if role == "portrait":
         return (1, 1), ["Front"]
     if role in ("ten", "head"):
         return (5, 2), ORBIT
-    if role in ("orbit", "eight"):
+    if role in ("orbit", "eight", "atlas", "fine", "wide"):
         return (4, 2), ORBIT[:8]
     return (4, 1), CARDINAL
 
@@ -117,7 +138,13 @@ def register(name, role, fields=False):
     for k in keys:
         p = paths[k]
         code = filehash(p)
-        if p.is_relative_to(BANK):
+        if role == "subscription":
+            pilot = read(receipt(name, "body") / "submission.json")
+            spec.update(
+                model="Antigravity generate_image",
+                prompt=digest(pilot["prompt"].encode()),
+            )
+        elif p.is_relative_to(BANK):
             outcome = read(p.parent / "outcome.json")
             details = read(p.parent / "submission.json")
             want = (
@@ -146,6 +173,10 @@ def register(name, role, fields=False):
             ):
                 raise ValueError("Unmatched head atlas")
         spec["files"][k] = code
+    if fields and role not in ("head", "ten"):
+        from fields import sheet, orientation
+
+        spec["axes"] = orientation(sheet(name, role, spec))
     prior = data.setdefault(name, {}).get(role, {})
     if any(v != spec["files"].get(k) for k, v in prior.get("files", {}).items()):
         raise ValueError("Refusing to overwrite pinned source")
@@ -200,7 +231,17 @@ def native(cache, name, role, spec):
                 frame = frames.setdefault(angle, dict(images={}, crop=crop))
                 frame["images"][layer] = image(cache, rgb)
                 if layer != "colour":
-                    if kind == "body":
+                    if (
+                        layer == "normal"
+                        and "invert" in spec.get("axes", {}).values()
+                        and "unknown" not in spec["axes"].values()
+                    ):
+                        from fields import correct
+
+                        frame["images"]["canonical"] = image(
+                            cache, correct(rgb, spec["axes"])
+                        )
+                    if kind in ("body", "detail"):
                         valid = (
                             rgb.mean(2) > 8 if layer == "depth" else rgb[:, :, 2] > 96
                         )
@@ -226,10 +267,15 @@ def native(cache, name, role, spec):
                     )
                 else:
                     m, frame["box"], _ = component(rgb)
+                    masks[angle] = m
                     if kind == "face" and angle == "Front":
                         frame["face"] = detect(rgb)
                 frame["images"]["mask"] = image(cache, m.astype("uint8") * 255)
-    stats = agreement(masks, frames) if kind == "body" else {}
+    stats = (
+        agreement(masks, frames)
+        if kind == "body" and set(CARDINAL) <= set(frames)
+        else {}
+    )
     return dict(
         name=name,
         role=role,
@@ -246,7 +292,14 @@ def registered(name, role, spec):
     verify(name, role, spec)
     cache = Cache(BANK, False)
     fingerprint = key(
-        [spec, role, name, filehash(HERE / "measure.py"), filehash(HERE / "bank.py")]
+        [
+            spec,
+            role,
+            name,
+            filehash(HERE / "measure.py"),
+            filehash(HERE / "bank.py"),
+            filehash(HERE / "fields.py"),
+        ]
     )
     hit = BANK / "registry" / (fingerprint + ".json")
     if hit.exists():

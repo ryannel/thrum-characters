@@ -110,6 +110,18 @@ margin, internal feature, pose and apparent size to this image. Each view has it
 No labels, legend, reframing or rearrangement. Ignore pigment, texture and shadows.
 Treat garments as smooth close-fitting surfaces. No wrinkles or seams in the prediction."""
 REGIONS = {
+    "check": (
+        "21:9",
+        """Create a new orthographic technical reference from FOUR additional cameras
+around the fully clothed digital model. A single horizontal row of four cells. One adult.
+Keep the exact same opaque blue swimsuit, pose and scale. Do not bend or move any joint.
+1. Level front oblique from 25 degrees, face towards image left.
+2. Level rear oblique, 25 degrees off the back, facing away to image left.
+3. Elevated front view, camera looking DOWN 35 degrees, see the scalp and tops of feet.
+4. Lowered front view, camera looking UP 35 degrees, see under the jaw and soles of feet.
+Keep full standing figure including hands, toes and scalp with white margin all around in
+each cell. No shadows, text, guides or borders. Preserve the true foreshortening.""",
+    ),
     "bust": (
         "16:9",
         """Exactly THREE views in one horizontal row, equal cell widths.
@@ -132,7 +144,13 @@ skin texture and markings. Pure white background, no text, lines, shadows or ext
 
 
 def parent(name, role):
-    folder = BANK / "inputs" / name / role / "first"
+    slot = BANK / "inputs" / name / role
+    folder = (
+        slot / "retry"
+        if (slot / "retry/image.png").exists()
+        and not (slot / "first/image.png").exists()
+        else slot / "first"
+    )
     outcome = json.loads((folder / "outcome.json").read_text())
     details = json.loads((folder / "submission.json").read_text())
     data = (folder / "image.png").read_bytes()
@@ -185,7 +203,11 @@ torso, hands clear of thighs. In front view show BOTH complete open palms facing
 thumbs out, four fingers pointing down with daylight between fingers. Keep the exact wrist
 rotation as the body turns. Feet parallel, hip width apart, same ground plane, toes pointing
 forward. No twist, no lean. Level chin and gaze."""
+WIDE = STANCE.replace("low symmetrical", "wide symmetrical").replace(
+    "26 degrees", "45 degrees"
+)
 COVERAGE = {
+    "wide": STANDARD,
     "atlas": STANDARD,
     "fine": STANDARD,
     "swim": SWIM,
@@ -220,6 +242,20 @@ of slope, separate limbs and digits and real depth steps. No intimate detail."""
 )
 
 
+def reference_bytes(data):
+    """Keep the original grid. Use a high quality transfer copy for large parents."""
+    if len(data) <= 14_000_000:
+        return data
+    with Image.open(io.BytesIO(data)) as im:
+        rgb = im.convert("RGB")
+        for quality in (96, 93, 90, 85):
+            out = io.BytesIO()
+            rgb.save(out, format="JPEG", quality=quality, subsampling=0)
+            if out.tell() <= 14_000_000:
+                return out.getvalue()
+    raise ValueError("Reference too large")
+
+
 def plan(name, role):
     base, _, part = role.partition("-")
     if base not in ("body", "guided", "eight", "smooth", *COVERAGE):
@@ -227,9 +263,22 @@ def plan(name, role):
     if base == "smooth" and part not in MAPS:
         raise ValueError(role)
     if part:
-        source, data, config = parent(name, "swim" if base == "smooth" else base)
+        source_role = "swim" if base == "smooth" else base
+        if part in {"extremities-depth", "extremities-normal"}:
+            source_role, part = base + "-extremities", part.split("-")[1]
+        source, data, config = parent(name, source_role)
+        if base in ("atlas", "fine"):
+            data = reference_bytes(data)
         if part in MAPS:
-            prompt = "\n".join((SMOOTH if base == "smooth" else LOCK, MAPS[part]))
+            prompt = "\n".join(
+                (
+                    SMOOTH
+                    if source_role in ("swim", "atlas", "fine", "wide")
+                    and base != "swim"
+                    else LOCK,
+                    MAPS[part],
+                )
+            )
         elif part in REGIONS:
             ratio, layout = REGIONS[part]
             prompt = "\n".join(
@@ -239,7 +288,7 @@ def plan(name, role):
                     layout,
                 )
             )
-            config = dict(config, aspect_ratio=ratio)
+            config = dict(config, aspect_ratio=ratio, image_size="4K")
         else:
             raise ValueError(role)
     else:
@@ -257,16 +306,24 @@ def plan(name, role):
                     else []
                 ),
                 COVERAGE.get(role, SUIT),
-                STANCE if role in ("atlas", "fine") else POSE,
-                EIGHT if role in ("eight", "orbit", "atlas", "fine") else CAMERAS,
+                WIDE
+                if role == "wide"
+                else STANCE
+                if role in ("atlas", "fine")
+                else POSE,
+                EIGHT
+                if role in ("eight", "orbit", "atlas", "fine", "wide")
+                else CAMERAS,
             )
         )
         config = dict(
             type="image",
             mime_type="image/png",
             image_size="8K" if role == "fine" else "4K",
-            aspect_ratio="5:4"
-            if role in ("eight", "orbit", "atlas", "fine")
+            aspect_ratio="16:9"
+            if role == "wide"
+            else "5:4"
+            if role in ("eight", "orbit", "atlas", "fine", "wide")
             else "21:9",
         )
     return dict(
@@ -297,7 +354,7 @@ def send(folder, details, data):
         parts.append(
             dict(
                 type="image",
-                mime_type="image/png",
+                mime_type="image/jpeg" if data.startswith(b"\xff\xd8") else "image/png",
                 data=base64.b64encode(data).decode(),
             )
         )

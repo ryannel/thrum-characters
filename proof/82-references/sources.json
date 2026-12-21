@@ -1,5 +1,20 @@
 {
   "orla": {
+    "atlas": {
+      "axes": {
+        "x": "keep",
+        "y": "keep"
+      },
+      "files": {
+        "colour": "5c653f1558ea62541afca9fb53ef92dfadba9214208b2602db3f34e3b00dec01",
+        "depth": "90d0aa342d8c4eca3adcd68d9560a8642d7469f5cee3b8f63b409a75e49e8f47",
+        "normal": "c144d705636fafe53e0057857db6905c7c8ec53a674ae4875eb9ec490cb606ee"
+      },
+      "height": 1.71,
+      "model": "gemini-nano-banana-3",
+      "parent": "381ebdeb1bb725e05f1be6b2aa56e747959daa65856b44941ebe0ccd9e32e9d4",
+      "prompt": "7d3e5aa8c56a6ad42638248a69c04bb7cefab8eabe411a35e3c1c15f50cdb0bd"
+    },
     "body": {
       "files": {
         "colour": "7db41efd1c64e15aa6b1f20cceec2d5c9e9572f18b1b1ec156ac6bdf28c10299"
@@ -23,6 +38,45 @@
       "model": "gemini-nano-banana-3",
       "parent": "381ebdeb1bb725e05f1be6b2aa56e747959daa65856b44941ebe0ccd9e32e9d4",
       "prompt": "356b0cc7d3a3495fa92ecd6a996ce1ad0fdd4a5f6fa6b1a16535d702b329393e"
+    },
+    "fine": {
+      "axes": {
+        "x": "keep",
+        "y": "keep"
+      },
+      "files": {
+        "colour": "7f195bcceef3a7a5bba9ea11bf294a78b98aa63f7372481085865ad7061b9f7e",
+        "depth": "1b3e59c50c05bb8206f8d712ee64511a4b238257d75a5740bb97a3d9a95fcacb",
+        "normal": "fbb760b9d93125469e018321831ace4aade5bb3a4c33da0cc3706ce5f1912d88"
+      },
+      "height": 1.71,
+      "model": "gemini-nano-banana-3",
+      "parent": "381ebdeb1bb725e05f1be6b2aa56e747959daa65856b44941ebe0ccd9e32e9d4",
+      "prompt": "7d3e5aa8c56a6ad42638248a69c04bb7cefab8eabe411a35e3c1c15f50cdb0bd"
+    },
+    "fine-check": {
+      "files": {
+        "colour": "50f5229e26044e0ef8b6a7167b3ae506388fa2df374df0548672db7ad0611aaa"
+      },
+      "height": 1.71,
+      "model": "gemini-nano-banana-3",
+      "parent": "7f195bcceef3a7a5bba9ea11bf294a78b98aa63f7372481085865ad7061b9f7e",
+      "prompt": "0ad9b695d6dc4c6fd1a247ab2c64613941293fff00c3ce8b6428d01aabd1df13"
+    },
+    "fine-extremities": {
+      "axes": {
+        "x": "keep",
+        "y": "keep"
+      },
+      "files": {
+        "colour": "072b16b8984d9b6921aa166a96fe834a367e04b839afc47d800d72a6df65bed9",
+        "depth": "3258c6855d52ea132789485e175a84580fddc8a2006801ec635a1276b2f5984b",
+        "normal": "fb032553f1469deafeb3abace64e4ddb31403ef44169427a5accf58d7a993606"
+      },
+      "height": 1.71,
+      "model": "gemini-nano-banana-3",
+      "parent": "7f195bcceef3a7a5bba9ea11bf294a78b98aa63f7372481085865ad7061b9f7e",
+      "prompt": "5769637e7bdf0b577fc726e33f7f5a45fbe004ac9e33dba15095506b8cc2ae60"
     },
     "guided": {
       "files": {
@@ -129,9 +183,38 @@
       "parent": "381ebdeb1bb725e05f1be6b2aa56e747959daa65856b44941ebe0ccd9e32e9d4",
       "prompt": "c55675485e272c3b671023dfd463d8980184527b85375d36a0fcc84a8eb034e2"
     },
-    "swim": {
+    "smooth": {
+      "axes": {
+        "x": "invert",
+        "y": "keep"
+      },
       "files": {
-        "colour": "ad8153d461ab06b073dc1cd8bdf079ffe84152fdf052da0843e723387d9c28b4"
+        "colour": "ad8153d461ab06b073dc1cd8bdf079ffe84152fdf052da0843e723387d9c28b4",
+        "depth": "3de1346c08463418b1c3897c269f6ca2333b73024669ead8917a96edd23a1b49",
+        "normal": "8bc7aa475a618ba645840d423beb3d955424cb8f73cdc63b4d3746df8bceea8b"
+      },
+      "height": 1.71,
+      "model": "gemini-nano-banana-3",
+      "parent": "381ebdeb1bb725e05f1be6b2aa56e747959daa65856b44941ebe0ccd9e32e9d4",
+      "prompt": "60ad045438ac1540d9c7ff69bc0749e86a4a581875f653d9439be521ed6cbc1a"
+    },
+    "subscription": {
+      "files": {
+        "colour": "1e2e8fb7fa20ef359e8f9fd1842c9b911a529caf4b1dcec4df89354429d24207"
+      },
+      "height": 1.71,
+      "model": "Antigravity generate_image",
+      "prompt": "c5c349a7cefce8af287d8283b46ce03668dc6fcb4127f91ae1c9c5cd589e3688"
+    },
+    "swim": {
+      "axes": {
+        "x": "keep",
+        "y": "keep"
+      },
+      "files": {
+        "colour": "ad8153d461ab06b073dc1cd8bdf079ffe84152fdf052da0843e723387d9c28b4",
+        "depth": "04854a248be7a475674e4ab29f09795d5b7a11592557ffb03d0eb2bee551963e",
+        "normal": "df43bd9bf7c8b665448e0719c5cb95a6b30146db1b933046f9117a5df732b196"
       },
       "height": 1.71,
       "model": "gemini-nano-banana-3",
@@ -145,6 +228,21 @@
         "normal": "2c4f00b2894a83a4b5659ec7332b95b8b417980aa5ceb27125f5f0f02fb6b012"
       },
       "height": 1.71
+    },
+    "wide": {
+      "axes": {
+        "x": "keep",
+        "y": "keep"
+      },
+      "files": {
+        "colour": "679138c1954ef5d53298f3273bb6f548dc36bcdfa8f1ab266c141d1a1e74fa08",
+        "depth": "40b6435b51f9077717b0d61ce6fd868ebe3f05255cccb689cc106fbda7de9fbc",
+        "normal": "7c787786d5473270d3d48a7264c4ea1654c1785a65c897890a3f2b16591d6354"
+      },
+      "height": 1.71,
+      "model": "gemini-nano-banana-3",
+      "parent": "381ebdeb1bb725e05f1be6b2aa56e747959daa65856b44941ebe0ccd9e32e9d4",
+      "prompt": "89d6e9b2c478a83abb52b356b0d60fdfc7ff0e6696d3c5ebe881ffe70dcbde53"
     }
   }
 }

@@ -13,6 +13,7 @@ export function defaultPair(rows) {
   }
   const pool=group.filter(r=>r.calibration===first.calibration)
   const stage=name=>pool.find(r=>r.stage===name)
+  if(stage('4-both')&&stage('8-fit'))return {a:stage('4-both').key,b:stage('8-fit').key}
   const right=stage('guided')||stage('planes')||stage('fit')||stage('both')||pool[0]
   const left=(right.stage!=='fit'&&stage('fit'))||stage('strict')||pool[0]
   return {a:left.key,b:right.key}
@@ -20,6 +21,7 @@ export function defaultPair(rows) {
 
 export function historyLabel(rows) {
   const r=rows[0]
+  if(r.subject?.endsWith('-common'))return 'Matched cameras'
   if(r.outlineOnly)return 'Design check'
   if(r.absolute)return (1000*r.step).toFixed(1)+' mm · '+r.fitCount+' fit'
   if(r.fitCount<r.views)return r.fitCount+' fit · '+(r.views-r.fitCount)+' withheld'

@@ -42,3 +42,5 @@ label,input{flex:1}
 #metrics{overflow-wrap:anywhere;font-size:13px}
 @media(max-width:980px){header{gap:9px}.pick{max-width:53%}article a{display:none}.line{gap:5px}button,select{padding:7px}article .line{min-height:88px}}
 @media(max-width:700px){#cards,#metrics{grid-template-columns:1fr}figure{height:42vh}.line{gap:4px}header span{margin-right:auto}header nav{order:4;flex-wrap:nowrap;overflow:auto;width:100%}article .line{min-height:0}#pixels{margin-left:0}#finding{width:100%}#regions{width:100%;flex-wrap:nowrap;overflow:auto}#links{margin-left:0}}
+#links{display:grid;grid-template-columns:repeat(2,1fr)}
+#links a{white-space:nowrap}

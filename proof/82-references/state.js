@@ -1,4 +1,4 @@
-export const regions=['Fit','Face','Cheek','Torso','Waist','Hand','Feet']
+export const regions=['Fit','Face','Cheek','Torso','Waist','Hand','Other hand','Feet']
 export const clamp=(n,a,b)=>Math.max(a,Math.min(b,n))
 export const defaults={region:'Fit',u:'Front',v:'Front',l:'colour',r:'colour',x:0,y:0,z:1,X:0,Y:0,Z:1}
 export function parse(query){
@@ -8,7 +8,7 @@ export function parse(query){
       const n=Number(v),zoom=k.toLowerCase()==='z'
       if(!v||!Number.isFinite(n)||(zoom?(n<.05||n>250):Math.abs(n)>20000))throw Error('Invalid coordinate '+k)
       s[k]=n
-    }else if(['a','b','person','u','v','region','l','r','on','note','cause','study','native'].includes(k))s[k]=v.slice(0,220)
+    }else if(['a','b','person','u','v','region','l','r','on','note','cause','study','native','free'].includes(k))s[k]=v.slice(0,220)
   }
   if(!regions.includes(s.region)||[s.a,s.b].some(k=>k!==undefined&&!/^[a-f0-9]{64}$/.test(k))||
     (s.a===undefined)!==(s.b===undefined))throw Error('Invalid reference key or region')
@@ -29,7 +29,7 @@ export function focus(frame,region,kind){
   }
   if(kind==='body'){
     const [dx,t,span]=({Face:[0,.075,.19],Cheek:[0,.09,.07],Torso:[0,.285,.34],
-      Waist:[0,.4,.24],Hand:[-.44,.53,.18],Feet:[0,.935,.155]})[region]||[0,.5,1.08]
+      Waist:[0,.4,.24],Hand:[-.44,.53,.18],'Other hand':[.44,.53,.18],Feet:[0,.935,.155]})[region]||[0,.5,1.08]
     return [mid+w*dx,y+t*h,h*span]
   }
   return [mid,y+h/2,Math.max(h,w)*1.06]

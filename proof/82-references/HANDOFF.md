@@ -30,3 +30,19 @@ The local viewer needs `.cache/references82/review` and the [Phase 1 review stor
 ## Online intake is separate
 
 `capture.py orla shaded` prints a plan with the exact source, model, prompt, forecast and pin. The separate `--submit PIN` makes **one** request on the configured Gemini project. It refuses to overwrite a submitted slot. Review the colour, plan each derivative, and sign off each batch budget before submitting. Refusal ends that request. A failed transfer has unknown billing until reconciled. The [ledger](attempts.json) counts delivered usage at [standard published prices](https://aistudio.google.com/docs/pricing#gemini-nano-banana-3). It excludes prior head creation, historical body studies and unpriced failures. No account balance, licence grant or invoice is implied. Keep raw artwork and fields out of Git and open releases.
+
+## Camera and field checks
+
+The [control](control.py) requires the existing HM08 template and study 78 clothing, including boots. It writes the summary in the study directory and emits validator inputs on stdout. The second command group uses private generated observations. Same-sheet comparisons use common nominal scoring cameras. The measured records retain the original registered export keys. See [field decoding](fields.py) before supplying the maps to any other fitter.
+
+```sh
+export THRUM_OFFLINE=1
+.venv/bin/python proof/82-references/control.py > .cache/references82/control.jsonl
+node proof/81-sculpt/validate.mjs .cache/references82/control.jsonl
+.venv/bin/python proof/82-references/garment.py > .cache/references82/garment.json
+.venv/bin/python proof/82-references/fields.py orla swim smooth orbit atlas fine
+.venv/bin/python proof/82-references/views.py orla orbit > .cache/references82/orbit.json
+.venv/bin/python proof/82-references/views.py orla fine --counts 4 6 8 front6 rear6 > .cache/references82/fine.json
+```
+
+The Antigravity pilot is a private JPEG at `.cache/references82/subscription/sheet.jpg`. Preserve the exact bytes for replay. It used the API text pilot's brief with extra credits disabled. No relay session or CLI is needed to inspect it. The CLI itself was staged outside version control.

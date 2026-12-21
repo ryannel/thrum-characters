@@ -14,6 +14,42 @@
     },
     {
       "name": "orla",
+      "role": "atlas",
+      "attempt": "retry",
+      "forecast": 0.25,
+      "status": "received",
+      "seconds": 40.105,
+      "model": "gemini-nano-banana-3",
+      "size": "4K",
+      "usd": 0.1545465,
+      "sha256": "5c653f1558ea62541afca9fb53ef92dfadba9214208b2602db3f34e3b00dec01"
+    },
+    {
+      "name": "orla",
+      "role": "atlas-depth",
+      "attempt": "first",
+      "forecast": 0.25,
+      "status": "received",
+      "seconds": 60.647,
+      "model": "gemini-nano-banana-3",
+      "size": "4K",
+      "usd": 0.1750575,
+      "sha256": "90d0aa342d8c4eca3adcd68d9560a8642d7469f5cee3b8f63b409a75e49e8f47"
+    },
+    {
+      "name": "orla",
+      "role": "atlas-normal",
+      "attempt": "first",
+      "forecast": 0.25,
+      "status": "received",
+      "seconds": 49.474,
+      "model": "gemini-nano-banana-3",
+      "size": "4K",
+      "usd": 0.158556,
+      "sha256": "c144d705636fafe53e0057857db6905c7c8ec53a674ae4875eb9ec490cb606ee"
+    },
+    {
+      "name": "orla",
       "role": "body",
       "attempt": "first",
       "forecast": 0.25,
@@ -35,6 +71,90 @@
       "size": "4K",
       "usd": 0.162285,
       "sha256": "e92d9f1e4a2a593022f14ab0a39e2b709701bc6a72d0cd3f67b4c98942e7a77c"
+    },
+    {
+      "name": "orla",
+      "role": "fine",
+      "attempt": "first",
+      "forecast": 0.5,
+      "status": "received",
+      "seconds": 63.244,
+      "model": "gemini-nano-banana-3",
+      "size": "8K",
+      "usd": 0.396924,
+      "sha256": "7f195bcceef3a7a5bba9ea11bf294a78b98aa63f7372481085865ad7061b9f7e"
+    },
+    {
+      "name": "orla",
+      "role": "fine-check",
+      "attempt": "first",
+      "forecast": 0.25,
+      "status": "received",
+      "seconds": 46.621,
+      "model": "gemini-nano-banana-3",
+      "size": "4K",
+      "usd": 0.1602315,
+      "sha256": "50f5229e26044e0ef8b6a7167b3ae506388fa2df374df0548672db7ad0611aaa"
+    },
+    {
+      "name": "orla",
+      "role": "fine-depth",
+      "attempt": "first",
+      "forecast": 0.5,
+      "status": "received",
+      "seconds": 73.521,
+      "model": "gemini-nano-banana-3",
+      "size": "8K",
+      "usd": 0.3940125,
+      "sha256": "1b3e59c50c05bb8206f8d712ee64511a4b238257d75a5740bb97a3d9a95fcacb"
+    },
+    {
+      "name": "orla",
+      "role": "fine-extremities",
+      "attempt": "first",
+      "forecast": 0.25,
+      "status": "received",
+      "seconds": 71.254,
+      "model": "gemini-nano-banana-3",
+      "size": "4K",
+      "usd": 0.194601,
+      "sha256": "072b16b8984d9b6921aa166a96fe834a367e04b839afc47d800d72a6df65bed9"
+    },
+    {
+      "name": "orla",
+      "role": "fine-extremities-depth",
+      "attempt": "first",
+      "forecast": 0.25,
+      "status": "received",
+      "seconds": 60.18,
+      "model": "gemini-nano-banana-3",
+      "size": "4K",
+      "usd": 0.163761,
+      "sha256": "3258c6855d52ea132789485e175a84580fddc8a2006801ec635a1276b2f5984b"
+    },
+    {
+      "name": "orla",
+      "role": "fine-extremities-normal",
+      "attempt": "first",
+      "forecast": 0.25,
+      "status": "received",
+      "seconds": 67.167,
+      "model": "gemini-nano-banana-3",
+      "size": "4K",
+      "usd": 0.188082,
+      "sha256": "fb032553f1469deafeb3abace64e4ddb31403ef44169427a5accf58d7a993606"
+    },
+    {
+      "name": "orla",
+      "role": "fine-normal",
+      "attempt": "first",
+      "forecast": 0.5,
+      "status": "received",
+      "seconds": 76.767,
+      "model": "gemini-nano-banana-3",
+      "size": "8K",
+      "usd": 0.4203585,
+      "sha256": "fbb760b9d93125469e018321831ace4aade5bb3a4c33da0cc3706ce5f1912d88"
     },
     {
       "name": "orla",
@@ -194,6 +314,18 @@
     },
     {
       "name": "orla",
+      "role": "smooth-depth",
+      "attempt": "first",
+      "forecast": 0.25,
+      "status": "received",
+      "seconds": 70.843,
+      "model": "gemini-nano-banana-3",
+      "size": "4K",
+      "usd": 0.1819275,
+      "sha256": "3de1346c08463418b1c3897c269f6ca2333b73024669ead8917a96edd23a1b49"
+    },
+    {
+      "name": "orla",
       "role": "smooth-normal",
       "attempt": "first",
       "forecast": 0.25,
@@ -203,6 +335,18 @@
       "size": "4K",
       "usd": null,
       "sha256": null
+    },
+    {
+      "name": "orla",
+      "role": "smooth-normal",
+      "attempt": "retry",
+      "forecast": 0.25,
+      "status": "received",
+      "seconds": 55.909,
+      "model": "gemini-nano-banana-3",
+      "size": "4K",
+      "usd": 0.173526,
+      "sha256": "8bc7aa475a618ba645840d423beb3d955424cb8f73cdc63b4d3746df8bceea8b"
     },
     {
       "name": "orla",
@@ -218,6 +362,18 @@
     },
     {
       "name": "orla",
+      "role": "swim-depth",
+      "attempt": "first",
+      "forecast": 0.25,
+      "status": "received",
+      "seconds": 59.983,
+      "model": "gemini-nano-banana-3",
+      "size": "4K",
+      "usd": 0.171951,
+      "sha256": "04854a248be7a475674e4ab29f09795d5b7a11592557ffb03d0eb2bee551963e"
+    },
+    {
+      "name": "orla",
       "role": "swim-normal",
       "attempt": "first",
       "forecast": 0.25,
@@ -227,11 +383,47 @@
       "size": "4K",
       "usd": 0.2109195,
       "sha256": "df43bd9bf7c8b665448e0719c5cb95a6b30146db1b933046f9117a5df732b196"
+    },
+    {
+      "name": "orla",
+      "role": "wide",
+      "attempt": "first",
+      "forecast": 0.25,
+      "status": "received",
+      "seconds": 61.916,
+      "model": "gemini-nano-banana-3",
+      "size": "4K",
+      "usd": 0.190104,
+      "sha256": "679138c1954ef5d53298f3273bb6f548dc36bcdfa8f1ab266c141d1a1e74fa08"
+    },
+    {
+      "name": "orla",
+      "role": "wide-depth",
+      "attempt": "first",
+      "forecast": 0.25,
+      "status": "received",
+      "seconds": 41.237,
+      "model": "gemini-nano-banana-3",
+      "size": "4K",
+      "usd": 0.1572375,
+      "sha256": "40b6435b51f9077717b0d61ce6fd868ebe3f05255cccb689cc106fbda7de9fbc"
+    },
+    {
+      "name": "orla",
+      "role": "wide-normal",
+      "attempt": "first",
+      "forecast": 0.25,
+      "status": "received",
+      "seconds": 94.484,
+      "model": "gemini-nano-banana-3",
+      "size": "4K",
+      "usd": 0.2219385,
+      "sha256": "7c787786d5473270d3d48a7264c4ea1654c1785a65c897890a3f2b16591d6354"
     }
   ],
-  "requests": 19,
+  "requests": 35,
   "unpriced": 2,
-  "seconds": 986.134,
-  "usd": 2.976097,
+  "seconds": 1979.486,
+  "usd": 6.478912,
   "rates": "https://aistudio.google.com/docs/pricing#gemini-nano-banana-3"
 }

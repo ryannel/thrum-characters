@@ -19,3 +19,9 @@ test('native scale accounts for pixel ratio and the two eyes align at matched sc
   assert.ok(Math.abs(a.scale/b.scale-3)<1e-8)
   assert.ok(Math.abs((a.top+30*a.scale)-(b.top+90*b.scale))<1e-8)
 })
+test('angle lock and different regions survive a review link',()=>{
+  const s=parse('?free=1&u=Front&v=Back+of+hand&r=canonical&region=Hand')
+  assert.deepEqual(parse(url(s)),s)
+  assert.equal(s.v,'Back of hand')
+  assert.equal(s.free,'1')
+})
