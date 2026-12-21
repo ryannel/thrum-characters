@@ -192,6 +192,15 @@ def check(browser, names, full=False, approved_only=False):
     ):
         page = visit("references/?batch=development&guide=1", 390)
         assert page.locator("#guide").evaluate("el=>el.open")
+        assert page.locator("#findings > :visible").count() == 4
+        page.locator("#chapters button[data-chapter=clothing]").click()
+        assert "chapter=clothing" in page.url
+        assert page.locator("#findings > :visible").count() >= 5
+        page.reload()
+        page.wait_for_selector("body[data-ready=true]")
+        assert page.locator("#chapters [aria-pressed=true]").inner_text() == "Clothing"
+        page.locator("#chapters button[data-chapter=all]").click()
+        assert page.locator("#findings > :visible").count() >= 25
         chapter_links = page.locator("#findings a").evaluate_all(
             "els=>els.map(el=>el.href)"
         )

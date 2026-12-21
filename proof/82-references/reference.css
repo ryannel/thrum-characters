@@ -99,6 +99,8 @@ th:first-child,td:first-child{text-align:left}
 #findings p{flex:1;margin:7px 0 12px}
 #findings a:hover{border-color:var(--mint);text-decoration:none}
 #guide>p{max-width:110ch}
+#chapters{margin-bottom:14px;gap:6px}
+#chapters button{font-size:13px}
 #guide[open] summary{font-weight:600}
 #sampling{margin:0 0 12px;font-variant-numeric:tabular-nums;font-size:13px}
 #bandscore{color:var(--quiet);flex:1 1 540px}
@@ -137,3 +139,6 @@ th:first-child,td:first-child{text-align:left}
 @media(max-width:700px){#opening label{margin:8px 0}#opening button{padding:6px 8px}}
 
 #mapKey{font-size:13px;color:var(--quiet);margin-top:14px}
+
+.cut{font-size:14px;font-weight:600;color:var(--mint);padding:10px 13px 0}
+article:first-child .cut{color:var(--gold)}

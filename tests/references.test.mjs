@@ -1,7 +1,31 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {edgeQuery,bodySampleQuery,patchQuery,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery,pairedDecision,subsets,sumRays,paintRays,openingGuide,scoreOpening} from '../proof/82-references/state.js'
+import {editionIndex,edgeQuery,bodySampleQuery,patchQuery,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery,pairedDecision,subsets,sumRays,paintRays,openingGuide,scoreOpening} from '../proof/82-references/state.js'
+
+test('the evidence guide restores the chosen topic and rejects invalid links',()=>{
+  const s=parse('?batch=approved&guide=1&chapter=clothing&tab=shift')
+  assert.deepEqual(parse(url(s)),s)
+  assert.equal(s.chapter,'clothing')
+  assert.throws(()=>parse('?chapter=missing'))
+  assert.throws(()=>parse('?edition=missing'))
+})
+
+test('the swim brief revision has independent snapshots and never borrows a missing field',()=>{
+  const before={key:'a'},after={key:'b'},survey={key:'c'}
+  const original={contour:before,'v2-contour':after,'survey-approved':survey}
+  const first=editionIndex(original),revised=editionIndex(original,'briefs')
+  assert.equal(first.contour,before)
+  assert.equal(revised.contour,after)
+  assert.equal(first['survey-approved'],survey)
+  assert.equal(revised['survey-approved'],undefined)
+  assert.equal(revised['v1-survey-approved'],survey)
+  assert.equal(first['v2-contour'],after)
+  assert.equal(revised['v1-contour'],before)
+  assert.equal(editionIndex({contour:before},'briefs').contour,undefined)
+  const q=parse('?study=angles&person=arun&edition=briefs&chooseA=125&chooseB=187')
+  assert.deepEqual(parse(url(q)),q)
+})
 
 test('opening probes restore independent positions and reject incompatible ranges',()=>{
   const s=parse('?region=Neckline&opening=v&drop=26&dropB=31&mx=145&my=257&on=b')

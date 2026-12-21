@@ -15,6 +15,22 @@ const decisions=[
   "c9919b157bd0045c73dd5cfa38a6ba1c6eda90c2e934c4b9b25d9fbf759e8ff6"
 ]
 export const groups={approved:[...development,...decisions].join('.'),development:development.join('.'),first:first.join('.')}
+export const chapters={start:'Start here',clothing:'Clothing',identity:'Identity',cameras:'Cameras and pose',fields:'Depth and normals',texture:'Skin and close-ups',budget:'Cost',holdouts:'Holdouts',all:'All findings'}
+// The original gallery and the later men's comparison share the server.
+// A missing revision must never resolve to the original under a different label.
+export function editionIndex(row,edition){
+  const active=edition==='briefs',entry={}
+  for(const [role,data] of Object.entries(row)){
+    if(active===role.startsWith('v2-'))entry[active?role.slice(3):role]=data
+  }
+  for(const role of ['contour','survey-approved']){
+    for(const prefix of ['v1-','v2-']){
+      const data=row[prefix==='v1-'?role:prefix+role]
+      if(data)entry[prefix+role]=data
+    }
+  }
+  return entry
+}
 export function pairedDecision(set){
   if(first.includes(set))return decisions[first.indexOf(set)]
   if(decisions.includes(set))return first[decisions.indexOf(set)]
@@ -48,6 +64,12 @@ export function parse(query){
     }else if(k==='maps'){
       if(!/^[a-f0-9]{64}(\.[a-f0-9]{64}){0,6}$/.test(v))throw Error('Invalid coverage map list')
       s.maps=v
+    }else if(k==='edition'){
+      if(v!=='briefs')throw Error('Unknown reference edition')
+      s.edition=v
+    }else if(k==='chapter'){
+      if(!Object.hasOwn(chapters,v))throw Error('Unknown evidence chapter')
+      s.chapter=v
     }else if(['a','b','person','u','v','region','l','r','on','note','cause','study','native','free','areas','set','tab','evidence','guide'].includes(k))s[k]=v.slice(0,220)
   }
   if(!regions.includes(s.region)||[s.a,s.b,s.set].some(k=>k!==undefined&&!/^[a-f0-9]{64}$/.test(k))||

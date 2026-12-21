@@ -1,10 +1,24 @@
-import {edgeQuery,bodySampleQuery,patchQuery,groups,pairedDecision,regions,clamp,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery,subsets,paintRays,sumRays,openings,openingGuide,scoreOpening} from './state.js'
+import {editionIndex,edgeQuery,bodySampleQuery,patchQuery,groups,chapters,pairedDecision,regions,clamp,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery,subsets,paintRays,sumRays,openings,openingGuide,scoreOpening} from './state.js'
 const $=id=>document.getElementById(id)
 const names=['a','b'],angles=['u','v'],channels=['l','r']
 const pct=n=>(100*n).toFixed(1)+'%'
 const title=s=>s[0].toUpperCase()+s.slice(1)
 const coverageMap=r=>r.survey||r.combinations||r.tolerance
-let s,catalog,rows,panels,report,wrapper,mark=false,revision=0
+let s,catalog,archive,rows,panels,report,wrapper,mark=false,revision=0
+const isBriefs=data=>data.version==='swimmer-v2'
+const sourceRole=role=>role.replace(/^v[12]-/,'')
+const cutLabels={
+  back:['Edited swimsuit · straps and back band','V colour mask · clear back'],
+  cutsurface:['Edited swimsuit','V colour mask'],
+  men:['Original · upper mask','Revised · swim briefs only'],
+  mensurface:['Original · upper mask','Revised · swim briefs only']
+}
+function setEdition(edition){
+  catalog=Object.fromEntries(Object.entries(archive).map(([name,row])=>[name,editionIndex(row,edition&&row['v2-contour']?edition:null)]))
+}
+function dataIndex(data){
+  return editionIndex(archive[data.name]||{},isBriefs(data)?'briefs':null)
+}
 function fail(e){
   $('error').textContent=e.message+' · Inspection open. Restore the exact bank or return to /references/.'
   $('error').hidden=false
@@ -51,7 +65,7 @@ function choose(i,key){
   let angle=s[view]
   if(!catalog[s.person][key].views.includes(angle))angle=catalog[s.person][key].views[0]
   clear()
-  const channel=key.startsWith('survey-')?'eight':key==='colour-subsets'?'visibility':key==='colour-tolerance'?'base':'colour'
+  const channel=sourceRole(key).startsWith('survey-')?'eight':key==='colour-subsets'?'visibility':key==='colour-tolerance'?'base':'colour'
   if(channel==='colour'&&!coverageMap(rows[1-i])){
     delete s.opening
     delete s.drop
@@ -285,9 +299,19 @@ function setup(i){
   get('strong').textContent=names[i].toUpperCase()
   get('a').textContent=s[names[i]].slice(0,8)+' ↗'
   get('a').href='data/'+s[names[i]]+'.json'
-  const entries=Object.entries(catalog[s.person]).filter(([k])=>!k.startsWith('turn-')||k===rows[i].role).map(([role,entry])=>[role,entry.title])
-  if(catalog[s.person][rows[i].role]?.key!==s[names[i]])entries.unshift(['history',title(rows[i].role)+' · saved'])
-  options(get('.pick'),entries,entries[0][0]==='history'?'history':rows[i].role,k=>choose(i,k))
+  const label=cutLabels[s.study]?.[i]
+  if(label){
+    get('.cut').hidden=false
+    get('.cut').textContent=names[i].toUpperCase()+'   /   '+label
+  }
+  const lookup=catalog[s.person]
+  const entries=Object.entries(lookup).filter(([k,d])=>
+    (!k.startsWith('turn-')||k===rows[i].role)&&
+    (k===sourceRole(k)||d.key!==lookup[sourceRole(k)]?.key))
+  const active=entries.find(([,d])=>d.key===s[names[i]])?.[0]
+  const choices=entries.map(([role,d])=>[role,d.title])
+  if(!active)choices.unshift(['history',title(rows[i].role)+' · saved'])
+  options(get('.pick'),choices,active||'history',k=>choose(i,k))
   let drag
   canvas.onpointerdown=e=>{
     if(mark){
@@ -444,6 +468,10 @@ const turnStudies=Object.fromEntries(Object.entries(turns).flatMap(([k,label])=>
 })))
 const studies={
   ...turnStudies,
+  men:['2.1   /   Men’s swimwear','v1-contour','v2-contour','Front','Fit','What did the upper mask hide?',
+    'A repeats the original frozen request. B keeps the guides, cameras and pose and asks for standard men’s swim briefs. Inspect the chest, hips, profiles and hands. These are separate generations.'],
+  mensurface:['2.1   /   Men’s surface coverage','v1-survey-approved','v2-survey-approved','Front','Fit','Does more visible skin give more useful colour?',
+    'Each colour is projected onto its own six-view rough fit. Check the centre front and hips, then compare the amount seen more than once. Pose, camera and the fitted surface can all affect the result.','eight','eight'],
   tolerance:['2.4   /   Colour registration','colour-tolerance','colour-tolerance','Front','Fit','What survives a camera error?',
     'Keep all eight cameras and the rough fit fixed. Each contributing colour must remain eligible for every shift in a square of the selected radius. Any visible view that can reach blue vetoes the sample. This tests sensitivity, without estimating the actual error.','base','one'],
   angles:['2.2   /   Choose colour views','colour-subsets','colour-subsets','Front','Fit','What does one camera add?',
@@ -569,7 +597,7 @@ const studies={
     'Aligned by the eyes. The wide view cannot verify individual pores in the native close-up. Use 1∶1 to see the actual sampling difference.']
 }
 function openStudy(k){
-  const options={person:s.person,study:k}
+  const options={person:s.person,study:k,edition:s.edition}
   if(['bodyskin','bodycontrol'].includes(k)&&catalog[s.person]['body-source'].views.includes(s.u))options.u=options.v=s.u
   if(Object.hasOwn(turnStudies,k)&&catalog[s.person][turnStudies[k][1]].views.includes(s.u))options.u=options.v=s.u
   navigate(options)
@@ -579,12 +607,14 @@ function openStudy(k){
 async function changePerson(person){
   if(person===s.person)return
   const index=catalog[person]
-  const context={person,region:s.region,free:s.free,areas:s.areas}
-  if(s.study&&rows.every(row=>index[row.role])){
+  const edition=archive[person]['v2-contour']?s.edition:null
+  const context={person,region:s.region,free:s.free,areas:s.areas,edition}
+  const roles=studies[s.study]?.slice(1,3)
+  if(roles?.every(role=>index[role])){
     const target={...context,study:s.study,chooseA:s.chooseA,chooseB:s.chooseB,
       opening:s.opening,drop:s.drop,dropB:s.dropB}
-    for(const [i,row] of rows.entries()){
-      const {key,views}=index[row.role]
+    for(const [i,role] of roles.entries()){
+      const {key,views}=index[role]
       const angle=views.includes(s[angles[i]])?s[angles[i]]:views[0]
       const next=await json('data/'+key+'.json')
       const images=next.frames[angle].images
@@ -603,7 +633,7 @@ async function changePerson(person){
     const query=preset(s.tab,data)
     return navigate({...query,...context,set,u:s.u,v:s.v,evidence:s.evidence})
   }
-  navigate({person})
+  navigate({person,edition})
 }
 const sections={turn:'Turn',transfer:'Coverage mask',face:'Face',skin:'Cheek',guide:'Head maps',hands:'Palm',feet:'Foot',depth:'Depth',slopes:'Normals',part:'Part maps'}
 function preset(k,data=report){
@@ -763,7 +793,7 @@ function showSurvey(){
   for(const [i,row] of rows.entries()){
     if(!row.survey||added.has(s[names[i]]))continue
     added.add(s[names[i]])
-    const tag=({'survey-recut':'Swimwear','survey-zones':'Broad mask','survey-contour':'V mask','survey-multi':'Baseline','survey-approved':'Approved'})[row.role]||title(row.role.slice(7))
+    const tag=cutLabels[s.study]?.[i]||({'survey-recut':'Swimwear','survey-zones':'Broad mask','survey-contour':'V mask','survey-multi':'Baseline','survey-approved':'Approved'})[row.role]||title(row.role.slice(7))
     const d=row.survey.probes.relaxed
     const line=(label,r)=>{
       if(r)lines.push([tag+' · '+label,...[r.supported,r.repeated,r.conflict,r.blueOnly,r.none].map(pct),r.medianRgbGap??'—',r.p90RgbGap??'—'])
@@ -893,36 +923,62 @@ async function findings(){
   const [orla,,mara,ivar,ren]=groups.development.split('.')
   const rough=new Set((await json('/sculpt/catalog.json')).map(row=>row.key))
   const rows=[
-    ['Test the frozen recipe','Both first attempts passed the checks within six requests each. Sanaa supplied separate normals. Google blocked Lev’s body normal and the script estimated slopes from depth.','?batch=first&tab=slopes','Inspect both first attempts'],
-    ['Keep the open back','On Orla, the V masks leave about 70% of the rough body eligible for colour. Edited swimwear reaches 61% and exposes more of the central neckline.','?study=cutsurface','Compare coverage'],
-    ['Test a deeper V','The short opening on Orla has almost continuous coverage. Move the tip from 26% to 31% down her projected height and the last third loses all usable colour.','?study=selected&person=orla&l=eight&r=eight&region=Neckline&opening=v&drop=26&dropB=31','Adjust both openings'],
-    ['Raise the hip opening','Switching from broad to V masks reduces the gap on Orla’s rear projection from 95% to 54%. The very top of the proposed opening still lacks colour.','?study=broadsurface&region=Hips&opening=hip&drop=44','Try a higher cut'],
-    ['Trust the head for marks','All 21 front and oblique faces scored highest with their own guide among seven. The crossing lines on Ivar’s cheek still disappear on his body sheet.','?set='+ivar+'&tab=skin','Inspect the scar'],
-    ['Check the weaker transfer','Only 58% of Sanaa’s rough body is eligible for colour. Just 11% of the hip sides qualify. Use the marked conflicts to compare the original pixels.','?study=selected&person=sanaa','Inspect Sanaa’s coverage'],
-    ['Look for residual seams','The middle neckline is usually smooth. On Sanaa the normal turns 36° across the lower edge of the top and 94° at the front leg opening. Keep these areas uncertain.','?study=edges&person=sanaa&region=Hips','Check the edge in the field'],
-    ['Read the actual turn','Lev’s front obliques fit nearer 28° than 45°. His left view scores only 0.011 higher against his guide than against Ivar’s.','?study=guidematch&person=lev','Compare Lev to his guide'],
-    ['Compare the two sides','All seven selected turns pair with themselves in both directions. The original one-guide and eight-guide trials each miss one comparison. This test can favour similarity in lighting or pose.','?study=contourmatch&person=ren&u=R+45&v=R+45','Inspect the narrowest match'],
-    ['Keep eight colour angles','A second usable angle covers 45% of Orla’s rough body with eight views, 27% with six. Rough fits still cut through wrists.','?study=selected&person=orla&l=six&r=eight','Inspect repeat coverage'],
-    ['Try a different six','The camera set used to check shape gives two usable colours over 26% of the average development body. Keeping front, rear and the four diagonals gives 34%.','?study=angles&person=orla&chooseA=125&chooseB=187','Toggle each source'],
-    ['Allow for registration error','Orla’s 70% eligible share falls to 47% when samples have to stay eligible within a shift of 1% of height in either direction. Visibility stays fixed.','?study=tolerance&person=orla','Test smaller shifts'],
-    ['Check camera centres','Moving the camera 19 pixels removes much of Ivar’s outline error. The same rule hurts Mara’s right oblique.','?study=offset&person=ivar','Hold the mesh fixed'],
-    ['Spend pixels on colour','On four extra cameras, raising the body fields from 4K to 8K changes mean outline overlap from 87.29 to 87.32%. The fit uses a 9 mm grid.','/sculpt/?a=06e11f99e4b2716d50e26a49b31c74a6fe6cc4c541ee5e2b335527166510576f&b=cbc53201092d1ecf32aafd7878737b31f58c1c20784ac991fd6659debb491e18&v=3&mode=errors&source=mask','Compare reloaded sculpts'],
-    ['Separate shape from pigment','Mara’s horizontal component needs reversing. Smoothing a clothing edge can still invent concealed shape.','?set='+mara+'&tab=slopes','Check decoded slopes'],
-    ['Label derived normals','One of Orla’s six requests failed. Local slopes from depth can guide broad shape. They contain no independent measurement.','?set='+orla+'&tab=slopes','Review the fallback'],
-    ['Keep the close views','The far foot appears above Ren’s near foot in profile. The single foot helps read that outline. Individual toe positions and scale remain uncertain.','?set='+ren+'&tab=feet','Compare both scales'],
-    ['Separate marks from pores','Fine cheek structures show some agreement across head views. The smallest variations in quieter areas give nearly zero correspondence. A one-pixel error also hurts the control.','?study=cheekturn&person=ivar','Compare registered patches'],
-    ['Check a body overlap','A small median colour gap can hide completely different fine patterns. Use the same triangle to find both source pixels. The forearm search often lacks a wide enough window.','?study=bodyskin&person=orla','Check projected skin'],
-    ['Inspect rejected pixels','A first visible surface must face its camera. Exclude backwards directions, and downweight discontinuities and covered areas.','?study=headtrust','Inspect exclusions']
+    ['start budget holdouts','Test the frozen recipe','Both first attempts passed the checks within six requests each. Sanaa supplied separate normals. Google blocked Lev’s body normal and the script estimated slopes from depth.','?batch=first&tab=slopes','Inspect both first attempts'],
+    ['clothing','See the cuts in colour','A is the edited swimsuit with straps and a back band. B is the V colour mask with a clear back. Use Front and Rear to compare.','?study=back&u=Front&v=Front','Compare Orla’s two cuts'],
+    ['clothing','Remove the men’s upper panel','Arun’s first request explicitly covered the chest. The revised request specifies only standard men’s swim briefs. The briefs also change at the hips.','?study=men&person=arun','Compare Arun’s two turns'],
+    ['clothing','Keep the open back','On Orla, the V masks leave about 70% of the rough body eligible for colour. Edited swimwear reaches 61% and exposes more of the central neckline.','?study=cutsurface','Compare coverage'],
+    ['start clothing','Test a deeper V','The short opening on Orla has almost continuous coverage. Move the tip from 26% to 31% down her projected height and the last third loses all usable colour.','?study=selected&person=orla&l=eight&r=eight&region=Neckline&opening=v&drop=26&dropB=31','Adjust both openings'],
+    ['clothing','Raise the hip opening','Switching from broad to V masks reduces the gap on Orla’s rear projection from 95% to 54%. The very top of the proposed opening still lacks colour.','?study=broadsurface&region=Hips&opening=hip&drop=44','Try a higher cut'],
+    ['identity texture','Trust the head for marks','All 21 front and oblique faces scored highest with their own guide among seven. The crossing lines on Ivar’s cheek still disappear on his body sheet.','?set='+ivar+'&tab=skin','Inspect the scar'],
+    ['clothing holdouts','Check the weaker transfer','Only 58% of Sanaa’s rough body is eligible for colour. Just 11% of the hip sides qualify. Use the marked conflicts to compare the original pixels.','?study=selected&person=sanaa','Inspect Sanaa’s coverage'],
+    ['clothing fields holdouts','Look for residual seams','The middle neckline is usually smooth. On Sanaa the normal turns 36° across the lower edge of the top and 94° at the front leg opening. Keep these areas uncertain.','?study=edges&person=sanaa&region=Hips','Check the edge in the field'],
+    ['identity cameras holdouts','Read the actual turn','Lev’s front obliques fit nearer 28° than 45°. His left view scores only 0.011 higher against his guide than against Ivar’s.','?study=guidematch&person=lev','Compare Lev to his guide'],
+    ['identity','Compare the two sides','All seven selected turns pair with themselves in both directions. The original one-guide and eight-guide trials each miss one comparison. This test can favour similarity in lighting or pose.','?study=contourmatch&person=ren&u=R+45&v=R+45','Inspect the narrowest match'],
+    ['cameras texture','Keep eight colour angles','A second usable angle covers 45% of Orla’s rough body with eight views, 27% with six. Rough fits still cut through wrists.','?study=selected&person=orla&l=six&r=eight','Inspect repeat coverage'],
+    ['cameras','Try a different six','The camera set used to check shape gives two usable colours over 26% of the average development body. Keeping front, rear and the four diagonals gives 34%.','?study=angles&person=orla&chooseA=125&chooseB=187','Toggle each source'],
+    ['cameras texture','Allow for registration error','Orla’s 70% eligible share falls to 47% when samples have to stay eligible within a shift of 1% of height in either direction. Visibility stays fixed.','?study=tolerance&person=orla','Test smaller shifts'],
+    ['cameras','Check camera centres','Moving the camera 19 pixels removes much of Ivar’s outline error. The same rule hurts Mara’s right oblique.','?study=offset&person=ivar','Hold the mesh fixed'],
+    ['fields budget','Spend pixels on colour','On four extra cameras, raising the body fields from 4K to 8K changes mean outline overlap from 87.29 to 87.32%. The fit uses a 9 mm grid.','/sculpt/?a=06e11f99e4b2716d50e26a49b31c74a6fe6cc4c541ee5e2b335527166510576f&b=cbc53201092d1ecf32aafd7878737b31f58c1c20784ac991fd6659debb491e18&v=3&mode=errors&source=mask','Compare reloaded sculpts'],
+    ['fields','Separate shape from pigment','Mara’s horizontal component needs reversing. Smoothing a clothing edge can still invent concealed shape.','?set='+mara+'&tab=slopes','Check decoded slopes'],
+    ['fields holdouts','Label derived normals','One of Orla’s six requests failed. Local slopes from depth can guide broad shape. They contain no independent measurement.','?set='+orla+'&tab=slopes','Review the fallback'],
+    ['texture','Keep the close views','The far foot appears above Ren’s near foot in profile. The single foot helps read that outline. Individual toe positions and scale remain uncertain.','?set='+ren+'&tab=feet','Compare both scales'],
+    ['start texture','Separate marks from pores','Fine cheek structures show some agreement across head views. The smallest variations in quieter areas give nearly zero correspondence. A one-pixel error also hurts the control.','?study=cheekturn&person=ivar','Compare registered patches'],
+    ['texture','Check a body overlap','A small median colour gap can hide completely different fine patterns. Use the same triangle to find both source pixels. The forearm search often lacks a wide enough window.','?study=bodyskin&person=orla','Check projected skin'],
+    ['fields','Inspect rejected pixels','A first visible surface must face its camera. Exclude backwards directions, and downweight discontinuities and covered areas.','?study=headtrust','Inspect exclusions'],
+    ['start cameras holdouts','Inspect the wrist tradeoff','Lev’s strict six-view fit loses 17% of the outer arm region. Allowing one miss preserves more wrist and adds excess volume. The front oblique shown here stayed outside both fits.','/sculpt/?a=acfc8641df5f8845093400da8b6765cfcf565d2205170d643177c439a5db8c53&b=6230cff57a3802b57d3b4369ecd5a21f68f2d3112d5a85f43861614ab4fad8bf&v=1&mode=errors&source=mask','Compare Lev’s rough meshes'],
+    ['identity','Test one or eight guides','One head tile gave the closest matching guide in 12 of 15 development comparisons. Eight tiles gave 15 of 15. The score depends on pose, illumination and the alternatives.','?study=anchors&person=ivar&u=R+45&v=R+45','Compare Ivar’s right oblique'],
+    ['identity','Check the text pilot','Without a supplied image, the original face was never verified. A reviewed head turn gives the generated views a shared guide. The requirement here is consistency across those views.','?study=likeness','Compare text and image inputs'],
+    ['clothing identity','Question the redraw','A change of cut preserves Orla’s outline at 99.5% overlap. Only 0.11% of the shared warm pixels remain identical in every channel. Treat the edit as another observation.','?study=revised&areas=1','Inspect the changed pixels'],
+    ['fields clothing','Inspect a smooth measurement pass','On the same swimwear image the median rear normal change at blue boundaries falls from 17.2° to 1.8°. An apparently clean field still cannot establish concealed shape.','?study=maps&u=Rear&v=Rear&l=normal&r=normal','Look for the clasp'],
+    ['cameras','Start with known cameras','On two dressed controls, four to eight views adds 14–15 percentage points of overlap on unused outlines. Two elevated views add about two more. The synthetic observations still have uncertain cameras.','/sculpt/?a=dd50a6319ca09d9ce61f9160b9b6b14e51d38812433cd50e5612cf60cad4fd18&b=fd6c4e19e4eb6765257439fa0d758e58f2ecba088178f373a07f7e5d460dc1e9&v=10&mode=errors&source=mask','Compare four and eight views'],
+    ['cameras','Leave room for the palms','Raising the shoulders from a requested 26° to 45° gives the arms more clearance but leaves fewer pixels down the body. Hands still turn inward.','?study=stance','Compare the stances'],
+    ['budget','Account for the whole investigation','The seven chosen sets used 42 requests, no retries and $8.75 in priced responses. All experiments together used 132 API submissions including two retries. The estimate is $27.60 plus five responses without usage. Earlier head work is separate.','?batch=approved','Compare prices by character'],
+    ['budget','Test subscription generation','One Antigravity request with extra credits off returned a 1,344 × 756 image. The mouth spans 22 pixels versus 75 in the API text trial. The framing differs and this single example cannot establish a resolution ceiling.','?study=budget','Compare the two pilots'],
+    ['holdouts','Keep unobserved colour out','Sanaa’s hip windows on the rear projection have over 99% gaps at both opening heights. The same script and checks accepted her body for visible evidence and rough shape.','?study=selected&person=sanaa&u=Rear&v=Rear&l=eight&r=eight&region=Hips&opening=hip&drop=49&dropB=44','Inspect the missing colour']
   ]
-  for(const [heading,body,href,label] of rows){
+  for(const [topics,heading,body,href,label] of rows){
     const available=canOpen(href,rough)
     const link=document.createElement(available?'a':'section'),strong=document.createElement('strong'),p=document.createElement('p')
+    link.dataset.topics=topics
     if(available)link.href=href
     strong.textContent=heading
     p.textContent=body
     link.append(strong,p,available?label+' ↗':'Requires the local study archive')
     $('findings').append(link)
   }
+  const filter=chapter=>{
+    for(const node of $('findings').children)node.hidden=chapter!=='all'&&!node.dataset.topics.split(' ').includes(chapter)
+    for(const b of $('chapters').children)b.setAttribute('aria-pressed',String(b.dataset.chapter===chapter))
+  }
+  for(const [key,label] of Object.entries(chapters)){
+    const b=button($('chapters'),label,()=>{
+      s.chapter=key
+      filter(key)
+      save()
+    })
+    b.dataset.chapter=key
+  }
+  filter(s.chapter||'start')
   $('guide').open=!!s.guide
   $('guide').ontoggle=()=>{s.guide=$('guide').open?'1':null;save()}
 }
@@ -942,7 +998,7 @@ async function showBatch(current){
     const data=await json('data/'+wrap.report+'.json')
     if(data.name!==wrap.name||wrap.review&&wrap.review.report!==wrap.report)throw Error('Wrong assessment')
     const role=mapped?part:data.roles[part]
-    const source=mapped?stamps?.[i]||catalog[data.name]?.[role]?.key:data.keys[role]
+    const source=mapped?stamps?.[i]||dataIndex(data)[role]?.key:data.keys[role]
     if(!source)throw Error('Missing local '+role+' for '+data.name)
     const record=await json('data/'+source+'.json')
     if(record.name!==data.name||record.role!==role)throw Error('Wrong observation')
@@ -962,13 +1018,13 @@ async function showBatch(current){
     :sheets.filter(v=>v.wrap.review).length+' of '+sheets.length+' approved'
   $('totals').textContent=status+' · '+totals('images')+' of '+totals('requests')+' images · $'+totals('usd').toFixed(2)+' estimated'+(totals('unpriced')?' + '+totals('unpriced')+' unpriced':'')
   for(const [k,[label,role]] of Object.entries(sheetViews)){
-    if(typeof role==='string'&&k!==id&&!sheets.every(({data,wrap})=>catalog[data.name]?.[role]?.report===wrap.report))continue
-    button($('browse'),label,()=>navigate({batch:s.batch,tab:k,guide:s.guide}),k===id)
+    if(typeof role==='string'&&k!==id&&!sheets.every(({data,wrap})=>dataIndex(data)[role]?.report===wrap.report))continue
+    button($('browse'),label,()=>navigate({batch:s.batch,tab:k,guide:s.guide,chapter:s.chapter}),k===id)
   }
   if(mapped){
     const key=$('mapKey')
     key.hidden=false
-    key.textContent='Eight colour views on each relaxed six-view fit. '+(id==='shift'?
+    key.textContent=(archive?'Additional check of the original reports. ':'')+'Eight colour views on each relaxed six-view fit. '+(id==='shift'?
       'Each source must stay usable within ±1% of height in both axes. This is a sensitivity test.':
       'The upper 14% of height is reserved for the head. Select a character to compare fewer views.')
     const legend=$('legend')
@@ -983,7 +1039,7 @@ async function showBatch(current){
     const assessment=wrap.review?'Approved':data.reasons.length?'Flagged':archive?'Technical pass':'Under review'
     const node=document.createElement('a'),caption=document.createElement('strong')
     const extra=tab==='turn'?{u:angle,v:angle==='Rear'?'Front':'Rear'}:tab==='feet'?{v:angle}:tab==='face'?{u:angle,v:angle}:['slopes','depth'].includes(tab)?{u:angle,v:angle,region:'Fit'}:{}
-    node.href=mapped?url({a:source,b:source,person:data.name,study:tab,l:studies[tab][7],r:channel}):url({set:key,...preset(tab,data),...extra})
+    node.href=mapped?url({a:source,b:source,person:data.name,edition:isBriefs(data)?'briefs':null,study:tab,l:studies[tab][7],r:channel}):url({set:key,...preset(tab,data),...extra})
     caption.textContent=name+(['sanaa','lev'].includes(data.name)?' · Holdout':'')+' ↗'
     const canvas=document.createElement('canvas'),status=document.createElement('span'),stamp=document.createElement('small')
     canvas.setAttribute('aria-label',name+' · '+sheetViews[id][0])
@@ -1038,8 +1094,9 @@ async function showBatch(current){
   document.body.dataset.ready='true'
 }
 async function start(){
-  catalog=await json('catalog.json')
+  archive=await json('catalog.json')
   s=parse(location.search)
+  setEdition(s.edition)
   const requested=new URLSearchParams(location.search)
   const defaultsForLink=values=>{
     for(const [k,v] of Object.entries(values))if(!requested.has(k))s[k]=v
@@ -1054,13 +1111,21 @@ async function start(){
   }
   s.person??=catalog.orla?'orla':Object.keys(catalog)[0]
   if(!Object.hasOwn(catalog,s.person))throw Error('Missing local character '+s.person)
+  if(s.set){
+    report=await json('data/'+wrapper.report+'.json')
+    if(isBriefs(report)!==Boolean(s.edition)){
+      s.edition=isBriefs(report)?'briefs':null
+      setEdition(s.edition)
+    }
+  }
+  if(s.edition&&!archive[s.person]['v2-contour'])throw Error('Missing men’s revision for '+s.person)
   const set=catalog[s.person]
   const active=set.contour?.review
   if(!s.a&&!s.study&&!s.set&&active)s.set=active
   if(s.set){
     wrapper??=await json('data/'+s.set+'.json')
     if(!/^[a-f0-9]{64}$/.test(wrapper.report)||wrapper.name!==s.person)throw Error('Wrong set')
-    report=await json('data/'+wrapper.report+'.json')
+    report??=await json('data/'+wrapper.report+'.json')
     if(report.name!==s.person||wrapper.review&&wrapper.review.report!==wrapper.report)throw Error('Unmatched review')
     renderReport()
   }else if(active){
@@ -1068,6 +1133,18 @@ async function start(){
     $('verdict').textContent=title(s.person)+' · Experiments'
     button($('tabs'),'Open selected set',()=>navigate({set:active,person:s.person}))
   }
+  if(set['v1-contour']&&set['v2-contour']){
+    if(s.study!=='men')button($('tabs'),'Compare swimwear',()=>openStudy('men'))
+    if(s.study!=='mensurface'&&set['v1-survey-approved']&&set['v2-survey-approved'])button($('tabs'),'Compare coverage',()=>openStudy('mensurface'))
+    const other=archive[s.person][s.edition?'contour':'v2-contour']?.review
+    if(other)button($('tabs'),s.edition?'Original set':'Swim briefs set',()=>navigate({set:other,tab:s.tab}))
+  }
+  if(cutLabels[s.study])for(const angle of ['Front','Rear'])button($('tabs'),angle,()=>{
+    clear()
+    s.u=s.v=angle
+    reset(s.region)
+    update().catch(fail)
+  })
   if(s.study==='bodyskin'||s.study==='bodycontrol'){
     for(const [label,k] of [['Across cameras','bodyskin'],['Reduction control','bodycontrol']])button($('tabs'),label,()=>openStudy(k),s.study===k)
   }
@@ -1108,7 +1185,8 @@ async function start(){
     tab.title=carry?'Same comparison on '+title(name):'Open '+title(name)
   }
   const study=studies[s.study]
-  if(study&&(study[1]!==rows[0].role||study[2]!==rows[1].role))throw Error('Wrong study for selected builds')
+  if(study&&(sourceRole(study[1])!==rows[0].role||sourceRole(study[2])!==rows[1].role))throw Error('Wrong study for selected builds')
+  if(study&&study.slice(1,3).some((role,i)=>role!==sourceRole(role)&&s[names[i]]!==set[role]?.key))throw Error('Wrong edition for selected builds')
   options($('finding'),[['','Choose a comparison'],...available.map(k=>[k,studies[k][0]])],s.study,k=>{if(k)openStudy(k)})
   $('topic').textContent=study?.[5]||'Inspect the source pixels'
   $('reason').textContent=study?.[6]||'Pick any two references. Selecting an angle changes both panels when available. Choose different channels to check registration. All map values are predictions.'

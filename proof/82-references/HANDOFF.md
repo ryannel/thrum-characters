@@ -22,6 +22,10 @@ Use `--plan` to print the 62 required paths and their SHA-256 digests. The input
 
 Use `--refresh` to repeat every export and compare all numerical studies with the saved reports. Use `--isolated` to perform the same check in a disposable local workspace, repeat it from cache and recover a deliberately damaged copy of one diagnostic. These longer checks need the Node dependencies and local build tools. Both modes use the same seven approved inputs. For just one person or one field, use the commands under [Selected sets](#selected-sets).
 
+The [complete isolated run](pack_replay.json) reproduced the seven original decisions and pre-decision links. Rebuilding the whole study from the selected inputs took 919 seconds, checking the cache 12 seconds and restoring one damaged edge map 10 seconds. Keep the hardware and concurrent jobs in mind.
+
+Open [Clothing](http://127.0.0.1:5204/references/?batch=approved&guide=1&chapter=clothing) or select another topic under **Why this recipe?**. The copied URL keeps the chapter and display mode. On [Orla](http://127.0.0.1:5204/references/?study=back) A is the edited swimsuit with straps and B the V colour mask.
+
 Choose two sheets and a region. The filmstrip switches both cameras when the angle exists on both sides. Drag and wheel affect both. Hold Shift to change just one. **1∶1** resets the magnification to one display pixel per source pixel. Mark the symptom and record the suspected cause separately, copy the link and open it again in a fresh session. The hash on each side opens its review record. The original source SHA and crop rectangle identify a pixel even when a new set supersedes this one. Native colours are decoded from the archived PNG or JPEG. The skin proxy thresholds warm pixels inside the main silhouette against blue clothing. It can include eyes, mouth or hair. It measures projected coverage only.
 
 ## Selected sets
