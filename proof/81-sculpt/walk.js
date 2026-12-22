@@ -66,18 +66,42 @@ function frontWorkflow(report,run){
     front,baseline:stage('previous')}
 }
 
-function checkSensors({order,items,source}){
+function checkSensors({order,items,source,size}){
   if(!digest(source)||!Array.isArray(order)||!order.length||!items||
      order.length!==Object.keys(items).length||new Set(order).size!==order.length)
     throw Error('Missing front map set')
   for(const key of order){
-    const r=items[key]
-    if(!/^[a-z][a-z0-9-]*$/.test(key)||!Object.hasOwn(items,key)||!r?.label||
+    const item=items[key]
+    if(!/^[a-z][a-z0-9-]*$/.test(key)||!Object.hasOwn(items,key)||!item?.label)
+      throw Error('Invalid front map')
+    const fields=item.windows?Object.entries(item.windows):[['',item]]
+    if(item.windows&&(!Array.isArray(size)||size.length!==2||
+       !size.every(v=>Number.isSafeInteger(v)&&v>0)||!item.windows.head))
+      throw Error('Missing window placement')
+    for(const [region,r] of fields){
+      if(item.windows){
+        if(!Object.hasOwn(crops,region)||!Array.isArray(r?.box)||r.box.length!==4||
+           !r.box.every(Number.isSafeInteger))throw Error('Missing window placement')
+        const [x,y,w,h]=r.box
+        if(x<0||y<0||w<1||h<1||x+w>size[0]||y+h>size[1]||w*r.height!==h*r.width||
+           !r.images?.normal)throw Error('Invalid window bounds')
+      }
+      if(!r||
        ![r.width,r.height].every(n=>Number.isSafeInteger(n)&&n>0&&n<=16384)||
-       Math.abs(r.width*1.5-r.height)>1||!r.images?.depth||!r.images?.slope||
+       !item.windows&&Math.abs(r.width*1.5-r.height)>1||!r.images?.depth||!r.images?.slope||
        Object.entries(r.images).some(([kind,file])=>!['depth','normal','slope'].includes(kind)||
           !/^[a-f0-9]{64}\.png$/.test(file)))throw Error('Invalid front map')
+    }
   }
+}
+
+export function selectedMap(series,key,region){
+  if(!key)return null
+  const row=series.items[key]
+  if(!row?.windows)return row
+  const crop=row.windows[region]
+  if(!crop)throw Error('Choose a matching window')
+  return {...row,...crop}
 }
 
 export function matchedFront(row,other){
@@ -182,14 +206,14 @@ export function parseWalk(query,flow,checks){
   const sensor=choice(p,'sensor',['',...flow.front?.sensors?.order||[]],'')
   const peer=choice(p,'peer',['','depth','normal','slope','target'],'')
   const against=choice(p,'against',['',...flow.front?.sensors?.order||[]],'')
-  const kinds=sensor?Object.keys(flow.front.sensors.items[sensor].images):['depth','normal','mask']
-  const left=against?Object.keys(flow.front.sensors.items[against].images):kinds
+  const region=choice(p,'region',['','feet',...Object.keys(crops)],'')
+  const kinds=sensor?Object.keys(selectedMap(flow.front.sensors,sensor,region).images):['depth','normal','mask']
+  const left=against?Object.keys(selectedMap(flow.front.sensors,against,region).images):kinds
   const field=p.get('field')==='source'?'depth':choice(p,'field',kinds,'depth')
   const raw=choice(p,'raw',['0','1'],'0')==='1'
   if(sensor&&(page!=='inputs'||raw||p.get('crop')==='1')||
      against&&(!peer||peer==='target')||
      peer&&(!sensor||peer!=='target'&&!left.includes(peer)))throw Error('Incompatible map comparison')
-  const region=choice(p,'region',['','feet',...Object.keys(crops)],'')
   const crop=choice(p,'crop',['0','1'],'0')==='1'
   const err=choice(p,'err',['','depth','normal'],'')
   const band=Number(choice(p,'band',['0','1','2'],'2'))

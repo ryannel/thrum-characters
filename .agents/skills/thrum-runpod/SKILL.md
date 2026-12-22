@@ -9,6 +9,8 @@ Start with the elapsed cost of the whole job. A successful image can be cheap wh
 
 ## Find the session
 
+The [one-photo studies](../../../proof/83-body/FRONT.md) use separate receipts. `--front` selects the original resolution experiment. `--native` selects the implementation and workflow checks. Both are sublimits inside the Orla budget. They never increase it. Confirm the directory and stop before sending the single covered front. The study controllers have no still-image generation action. Never recycle a closed receipt.
+
 When a rear image survived a stop but its predictions are missing, [prepare the verified PNG alone](../../../proof/83-body/DIRECT.md#resume-the-missing-rear-measurements). Start with `h3_map_job.py JOB --plan` in the project environment. Staging is offline. Budget for setup and transfer on a new authorised worker. Keep the recovered files separate until the image, arrays and model versions pass `--check-return` and the result has been inspected.
 
 From the repository root, `.venv/bin/python proof/83-body/pod_spend.py` reads local receipts without contacting the provider. Use `--json` for arithmetic and `--closed` to require verified deletion. The figures include each study rental plus disk through the last provider check. Confirm actual charges in [RunPod billing](https://console.runpod.io/billing). Other projects are outside these totals.

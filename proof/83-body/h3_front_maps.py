@@ -156,9 +156,9 @@ def measurements(chosen,evidence,checks):
     return evidence["rows"][code]
 
 
-def publish_map(cache,base,chosen,item):
-    z,n,mask=maps(chosen)
-    row=SENSORS[chosen]
+def publish_map(cache,base,chosen,item,*,fields=maps,labels=SENSORS):
+    z,n,mask=fields(chosen)
+    row=labels[chosen]
     if mask is None:
         mask=resize(base.view.foreground,z.shape)
     k=-1/448 if chosen=="nano" else item["fit"][0]

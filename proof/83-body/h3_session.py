@@ -21,6 +21,8 @@ from pod_spend import CAP, ORBIT_CAP, FRONT_CAP, MONTHLY, estimate, display
 ROOT = CACHE.parent / "turn"
 ORBIT = CACHE.parent / "orbit"
 FRONT = CACHE.parent / "front-fields"
+NATIVE = CACHE.parent / "front-native"
+MEASUREMENTS = (FRONT, NATIVE)
 ART = CACHE.parent / "turn"
 GPU, DC = "NVIDIA A40", "CA-MTL-1"
 DISK, LIMIT, HOURS = 180, .59, 2
@@ -51,14 +53,14 @@ def read(path):
 
 
 def lease(start, current):
-    limit = {ORBIT: 630, FRONT: 140}.get(ROOT, MAX_MINUTES)
+    limit = {ORBIT: 630, FRONT: 140, NATIVE: 140}.get(ROOT, MAX_MINUTES)
     return min(current + timedelta(hours=HOURS), start + timedelta(minutes=limit))
 
 
 def remaining_deadline(start, cost):
     """Keep earlier session charges and storage inside the same permission."""
-    if ROOT in (ORBIT, FRONT):
-        allowance = FRONT_CAP if ROOT == FRONT else ORBIT_CAP
+    if ROOT == ORBIT or ROOT in MEASUREMENTS:
+        allowance = FRONT_CAP if ROOT in MEASUREMENTS else ORBIT_CAP
         seconds = int(3600 * (allowance - RESERVE) / (float(cost) + DISK * MONTHLY / 720))
         return start + timedelta(seconds=seconds)
     earlier = ROOT.parent / "h3"
@@ -95,7 +97,7 @@ def create():
     ROOT.mkdir(mode=0o700, parents=True, exist_ok=True)
     if (ROOT / "requested.json").exists():
         raise FileExistsError("One request only. Use recover for a lost response.")
-    if ROOT == FRONT:
+    if ROOT in MEASUREMENTS:
         prior=estimate()
         if (not prior["verifiedClosed"] or prior["capUSD"]!=CAP+ORBIT_CAP
                 or prior["remainingUSD"]<FRONT_CAP):
@@ -109,12 +111,12 @@ def create():
     if not key.exists():
         sp.run(["ssh-keygen", "-q", "-t", "ed25519", "-f", key, "-N", "", "-C", "orla-turn"], check=True)
     start = now()
-    prefix={ORBIT: "orla-orbit-", FRONT: "orla-front-"}.get(ROOT, "orla-turn-")
+    prefix={ORBIT: "orla-orbit-", FRONT: "orla-front-", NATIVE: "orla-native-"}.get(ROOT, "orla-turn-")
     req = dict(name=prefix + secrets.token_hex(6), requested=start.isoformat(),
                rate=price, stopAt=lease(start, start).isoformat())
     if ROOT==ORBIT:
         req["allocationUSD"]=ORBIT_CAP
-    if ROOT==FRONT:
+    if ROOT in MEASUREMENTS:
         req["allocationUSD"]=FRONT_CAP
     if lease(start,start)>remaining_deadline(start,price):
         raise RuntimeError("Insufficient funds for the initial lease")
@@ -158,7 +160,7 @@ def _verify(active=False, renew=False, *, fit=False, single=None):
     p = read(ROOT / "pod.json")
     if ROOT==ORBIT and p.get("allocationUSD")!=ORBIT_CAP:
         raise ValueError("Check study allocation")
-    if ROOT==FRONT and p.get("allocationUSD")!=FRONT_CAP:
+    if ROOT in MEASUREMENTS and p.get("allocationUSD")!=FRONT_CAP:
         raise ValueError("Check front allocation")
     path = "pods/" + p["id"]
     data = api("GET", path)
@@ -258,6 +260,33 @@ def install_return(dest, take, action, name, received):
 def connect(action, items, after=None):
     for name in items:
         validate(name)
+    if ROOT==NATIVE:
+        from h3_front_native import remote
+        if action in ("complete","progress","fetch"):
+            from h3_native_padding import remote
+        cuts={"regions","tiles","probelog"}
+        if action in cuts:
+            from h3_native_windows import remote
+        phases={"relative","ranges","rangelog"}
+        if action in phases:
+            from h3_native_phases import remote
+        controls={"probe","inspect","controls"}
+        if action in controls:
+            from h3_window_phases import remote
+        if items or after or action not in {"setup","logs","geometry","maps","renew","complete","progress","fetch"}|cuts|phases|controls:
+            raise ValueError("Only the covered front and its sensor controls are authorised")
+        endpoint=verify(active=action in {"setup","geometry","complete","regions","relative","probe","renew"},renew=action=="renew")
+        if action=="setup":
+            for _ in range(24):
+                if endpoint:
+                    break
+                time.sleep(10)
+                endpoint=verify(active=True)
+        if action!="renew":
+            remote(action, ROOT, endpoint)
+        return
+    if action=="complete":
+        raise ValueError("Metadata recovery is specific to the native worker")
     probes={"probeinstall","probeverify","probelog","probeinput","probereturn"}
     if ROOT!=FRONT and action in {"correct4k","maps4k","relative","rangelog","ranges"}|probes:
         raise ValueError("Use the dedicated front worker")
@@ -596,7 +625,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("action", choices=["quote", "create", "recover", "status", "renew", "setup", "weights",
                                         "upload", "anchors", "submit", "geometry", "logs", "progress", "fetch",
-                                        "maps", "correct4k", "maps4k", "relative", "rangelog", "ranges",
+                                        "maps", "correct4k", "maps4k", "relative", "rangelog", "ranges", "complete",
                                         "probeinstall", "probeverify", "probelog", "probeinput", "probereturn",
                                         "preview", "inspect", "collect", "inputs", "panels", "form", "solver",
                                         "sculpt", "surface", "probe", "controls", "regions", "tiles", "terminate"])
@@ -604,12 +633,15 @@ if __name__ == "__main__":
     job=cli.add_mutually_exclusive_group()
     job.add_argument("--orbit",action="store_true",help="Use the separate Orla turnaround rental")
     job.add_argument("--front",action="store_true",help="Front fields only, within the Orla budget")
+    job.add_argument("--native",action="store_true",help="One-photo model comparisons inside the Orla budget")
     cli.add_argument("--after", help="Require FINISHED in the named pod log before a planned batch")
     args = cli.parse_args()
     if args.orbit:
         ROOT=ORBIT
     if args.front:
         ROOT=FRONT
+    if args.native:
+        ROOT=NATIVE
     if args.action == "terminate":
         terminate(ROOT)
     elif args.action in {"create", "recover", "quote", "status"}:

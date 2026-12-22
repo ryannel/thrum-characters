@@ -2,7 +2,7 @@ import {cameraRole,clamp,viewport} from './state.js'
 import {scene,legends} from './scene.js'
 import {diagnostic,probe} from './overlay.js'
 import {pages,pageLabel,digest,workflow,checkRecord,nativeFrame,qualityRecord,detailScore,parseWalk,walkURL,prediction,displayPrediction,crops,cropRecord,cropPlacement,
-  fitView,pickStep,pickCamera,changePage,zoomAt,focusTargets,followRegion,firstStep,traceCamera} from './walk.js'
+  fitView,pickStep,pickCamera,changePage,zoomAt,focusTargets,followRegion,firstStep,traceCamera,selectedMap} from './walk.js'
 
 const $=id=>document.getElementById(id)
 const data=file=>'data/'+file
@@ -239,8 +239,11 @@ export async function workspace(query,fail,qualityPin){
   const stage=()=>stages[s.step-1]
   const inputs=()=>s.page==='inputs'
   const sensors=front?.sensors
-  const sensor=()=>inputs()&&s.sensor?sensors.items[s.sensor]:null
-  const leftSensor=()=>s.against?sensors.items[s.against]:sensor()
+  const sensor=()=>inputs()&&s.sensor?selectedMap(sensors,s.sensor,s.region):null
+  const leftSensor=()=>s.against?selectedMap(sensors,s.against,s.region):sensor()
+  const windows=out=>[out.sensor,out.against].map(k=>sensors?.items[k]?.windows).filter(Boolean)
+  const available=(out,id)=>windows(out).every(items=>Object.hasOwn(items,id))
+  const options=key=>sensors.items[key]?.windows?.head.images||sensors.items[key]?.images
   const comparing=()=>sensor()&&s.peer
   const deck=()=>inputs()&&sensors
   const frontKeys=()=>deck()?['',...sensors.order]:front.order
@@ -283,6 +286,7 @@ export async function workspace(query,fail,qualityPin){
     }
     if(!out.peer)delete out.peer
     if(!out.against||!out.peer||out.peer==='target')delete out.against
+    if(!available(out,out.region))out=followRegion(out,'head',source())
     if(out.mode!=='errors'||out.page==='inputs')out.err=''
     if(track&&out.v!==s.v&&s.region){
       out=followRegion(out,s.region,source(out.v))
@@ -297,7 +301,7 @@ export async function workspace(query,fail,qualityPin){
   function commit(changes){change({...s,...changes})}
   function chooseMap(key){
     if(!deck()||key===undefined)return
-    const images=sensors.items[key]?.images
+    const images=options(key)
     commit({sensor:key,field:images?.[s.field]?s.field:key?'depth':s.field==='slope'?'depth':s.field,
       peer:images?.[s.peer]||s.against||s.peer==='target'?s.peer:'',raw:false,crop:false,conflict:false,panel:''})
   }
@@ -337,6 +341,10 @@ export async function workspace(query,fail,qualityPin){
   }
   function target(x,local=s.crop){
     const out=fitView(s)
+    if(!x&&windows(s).length){
+      change(followRegion(out,s.region,source()))
+      return
+    }
     if(!x){change(out);return}
     out.crop=local&&Object.hasOwn(crops,x.id)
     if(out.crop)out.raw=false
@@ -351,9 +359,12 @@ export async function workspace(query,fail,qualityPin){
     const f=figures[0],r=viewport({...s,z:1},frame(),f.clientWidth,f.clientHeight)
     return r.width
   }
+  function fullWidth(image,item){
+    return item?.box?image.naturalWidth*source().size[0]/item.box[2]:image.naturalWidth
+  }
   function actualSize(){
     const photo=srcType()==='source'&&!s.before
-    const w=comparing()?ref.naturalWidth:photo?(source().size?.[0]||targetZoom):windowMap?
+    const w=comparing()?fullWidth(ref,s.peer==='target'?null:leftSensor()):photo?(source().size?.[0]||targetZoom):windowMap?
       field.naturalWidth*source().size[0]/windowMap.box[2]:frame().shape[1]
     if(w>0)centre(w/pixelScale())
     else fullPhoto(true)
@@ -409,7 +420,7 @@ export async function workspace(query,fail,qualityPin){
     $('resultInfo').textContent=inputs()?number(field.naturalWidth)+' × '+number(field.naturalHeight)+' px':
       s.changes?'+'+number(stage().here.triangles-stage().previous)+' triangles':
       orbit()?'Free orbit':percent(n.iou)+' overlap'
-    $('resultInfo').title=inputs()?(windowMap?'Crop of this same image':raw()?'Full-frame model output':'Registered field'):
+    $('resultInfo').title=inputs()?(windowMap||sensor()?.box?'Crop of this same image':raw()?'Full-frame model output':'Registered field'):
       s.changes?'New triangles at this step':orbit()?'Camera has moved away from the reference':'Silhouette overlap at the registered camera'
     if(s.mode==='errors'&&!inputs()&&!s.err){
       $('resultInfo').textContent=areaText(n.iou)+' overlap'
@@ -511,11 +522,13 @@ export async function workspace(query,fail,qualityPin){
       if(!w||!h)continue
       const r=viewport(s,f,w,h)
       const style={left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'}
+      const part=i===Number(inputs())?sensor()?.box||windowMap?.box:
+        comparing()&&s.peer!=='target'?leftSensor()?.box:null
+      if(part){
+        const box=cropPlacement(r,part,source().size)
+        for(const k of Object.keys(style))style[k]=box[k]+'px'
+      }
       if(i===Number(inputs())&&raw()){
-        if(windowMap){
-          const box=cropPlacement(r,windowMap.box,source().size)
-          for(const k of Object.keys(style))style[k]=box[k]+'px'
-        }
         Object.assign((matchNormals()?modelDisplay:field).style,style)
       }else if(i===0&&!s.before){
         Object.assign(ref.style,style)
@@ -601,10 +614,10 @@ export async function workspace(query,fail,qualityPin){
         const key=chooser.value
         if(!key||key==='target')return commit({peer:key})
         const against=key==='same'?'':key.slice(4)
-        const images=sensors.items[against||s.sensor].images
+        const images=options(against||s.sensor)
         commit({against,peer:images[s.peer]?s.peer:images[s.field]?s.field:'depth'})
       }
-      const b=button($('mapStage'),'1:1',()=>centre(field.naturalWidth/pixelScale()))
+      const b=button($('mapStage'),'1:1',()=>centre(fullWidth(field,sensor())/pixelScale()))
       b.title='Show one map pixel per screen pixel'
       b.id='mapPixels'
     }
@@ -958,6 +971,8 @@ export async function workspace(query,fail,qualityPin){
           throw Error('The disagreement map has a different crop')
       }
       if(sensor()&&sensors.source!==photo.source)throw Error('Different front photo')
+      if(windows(s).length&&sensors.size.some((n,i)=>n!==photo.size?.[i]))
+        throw Error('Different window placement')
       if(!ref.hidden&&!original){
         const target=s.field==='depth'?'depth':'normal'
         const src=comparing()?s.peer==='target'?data(f.images[target]):originals(leftSensor().images[s.peer]):data(f.images[srcType()])
@@ -1026,14 +1041,16 @@ export async function workspace(query,fail,qualityPin){
   }
   function focusMenu(local){
     const root=menu(local?'Inspect a prediction from this image':'Focus on a region')
-    if(!local)option(root,'Whole body',()=>target(),!s.region&&s.z===1)
+    if(!local)option(root,'Whole body',()=>windows(s).length?
+      change({...fitView(s),sensor:'',peer:'',against:''}):target(),!s.region&&s.z===1)
     const targets=focusTargets(source())
     for(const t of targets){
-      if(local&&!Object.hasOwn(crops,t.id))continue
+      if(local&&!Object.hasOwn(crops,t.id)||!available(s,t.id))continue
       option(root,t.label,()=>target(t,local||s.crop),s.region===t.id)
     }
     if(!targets.length)el(root,'p','This check has no registered landmarks. Zoom directly on the image.')
-    else el(root,'p',local?'Each crop uses pixels from the same photo. Compare its prediction with the scoring target at the same zoom.':
+    else el(root,'p',windows(s).length?'The selected field uses one window at its original position. Whole body returns to the original target.':
+      local?'Each crop uses pixels from the same photo. Compare its prediction with the scoring target at the same zoom.':
       'The region follows the estimated landmarks across angles. Check the hands where they overlap. Fit returns to the whole body.')
   }
   function showConflict(){
@@ -1217,10 +1234,11 @@ export async function workspace(query,fail,qualityPin){
       for(const item of pair){
         const card=panel(item.label+' · '+item.short)
         info(card,'Native map',number(item.width)+' × '+number(item.height)+' px')
+        if(item.box)info(card,'Window · original px',item.box.slice(2).map(number).join(' × ')+' at '+item.box.slice(0,2).map(number).join(', '))
         for(const [label,value] of Object.entries(item.detail))info(card,label,value)
         el(root,'p',item.note)
       }
-      el(root,'p','Slopes come from adjacent depth samples on the native grid. A single scale and offset align depth to the original estimate. Nano slopes use the requested scale. The displayed depth range can vary between models.')
+      el(root,'p',sensors.explanation||'Slopes come from adjacent depth samples on the native grid. A single scale and offset align depth to the original estimate. Nano slopes use the requested scale. The displayed depth range can vary between models.')
       el(root,'p','The tests compare predictions on this same photo. Neither the original field nor a second reading is physical ground truth. The sculpt scores stay tied to the original registered targets.')
       return
     }

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {checkRecord,workflow,nativeFrame,parseWalk,walkURL,pickStep,pickCamera,
   fitView,changePage,focusTargets,followRegion,prediction,displayPrediction,zoomAt,firstStep,traceCamera,
-  cropRecord,cropPlacement,qualityRecord,detailScore} from '../proof/81-sculpt/walk.js'
+  cropRecord,cropPlacement,qualityRecord,detailScore,selectedMap} from '../proof/81-sculpt/walk.js'
 import {errorPixels,probe} from '../proof/81-sculpt/overlay.js'
 import {viewport} from '../proof/81-sculpt/state.js'
 
@@ -57,6 +57,26 @@ test('full-frame map links preserve the exact pair, zoom and mark and keep score
   assert.throws(()=>parseWalk(url,workflow(alternatives,'clean'),0))
   for(const invalid of [{width:681},{images:{depth:'https://example.org/a.png',slope}},{images:{depth}}]){
     report.front.sensors.items.mono={...item,...invalid}
+    assert.throws(()=>workflow(report,'clean'))
+  }
+})
+test('paired native windows must agree with their own registered size on each side',()=>{
+  const report=structuredClone(alternatives)
+  const images={depth:hash(4)+'.png',normal:hash(5)+'.png',slope:hash(6)+'.png'}
+  const head={box:[10,4,36,48],width:9,height:12,images}
+  const item={width:60,height:90,images,label:'Model'}
+  const parts={windows:{head},label:'Parts'}
+  const series={source:hash(1),order:['model','parts'],size:[60,90],items:{model:item,parts}}
+  report.front.sensors=series
+  const front=workflow(report,'clean')
+  const url='?walk='+hash(9)+'&run=clean&page=inputs&sensor=model&peer=depth&against=parts&region=head'
+  const state=parseWalk(url,front,0)
+  assert.deepEqual(parseWalk(walkURL(state),front,0),state)
+  assert.deepEqual(selectedMap(series,state.against,state.region).box,head.box)
+  assert.throws(()=>parseWalk(url.replace('head','foot1'),front,0))
+  assert.throws(()=>parseWalk(url.replace('&region=head',''),front,0))
+  for(const box of [[-1,4,36,48],[40,4,36,48],[10,4,35,48],[10,4,0,0],[10,4,36]]){
+    head.box=box
     assert.throws(()=>workflow(report,'clean'))
   }
 })

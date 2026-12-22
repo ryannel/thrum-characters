@@ -1,0 +1,27 @@
+---
+name: thrum-front-fields
+description: Diagnose depth, normals or a first hollow sculpt in Thrum. Use to decide whether the original photograph, model settings, camera alignment or geometry is losing detail, and whether to use full-frame or same-photo window predictions.
+---
+
+# Review a single front
+
+Keep the approved, covered exposure fixed. Confirm its digest, native dimensions and orientation. Start from the [front evidence and replay](../../../proof/83-body/FRONT.md) and [handoff](../../../proof/83-body/HANDOFF.md). Pin the test fields and camera before trying another measurement. Leave other views and holdouts out of a front-only fit.
+
+## Find the first place the detail disappears
+
+1. Open **References → Photo** at **1∶1**. Confirm **Original** below the image. Pick two close features, e.g. the upper lid fold and lid edge. Mark the source pixel and reopen **Copy link**. Record the spacing in source pixels and in samples at the model input. Verify the finger and thigh gaps at that size.
+2. On the same region compare the independently predicted **Normals** with **Slopes** derived from the native depth. Check axes before decoding. The viewer maps red to left. The solver uses right, up, toward the eye. Vector length, the sign across a known bend and the direction at the blue boundary matter more than how attractive the preview looks.
+3. Inspect **Sculpt → Clay**, rotate slightly, then compare **Errors** at 1 mm and 5°. Check the reloaded GLB against the fixed original on every valid ray. Look at silhouette misses, ridges, undercuts, fingertips, overlaps, unsupported rims and connected components. Use the [incoming-view check](../../../proof/83-body/ORBIT.md#reproduce-the-decision) before moving on. Exact reproduction of fitted heights can coexist with wrong measured directions.
+
+## Challenge the inference path
+
+Work from raw floating-point outputs. Preserve the PNGs for inspection only. Record checkpoint revision, hash, input resize and padding on each side, dtype, device, model grid and any activation or axis change. Check the same normalized tensor in two implementations. Use a flip and undo it in space and in normal X. A prediction from a reflected image is a consistency check.
+
+- For [Sapiens2](https://github.com/facebookresearch/sapiens2) baseline the task heads at 1,024 × 768. A 4K backbone alone provides neither a normal head nor a pointmap head. Keep canonical XYZ and the predicted scalar separately. The official pointmap demo smooths values during export. Check raw neighbouring camera X coordinates for reversed order, and check mixed differences for the diagonal four-pixel oscillation.
+- For the diagnostic, shift the normalized input by 0, 1, 2 and 3 integer columns. Undo each by slicing its prediction. Preserve all supported rays. Exclude newly padded margins in full-bleed windows. Compare 0 alone, 0 + 2 and all four. Keep full precision from decoder through integration. A half-precision XYZ file widened on load still has very few distinct depth levels.
+- Measure all four one-pixel triangle orientations before trusting a depth. An alternating depth error cancels in a centred difference. Check reversed X edges, the mixed difference of each 2 × 2 block, mirrors and the actual exported faces as well. See the [phase controls](../../../proof/83-body/h3_phase_audit.py). Averaging only repeated estimates of the same ray leaves spatial sampling intact. Separate the benefit from any change in the global range calibration.
+- If the full frame loses detail, first cut overlapping windows from that exact exposure. Record the pixel rectangle and pixel-centre convention. Check changes of depth scale, offset, normal tilt and projected feature position on separate held-out blocks. Report the unaligned errors as well. A window that needs a large warp or moves a landmark is unreliable. Never silently treat a redrawn close-up as a registered patch.
+
+Use **References** in a front comparison. Pick a model below the left pane and use the bottom strip for the right. **Same model** follows the strip. Each **1∶1** uses the map on that side. Use **Focus** to change the registered region. Inspect the same spot in a crop and a wider crop before trusting local detail. Depth and even the apparent tilt can change with framing. Preserve the full-image range as an anchor. Report each held check separately from the original score.
+
+Use the [RunPod procedure](../thrum-runpod/SKILL.md) for authorised new measurements. For replay, stay offline. Keep the unmodified raw estimates alongside proposed corrections. Document what changed, the cost, the remaining contradiction and a verified viewer link.

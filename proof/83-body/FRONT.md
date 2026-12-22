@@ -10,6 +10,64 @@ Run from the root with the archived photo, original Sapiens2 fields and its same
 THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_front_observe.py --check
 ```
 
+
+## Did we use the open weights correctly?
+
+Start with [the same input tensor in Meta and Transformers](http://127.0.0.1:5204/sculpt/?walk=d7faac0d70c365ff940ba582f86cc64048704305b79e9ed61c68e6128aa39455&run=balanced&page=inputs&sensor=hf&field=slope&peer=slope&against=meta&region=head&x=0.002652727272727362&y=-0.3939539393939394&z=4.3), [the half-precision community path](http://127.0.0.1:5204/sculpt/?walk=d7faac0d70c365ff940ba582f86cc64048704305b79e9ed61c68e6128aa39455&run=balanced&page=inputs&sensor=kijai&field=slope&peer=slope&against=pair&region=head&x=0.002652727272727362&y=-0.3939539393939394&z=4.3) and [the sharper Marigold eye](http://127.0.0.1:5204/sculpt/?walk=d7faac0d70c365ff940ba582f86cc64048704305b79e9ed61c68e6128aa39455&run=balanced&page=inputs&sensor=mg&field=normal&peer=normal&against=middle&region=head&x=0.0024858&y=-0.3910985&z=12.5). The [worker](h3_front_native.py) reads the [pinned code, templates and weights](h3-native-models.json). The [audit](h3_native_audit.py) and [full results](front-native.json) store the input checksums, model output precision controls, held spatial blocks and failed attempts. All are for this one covered exposure.
+
+- The [Meta demo](https://github.com/facebookresearch/sapiens2/blob/7e5bae88456ac418ff0e58e74106c9fe192055d4/sapiens/dense/tools/vis/vis_pointmap.py) can smooth the point grid at export. Take the canonical floating-point XYZ directly from the task model before this step. The [4K backbone](https://github.com/facebookresearch/sapiens2) does not by itself give a 4K task head. At 1,024 rows, run the exact same normalized tensor through the Meta and [Transformers](https://huggingface.co/docs/transformers/en/model_doc/sapiens2) task models. Interior normal directions differ by a median 0.19°. Depth after independent scale and offset differs by 0.17 mm. The official raw output reverses 51,357 of 114,282 horizontal edges. Both implementations have the artefact.
+- Follow the [Kijai example](https://github.com/kijai/ComfyUI-Sapiens2/blob/5090003002b66cab52565cdac765d0a9e1ef69c2/example_workflows/sapiens2_example_01.json) through its loader, image transform and inference. Read the tensors before colour previews, masks or mesh conversion. It uses a different resize, 683 rather than 682 visible columns, and returns half precision. Two passes yield a centred slope vs own normal median of 8.84° on 5B and 22.43° on 0.4B. Isolate storage precision by rounding the official raw 5B outputs to FP16 and converting back before addition. One pass then has only 119 distinct interior Z values instead of 107,170. For the same two-pass arithmetic the centred slope error against the **original** normal rises from 3.39° to 7.96°. Keep float32 through integration.
+- For [Marigold V2](https://github.com/huawei-bayerlab/marigold-v2) execute the actual Comfy nodes with the [depth](https://github.com/Comfy-Org/workflow_templates/blob/413543c5d469526da711a17f47ca27565c129525/templates/image_marigold_v2_depth_estimation.json) and [normal](https://github.com/Comfy-Org/workflow_templates/blob/413543c5d469526da711a17f47ca27565c129525/templates/image_marigold_v2_surface_normal_estimation.json) overrides. Keep native relative log depth. At 2,016 rows the median centred slope difference from its own normal is 16.90°. Reversing the mirror and changing the sign of X gives a 9.55° normal difference. The 1,536-row paired human model gives 7.51° and 1.42°. Marigold returns strong contours around the iris, lips and palm. Check for colour cues leaking into shape. This comparison tests the specified templates and relative-depth calibration. It cannot rank all releases on all scenes.
+
+## What did a centred slope miss?
+
+[Two versus four passes on native triangles](http://127.0.0.1:5204/sculpt/?walk=d6fdb67ae79af9b9c3eeb45bb89d72105c820efa43d3423a22dae312e2cc6d35&run=balanced&page=inputs&sensor=four&field=slope&peer=slope&against=two&region=head&x=0.002652727272727362&y=-0.3939539393939394&z=4.3) · [Predicted normal vs triangle](http://127.0.0.1:5204/sculpt/?walk=d6fdb67ae79af9b9c3eeb45bb89d72105c820efa43d3423a22dae312e2cc6d35&run=balanced&page=inputs&sensor=four&field=slope&peer=normal&against=four&region=head&x=0.002652727272727362&y=-0.3939539393939394&z=4.3) · [Reproduce the measurements](h3_phase_audit.py) · [Raw results](front-phases.json).
+
+Two opposite neighbours of a checkerboard have the same error. A centred derivative jumps over the middle value. It makes the two-pass depth look much cleaner than the actual triangles. Measure each right triangle formed by the centre and one neighbour on each axis. The first three entries use the same normal field throughout. Restore each prediction to the exact original grid by integer indexing. Average offsets 0 and 2, or all of 0, 1, 2 and 3. The four-pass mean combines **four estimates of each ray**, with zero contribution from adjacent rays. No blur or separate colour capture.
+
+| Full frame | Passes | Centred median | Right and lower triangle | Reversed X edges | Median change from original depth |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1,024 | 1 | 27.72° | 38.12° | 51,429 | 0.01 mm |
+| 1,024 | 2 | 4.05° | 14.88° | 135 | 0.79 mm |
+| 1,024 | 4 | 4.01° | 3.71° | 50 | 0.82 mm |
+| 1,536 | 2 | 7.51° | 23.21° | 15,309 | 4.21 mm |
+| 1,536 | 4 | 7.38° | 7.40° | 163 | 4.23 mm |
+| 2,048 | 2 | 9.91° | 30.22° | 209,300 | 7.02 mm |
+| 2,048 | 4 | 9.93° | 10.01° | 330 | 7.12 mm |
+
+The other three triangle orientations at 1,024 rows give 3.88°, 4.39° and 4.50° after four passes. The 2,048-row range changes less on reflection than 1,536 (1.74 vs 2.29 mm), but its directions disagree more and it changes the earlier range considerably. The 1,024-row depth is the starting candidate. All these statistics describe interior samples of a field. They do not measure the exported sheet.
+
+## Do crops of the same pixels help?
+
+[Head](http://127.0.0.1:5204/sculpt/?walk=d6fdb67ae79af9b9c3eeb45bb89d72105c820efa43d3423a22dae312e2cc6d35&run=balanced&page=inputs&sensor=tile&field=normal&peer=normal&against=middle&region=head&x=0.0024858&y=-0.3910985&z=12.5) · [Palm](http://127.0.0.1:5204/sculpt/?walk=d6fdb67ae79af9b9c3eeb45bb89d72105c820efa43d3423a22dae312e2cc6d35&run=balanced&page=inputs&sensor=tile&field=normal&peer=normal&against=middle&region=hand0&x=-0.3535156&y=0.0409564&z=10) · [Foot](http://127.0.0.1:5204/sculpt/?walk=d6fdb67ae79af9b9c3eeb45bb89d72105c820efa43d3423a22dae312e2cc6d35&run=balanced&page=inputs&sensor=tile&field=normal&peer=normal&against=large&region=foot1&x=-0.1129261&y=0.4446023&z=11) · [Head with more context](http://127.0.0.1:5204/sculpt/?walk=d6fdb67ae79af9b9c3eeb45bb89d72105c820efa43d3423a22dae312e2cc6d35&run=balanced&page=inputs&sensor=wide&field=normal&peer=normal&against=tile&region=head&x=0.0024858&y=-0.3910985&z=12.5) · [Window measurements](front-windows.json) · [Script](h3_window_audit.py). Select **Focus** and move between a hand, the head and a foot. Each side occupies its own exact rectangle on the native photograph. The depth images stretch their display contrast separately. The normal colours use the same axes.
+
+Take the original head, hand and foot boxes from the archive and repeat in FP32. Median differences from the archived directions are below 0.002°. Compare against a second box enlarged by 25% in both dimensions, translated to fit at the edge of the image. Keep the wide predictions out of the fit. Compare the same pixel centres. The first pair below are median differences in direction on odd blocks *without* fitting. The next pair compare short changes in direction after one rotation fitted on even blocks. The score is a cosine over horizontal and vertical four-sample chords. It reaches one for coincident changes up to an overall gain. The last column compares the **four-pass** crop depth after fitting a single scale and offset to the 1K paired Meta whole-frame field on even blocks.
+
+| Region | Full 1.5K vs wide | Crop 1K vs wide | Full change cosine | Crop change cosine | Held depth difference |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Head | 9.37° | 1.08° | .844 | .959 | 9.07 mm |
+| Hand on left | 8.44° | 1.58° | .871 | .982 | 1.50 mm |
+| Hand on right | 6.40° | 1.06° | .882 | .985 | 2.40 mm |
+| Foot on right | 8.01° | 1.87° | .828 | .980 | 17.81 mm |
+| Foot on left | 7.95° | 2.17° | .878 | .957 | 21.37 mm |
+
+The head and both hands are worth testing as **normal constraints**. Their colour remains in the original frame. A 1.5K crop was less consistent than 1K with the wider crop on all five median held direction tests after alignment. Do not copy the local Z values as absolute heights. At x = 2,830 the photo’s lip transect is darkest at y = 1,115. The strongest nearby upward normal change is at 1,117 in the crop, 1,117 on reflection, 1,119 with more context and 1,124 in the 1.5K full frame. Even if the pixels align exactly, these are different interpretations of the surface. The checks use one photograph and related predictors. None proves physical pore height or the depth of an occluded crease.
+
+## Repeat the implementation and window checks
+
+Use the private `.cache/body83/front-native` bank alongside the earlier fixed exposure and prediction banks. No local inference or provider is needed. A missing measurement stops the check. The proposal mode of each audit writes to `.cache/body83/front`. The two map publishers also restore the content-addressed viewer images.
+
+```sh
+export THRUM_OFFLINE=1
+.venv/bin/python proof/83-body/h3_native_audit.py --check
+.venv/bin/python proof/83-body/h3_window_audit.py --check
+.venv/bin/python proof/83-body/h3_phase_audit.py --check
+.venv/bin/python proof/83-body/h3_phase_maps.py --check
+.venv/bin/python proof/83-body/pod_spend.py --closed
+```
+
+The [worker controller](h3_session.py) selects `--native` for this study. Keep the closed receipt. The online sequence was setup, geometry, maps, complete, fetch, regions, tiles, relative, ranges, probe, controls and terminate. The first 44 jobs yielded 37 outputs. [Metadata and memory recovery](h3_native_padding.py) retained a padding tuple already computed by Meta, finished the three affected normal jobs and released the encoder before the 2K depth decoder for four out-of-memory jobs. A repeated 2K control gave zero maximum difference. [Five native regions](h3_native_windows.py), [whole-frame offsets](h3_native_phases.py) and [window offsets](h3_window_phases.py) added 45, 8 and 20 arrays. Total 118 arrays including the repeat. No redraws or automatic retries. The A40 in CA-MTL-1 was verified deleted after 46.7 minutes. Estimated cost including disk was $0.479. Across the five closed rentals, estimated RunPod spend is $5.338 of $10. The two Nano requests are separate.
+
 [Measured inputs](front-evidence.json) · [Derivation and replay](h3_front_observe.py). The 5,632 × 8,448 image currently supplies a 682 × 1,023 whole-body prediction. The registered comparison has 1,364 × 2,046 pixels. Its outline comes from the photo at that grid. 653,464 pixels are on the body. Of those, 645,092 have a field estimate. The rest are unsupported even when the mesh covers them.
 
 On the regular range grid each incident triangle at an interior vertex has at least one horizontal or vertical image edge there, whichever diagonal splits the quad. Its normal must be perpendicular to that edge in 3D. For each of the four possible edges, take the angle between the predicted normal and the nearest perpendicular direction. Keep the **smallest** of these angles. Even this generous lower bound exceeds 5° at **384,937 of 632,376 interior samples** if depths stay exact. With a ±1 mm allowance at both ends of each edge the bound still exceeds 5° at 1,651 locations. The worst is 76.63° at (855, 569). These neighbourhoods can overlap. They rule out simultaneous agreement everywhere on this grid. They do not give a minimum number of failed rays on an arbitrary mesh.

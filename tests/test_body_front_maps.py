@@ -18,6 +18,8 @@ with patch.object(sys, 'path', [str(ROOT/'proof/83-body'), str(ROOT/'pipeline'),
         import h3_front_maps as maps
         import h3_front_resolution as res
         import h3_front_nano as nano
+        import h3_phase_audit as phase
+        import h3_window_audit as windows
     finally:
         for name in names:
             sys.modules.pop(name,None)
@@ -25,6 +27,44 @@ with patch.object(sys, 'path', [str(ROOT/'proof/83-body'), str(ROOT/'pipeline'),
 
 
 class PairedFields(unittest.TestCase):
+    def test_full_bleed_windows_undo_offsets_before_intersecting_support(self):
+        tile=np.arange(128,dtype="f").reshape(8,16)
+        def grid(dx):
+            return np.pad(tile,((0,0),(dx,0)),mode="constant")[:,:16]
+        with patch.object(phase.local,"array",side_effect=lambda part,key:grid(2 if key.endswith("2") else 0)), \
+                patch.object(phase.np,"load",side_effect=lambda path,**kw:grid(int(path.stem[-1]))):
+            for count in (1,2,4):
+                result=phase.window_z("hand0",count=count)
+                np.testing.assert_array_equal(result[:,:13],tile[:,:13])
+            self.assertEqual(result.shape,tile.shape)
+
+    def test_a_centred_slope_cannot_detect_the_checkerboard(self):
+        y,x=np.indices((31,33))
+        p=(x*.1+y*.3)/1000.
+        n=phase.forward(p,1000.)
+        region=np.pad(np.ones((29,31),bool),1)
+        grid=.00025*(-1.)**(x+y)
+        one=phase.slope_statistics(p+grid,n,1000.,region)
+        self.assertLess(one["centred"]["median"],.001)
+        self.assertGreater(one["triangle"]["median"],20)
+        self.assertTrue(all(v["median"]>20 for v in one["other"]))
+        four=phase.combine([p+grid,p+grid,p-grid,p-grid])
+        clean=phase.slope_statistics(four,n,1000.,region)
+        self.assertLess(clean["triangle"]["median"],.001)
+        self.assertEqual(clean["mixedQuarterMm"],[0.,0.])
+        with self.assertRaises(ValueError):
+            phase.slope_statistics(four,n,1000.,~region)
+        with self.assertRaises(ValueError):
+            phase.combine([p,p[:,:-1]])
+
+    def test_registered_patch_retains_pixel_centres(self):
+        y,x=np.indices((20,16))
+        a=(x+10*y).astype("f")
+        b=windows.in_box(a,[20,10,36,30],[22,14,34,26],(12,12))
+        np.testing.assert_array_equal(b,a[4:16,2:14])
+        with self.assertRaises(ValueError):
+            windows.in_box(a,[20,10,36,30],[19,12,34,30],(12,12))
+
     def test_integer_phase_undo_never_mixes_the_rays(self):
         y,x = np.indices((19,768))
         raw=np.stack([x,y,x*0.],axis=2).astype(float)

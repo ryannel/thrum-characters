@@ -1,0 +1,85 @@
+{
+  "pointmap": {
+    "repo": "facebook/sapiens2-pointmap-0.4b",
+    "revision": "b7324eef041873fd127c53ca66f660eec4b73219",
+    "files": {
+      "model.safetensors": {
+        "sha256": "0f512898e1fcadc8c4343caa6a491f6b45664871f71546c13f2fc9fd2acf21c9",
+        "size": 2114748328
+      }
+    }
+  },
+  "normal": {
+    "repo": "facebook/sapiens2-normal-0.4b",
+    "revision": "52886591372f049acd4d59ae6d0a792ae1a61ac5",
+    "files": {
+      "model.safetensors": {
+        "sha256": "d2f20e8df7186772b7710546416db0752be224c68003c7f18ccbbf8b980ef1fd",
+        "size": 1813476476
+      }
+    }
+  },
+  "marigold": {
+    "repo": "Comfy-Org/marigold-v2-0",
+    "revision": "c72066eab6d5d3b8d862a29a67b6d8cdc4d63941",
+    "files": {
+      "diffusion_models/qwen_image_edit_2509_int8_convrot.safetensors": {
+        "sha256": "638402843782296122f42f2ff557a63a9535c4fbc3f6978308042c8d0f4012b4",
+        "size": 20499083752
+      },
+      "embeddings/marigold_v2_depth_conditioning.safetensors": {
+        "sha256": "9f5c00a2df993136c541cdbc37bcfb81ab1ba81adaec25bfb9cbfff81edd7c9c",
+        "size": 2422904
+      },
+      "embeddings/marigold_v2_normals_conditioning.safetensors": {
+        "sha256": "a0f82526b471482dfb2c2403aa63582f7732241d706f1f5b0daeda88762eeb5f",
+        "size": 2537592
+      },
+      "loras/marigold_v2_depth_log_stage2.safetensors": {
+        "sha256": "ec1f5649eef5ddb487b4de2222f6b62837f094c02d652843bd4fceb481037ca0",
+        "size": 1703764632
+      },
+      "loras/marigold_v2_normals.safetensors": {
+        "sha256": "94a96e203f47797b23a21c6fe0bf169db178342698871f6a95d944537a680135",
+        "size": 1703764632
+      },
+      "vae/marigold_v2_depth_log_stage2_vae.safetensors": {
+        "sha256": "0c1a95f7410678a93b59ba42b3a069f50b54ff9f6e35525699eb8fcd63ce332c",
+        "size": 253806278
+      },
+      "vae/marigold_v2_normals_vae.safetensors": {
+        "sha256": "66db6213a47b53e8835df48c9977f06cd74c9a973c6f0ac4d65a725de03add71",
+        "size": 253806278
+      }
+    }
+  },
+  "meta": {
+    "repo": "facebookresearch/sapiens2",
+    "revision": "7e5bae88456ac418ff0e58e74106c9fe192055d4",
+    "sha256": "3e7e45a6d0157c02d61416d9e01d6d9c9f908f27fc28cf2202f185a570f90ebc",
+    "size": 113166545
+  },
+  "kijai": {
+    "repo": "kijai/ComfyUI-Sapiens2",
+    "revision": "5090003002b66cab52565cdac765d0a9e1ef69c2",
+    "sha256": "3628380256549a8c42afc118eb926e43eae86f111fb2d370bdf25d1f55a4cc3d",
+    "size": 24851
+  },
+  "comfy": {
+    "repo": "Comfy-Org/ComfyUI",
+    "revision": "1d52500c4fc7e10521c0dca67363dacf8f90a913",
+    "sha256": "3b1c1e5d05fe2eecd38e9b9e1d02c1a886f16f25e0be17856b9699eb696bf1bf",
+    "size": 13245571
+  },
+  "templates": {
+    "revision": "413543c5d469526da711a17f47ca27565c129525",
+    "depth": {
+      "name": "image_marigold_v2_depth_estimation.json",
+      "sha256": "22568b45015078d2fb90e852e39aa62f72bfeb7300917c0c83ce6f73b64eceb3"
+    },
+    "normals": {
+      "name": "image_marigold_v2_surface_normal_estimation.json",
+      "sha256": "4c2c303b30bdbbe735cef88d438c7f60605b65b1deb30fb52ba6f14b4e4c3f18"
+    }
+  }
+}

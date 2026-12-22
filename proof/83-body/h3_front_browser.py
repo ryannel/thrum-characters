@@ -92,6 +92,40 @@ def verify(browser):
     ready(q)
     assert not q.locator("#leftMap").is_visible()
     assert "sensor" not in q.url
+    phase=json.loads(path.with_name("front-phase-maps.json").read_bytes())["review"]
+    a=open_page(BASE+"sculpt/?walk="+phase["report"]+"&run="+phase["run"]+
+                "&page=inputs&sensor=four&field=normal")
+    a.locator('#film [data-run=tile]').click()
+    ready(a)
+    assert parse_qs(urlsplit(a.url).query)["region"]==["head"]
+    a.locator("#leftMap").select_option("map-wide")
+    ready(a)
+    def placement(page):
+        return page.evaluate("""()=>['photo','otherImage'].map(k=>{
+          const el=document.getElementById(k)
+          return ['left','top','width','height'].map(f=>parseFloat(el.style[f]))
+        })""")
+    for role,side in (("Head","head"),("Hand on left","hand0"),("Foot on right","foot0")):
+        a.locator("#focusPicker").click()
+        a.locator("#picks").get_by_role("button",name=role,exact=True).click()
+        ready(a)
+        params=parse_qs(urlsplit(a.url).query)
+        assert params["region"]==[side],params
+        left,right=placement(a)
+        assert abs(left[2]/right[2]-1.25)<.001
+        assert abs(left[3]/right[3]-1.25)<.001
+        assert left[0]<=right[0]+.01 and left[1]<=right[1]+.01
+        for selector,width in (("#actual",614.4),("#mapPixels",768)):
+            a.locator(selector).click()
+            ready(a)
+            l,r=placement(a)
+            assert abs(r[2]-width)<.02,(l,r)
+    b=open_page(a.url)
+    assert files(a)==files(b) and placement(a)==placement(b)
+    a.locator("#focusPicker").click()
+    a.locator("#picks").get_by_role("button",name="Whole body",exact=True).click()
+    ready(a)
+    assert "sensor=" not in a.url and "against=" not in a.url
     assert not errors,errors
     ctx.close()
     print("Verified",saved)
