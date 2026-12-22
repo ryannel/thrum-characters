@@ -16,7 +16,7 @@ import h3_drive_plan as d
 import h3_drive_pod as pods
 import h3_drive_images as art
 
-LOCAL = {"recipe", "as_face", "pictures", "open", "guide", "prepare", "review", "select", "export", "replay", "restore", "add", "hollow"}
+LOCAL = {"recipe", "as_face", "pictures", "upload", "open", "guide", "prepare", "review", "select", "export", "replay", "restore", "add", "hollow"}
 LABELS = {"signed.png": "Approved sheet", "panel.png": "Approved front", "detail.png": "Native crop",
           "pose.png": "Pose + camera", "front.png": "Selected covered front",
           "local.png": "Local Orla face"}
@@ -49,7 +49,7 @@ def list_takes():
 
 def state(*, live=False):
     local_refs = {role: sorted(p.stem for p in (d.HOME / "references" / role).glob("*.png")
-                               if d.KEY.fullmatch(p.stem)) for role in ("face", "pose")}
+                               if d.KEY.fullmatch(p.stem)) for role in ("face", "pose", "picture")}
     names = d.HOME / "references/names.json"
     return dict(referenceNames=d.read(names) if names.exists() else {},pod=pods.snapshot(live=live), takes=list_takes(), kept={k: v["job"] for k, v in d.selections().items()},
                 references=local_refs,
@@ -133,6 +133,17 @@ def local(action, params):
         digest = art.as_face(params["key"])
         remember_name(digest,art.NAMES.get(params["key"],"Saved image "+params["key"][-8:]))
         return dict(reference=digest,role="face",message="Updated picture 3 locally. The approved sheet is unchanged.")
+    if action == "upload":
+        files = params["files"]
+        if not isinstance(files, list) or not 1 <= len(files) <= 3:
+            raise ValueError("Select up to three pictures")
+        keys = []
+        for image in files:
+            digest = d.save_picture("picture", image["content"])
+            key = "picture:" + digest
+            remember_name(key, image["filename"])
+            keys.append(key)
+        return dict(keys=keys)
     if action == "pictures":
         return dict(images=[picture(art.original(k),f"{i} · "+art.NAMES.get(k,"Reference"))
                             for i,k in enumerate(params["refs"],1)])
@@ -149,6 +160,8 @@ def local(action, params):
     if action in ("prepare","restore"):
         plan = d.prepare(**params) if action=="prepare" else d.signed_plan(params["job"])
         result = preview(plan)
+        if action == "restore":
+            result["outdated"] = any(d.h3.digest(d.h3.HERE/k) != v for k,v in plan["files"].items())
         last = d.HOME/"previews.json"
         recent = d.read(last) if last.is_file() else {}
         role = "images" if plan["study"]["view"]=="image" else "camera"

@@ -328,6 +328,36 @@ class Notebook(unittest.TestCase):
         self.assertTrue(after["verifiedClosed"])
         self.assertEqual(old["remainingUSD"],after["remainingUSD"])
 
+    def test_playground_pictures_seed_and_job_isolation(self):
+        files = [dict(filename="../"+colour+".png", content=base64.b64encode(png(colour=colour)).decode())
+                 for colour in ("blue", "green", "red")]
+        reply = drive.process("upload", dict(files=files))
+        self.assertTrue(reply["ok"], reply.get("message"))
+        keys = reply["keys"]
+        self.assertEqual(len(keys), 3)
+        self.assertEqual(reply["referenceNames"][keys[0]], "blue.png")
+        self.assertFalse(reply["references"]["face"])
+        self.assertFalse(drive.process("upload", dict(files=files+files))["ok"])
+        opts = dict(kind="custom", prompt="Three flowers in a vase.", source="image", refs=keys,
+                    seed=987654321, resolution="draft", shape="Square")
+        plan = d.prepare(**opts)
+        self.assertEqual(list(plan["inputs"].values()), [k.split(":")[1] for k in keys])
+        self.assertEqual(d.graph_for(plan["job"],plan["study"])["RandomNoise.0"]["inputs"]["noise_seed"],opts["seed"])
+        self.assertEqual(plan, d.signed_plan(plan["job"]))
+        for seed in (-1, 2**31, True):
+            with self.assertRaises(ValueError):
+                d.prepare(**dict(opts, seed=seed))
+        with self.assertRaises(ValueError):
+            d.prepare(seed=opts["seed"])
+        self.assertFalse(self.provider.calls)
+        self.rent()
+        self.launch(plan)
+        for action in ("progress", "collect"):
+            with self.assertRaisesRegex(ValueError,"active job changed"):
+                self.online(action,session=self.session,job="other")
+            self.online(action,session=self.session,job=plan["job"])
+        self.assertEqual(d.verified(plan["job"]),plan)
+
     def test_image_preview_collection_and_reuse_as_front_face(self):
         options = dict(kind="head", prompt="Clothed adult portrait", source="image", refs=[],
                        seed=12345, resolution="draft", shape="Square")

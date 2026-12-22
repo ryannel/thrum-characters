@@ -53,6 +53,12 @@ def execute(name, phase):
             from comfy_script import runtime
             runtime.load(h3.SERVER, watch=False, save_script_source=False)
             from comfy_script.runtime.node import nodes
+            # Each worker process handles one graph. Only independent stills
+            # replace the pinned renderer's default before graph and receipt.
+            if spec["view"] == "image":
+                if type(spec["seed"]) is not int or not 0 <= spec["seed"] < 2**31:
+                    raise ValueError("Invalid image seed")
+                h3.SEED = spec["seed"]
             graph = check_graph(name, plan, nodes)
             from PIL import Image
             if spec["guides"]:

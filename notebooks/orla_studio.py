@@ -1,5 +1,7 @@
 """Jupyter controls for the local Thrum controller. Only button clicks can reach RunPod."""
+import asyncio
 import base64
+import secrets
 from datetime import datetime, timezone
 import html
 import json
@@ -84,7 +86,7 @@ def links(entries):
                    for title, items in groups.items() if items)
 
 
-def gallery(images):
+def gallery(images, height=220):
     media = []
     for item in images:
         w0,h0 = item["size"]
@@ -96,7 +98,7 @@ def gallery(images):
         end = "</a>" if linked else ""
         media.append(f'<figure style="margin:0;min-width:120px;flex:{weight};background:#f2f5f4;border-radius:6px;overflow:hidden">{start}'
                      f'<img src="data:image/jpeg;base64,{item["preview"]}" alt="{esc(item["label"])}" '
-                     f'style="object-fit:contain;display:block;width:100%;height:220px;margin:0 auto">{end}'
+                     f'style="object-fit:contain;display:block;width:100%;height:{height}px;margin:0 auto">{end}'
                      f'<figcaption style="padding:6px 10px;color:{INK};text-align:center;font-size:12px;background:#dcece7">'
                      f'<b>{esc(item["label"])}</b> · {w0:,} × {h0:,}{" ↗" if linked else ""}</figcaption></figure>')
     return '<div style="display:flex;flex-wrap:wrap;gap:8px">' + "".join(media) + "</div>"
@@ -130,7 +132,7 @@ def request(root, action, **params):
     env = dict(os.environ, PYTHONNOUSERSITE="1")
     for key in ("RUNPOD_API_KEY","JUPYTER_TOKEN","GOOGLE_API_KEY","GEMINI_API_KEY","PYTHONPATH"):
         env.pop(key, None)
-    if action in ("recipe", "as_face", "pictures", "open", "guide", "prepare", "restore", "select", "review", "export", "replay", "add", "hollow"):
+    if action in ("recipe", "as_face", "pictures", "upload", "open", "guide", "prepare", "restore", "select", "review", "export", "replay", "add", "hollow"):
         env["THRUM_OFFLINE"] = "1"
     result = sp.run([root / ".venv/bin/python", script, "--request"], cwd=root, env=env, text=True,
                     input=json.dumps(dict(action=action, params=params)), capture_output=True, timeout=800)
@@ -228,14 +230,6 @@ class Studio:
                 self.select_model()
             if action == "recipe":
                 self.recipe_result(response)
-            if action == "add" and self.mode == "images":
-                slot = min(self.upload_slot.value,len(self.image_params()["refs"]))
-                self.image_refs[slot].value = response["reference"]
-                self.image_upload.value = ()
-                self.image_attest.value = False
-                self.image_changed()
-                self.show_refs()
-                return
             if action in ("add","as_face"):
                 self.mode = "camera"
                 if action == "as_face":
@@ -507,45 +501,54 @@ class Studio:
             f'<details><summary>Take {plan["job"][-8:]} · Graph and input hashes</summary>'
             f'<code style="font-size:11px;word-break:break-all">{esc(plan["job"])}<br>Graph · {plan["graph"]}'
             f'<br>{hashes}</code></details>')
-        self.plan = plan
+        if data.get("outdated") and self.takes[plan["job"]]["step"] == 4:
+            self.draft_note.value = flag("The worker changed. Preview changes to update this saved shot.", CAUTION)
+        else:
+            self.plan = plan
 
     def make_images(self):
         self.updating_refs = False
         self.image_plan = self.archive = None
-        self.image_kind = choose([("Headshot", "head"), ("Four views","sheet"), ("Custom image","custom")], 180)
-        self.shape = choose([(k,k) for k in self.initial["imageSizes"]], 130)
+        self.generating = None
+        self.image_kind = choose([("Custom image","custom"), ("Headshot", "head"), ("Four views","sheet")], 160)
+        self.shape = choose([(k,k) for k in self.initial["imageSizes"]], 118)
         self.image_size = choose([("Draft · 4 MP","draft"),("Reference · 16 MP","reference"),
-                                  ("Detail · 48 MP","detail")],190)
-        self.image_seed = choose([("12345",12345), ("12346",12346)],110)
-        self.image_prompt = w.Textarea(rows=6,layout=w.Layout(width="100%"),
-            placeholder="Describe the photograph. Refer to your pictures as <Picture 1>, <Picture 2> and <Picture 3>.")
+                                  ("Detail · 48 MP","detail")],170)
+        self.image_seed = w.BoundedIntText(value=12345, min=0, max=2**31-1, layout=w.Layout(width="116px"))
+        self.shuffle = w.Checkbox(value=True, description="New seed each time", indent=False,
+                                  layout=w.Layout(width="175px"))
+        self.shuffle.observe(lambda _:self.enable(),"value")
+        self.image_prompt = w.Textarea(rows=4,layout=w.Layout(width="100%"),
+            placeholder="Describe an image. If you add pictures, refer to them as <Picture 1>, <Picture 2> or <Picture 3>.")
         self.image_refs = [choose([("No picture","")],250) for _ in range(3)]
         self.image_preview, self.image_info, self.recipe_view = w.HTML(), w.HTML(), w.HTML()
-        self.image_upload = w.FileUpload(accept="image/png,image/jpeg", multiple=False, description="Upload picture")
-        self.image_attest = w.Checkbox(description="I can use this reference. People shown are clothed adults.",
-                                      indent=False, layout=w.Layout(width="100%"))
-        self.image_upload.observe(lambda _: self.reset_image_upload(), "value")
-        self.image_attest.observe(lambda _: self.enable(),"value")
-        self.upload_slot = choose([(f"Picture {i+1}",i) for i in range(3)],132)
+        self.image_upload = w.FileUpload(accept="image/png,image/jpeg", multiple=True,
+                                         description="Add pictures",layout=w.Layout(width="165px"))
+        self.image_upload.observe(self.attach, "value")
         self.image_history = choose([],330)
+        self.image_output, self.image_status = w.HTML(), w.HTML()
+        self.latest_image = None
+        self.reuse_image = w.Button(description="Use as reference",icon="plus")
+        self.reuse_image.on_click(lambda _: self.append_refs([self.latest_image]))
+        self.reuse_image.layout.display = "none"
+        self.blank = w.Button(description="Start blank",icon="file-o", layout=w.Layout(width="121px"))
+        self.blank.on_click(self.start_blank)
         b, note = self.button, self.notice
-        self.image_tools = column(
-            line(label("Create"),self.image_kind,label("Frame"),self.shape,label("Size"),self.image_size,
-                 label("Seed"),self.image_seed),
-            self.image_info,
-            line(*(column(label(f"Picture {i+1}"),ref) for i,ref in enumerate(self.image_refs))),
-            line(self.image_upload,self.upload_slot,
-                 b("image_add","Add picture","add",note,lambda:dict(role="face",filename=self.image_upload.value[0]["name"],orla=self.image_attest.value,
-                   content=base64.b64encode(self.image_upload.value[0]["content"]).decode()))),
-            self.image_attest,self.image_preview,
-            label("Prompt"),self.image_prompt,
-
-            settings("Restore a previous image request",line(self.image_history,
-                b("image_restore","Restore image","restore",note,lambda:dict(job=self.image_history.value)))))
-        for item in self.image_tools.children[2].children:
+        ref_row = line(*(column(label(f"Picture {i+1}"),ref) for i,ref in enumerate(self.image_refs)))
+        for item in ref_row.children:
             item.layout.width="auto"
             item.layout.flex="1 1 200px"
-        b("image_preview","Preview image request","prepare",note,self.image_params,icon="eye")
+        self.image_tools = column(
+            line(label("Prompt"),self.image_kind,self.blank),
+            self.image_prompt,
+            line(label("Frame"),self.shape,self.image_size,self.shuffle,label("Seed"),self.image_seed),
+            line(self.image_upload, label("Optional · up to 3 PNG or JPEG files in order")),
+            ref_row, self.image_preview, self.image_info,
+            self.image_status, self.image_output, self.reuse_image,
+            settings("Saved requests and local preview",
+                b("image_preview","Preview image request","prepare",note,self.image_params,icon="eye"),
+                line(self.image_history,
+                     b("image_restore","Restore image","restore",note,lambda:dict(job=self.image_history.value)))))
         self.image_tools.add_class("orla-images")
         self.recipe_choice = w.ToggleButtons(options=[("Four body views","sheet"),("Four head views","heads")],
                                              layout=w.Layout(width="auto",flex_flow="row wrap"))
@@ -561,9 +564,134 @@ class Studio:
         self.drafts = {}
         self.last_kind = None
 
-    def reset_image_upload(self):
-        self.image_attest.value = False
+    def start_blank(self, *_):
+        self.fill_image(dict(kind="custom", shape="Square", resolution="draft", seed=12345, refs=[], prompt=""))
+        self.shuffle.value = True
+        self.clear_image()
+        self.show_refs()
+        self.notice.value = ""
         self.enable()
+
+    def clear_image(self):
+        self.image_status.value = self.image_output.value = ""
+        self.reuse_image.layout.display = "none"
+        self.latest_image = None
+
+    def display_image(self, job, seed, images, caption):
+        self.latest_image = job
+        self.image_status.value = ""
+        self.image_output.value = (flag(f"<b>{caption}</b> · seed {seed} · click to open the full image.") +
+                                   gallery(images, height=440))
+        self.reuse_image.layout.display = ""
+
+    def append_refs(self, keys):
+        slots = [field for field in self.image_refs if not field.value]
+        if len(slots) < len(keys):
+            self.notice.value = flag("Choose No picture in a slot to make room first.", CAUTION)
+            return
+        self.updating_refs = True
+        try:
+            for field,key in zip(slots,keys):
+                field.value = key
+        finally:
+            self.updating_refs = False
+        self.image_changed()
+        self.show_refs()
+
+    def attach(self, change):
+        files = change.new
+        if not files:
+            return
+        self.image_upload.value = ()
+        if self.busy or self.generating:
+            self.notice.value = flag("Wait for this request to finish, then add pictures.", CAUTION)
+            return
+        if len(files) + len(self.image_params()["refs"]) > 3:
+            self.notice.value = flag("Only three pictures fit. Clear a slot with No picture and try again.", CAUTION)
+            return
+        self.notice.value = flag("Preparing pictures locally…")
+        try:
+            data = self.client(self.root, "upload", files=[
+                dict(filename=f["name"],content=base64.b64encode(f["content"]).decode()) for f in files])
+            if not data["ok"]:
+                self.notice.value = flag(esc(data["message"]), CAUTION)
+                return
+            self.refresh(data)
+            self.append_refs(data["keys"])
+            self.notice.value = ""
+        except Exception:
+            self.notice.value = flag("Could not load these files. Choose PNG or JPEG up to 24 MiB each.",CAUTION)
+
+    def generate(self):
+        if self.generating or self.busy or self.offline or self.mode != "images":
+            return
+        if not self.image_prompt.value.strip():
+            self.notice.value = flag("Enter a prompt. Pictures are optional.", CAUTION)
+            return
+        if self.shuffle.value:
+            self.image_seed.value = secrets.randbelow(2**31)
+        self.notice.value = ""
+        self.generating = asyncio.get_running_loop().create_task(
+            self.run_image(self.pod["session"], self.image_params()))
+        self.enable()
+
+    async def run_image(self, session, args):
+        """One explicit click. Never rent, retry a submission, or follow another job."""
+        async def call(action, **params):
+            if self.busy or self.pod["session"] != session:
+                raise RuntimeError("The session changed. Check saved takes and the current pod.")
+            self.busy = True
+            self.enable()
+            try:
+                data = await asyncio.to_thread(self.client, self.root, action, **params)
+                if "pod" in data:
+                    self.refresh(data)
+                if not data["ok"]:
+                    raise RuntimeError(data["message"])
+                return data
+            finally:
+                self.busy = False
+                self.enable()
+
+        try:
+            self.image_status.value = flag("Checking this prompt and its pictures locally…")
+            plan = (await call("prepare", **args))["plan"]
+            job = plan["job"]
+            self.image_history.value = job
+            self.image_plan = plan
+            step = self.takes[job]["step"]
+            if step == 4:
+                self.image_status.value = flag("Sending one request to the selected pod…")
+                await call("render", session=session, job=job, confirm=plan["graph"])
+                started = asyncio.get_running_loop().time()
+                while True:
+                    if (self.pod.get("active") or {}).get("job") != job:
+                        raise RuntimeError("The active job changed. Check Saved takes.")
+                    seconds = int(asyncio.get_running_loop().time() - started)
+                    if seconds >= 1800:
+                        raise RuntimeError("Stopped watching after 30 minutes. Check the pod before leaving.")
+                    self.image_status.value = flag(f"Generating · {seconds}s · the result will appear here.")
+                    await asyncio.sleep(5)
+                    report = await call("progress", session=session, job=job)
+                    self.last_status = report["message"]
+                    if self.last_status.startswith(("Failed", "Unknown")):
+                        raise RuntimeError(self.last_status)
+                    if self.last_status.startswith("Ready to collect"):
+                        break
+                self.image_status.value = flag("Downloading and verifying the original…")
+                await call("collect", session=session, job=job)
+            elif step != 2:
+                raise RuntimeError("Already submitted. Check progress or choose a new seed.")
+            data = await call("review", job=job)
+            self.saved.value = job
+            status = "Saved" if step == 4 else "Opened from disk · no new render"
+            self.display_image(job, args["seed"], data["images"], status)
+        except Exception as exc:
+            detail = str(exc) if isinstance(exc,RuntimeError) else "Check progress and Saved takes before trying again."
+            self.image_status.value = flag(esc(detail) + " No automatic retry.", CAUTION)
+        finally:
+            self.generating = None
+            self.enable()
 
     def load_recipe(self):
         self.archive = None
@@ -582,8 +710,7 @@ class Studio:
         self.image_plan = None
         self.consent.value = False
         size = self.initial["imageSizes"][self.shape.value][self.image_size.value]
-        self.image_info.value = flag(f'<b>H3 Image · {dimensions(size)}</b>　Use up to three pictures or leave them empty for text only. '
-                                     'Preview locally before rendering. Pictures are numbered left to right.')
+        self.image_info.value = flag(f'<b>H3 Image · {dimensions(size)}</b>　Files stay local until you generate.')
         if not self.busy:
             if change and change.owner in self.image_refs:
                 refs = self.image_params()["refs"]
@@ -599,7 +726,7 @@ class Studio:
     def show_refs(self):
         refs = self.image_params()["refs"]
         if not refs:
-            self.image_preview.value = flag("Text only · no pictures will be sent.", BLUE)
+            self.image_preview.value = ""
             return
         response = self.client(self.root,"pictures",refs=refs)
         self.image_preview.value = gallery(response["images"]) if response["ok"] else flag(esc(response["message"]),CAUTION)
@@ -609,6 +736,7 @@ class Studio:
         self.busy = True
         try:
             self.image_kind.value = self.last_kind = args["kind"]
+            self.shuffle.value = args["kind"] == "custom"
             self.image_prompt.value = args["prompt"]
             self.shape.value,self.image_size.value,self.image_seed.value = args["shape"],args["resolution"],args["seed"]
             for i,field in enumerate(self.image_refs):
@@ -651,6 +779,14 @@ class Studio:
         plan = data["plan"]
         if restore:
             self.fill_image(plan["options"])
+            self.shuffle.value = False
+            self.clear_image()
+            if self.takes[plan["job"]]["step"] == 2:
+                result = self.client(self.root,"review",job=plan["job"])
+                if result["ok"]:
+                    self.display_image(plan["job"],plan["study"]["seed"],result["images"],"Saved image")
+                else:
+                    self.image_status.value = flag(esc(result["message"]),CAUTION)
         self.mode = "images"
         self.image_history.value = plan["job"]
         self.image_plan = plan
@@ -829,6 +965,7 @@ class Studio:
         update_choices(self.face_ref,[("Choose a local face","")]+files("face"))
         update_choices(self.pose_ref,[("Joint drawing for this camera","")]+files("pose"))
         choices = [("No picture","")] + [(v,k) for k,v in self.initial["originals"].items()]
+        choices += [(names.get("picture:"+k, "Picture")+" · "+k[:6],"picture:"+k) for k in refs.get("picture",[])]
         choices += files("face")
         choices += [(name,key) for name,key in available if self.takes[key]["view"]=="image"]
         for field in self.image_refs:
@@ -936,7 +1073,9 @@ class Studio:
         if self.busy:
             return
         action = self.next_action
-        if action == "reuse":
+        if action == "generate":
+            self.generate()
+        elif action == "reuse":
             self.mode = "images"
             self.preset(self.archive)
         elif action in ("camera", "finish", "end", "review-mode"):
@@ -986,6 +1125,11 @@ class Studio:
                     "Delete this pod and its temporary storage, then wait for the provider readback.")
             self.delete_help.value = flag("Type the exact pod name　<b>" + esc(p["name"]) + "</b>", CAUTION)
             return route("delete", "End the rental", hint, self.delete_help, self.owner, self.discard)
+        if self.generating:
+            route("progress", "Generating one image", "The result will appear in Create image automatically.",
+                  button="Generating…")
+            self.go.disabled = True
+            return
         if p["session"] and self.offline:
             return route("reload", "Rental saved locally", "Open the online studio to check or end this rental.")
         if active:
@@ -1050,14 +1194,18 @@ class Studio:
                          elapsed(p.get("started")) + "The first download is about 49 GB and can take several minutes.",
                          button="Check setup")
         if self.mode == "images":
-            if not self.image_plan:
-                return route("image_preview","Create a reference", "Write a prompt or use a saved recipe. Previewing is free.")
-            if self.takes.get(self.image_plan["job"],{}).get("step",4) != 4:
-                return route("review-mode","This image has a saved request","Inspect the result, or edit the request.",button="Open saved image")
             if ready:
-                return route("render","Ready to render an image","Confirm the prompt and pictures for this GPU.",self.consent)
+                count = len(self.image_params()["refs"])
+                inputs = "your prompt" + (" and one picture" if count == 1 else f" and {count} pictures" if count else "")
+                where = p.get("site") or p["name"]
+                return route("generate","Create image · H3 ready",
+                             f"Send {inputs} to {where} for one image. The result appears below.",
+                             button="Generate")
             if self.offline:
-                return route("image_preview","Preview saved","Offline mode. The full request is stored on this Mac.")
+                return route("image_preview","Offline preview", "Save the prompt and optional pictures locally. Generation needs an online GPU.")
+            if not p["session"] and not p["ledger"].get("error") and not p["ledger"].get("open"):
+                return route("quote","Create image · no GPU connected",
+                             "Write a prompt now. Choose a GPU and install H3 once to unlock Generate.")
         if self.mode == "camera":
             if self.camera.value != "front" and "front" not in self.kept:
                 if self.last_status == "pose":
@@ -1123,8 +1271,10 @@ class Studio:
                                        "to keep its viewer link.", CAUTION) if changing else ""
         self.render_plan = self.image_plan if self.mode == "images" else self.plan
         fresh = self.render_plan and self.takes.get(self.render_plan["job"], {}).get("step") == 4
-        self.image_attest.layout.display = "" if self.image_upload.value else "none"
-        self.buttons["image_add"].layout.display = "" if self.image_upload.value and self.image_attest.value else "none"
+        for widget in [self.image_upload,self.blank,self.shuffle,self.image_kind,self.image_prompt,self.shape,
+                       self.image_size,self.reuse_image,*self.image_refs]:
+            widget.disabled = bool(self.generating)
+        self.image_seed.disabled = bool(self.generating or self.shuffle.value)
         self.face_bar.layout.display = "flex" if front else "none"
         can_quote = can and not p["session"] and not p["ledger"].get("error")
         self.rent_bar.layout.display = "flex" if can_quote else "none"
@@ -1147,9 +1297,8 @@ class Studio:
             self.hollow_note.value = flag("You can export this set now. The first hollow uses a kept Detail front "
                                           "at 47.6 MP with pose, depth and normals.", BLUE)
         available = {
-            "head_file":front, "portrait_file":front, "image_preview":True,
-            "image_add":self.image_upload.value and self.image_attest.value,
-            "image_restore":self.image_history.value, "use_result":r and r["view"]=="image",
+            "head_file":front, "portrait_file":front, "image_preview":not self.generating,
+            "image_restore":self.image_history.value and not self.generating, "use_result":r and r["view"]=="image",
             "reload": True, "live": can, "quote": can_quote,
             "start": can_quote and self.offer and self.confirm.value == self.offer.get("confirm", "Rent A40"),
             "status": rented, "install": ssh and p["setup"] == "Not installed",

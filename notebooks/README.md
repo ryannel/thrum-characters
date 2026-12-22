@@ -15,6 +15,30 @@ once. For a separate copy use `./notebook orla --preview-copy`. When the
 main file already exists the new name includes a timestamp. Offline mode
 and custom ports take effect when the server starts.
 
+## Generate an image
+
+1. Choose **Run → Run All Cells** once, then **Create image**. Type any scene,
+   such as `A green enamel teapot on a linen cloth in soft window light.`
+2. Optionally select up to three PNG or JPEG files with **Add pictures**.
+   The menus also include saved results. Choose **No picture** to remove
+   one. Check the order after removing a picture. For example, try
+   `Place the teapot from <Picture 1> in the kitchen from <Picture 2>.`
+3. Pick a frame and resolution. **New seed each time** gives variations.
+   Uncheck it to keep the last seed while changing your prompt. A restored
+   request starts with its seed pinned.
+4. With H3 ready, click **Generate** once. If disconnected, use **Choose GPU**
+   and complete setup first. Only the prompt and selected reference images
+   are used for the shot. Each click requests one still on the paid pod.
+   The same completed request with a fixed seed opens from disk.
+5. The result appears under the prompt. Click for full size, or choose
+   **Use as reference** to append it to the next request. **Saved takes**
+   keeps previous returns. End your rental when finished.
+
+Keep the kernel running until collection. If the connection drops, check the
+existing job before submitting anything else. Automatic progress checks end
+after 30 minutes. Use **Check render** and **Collect photo** to finish a
+pending return manually. Watching never extends the pod timer.
+
 ## Open a workspace
 
 Choose **Run → Run All Cells** once. Opening Studio, previewing a prompt,
@@ -27,12 +51,9 @@ rentals. Account credit is available in [RunPod billing](https://console.runpod.
   seed 12345. The body used 2K and the head used 4K. **Edit in H3** copies
   the saved prompt, portrait and seed to a new H3 request. The model and
   output dimensions change. The original remains available.
-- **Create image** starts with a headshot. Choose **Custom image** for a
-  blank prompt, or **Four views** for the editable sheet recipe. Choose a
-  frame and size. Use zero to three pictures from the menus, or choose
-  **Upload picture**, confirm its contents and use **Add picture**. The
-  selected pictures are numbered in order, starting at **Picture 1**.
-  **Preview image request** saves the exact request locally.
+- **Create image** opens a blank prompt or your last saved request. Choose
+  **Start blank** for an empty square draft. You can also start from
+  **Headshot** or **Four views**. See [Generate an image](#generate-an-image).
 - **Body capture** combines the approved sheet, pose and a face. **Use
   original portrait** or **Use dedicated head** changes picture 3 immediately.
   **Change pictures** also accepts your own face or pose. After edits the last
@@ -65,7 +86,8 @@ duplicate submissions. Change the seed or another setting for a new take.
    rate and duration independently of the agent's spending allowance.
 3. **Check startup → Install H3 → Check setup**. The first download is about
    49 GB. Setup and idle time count. If installation fails, end the rental.
-4. Review the prompt and pictures, confirm transfer, then **Render one →
+4. In **Create image**, click **Generate**. In **Body capture**, review
+   the prompt and pictures, confirm transfer, then **Render one →
    Check render → Collect photo**. Choose **Open photo** for review. The
    provider stop runs on its own. **Reset stop** starts the selected interval
    again from now and can add paid time.

@@ -48,6 +48,37 @@ class SimulatedClient:
         self.calls.append((action, args))
         self.studio.demo = True
         p = self.pod
+        if action == "restore" and args["job"].startswith("drive_image_"):
+            result = self.local(root, action, **args)
+            return dict(result, **deepcopy(self.data))
+        if action == "prepare" and args.get("view") == "image":
+            result = self.local(root, action, **args)
+            self.image = result["plan"]
+            if not any(row["job"] == self.image["job"] for row in self.data["takes"]):
+                self.data["takes"].append(next(row for row in result["takes"] if row["job"] == self.image["job"]))
+            return dict(deepcopy(self.data), plan=self.image, images=result["images"])
+        if action in ("upload","pictures"):
+            result = self.local(root,action,**args)
+            for key in ("references","referenceNames"):
+                self.data[key] = result[key]
+            return dict(result, **deepcopy(self.data))
+        if hasattr(self,"image") and args.get("job") == self.image["job"]:
+            job = self.image["job"]
+            if action == "render":
+                assert not p["active"] and args == dict(session="simulated",job=job,confirm=self.image["graph"])
+                p.update(active=dict(job=job,phase="render",when=stamp()))
+                self.data["takes"][-1]["step"] = 3
+                return deepcopy(self.data)
+            if action == "collect":
+                assert p["active"]["job"] == job
+                p.update(active=None)
+                self.data["takes"][-1]["step"] = 2
+                return dict(deepcopy(self.data),job=job)
+            if action == "review":
+                assert self.data["takes"][-1]["step"] == 2
+                pictures = self.local(root,"pictures",refs=["portrait"])["images"]
+                pictures[0]["label"] = "Simulation only · original portrait"
+                return dict(deepcopy(self.data),images=pictures)
         if action == "offers":
             choices = [dict(code="fixture1", label="A40",gpu="NVIDIA A40",vram=48,hourly=.615,confirm="Rent A40",
                             stock="LOW",minutes=args["minutes"],site="CA-MTL-1"),

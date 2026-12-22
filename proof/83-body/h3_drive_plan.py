@@ -105,6 +105,12 @@ def add_reference(role, content, orla):
     """Accept only a file the user selected. Never follow a supplied path or keep metadata."""
     if role not in ("face", "pose") or orla is not True:
         raise ValueError("Confirm this is a covered adult Orla reference or her pose drawing")
+    return save_picture(role, content)
+
+
+def save_picture(role, content):
+    if role not in ("picture", "face", "pose"):
+        raise ValueError("Check picture role")
     if not isinstance(content, str) or not 0 < len(content) <= 4 * LOCAL_LIMIT // 3:
         raise ValueError("Choose one PNG or JPEG up to 24 MiB")
     raw = base64.b64decode(content, validate=True)
@@ -123,7 +129,7 @@ def add_reference(role, content, orla):
 
 
 def reference(role, digest):
-    if role not in ("face", "pose") or not isinstance(digest, str) or not KEY.fullmatch(digest):
+    if role not in ("face", "pose", "picture") or not isinstance(digest, str) or not KEY.fullmatch(digest):
         raise ValueError("Choose a saved local Orla " + role + " reference")
     path = HOME / "references" / role / (digest + ".png")
     if (path.is_symlink() or path.parent.is_symlink() or not path.resolve().is_relative_to(HOME.resolve())
@@ -220,7 +226,7 @@ def graph_for(name, spec):
         cond[f"images.image_{i+1}"] = [slot, 0]
     cond.update(prompt=spec["prompt"], width=spec["size"][0], height=spec["size"][1])
     graph["SaveImage.0"]["inputs"]["filename_prefix"] = name
-    graph["RandomNoise.0"]["inputs"]["noise_seed"] = h3.job_seed(spec)
+    graph["RandomNoise.0"]["inputs"]["noise_seed"] = spec["seed"] if spec.get("view") == "image" else h3.job_seed(spec)
     return graph
 
 

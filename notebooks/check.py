@@ -76,8 +76,39 @@ again.navigate("images")
 assert again.image_plan == copy.image_plan, again.notice.value
 again.navigate("camera")
 assert "Dedicated head" in again.transfer.value
-from widget_checks import simulate
+from widget_checks import simulate, SimulatedClient
 simulate(orla)
+play = Studio(root)
+fake = SimulatedClient(play)
+fake.pod.update(pod="fixture",name="demo",state="RUNNING",ssh=True,session="simulated",setup="Ready")
+fake.ready_steps = 1
+play.refresh(fake.data)
+play.navigate("images")
+play.blank.click()
+assert play.shuffle.value and not play.image_params()["refs"]
+play.image_refs[0].value = "portrait"
+play.image_prompt.value = "A photo of <Picture 1> in a garden."
+assert play.next_action == "generate"
+play.go.click()
+play.go.click()
+await play.generating
+assert play.latest_image and "Simulation only" in play.image_output.value, play.image_status.value
+assert fake.image["study"]["guides"] == ["ref1.png"]
+play.blank.click()
+assert not play.image_output.value
+play.buttons["image_restore"].click()
+assert "Saved image" in play.image_output.value and not play.shuffle.value, play.notice.value
+play.go.click()
+await play.generating
+assert "Opened from disk" in play.image_output.value
+assert sum(action == "render" for action,_ in fake.calls) == 1
+fake.fallback = True
+play.image_prompt.value = "Try another composition."
+play.go.click()
+await play.generating
+assert "Failed" in play.image_status.value
+assert sum(action == "render" for action,_ in fake.calls) == 2
+assert sum(action == "collect" for action,_ in fake.calls) == 1
 print("Verified isolated kernel, signed inputs, three resolutions, restore, offline controls and simulated clicks.")
 """))
     try:

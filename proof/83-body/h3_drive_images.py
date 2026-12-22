@@ -28,6 +28,8 @@ def original(key):
     elif key in RECIPES:
         folder, _, digest = RECIPES[key]
         path = BANK/"inputs/orla"/folder/"image.png"
+    elif key.startswith("picture:"):
+        return d.reference("picture", key.removeprefix("picture:"))
     elif key.startswith("drive_image_"):
         d.verified(key)
         return d.folder(key)/"image.png"
@@ -63,7 +65,8 @@ def plan(kind, prompt, refs, shape, resolution, seed, source="image", view="imag
     if (kind not in KINDS or shape not in SIZES or resolution not in d.SIZES or
             view != "image" or source != "image" or type(seed) is not int):
         raise ValueError("Check image format and recipe")
-    d.h3.job_seed(dict(seed=seed))
+    if not 0 <= seed < 2**31:
+        raise ValueError("Choose an image seed between 0 and 2147483647")
     if (not isinstance(prompt,str) or not prompt.strip() or len(prompt)>12000 or
             not isinstance(refs,list) or len(refs)>3 or any(not isinstance(k,str) for k in refs)):
         raise ValueError("Add a prompt and up to three optional pictures")

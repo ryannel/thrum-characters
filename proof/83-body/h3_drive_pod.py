@@ -500,6 +500,8 @@ def run(action, *, minutes=120, session=None, ticket="", confirm="", job=None, i
     path = current()
     if not path or path.name != session:
         raise ValueError("Refresh the local receipts before using this pod")
+    if action in ("progress", "collect") and job is not None and (pending(path) or {}).get("job") != job:
+        raise ValueError("The active job changed. Refresh saved takes before continuing.")
     if action == "delete":
         # A missing quote or retired GPU must never strand a paid rental.
         # current() already checked the immutable request and provider receipt.
