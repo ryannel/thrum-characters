@@ -15,6 +15,8 @@ Keep the approved, covered exposure fixed. Confirm its digest, native dimensions
 
 ## Challenge the inference path
 
+At a known painted boundary, run the [signed step check](../../../proof/83-body/FRONT.md#flag-a-false-step-before-trusting-the-range). Compare the measured change in depth with the sum of the individual slopes. Check the direction of the residual across the entire boundary and on each visible side. If the warning fires, withhold the patch from locks and inspect both estimates. The demonstrated repair uses a synthetic marker with no physical relief. A true overlap requires a different test.
+
 Before paying for more source pixels, repeat a known prediction at the same precision and check its actual values. Then vary only the input sample density and hold the box, spacing at the model and framing fixed. For a tighter crop, compare both candidates on its common inner area. [Orla’s controls](../../../proof/83-body/FRONT.md#do-more-source-pixels-fix-a-smooth-face) separate the gain from framing from the gain in native detail. A nearly unchanged median can hide a clearer lid edge.
 
 Test colour sensitivity on an unmarked patch with known zero change of shape. Compare the signed central response with an adjacent ring and a distant check. On the existing covered regions, measure across each boundary and compare with flanking chords. Check both the raw predictions and the exported surface. [A soft boundary](../../../proof/83-body/FRONT.md#can-colour-move-the-surface) can leave a weaker range response but a stronger turn in the predicted normal. Preserve the original pixels and exclude unreliable measurements from later locks.

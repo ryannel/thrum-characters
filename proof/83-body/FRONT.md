@@ -46,6 +46,14 @@ The hard spot falsely projects towards the camera. The soft spot has less range 
 
 On the existing **Limit · 4×** export, take five-pixel chords across the measured colour boundaries. Place identical parallel chords ten pixels in and out along the same axis. Compare first-hit triangle directions, then subtract the two flanking changes averaged for each crossing. Use the fixed original normals to exclude grazing samples. At 196 and 186 upper crossings the paired median excess is −0.35° and −0.04°. At 383 lower crossings it is +0.51°, with a 90th percentile edge angle of 18.89°. Restricting that comparison to the upper strip above row 953 leaves 252 samples and reduces those values to +0.31° and 2.17°. The overlap with the leg crease makes the full lower contour ambiguous. This is a local ridge test. It cannot rule out a broad change of volume.
 
+### Flag a false step before trusting the range
+
+The [boundary check](h3_front_jumps.py) compares the change of height with the sum of the predicted slopes over eight sample spacings. Take both symmetric placements at each crossing. This span puts both endpoints on the same phase of the decoder. Trigger inspection when at least three quarters of 32 or more eligible crossings disagree by more than 1 mm in the same direction. This is a proposed warning for this camera. It is insensitive to sparse, shallow or broad changes. Never erase a feature merely because the measurements disagree.
+
+[Recorded checks](front-jumps.json) on the same 256 crossings found a median difference of −12.26 mm for the hard marker. All 256 crossed the 1 mm threshold in the same direction. None crossed on the unchanged or faded control. On the actual upper pigment areas, the largest one-way counts were 67 of 196 and 61 of 186. On the lower area it was 14 of 383. These local exceptions still warrant review.
+
+Only on the artificial test, drop the range term inside the marker. Bring its weight back across the next 14 mm, solve from each original normal and hold the exterior fixed. Compute the signed change in the median central height relative to a ring 12–23 sensor pixels outside. This test uses the 2,046-row registered chart directly. The hard marker falls from +12.74 to +1.13 mm. Applying the same re-fit indiscriminately would move the clean control by −0.52 mm. With the warning active, the clean and faded controls stay identical to their initial solves. The published hollow and raw predictions have not changed. The warning has one strong positive control. It does not validate folding, seams or true occlusions, nor does it demonstrate that an arbitrary colour edge can be safely repaired.
+
 ## Replay the response checks
 
 The [worker](h3_front_response.py) has a fixed 80-pass plan. There are 24 normal and 56 pointmap predictions. Their recorded forward and save times sum to 262 s. One Canadian A40 at $0.615/h including disk shared the lease with one separate [source edit](REALISM.md). The entire 20.7 minutes including setup and transfer cost an estimated $0.212. Deletion was verified. No render entered these measurements.
@@ -58,6 +66,8 @@ export THRUM_OFFLINE=1
 .venv/bin/python proof/83-body/h3_response_audit.py --check
 .venv/bin/python proof/83-body/h3_colour_audit.py --check
 .venv/bin/python proof/83-body/h3_response_maps.py --check
+.venv/bin/python proof/83-body/h3_front_jumps.py --check
+.venv/bin/python -m unittest tests/test_body_front_jumps.py
 .venv/bin/python -m unittest tests/test_body_front_response.py tests/test_body_response_audit.py
 ```
 
