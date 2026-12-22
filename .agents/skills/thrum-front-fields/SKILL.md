@@ -25,6 +25,8 @@ Use [the direct front protocol](../../../proof/83-body/COVERS.md) for a new cove
 Use [Orla · Front study](../../../proof/83-body/FRONT.md#compare-the-five-front-trials) for a short view of the same photograph through five exports. Start with **First hollow** on the left. At **Quality → Wider crop**, choose a region, compare raw and aligned percentages, and select the trial to inspect its visible normals. Verify the copied link after changing hands. Never select by the aligned score alone. A ranking that changes under a single tilt leaves the absolute direction unresolved.
 
 
+For the [fitted camera and triangle solve](../../../proof/83-body/PLANES.md), compare Closer range with Short reach on the same camera. Read Both at the tightest band, then check the lid turn and the reserved wider direction before and after the fixed tilt correction. A gain in depth agreement can conceal a loss of local form. Orbit below the chin to expose a stretched bridge.
+
 ## Find the first place the detail disappears
 
 1. Open **References → Photo** at **1∶1**. Confirm **Original** below the image. Pick two close features, e.g. the upper lid fold and lid edge. Mark the source pixel and reopen **Copy link**. Record the spacing in source pixels and in samples at the model input. Verify the finger and thigh gaps at that size.

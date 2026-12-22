@@ -1273,14 +1273,27 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       })
     }
   }
+  function perspective(o){
+    return o.slopeFit?(o.factor*100).toFixed(1)+'% of estimated perspective':
+      o.factor===1?'full estimated perspective':'half the estimated perspective'
+  }
   function lensChecks(root){
     const o=front.optics,chart=o.charts[flow.run]
     const group=el(root,'details',null,'coverCheck')
-    el(group,'summary','Camera · '+(o.factor===1?'full':'half')+' estimated perspective')
+    el(group,'summary','Camera · '+perspective(o))
     el(group,'p','The predicted 3D points fit a pinhole camera better than parallel rays. On '+
       number(o.held)+' points outside the fit, the median projection error fell from '+
       o.parallelPx[0].toFixed(2)+' to '+o.pinholePx[0].toFixed(2)+' px at the full estimate. The real lens is unknown.')
-    el(group,'p','These trials use '+(o.factor===1?'the full estimate':'half the estimated perspective')+
+    if(o.slopeFit){
+      const f=o.slopeFit
+      el(group,'p','We fitted one perspective to the repeated depth slopes and original normals at '+
+        number(f.training)+' points. '+front.methods.previous.label+' keeps the earlier depths. The other trials solve the surface again.')
+      for(const [part,title] of [['trunk','Torso'],['head','Head'],['hands','Hands'],['feet','Feet']])
+        info(group,title+' alone',(100*f.parts[part].inverse*o.focal/o.camera.scale).toFixed(1)+'%')
+      el(group,'p','The regional estimates disagree. All trials use the same camera. At this setting '+
+        number(f.provisional)+' rays reach the grazing limit of the initial solve, down from '+number(f.full)+
+        ' at the full setting. The score uses the original directions.')
+    }else el(group,'p','These trials use '+(o.factor===1?'the full estimate':'half the estimated perspective')+
       '. Parallel heights keeps the earlier depths in this camera. The other trials solve the surface again.')
     for(const [id,title] of [['all','Whole front'],['toes','Toes']]){
       const q=o.slopes[id]
@@ -1305,7 +1318,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       }
     }
     el(root,'h3','Front remains open','warning')
-    const setting=front.optics?(front.optics.factor===1?'full estimated perspective':'half the estimated perspective'):'the same camera'
+    const setting=front.optics?perspective(front.optics):'the same camera'
     el(root,'p','Each trial uses '+setting+'. Scores include every valid sample, even when a triangle misses. Select a score to inspect its errors.')
     const controls=el(root,'nav',null,'bands')
     for(const [i,d] of limits.depth.entries()){

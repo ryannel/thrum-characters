@@ -445,6 +445,17 @@ test('camera comparisons check projection, held slopes and exported depths toget
     front.balance[k].measuredMissing=0
     charts[k]={valid:12,fitted:hash(7),intended:hash(8),maxUm:.62,changed:5,front:14}
   }
+  const fitted=structuredClone(project)
+  const o=fitted.front.optics
+  o.factor=.75
+  o.camera.inverse_distance=.375
+  o.training=100
+  assert.throws(()=>workflow(fitted,'narrow'))
+  o.slopeFit={inverse:.375,training:100,provisional:2,full:4,parts:Object.fromEntries(
+    ['feet','toes','hands','head','trunk'].map(k=>[k,{count:32,inverse:.3}]))}
+  workflow(fitted,'narrow')
+  o.slopeFit.inverse=.374
+  assert.throws(()=>workflow(fitted,'narrow'))
   const flow=workflow(project,'narrow'),r=sheet('narrow')
   r.frames[0].camera=camera
   r.diagnostic.chart=charts.narrow

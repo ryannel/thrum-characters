@@ -155,7 +155,18 @@ export function coverView(front,part){
 
 function checkOptics({order,optics:o,methods,relief,balance}){
   const c=o.camera
-  if(![.5,1].includes(o.factor)||!digest(o.parallelReport)||o.parallelMethod!=='fingers'||
+  if(o.slopeFit){
+    const f=o.slopeFit
+    if(!Number.isFinite(o.factor)||o.factor<=0||o.factor>1||!Number.isFinite(f.inverse)||
+        !(f.inverse>0)||Math.abs(c?.inverse_distance-f.inverse)>1e-7||
+        !Number.isSafeInteger(f.training)||f.training!==o.training||f.training<32||
+        ![f.provisional,f.full].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=methods.previous.valid)||
+        !['head','feet','hands','toes','trunk'].every(k=>{
+          const row=f.parts?.[k]
+          return Number.isFinite(row?.inverse)&&Number.isSafeInteger(row?.count)&&row.count>=32&&row.count<=f.training
+        }))throw Error('Invalid focal constraint')
+  }else if(![.5,1].includes(o.factor))throw Error('Unknown perspective fraction')
+  if(!digest(o.parallelReport)||o.parallelMethod!=='fingers'||
      !methods.body||!methods.narrow||!methods.detail||!balance||!relief||
      !(o.focal>0)||!Number.isFinite(o.focal)||!Number.isFinite(c?.scale)||!(c.scale>0)||
      !Number.isFinite(c.inverse_distance)||Math.abs(o.factor*c.scale/o.focal-c.inverse_distance)>1e-7||
