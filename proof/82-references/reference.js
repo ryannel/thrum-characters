@@ -1,5 +1,5 @@
 import {editionIndex,edgeQuery,bodySampleQuery,patchQuery,groups,chapters,pairedDecision,regions,clamp,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery,subsets,paintRays,sumRays,openings,openingGuide,scoreOpening} from './state.js'
-import {nativeSampleQuery,comparePrompts,rearComparison,paintBodySources,jointWindow,regionChannel,footStudy} from './state.js'
+import {nativeSampleQuery,comparePrompts,rearComparison,paintBodySources,jointWindow,regionChannel,footStudy,lockCounts,lockStep} from './state.js'
 const nativeReports=new Map()
 const $=id=>document.getElementById(id)
 const names=['a','b'],angles=['u','v'],channels=['l','r']
@@ -1631,7 +1631,7 @@ function orbitStudy(set){
 }
 function menu(current){
   const entry=catalog.orla?.['h3-orbitSelected']
-  const study=entry?.ground||entry?.results
+  const study=entry?.locks||entry?.ground||entry?.results
   if(study)button($('people'),'Orla · View count',()=>navigate({orbit:study}),s.orbit===study)
   const h3=orbitStudy(catalog.orla)||catalog.orla?.['h3-final']||catalog.orla?.['h3-pilot']||catalog.orla?.['h3-mixed']||catalog.orla?.['h3-sweep']||catalog.orla?.['h3-active16']||
     catalog.orla?.['h3-primary']||catalog.orla?.['h3-photo16']
@@ -2298,10 +2298,90 @@ async function showOrbit(current){
   put(intro,'h1','How many views does the body need?')
   const shortlist=report.shortlist
   if(!shortlist&&(s.window||s.fitCount))throw Error('Choose a study with regional scores')
-  put(intro,'p',shortlist?
+  put(intro,'p',report.locks?
+    'Three photos can close the body. The locked fit preserves an inaccurate side of the head. Compare it with the five-view joint fit before choosing.':
+    shortlist?
     'Five is the smallest promising rough fit. Six improves normal agreement. All ten help assess colour. Feet and hidden surfaces remain uncertain.':
     'Use six for the first shape fit. Keep ten for visibility and colour checks. A closed fit still moves the front, and the wrist and toe shapes need work.')
   const action=put(header,'nav')
+  if(s.lock&&!report.locks)throw Error('This report predates connected locks')
+  if(report.locks){
+    const {locks}=report
+    const direct=link(action,'Inspect one step ↗','#')
+    const panel=put(root,'div',null,'orbit-split lock-study')
+    const left=put(panel,'div',null,'orbit-panel')
+    const table=put(left,'table')
+    put(table,'caption','Four unused photos · final surfaces')
+    const title=put(put(table,'thead'),'tr')
+    for(const text of ['Fit order','Outline','Depth','Normals'])put(title,'th',text)
+    const rows=put(table,'tbody')
+    const buttons=[]
+    for(const id of Object.keys(lockCounts)){
+      const trial=locks.cases[id]
+      const {final}=lockStep(locks,id,lockCounts[id])
+      const row=put(rows,'tr')
+      const select=button(put(row,'td'),trial.trial.title,()=>{
+        s.lock=id;s.shot=lockCounts[id];save();draw()
+      })
+      buttons.push({id,row,select})
+      for(const q of final.average)put(row,'td',pct(q))
+    }
+    const joint=put(rows,'tr',null,'joint')
+    put(joint,'td','Five · joint')
+    for(const q of locks.joint.score.average)put(joint,'td',pct(q))
+    put(left,'p','The first six runs start with a single front. Landmark runs set head depth before the first lock. The joint fit can change earlier views.')
+    put(left,'p','Outline overlap, then depth within 20 mm and normals within 25°. All four checks share the generator. Their depths are predictions.')
+    const right=put(panel,'div',null,'orbit-panel')
+    right.setAttribute('aria-live','polite')
+    function draw(){
+      const id=s.lock||'five',count=lockCounts[id],step=s.shot||Math.min(3,count)
+      const trial=locks.cases[id]
+      const {here,earlier,proof,share,final}=lockStep(locks,id,step)
+      const target=cameras.find(c=>c.name===here.view)
+      if(!target||target.job!==trial.trial.order[step-1])throw Error('Wrong photograph for lock')
+      for(const item of buttons){
+        item.select.setAttribute('aria-pressed',String(item.id===id))
+        item.row.classList.toggle('picked',item.id===id)
+      }
+      right.replaceChildren()
+      const pick=put(right,'div',null,'lock-pick')
+      const img=put(pick,'img')
+      img.src='data/'+native.frames[here.view].thumb
+      img.alt=here.view+' capture'
+      const focus=put(pick,'div')
+      put(focus,'p',trial.trial.title.toUpperCase()+'   /   '+span(trial.scores.map(v=>cameras.find(c=>c.name===v.view)))+' for accepted images','eyebrow')
+      put(focus,'h2',step+' of '+count+' · '+here.view+' · '+(step===count?'Closed shell':step===1?'Hollow front':'Open surface'))
+      const steps=put(focus,'div',null,'lock-buttons')
+      trial.scores.forEach((v,i)=>button(steps,v.view,()=>{
+        s.lock=id;s.shot=i+1;save();draw()
+        right.querySelector('.lock-buttons button[aria-pressed=true]').focus({preventScroll:true})
+      },i+1===step))
+      const roles=trial.trial.calibrate.map(i=>trial.scores[i].view)
+      put(focus,'p',roles.length?'Before the first lock, '+roles.join(', ')+' supply nose and eye positions. Head shift '+(trial.scores[0].shift*1000).toFixed(1)+' mm.':'The first surface uses only Front. The next camera can change the unseen surface.')
+      const stats=put(right,'section')
+      put(stats,'h2',pct(share)+' of final area committed')
+      put(stats,'p','Current image · '+pct(here.incoming[0])+' outline'+(step>1?' (limit '+pct(here.ceiling)+')':'')+' · '+pct(here.incoming[1])+' depth · '+pct(here.incoming[2])+' normals')
+      put(stats,'p',step>1?num(proof.stable)+' earlier visible vertex normals unchanged. All earlier ray hits, depths and misses match on both grids.':'An open sheet with one connected surface. Change the viewing angle to look inside.','high')
+      put(stats,'p','Area includes inferred patches. It does not measure observed skin or reconstruction accuracy.')
+      const links=put(stats,'nav')
+      direct.href=sculpt(earlier,here,step-1)
+      link(links,step>1?'Before & after ↗':'Inspect the front ↗',direct.href)
+      link(links,'First vs last ↗',sculpt(trial.scores[0],final,0))
+      link(links,'Depth & normals ↗',compare('orbitSelected',here.view,here.view,'depth','normal'))
+      const detail=put(right,'section')
+      put(detail,'h2','Check the closed shape against the joint fit')
+      const reg=trial.regions.regions
+      put(detail,'p','Normal agreement in unused photos · face '+pct(reg.face.average[2])+' · hands '+pct(reg.hands.average[2])+' · feet '+pct(reg.feet.average[2]))
+      const matched=put(detail,'nav')
+      for(const [name,v,zoom] of [['Body',0,{}],['Head',2,{z:5.1,y:-.39}],['Hands',0,{z:3,x:.2,y:.04}],['Feet',3,{z:5,y:.41}]])
+        link(matched,name+' ↗',sculpt(locks.joint.alias,trial.alias,v,zoom))
+      const other=id==='three'?'seven':'three'
+      link(matched,'vs '+other+' locked ↗',sculpt(locks.cases[other].alias,trial.alias,2))
+    }
+    draw()
+    put(root,'h2','Joint surface controls')
+    put(root,'p','These fits recompute the shape from several views together. Use them to see where locking an early prediction costs detail.')
+  }
   const openSculpt=link(action,'Open the sculpt ↗',sculpt(order.closed[n],selected))
   link(action,'Original photos ↗',compare('orbitSelected','Front','L 45'))
   if(shortlist){

@@ -496,3 +496,24 @@ The first GLB has 646,182 vertices, 1,275,500 triangles and one open component. 
 For the three-photo run, adding Rear to Front and L 45 brought rear normal agreement from 3.6% to 87.9% at almost constant silhouette overlap. The earlier views survived all 52,295,766 sampled rays across the three exports. The silhouette of the five-photo result (adding Left and R 45) matches the three-photo result to the displayed precision on all four unused views. At most 0.578 mm separates a vertex in the five-view result from the closest three-view vertex. Vertices without range support fall from 239,547 to 190,737 of 847,037. Those observations support more of the model even when the shape barely moves.
 
 Three is enough to close this version. It fails the head profile, wrist and foot reviews. The side of the skull inherits the frontier of the first observation. [Pushing a sharper ear into the free patch](http://127.0.0.1:5204/sculpt/?a=bd64475c511cd6b8b9f79cc10971e24c73009bf019a2c632abd65e33fe7ee4cf&b=20ad48caf556dea37274042c0a0ad48d6d5475ba4325bddf04a7618e47d0f978&v=1&z=9&y=-.411) carves a visible groove along the fixed region. Reject it. Keep the landmark calibration experiment separate. It uses other images before the first lock.
+
+## Count the views that change a locked surface
+
+[Step through eight orders](http://127.0.0.1:5204/references/?orbit=671e4ff62d69d1a5abb0262bd4e5f750d411faf85c4ac40661173f048c3a4825&lock=ten&shot=4). The first six start from the same front. The final two move the face in depth using sparse landmarks from later views before committing the first patch. Every input to that calculation counts. The joint control at the foot of the table can move any point at any time.
+
+| Observations in order | Overlap | Depth | Normals |
+| --- | ---: | ---: | ---: |
+| Front, L 45, Rear | 87.35% | 53.30% | 78.39% |
+| Same start, then Left and R 45 | 87.35% | 53.30% | 78.39% |
+| Same five, then High and Right | 87.35% | 53.30% | 78.39% |
+| Front, L 45, R 45, Rear | 87.22% | 54.02% | 78.93% |
+| Same start, all ten | 87.22% | 54.02% | 78.93% |
+| Both profiles early, all ten | 85.97% | 52.02% | 75.41% |
+| Five, head calibrated from three side views | 88.45% | 51.05% | 80.44% |
+| Four, head calibrated from both front obliques | 88.28% | 51.56% | 80.78% |
+
+Means over the same four other photographs. Higher is better. Overlap is silhouette intersection over union. Depth within 20 mm and normals within 25° count misses. The photos share the generator, and all four have been inspected during development. Their depth origins are uncertain. None are the reserved characters.
+
+After Front, L 45 and Rear, more than 99% of the area is already fixed. Ten views can constrain the appearance and expose errors, but an extra image cannot move an already committed ear. Setting head depth from landmarks improves the face outline and normal direction on the four checks while worsening depth. Check [the profile](http://127.0.0.1:5204/references/?orbit=671e4ff62d69d1a5abb0262bd4e5f750d411faf85c4ac40661173f048c3a4825&lock=offset&shot=5) for the residual seam. Try calibrating broad shape with a few photos before making any permanent surface decisions.
+
+Run `THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_locks.py --plan`. Use `--case three` for one ordered reconstruction, `--check` to audit the saved exports (186 seconds here), and no flags for the pinned full replay and viewer menu. `--candidate` writes a provisional address under `.cache/body83/sequence/orbit/` without moving the menu. A warm candidate took 763 seconds with other solves running. The check rereads the GLBs and the four control records. Each ten-view path checks 296,294,955 rays across the exports. The photo bank stays private. No requests, retries or fees.

@@ -16,6 +16,24 @@ def orbit(page,args,path):
     controls=page.locator('#orbit .orbit-strip button')
     if controls.count()!=10 or page.locator('#orbit .original-scores tbody tr').count()!=7:
         raise ValueError('Missing angles or closure scores')
+    if page.locator('#orbit .lock-study').count():
+        section=page.locator('#orbit .lock-study')
+        selected=section.locator('.lock-buttons button[aria-pressed=true]')
+        index=int(args.get('shot',['3'])[0])-1
+        if (section.locator('tbody button').count()!=8 or selected.count()!=1 or
+                section.locator('.lock-buttons button').nth(index).get_attribute('aria-pressed')!='true'):
+            raise ValueError('Incomplete locked-body controls')
+        original=page.url
+        section.locator('tr button',has_text='Ten · profiles first').click()
+        section.locator('.lock-buttons button').nth(1).click()
+        href=section.locator('a',has_text='Before & after').get_attribute('href')
+        state=parse_qs(urlsplit(page.url).query)
+        if state['lock']!=['axis'] or state['shot']!=['2'] or 'v=1' not in href:
+            raise ValueError('Cannot identify the profile lock')
+        page.reload(wait_until='networkidle')
+        if selected.inner_text()!='Right' or section.locator('a',has_text='Before & after').get_attribute('href')!=href:
+            raise ValueError('Lost the chosen GLBs or camera after reload')
+        page.goto(original,wait_until='networkidle')
     if page.locator('#orbit .shortlist').count():
         primary=page.locator('#orbit .shortlist table').first
         if primary.locator('tbody tr').count()!=4:

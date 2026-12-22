@@ -1,7 +1,31 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {nativeSampleQuery,comparePrompts,rearComparison,paintBodySources,jointWindow,regionChannel,footStudy} from '../proof/82-references/state.js'
+import {nativeSampleQuery,comparePrompts,rearComparison,paintBodySources,jointWindow,regionChannel,footStudy,lockStep} from '../proof/82-references/state.js'
+test('a saved lock position belongs to one complete sequence and reopens exactly',()=>{
+  const orbit='a'.repeat(64)
+  const args={orbit,lock:'offset',shot:3,step:4,window:'hands'}
+  const copy=parse(url(args))
+  for(const [k,v] of Object.entries(args))assert.equal(copy[k],v)
+  for(const tail of ['&shot=1','&shot=11&lock=axis','&lock=three&shot=4','&lock=toString','&lock=five&shot=1.5'])
+    assert.throws(()=>parse('?orbit='+orbit+tail))
+  assert.throws(()=>parse('?lock=axis&shot=4'))
+  const builds=['first','second','third']
+  const scores=builds.map(build=>({build,components:1,incoming:[.91],ceiling:.94}))
+  const steps=builds.map((build,i)=>({build,area:i+1,stable:i,before:i}))
+  const trial={name:'three',builds},proof={steps,cameras:3,closed:{closed:true}}
+  const record={cases:{three:{trial,scores,proof}}}
+  const get=()=>lockStep(record,'three',2)
+  assert.equal(get().share,2/3)
+  assert.equal(get().earlier.build,'first')
+  assert.equal(get().final.build,'third')
+  assert.throws(()=>lockStep(record,'three',4))
+  steps[2].stable--
+  assert.throws(get)
+  steps[2].stable++
+  scores[1].ceiling=.9
+  assert.throws(get)
+})
 test('foot controls share a fixed baseline, four check cameras and every promised view lock',()=>{
   const control={alias:'k',token:'a',feet:[90,80,70],anchor:'a',views:[1,2,3,4],shifted:[.4,.4,.6,.6]}
   const result={alias:'z',locks:5,changed:[]}

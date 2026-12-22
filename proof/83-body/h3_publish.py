@@ -361,8 +361,9 @@ def publish(book, only=None):
         prior=catalog["orla"].get(original,{})
         if original in updates and prior.get("key")==updates[original]["key"] and prior.get("results"):
             updates[original]["results"]=prior["results"]
-            if prior.get("ground"):
-                updates[original]["ground"]=prior["ground"]
+            for extension in ("ground","locks"):
+                if prior.get(extension):
+                    updates[original][extension]=prior[extension]
         catalog["orla"].update(updates)
     return updates
 

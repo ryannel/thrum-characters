@@ -60,6 +60,20 @@ export const openings={
   hip:{label:'Hip sides',min:40,max:49,initial:44,region:'Hips'}
 }
 export const clamp=(n,a,b)=>Math.max(a,Math.min(b,n))
+export const lockCounts={three:3,four:4,five:5,seven:7,ten:10,axis:10,offset:5,pair:4}
+export function lockStep(study,choice,position){
+  const c=study.cases[choice],n=lockCounts[choice]
+  if(!n||c?.trial.name!==choice||c.scores.length!==n||c.proof.cameras!==n||
+     c.proof.steps.length!==n||!c.proof.closed.closed||
+     c.trial.builds.length!==n||position<1||position>n||!Number.isInteger(position))
+    throw Error('Incomplete locked sequence')
+  const i=position-1,here=c.scores[i],earlier=c.scores[Math.max(0,i-1)],proof=c.proof.steps[i]
+  if(!c.scores.every((v,k)=>v.build===c.trial.builds[k]&&v.build===c.proof.steps[k].build&&
+       v.components===1&&c.proof.steps[k].stable===c.proof.steps[k].before)||
+     proof.area<=0||proof.area>c.proof.steps.at(-1).area||here.incoming[0]>(here.ceiling??1)+1e-6)
+    throw Error('Unverified stage')
+  return {here,earlier,proof,share:proof.area/c.proof.steps.at(-1).area,final:c.scores.at(-1)}
+}
 export const defaults={region:'Fit',u:'Front',v:'Front',l:'colour',r:'colour',x:0,y:0,z:1,X:0,Y:0,Z:1}
 export function parse(query){
   const q=new URLSearchParams(query), s={...defaults}
@@ -89,6 +103,12 @@ export function parse(query){
     }else if(k==='step'){
       if(!/^(?:[1-9]|10)$/.test(v))throw Error('Invalid orbit step')
       s.step=Number(v)
+    }else if(k==='lock'){
+      if(!Object.hasOwn(lockCounts,v))throw Error('Unknown locked sequence')
+      s.lock=v
+    }else if(k==='shot'){
+      if(!/^(?:[1-9]|10)$/.test(v))throw Error('Invalid lock step')
+      s.shot=Number(v)
     }else if(k==='fitCount'){
       if(!['4','5','6','10'].includes(v))throw Error('Unknown camera count')
       s.fitCount=Number(v)
@@ -118,8 +138,9 @@ export function parse(query){
   if(!regions.includes(s.region)||[s.a,s.b,s.set].some(k=>k!==undefined&&!/^[a-f0-9]{64}$/.test(k))||
     (s.a===undefined)!==(s.b===undefined))throw Error('Invalid reference key or region')
   if((s.mx!=null)!=(s.my!=null)||(s.mx!=null&&!['a','b'].includes(s.on)))throw Error('Incomplete mark')
-  if((s.step||s.fitCount||s.window)&&!s.orbit)throw Error('Choose an orbit report')
-  if(s.orbit&&[...q.keys()].some(k=>!['orbit','step','fitCount','window'].includes(k)))throw Error('Conflicting orbit views')
+  if((s.step||s.fitCount||s.window||s.lock||s.shot)&&!s.orbit)throw Error('Choose an orbit report')
+  if(s.shot&&(!s.lock||s.shot>lockCounts[s.lock]))throw Error('Missing capture in sequence')
+  if(s.orbit&&[...q.keys()].some(k=>!['orbit','step','fitCount','window','lock','shot'].includes(k)))throw Error('Conflicting orbit views')
   if(s.looks&&(s.batch||s.set||s.a||s.study||s.on||s.tab&&!['faces','fit','changes','neck'].includes(s.tab)))throw Error('Invalid wardrobe view')
   if(s.batch&&(s.set||s.a||s.study||s.on))throw Error('Conflicting review modes')
   if(s.maps&&(!s.batch||!['surface','shift'].includes(s.tab)))throw Error('Coverage maps need a matching gallery')
