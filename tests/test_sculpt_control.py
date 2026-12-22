@@ -237,6 +237,51 @@ class ControlTest(unittest.TestCase):
         updated.write_text(json.dumps(dict(probes,image="6"*64,review=choice)))
         self.assertEqual(projects()["front"]["run"],"clean")
 
+    def test_front_menu_is_bound_to_subject_measurements_and_installed_exports(self):
+        spec = importlib.util.spec_from_file_location("sculpt_front_menu", ROOT / "proof/80-surface/serve.py")
+        viewer = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(viewer)
+        folder=self.bank
+        def put(record):
+            body=json.dumps(record).encode()
+            key=viewer.sha256(body).hexdigest()
+            (folder/(key+".json")).write_bytes(body)
+            return key
+        photo="a"*64
+        mesh="e"*64+".glb"
+        build=put(dict(glb=mesh))
+        quality=put(dict(schema=1))
+        data=dict(build=build,mesh=mesh)
+        record=dict(build=build,quality=quality)
+        names=["previous","candidate","control"]
+        base=dict(sensors=dict(source=photo),archive="1"*64,job="job",samples="b"*64)
+        book=dict(front=base,subject="orla")
+        report=dict(book,front=dict(base,methods=dict.fromkeys(names,record),
+                       balance=dict.fromkeys(names,data),choice="candidate"))
+        key=put(report)
+        entry=dict(report="9"*64,run="older")
+        settings=dict(schema=1,source=photo,samples=base["samples"],methods=dict.fromkeys(names,data),
+                      report=key,choice="candidate")
+        (folder/"front-menu.json").write_text(json.dumps([
+            dict(file="../secret",label="No",compare="control"),
+            dict(file="trial",label="Trial",compare="control")]))
+        path=folder/"trial.json"
+        path.write_text(json.dumps(settings))
+        with patch.object(viewer,"SCULPT",folder),patch.object(viewer,"REFERENCES",folder):
+            def menu():
+                return viewer.front_menu(folder,entry,book)
+            self.assertEqual(menu(),entry)
+            (folder/mesh).write_bytes(b"mesh")
+            self.assertEqual(menu()["report"],key)
+            self.assertEqual(menu()["studies"][0]["quality"],quality)
+            for updates in [dict(source="b"*64),dict(samples="c"*64),dict(report=put(dict(report,subject="other"))),
+                            dict(choice="control"),dict(methods={})]:
+                path.write_text(json.dumps(dict(settings,**updates)))
+                self.assertEqual(menu(),entry)
+            path.write_text(json.dumps(settings))
+            (folder/(quality+".json")).write_bytes(b"{}")
+            self.assertEqual(menu(),entry)
+
     def test_witness_cannot_seed_fit(self):
         self.recipe["stages"] = self.recipe["stages"][-1:]
         with self.assertRaisesRegex(ValueError, "Witness"):

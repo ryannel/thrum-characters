@@ -227,7 +227,7 @@ async function start(){
   const request=new URLSearchParams(location.search)
   if(request.has('walk')||(!request.size&&projects.length)){
     const query=request.has('walk')?request:new URLSearchParams({walk:projects[0].report})
-    return workspace(query,fail,quality)
+    return workspace(query,fail,quality,projects)
   }
   catalog=await json('catalog.json')
   const primary=catalog.find(row=>row.stage==='nominal'&&row.task==='1.1')

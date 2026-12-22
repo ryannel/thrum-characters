@@ -82,6 +82,69 @@ def with_edges(pin, selection, book):
     return data["review"]
 
 
+def checked_json(folder, key):
+    """Only take data from a local content-addressed review record."""
+    if not isinstance(key, str) or not re.fullmatch(r"[a-f0-9]{64}", key):
+        return {}
+    path = folder / (key + ".json")
+    if not path.is_file() or path.is_symlink():
+        return {}
+    raw = path.read_bytes()
+    return json.loads(raw) if sha256(raw).hexdigest() == key else {}
+
+
+def front_menu(folder, entry, book):
+    """A short explicit menu for the same body, exposure and measurement bundle.
+
+    A partial installation must retain usable older comparisons. Neither file
+    timestamps nor solver scratch can change the selection.
+    """
+    menu = folder / "front-menu.json"
+    original = book["front"]
+    if not menu.is_file() or menu.is_symlink() or not original.get("samples"):
+        return entry
+    options = []
+    for option in json.loads(menu.read_bytes()):
+        name = option.get("file")
+        if not isinstance(name, str) or not re.fullmatch(r"[a-z][a-z0-9-]+",name):
+            continue
+        path = folder / (name + ".json")
+        if path.is_symlink() or not path.is_file():
+            continue
+        data = json.loads(path.read_bytes())
+        key, run, versus = data.get("report"),data.get("choice"),option.get("compare")
+        if (data.get("schema")!=1 or data.get("source")!=original["sensors"]["source"]
+                or data.get("samples")!=original["samples"] or run==versus
+                or not all(isinstance(k,str) and re.fullmatch(r"[a-z][a-z0-9-]*",k) for k in (run,versus))
+                or not isinstance(option.get("label"),str) or not option["label"]):
+            continue
+        report = checked_json(REFERENCES,key)
+        study = report.get("front",{})
+        if (report.get("subject")!=book["subject"] or study.get("choice")!=run
+                or any(study.get(k)!=original.get(k) for k in ("job","archive","samples"))
+                or study.get("sensors",{}).get("source")!=data["source"]
+                or not {run,versus,"previous"}<=set(study.get("methods",{}))
+                or set(study["methods"])!=set(data.get("methods",{}))):
+            continue
+        def usable(method):
+            row = study["methods"][method]
+            proof = data["methods"][method]
+            if (row.get("build")!=proof.get("build") or study.get("balance",{}).get(method,{}).get("mesh")!=proof.get("mesh")
+                    or not re.fullmatch(r"[a-f0-9]{64}\.glb",str(proof.get("mesh")))):
+                return False
+            mesh = SCULPT / proof["mesh"]
+            saved = checked_json(SCULPT,row.get("build"))
+            return (saved.get("glb")==proof["mesh"] and mesh.is_file() and not mesh.is_symlink()
+                    and bool(checked_json(SCULPT,row.get("quality"))))
+        if not all(usable(k) for k in study["methods"]):
+            continue
+        options.append(dict(report=key,run=run,compare=versus,label=option["label"],
+                            quality=study["methods"][run]["quality"]))
+    if not options:
+        return entry
+    return dict(**{k:options[0][k] for k in ("report","run","compare")},studies=options)
+
+
 def attach_front(projects, *, revised=False):
     """Prefer the measured single exposure when its private files are installed."""
     pin = HERE.parent / "83-body" / ("feather-relief.json" if revised else "front-selection.json")
@@ -114,6 +177,7 @@ def attach_front(projects, *, revised=False):
             return
         entry["compare"] = "joint"
         entry["report"] = with_edges(pin, q, book)["report"]
+        entry = front_menu(pin.parent,entry,book)
     elif front.get("consistency") != data.get("rows") or not data.get("rows"):
         return
     for project in projects:

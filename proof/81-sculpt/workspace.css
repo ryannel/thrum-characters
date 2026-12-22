@@ -141,6 +141,8 @@ body #library #subjects{display:flex;flex-wrap:wrap;gap:6px;max-width:none;overf
 #inspectBody nav{margin-top:12px;gap:9px}
 #inspectBody a{font-size:13px;padding:8px 11px;background:#1e3030;border:1px solid #33504a;border-radius:6px}
 #inspectBody .samplingLink{display:inline-block;margin-top:12px}
+.studyPicker{display:flex;align-items:center;gap:12px;color:#bfd0d0;font-size:13px;margin-top:16px}
+.studyPicker select{flex:1;min-width:0;background:#122023;color:#b9eedf;border:1px solid #47665f;border-radius:6px;padding:8px;font:inherit}
 #picks.choices{display:grid;grid-template-columns:1fr;gap:6px}
 #picks.choices button{padding:11px 12px;text-align:left;background:#1b282a}
 #picks.choices small{display:block;color:var(--quiet);font-size:12px;margin:3px 0 0}

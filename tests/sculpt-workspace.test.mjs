@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {checkRecord,workflow,nativeFrame,parseWalk,walkURL,pickStep,pickCamera,
   fitView,changePage,focusTargets,followRegion,prediction,displayPrediction,zoomAt,firstStep,traceCamera,
-  cropRecord,cropPlacement,qualityRecord,detailScore,selectedMap,probeView,coverView} from '../proof/81-sculpt/walk.js'
+  cropRecord,cropPlacement,qualityRecord,detailScore,selectedMap,probeView,coverView,studyView} from '../proof/81-sculpt/walk.js'
 import {errorPixels,probe} from '../proof/81-sculpt/overlay.js'
 import {viewport} from '../proof/81-sculpt/state.js'
 
@@ -417,6 +417,22 @@ function measuredFront(order=['previous','joint','locally','confirm'],choice='co
   }
   return project
 }
+
+test('a different fit on the same exposure reopens the photo mark with the new scores',()=>{
+  const front=measuredFront(),flow=workflow(front,'confirm')
+  const s=parseWalk('?walk='+hash(9)+'&run=confirm&mode=clay&region=head&mx=.41&my=.2&note=Lid&z=17&panel=quality&band=0',flow,0)
+  const pin={report:hash(4),run:'joint',compare:'previous',quality:front.front.methods.joint.quality}
+  const out=studyView(s,pin)
+  const next=parseWalk(walkURL(out),workflow(front,'joint'),0)
+  assert.equal(next.walk,pin.report)
+  assert.equal(next.qa,pin.quality)
+  for(const key of ['mx','my','note','z','band','panel','region'])assert.equal(next[key],s[key])
+  assert.equal(next.before,true)
+  assert.equal(next.versus,'previous')
+  assert.equal(studyView({...s,pitch:9},pin).mx,undefined)
+  assert.throws(()=>studyView(s,{...pin,report:'older'}))
+  assert.throws(()=>studyView(s,{...pin,compare:pin.run}))
+})
 
 test('camera comparisons check projection, held slopes and exported depths together',()=>{
   const project=measuredFront(['previous','body','detail','narrow'],'narrow'),front=project.front

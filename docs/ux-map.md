@@ -4,6 +4,8 @@
 
 ## Start with the question
 
+In **Orla · Front study → Quality → Same photo**, switch between comparisons on the same saved exposure. The viewer carries over the crop, zoom, threshold and photo mark. It loads the measurements for the chosen surface. Orbit marks belong to the old geometry and clear on a change of study. **Copy link** pins the specific comparison even when the default later changes.
+
 | Question | Where to go | What stays fixed |
 | --- | --- | --- |
 | What should I do to get a render? | [Open Orla Studio](http://127.0.0.1:8894/lab/tree/Orla%20Studio.ipynb) · [Launch and instructions](../notebooks/README.md) | Run all cells once. Choose a GPU and site independently, or make a local preview first. Original recipes opens both source sheets. Create image prepares a custom still. |
@@ -47,6 +49,8 @@ In **References**, choose **Normals** and focus on the head, a hand or a foot. [
 - The [low rear](http://127.0.0.1:5204/sculpt/?field=normal&page=inputs&region=head&step=10&v=9&walk=671e4ff62d69d1a5abb0262bd4e5f750d411faf85c4ac40661173f048c3a4825&x=-0.011663625710227221&y=-0.38181285984848484&z=4.3) hides the underside of the jaw. View locks preserve errors too. A close match to predicted fields cannot establish identity or the accuracy of hidden surfaces.
 
 ## Verification
+
+[The camera and contact checks](../proof/83-body/h3_sensor_browser.py) exercise the project picker, exact marks, changes of method, the largest depth error, both facial probes and the quality panel at 320, 390 and 1,220 pixels. [The earlier probes](../proof/83-body/h3_selection_browser.py) still reopen their own archived choices. Both tests keep clipboard data inside the browser test.
 
 The [front browser check](../proof/83-body/h3_front_browser.py) tests a copied link with two different models, a mark and a note in another tab. It verifies selection, the return to the original 5,632-pixel-wide source and layouts at six widths from 320 to 1,380 pixels.
 

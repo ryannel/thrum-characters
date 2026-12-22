@@ -1,0 +1,120 @@
+"""Exercise the shared front menu, a copied marker and reopened score drawers."""
+import argparse
+import json
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+from h3_review_check import BASE, sync_playwright
+
+
+def verify(browser):
+    context = browser.new_context(viewport=dict(width=1220,height=900))
+    context.route("**/*",lambda r:r.continue_() if r.request.url.startswith(BASE) else r.abort())
+    # Check the copied value without replacing the user's clipboard.
+    context.add_init_script("""Object.defineProperty(navigator, "clipboard",
+        { value: { writeText: async t => {window.copied = t} } })""")
+    p = context.new_page()
+    errors = []
+    p.on("pageerror",lambda e:errors.append(str(e)))
+    p.on("console",lambda msg:errors.append(msg.text) if msg.type=="error" else None)
+    pins = {}
+    for entry in json.loads(Path(__file__).with_name("front-menu.json").read_bytes()):
+        name = entry["file"]
+        pins[name] = dict(entry,**json.loads(Path(__file__).with_name(name+".json").read_bytes()))
+
+    def query():
+        return {k:v[0] for k,v in parse_qs(urlsplit(p.url).query).items()}
+
+    def ready():
+        p.locator("#desk[aria-busy=false],#error:visible").first.wait_for(timeout=45000)
+        if p.locator("#error").is_visible() or errors:
+            raise ValueError([p.url,errors,p.locator("#error").inner_text()])
+        if p.locator("#film button[aria-pressed=true]").count()!=1:
+            raise ValueError("No current comparison")
+        assert p.locator("body").evaluate("e => e.scrollWidth <= window.innerWidth+1")
+
+    def copy_and_open():
+        expected = query()
+        p.locator("#drawerCopy" if p.locator("#inspector").is_visible() else "#copy").click()
+        p.wait_for_function("() => window.copied === location.href")
+        p.reload()
+        ready()
+        assert query()==expected
+
+    def choose(name):
+        pin = pins[name]
+        p.get_by_label("Front comparison",exact=True).select_option(value=pin["report"])
+        p.wait_for_url("**/*walk="+pin["report"]+"*")
+        ready()
+        assert p.get_by_label("Front comparison",exact=True).input_value()==pin["report"]
+        assert query()["run"]==pin["choice"] and query()["versus"]==pin["compare"]
+        assert query()["panel"]=="quality" and "qa" in query()
+
+    pin = pins["contact-fit"]
+    p.goto(BASE+"sculpt/?walk="+pin["report"]+"&run=contact&region=foot0&x=.2195&y=.4564&z=23")
+    ready()
+    p.locator("#markHere").click()
+    p.locator("#referencePane figure").click()
+    p.locator("#observation").fill("Check this toe")
+    p.locator("#area").click()
+    ready()
+    p.locator("#inspectBody .bands button").first.click()
+    ready()
+    old = query()
+    assert old["note"]=="Check this toe" and old["band"]=="0"
+    copy_and_open()
+    for name in ("digits-fit","lens-full","lens-half"):
+        choose(name)
+        for k in ("x","y","z","region","mx","my","note","band"):
+            assert query()[k]==old[k],k
+    copy_and_open()
+    for width in (320,390,1220):
+        p.set_viewport_size(dict(width=width,height=925))
+        assert p.locator("#inspector").evaluate("e => e.scrollWidth <= e.clientWidth+1"),width
+    p.locator("#inspectBody summary",has_text="Camera").first.click()
+    parallel = p.locator("#inspectBody a",has_text="original parallel camera")
+    assert pins["digits-fit"]["report"] in parallel.get_attribute("href")
+    p.get_by_role("button",name="Compare eyelid",exact=True).click()
+    ready()
+    assert query()["versus"]=="body" and query()["z"]=="23" and "mx" not in query()
+    copy_and_open()
+    p.locator("#area").click()
+    ready()
+    p.locator("#inspectBody summary",has_text="Repeat depth").click()
+    p.locator("#inspectBody button",has_text="Largest depth miss").click()
+    ready()
+    assert query()["err"]=="both" and "mx" in query()
+    copy_and_open()
+    p.locator("#project").click()
+    row = p.locator("#projects section",has_text="Orla · Front study")
+    first = next(iter(pins))
+    select = row.get_by_role("link",name="Compare",exact=True)
+    assert pins[first]["report"] in select.get_attribute("href")
+    select.click()
+    p.wait_for_url("**/*versus="+pins[first]["compare"]+"*")
+    ready()
+    p.locator("#area").click()
+    ready()
+    current = p.locator("#inspectBody table.accuracy").first.locator('tr[aria-current="step"]')
+    current.locator("td").last.locator("button").click()
+    ready()
+    assert query()["err"]=="both" and query()["run"]==pins[first]["choice"]
+    p.locator("#area").click()
+    ready()
+    p.get_by_role("button",name="Compare forehead",exact=True).click()
+    ready()
+    assert query()["versus"]=="detail" and query()["run"]==pins[first]["choice"]
+    copy_and_open()
+    print("Verified pinned reports, score links, photo mark, error spot and two facial probes.")
+    context.close()
+
+
+if __name__=="__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--browser",required=True)
+    with sync_playwright() as runner:
+        browser = runner.chromium.launch(executable_path=cli.parse_args().browser,headless=True)
+        try:
+            verify(browser)
+        finally:
+            browser.close()

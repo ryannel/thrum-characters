@@ -12,6 +12,8 @@ def verify(browser):
     ctx=browser.new_context(viewport=dict(width=1380,height=945),
                             permissions=["clipboard-write","clipboard-read"])
     ctx.route("**/*",lambda r:r.continue_() if r.request.url.startswith(BASE) else r.abort())
+    ctx.add_init_script("""Object.defineProperty(navigator, "clipboard",
+        { value: {writeText: async t => {window.copied = t}, readText: async () => window.copied} })""")
     p=ctx.new_page()
     errors=[]
     p.on("pageerror",lambda e:errors.append(str(e)))
@@ -39,8 +41,16 @@ def verify(browser):
     if pin["report"] not in compare.get_attribute("href"):
         study=json.loads(Path(__file__).with_name("feather-edges.json").read_bytes())
         has_edges=study["review"]["report"] in compare.get_attribute("href")
-        assert has_edges or study["parent"] in compare.get_attribute("href")
-        compare.click()
+        if has_edges or study["parent"] in compare.get_attribute("href"):
+            compare.click()
+        else:
+            # The front menu can point at a newer same-photo study. Its
+            # navigation has a separate test. Replay the archived controls.
+            menu=json.loads(Path(__file__).with_name("front-menu.json").read_bytes())
+            assert any(json.loads(Path(__file__).with_name(r["file"]+".json").read_bytes())["report"]
+                       in compare.get_attribute("href") for r in menu)
+            p.goto(BASE+"sculpt/?walk="+study["review"]["report"]+"&run=confirm&before=1&versus=joint")
+            has_edges=True
         p.wait_for_url("**/*versus=joint*")
         ready()
         assert p.locator("#film button").count()==6

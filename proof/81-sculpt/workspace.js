@@ -2,7 +2,7 @@ import {cameraRole,clamp,viewport} from './state.js'
 import {scene,legends} from './scene.js'
 import {diagnostic,probe} from './overlay.js'
 import {pages,pageLabel,digest,workflow,checkRecord,nativeFrame,qualityRecord,detailScore,parseWalk,walkURL,prediction,displayPrediction,crops,cropRecord,cropPlacement,
-  fitView,pickStep,pickCamera,changePage,zoomAt,focusTargets,followRegion,firstStep,traceCamera,selectedMap,probeView,coverView} from './walk.js'
+  fitView,pickStep,pickCamera,changePage,zoomAt,focusTargets,followRegion,firstStep,traceCamera,selectedMap,probeView,coverView,studyView} from './walk.js'
 
 const $=id=>document.getElementById(id)
 const data=file=>'data/'+file
@@ -101,7 +101,9 @@ export function header(projects,loadArchive){
       const links=el(row,'nav'),base='?walk='+front.report+'&run='+front.run
       link(links,'References',base+'&page=inputs')
       link(links,'Sculpt',base)
-      link(links,'Compare',base+'&before=1&versus='+(front.compare==='joint'?'joint':'previous'))
+      const versus=front.compare||'previous'
+      if(!/^[a-z][a-z0-9-]*$/.test(versus)||versus===front.run)throw Error('Invalid front control')
+      link(links,'Compare',base+'&before=1&versus='+versus)
     }
     const row=el($('projects'),'section')
     el(row,'strong',cleanName(name)+' · Full body')
@@ -202,12 +204,14 @@ export async function connectLegacy(projects,record,view){
   a.href=walkURL(next)
 }
 
-export async function workspace(query,fail,qualityPin){
+export async function workspace(query,fail,qualityPin,projects=[]){
   const key=query.get('walk')
   if(!digest(key))throw Error('Missing published review')
   const report=await manifest(originals(key+'.json'))
   let flow=workflow(report,query.get('run')||report.front?.choice||'ten')
   const front=flow.front
+  const studies=projects.find(p=>p.name===report.subject&&p.front?.studies?.some(o=>o.report===key))?.front.studies
+  const topic=studies?.find(o=>o.report===key)
   const trial=()=>front?.methods[flow.run]
   let packageKey=front?trial().quality:qualityPin?.report===key&&qualityPin?.run===flow.run?qualityPin.quality:''
   const detailBank=report.studies.orbitSelectedDetail
@@ -732,7 +736,7 @@ export async function workspace(query,fail,qualityPin){
         film.replaceChildren()
         film.dataset.page=section
       }
-      $('stripLabel').textContent=maps?sensors.residual?'Sampling check':'Input maps':front.consistency||front.wider?'Same photo · vs original fields':'Front trials'
+      $('stripLabel').textContent=maps?sensors.residual?'Sampling check':'Input maps':topic?.label||(front.consistency||front.wider?'Same photo · vs original fields':'Front trials')
       film.setAttribute('aria-label',maps?'Compare input maps':'Compare front trials')
       film.style.setProperty('--count',keys.length)
       const choice=run=>maps?run?sensors.items[run]:{label:'Original',short:'Scored fields',note:'Registered target and same-photo crops'}:front.methods[run]
@@ -1290,6 +1294,16 @@ export async function workspace(query,fail,qualityPin){
   }
   function frontQuality(){
     const root=drawer('Front quality')
+    if(studies?.length>1){
+      const label=el(root,'label','Same photo','studyPicker')
+      const select=el(label,'select')
+      select.setAttribute('aria-label','Front comparison')
+      for(const row of studies)select.add(new Option(row.label,row.report,false,row===topic))
+      select.onchange=()=>{
+        const option=studies.find(o=>o.report===select.value)
+        location.assign(walkURL(studyView(s,option)))
+      }
+    }
     el(root,'h3','Front remains open','warning')
     const setting=front.optics?(front.optics.factor===1?'full estimated perspective':'half the estimated perspective'):'the same camera'
     el(root,'p','Each trial uses '+setting+'. Scores include every valid sample, even when a triangle misses. Select a score to inspect its errors.')
