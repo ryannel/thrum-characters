@@ -1,13 +1,11 @@
 """First-hollow controls on synthetic fields without any private study."""
-import sys
 import unittest
-from pathlib import Path
-from unittest.mock import patch
 
 import numpy as np
 
-ROOT=Path(__file__).resolve().parents[1]
-with patch.object(sys,"path",[str(ROOT/"proof/83-body"),str(ROOT/"pipeline"),*sys.path]):
+from tests.body_imports import study_imports
+
+with study_imports():
     import h3_front_transfer as transfer
     import h3_transfer_review as review
     import h3_transfer_audit as audit

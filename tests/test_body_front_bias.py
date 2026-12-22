@@ -1,13 +1,11 @@
 """Only numeric fixtures. Do not query a model or read a private photograph."""
-import sys
 import unittest
-from pathlib import Path
-from unittest.mock import patch
 
 import numpy as np
 
-ROOT=Path(__file__).resolve().parents[1]
-with patch.object(sys,"path",[str(ROOT/"proof/83-body"),str(ROOT/"pipeline"),*sys.path]):
+from tests.body_imports import study_imports
+
+with study_imports():
     import h3_front_bias as tests
 
 

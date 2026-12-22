@@ -1,29 +1,19 @@
 """Front controls must preserve rays, sign, native detail and the two-call limit."""
 from pathlib import Path
-import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
-with patch.object(sys, 'path', [str(ROOT/'proof/83-body'), str(ROOT/'pipeline'), *sys.path]):
-    # The camera study has a different module named capture. Restore the
-    # study-specific imports and their path initialisers after discovery.
-    names={p.stem for p in (ROOT/'proof/82-references').glob('*.py')}
-    names.update(('h3_publish','h3_front_maps','h3_front_nano'))
-    previous={k:sys.modules.pop(k) for k in names if k in sys.modules}
-    try:
-        import h3_front_maps as maps
-        import h3_front_resolution as res
-        import h3_front_nano as nano
-        import h3_phase_audit as phase
-        import h3_window_audit as windows
-    finally:
-        for name in names:
-            sys.modules.pop(name,None)
-        sys.modules.update(previous)
+from tests.body_imports import study_imports
+
+with study_imports():
+    import h3_front_maps as maps
+    import h3_front_resolution as res
+    import h3_front_nano as nano
+    import h3_phase_audit as phase
+    import h3_window_audit as windows
 
 
 class PairedFields(unittest.TestCase):

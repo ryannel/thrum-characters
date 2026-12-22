@@ -2,6 +2,21 @@
 
 22 December 2026 · [Inspect the original front error](http://127.0.0.1:5204/sculpt/?band=0&err=normal&mode=errors&qa=4cf070b3facf242d130a928593ab746a45d2d254f20907d7e6347638b649308b&region=head&source=normal&step=1&walk=671e4ff62d69d1a5abb0262bd4e5f750d411faf85c4ac40661173f048c3a4825&x=0.002652727272727362&y=-0.3939539393939394&z=4.3). This study uses one photograph, `blend48`, and the [existing first-step test](ORBIT.md#check-the-incoming-view-before-advancing). Keep the original witnesses fixed. No later camera or holdout enters the fit. Depth in millimetres assumes the design height of 1.71 m.
 
+## Can the original photograph improve the outline?
+
+[Fingertips](http://127.0.0.1:5204/sculpt/?walk=98d22e6f794d64f315d114067cddf01db1a894d1b4a83c521f5238355d5019cc&run=rim&before=1&versus=select&region=hand0&x=-0.3535156&y=0.0409564&z=10&mode=clay) · [Foot](http://127.0.0.1:5204/sculpt/?walk=98d22e6f794d64f315d114067cddf01db1a894d1b4a83c521f5238355d5019cc&run=rim&before=1&versus=select&region=feet&x=0&y=0.4469697&z=5&mode=clay) · [Jaw](http://127.0.0.1:5204/sculpt/?walk=98d22e6f794d64f315d114067cddf01db1a894d1b4a83c521f5238355d5019cc&run=rim&before=1&versus=select&region=head&x=0.0024858&y=-0.3925&z=6.6&mode=clay) · [Palm against source](http://127.0.0.1:5204/sculpt/?walk=98d22e6f794d64f315d114067cddf01db1a894d1b4a83c521f5238355d5019cc&run=rim&region=hand0&x=-0.3535156&y=0.0409564&z=10&mode=clay) · [Native counts](front-outline.json).
+
+Keep the 653,464 registered heights from **Selective** fixed, including 8,372 inferred samples. Recover the foreground owner of each of the 12,164 half-pixel contour points from the head stamp. Along that edge, follow the original warm or blue colour threshold in the 5,632 × 8,448 source. Preserve topology by keeping each crossing between 8% and 92% of the edge. 2,409 crossings hit that bound, including 225 where no transition was bracketed. All these points retain zero measured support.
+
+[Tracing alone](h3_photo_rim.py) increases the total length of edges with a dihedral over 50° from 0.361 m to 0.975 m. A least squares fit to the inner slopes on incident triangles brings this to 0.149 m. The fit changes the heights of the contour points alone. No intersections were detected. Both traces reduce disagreements with the colour test from 35,838 to 8,323 in the same 401,132 native pixels. This is the band where a 9 × 9 neighbourhood of the nearest-upsampled original silhouette contains both foreground and background. Missed pixels go from 16,631 to 3,429 and excess pixels from 19,207 to 4,894. At the left of the photo the hand goes from 3,537 disagreements to 720. The head goes from 3,341 to 816. These counts measure fit to the same image.
+
+The [replay](h3_rim_review.py) checks both exports against the unchanged front camera, all heights and all background samples. The fitted edge still exceeds the 20 mm and 25° bands on 41 and 1,785 registered samples. The existing closure algorithm expects half-pixel positions. Preserve crossing ownership and generalise the chart before using a displaced rim in a lock.
+
+```sh
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_rim_review.py
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_rim_review.py --check
+```
+
 ## What survives on the dense mesh?
 
 [Photo and clay](http://127.0.0.1:5204/sculpt/?walk=f8e3940d856b2ad473c5f98f33e930ed1cedb171aeb3f61d7a4b7f929029c68e&run=select&region=head&x=0.0024858&y=-0.3925&z=6.6&mode=clay) · [Full frame compared with selective crops](http://127.0.0.1:5204/sculpt/?walk=f8e3940d856b2ad473c5f98f33e930ed1cedb171aeb3f61d7a4b7f929029c68e&run=select&before=1&versus=frame&region=head&x=0.0024858&y=-0.3925&z=6.6&mode=clay) · [Eyelid](http://127.0.0.1:5204/sculpt/?walk=f8e3940d856b2ad473c5f98f33e930ed1cedb171aeb3f61d7a4b7f929029c68e&run=select&before=1&versus=frame&region=head&x=-0.0248580&y=-0.4029356&z=20&mode=clay) · [Fingers](http://127.0.0.1:5204/sculpt/?walk=f8e3940d856b2ad473c5f98f33e930ed1cedb171aeb3f61d7a4b7f929029c68e&run=select&before=1&versus=frame&region=hand0&x=-0.3535156&y=0.0409564&z=10&mode=clay) · [Original 5° errors](http://127.0.0.1:5204/sculpt/?walk=f8e3940d856b2ad473c5f98f33e930ed1cedb171aeb3f61d7a4b7f929029c68e&run=select&before=1&versus=frame&region=head&x=0.002652727272727362&y=-0.3939539393939394&z=4.3&mode=errors&err=normal&band=0&qa=d44e1df39bddca235681f96bc8b5d697fc92925d344c1c31ad2a2ce99144f669) · [Chin before and after](http://127.0.0.1:5204/sculpt/?walk=f8e3940d856b2ad473c5f98f33e930ed1cedb171aeb3f61d7a4b7f929029c68e&run=select&before=1&versus=previous&region=head&x=0.0024858&y=-0.348&z=12&mode=clay). **Compare** puts a second sculpt in the left pane. Use the selector under it to change the left-hand trial. **Mark** and **Copy link** keep both builds and the camera.
@@ -29,14 +44,6 @@ Run the earlier original-front and phase-map replays first. The [publisher](h3_t
 THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_transfer_review.py
 THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_transfer_review.py --check
 THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_transfer_audit.py --check
-```
-
-## Can one sheet reproduce both fields?
-
-Run from the root with the archived photo, original Sapiens2 fields and its same-image windows.
-
-```sh
-THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_front_observe.py --check
 ```
 
 ## Does a dense crop turn colour into relief?
@@ -109,6 +116,14 @@ export THRUM_OFFLINE=1
 ```
 
 The [worker controller](h3_session.py) selects `--native` for this study. Keep the closed receipt. The online sequence was setup, geometry, maps, complete, fetch, regions, tiles, relative, ranges, probe, controls and terminate. The first 44 jobs yielded 37 outputs. [Metadata and memory recovery](h3_native_padding.py) retained a padding tuple already computed by Meta, finished the three affected normal jobs and released the encoder before the 2K depth decoder for four out-of-memory jobs. A repeated 2K control gave zero maximum difference. [Five native regions](h3_native_windows.py), [whole-frame offsets](h3_native_phases.py) and [window offsets](h3_window_phases.py) added 45, 8 and 20 arrays. Total 118 arrays including the repeat. No redraws or automatic retries. The A40 in CA-MTL-1 was verified deleted after 46.7 minutes. Estimated cost including disk was $0.479. Across the five closed rentals, estimated RunPod spend is $5.338 of $10. The two Nano requests are separate.
+
+## Can one sheet reproduce both fields?
+
+Run from the root with the archived photo, original Sapiens2 fields and its same-image windows.
+
+```sh
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_front_observe.py --check
+```
 
 [Measured inputs](front-evidence.json) · [Derivation and replay](h3_front_observe.py). The 5,632 × 8,448 image currently supplies a 682 × 1,023 whole-body prediction. The registered comparison has 1,364 × 2,046 pixels. Its outline comes from the photo at that grid. 653,464 pixels are on the body. Of those, 645,092 have a field estimate. The rest are unsupported even when the mesh covers them.
 
