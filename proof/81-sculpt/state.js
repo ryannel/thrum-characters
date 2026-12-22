@@ -25,10 +25,14 @@ export function defaultPair(rows) {
   return {a:left.key,b:right.key}
 }
 
-export function historyLabel(rows) {
+export function historyLabel(rows,active) {
   const r=rows[0]
   if(r.subject?.endsWith('-checks'))return r.views+' unused photos'
   if(r.subject?.endsWith('-sequence')){
+    if(active?.sequence){
+      const {total,profile}=active.sequence
+      return total+' steps · '+profile
+    }
     const final=rows.filter(s=>!s.stage.startsWith('shell-')).reduce((a,b)=>a.fitCount>=b.fitCount?a:b,r)
     return final.fitCount===1?'Hollow front':final.fitCount+' steps · '+final.stage.split('-')[0]
   }
@@ -38,6 +42,18 @@ export function historyLabel(rows) {
   if(r.absolute)return (1000*r.step).toFixed(1)+' mm · '+r.fitCount+' fit'
   if(r.fitCount<r.views)return r.fitCount+' fit · '+(r.views-r.fitCount)+' withheld'
   return rows.some(t=>t.stage==='nominal')?'Aligned':'Initial'
+}
+
+// A rear pass can replace depth on an entire surface while gaining no
+// outline pixels. Report field agreement when A is the actual parent.
+export function pairedGain(before,after,key){
+  if(!after.sequence||!after.parent||after.parent!==key||!after.diagnostic?.chart)return null
+  const name=after.diagnostic.stage.view
+  const a=before.stats.views[name],b=after.stats.views[name]
+  const pct=v=>(100*v).toFixed(1)+'%'
+  const change=(x,y)=>pct(x)+' → '+pct(y)
+  return name+' · overlap '+change(a.iou,b.iou)+' · depth '+change(a.depth.within,b.depth.within)+
+    ' · normals '+change(a.angle.within,b.angle.within)
 }
 
 export function sequenceSteps(record,key,catalog){

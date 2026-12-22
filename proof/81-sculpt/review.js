@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {modes,matched,clamp,restore,serialize,viewport,defaultPair,historyLabel,choices,sequenceSteps} from './state.js'
+import {modes,matched,clamp,restore,serialize,viewport,defaultPair,historyLabel,choices,sequenceSteps,pairedGain} from './state.js'
 import {outline} from './overlay.js'
 import {fillGuide} from './guide.js'
 const $=id=>document.getElementById(id)
@@ -181,7 +181,7 @@ function progress(f){
   $('lockState').classList.toggle('warn',!ok)
   const here=stage.after
   const first=stage.before
-  $('gain').textContent=stage.view+' · '+(first?
+  $('gain').textContent=pairedGain(records[0],current,s.a)??stage.view+' · '+(first?
     pct(first.iou)+' → '+pct(here.iou)+' overlap · '+here.gained.toLocaleString('en')+' new hits':
     'Hollow · '+stage.support.toLocaleString('en')+' pixels lack depth')+
     ' · '+current.stats.topology.components+' component'+(current.stats.topology.components===1?'':'s')
@@ -349,7 +349,7 @@ async function start(){
     groups.get(row.calibration).push(row)
   }
   for(const [key,rows] of groups){
-    const label=historyLabel(rows)
+    const label=historyLabel(rows,key===current.calibration?current:null)
     $('history').add(new Option(label+' · '+key.slice(0,6),key))
   }
   $('history').value=current.calibration

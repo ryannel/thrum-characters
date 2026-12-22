@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {restore, serialize, viewport, matched, defaultPair, choices, historyLabel,sequenceSteps} from '../proof/81-sculpt/state.js'
+import {restore, serialize, viewport, matched, defaultPair, choices, historyLabel,sequenceSteps,pairedGain} from '../proof/81-sculpt/state.js'
 import {projectMask, difference} from '../proof/81-sculpt/overlay.js'
 import {comparisons} from '../proof/81-sculpt/guide.js'
 const catalog=['new','old'].map(key=>({key,subject:'sample',calibration:'fixed'}))
@@ -16,7 +16,16 @@ test('ordered review compares the actual incoming frame and never adds an unused
   ])
   assert.deepEqual(defaultPair(rows),{a:'s1',b:'s3'})
   assert.equal(historyLabel(rows),'3 steps · near')
+  assert.equal(historyLabel(rows,{sequence:{total:3,profile:'paired'}}),'3 steps · paired')
   assert.deepEqual(sequenceSteps({},'',rows),[])
+})
+test('a rear update can improve depth without changing the boundary',()=>{
+  const stats=(z,n)=>({views:{Rear:{iou:.91,depth:{within:z},angle:{within:n}}}})
+  const a={stats:stats(.34,.59)},b={parent:'a',stats:stats(.74,.74),sequence:{index:3},
+    diagnostic:{stage:{view:'Rear'},chart:{minimumMm:1}}}
+  assert.equal(pairedGain(a,b,'a'),'Rear · overlap 91.0% → 91.0% · depth 34.0% → 74.0% · normals 59.0% → 74.0%')
+  assert.equal(pairedGain(a,b,'other'),null)
+  assert.equal(pairedGain(a,{...b,parent:null},'a'),null)
 })
 test('review location pins both builds, camera, mark, light and separate conjecture',()=>{
   const s=restore('?a=old&b=new&v=2&light=0&pitch=-6.2&x=.3&z=4&mode=normal&source=depth&mx=0&my=.2&note=hole&cause=A%26B',catalog)

@@ -453,3 +453,30 @@ export THRUM_OFFLINE=1
 ```
 
 The [pinned report](orbit-feet.json) extends the shortlist. The prototype took 231.6 seconds and replayed from cache in 130.5 seconds. The final candidate took 205.6 seconds, replayed in 132.4 seconds and passed a 36.4 second independent audit. Its eight exported sole meshes and scores agree exactly with the prototype. No paid calls or retries.
+
+## When exact locks go wrong
+
+[Low third vs side third](http://127.0.0.1:5204/sculpt/?a=6c2f260ad2e2edc16ad44d7010fc3a403239b00f431e993b1123651d22f20270&b=69b1bb5d8edd2dd164c35ea7413a67eaf1a8b7802479aca52e9d643c22fb69be&v=2) · [Other rear angle](http://127.0.0.1:5204/sculpt/?a=6c2f260ad2e2edc16ad44d7010fc3a403239b00f431e993b1123651d22f20270&b=69b1bb5d8edd2dd164c35ea7413a67eaf1a8b7802479aca52e9d643c22fb69be&v=3) · [Incoming rear fitted with previous cameras protected](http://127.0.0.1:5204/sculpt/?a=c94ed4f4d612be943c43a0f9bcdf73ec69e1accebf1eba34ae08b1b3f55be321&b=620005527b5680e3010353474a203e43a2c36b7e3081fa089cf112fb3db6f109&v=4) · [A smoother section leaves a spike behind the ear](http://127.0.0.1:5204/sculpt/?a=16427dff78ee21373819acee81ba8cf1980a9d6b1d06ee0fba9f4338d916957b&b=a65ffca2fcac846b5abdca966e28be2e6e29975e89ddf351dd0fb78b70d7d57f&v=2&z=2.2&y=-.224)
+
+Start with Front, L 45, Left, R 45, Rear and Low. Compare against moving Low to third. Both orders use the same six photographs. The prefix also determines some of the camera fits, so the change includes registration. In each trial the first step is the original open sheet. Step two proposes an opposite depth for every occupied front ray from the head field. Subsequent steps can change the unseen exit only. The first-hit triangle number, depth and empty pixels must remain identical in each earlier camera after export. The viewer reports changes in depth and normals even when no new silhouette pixel appears.
+
+| Six observations, four other photos for scoring | Outline | Depth within 20 mm | Normals within 25° | Foot normals |
+| --- | ---: | ---: | ---: | ---: |
+| Low third | 83.70% | 50.18% | 67.04% | 35.82% |
+| Left third, Low last | 85.70% | 51.55% | 72.34% | 35.82% |
+| Rounded section, Low last | 84.79% | 50.78% | 71.34% | 30.67% |
+
+Reject all three for sculpting. The rear surface freezes too early and profiles show sharp steps. The first fit limits the distance between front and back based on the width of the silhouette. A cross section through the skull at 744 mm above the camera origin had a proposed far depth of −152 mm. The limit moved the centre to −127 mm. The limit also overruled new observations, imprinting frontal features on the back of the head. The rounded version extends the rim harmonically, scales a rounded cross section and blends in visible measurements. It softens some steps but leaves a protrusion behind the ears. One depth interval per front ray also cannot separate an arm from the body where their projections overlap.
+
+Each order passed an independent replay of 135,956,721 rays including empty pixels across six exported GLBs. A check at two finite resolutions says nothing about unseen views. A contact query using the groom's float32 segment routine reported 7,051 apparent crossings on the first paired control. Even the untouched open grid triggered 6,719. One pair used in [the tests](../../tests/test_h3_ordered.py) has disjoint projected interiors. The second test uses original GLB coordinates and signed volumes in double precision. It found zero transverse intersections on those meshes. Both tests exclude coplanar contact and shared edges. A separate [grid check](h3_closed_order.py) verifies the orientation, simple contour, oppositely wound paired triangles and strictly separated depths between the two surfaces.
+
+```sh
+export THRUM_OFFLINE=1
+.venv/bin/python proof/83-body/h3_order_replay.py --plan
+.venv/bin/python proof/83-body/h3_order_replay.py
+.venv/bin/python proof/83-body/h3_order_replay.py --check
+```
+
+All inputs come from the selected private camera bank. The [order replay](h3_order_replay.py) calibrates both sequences with the original head passes, scores the three controls, reloads their GLBs and creates matched comparisons for the four other photos. Keep these controls for diagnosis.
+
+A local replay with earlier camera stages cached and new closure work took 324.1 seconds. Rechecking the three exported sequences took 23.2 seconds. Zero paid calls or retries.
