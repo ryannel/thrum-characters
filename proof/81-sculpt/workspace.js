@@ -197,10 +197,13 @@ export async function workspace(query,fail,qualityPin){
   const key=query.get('walk')
   if(!digest(key))throw Error('Missing published review')
   const report=await manifest(originals(key+'.json'))
-  const flow=workflow(report,query.get('run')||'ten')
-  const packageKey=qualityPin?.report===key&&qualityPin?.run===flow.run?qualityPin.quality:''
+  let flow=workflow(report,query.get('run')||'ten')
+  const front=flow.front
+  const trial=()=>front?.methods[flow.run]
+  let packageKey=front?trial().quality:qualityPin?.report===key&&qualityPin?.run===flow.run?qualityPin.quality:''
   const detailBank=report.studies.orbitSelectedDetail
-  const {count,stages}=flow
+  const {count}=flow
+  let stages=flow.stages
   const get=async index=>manifest(data(stages[index-1].build+'.json'))
   const [first,turn,audit]=await Promise.all([get(1),manifest(originals(flow.native+'.json')),
     digest(flow.checks)?manifest(originals(flow.checks+'.json')):null])
@@ -221,7 +224,8 @@ export async function workspace(query,fail,qualityPin){
   document.body.append(pane)
   document.body.classList.add('working')
   const subject=cleanName(flow.subject)
-  $('project').textContent=subject+(flow.run==='ten'?'':' · Archive')
+  $('project').textContent=subject+(front?' · Front':flow.run==='ten'?'':' · Archive')
+  if(front)$('desk').classList.add('singleFront')
   $('project').setAttribute('aria-label',subject+' · Review library')
   $('destinations').hidden=false
   $('markHere').hidden=false
@@ -229,7 +233,7 @@ export async function workspace(query,fail,qualityPin){
   const ref=$('photo'),field=$('otherImage')
   const modelDisplay=$('modelDisplay')
   const [left,right]=figures.map(f=>f.querySelector('canvas'))
-  let now,prior,windowMap,quality,errors=[]
+  let now,prior,windowMap,quality,priorQuality,errors=[]
   const frame=()=>first.frames[s.v]
   const source=(view=s.v)=>nativeFrame(turn,first,view,audit)
   const stage=()=>stages[s.step-1]
@@ -248,11 +252,14 @@ export async function workspace(query,fail,qualityPin){
   const auditFrame=()=>qualityRecord(quality,s.walk,flow,stage(),current,s.v)
   const detailSample=()=>detailScore(quality,stages[s.v],s.region)
   function localScore(t=stage()){
-    const r=quality?.windows?.[t.build]?.[frame().name]?.[s.region]
+    const table=front&&t===flow.baseline?priorQuality:quality
+    const r=table?.windows?.[t.build]?.[frame().name]?.[s.region]
     return r?.valid?r:null
   }
   const tag=view=>view===1?'Hollow front':view===count?'Closed shell':'Open surface'
-  const usage=()=>({Locked:'Locked',Withheld:'Check photo','Later step':'Later step',Landmarks:'Landmarks','Shape guide':'Shape guide'})[cameraRole(current,s.v)]
+  const usage=()=>front?'Trial':({Locked:'Locked',Withheld:'Check photo','Later step':'Later step',Landmarks:'Landmarks','Shape guide':'Shape guide'})[cameraRole(current,s.v)]
+  const baseline=()=>front?flow.baseline:stages[s.step-2]
+  const baselineLabel=()=>front?'Previous':'Step '+(s.step-1)
   function save(push=false){
     const href=walkURL(s)
     if(href!==location.search)history[push?'pushState':'replaceState'](null,'',href)
@@ -270,6 +277,17 @@ export async function workspace(query,fail,qualityPin){
     refresh().catch(fail)
   }
   function commit(changes){change({...s,...changes})}
+  function chooseMethod(run,extra={}){
+    if(!front||!front.order.includes(run))return
+    flow=workflow(report,run)
+    stages=flow.stages
+    packageKey=trial().quality
+    lastRay=null
+    const out={...s,run,...extra}
+    out.qa=out.err||out.panel||out.conflict?packageKey:''
+    if(run==='previous')out.before=false
+    change(out)
+  }
   function step(index){
     if(index>=1&&index<=count&&index!==s.step)change(pickStep(s,index))
   }
@@ -346,7 +364,7 @@ export async function workspace(query,fail,qualityPin){
     const w=native?targetZoom:f.shape[1],h=native?Math.round(targetZoom*f.shape[0]/f.shape[1]):f.shape[0]
     const dim=number(w)+' × '+number(h)
     const role=usage()
-    $('imageInfo').textContent=s.before?'Step '+(s.step-1)+' · '+longName(stages[s.step-2].name):
+    $('imageInfo').textContent=s.before?baselineLabel()+' · '+longName(baseline().name):
       !inputs()&&mapVisible()&&!checking()?name:
       pendingPhoto?'Loading full photo…':unavailable?'Original unavailable · preview only':
       name+' · '+(native?'Original':inputs()?'Photo':role)
@@ -360,12 +378,17 @@ export async function workspace(query,fail,qualityPin){
       s.changes?'New triangles at this step':orbit()?'Camera has moved away from the reference':'Silhouette overlap at the registered camera'
     if(s.mode==='errors'&&!inputs()&&!s.err){
       $('resultInfo').textContent=areaText(n.iou)+' overlap'
-      if(s.before)$('imageInfo').textContent='Step '+(s.step-1)+' · '+areaText(previous.stats.views[f.name].iou)+' overlap'
+      if(s.before)$('imageInfo').textContent=baselineLabel()+' · '+areaText(previous.stats.views[f.name].iou)+' overlap'
     }
     if(!inputs()&&!orbit()&&quality&&Object.hasOwn(limits,s.mode)){
       const local=localScore(),m=local||auditFrame()
       $('resultInfo').textContent=(windowMap?'vs target':local?'Window':'Frame')+' · '+areaText(m[s.mode][0]/m.valid)+' within '+limits[s.mode][0]
       $('resultInfo').title='Compared with the registered '+s.mode+' target. Select More sculpt views to see errors.'
+      if(front&&s.before){
+        const t=baseline()
+        const p=localScore(t)||qualityRecord(priorQuality,s.walk,flow,t,previous,s.v)
+        $('imageInfo').textContent=baselineLabel()+' · '+areaText(p[s.mode][0]/p.valid)+' within '+limits[s.mode][0]
+      }
       const sample=detailSample()
       if(windowMap&&s.mode==='normal'&&channel()==='normal'&&sample&&s.v===s.step-1){
         $('resultInfo').textContent='Crop · '+areaText(sample.crop/sample.valid)+' within 5°'
@@ -384,9 +407,9 @@ export async function workspace(query,fail,qualityPin){
       $('resultInfo').title=number(agree)+' of '+number(m.valid)+' valid rays within '+limits[s.err][s.band]+
         (local?' in the fixed '+scope.toLowerCase()+' window.':' in the entire frame.')+' Missing rays count as failures.'
       if(s.before){
-        const t=stages[s.step-2]
-        const p=localScore(t)||qualityRecord(quality,s.walk,flow,t,previous,s.v)
-        $('imageInfo').textContent='Step '+(s.step-1)+' · '+scope+' · '+areaText(p[s.err][s.band]/p.valid)
+        const t=baseline()
+        const p=localScore(t)||qualityRecord(front?priorQuality:quality,s.walk,flow,t,previous,s.v)
+        $('imageInfo').textContent=baselineLabel()+' · '+scope+' · '+areaText(p[s.err][s.band]/p.valid)
       }
     }
     $('fit').textContent=s.z===1&&!orbit()?'Fit':s.z.toFixed(s.z<10?1:0)+'×'
@@ -403,7 +426,7 @@ export async function workspace(query,fail,qualityPin){
       windowMap&&channel()==='depth'?'Crop depth · relative range':
       raw()&&channel()==='depth'?'Relative depth · contrast scaled per image':
       s.changes?'Amber marks added surface':mode()==='clay'?
-      (s.before?'Both steps share one camera':s.pin?'Camera pinned to '+name:s.step===1?'Orbit to look inside':tag(s.step)):legends[mode()]
+      (s.before?'Same camera and light':s.pin?'Camera pinned to '+name:s.step===1?'Orbit to look inside':tag(s.step)):legends[mode()]
     const inside=s.mx>=0&&s.my>=0&&s.mx<1&&s.my<1
     const pixel=(w,h)=>Math.floor(s.mx*w)+', '+Math.floor(s.my*h)
     $('where').textContent=pinned()?(orbit()?'Orbit view':inside?name+' · '+pixel(f.shape[1],f.shape[0]):'Outside image'):''
@@ -511,12 +534,13 @@ export async function workspace(query,fail,qualityPin){
   function controls(){
     $('destinations').replaceChildren()
     for(const page of pages){
+      if(front&&page==='checks')continue
       const b=button($('destinations'),pageLabel[page],()=>change(changePage(s,page,count)))
       b.disabled=page==='checks'&&!checks
       b.dataset.page=page
     }
     for(const [k,v] of Object.entries(leftChoices)){
-      const b=button($('leftModes'),v,()=>commit(k==='before'?{before:true}:{source:k,before:false}))
+      const b=button($('leftModes'),v,()=>commit(k==='before'?{before:true,crop:false}:{source:k,before:false}))
       b.dataset.kind=k
       if(k==='before')b.title='Compare the previous sculpt with this step'
     }
@@ -568,7 +592,8 @@ export async function workspace(query,fail,qualityPin){
       if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
         const d=e.key==='ArrowRight'?1:-1
         e.preventDefault()
-        if(e.shiftKey&&checking()){
+        if(front)chooseMethod(front.order[front.order.indexOf(flow.run)+d])
+        else if(e.shiftKey&&checking()){
           const next=s.v+d
           if(next>=count&&next<count+checks)setCamera(next)
         }else step((inputs()?s.v+1:s.step)+d)
@@ -586,7 +611,7 @@ export async function workspace(query,fail,qualityPin){
       if(e.key==='-')centre(s.z/1.5)
       if(e.key==='m')mark(!marking)
       if(e.key==='a'&&!inputs()&&s.step>1)$('added').click()
-      if(e.key==='b'&&!inputs()&&s.step>1)commit({before:!s.before})
+      if(e.key==='b'&&!inputs()&&(s.step>1||front&&flow.run!=='previous'))commit({before:!s.before,crop:false})
       if(e.key==='?')shortcuts()
     })
     figures.forEach(gestures)
@@ -605,6 +630,31 @@ export async function workspace(query,fail,qualityPin){
   }
   function strip(){
     const film=$('film')
+    if(front){
+      $('stripLabel').textContent='Front trials'
+      film.setAttribute('aria-label','Compare front trials')
+      film.style.setProperty('--count',front.order.length)
+      if(!film.childElementCount)for(const run of front.order){
+        const r=front.methods[run]
+        const b=button(film,null,()=>chooseMethod(run))
+        el(b,'strong',r.label)
+        b.title=r.note
+        b.dataset.run=run
+        el(b,'span',null,'scoreLine')
+      }
+      for(const b of film.children){
+        const name=b.dataset.run,r=front.methods[name]
+        const m=s.err||(s.mode==='depth'?'depth':'normal')
+        const i=s.err?s.band:0
+        b.lastChild.textContent=areaText(r[m][i]/r.valid)+' ≤ '+limits[m][i]
+        b.lastChild.title='Whole front · '+m+' agreement'
+        active(b,name===flow.run)
+      }
+      const item=film.querySelector('[aria-pressed=true]')
+      if(item.offsetLeft<film.scrollLeft||item.offsetLeft+item.offsetWidth>film.scrollLeft+film.clientWidth)
+        film.scrollLeft=item.offsetLeft-(film.clientWidth-item.offsetWidth)/2
+      return
+    }
     const n=checking()?checks:count
     const base=checking()?count:0
     const idx=checking()?s.v-count:inputs()?s.v:s.step-1
@@ -655,6 +705,11 @@ export async function workspace(query,fail,qualityPin){
     for(const b of $('destinations').children)active(b,b.dataset.page===s.page)
     $('stageCount').textContent=inputs()?'Photo '+(s.v+1)+' of '+count:'Step '+s.step+' of '+count
     $('stageName').textContent=inputs()?view:longName(stage().name)
+    if(front){
+      $('stageCount').textContent=inputs()?'One photo':'Front · Trial'
+      $('stageName').textContent=inputs()?view:trial().label
+      document.title=subject+' · Front · '+trial().label+' · Thrum'
+    }
     $('stageTitle').title=inputs()?'Original reference photograph':tag(s.step)
     for(const [id,d] of [['backStep',-1],['nextStep',1]]){
       const i=(inputs()?s.v+1:s.step)+d
@@ -663,9 +718,16 @@ export async function workspace(query,fail,qualityPin){
       b.title=(d===1?'Next':'Previous')+(inputs()?' photo':' step')
       b.setAttribute('aria-label',b.title)
       b.onclick=()=>inputs()?setCamera(i-1):step(i)
+      if(front){
+        const next=front.order[front.order.indexOf(flow.run)+d]
+        b.disabled=!next
+        b.title=d>0?'Next trial':'Previous trial'
+        b.setAttribute('aria-label',b.title)
+        b.onclick=()=>chooseMethod(next)
+      }
     }
     const camera=$('cameraPicker')
-    camera.hidden=inputs()
+    camera.hidden=inputs()||!!front
     caption(camera,checking()?'Check '+(s.v-count+1):s.pin?view:'Follow step')
     camera.title=checking()?'Check photo · '+view:s.pin?'Pinned camera · '+view:'Camera follows each new step'
     active(camera,s.pin&&!checking())
@@ -688,14 +750,19 @@ export async function workspace(query,fail,qualityPin){
     active($('fitInput'),!raw())
     const area=$('area')
     area.hidden=inputs()
-    area.querySelector('span').style.setProperty('--share',stage().share*100+'%')
-    area.querySelector('strong').textContent=areaText(stage().share)+' fixed'
+    if(front){
+      area.querySelector('span').hidden=true
+      area.querySelector('strong').textContent='Whole front'
+    }else{
+      area.querySelector('span').style.setProperty('--share',stage().share*100+'%')
+      area.querySelector('strong').textContent=areaText(stage().share)+' fixed'
+    }
     const stop=quality?.first
     const status=stop?.step?'Step '+stop.step+' needs work':'Inspect each view'
     const action=area.querySelector('b')
     action.textContent='Quality'
     el(action,'em',' · '+status)
-    area.title=status+' · Review incoming views and the share of the final surface already fixed'
+    area.title=front?'Compare all front measurements':status+' · Review incoming views and the share of the final surface already fixed'
     const threshold=$('threshold')
     threshold.hidden=!s.err
     threshold.replaceChildren()
@@ -708,7 +775,7 @@ export async function workspace(query,fail,qualityPin){
     $('rightModes').setAttribute('aria-label',inputs()?'Predicted field':'Sculpt display')
     for(const b of $('leftModes').children){
       const k=b.dataset.kind
-      b.hidden=k==='before'&&s.step===1
+      b.hidden=k==='before'&&s.step===1&&(!front||flow.run==='previous')
       active(b,k===(s.before?'before':s.source))
     }
     for(const b of $('rightModes').children){
@@ -727,6 +794,7 @@ export async function workspace(query,fail,qualityPin){
     $('hypothesis').title=$('hypothesis').value=s.cause||''
     $('stepInfo').textContent=s.conflict?'Full frame vs crop':checking()?'Excluded from every step':inputs()?(s.crop&&mapVisible()?'Crop from this same image':'One full-body image per angle'):
       (s.pin?'Viewing '+view+' · ':'')+(s.step===1?'Hollow front':s.step===count?'Closed shell':(s.step-1)+' earlier '+(s.step===2?'view':'views')+' locked')
+    if(front)$('stepInfo').textContent=inputs()?'Same original in each trial':s.before?'Previous vs '+trial().label:'Same photo · same camera'
     left.hidden=!s.before
     right.hidden=inputs()
     ref.hidden=s.before||(!inputs()&&raw())
@@ -767,12 +835,15 @@ export async function workspace(query,fail,qualityPin){
     try{
       const k=s.step
       const pin=s.qa||packageKey
-      const [row,parent,qa]=await Promise.all([get(k),k>1?get(k-1):null,
-        digest(pin)?manifest(data(pin+'.json')):null])
+      const against=front&&s.before?front.methods.previous:null
+      const [row,parent,qa,other]=await Promise.all([get(k),against?manifest(data(against.build+'.json')):k>1?get(k-1):null,
+        digest(pin)?manifest(data(pin+'.json')):null,against?manifest(data(against.quality+'.json')):null])
       if(ticket!==serial)return
       current=checkRecord(flow,k,row,first)
-      previous=parent&&checkRecord(flow,k-1,parent,first)
+      previous=parent&&(front?checkRecord(workflow(report,'previous'),1,parent,first):checkRecord(flow,k-1,parent,first))
       quality=qa
+      priorQuality=other
+      if(other)qualityRecord(other,s.walk,flow,baseline(),parent,s.v)
       if(pin)auditFrame()
       mark(false)
       labels()
@@ -781,11 +852,11 @@ export async function workspace(query,fail,qualityPin){
       const maps=[]
       if(s.err){
         const compare=async (i,step,record)=>{
-          const r=qualityRecord(qa,s.walk,flow,step,record,s.v)
+          const r=qualityRecord(front&&i===0?other:qa,s.walk,flow,step,record,s.v)
           maps[i]=await diagnostic(data(r.image),f,r,record.stats.views[f.name],s.err,s.band)
         }
         jobs.push(compare(1,stage(),current))
-        if(s.before)jobs.push(compare(0,stages[k-2],parent))
+        if(s.before)jobs.push(compare(0,baseline(),parent))
       }
       if(srcType()!=='source'||photo.source!==original||s.before){
         original=pendingPhoto=unavailable=''
@@ -933,7 +1004,43 @@ export async function workspace(query,fail,qualityPin){
     if(value<1&&value>.99995)return '>99.99%'
     return (value*100).toFixed(value===1?0:2)+'%'
   }
+  function frontQuality(){
+    const root=drawer('Front quality')
+    el(root,'h3','Front remains open','warning')
+    el(root,'p','Each trial uses the same camera. Scores include every valid sample, even when a triangle misses. Select a score to inspect its errors.')
+    const controls=el(root,'nav',null,'bands')
+    for(const [i,d] of limits.depth.entries()){
+      const b=button(controls,d+' / '+limits.normal[i],()=>commit({band:i}))
+      active(b,s.band===i)
+    }
+    const table=el(root,'table',null,'accuracy')
+    const head=el(el(table,'thead'),'tr')
+    for(const text of ['Trial','Outline','Depth','Normals'])el(head,'th',text)
+    for(const run of front.order){
+      const r=front.methods[run]
+      const line=el(table,'tr')
+      if(run===flow.run)line.setAttribute('aria-current','step')
+      const jump=err=>{
+        const out={mode:err?'errors':'clay',err:err==='outline'?'':err,
+          before:false,panel:'',source:err&&err!=='outline'?err:'source',yaw:0,pitch:0,crop:false,raw:false}
+        if(orbit())Object.assign(out,{mx:null,my:null,cause:'',note:''})
+        $('inspector').close()
+        chooseMethod(run,out)
+      }
+      button(el(line,'th'),r.label,()=>jump(''))
+      for(const field of ['outline','depth','normal']){
+        const rate=field==='outline'?r.outline:r[field][s.band]/r.valid
+        const b=button(el(line,'td'),areaText(rate),()=>jump(field))
+        b.title=r.label+' · '+field+' errors'
+      }
+    }
+    el(root,'p','Whole front · '+number(trial().valid)+' valid rays. The outline includes unsupported edges. Normals come from the first visible triangle. The bands locate errors. Passing a band does not certify an exact match.')
+    el(root,'h3',trial().label)
+    el(root,'p',trial().note)
+    el(root,'p','A single front cannot reveal the underside of the jaw. No other camera has been added.')
+  }
   function growth(){
+    if(front)return frontQuality()
     const root=drawer('View quality')
     const stop=quality?.first
     const jump=(t,metric,before=false)=>{
@@ -1034,10 +1141,20 @@ export async function workspace(query,fail,qualityPin){
     }
     if(!inputs()){
       const build=panel(tag(s.step))
-      if(flow.run!=='ten')info(build,'Saved sequence',report.locks.cases[flow.run].trial.title)
+      if(front)info(build,'Trial',trial().label)
+      else if(flow.run!=='ten')info(build,'Saved sequence',report.locks.cases[flow.run].trial.title)
       info(build,'Scale',current.scale)
       info(build,'New triangles',number(t.here.triangles-t.previous))
-      info(build,'Final area fixed',areaText(t.share))
+      if(front){
+        const chart=current.diagnostic.chart
+        if(chart){
+          info(build,'Copied from fitted field',number(chart.front)+' / '+number(chart.front))
+          info(build,'Rim without a measurement',number(chart.inferred))
+        }
+        info(build,'Sharp folds over 50°',current.stats.bends.metres.toFixed(2)+' m')
+        el(root,'p',current.note)
+        if(chart)el(root,'p','The export reproduces the fitted heights. The scores below test the original model estimates separately.')
+      }else info(build,'Final area fixed',areaText(t.share))
       info(build,'Connected pieces',t.here.components)
       if(s.step>1)info(build,'Earlier visible normals unchanged',number(t.proof.stable))
       el(root,'p',s.step===1?'The front is open at the back. Drag the clay to look inside.':
@@ -1112,10 +1229,11 @@ export async function workspace(query,fail,qualityPin){
     }
     if(!inputs()){
       link(nav,'Download sculpt',data(current.glb)).download=current.glb
-      const params=new URLSearchParams({a:t.parent||t.build,b:t.build,v:s.v,mode:s.mode,source:s.source})
+      const params=new URLSearchParams({a:front?baseline().build:t.parent||t.build,b:t.build,v:s.v,mode:s.mode,source:s.source})
       for(const k of ['x','y','yaw','pitch','z','light','mx','my','cause','note'])if(s[k]!=null)params.set(k,s[k])
       link(nav,'Compare side by side','?'+params)
-      link(nav,'Study report','/references/?'+new URLSearchParams({orbit:s.walk,lock:flow.run,shot:s.step}))
+      if(front)link(nav,'Ten-step study','?walk='+front.archive+'&step=1')
+      else link(nav,'Study report','/references/?'+new URLSearchParams({orbit:s.walk,lock:flow.run,shot:s.step}))
       link(nav,'Record '+t.build.slice(0,10)+' ↗',data(t.build+'.json')).target='_blank'
     }
   }

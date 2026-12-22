@@ -228,3 +228,60 @@ test('diagnostic bytes preserve direction and count misses at every tolerance',(
   for(const damage of [{run:'ten'},{report:hash(6)},{depthMm:[1,5,21]},{steps:{}}])
     assert.throws(()=>inspect({...q,...damage}))
 })
+
+const firstTrial=(build,quality)=>({
+  label:'Trial',triangles:10,build,quality,valid:12,depth:[1,6,12],normal:[3,7,10],
+  outline:.99,first:{step:1,state:'needs-work'}
+})
+const alternatives={
+  schema:1,subject:'orla',studies:{orbitSelected:hash(4)},
+  front:{order:['previous','clean'],choice:'clean',archive:hash(8),
+    methods:{previous:firstTrial(hash(1),hash(3)),clean:firstTrial(hash(2),hash(5))}}
+}
+function sheet(method='clean'){
+  const r=record()
+  r.sequence={...r.sequence,total:1,profile:method,control:[]}
+  r.frames=[{...r.frames[0],job:'blend48'}]
+  r.inputs={blend48:hash(1)}
+  r.stats.topology={triangles:10,components:1,boundaryEdges:20,nonmanifoldEdges:0}
+  r.stats.views.Front={iou:.99,depth:{valid:12,covered:12,agreeing:12},angle:{valid:12,covered:12,agreeing:10}}
+  return r
+}
+
+test('front alternatives share one measured camera and never masquerade as consecutive locks',()=>{
+  const front=workflow(alternatives,'clean')
+  const baseline=sheet('previous')
+  assert.equal(front.count,1)
+  checkRecord(front,1,sheet(),baseline)
+  assert.throws(()=>checkRecord(front,1,baseline))
+  assert.throws(()=>checkRecord(front,1,sheet(),{...baseline,span:1.75}))
+  assert.throws(()=>workflow(alternatives,'ten'))
+  const broken=structuredClone(alternatives)
+  broken.front.methods.previous.valid=15
+  assert.throws(()=>workflow(broken,'clean'))
+  const closed=sheet()
+  closed.stats.topology.boundaryEdges=0
+  assert.throws(()=>checkRecord(front,1,closed))
+  const url='?walk='+hash(9)+'&run=clean&before=1&mode=errors&err=normal&qa='+hash(5)+'&band=0&mx=.45&my=.2&note=eyelid'
+  const state=parseWalk(url,front,0)
+  assert.deepEqual(parseWalk(walkURL(state),front,0),state)
+  assert.throws(()=>parseWalk(url+'&step=2',front,0))
+  assert.throws(()=>parseWalk(url.replace(hash(5),hash(3)),front,0))
+  assert.throws(()=>parseWalk(url+'&page=checks',front,0))
+  assert.throws(()=>parseWalk(url.replace('clean','previous').replace(hash(5),hash(3)),workflow(alternatives,'previous'),0))
+})
+
+test('the front table, overlay and incoming first-hit score must all agree',()=>{
+  const flow=workflow(alternatives,'clean')
+  const r=alternatives.front.methods.clean
+  const scores={image:hash(1)+'.png',depth:r.depth,normal:r.normal,valid:r.valid}
+  const qa={schema:1,report:hash(8),run:'clean',first:r.first,depthMm:[1,5,20],
+    normalDeg:[5,10,25],steps:{[r.build]:{Front:scores}}}
+  const examine=q=>qualityRecord(q,hash(9),flow,flow.stages[0],sheet(),0)
+  assert.equal(examine(qa),scores)
+  assert.throws(()=>examine({...qa,first:{state:'exact'}}))
+  assert.throws(()=>examine({...qa,run:'previous'}))
+  assert.throws(()=>examine({...qa,report:hash(9)}))
+  scores.normal=[6,7,10]
+  assert.throws(()=>examine(qa))
+})

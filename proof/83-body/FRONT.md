@@ -32,3 +32,26 @@ The apparent rotation changes sign between head and feet. Both predictions share
 The shortest clear span along eight lines joining neighbouring distal finger segments is about 25 native pixels, 6 in the registered outline and 3 at the original prediction size. The narrow point between the upper thighs after they separate is 9, 3 and 1 pixel respectively. At the smallest size 22 rows have fewer than three clear pixels. The native measurement uses a local warm-colour test. It is an estimate on those lines only. The exact silhouette check uses the registered mask.
 
 Keep the current photograph fixed for diagnosis. For future capture, start with a slightly wider stance and modestly splayed straight fingers, palms facing the lens. Verify a continuous gap on the actual model input. A practical trial target is at least six pixels at the closest measured approach past the webbing and thigh opening. The target needs testing. Changing the pose on only one camera would introduce a new registration problem.
+
+## What survives the first stamp?
+
+[Compare the range copy against the original](http://127.0.0.1:5204/sculpt/?walk=3ad04dc023ca38b17466e9ee684859bf8c7b702b170ecdb54e1d3ce842339b95&run=literal&step=1&region=head&x=0.002652727272727362&y=-0.3939539393939394&z=4.3&mode=clay&before=1&field=normal) · [Compare errors at 5°](http://127.0.0.1:5204/sculpt/?walk=3ad04dc023ca38b17466e9ee684859bf8c7b702b170ecdb54e1d3ce842339b95&run=balanced&step=1&qa=dfd6f16dace39ac040065bff7be97e19704264ea73288e16c147ff1d52924e71&region=head&x=0.002652727272727362&y=-0.3939539393939394&z=4.3&mode=errors&err=normal&before=1&band=0). Use the bottom row to change one fit at a time. **Before** shows the earlier body fit at this exact camera. **Normals** in the sculpt pane uses the surface. The error display uses the first hit triangle, including missed rays as failures.
+
+| First hollow | Outline IoU | Depth within 1 mm | Triangle within 5° | 95th depth error | Interior bends over 50° |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Earlier body | 99.84% | 60.08% | 66.31% | 7.54 mm | 0.011 m |
+| Unchanged range | 100% | 100% | 5.32% | 0 | 82.24 m |
+| Head solver, 9 mm | 100% | 72.38% | 65.09% | 2.91 mm | 26.40 m |
+| Measured neighbours, 20 mm | 100% | 66.92% | 82.10% | 3.48 mm | 27.14 m |
+| Normal priority, 40 mm | 100% | 46.67% | 93.13% | 7.20 mm | 27.04 m |
+
+Use the [head stamp](../../pipeline/sculpt/sequence.py) directly on a single open chart. Reload the GLB and compare all rays and actual face directions against the same original. Independently check the fitted height array against the projection and compare stored shading normals with normals computed from triangles. Each new chart preserves the supplied outline and its own fitted heights exactly. The unchanged range also reproduces every measured depth, but introduces diagonal grooves across the face. The [screened solver](../../pipeline/depth/integration/screened.py) trades depth for orientation agreement by fitting heights to adjacent measured directions. The screen length is an integration parameter. There is no spatial blur in this solver.
+
+These are rejected controls. Even after suppressing most interior ridges through normal integration, long sharp edges remain close to the unsupported rim and under the jaw. The earlier, coarser fit has fewer such edges. Compare bend length with care when the grids differ. The measurements count true sharp features too. Keep checking both eyes, lips, fingers, chin and the entire outline. No method clears the original front test.
+
+```sh
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_front_review.py
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_front_review.py --check
+```
+
+The first command writes a private proposal. The second audits the published [comparison](front-review.json). Keep the original witnesses when testing a new estimator.

@@ -17,6 +17,7 @@ const whole=(p,key,limit,fallback)=>{
   return v
 }
 export function workflow(report,run='ten'){
+  if(report.front)return frontWorkflow(report,run)
   const group=report.locks
   const path=group?.cases?.[run]
   if(!path?.scores?.length||!digest(report.studies?.orbitSelected))throw Error('Missing published steps')
@@ -37,6 +38,41 @@ export function workflow(report,run='ten'){
     checks:report.studies.orbitAudit}
 }
 
+// These are alternatives at one registered camera. Never pass them to
+// lockStep, which describes a sequence ending on a closed surface.
+function frontWorkflow(report,run){
+  const {front,studies}=report
+  const {order,choice,archive,methods}=front
+  if(report.schema!==1||!digest(archive)||!digest(studies?.orbitSelected)||
+     !Array.isArray(order)||!order.includes('previous')||!order.includes(choice)||
+     !order.includes(run)||new Set(order).size!==order.length||
+     order.length!==Object.keys(methods).length)throw Error('Missing front comparison')
+  for(const name of order){
+    const r=methods[name]
+    if(!/^[a-z][a-z0-9-]*$/.test(name)||!Object.hasOwn(methods,name)||
+       !digest(r.build)||!digest(r.quality)||!Number.isInteger(r.triangles)||r.triangles<1||
+       !(r.outline>=0&&r.outline<=1)||!Number.isInteger(r.valid)||r.valid<1||
+       r.valid!==methods.previous.valid||['normal','depth'].some(k=>r[k]?.length!==3||
+       r[k].some((n,i)=>!Number.isInteger(n)||n<0||n>r.valid||i&&r[k][i-1]>n)))
+      throw Error('Invalid front measurement')
+  }
+  const stage=name=>{
+    const t=methods[name]
+    return {index:1,name:'Front',job:'blend48',build:t.build,parent:null,previous:0,method:name,
+      here:{triangles:t.triangles,components:1,incoming:[t.outline,t.depth[2]/t.valid,t.normal[2]/t.valid]}}
+  }
+  return {count:1,stages:[stage(run)],run,subject:report.subject,native:studies.orbitSelected,
+    front,baseline:stage('previous')}
+}
+
+export function matchedFront(row,other){
+  if(!row||!other||row.calibration!==other.calibration||row.registration!==other.registration||
+     row.span!==other.span||JSON.stringify(row.inputs)!==JSON.stringify(other.inputs)||
+     JSON.stringify(row.frames)!==JSON.stringify(other.frames))
+    throw Error('Mismatched front comparisons')
+  return row
+}
+
 export function checkRecord(flow,index,row,anchor){
   const {stages,count,native}=flow
   const step=stages[index-1],s=row.sequence
@@ -45,6 +81,10 @@ export function checkRecord(flow,index,row,anchor){
      row.diagnostic.stage.view!==step.name||!digest(s.family)||!Array.isArray(s.control)||
      row.frames.length!==count+s.control.length||!row.glb?.match(/^[0-9a-f]{64}\.glb$/))
     throw Error('This export does not belong to the requested step')
+  if(flow.front&&(s.profile!==flow.run||s.control.length||row.stats.topology.components!==1||
+     !row.stats.topology.boundaryEdges||row.stats.topology.nonmanifoldEdges||
+     row.stats.views.Front?.iou!==flow.front.methods[flow.run].outline))
+    throw Error('Expected the named, open front trial')
   const seen=new Set()
   row.frames.forEach((f,i)=>{
     const sha=row.inputs[f.job]
@@ -53,7 +93,8 @@ export function checkRecord(flow,index,row,anchor){
       throw Error('The saved steps and camera list disagree')
     seen.add(sha)
   })
-  if(anchor&&(s.family!==anchor.sequence.family||anchor.calibration!==row.calibration||
+  if(flow.front&&anchor)matchedFront(row,anchor)
+  if(anchor&&!flow.front&&(s.family!==anchor.sequence.family||anchor.calibration!==row.calibration||
      anchor.registration!==row.registration||anchor.span!==row.span||
      row.frames.length!==anchor.frames.length||row.frames.some((f,i)=>{
        const g=anchor.frames[i]
@@ -80,10 +121,16 @@ export function nativeFrame(native,row,i,audit){
 export function qualityRecord(q,walk,flow,stage,row,view){
   const f=row.frames[view],n=row.stats.views[f.name]
   const r=q?.steps?.[stage.build]?.[f.name]
-  if(q?.schema!==1||q.report!==walk||q.run!==flow.run||
+  if(q?.schema!==1||q.report!==(flow.front?.archive||walk)||q.run!==(stage.method||flow.run)||
      JSON.stringify(q.depthMm)!=='[1,5,20]'||JSON.stringify(q.normalDeg)!=='[5,10,25]'||
      !r?.image?.match(/^[0-9a-f]{64}\.png$/)||!Number.isInteger(r.valid)||r.valid<=0)
     throw Error('Missing matching quality audit')
+  if(flow.front){
+    const t=flow.front.methods[stage.method]
+    if(t.build!==stage.build||t.valid!==r.valid||JSON.stringify(q.first)!==JSON.stringify(t.first)||
+       ['normal','depth'].some(k=>JSON.stringify(r[k])!==JSON.stringify(t[k])))
+      throw Error('Disagreement between front table and original audit')
+  }
   for(const [field,metric] of [['depth',n.depth],['normal',n.angle]]){
     const counts=r[field]
     if(metric.valid!==r.valid||counts?.length!==3||counts[2]!==metric.agreeing||
@@ -117,7 +164,7 @@ export function parseWalk(query,flow,checks){
   const pin=choice(p,'pin',['0','1'],'0')==='1'
   const before=choice(p,'before',['0','1'],'0')==='1'
   const changes=choice(p,'changes',['0','1'],'0')==='1'
-  const field=choice(p,'field',['depth','normal','mask'],'depth')
+  const field=p.get('field')==='source'?'depth':choice(p,'field',['depth','normal','mask'],'depth')
   const raw=choice(p,'raw',['0','1'],'0')==='1'
   const region=choice(p,'region',['','feet',...Object.keys(crops)],'')
   const crop=choice(p,'crop',['0','1'],'0')==='1'
@@ -125,6 +172,8 @@ export function parseWalk(query,flow,checks){
   const band=Number(choice(p,'band',['0','1','2'],'2'))
   const panel=choice(p,'panel',['','quality','details'],'')
   const qa=p.get('qa')||''
+  if(flow.front&&(pin||qa&&qa!==flow.front.methods[run].quality))
+    throw Error('Wrong camera or measurements for this front')
   const conflict=choice(p,'conflict',['0','1'],'0')==='1'
   if(conflict&&(!digest(qa)||page!=='inputs'||!crop||region==='torso'||field!=='normal'))
     throw Error('A conflict requires two matched normal estimates')
@@ -136,7 +185,8 @@ export function parseWalk(query,flow,checks){
   if(crop&&(!Object.hasOwn(crops,region)||raw||held))throw Error('Choose a registered crop for this image')
   if(v>=count+checks||held!==(v>=count)||(!pin&&!held&&v!==step-1)||
     (page==='inputs'&&(before||changes||state.yaw||state.pitch))||
-    (step===1&&(before||changes))||(changes&&state.mode!=='clay'))throw Error('Invalid step, camera or display combination')
+    (step===1&&(before&&(!flow.front||run==='previous')||changes))||
+    (changes&&state.mode!=='clay'))throw Error('Invalid step, camera or display combination')
   return {...state,v,step,walk,run,page,pin,before,changes,field,raw,region,crop,err,band,panel,qa,conflict}
 }
 
