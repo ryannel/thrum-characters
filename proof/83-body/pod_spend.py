@@ -15,7 +15,7 @@ ORBIT_CAP=7.  # $10 total, preserving the original $3 allocation separately
 FRONT_CAP=1.70  # A sublimit inside the remaining $10. Never add to the total.
 # Ephemeral container GB and the rate ceiling used at placement.
 CAPTURES=("bones","axis","focus","studio","panel")
-SENSORS=("front-fields","front-native","front-response","front-source","front-plain","front-rig",
+SENSORS=("front-fields","front-native","front-response","front-source","front-plain","front-rig","front-urgt",
          *("front-"+name for name in CAPTURES))
 SESSIONS={"h3":("A100 80 GB",160),"turn":("A40 48 GB",180),"orbit":("A40 48 GB",180),
           **{key:("A40 48 GB",180) for key in SENSORS}}
@@ -35,13 +35,18 @@ def at(stamp):
 
 def estimate(base=BASE):
     items=[]
-    for folder,(gpu,gb) in SESSIONS.items():
+    sessions = dict(SESSIONS)
+    for path in sorted((base / "drive/pods").glob("*/requested.json")):
+        sessions[path.parent.relative_to(base).as_posix()] = ("A40 48 GB", 180)
+    for folder,(gpu,gb) in sessions.items():
         path=base/folder
         if not (path/"requested.json").exists():
             continue
         if not (path/"pod.json").exists() or not (path/"billing.json").exists():
             raise ValueError(f"{folder} has an unresolved request. Recover by name before running another job.")
         pod=load(path/"pod.json")
+        if folder == "front-urgt" or folder.startswith("drive/pods/"):
+            gpu = pod.get("gpu",gpu)
         b=load(path/"billing.json")
         if b["name"]!=pod["name"] or load(path/"requested.json")["name"]!=b["name"]:
             raise ValueError("Receipts refer to different pods")
@@ -76,8 +81,13 @@ def estimate(base=BASE):
         if row["session"]=="orbit":
             cap+=ORBIT_CAP
             row.update(allocationUSD=ORBIT_CAP, availableUSD=round(ORBIT_CAP-row["estimate"],4))
-        elif row["session"] in SENSORS:
-            row.update(allocationUSD=FRONT_CAP, availableUSD=round(FRONT_CAP-row["estimate"],4))
+        elif row["session"] in SENSORS or row["session"].startswith("drive/pods/"):
+            allowance=FRONT_CAP
+            if row["session"].startswith("drive/pods/"):
+                allowance=load(base/row["session"]/"pod.json").get("allocationUSD",FRONT_CAP)
+                if not 0<allowance<=FRONT_CAP:
+                    raise ValueError("Check notebook rental allocation")
+            row.update(allocationUSD=allowance, availableUSD=round(allowance-row["estimate"],4))
     return dict(pods=items,active=sum(x["state"]=="RUNNING" for x in items),capUSD=cap,
                 estimateUSD=round(total,4),remainingUSD=round(cap-total,4),
                 throughStopsUSD=round(sum(x["untilStop"] for x in items),4),

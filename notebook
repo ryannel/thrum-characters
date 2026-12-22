@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""Open a private Thrum JupyterLab workspace, or execute the clean notebook offline."""
+import argparse
+from datetime import datetime
+import hashlib
+import os
+from pathlib import Path
+import re
+import socket
+import subprocess as sp
+import tempfile
+import time
+
+ROOT = Path(__file__).resolve().parent
+PROJECT = ROOT / ".venv/bin/python"
+HOME = ROOT / ".cache/body83/jupyter"
+PYTHON = HOME / "venv/bin/python"
+WORK = HOME / "work"
+TEMPLATE = ROOT / "notebooks/Orla.ipynb"
+REQ = ROOT / "notebooks/requirements.txt"
+
+
+def install():
+    if not PROJECT.is_file():
+        raise SystemExit("Set up the project's .venv first. See README.md.")
+    if not PYTHON.is_file():
+        sp.run([PROJECT, "-m", "venv", PYTHON.parents[1]], check=True)
+    sp.run([PYTHON, "-m", "pip", "--disable-pip-version-check", "install",
+            "--only-binary=:all:", "-r", REQ], check=True)
+
+
+def initialize():
+    if not PROJECT.is_file() or not PYTHON.is_file():
+        raise SystemExit("Run ./notebook orla --install once after setting up the project.")
+    # This prebuilt Lab and its widgets need no Node build. Keep its bundled
+    # Yarn from probing an incompatible system-wide Node or npm configuration.
+    env = dict(os.environ, THRUM_ROOT=str(ROOT), PYTHONNOUSERSITE="1",
+               PATH=str(PYTHON.parent) + os.pathsep + os.defpath)
+    for name in ("RUNPOD_API_KEY", "GOOGLE_API_KEY", "GEMINI_API_KEY", "JUPYTER_TOKEN",
+                 "JUPYTER_TOKEN_FILE", "JUPYTER_PASSWORD", "PYTHONPATH", "JUPYTER_PATH",
+                 "THRUM_NOTEBOOK_FIXTURE"):
+        env.pop(name, None)
+    for var, folder in (("JUPYTER_RUNTIME_DIR", "runtime"), ("JUPYTER_CONFIG_DIR", "config"),
+                        ("JUPYTER_DATA_DIR", "data"), ("IPYTHONDIR", "ipython"),
+                        ("JUPYTERLAB_SETTINGS_DIR", "settings"), ("JUPYTERLAB_WORKSPACES_DIR", "spaces")):
+        path = HOME / folder
+        path.mkdir(mode=0o700, parents=True, exist_ok=True)
+        env[var] = str(path)
+    WORK.mkdir(mode=0o700, parents=True, exist_ok=True)
+    prefs = HOME / "settings/@jupyterlab/apputils-extension/notification.jupyterlab-settings"
+    if not prefs.exists():
+        prefs.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        prefs.write_text('{"fetchNews":"false","checkForUpdates":false}\n')
+    return env
+
+
+def fresh_copy(path, env):
+    sp.run([PROJECT, ROOT / "notebooks/startup.py", path], cwd=ROOT, check=True,
+           env=dict(env, THRUM_OFFLINE="1"))
+
+
+def working_copy(env):
+    path = WORK / TEMPLATE.name
+    stamp = HOME / "template.sha256"
+    version = hashlib.sha256(TEMPLATE.read_bytes()).hexdigest()
+    if not path.exists() or not stamp.is_file() or stamp.read_text() != version:
+        if path.exists():
+            backup = WORK / ("Orla-" + datetime.now().strftime("%Y%m%d-%H%M%S-%f") + ".ipynb")
+            path.rename(backup)
+            print("Previous notebook preserved in", backup.name)
+        fresh_copy(path, env)
+        stamp.write_text(version)
+    return path
+
+
+def viewer(env):
+    with socket.socket() as sock:
+        sock.settimeout(1)
+        if sock.connect_ex(("127.0.0.1", 5204)) == 0:
+            return None
+    proc = sp.Popen([PROJECT, "proof/80-surface/serve.py", "--port", "5204"], cwd=ROOT,
+                    stdout=sp.DEVNULL, stderr=sp.DEVNULL, env=dict(env, THRUM_OFFLINE="1"))
+    time.sleep(.5)
+    if proc.poll() is not None:
+        print("Review links need the shared server on 127.0.0.1 port 5204.")
+    return proc
+
+
+def server(work, port):
+    return [str(PYTHON), "-m", "jupyterlab", "--ServerApp.ip=127.0.0.1",
+            "--ServerApp.root_dir=" + str(work), "--ServerApp.allow_remote_access=False",
+            "--ServerApp.port=" + str(port), "--LabApp.default_url=/lab/tree/" + TEMPLATE.name,
+            "--KernelManager.transport_encryption=auto", "--LabApp.extension_manager=readonly",
+            "--LabApp.news_url=None", "--ServerApp.port_retries=0"]
+
+
+def launch(command, env):
+    # Keep Jupyter's authenticated redirect file. Never echo its bearer URL.
+    with sp.Popen(command, cwd=WORK, env=env, stdout=sp.PIPE, stderr=sp.STDOUT, text=True) as process:
+        try:
+            for line in process.stdout:
+                if not re.search(r"token=|Authorization:", line, re.I):
+                    print(line, end="", flush=True)
+        except KeyboardInterrupt:
+            process.terminate()
+        return process.wait()
+
+
+def run_checks(env, args):
+    with tempfile.TemporaryDirectory(prefix="drive-check-", dir=HOME.parent) as tmp:
+        env.update(THRUM_OFFLINE="1", THRUM_NOTEBOOK_FIXTURE=Path(tmp).name)
+        if args.check:
+            return sp.call([PYTHON, ROOT / "notebooks/check.py", TEMPLATE], env=env, cwd=tmp)
+        return sp.call([PROJECT, ROOT / "notebooks/browser_check.py", *server(WORK, args.port)], cwd=ROOT, env=env)
+
+
+def main():
+    os.umask(0o077)
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("subject", nargs="?", choices=["orla"], default="orla")
+    cli.add_argument("--install", action="store_true", help="Install only the isolated Jupyter dependencies")
+    checks = cli.add_mutually_exclusive_group()
+    checks.add_argument("--check", action="store_true", help="Run the tracked cells in an offline kernel, no saved outputs")
+    checks.add_argument("--browser-check", action="store_true", help="Inspect a disposable offline copy in headless Chrome")
+    checks.add_argument("--preview-copy", action="store_true", help="Create a fresh Orla Studio.ipynb beside a running copy")
+    cli.add_argument("--no-browser", action="store_true")
+    cli.add_argument("--port", type=int, help="Local port, normally 8894 or 8893 for the Chrome check")
+    args = cli.parse_args()
+    if args.port is None:
+        args.port = 8893 if args.browser_check else 8894
+    if args.install:
+        install()
+        if not (args.check or args.browser_check):
+            return
+    env = initialize()
+    if args.preview_copy:
+        path = WORK / "Orla Studio.ipynb"
+        if path.exists():
+            path = WORK / ("Orla Studio-" + datetime.now().strftime("%Y%m%d-%H%M%S-%f") + ".ipynb")
+        fresh_copy(path, env)
+        print("Created private copy", path)
+        return
+    if args.check:
+        raise SystemExit(run_checks(env, args))
+    helper = viewer(env)
+    try:
+        if args.browser_check:
+            raise SystemExit(run_checks(env, args))
+        path = working_copy(env)
+        print("Opening the private copy at", path, flush=True)
+        command = server(WORK, args.port)
+        if args.no_browser:
+            command.append("--no-browser")
+        raise SystemExit(launch(command, env))
+    finally:
+        if helper and helper.poll() is None:
+            helper.terminate()
+            helper.wait(timeout=10)
+
+
+if __name__ == "__main__":
+    main()

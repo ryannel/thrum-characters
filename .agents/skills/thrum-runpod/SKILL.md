@@ -17,6 +17,8 @@ A [Global Volume](https://docs.runpod.io/storage/globalvolume/overview) is an op
 
 ## Find the session
 
+[Orla Studio](../../../notebooks/README.md) shows active Thrum rentals across controllers. A pod busy elsewhere stays read only. The local banner uses saved receipts until an explicit status check. Open the private notebook with `./notebook orla` and choose **Run → Run All Cells**. GET-only quotes choose the cheapest supported available Montréal A40 or A100. Check the displayed rate, device and time. Only the exact confirmation starts billing. Never replace a failed order with a different GPU. Studio limits a rental to the remaining ledger balance and $1.70, with reserve. Ordinary notebook work preserves its confirmed stop. **End rental** must confirm deletion even if a quote is missing. Closing Jupyter leaves an active rental running.
+
 The closed `panel` lease owns both Panel and Flush plus the extra 21 measurements on Revised. [Recheck them offline](../../../proof/83-body/COVERS.md#offline-replay). Never submit new work to a deleted rental.
 
 For the [direct covered fronts](../../../proof/83-body/COVERS.md), `--take studio` owns Studio and the subsequent wording edit `feather` on that same lease. The separate `--take panel` uses only the signed front panel, joint drawing and face from that panel. Verify the ordered digest list before transfer. Check procedural replay with `h3_source_fields.py check --take NAME`. A submitted capture, observation set and offset study have different receipts. Check each return before spending more. Never replace a failed field check with a fresh photograph automatically.

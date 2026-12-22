@@ -118,6 +118,8 @@ Run a same-size comparison first. The pinned [community sampler](https://github.
 
 ## Running and reviewing
 
+Use [Orla Studio](../../../notebooks/README.md) for user-directed experiments. Start at **Fast draft** (4.2 MP, unmeasured), use **Reference** (16.6 MP) for framing and reserve **Detail** (47.6 MP) for inspecting fine structure. Recheck the composition at each size. [Matched A40 runs](../../../proof/83-body/H3-TIMING.md) took 2.44–3.12× longer at Detail than at Reference. Record setup, transfer and render separately. Read saved timings before estimating a new take. Opening the notebook, running its cells and previewing changes are offline actions.
+
 Use [the ComfyScript study](../../../proof/83-body/h3.py) and [operating notes](../../../proof/83-body/H3-IMAGE.md). Check [elapsed time and cost at 47.6 MP](../../../proof/83-body/POSE.md#which-gpu-fits-the-current-graph). A 48 GB A40 has run the pinned two-input graph. Budget setup, rendering and transfer before renting and respect the approved data transfer, region and stop time. Check current [licence and acceptable use](https://huggingface.co/MiniMaxAI/MiniMax-H3-Image/blob/main/LICENSE) and any applicable written waiver before reuse or publication.
 
 Use [Thrum RunPod](../thrum-runpod/SKILL.md) to check existing work, budget elapsed time, verify a rolling two-hour stop and confirm deletion. Do not copy controller secrets to a GPU.

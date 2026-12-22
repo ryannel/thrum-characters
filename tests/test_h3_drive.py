@@ -1,0 +1,486 @@
+"""Orla notebook tests. All receipts, API calls and transport stay in a temporary directory."""
+import base64
+from contextlib import redirect_stdout
+from datetime import datetime, timedelta, timezone
+import io
+import os
+from pathlib import Path
+import shutil
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
+
+import numpy as np
+from PIL import Image, PngImagePlugin
+
+ROOT = Path(__file__).resolve().parents[1]
+BODY = ROOT / "proof/83-body"
+ARCHIVE = ROOT / ".cache/body83/realism/feather48"
+
+with patch.object(sys, "path", [str(BODY), str(ROOT / "pipeline"), *sys.path]), patch.dict(os.environ):
+    import h3_drive as drive
+    import h3_drive_plan as d
+    import h3_drive_pod as pods
+    import h3_drive_review as review
+    import h3_drive_worker as worker
+    import h3_session as controller
+    import pod_spend
+    import h3_field_return
+    import h3_body
+
+
+def png(size=(64, 96), colour="navy"):
+    buf = io.BytesIO()
+    metadata = PngImagePlugin.PngInfo()
+    metadata.add_text("author", "remove me")
+    Image.new("RGB", size, colour).save(buf, "PNG", pnginfo=metadata)
+    return buf.getvalue()
+
+
+class Provider:
+    """An in-memory RunPod response with direct SSH and no real credentials."""
+    def __init__(self):
+        self.pod = None
+        self.calls = []
+        self.lost_response = False
+        self.refuse_deletion = False
+
+    def request(self, method, path, body=None):
+        self.calls.append((method, path))
+        if (method, path) == ("GET", "catalog/gpus"):
+            return dict(gpus=[dict(id=controller.GPU, secure=True, price=dict(secure=.59))])
+        if method == "GET" and path.startswith("catalog/datacenters"):
+            return dict(dataCenters=[dict(id=controller.DC, podDiskPrice=dict(containerDiskPerGbMonth=.10),
+                        gpuAvailability=[dict(id=controller.GPU, availability="MEDIUM")])])
+        if (method, path) == ("GET", "pods"):
+            return dict(pods=[self.pod] if self.pod else [])
+        if (method, path) == ("POST", "pods"):
+            if self.pod or body["dataCenterIds"] != [controller.DC] or body["gpu"]["id"] != controller.GPU:
+                raise AssertionError("Unexpected rental")
+            self.pod = dict(body, id="simulation", status="RUNNING", cost=.59, dataCenterId=controller.DC,
+                            createdAt=controller.now().isoformat(), ssh=dict(direct=True))
+            if self.lost_response:
+                raise TimeoutError("Lost simulated response")
+            return dict(id="simulation")
+        if path != "pods/simulation":
+            raise AssertionError("Unexpected provider path")
+        if method == "PATCH":
+            self.pod.update(body)
+        elif method == "DELETE":
+            if self.refuse_deletion:
+                raise TimeoutError("Unknown delete receipt")
+            self.pod = None
+        elif method != "GET":
+            raise AssertionError("Unexpected call")
+        return self.pod
+
+
+class Transport:
+    """A fake SSH endpoint. Never execute a shell or put a file on a network."""
+    def __init__(self):
+        self.state = "Ready"
+        self.commands, self.sent, self.received = [], [], []
+        self.corrupt = False
+        self.archived = False
+
+    def call(self, cmd, **kwargs):
+        self.commands.append(cmd)
+        if cmd.startswith("if grep"):
+            return "Ready 93" if self.state == "Ready" and "setup.started" in cmd else self.state
+        return ""
+
+    def send(self, paths, dest=""):
+        self.sent.append(([p.name for p in paths], dest))
+
+    def receive(self, name, files, local):
+        self.received.append(tuple(files))
+        plan = d.signed_plan(name)
+        if files == d.RENDER:
+            graph = d.graph_for(name, plan["study"])
+            if self.corrupt:
+                graph["RandomNoise.0"]["inputs"]["noise_seed"] += 1
+            (local / "graph.json").write_bytes(d.encode(graph))
+            if self.archived:
+                shutil.copyfile(ARCHIVE / "image.png", local / "image.png")
+            else:
+                (local / "image.png").write_bytes(png(tuple(plan["study"]["size"])))
+            record = dict(variant=name, study=plan["study"], inputs=plan["inputs"], seed=plan["study"]["seed"],
+                          design=d.h3.DESIGN, sha256=d.h3.digest(local / "image.png"), seconds=1.5,
+                          graph=d.h3.digest(local / "graph.json"), size=plan["study"]["size"],
+                          modelLock=plan["files"]["h3-models.json"], extensions=plan["files"]["h3-turn-models.json"])
+            (local / "receipt.json").write_bytes(d.encode(record))
+        elif self.archived:
+            for file in files:
+                shutil.copyfile(ARCHIVE / "observations" / file, local / file)
+        else:
+            # Exercise the real map verifier, including the foreground control and registered grids.
+            record = d.read(d.folder(name) / "receipt.json")
+            data = dict(pose=np.zeros((63, 3), "f"))
+            for k, shape in (("", (1023, 682, 3)), ("_crop", (1024, 768, 3)), ("_control", (1024, 768, 3))):
+                for task in ("normal", "pointmap"):
+                    data[task+k] = np.zeros(shape, "f")
+            np.savez_compressed(local / "fields.npz", **data)
+            meta = dict(image=record["sha256"], view="front", models=record["extensions"],
+                        sha256=d.h3.digest(local / "fields.npz"), regions=d.grids(record["size"]),
+                        seconds=dict(normal=1, pointmap=1, pose=1))
+            (local / "fields.json").write_bytes(d.encode(meta))
+
+
+class Notebook(unittest.TestCase):
+    def setUp(self):
+        self.enterContext(redirect_stdout(io.StringIO()))
+        self.enterContext(patch.dict(os.environ, THRUM_OFFLINE="1"))
+        self.enterContext(patch.object(sys, "path", [str(BODY), str(ROOT / "pipeline"), *sys.path]))
+        self.base = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(patch.object(d, "HOME", self.base / "drive"))
+        self.enterContext(patch.object(review.bank, "BANK", self.base / "viewer"))
+        self.enterContext(patch.object(review, "BANK", self.base / "viewer/review"))
+        self.provider, self.link = Provider(), Transport()
+        for module in (controller, pods.h3_pod):
+            self.enterContext(patch.object(module, "api", self.provider.request))
+        self.enterContext(patch.object(pods, "Connection", return_value=self.link))
+        self.enterContext(patch.object(controller, "estimate", lambda: pod_spend.estimate(self.base)))
+        self.enterContext(patch.object(controller.sp, "run", self.fake_keygen))
+        if self._testMethodName != "test_private_archived_turn":
+            self.enterContext(patch.object(d, "assets", self.fake_assets))
+            self.enterContext(patch.object(d, "pose", self.fake_pose))
+        past = self.base / "orbit"
+        past.mkdir()
+        t = datetime.now(timezone.utc) - timedelta(days=1)
+        for file in ("requested.json", "pod.json"):
+            (past / file).write_bytes(d.encode(dict(id="prior", name="prior")))
+        (past / "billing.json").write_bytes(d.encode(dict(name="prior", createdAt=t.isoformat(),
+            stopAt=(t + timedelta(hours=2)).isoformat(), status="RUNNING", dataCenterId=controller.DC, cost=.59)))
+        (past / "deleted.json").write_bytes(d.encode(dict(id="prior", verified=(t+timedelta(minutes=40)).isoformat())))
+
+    def fake_keygen(self, command, **kwargs):
+        self.assertEqual(command[0], "ssh-keygen")
+        key = Path(command[command.index("-f") + 1])
+        key.with_suffix(".pub").write_text("simulated-public-key")
+
+    def fake_assets(self, source, face_ref=""):
+        path = d.HOME / "inputs"
+        return (d.put(path / "signed.png", png()),
+                d.reference("face", face_ref) if face_ref else d.put(path / "detail.png", png(colour="green")))
+
+    def fake_pose(self, view, pose_ref=""):
+        return d.reference("pose", pose_ref) if pose_ref else d.put(d.HOME / "guides" / (view+".png"), png(colour="grey"))
+
+    def online(self, action, **kwargs):
+        # Both controller API references, SSH and key creation are isolated above.
+        with patch.dict(os.environ, THRUM_OFFLINE=""):
+            return pods.run(action, **kwargs)
+
+    def rent(self):
+        ticket = self.online("quote")["quote"]["code"]
+        self.online("start", ticket=ticket, confirm=pods.START)
+        self.session = pods.current().name
+        self.online("install", session=self.session)
+        self.online("progress", session=self.session)
+        self.assertEqual(pods.snapshot()["setup"], "Ready")
+        self.assertEqual(self.link.sent[0], (list(d.WORKER), ""))
+
+    def launch(self, plan):
+        return self.online("render", session=self.session, job=plan["job"], confirm=plan["graph"])
+
+    def test_run_all_only_opens_local_inputs_and_never_uses_an_online_action(self):
+        for action in ("open", "prepare"):
+            self.assertTrue(drive.process(action, {})["ok"])
+        self.assertEqual(self.provider.calls, [])
+        self.assertEqual(self.link.sent, [])
+        for action in pods.ONLINE:
+            result = drive.process(action, {})
+            self.assertFalse(result["ok"])
+            self.assertIn("disabled", result["message"])
+        self.assertEqual(self.provider.calls, [])
+        self.assertEqual(self.link.sent, [])
+        self.assertNotIn("sensitive", drive.describe_error(RuntimeError("RunPod GET X 400: sensitive")))
+        self.assertNotIn("sensitive", drive.describe_error(TimeoutError("sensitive")))
+
+    def test_resolutions_only_change_canvas_and_output(self):
+        plans = [d.prepare(resolution=k) for k in d.SIZES]
+        self.assertEqual(plans[0], d.prepare())
+        self.assertEqual(len({p["job"] for p in plans}), 3)
+        self.assertEqual(len({p["graph"] for p in plans}), 3)
+        expected = []
+        for plan, size in zip(plans, ((1664,2496), (3328,4992), (5632,8448)), strict=True):
+            self.assertTrue(all(v % 32 == 0 for v in size))
+            graph = d.graph_for(plan["job"], plan["study"])
+            self.assertEqual(plan["study"]["size"], list(size))
+            self.assertEqual(plan["inputs"], plans[0]["inputs"])
+            self.assertEqual(plan["study"]["guides"], ["signed.png", "pose.png", "detail.png"])
+            node = graph["MiniMaxH3ImageConditioning.0"]["inputs"]
+            self.assertEqual((node.pop("width"), node.pop("height")), size)
+            graph["SaveImage.0"]["inputs"].pop("filename_prefix")
+            expected.append(graph)
+        self.assertEqual(expected[0], expected[1])
+        self.assertEqual(expected[0], expected[2])
+        self.assertEqual(d.grids(d.SIZES["detail"]), h3_field_return.REGIONS)
+        with self.assertRaises(ValueError):
+            d.prepare(resolution="arbitrary")
+
+    def test_inputs_stay_covered_and_ordered(self):
+        self.assertEqual(set(d.SOURCES), {"sheet", "simple", "panel", "local"})
+        with self.assertRaises(ValueError):
+            d.prepare(source="head")
+        for view in d.CAMERAS:
+            text = d.wording(view, "sheet", d.LOOK, d.LIGHT)
+            self.assertIn("adult woman", text)
+            self.assertIn("opaque", text)
+            self.assertIn("swim top", text)
+            self.assertIn("swim briefs", text)
+            self.assertIn("hairless", text.lower())
+            self.assertEqual("<Picture 3>" in text, view == "front")
+        for text in ("nude", "body paint", "see-through", "teen", "replace <Picture 1>"):
+            with self.assertRaises(ValueError):
+                d.prepare(direction=text)
+        with self.assertRaisesRegex(ValueError, "covered front"):
+            d.prepare(view="left")
+        with self.assertRaisesRegex(ValueError, "saved notebook take"):
+            d.folder("../another-input")
+
+    def test_local_import_explicit_clean_and_bound_to_role(self):
+        data = base64.b64encode(png()).decode()
+        with self.assertRaises(ValueError):
+            d.add_reference("face", data, False)
+        with self.assertRaises(ValueError):
+            d.add_reference("whole", data, True)
+        with self.assertRaises(ValueError):
+            d.reference("face", "../outside")
+        face = d.add_reference("face", data, True)
+        self.assertNotIn(b"remove me", d.reference("face", face).read_bytes())
+        with self.assertRaises(FileNotFoundError):
+            d.reference("pose", face)
+        pose = d.add_reference("pose", base64.b64encode(png(colour="grey")).decode(), True)
+        plan = d.prepare(source="local", pose_ref=pose, face_ref=face)
+        self.assertEqual(plan["study"]["guides"], ["signed.png", "pose.png", "local.png"])
+        self.assertEqual(plan["inputs"]["local.png"], face)
+        self.assertEqual(plan["inputs"]["pose.png"], pose)
+        self.assertEqual(self.provider.calls, [])
+        self.assertEqual(self.link.sent, [])
+        self.rent()
+        d.reference("pose", pose).write_bytes(png(colour="black"))
+        calls = self.provider.calls.copy()
+        with self.assertRaisesRegex(ValueError, "reference changed"):
+            self.launch(plan)
+        self.assertEqual(self.provider.calls, calls)
+        self.assertEqual(len(self.link.sent), 1)
+
+    def test_old_preview_hidden_and_prepared_take_fails_closed(self):
+        plan = d.prepare()
+        root = d.folder(plan["job"])
+        old = d.folder("drive_front_717b8e6ddbe5e3ab")
+        d.put(old / "plan.json", d.encode({"schema": 1}))
+        self.assertEqual([x["job"] for x in drive.list_takes()], [plan["job"]])
+        with self.assertRaisesRegex(ValueError, "Older preview"):
+            d.signed_plan(old.name)
+        self.rent()
+        calls = self.provider.calls.copy()
+        with self.assertRaisesRegex(ValueError, "exact preview"):
+            self.online("render", session=self.session, job=plan["job"], confirm="old-graph")
+        with self.assertRaisesRegex(ValueError, "local receipts"):
+            self.online("render", session="other", job=plan["job"], confirm=plan["graph"])
+        (root / "inputs/pose.png").write_bytes(png(colour="purple"))
+        with self.assertRaisesRegex(ValueError, "ordered references"):
+            self.launch(plan)
+        self.assertEqual(self.provider.calls, calls)
+        self.assertEqual(len(self.link.sent), 1)
+
+    def test_quote_recovery_status_and_confirmed_delete(self):
+        offer = self.online("quote")["quote"]
+        self.assertAlmostEqual(offer["hourly"], .615)
+        for actual, confirm in ((offer["code"], "yes"), ("stale", pods.START)):
+            with self.assertRaises(ValueError):
+                self.online("start", ticket=actual, confirm=confirm)
+        with patch.object(controller, "now", return_value=controller.now()+timedelta(seconds=301)):
+            with self.assertRaisesRegex(ValueError, "Refresh the quote"):
+                self.online("start", ticket=offer["code"], confirm=pods.START)
+        self.assertNotIn(("POST", "pods"), self.provider.calls)
+        self.provider.lost_response = True
+        with self.assertRaises(TimeoutError):
+            self.online("start", ticket=offer["code"], confirm=pods.START)
+        state = pods.snapshot()
+        self.assertEqual(state["state"], "Recover")
+        session = state["session"]
+        with self.assertRaisesRegex(ValueError, "Reconnect"):
+            self.online("start", ticket=offer["code"], confirm=pods.START)
+        self.online("recover", session=session)
+        self.online("status", session=session)
+        self.assertEqual(self.provider.calls.count(("POST", "pods")), 1)
+        self.assertFalse(any(m == "PATCH" for m, _ in self.provider.calls))
+        self.assertEqual(pods.snapshot()["state"], "RUNNING")
+        with self.assertRaisesRegex(ValueError, "Confirm the pod"):
+            self.online("delete", session=session, confirm="other")
+        self.provider.refuse_deletion = True
+        with self.assertRaises(TimeoutError):
+            self.online("delete", session=session, confirm=state["name"])
+        self.assertIsNotNone(pods.current())
+        self.provider.refuse_deletion = False
+        self.online("delete", session=session, confirm=state["name"])
+        self.assertEqual(self.provider.calls[-1], ("GET", "pods/simulation"))
+        self.assertIsNone(pods.current())
+        self.assertTrue(pod_spend.estimate(self.base)["verifiedClosed"])
+        with self.assertRaisesRegex(ValueError, "local receipts"):
+            self.online("delete", session=session, confirm=state["name"])
+
+    def test_duplicate_and_invalid_collection_never_regenerate(self):
+        plan = d.prepare()
+        self.rent()
+        with self.assertRaisesRegex(ValueError, "already requested"):
+            self.online("install", session=self.session)
+        self.launch(plan)
+        self.assertEqual(self.link.sent[-1], (plan["study"]["guides"], "ComfyUI/input/"))
+        with self.assertRaisesRegex(ValueError, "previous task"):
+            self.launch(plan)
+        with self.assertRaisesRegex(ValueError, "pending work"):
+            self.online("delete", session=self.session, confirm=pods.snapshot()["name"])
+        with self.assertRaisesRegex(ValueError, "confirmed failed"):
+            self.online("dismiss", session=self.session, confirm=plan["job"])
+        self.link.corrupt = True
+        with self.assertRaisesRegex(ValueError, "graph"):
+            self.online("collect", session=self.session)
+        self.assertIsNotNone(pods.snapshot()["active"])
+        self.assertFalse((d.folder(plan["job"]) / "receipt.json").exists())
+        self.link.corrupt = False
+        self.online("collect", session=self.session)
+        self.assertIsNone(pods.snapshot()["active"])
+        with self.assertRaisesRegex(ValueError, "Already requested"):
+            self.launch(plan)
+        with self.assertRaisesRegex(ValueError, "Nothing pending"):
+            self.online("collect", session=self.session)
+        self.assertEqual(sum("nohup env/bin/python -u h3_drive_worker.py" in s for s in self.link.commands), 1)
+        self.assertFalse(any(m == "PATCH" for m, _ in self.provider.calls))
+
+    def test_interrupted_task_needs_positive_failure_and_keeps_receipt(self):
+        plan = d.prepare()
+        self.rent()
+        self.launch(plan)
+        with self.assertRaises(ValueError):
+            self.online("interrupt", session=self.session, confirm="different")
+        self.online("interrupt", session=self.session, confirm=plan["job"])
+        self.assertIn("queue_running", self.link.commands[-1])
+        self.link.state = "Unknown"
+        with self.assertRaises(ValueError):
+            self.online("dismiss", session=self.session, confirm=plan["job"])
+        self.link.state = "Failed"
+        self.online("dismiss", session=self.session, confirm=plan["job"])
+        self.assertIsNone(pods.snapshot()["active"])
+        with self.assertRaisesRegex(ValueError, "Already requested"):
+            self.launch(plan)
+
+
+    def test_map_collection_draft_selection_and_offline_export(self):
+        plan = d.prepare()
+        root = d.folder(plan["job"])
+        self.rent()
+        self.launch(plan)
+        self.online("collect", session=self.session)
+        render_time = d.read(root / "render-timing.json")
+        self.assertEqual(render_time["render"], 1.5)
+        self.assertEqual(render_time["setup"], 93)
+        self.assertEqual(set(render_time), {"setup", "upload", "render", "download", "validation"})
+        actual = d.h3.digest(root / "image.png")
+        params = dict(session=self.session, job=plan["job"], inspected=actual)
+        with self.assertRaisesRegex(ValueError, "exact photograph"):
+            self.online("measure", **params, confirm="stale")
+        with self.assertRaisesRegex(ValueError, "Detail"):
+            self.online("measure", **params, confirm=actual, detail=True)
+        self.online("measure", **params, confirm=actual)
+        self.online("collect", session=self.session)
+        self.assertEqual(d.verified(plan["job"], maps=True), plan)
+        self.assertEqual(set(d.read(root / "measure-timing.json")),
+                         {"setup", "upload", "pose", "normal", "pointmap", "download", "validation"})
+        self.online("delete", session=self.session, confirm=pods.snapshot()["name"])
+        calls = self.provider.calls.copy()
+        expected = dict(key="a"*64, links={"Review": "http://127.0.0.1:5204/references/"}, warning=None)
+        with patch.object(review, "publish", return_value=expected):
+            with self.assertRaises(ValueError):
+                review.select(plan["job"], "a"*64, [], "not checked")
+            with self.assertRaises(ValueError):
+                review.select(plan["job"], "b"*64, review.CHECKS, "wrong link")
+            with self.assertRaises(ValueError):
+                review.select("feather48", "a"*64, review.CHECKS, "archive")
+            review.select(plan["job"], "a"*64, review.CHECKS, "test observation only")
+            left = d.prepare(view="left", resolution="reference")
+            self.assertEqual(left["anchor"], plan["job"])
+            self.assertEqual(left["study"]["guides"], ["front.png", "pose.png"])
+            self.assertEqual(left["inputs"]["front.png"], actual)
+            path = Path(review.export()["path"])
+            self.assertFalse(d.read(path)["approved"])
+            self.assertEqual(len(d.read(path)["missing"]), 9)
+            self.assertEqual(review.replay(path), expected["links"])
+            for change in ({"approved":True}, {"front":"stale"}, {"missing":[]}):
+                payload = d.encode(dict(d.read(path), **change))
+                changed = d.put(path.with_name(d.sha(payload) + ".json"), payload)
+                with self.assertRaises(ValueError):
+                    review.replay(changed)
+            for change in ({"auxiliary":True}, {"angle":[45, 0]}, {"checks":[]}, {"size":[640, 960]}):
+                altered = d.read(path)
+                altered["frames"][0].update(change)
+                payload = d.encode(altered)
+                changed = d.put(path.with_name(d.sha(payload) + ".json"), payload)
+                with self.assertRaises(ValueError):
+                    review.replay(changed)
+            (root / "image.png").write_bytes(png())
+            with self.assertRaises(ValueError):
+                review.replay(path)
+        self.assertEqual(self.provider.calls, calls)
+
+    def test_continuous_swim_top_and_briefs_are_measured_separately(self):
+        mask = np.zeros((320, 260), bool)
+        mask[35:105, 50:210] = True
+        mask[175:280, 55:205] = True
+        field = np.zeros((*mask.shape, 3), "f")
+        field[:,:,2] = 1
+        check = review.cover_edges(field, field[:,:,2], mask, np.ones_like(mask))
+        self.assertEqual(list(check), ["Upper", "Waist", "Lower"])
+        self.assertTrue(all(v["count"] > 30 for v in check.values()))
+        for view in ("Front", "Left", "L 45", "Rear", "Right", "High"):
+            query = parse_qs(urlsplit(review.href("a"*64, view, signed=True)).query)
+            self.assertEqual(query["u"], [view if view in ("Front", "Left", "L 45", "Rear") else "Front"])
+            self.assertEqual(query["v"], [view])
+
+    def test_worker_stops_on_graph_mismatch_before_execution(self):
+        p = d.prepare()
+        graph = d.graph_for(p["job"], p["study"])
+        with patch.object(d.h3, "graph", return_value=graph), patch.object(d.h3, "render") as render:
+            self.assertEqual(worker.check_graph(p["job"], p, {}), graph)
+            graph["BasicScheduler.0"]["inputs"]["steps"] = 7
+            with self.assertRaisesRegex(ValueError, "different graph"):
+                worker.check_graph(p["job"], p, {})
+            render.assert_not_called()
+
+    @unittest.skipUnless(os.getenv("THRUM_DRIVE_ARCHIVE") == "1", "Optional private archive integration")
+    def test_private_archived_turn(self):
+        # Exercise the real receivers, maps, comparisons and sculpt handoff on a private
+        # fixture. No invented receipts enter the working bank or any exported result.
+        self.link.archived = True
+        control = d.read(ARCHIVE / "receipt.json")
+        original = d.read(ARCHIVE / "graph.json")
+        rebuilt = d.graph_for("feather48", control["study"])
+        self.assertEqual(d.graph_hash(original), d.graph_hash(rebuilt))
+        plan = d.prepare(resolution="detail")
+        self.assertEqual(plan["inputs"], control["inputs"])
+        self.rent()
+        self.launch(plan)
+        self.online("collect", session=self.session)
+        photo = drive.review(plan["job"])["review"]
+        self.assertFalse(photo["mapped"])
+        self.online("measure", session=self.session, job=plan["job"], inspected=photo["sha"], confirm=photo["sha"])
+        self.online("collect", session=self.session)
+        self.online("delete", session=self.session, confirm=pods.snapshot()["name"])
+        calls = self.provider.calls.copy()
+        mapped = drive.review(plan["job"])["review"]
+        self.assertTrue(mapped["mapped"])
+        self.assertIn("Waist", mapped["edges"])
+        self.assertEqual(mapped["sha"], control["sha256"])
+        review.select(plan["job"], mapped["key"], review.CHECKS, "temporary local simulation")
+        path = Path(review.export()["path"])
+        self.assertEqual(review.replay(path), mapped["links"])
+        self.assertEqual(self.provider.calls, calls)
+
+
+if __name__ == "__main__":
+    unittest.main()

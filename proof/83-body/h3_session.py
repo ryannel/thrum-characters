@@ -23,12 +23,13 @@ ORBIT = CACHE.parent / "orbit"
 FRONT = CACHE.parent / "front-fields"
 NATIVE = CACHE.parent / "front-native"
 RESPONSE = CACHE.parent / "front-response"
+URGT = CACHE.parent / "front-urgt"
 SOURCE_STUDY = CACHE.parent / "front-source"
 PLAIN_STUDY = CACHE.parent / "front-plain"
 RIG_STUDY = CACHE.parent / "front-rig"
 TAKES={name:CACHE.parent/("front-"+name) for name in CAPTURES}
 ISOLATED=(SOURCE_STUDY,PLAIN_STUDY,RIG_STUDY,*TAKES.values())
-MEASUREMENTS = (FRONT, NATIVE, RESPONSE, *ISOLATED)
+MEASUREMENTS = (FRONT, NATIVE, RESPONSE, *ISOLATED, URGT)
 ART = CACHE.parent / "turn"
 GPU, DC = "NVIDIA A40", "CA-MTL-1"
 DISK, LIMIT, HOURS = 180, .59, 2
@@ -59,8 +60,20 @@ def read(path):
 
 
 def lease(start, current):
+    if ROOT == TAKES.get("drive"):
+        # Use the same price and remaining-allocation limits quoted in Studio.
+        return min(current + timedelta(hours=HOURS), start + timedelta(minutes=drive_limit(FRONT_CAP,LIMIT)))
+    if ROOT == URGT and GPU == "NVIDIA H100 80GB HBM3":
+        # A two-hour reservation would exceed the balance. End after 20 minutes
+        # even if a controller requests renewal, with room for transfer cleanup.
+        return start + timedelta(minutes=20)
     limit = 140 if ROOT in MEASUREMENTS else 630 if ROOT==ORBIT else MAX_MINUTES
     return min(current + timedelta(hours=HOURS), start + timedelta(minutes=limit))
+
+
+def drive_limit(allowance, max_rate):
+    """Whole minutes at the quoted ceiling, including disk and readback tolerance."""
+    return min(140,int(60*(allowance-RESERVE)/(max_rate+.03+DISK*MONTHLY/720)))
 
 
 def remaining_deadline(start, cost):
@@ -85,21 +98,34 @@ def remaining_deadline(start, cost):
     return start + timedelta(seconds=seconds)
 
 
-def quote():
-    gpu = next(g for g in api("GET", "catalog/gpus")["gpus"] if g["id"] == GPU)
-    dc = next(c for c in api("GET", "catalog/datacenters?include=GPU_AVAILABILITY")["dataCenters"]
-              if c["id"] == DC)
+def price_at(gpus,sites,gpu_id,dc_id,limit):
+    gpu = next((g for g in gpus if g["id"] == gpu_id),None)
+    dc = next((c for c in sites if c["id"] == dc_id),None)
+    if not gpu or not dc or not gpu.get("secure"):
+        return None
     rate = float(gpu["price"]["secure"])
     disk = float(dc["podDiskPrice"]["containerDiskPerGbMonth"])
-    stock = [g["availability"] for g in dc.get("gpuAvailability", []) if g["id"] == GPU]
-    print(GPU, DC, stock, "USD/h", round(rate + disk * DISK / 720, 4), flush=True)
-    if not gpu["secure"] or not 0 < rate <= LIMIT or not 0 <= disk <= .1 or stock not in (
+    stock = [g["availability"] for g in dc.get("gpuAvailability", []) if g["id"] == gpu_id]
+    if not 0 < rate <= limit or not 0 <= disk <= MONTHLY or stock not in (
             ["LOW"], ["MEDIUM"], ["HIGH"]):
+        return None
+    print(gpu_id, dc_id, stock, "USD/h", round(rate + disk * DISK / 720, 4), flush=True)
+    return rate
+
+
+def catalog():
+    return (api("GET", "catalog/gpus")["gpus"],
+            api("GET", "catalog/datacenters?include=GPU_AVAILABILITY")["dataCenters"])
+
+
+def quote():
+    rate=price_at(*catalog(),GPU,DC,LIMIT)
+    if rate is None:
         raise RuntimeError("Requote or check regional availability before creating")
     return rate
 
 
-def create():
+def create(*, max_rate=LIMIT):
     ROOT.mkdir(mode=0o700, parents=True, exist_ok=True)
     if (ROOT / "requested.json").exists():
         raise FileExistsError("One request only. Use recover for a lost response.")
@@ -113,16 +139,21 @@ def create():
         if not prior["verifiedClosed"] or prior["estimateUSD"]>CAP:
             raise RuntimeError("Check prior charges and closure")
     price = quote()
+    if price > max_rate:
+        raise RuntimeError("New price exceeds the accepted quote. Check the latest price.")
     key = ROOT / "ssh"
     if not key.exists():
         sp.run(["ssh-keygen", "-q", "-t", "ed25519", "-f", key, "-N", "", "-C", "orla-turn"], check=True)
     start = now()
     prefix={ORBIT: "orla-orbit-", FRONT: "orla-front-", NATIVE: "orla-native-",
             RESPONSE: "orla-response-", SOURCE_STUDY: "orla-source-",
-            PLAIN_STUDY: "orla-plain-", RIG_STUDY: "orla-rig-",
+            PLAIN_STUDY: "orla-plain-", RIG_STUDY: "orla-rig-", URGT: "orla-urgt-",
             **{folder:"orla-"+name+"-" for name,folder in TAKES.items()}}.get(ROOT, "orla-turn-")
     req = dict(name=prefix + secrets.token_hex(6), requested=start.isoformat(),
                rate=price, stopAt=lease(start, start).isoformat())
+    if ROOT == URGT or ROOT == TAKES.get("drive"):
+        req["gpu"] = GPU
+        req["site"] = DC
     if ROOT==ORBIT:
         req["allocationUSD"]=ORBIT_CAP
     if ROOT in MEASUREMENTS:
@@ -202,8 +233,10 @@ def _verify(active=False, renew=False, *, fit=False, single=None):
     start = datetime.fromisoformat(p["requested"])
     if not data or data.get("id") != p["id"] or data["name"] != p["name"]:
         raise RuntimeError("Pod missing or changed")
+    notebook = ROOT == TAKES.get("drive")
+    ceiling = LIMIT if notebook else LIMIT + .03
     if (data["dataCenterId"] != DC or data["gpu"]["id"] != GPU or data["gpu"]["count"] != 1
-            or data["cloud"] != "SECURE" or not 0 < float(data["cost"]) <= LIMIT + .03
+            or data["cloud"] != "SECURE" or not 0 < float(data["cost"]) <= ceiling
             or data.get("locked") or not data.get("stopAt")):
         raise ValueError("Invalid placement, price, lock or missing shutdown")
     stop = datetime.fromisoformat(data["stopAt"])
@@ -214,7 +247,10 @@ def _verify(active=False, renew=False, *, fit=False, single=None):
         target = min(target, remaining_deadline(start, data["cost"]))
         if stop > target:
             raise RuntimeError("Cost ceiling reached. Retrieve results and terminate.")
-    if active and (renew or target - stop >= timedelta(minutes=10)) and target > stop:
+    # Studio quotes a specific expiry. A normal render or map request there
+    # must leave it untouched, even during a long notebook session.
+    auto = not notebook and target - stop >= timedelta(minutes=10)
+    if active and (renew or auto) and target > stop:
         if data.get("status") != "RUNNING":
             raise RuntimeError("Cannot renew an inactive pod")
         api("PATCH", path, {"stopAt": target.isoformat()})

@@ -1,0 +1,124 @@
+{
+  "BasicGuider.0": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "conditioning": [
+        "MiniMaxH3ImageConditioning.0",
+        0
+      ],
+      "model": [
+        "UNETLoader.0",
+        0
+      ]
+    }
+  },
+  "BasicScheduler.0": {
+    "class_type": "BasicScheduler",
+    "inputs": {
+      "denoise": 1.0,
+      "model": [
+        "UNETLoader.0",
+        0
+      ],
+      "scheduler": "simple",
+      "steps": 6
+    }
+  },
+  "CLIPLoader.0": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+      "device": "default",
+      "type": "minimax"
+    }
+  },
+  "MiniMaxH3ImageConditioning.0": {
+    "class_type": "MiniMaxH3ImageConditioning",
+    "inputs": {
+      "clip": [
+        "CLIPLoader.0",
+        0
+      ],
+      "height": 8448,
+      "vae": [
+        "VAELoader.0",
+        0
+      ],
+      "width": 5632
+    }
+  },
+  "RandomNoise.0": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": 12345
+    }
+  },
+  "SamplerCustomAdvanced.0": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "guider": [
+        "BasicGuider.0",
+        0
+      ],
+      "latent_image": [
+        "MiniMaxH3ImageConditioning.0",
+        1
+      ],
+      "noise": [
+        "RandomNoise.0",
+        0
+      ],
+      "sampler": [
+        "SamplerLCM.0",
+        0
+      ],
+      "sigmas": [
+        "BasicScheduler.0",
+        0
+      ]
+    }
+  },
+  "SamplerLCM.0": {
+    "class_type": "SamplerLCM",
+    "inputs": {
+      "noise_clip_std": 0.0,
+      "s_noise": 1.1,
+      "s_noise_end": 0.9
+    }
+  },
+  "SaveImage.0": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "VAEDecode.0",
+        0
+      ]
+    }
+  },
+  "UNETLoader.0": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "minimax_h3_image_pruned_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "VAEDecode.0": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "SamplerCustomAdvanced.0",
+        0
+      ],
+      "vae": [
+        "VAELoader.0",
+        0
+      ]
+    }
+  },
+  "VAELoader.0": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "minimax_h3_image_vae_fp16.safetensors"
+    }
+  }
+}

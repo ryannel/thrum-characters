@@ -1,0 +1,172 @@
+{
+  "matched": [
+    {
+      "larger": {
+        "guides": 2,
+        "megapixels": 47.579,
+        "name": "photo48",
+        "receipt": "db0502a4fe521522d7fcb48b04a06cd4cb0eb8da735fe2621992660d4de52530",
+        "sampler": "lcm",
+        "seconds": 249.571,
+        "seed": 12345,
+        "size": [
+          5632,
+          8448
+        ],
+        "targetTokens": 46464
+      },
+      "ratio": 2.4396,
+      "smaller": {
+        "guides": 2,
+        "megapixels": 16.613,
+        "name": "photo16",
+        "receipt": "d7f9cf30a0e5126a34922b2736a6a85456c34b29fd027200adbca038562345ba",
+        "sampler": "lcm",
+        "seconds": 102.301,
+        "seed": 12345,
+        "size": [
+          3328,
+          4992
+        ],
+        "targetTokens": 16224
+      }
+    },
+    {
+      "larger": {
+        "guides": 1,
+        "megapixels": 47.579,
+        "name": "clean48_rear",
+        "receipt": "8ee46fc2dece4f169fb960d98632097bd1998e643cb00939e1f20b6454e0c71d",
+        "sampler": "euler",
+        "seconds": 273.526,
+        "seed": 12345,
+        "size": [
+          5632,
+          8448
+        ],
+        "targetTokens": 46464
+      },
+      "ratio": 3.1229,
+      "smaller": {
+        "guides": 1,
+        "megapixels": 16.613,
+        "name": "clean16_rear",
+        "receipt": "0ab564fe25c5febb5591cc56d9f9bb361ae44bee83c879ce564f893bfccf6a47",
+        "sampler": "euler",
+        "seconds": 87.588,
+        "seed": 12345,
+        "size": [
+          3328,
+          4992
+        ],
+        "targetTokens": 16224
+      }
+    },
+    {
+      "larger": {
+        "guides": 1,
+        "megapixels": 47.579,
+        "name": "active48",
+        "receipt": "61a6bc03c399fcdfe29045574ffa96b8e53ae46c4e060d5097dbae3ba5e89a22",
+        "sampler": "texture",
+        "seconds": 329.93,
+        "seed": 12345,
+        "size": [
+          5632,
+          8448
+        ],
+        "targetTokens": 46464
+      },
+      "ratio": 3.0417,
+      "smaller": {
+        "guides": 1,
+        "megapixels": 16.613,
+        "name": "active16",
+        "receipt": "2669a80807d7bbc2f8d8b4fa2f17aaf2590f398c02690ef03138b8b2de858336",
+        "sampler": "texture",
+        "seconds": 108.47,
+        "seed": 12345,
+        "size": [
+          3328,
+          4992
+        ],
+        "targetTokens": 16224
+      }
+    }
+  ],
+  "modelGiB": 45.904,
+  "schema": 1,
+  "threeInputs": [
+    {
+      "guides": 3,
+      "megapixels": 47.579,
+      "name": "feather48",
+      "receipt": "c153a9c7931a16be562cd0e8d5870d91f523cef795f1dd2ed2bc0093be979c0a",
+      "sampler": "lcm",
+      "seconds": 318.68,
+      "seed": 12345,
+      "size": [
+        5632,
+        8448
+      ],
+      "targetTokens": 46464
+    },
+    {
+      "guides": 3,
+      "megapixels": 47.579,
+      "name": "flush48",
+      "receipt": "e78eefc1c7ddd43efc5e8da8ba461a1db2b4fb65dc6bc411e615c905d797f1d5",
+      "sampler": "lcm",
+      "seconds": 318.763,
+      "seed": 12345,
+      "size": [
+        5632,
+        8448
+      ],
+      "targetTokens": 46464
+    },
+    {
+      "guides": 3,
+      "megapixels": 47.579,
+      "name": "focus48",
+      "receipt": "51f5b434fb1a0bf6e0b16134f4fcf25600644068b5f8b9f69d3594b413d03348",
+      "sampler": "lcm",
+      "seconds": 300.719,
+      "seed": 12345,
+      "size": [
+        5632,
+        8448
+      ],
+      "targetTokens": 46464
+    },
+    {
+      "guides": 3,
+      "megapixels": 47.579,
+      "name": "panel48",
+      "receipt": "61d97d4488cda4d592828eefee802333c3a69ed604aad428bcf6db920d3de627",
+      "sampler": "lcm",
+      "seconds": 290.217,
+      "seed": 12345,
+      "size": [
+        5632,
+        8448
+      ],
+      "targetTokens": 46464
+    },
+    {
+      "guides": 3,
+      "megapixels": 47.579,
+      "name": "studio48",
+      "receipt": "92980e8dc000b5a7fcdaf46e97c2a5dfff9fc7fe243ccd0f79962f665efb7c07",
+      "sampler": "lcm",
+      "seconds": 303.787,
+      "seed": 12345,
+      "size": [
+        5632,
+        8448
+      ],
+      "targetTokens": 46464
+    }
+  ],
+  "threeMedianSeconds": 303.787
+}
