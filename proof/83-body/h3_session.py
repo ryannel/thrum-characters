@@ -22,7 +22,8 @@ ROOT = CACHE.parent / "turn"
 ORBIT = CACHE.parent / "orbit"
 FRONT = CACHE.parent / "front-fields"
 NATIVE = CACHE.parent / "front-native"
-MEASUREMENTS = (FRONT, NATIVE)
+RESPONSE = CACHE.parent / "front-response"
+MEASUREMENTS = (FRONT, NATIVE, RESPONSE)
 ART = CACHE.parent / "turn"
 GPU, DC = "NVIDIA A40", "CA-MTL-1"
 DISK, LIMIT, HOURS = 180, .59, 2
@@ -53,7 +54,7 @@ def read(path):
 
 
 def lease(start, current):
-    limit = {ORBIT: 630, FRONT: 140, NATIVE: 140}.get(ROOT, MAX_MINUTES)
+    limit = 140 if ROOT in MEASUREMENTS else 630 if ROOT==ORBIT else MAX_MINUTES
     return min(current + timedelta(hours=HOURS), start + timedelta(minutes=limit))
 
 
@@ -111,7 +112,8 @@ def create():
     if not key.exists():
         sp.run(["ssh-keygen", "-q", "-t", "ed25519", "-f", key, "-N", "", "-C", "orla-turn"], check=True)
     start = now()
-    prefix={ORBIT: "orla-orbit-", FRONT: "orla-front-", NATIVE: "orla-native-"}.get(ROOT, "orla-turn-")
+    prefix={ORBIT: "orla-orbit-", FRONT: "orla-front-", NATIVE: "orla-native-",
+            RESPONSE: "orla-response-"}.get(ROOT, "orla-turn-")
     req = dict(name=prefix + secrets.token_hex(6), requested=start.isoformat(),
                rate=price, stopAt=lease(start, start).isoformat())
     if ROOT==ORBIT:
@@ -290,7 +292,7 @@ def connect(action, items, after=None):
     probes={"probeinstall","probeverify","probelog","probeinput","probereturn"}
     if ROOT!=FRONT and action in {"correct4k","maps4k","relative","rangelog","ranges"}|probes:
         raise ValueError("Use the dedicated front worker")
-    if ROOT == FRONT:
+    if ROOT in (FRONT, RESPONSE):
         if not (items or after) and action in probes:
             from h3_front_clean import remote
             remote(action,ROOT,verify(active=action in {"probeinstall","probeverify","probeinput"}))
@@ -313,7 +315,10 @@ def connect(action, items, after=None):
                 time.sleep(10)
                 endpoint = verify(active=True)
         if action != "renew":
-            from h3_front_sensor import remote
+            if ROOT == RESPONSE:
+                from h3_front_response import remote
+            else:
+                from h3_front_sensor import remote
             remote(action, ROOT, endpoint)
         return
     if action in ("regions","tiles"):
@@ -634,6 +639,7 @@ if __name__ == "__main__":
     job.add_argument("--orbit",action="store_true",help="Use the separate Orla turnaround rental")
     job.add_argument("--front",action="store_true",help="Front fields only, within the Orla budget")
     job.add_argument("--native",action="store_true",help="One-photo model comparisons inside the Orla budget")
+    job.add_argument("--response",action="store_true",help="Same-photo sampling and colour sensitivity inside the Orla budget")
     cli.add_argument("--after", help="Require FINISHED in the named pod log before a planned batch")
     args = cli.parse_args()
     if args.orbit:
@@ -642,6 +648,8 @@ if __name__ == "__main__":
         ROOT=FRONT
     if args.native:
         ROOT=NATIVE
+    if args.response:
+        ROOT=RESPONSE
     if args.action == "terminate":
         terminate(ROOT)
     elif args.action in {"create", "recover", "quote", "status"}:

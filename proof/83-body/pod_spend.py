@@ -14,8 +14,9 @@ CAP=3.
 ORBIT_CAP=7.  # $10 total, preserving the original $3 allocation separately
 FRONT_CAP=1.70  # A sublimit inside the remaining $10. Never add to the total.
 # Ephemeral container GB and the rate ceiling used at placement.
+SENSORS=("front-fields","front-native","front-response")
 SESSIONS={"h3":("A100 80 GB",160),"turn":("A40 48 GB",180),"orbit":("A40 48 GB",180),
-          "front-fields":("A40 48 GB",180),"front-native":("A40 48 GB",180)}
+          **{key:("A40 48 GB",180) for key in SENSORS}}
 MONTHLY=.10
 
 
@@ -73,7 +74,7 @@ def estimate(base=BASE):
         if row["session"]=="orbit":
             cap+=ORBIT_CAP
             row.update(allocationUSD=ORBIT_CAP, availableUSD=round(ORBIT_CAP-row["estimate"],4))
-        elif row["session"] in ("front-fields","front-native"):
+        elif row["session"] in SENSORS:
             row.update(allocationUSD=FRONT_CAP, availableUSD=round(FRONT_CAP-row["estimate"],4))
     return dict(pods=items,active=sum(x["state"]=="RUNNING" for x in items),capUSD=cap,
                 estimateUSD=round(total,4),remainingUSD=round(cap-total,4),

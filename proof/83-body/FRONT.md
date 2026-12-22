@@ -2,6 +2,65 @@
 
 22 December 2026 · [Inspect the original front error](http://127.0.0.1:5204/sculpt/?band=0&err=normal&mode=errors&qa=4cf070b3facf242d130a928593ab746a45d2d254f20907d7e6347638b649308b&region=head&source=normal&step=1&walk=671e4ff62d69d1a5abb0262bd4e5f750d411faf85c4ac40661173f048c3a4825&x=0.002652727272727362&y=-0.3939539393939394&z=4.3). This study uses one photograph, `blend48`, and the [existing first-step test](ORBIT.md#check-the-incoming-view-before-advancing). Keep the original witnesses fixed. No later camera or holdout enters the fit. Depth in millimetres assumes the design height of 1.71 m.
 
+## Do more source pixels fix a smooth face?
+
+[Eye at two source sizes](http://127.0.0.1:5204/sculpt/?walk=8b8d4c375d43d82369a7b506793e6ef4a19f1ea3874baeb88feb18506aafa3d6&run=bounded&page=inputs&sensor=div1&field=normal&peer=normal&against=div8&region=head&x=-0.0248580&y=-0.4029356&z=20) · [Hands](http://127.0.0.1:5204/sculpt/?walk=8b8d4c375d43d82369a7b506793e6ef4a19f1ea3874baeb88feb18506aafa3d6&run=bounded&page=inputs&sensor=div1&field=normal&peer=normal&against=div8&region=hand0&x=-0.3535156&y=0.0409564&z=10) · [Smaller field of view](http://127.0.0.1:5204/sculpt/?walk=8b8d4c375d43d82369a7b506793e6ef4a19f1ea3874baeb88feb18506aafa3d6&run=bounded&page=inputs&sensor=tight&field=normal&peer=normal&against=div1&region=head&x=-0.0248580&y=-0.4029356&z=20) · [Measurements](front-response.json).
+
+Hold one 5,632 × 8,448 exposure fixed. Cut the original head and two hand windows. Reduce both dimensions by 8, 4 or 2 using Lanczos, then return to the exact original grid using bicubic interpolation for the experiment. Keep a native control. Run the same 768 × 1,024 normal estimator in each case. This asks what information these original pixels contribute. Generating a smaller composition from scratch may give different results. No filtered version enters the sculpt.
+
+The tables compare with a 25% wider window of the native photo. Use alternate 96-pixel blocks to estimate one rotation and report the remaining blocks. The last column is the cosine between short changes in direction on held head samples, with 1 meaning identical change up to a common gain. The wider window and reflection are consistency tests of the same model on the same exposure. They share errors.
+
+| Source height equivalent | Head median before / after tilt | Hand on left after | Hand on right after | Head short changes |
+| --- | ---: | ---: | ---: | ---: |
+| 1,056 | 1.20° / 1.21° | 2.85° | 2.49° | .950 |
+| 2,112 | 1.17° / 1.10° | 1.65° | 1.46° | .935 |
+| 4,224 | 1.10° / 1.07° | 1.45° | 1.15° | .953 |
+| 8,448 | 1.08° / 1.07° | 1.36° | 1.15° | .959 |
+| Original, whole body through 1,536 rows | 9.37° / 2.32° | 4.21° | 4.07° | .844 |
+
+**Keep a well-framed native window.** The full-size eye has a clear lower fold missing in the reduced result. The small change in the head median hides the local gain. Finer samples did little for the smooth brow. Even the coarsest head window turns 60 of 62 dark forehead spots inward in the signed bend test. The sharpest window does so at 59. Hand range also improves. On the first palm the median triangle-to-normal disagreement drops from 15.14° to 6.52° between the two extremes when range is scaled to the four-pass frame. Changing the calibration target changes this number. Use the same target across a comparison.
+
+Test an even tighter cut of 768 × 1,024 original pixels, with no resampling at model input. Compare against the normal crop restricted to these same central rays. Aligned median differences rise from 1.03° to 1.86° on the head, 1.09° to 2.17° and 0.95° to 2.46° on the hands. The lower fold looks stronger. Its position and width still need checking. Increasing the apparent scale by dropping context has a cost.
+
+All eight repeated fields reproduced their float32 values exactly. Repeating the 1,024-row range across the four horizontal positions, four vertical positions or all sixteen combinations gave median one-pixel errors of 3.71°, 3.77° and 3.67°. Reversed horizontal edges were 50, 50 and 51 of 114,282. The mixed-difference median fell from 0.0054 to 0.0035 mm between four horizontal and sixteen passes. The matched reflection differed by 2.62 and 2.32 mm respectively. The sixteen-position version costs four times as much for a small change. Keep the four horizontal positions.
+
+## Can colour move the surface?
+
+[Original and extra spot in depth](http://127.0.0.1:5204/sculpt/?walk=080bebe46f381630c914122deab53badab0a884da0256059bc910774a579b4b6&run=bounded&page=inputs&sensor=hard&field=depth&peer=depth&against=base&region=torso&x=-0.041788856&y=-0.13525390625&z=6) · [Hard and faded boundaries in slopes](http://127.0.0.1:5204/sculpt/?walk=080bebe46f381630c914122deab53badab0a884da0256059bc910774a579b4b6&run=bounded&page=inputs&sensor=fade&field=slope&peer=slope&against=hard&region=torso&x=-0.041788856&y=-0.13525390625&z=6) · [Change only hue](http://127.0.0.1:5204/sculpt/?walk=080bebe46f381630c914122deab53badab0a884da0256059bc910774a579b4b6&run=bounded&page=inputs&sensor=tint&field=normal&peer=normal&against=base&region=torso&x=0&y=-0.054&z=4.8) · [Results](front-colour-response.json).
+
+At model input add a circular test mark on clear skin, centred on (312, 373) with radius 24 on the 682 × 1,024 grid. Compare a hard edge with a fade across the outer half of the same radius. The centre has the same opaque colour. A separate control changes blue-dominant samples in the existing pigment towards green at fixed linear luminance. These changes exist in memory only. Keep the reference, coverage, mask, camera and support intact.
+
+Use the same normal pass and four range passes for each condition. Fit one depth scale and offset on alternating blocks more than 50 pixels from either affected area. Compare against the unchanged prediction. Run the same [whole-body solve](h3_front_transfer.py) on each pair of fields. Read the resulting heights back at sensor resolution. Median absolute changes, including at the same distant check pixels, follow.
+
+| Control and area | Direction | Range | Fitted height | Distant fitted height |
+| --- | ---: | ---: | ---: | ---: |
+| Hard spot centre | 1.24° | 14.03 mm | 11.01 mm | 1.29 mm |
+| Soft spot centre | 2.80° | 1.54 mm | 1.01 mm | 0.20 mm |
+| Hard spot boundary | 2.04° | 4.82 mm | 2.83 mm | 1.29 mm |
+| Soft spot boundary | 1.47° | 2.03 mm | 1.85 mm | 0.20 mm |
+| Hue change, upper left edge | 1.42° | 1.47 mm | 1.70 mm | 0.61 mm |
+| Hue change, upper right edge | 1.58° | 1.55 mm | 1.76 mm | 0.61 mm |
+| Hue change, lower edge | 3.99° | 1.51 mm | 1.15 mm | 0.61 mm |
+
+The hard spot falsely projects towards the camera. The soft spot has less range error, yet changes the centre normal **more**. Its signed median fitted movement is −1.00 mm against −0.97 mm in the nearby ring. Inspect the local shape alongside global shifts. Never turn this control into a rule that all blue pixels sit a fixed distance above the true surface.
+
+On the existing **Limit · 4×** export, take five-pixel chords across the measured colour boundaries. Place identical parallel chords ten pixels in and out along the same axis. Compare first-hit triangle directions, then subtract the two flanking changes averaged for each crossing. Use the fixed original normals to exclude grazing samples. At 196 and 186 upper crossings the paired median excess is −0.35° and −0.04°. At 383 lower crossings it is +0.51°, with a 90th percentile edge angle of 18.89°. Restricting that comparison to the upper strip above row 953 leaves 252 samples and reduces those values to +0.31° and 2.17°. The overlap with the leg crease makes the full lower contour ambiguous. This is a local ridge test. It cannot rule out a broad change of volume.
+
+## Replay the response checks
+
+The [worker](h3_front_response.py) has a fixed 80-pass plan. There are 24 normal and 56 pointmap predictions. Their recorded forward and save times sum to 262 s. One Canadian A40 at $0.615/h including disk shared the lease with one separate [source edit](REALISM.md). The entire 20.7 minutes including setup and transfer cost an estimated $0.212. Deletion was verified. No render entered these measurements.
+
+Keep the earlier field, window, phase and candidate archives. Restore the private `.cache/body83/front-response/returns` directory with its report. The following commands replay only saved observations and exported geometry.
+
+```sh
+export THRUM_OFFLINE=1
+.venv/bin/python proof/83-body/h3_front_response.py --check
+.venv/bin/python proof/83-body/h3_response_audit.py --check
+.venv/bin/python proof/83-body/h3_colour_audit.py --check
+.venv/bin/python proof/83-body/h3_response_maps.py --check
+.venv/bin/python -m unittest tests/test_body_front_response.py tests/test_body_response_audit.py
+```
+
 ## Where did the eyelid go?
 
 [Reported build](http://127.0.0.1:5204/sculpt/?before=1&mode=normal&region=head&run=three&source=normal&step=1&walk=cdb87f924b37dba750a46235a3bfb28d40adb30d767074d42342dfb17233d4e6&x=0.0024858&y=-0.3925&z=6.6) · [Original brow](http://127.0.0.1:5204/sculpt/?mode=normal&region=head&run=three&step=1&walk=cdb87f924b37dba750a46235a3bfb28d40adb30d767074d42342dfb17233d4e6&x=-0.005102605318185464&y=-0.42761734301545024&z=21.43762800165651) · [Original lower lid](http://127.0.0.1:5204/sculpt/?mode=normal&region=head&run=three&step=1&walk=cdb87f924b37dba750a46235a3bfb28d40adb30d767074d42342dfb17233d4e6&x=-0.025&y=-0.397&z=21.43762800165651) · [Old and revised clay](http://127.0.0.1:5204/sculpt/?walk=7fbf74c0cc40debf3c3ab9ae346f29db7a43fd3dbf6f2a672cb2624f4a4e0a89&run=bounded&before=1&versus=joint&region=head&x=-0.0248580&y=-0.4029356&z=20&mode=clay) · [Triangle result in normals](http://127.0.0.1:5204/sculpt/?walk=7fbf74c0cc40debf3c3ab9ae346f29db7a43fd3dbf6f2a672cb2624f4a4e0a89&run=bounded&before=1&versus=joint&region=head&x=-0.025&y=-0.397&z=21.43762800165651&mode=normal) · [Isolate spacing](http://127.0.0.1:5204/sculpt/?walk=7fbf74c0cc40debf3c3ab9ae346f29db7a43fd3dbf6f2a672cb2624f4a4e0a89&run=bounded&before=1&versus=coarse&region=head&x=-0.0248580&y=-0.4029356&z=20&mode=normal) · [Isolate the limit](http://127.0.0.1:5204/sculpt/?walk=7fbf74c0cc40debf3c3ab9ae346f29db7a43fd3dbf6f2a672cb2624f4a4e0a89&run=bounded&before=1&versus=strict&region=head&x=-0.0248580&y=-0.4029356&z=20&mode=clay) · [Lip with and without a cap](http://127.0.0.1:5204/sculpt/?walk=7fbf74c0cc40debf3c3ab9ae346f29db7a43fd3dbf6f2a672cb2624f4a4e0a89&run=direct&before=1&versus=bounded&region=head&x=0&y=-0.3679&z=19&mode=clay) · [Values](front-creases.json).

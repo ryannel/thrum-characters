@@ -15,6 +15,10 @@ Keep the approved, covered exposure fixed. Confirm its digest, native dimensions
 
 ## Challenge the inference path
 
+Before paying for more source pixels, repeat a known prediction at the same precision and check its actual values. Then vary only the input sample density and hold the box, spacing at the model and framing fixed. For a tighter crop, compare both candidates on its common inner area. [Orla’s controls](../../../proof/83-body/FRONT.md#do-more-source-pixels-fix-a-smooth-face) separate the gain from framing from the gain in native detail. A nearly unchanged median can hide a clearer lid edge.
+
+Test colour sensitivity on an unmarked patch with known zero change of shape. Compare the signed central response with an adjacent ring and a distant check. On the existing covered regions, measure across each boundary and compare with flanking chords. Check both the raw predictions and the exported surface. [A soft boundary](../../../proof/83-body/FRONT.md#can-colour-move-the-surface) can leave a weaker range response but a stronger turn in the predicted normal. Preserve the original pixels and exclude unreliable measurements from later locks.
+
 Work from raw floating-point outputs. Preserve the PNGs for inspection only. Record checkpoint revision, hash, input resize and padding on each side, dtype, device, model grid and any activation or axis change. Check the same normalized tensor in two implementations. Use a flip and undo it in space and in normal X. A prediction from a reflected image is a consistency check.
 
 - For [Sapiens2](https://github.com/facebookresearch/sapiens2) baseline the task heads at 1,024 × 768. A 4K backbone alone provides neither a normal head nor a pointmap head. Keep canonical XYZ and the predicted scalar separately. The official pointmap demo smooths values during export. Check raw neighbouring camera X coordinates for reversed order, and check mixed differences for the diagonal four-pixel oscillation.
