@@ -25,6 +25,31 @@ def plan(worker):
 
 
 class SourceLease(unittest.TestCase):
+    def test_only_confirmed_capacity_refusal_can_free_the_request_slot(self):
+        req={"name":"orla-rig-0123456789ab"}
+        reply=dict(status=400,detail="There are no longer any instances available with the requested specifications. Please refresh and try again.")
+        with (tempfile.TemporaryDirectory() as tmp,patch.object(control,"ROOT",Path(tmp)),
+              patch.object(control,"api",return_value=dict(pods=[req])) as records):
+            path=Path(tmp)/"requested.json"
+            control.write(path,req)
+            for other in (dict(reply,status=500),dict(reply,detail="Timeout"),{},None):
+                with self.assertRaises(ValueError):
+                    control.reject_capacity(req,other)
+            records.assert_not_called()
+            with self.assertRaises(RuntimeError):
+                control.reject_capacity(req,reply)
+            self.assertTrue(path.exists())
+            records.return_value=dict(pods=[])
+            with patch.object(control,"read",return_value={"name":"another request"}):
+                with self.assertRaises(ValueError):
+                    control.reject_capacity(req,reply)
+            self.assertTrue(path.exists())
+            control.reject_capacity(req,reply)
+            self.assertFalse(path.exists())
+            self.assertEqual(control.read(Path(tmp)/"refused"/req["name"]/path.name),req)
+            for call in records.call_args_list:
+                self.assertEqual(call.args,("GET","pods"))
+
     def test_scoped_roots_and_nonadditive_clock(self):
         roots=[row[0] for row in job.WORKERS.values()]
         self.assertEqual(len(set(roots)),4)

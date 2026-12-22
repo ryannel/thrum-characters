@@ -132,7 +132,14 @@ def create():
     with (ROOT / "requested.json").open("x") as f:
         json.dump(req, f)
     print(req, flush=True)
-    response = api("POST", "pods", spec)
+    try:
+        response = api("POST", "pods", spec)
+    except RuntimeError as err:
+        # A low-stock quote can expire between GET and POST. Only a
+        # definite refusal followed by an empty lookup frees this slot.
+        if str(err).startswith("RunPod POST pods 400: "):
+            reject_capacity(req,json.loads(str(err).split(": ",1)[1]))
+        raise
     register(req, response["id"])
 
 
@@ -144,6 +151,25 @@ def register(req, ident):
     except Exception:
         terminate(ROOT)
         raise
+
+
+def reject_capacity(req,error):
+    """Archive one known 400 response. No retry or inference is triggered."""
+    expected="There are no longer any instances available with the requested specifications. Please refresh and try again."
+    if not isinstance(error,dict) or error.get("status")!=400 or error.get("detail")!=expected:
+        raise ValueError("Unrecognised capacity rejection. Retain the original request.")
+    name=req["name"]
+    path=ROOT/"requested.json"
+    if (re.fullmatch(r"orla-[a-z]+-[a-f0-9]{12}",name) is None or
+            read(path)!=req or any((ROOT/file).exists() for file in ("pod.json","billing.json","deleted.json"))):
+        raise ValueError("Request changed or already has a rental receipt")
+    if any(p["name"]==name for p in api("GET","pods")["pods"]):
+        raise RuntimeError("Resolve the matching rental before retrying")
+    archive=ROOT/"refused"/name
+    archive.mkdir(mode=0o700,parents=True,exist_ok=False)
+    write(archive/"reply.json",dict(status=400,detail=expected,matched=0,checked=now().isoformat()))
+    path.rename(archive/path.name)
+    print("Capacity refused and no matching pod. Request retained under",archive)
 
 
 def recover():
