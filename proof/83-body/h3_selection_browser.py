@@ -37,8 +37,9 @@ def verify(browser):
     assert option.locator("a").all_text_contents()==["References","Sculpt","Compare"]
     compare=option.get_by_role("link",name="Compare")
     if pin["report"] not in compare.get_attribute("href"):
-        study=json.loads(Path(__file__).with_name("feather-relief.json").read_bytes())["review"]
-        assert study["report"] in compare.get_attribute("href")
+        study=json.loads(Path(__file__).with_name("feather-edges.json").read_bytes())
+        has_edges=study["review"]["report"] in compare.get_attribute("href")
+        assert has_edges or study["parent"] in compare.get_attribute("href")
         compare.click()
         p.wait_for_url("**/*versus=joint*")
         ready()
@@ -47,9 +48,29 @@ def verify(browser):
         p.locator("#area").click()
         ready()
         assert "Why keep Supported turns?" in p.locator("#inspectBody h3").all_text_contents()
+        if has_edges:
+            p.locator(".coverCheck summary").click()
+            assert "9.0° / 2.7°" in p.locator(".coverCheck").inner_text()
         for width in (320,390,1380):
             p.set_viewport_size(dict(width=width,height=945))
             assert p.locator("#inspector").evaluate("e => e.scrollWidth <= e.clientWidth+1"),width
+        if has_edges:
+            for label in ("Left", "Right", "Waist", "Lower"):
+                p.locator(".coverCheck").get_by_role("button", name=label+" ↗", exact=True).click()
+                ready()
+                state=query()
+                assert state["region"]=="torso" and state["run"]=="confirm"
+                assert all(k not in state for k in ("panel","before","versus","qa"))
+                for k,v in study["edges"]["views"][label].items():
+                    assert abs(float(state[k])-v)<.00001
+                p.locator("#copy").click()
+                p.wait_for_function("async () => await navigator.clipboard.readText() === location.href")
+                p.reload()
+                ready()
+                assert query()==state
+                p.locator("#area").click()
+                ready()
+            print("Edges", study["review"]["report"], flush=True)
         for label,method,zoom in [("forehead","locally","19"),("eyelid","joint","23")]:
             p.get_by_role("button",name="Compare "+label,exact=True).click()
             ready()

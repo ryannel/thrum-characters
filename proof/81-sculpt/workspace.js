@@ -2,7 +2,7 @@ import {cameraRole,clamp,viewport} from './state.js'
 import {scene,legends} from './scene.js'
 import {diagnostic,probe} from './overlay.js'
 import {pages,pageLabel,digest,workflow,checkRecord,nativeFrame,qualityRecord,detailScore,parseWalk,walkURL,prediction,displayPrediction,crops,cropRecord,cropPlacement,
-  fitView,pickStep,pickCamera,changePage,zoomAt,focusTargets,followRegion,firstStep,traceCamera,selectedMap,probeView} from './walk.js'
+  fitView,pickStep,pickCamera,changePage,zoomAt,focusTargets,followRegion,firstStep,traceCamera,selectedMap,probeView,coverView} from './walk.js'
 
 const $=id=>document.getElementById(id)
 const data=file=>'data/'+file
@@ -1212,6 +1212,28 @@ export async function workspace(query,fail,qualityPin){
       number(offset.incompatible)+'. The table above keeps the original targets.')
     info(root,'Within 1 mm of the four readings’ mean',areaText(meas.height.offset.within1/meas.height.valid))
   }
+  function coverChecks(root){
+    const {models,observed,grid}=front.edges
+    const readings=models[flow.run].readings
+    const parts=['Upper','Left','Right','Waist','Lower'].filter(k=>Object.hasOwn(observed,k))
+    const group=el(root,'details',null,'coverCheck')
+    group.open=s.region==='torso'
+    el(group,'summary','Cover edges · compare both sides')
+    el(group,'p','Select an edge to inspect it in the photo and clay. Each pair shows how far the normal turns across the edge and nearby. Left and right follow the image.')
+    const table=el(group,'table',null,'accuracy'),header=el(el(table,'thead'),'tr')
+    for(const name of ['Edge','Prediction','Sculpt'])el(header,'th',name)
+    const format=v=>v?v.turn.edge.toFixed(1)+'° / '+v.turn.nearby.toFixed(1)+'°':'Unmeasured'
+    for(const k of parts){
+      const tr=el(table,'tr')
+      button(el(tr,'th'),k+' ↗',()=>{
+        $('inspector').close()
+        chooseMethod(flow.run,coverView(front,k))
+      })
+      el(tr,'td',format(observed[k]))
+      el(tr,'td',format(readings[k]))
+    }
+    el(group,'p','Measured over four pixels on the '+grid.join(' × ')+' grid, with samples eight pixels to either side. A large turn can follow a real fold or a colour edge. Neither establishes the shape underneath.')
+  }
   function frontQuality(){
     const root=drawer('Front quality')
     el(root,'h3','Front remains open','warning')
@@ -1245,6 +1267,7 @@ export async function workspace(query,fail,qualityPin){
     el(root,'p','Whole front · '+number(trial().valid)+' valid rays. The outline includes unsupported edges. Normals come from the first visible triangle.')
     el(root,'h3',trial().label)
     el(root,'p',trial().note)
+    if(front.edges)coverChecks(root)
     if(front.relief)faceEvidence(root)
     if(front.consistency||front.wider)windowChecks(root)
     el(root,'p','A single front cannot reveal the underside of the jaw. No other camera has been added.')

@@ -88,6 +88,7 @@ function frontWorkflow(report,run){
       throw Error('Different mesh in sampling control')
   }
   if(front.relief)checkRelief(front)
+  if(front.edges)checkEdges(front)
   const job=front.job??'blend48'
   if(typeof job!=='string'||!/^[a-z][a-z0-9_]{0,40}$/.test(job))throw Error('Missing front job')
   const stage=name=>{
@@ -97,6 +98,37 @@ function frontWorkflow(report,run){
   }
   return {count:1,stages:[stage(run)],run,subject:report.subject,native:studies.orbitSelected,
     front,baseline:stage('previous')}
+}
+
+function checkEdges({edges,order,methods,sensors}){
+  const {models,observed,views,source,grid}=edges
+  const names=Object.keys(views)
+  const expected=Object.hasOwn(views,'Upper')?['Upper','Waist','Lower']:['Left','Right','Waist','Lower']
+  if(!digest(source)||sensors&&sensors.source!==source||grid?.length!==2||
+     !grid.every(n=>Number.isSafeInteger(n)&&n>0)||names.length!==expected.length||
+     !expected.every(k=>names.includes(k))||Object.keys(models).length!==order.length)
+    throw Error('Invalid cover check')
+  const valid=t=>t===null||Number.isSafeInteger(t?.count)&&t.count>=30&&
+    [t.turn?.edge,t.turn?.nearby].every(n=>Number.isFinite(n)&&n>=0&&n<=180)&&
+    Number.isFinite(t.turn?.excess)&&Math.abs(t.turn.excess)<=180
+  for(const name of names){
+    const {x,y,z}=views[name]
+    if(![x,y,z].every(Number.isFinite)||Math.max(Math.abs(x),Math.abs(y))>.5||z<1||z>10||
+       !valid(observed[name]))throw Error('Missing cover measurement')
+    for(const run of order){
+      const m=models[run],test=m?.readings?.[name]
+      if(m?.build!==methods[run].build||!valid(test)||test?.count!==observed[name]?.count||
+         !/^[0-9a-f]{64}\.glb$/.test(m.mesh))throw Error('Mismatched cover measurement')
+    }
+  }
+}
+
+export function coverView(front,part){
+  const point=front.edges?.views?.[part]
+  if(!point||!Object.hasOwn(front.edges.views,part))throw Error('Missing cover region')
+  return {page:'sculpt',before:false,versus:'',mode:'clay',source:'source',light:35,
+    region:'torso',x:point.x,y:point.y,z:point.z,yaw:0,pitch:0,mx:null,my:null,cause:'',note:'',
+    changes:false,err:'',crop:false,conflict:false,raw:false,panel:'',pin:false}
 }
 
 function checkRelief({order,methods,wider,relief,sensors,choice,contradictions}){
@@ -206,6 +238,9 @@ export function checkRecord(flow,index,row,anchor){
   const wider=flow.front?.wider??flow.front?.consistency
   if(wider&&wider[flow.run].mesh!==row.glb)
     throw Error('Window checks use a different mesh')
+  const edges=flow.front?.edges
+  if(edges&&(edges.models[flow.run].mesh!==row.glb||edges.source!==row.inputs[step.job]))
+    throw Error('Cover checks use a different capture or export')
   if(flow.front&&(s.profile!==flow.run||s.control.length||row.stats.topology.components!==1||
      !row.stats.topology.boundaryEdges||row.stats.topology.nonmanifoldEdges||
      row.stats.views.Front?.iou!==flow.front.methods[flow.run].outline))

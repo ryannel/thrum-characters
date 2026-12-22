@@ -19,6 +19,7 @@ with study_imports():
     import h3_sample_job as detail
     import h3_warm as warm
     import h3_capture_review as hollow
+    import h3_edge_response as response
 
 
 class CaptureInputs(unittest.TestCase):
@@ -101,6 +102,38 @@ class MaskAndFields(unittest.TestCase):
         self.assertFalse(capture.eye_islands(mask,covered,eyes).any())
         eyes[0,2] = .2
         self.assertFalse(capture.eye_islands(mask,np.ones_like(mask),eyes).any())
+
+    def test_strip_uses_only_measured_neighbours_and_keeps_affine_fields(self):
+        y,x = np.indices((24,25))
+        band = (x > 6) & (x < 15) & (y > 8) & (y < 15)
+        patch = np.stack((x,y,x+.5*y),axis=-1).astype(float)
+        measured = patch.copy()
+        measured[band] = np.nan
+        for order in (1,2):
+            estimate = response.band_values(measured,band,order=order)
+            np.testing.assert_allclose(estimate,patch[band],atol=1.e-10)
+            self.assertTrue(np.isnan(measured[band]).all())
+        measured[8,9] = np.nan
+        with self.assertRaisesRegex(ValueError,"neighbour"):
+            response.band_values(measured,band)
+        band[0,0] = True
+        with self.assertRaisesRegex(ValueError,"collar"):
+            response.band_values(measured,band)
+
+    def test_known_mark_does_not_contribute_to_its_own_correction(self):
+        radius,out = response.distance((127,132),(65,63,29))
+        flat = np.zeros_like(out)
+        flat[:,:,2] = 1.
+        original,ripple,r,radial = response.paired(flat,flat,radius,out)
+        readings = {}
+        for i,k in enumerate(response.SOURCES):
+            marked = response.rotate(original,radial,np.full_like(r,.05 if i else .15))
+            readings[k] = (original,marked,r,radial)
+        for i,(name,row) in enumerate(response.evaluate(readings)["cases"].items()):
+            self.assertNotIn(name,row["training"])
+            self.assertEqual(len(row["training"]),3)
+            self.assertAlmostEqual(row["rim"]["after"],np.degrees(0 if i else .1),places=4)
+            self.assertGreater(row["rim"]["unchanged"],2)
 
     def test_raw_edge_turn_and_planar_depth_control(self):
         y,x = np.indices((310,340))

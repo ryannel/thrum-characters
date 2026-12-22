@@ -89,6 +89,9 @@ button.icon{padding:0;width:32px;height:32px;flex-shrink:0}
 .accuracy tr[aria-current=step]{background:#24413f}
 .accuracy button{width:100%;color:var(--fg);font-size:inherit;background:transparent;border:0;text-align:inherit;padding:8px 0}
 .accuracy td button{color:#afe4d9}
+.coverCheck{margin:12px 0;border-block:1px solid #335254;padding:10px 0}
+.coverCheck summary{font-weight:600;cursor:pointer;color:#9fe0d2}
+.coverCheck th button{color:#9fe0d2;text-decoration:underline;text-underline-offset:3px}
 #inspector .accuracy button:hover{color:white;text-decoration:underline}
 #help{padding:2px;height:26px;width:26px}
 #area[hidden]+#help{margin-left:auto}

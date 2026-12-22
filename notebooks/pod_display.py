@@ -36,7 +36,7 @@ def banner(ledger, *, offline=False, demo=False):
             detail = ("No saved rental history" if not last else
                       f'Last pod · {esc(last["gpu"].removeprefix("NVIDIA "))} · {esc(last["job"])} · '
                       f'deleted {clock(last["checked"])} · USD {last["estimate"]:.3f} estimated')
-            rows.append(("No active pod", detail, "#9cd6fa"))
+            rows.append(("No active Thrum pod", detail, "#9cd6fa"))
     return "".join(
         '<div style="background:#102e36;color:#f7fbfa;padding:12px 16px;border-radius:9px;'
         'line-height:1.55;white-space:normal;overflow-wrap:anywhere;font-family:inherit">'

@@ -210,16 +210,28 @@ def publish(names):
         study = relief["review"]
         report = BANK / (study["report"] + ".json")
         if (f["source"] == relief["image"] and report.is_file() and d.h3.digest(report) == study["report"]):
+            proof = d.read(d.h3.HERE / "feather-edges.json")
+            latest = proof["review"]
+            measured = BANK / (latest["report"] + ".json")
+            if (proof["parent"] == study["report"] and proof["edges"]["source"] == f["source"]
+                    and measured.is_file() and d.h3.digest(measured) == latest["report"]):
+                import h3_edge_checks
+                study = latest
+                links.update(h3_edge_checks.link(study, proof["edges"]))
             links["Compare hollows"] = "http://127.0.0.1:5204/sculpt/?" + urlencode(dict(
                 walk=study["report"],run=study["run"],before=1,versus="joint",region="head",x=.001776,y=-.394886,z=6.5))
     for k, label, region in (("head", "Head", "Face"), ("hand", "Hand", "Hand"), ("other", "Other hand", "Other hand"),
                              ("footA", "Foot A", "Feet"), ("footB", "Foot B", "Feet")):
         if k + "Normal" in f["images"]:
             links[label] = href(key, first, region=region, l="normal", r=k+"Normal", follow=1)
-    return dict(job=names[0], key=key, links=links, sha=f["source"], size=f["size"], mapped=mapped, missed=f.get("missed", []),
-                images=f["images"], edges=f.get("coverChecks", {}).get("_crop"), general=f.get("edge"),
-                warning=f.get("warning"), prompt=f["study"]["prompt"], example=names[0] in EXAMPLES,
-                offsets=f.get("offsets"), view=f["study"]["view"])
+    result = dict(job=names[0], key=key, links=links, sha=f["source"], size=f["size"], mapped=mapped,
+                  missed=f.get("missed", []), images=f["images"], edges=f.get("coverChecks", {}).get("_crop"),
+                  general=f.get("edge"), warning=f.get("warning"), prompt=f["study"]["prompt"],
+                  example=names[0] in EXAMPLES, offsets=f.get("offsets"), view=f["study"]["view"])
+    if first == "Front":
+        from h3_edge_light import inspect
+        inspect(result, BANK / f["images"]["colour"], f, d.grids(f["size"])["_crop"], href)
+    return result
 
 
 def select(job, key, checks, note):

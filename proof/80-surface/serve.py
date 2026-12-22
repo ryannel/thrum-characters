@@ -60,6 +60,28 @@ def active_projects():
     return projects
 
 
+def with_edges(pin, selection, book):
+    """Prefer a measured copy only when every other field is unchanged."""
+    path = pin.with_name("feather-edges.json")
+    if not path.is_file() or path.is_symlink():
+        return selection
+    data = json.loads(path.read_bytes())
+    key = data.get("review", {}).get("report")
+    edges = data.get("edges", {})
+    if (not isinstance(key, str) or not re.fullmatch(r"[a-f0-9]{64}", key)
+            or data.get("parent") != selection["report"] or data["review"] != dict(selection, report=key)
+            or edges.get("source") != book["front"]["sensors"]["source"]):
+        return selection
+    saved = REFERENCES / (key + ".json")
+    if not saved.is_file() or saved.is_symlink():
+        return selection
+    raw = saved.read_bytes()
+    if (sha256(raw).hexdigest() != key
+            or json.loads(raw) != dict(book, front=dict(book["front"], edges=edges))):
+        return selection
+    return data["review"]
+
+
 def attach_front(projects, *, revised=False):
     """Prefer the measured single exposure when its private files are installed."""
     pin = HERE.parent / "83-body" / ("feather-relief.json" if revised else "front-selection.json")
@@ -91,6 +113,7 @@ def attach_front(projects, *, revised=False):
                 or "joint" not in front["methods"] or run != "confirm"):
             return
         entry["compare"] = "joint"
+        entry["report"] = with_edges(pin, q, book)["report"]
     elif front.get("consistency") != data.get("rows") or not data.get("rows"):
         return
     for project in projects:

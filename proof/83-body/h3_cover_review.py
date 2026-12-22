@@ -19,29 +19,31 @@ SOURCES={"studio":"ca59e72e905d551c8f10cd44085df2d60c623e01214f38cc842008aabde64
          "flush":"c479e87a7669bfc1d9bac6ab7eae73ba87cb125e8f29c858f69cce02f6e9b71d"}
 
 
-def regions(blue):
-    """Split at the empty row between the upper pair and the pelvic cover."""
+def regions(blue, *, continuous=False):
+    """Split at the empty row between the top and the lower cover."""
     _,labels,stats,centres=cv2.connectedComponentsWithStats(blue.astype("uint8"))
     ids=[k for k in range(1,len(stats)) if stats[k,4]>=100]
-    if len(ids)!=3:
+    if len(ids)!=3 and not (continuous and len(ids)==2):
         raise ValueError("Check coverage and colour separation")
     ids.sort(key=lambda i:centres[i,1])
-    top,base=ids[:2],ids[-1]
+    top,base=ids[:-1],ids[-1]
     if any(stats[i,1]+stats[i,3]>=stats[base,1] for i in top):
         raise ValueError("Overlapping cover rows")
     top.sort(key=lambda i:centres[i,0])
-    y,x=np.indices(labels.shape)
+    y=np.arange(len(labels))[:,None]
     # Keep only the upper arc of the lower component, away from leg creases.
     pelvis=labels==base
     upper_edge=(y==np.argmax(pelvis,axis=0)[None,:]) & pelvis
-    return {"Left":labels==top[0],"Right":labels==top[1],
-            "Waist":upper_edge,"Lower":pelvis & ~upper_edge}
+    parts={"Upper":labels==top[0]} if len(top)==1 else {"Left":labels==top[0],"Right":labels==top[1]}
+    return dict(parts,Waist=upper_edge,Lower=pelvis & ~upper_edge)
 
 
-def chords(n,z,blue,body):
+def chords(n,z,blue,body,*,parts=None):
     """Sample raw fields, never the display colours. Smooth only the mask direction."""
     result={}
-    for label,region in regions(blue).items():
+    if parts is None:
+        parts=regions(blue)
+    for label,region in parts.items():
         samples=[]
         row=boundary(n,z,blue,body,label,region,samples=samples)
         if not row:

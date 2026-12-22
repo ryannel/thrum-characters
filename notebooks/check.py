@@ -24,6 +24,13 @@ assert orla.plan["study"]["size"] == [1664, 2496]
 assert orla.plan["study"]["sampler"] == "lcm"
 assert orla.plan["study"]["prompt"].count("fully opaque") >= 2
 assert orla.next_action in ("tweak", "reload")
+from orla_studio import journey
+assert 'Render' in journey('quote', None)
+assert 'Render' not in journey('quote', None, review=True)
+assert 'Collect maps' in journey('quote', None, review=True)
+assert 'Render' in journey('progress', {'phase':'render'}, review=True)
+assert 'Render' not in journey('progress', {'phase':'measure'})
+assert not journey('delete', None)
 assert len(orla.views) == 12
 assert not any(k in os.environ for k in ("RUNPOD_API_KEY", "GOOGLE_API_KEY", "GEMINI_API_KEY"))
 assert all(orla.buttons[k].disabled for k in (

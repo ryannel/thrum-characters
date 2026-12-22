@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {checkRecord,workflow,nativeFrame,parseWalk,walkURL,pickStep,pickCamera,
   fitView,changePage,focusTargets,followRegion,prediction,displayPrediction,zoomAt,firstStep,traceCamera,
-  cropRecord,cropPlacement,qualityRecord,detailScore,selectedMap,probeView} from '../proof/81-sculpt/walk.js'
+  cropRecord,cropPlacement,qualityRecord,detailScore,selectedMap,probeView,coverView} from '../proof/81-sculpt/walk.js'
 import {errorPixels,probe} from '../proof/81-sculpt/overlay.js'
 import {viewport} from '../proof/81-sculpt/state.js'
 
@@ -414,6 +414,33 @@ function sheet(method='clean'){
   r.stats.views.Front={iou:.99,depth:{valid:12,covered:12,agreeing:12},angle:{valid:12,covered:12,agreeing:10}}
   return r
 }
+
+test('colour edge checks follow the original rays and opened mesh',()=>{
+  const project=structuredClone(alternatives),front=project.front
+  const observed={Upper:{count:33,turn:{edge:6,nearby:3,excess:2}},Waist:null,Lower:null}
+  const focus={x:-.1,y:-.2,z:5}
+  const e=front.edges={grid:[1364,2046],source:hash(1),observed,models:{},
+    views:{Upper:focus,Waist:focus,Lower:focus}}
+  for(const name of front.order){
+    e.models[name]={build:front.methods[name].build,mesh:sheet().glb,readings:structuredClone(observed)}
+  }
+  const flow=workflow(project,'clean')
+  checkRecord(flow,1,sheet())
+  const initial=parseWalk('?walk='+hash(9)+'&run=clean&before=1&versus=previous',flow,0)
+  const state=parseWalk(walkURL({...initial,...coverView(front,'Upper')}),flow,0)
+  assert.equal(state.region,'torso')
+  assert.equal(state.before,false)
+  assert.equal(state.x,focus.x)
+  assert.throws(()=>coverView(front,'missing'))
+  assert.throws(()=>checkRecord(flow,1,{...sheet(),glb:hash(7)+'.glb'}))
+  assert.throws(()=>checkRecord(flow,1,{...sheet(),inputs:{blend48:hash(4)}}))
+  for(const change of [r=>r.models.previous.build=hash(8),r=>r.views.Upper.x=.6,
+    r=>r.observed.Upper.count=31,r=>r.models.clean.readings.Upper.turn.nearby=NaN]){
+    const bad=structuredClone(project)
+    change(bad.front.edges)
+    assert.throws(()=>workflow(bad,'clean'))
+  }
+})
 
 test('front alternatives share one measured camera and never masquerade as consecutive locks',()=>{
   const front=workflow(alternatives,'clean')

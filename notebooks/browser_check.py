@@ -31,6 +31,12 @@ def exercise(page, origin, external=False):
     def verify(text, filename):
         print("Checking", text, flush=True)
         expect(go).to_have_text(text, timeout=30000)
+        stage = {"Get live quote":"GPU", "Rent A40":"GPU", "Rent A100":"GPU",
+                 "Preview changes":"Preview", "Check startup":"Setup", "Install H3":"Setup", "Check setup":"Setup",
+                 "Render one":"Render", "Check render":"Render", "Collect photo":"Collect",
+                 "Measure photo":"Confirm photo", "Check maps":"Measure", "Collect maps":"Collect maps"}.get(text)
+        if stage:
+            expect(desk.locator('.orla-journey [aria-current="step"]')).to_have_text(stage)
         expect(desk.get_by_text("Operation interrupted.", exact=False)).to_have_count(0)
         page.screenshot(path=OUT / (filename + ".png"))
 
@@ -272,7 +278,9 @@ def inspect(browser, redirect, origin):
             compare.screenshot(path=OUT / "viewer.png")
             compare.close()
             for label, file, selector in (("One vs four offsets", "slopes", "body[data-ready=true]"),
+                                          ("Photo rim", "photo-rim", "body[data-ready=true]"),
                                           ("Depth difference", "depth-change", "body[data-ready=true]"),
+                                          ("Cover edges", "cover-edges", "#desk[aria-busy=false]"),
                                           ("Compare hollows", "hollows", "#desk[aria-busy=false]")):
                 # Optional private studies appear only if their reviewed files are installed.
                 study = studio.get_by_role("link", name=label, exact=False)
@@ -288,6 +296,13 @@ def inspect(browser, redirect, origin):
                 assert not compare.locator("#error").is_visible()
                 if file == "hollows":
                     assert "run=confirm" in compare.url and "versus=joint" in compare.url
+                elif file == "photo-rim":
+                    assert "r=nearNormal" in compare.url and "z=12" in compare.url
+                    expect(studio).to_contain_text("86 of 232 sampled points")
+                elif file == "cover-edges":
+                    assert "run=confirm" in compare.url and "region=torso" in compare.url
+                    compare.locator("#area").click()
+                    expect(compare.locator(".coverCheck")).to_contain_text("9.0° / 2.7°")
                 elif file == "depth-change":
                     assert "l=matchedGap" in compare.url and "r=matchedGap" in compare.url
                     expect(compare.locator("#topic")).to_contain_text("13.0%")

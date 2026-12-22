@@ -57,6 +57,49 @@ export THRUM_OFFLINE=1
 .venv/bin/python -m unittest tests/test_body_relief.py tests/test_body_urgt.py
 ```
 
+With the [viewer](../81-sculpt/HANDOFF.md#inspect-saved-work-first) running, open **Orla · Front study → Compare**. Select **Quality**, then **Compare forehead**, **Compare eyelid** or **Cover edges**. Use **Mark** and **Copy link** to share a precise comparison on a machine with these private files. To check a new measurement, preserve this report and publish another content key.
+
+## Does the cover reach the exported surface?
+
+[Photo and torso normal](http://127.0.0.1:5204/references/?person=orla&a=7035a12997b6a9c9186de0a004a1e3a792e5f44cc8129a4ea93f438a0adf9c95&b=7035a12997b6a9c9186de0a004a1e3a792e5f44cc8129a4ea93f438a0adf9c95&u=Front&v=Front&region=Fit&l=colour&x=-0.0446201&y=-0.1883959&X=-0.0446201&Y=-0.1883959&z=12&Z=12&r=nearNormal) · [Photo and clay](http://127.0.0.1:5204/sculpt/?walk=944918b41e47bdca2730f980522cb492c31d0130ddbf553f1a9ec4cf39e596cc&run=confirm&region=torso&mode=clay&x=-0.0861437&y=-0.2021017&z=8.07) · [All four edge checks](http://127.0.0.1:5204/sculpt/?walk=944918b41e47bdca2730f980522cb492c31d0130ddbf553f1a9ec4cf39e596cc&run=confirm&region=torso&mode=clay&x=-0.0861437&y=-0.2021017&z=8.07&panel=quality&band=0&qa=d044f3e0b6ffa3b6789165dc67681ae4935afc15930a7de21191126f752c4854) · [Counts and depth steps](feather-edges.json)
+
+**Yes, most clearly at image left.** The photo already has a dark rim. The model also responds to an added colour boundary on unchanged skin. We cannot assign the ridge to just one of these causes. On this camera I would reject the edge for geometry and exclude all covered pixels from measured skin texture. Keep the original fields. No experimental correction below enters any export.
+
+In **Quality → Cover edges**, select a row to centre the photo and clay. Switch either pane to **Normals**. The first number in each pair is the median change of direction across four pixels. The second is the median of the two equivalent readings eight pixels inside and outside, averaged per crossing before taking the median. Left and right refer to the displayed image.
+
+| Revised, fixed 1,364 × 2,046 grid | Crossings | Prediction | Supported turns | Paired excess on clay |
+| --- | ---: | ---: | ---: | ---: |
+| [Left](http://127.0.0.1:5204/sculpt/?walk=944918b41e47bdca2730f980522cb492c31d0130ddbf553f1a9ec4cf39e596cc&run=confirm&region=torso&mode=clay&x=-0.0861437&y=-0.2021017&z=8.07) | 204 | 8.72° / 2.75° | 8.96° / 2.70° | 4.33° |
+| [Right](http://127.0.0.1:5204/sculpt/?walk=944918b41e47bdca2730f980522cb492c31d0130ddbf553f1a9ec4cf39e596cc&run=confirm&region=torso&mode=clay&x=0.0905425&y=-0.2021017&z=8.07) | 223 | 4.41° / 2.23° | 4.29° / 2.59° | 0.14° |
+| [Waist](http://127.0.0.1:5204/sculpt/?walk=944918b41e47bdca2730f980522cb492c31d0130ddbf553f1a9ec4cf39e596cc&run=confirm&region=torso&mode=clay&x=0.0036657&y=-0.0210166&z=5.52) | 136 | 0.64° / 1.18° | 0.59° / 1.05° | -0.38° |
+| [Lower](http://127.0.0.1:5204/sculpt/?walk=944918b41e47bdca2730f980522cb492c31d0130ddbf553f1a9ec4cf39e596cc&run=confirm&region=torso&mode=clay&x=0.0036657&y=-0.0017107&z=5.52) | 208 | 8.58° / 5.99° | 7.70° / 5.67° | 1.58° |
+
+The last column is the median **after subtracting** the nearby value at each crossing. It can differ from subtracting the two medians in the previous column. All six surfaces use the same grid, signed camera, supported rays and RGB-defined positions. The script reopens each GLB and uses the first triangle hit. A chord can cross a real crease, particularly at the lower edge. Use the [native torso comparison](COVERS.md#inspect-cover-edges) separately because each pixel there spans a different physical distance.
+
+### Where to look before measuring
+
+**Photo rim** uses only the saved image, even after maps arrive. On the 768 × 1,024 torso grid it samples encoded brightness roughly two, six and ten pixels outside the blue. It compares the nearest value with a linear extrapolation from the other two. Only warm samples with red exceeding blue by more than 12 codes at all three points qualify. To suggest one location, require a deficit of 16 levels at 30 or more crossings and at least one quarter of eligible samples. Pick the region with the largest fraction, then the actual crossing nearest the median coordinates of that group. Treat this as a visual shortcut. It never approves or rejects a photo. It can miss pale skin, feathered transitions and other lighting.
+
+Of nine archived fronts, the shortcut flagged three. On Revised it located 86 of 232 darker crossings on the left. The torso normal had 13.75° paired excess at those locations and 1.75° elsewhere on that edge. The earlier Studio exposure showed 9.5° and 4.4°. On Inset it chose the waist, where the overall excess was **−0.43°**. It missed Flush, with **19.06°** at the waist. The lighting screen cannot replace a map or sculpt check. These samples are correlated points on the same Orla captures.
+
+### Test a fix on a known false surface
+
+The worker already supplied paired readings for a synthetic disc added to a clear area of the abdomen, away from the real covers. The known target is the predictor's answer on the same photo without the extra mark. Neither answer is an anatomical scan. See [measurements for every control](edge-response.json).
+
+1. Withhold an annulus and solve for directions from fixed neighbours. Test minimum first differences and minimum squared Laplacian, each at six half-widths from 3 to 24 pixels. On Revised, the three-pixel case raises the median error from **3.74° to 4.02° or 4.15°**. Every one of the twelve tests worsens the median across all replaced pixels, even where the centre of a wider strip improves.
+2. Measure the signed rotation away from the disc centre in 20 annuli out to twice its radius. For each of four recent torso crops, estimate a median profile from the other three. Undo that radial rotation only on the synthetic test. Within 1.38 radii the median error falls in all four cases, including **3.19° to 2.04°** on Revised. Applying that same estimate to the clean Revised control introduces **2.50°** of error.
+3. Apply the profile from all four to five earlier comparisons without tuning it. Only the hard edge on the earlier torso crop improves, **2.27° to 1.94°**. The quarter and half fades worsen from **1.59° to 2.13°** and **1.01° to 2.20°**. On a smaller whole-frame mark, the hard and faded results worsen from **1.51° to 2.10°** and **1.83° to 2.98°**. The response depends on the framing and the transition. Reject this as a general correction.
+
+### Replay the edge checks
+
+Start with the [Revised front and archived controls](COVERS.md#offline-replay) and the [six-export study](#one-photograph-six-exports). The first command uses only the Revised front and its six exports. The second also needs the earlier [colour controls](FRONT.md#can-colour-move-the-surface) and four recent torso returns. The paired test is independent of the notebook. Missing evidence never starts a provider job.
+
+```sh
+export THRUM_OFFLINE=1
+.venv/bin/python proof/83-body/h3_edge_checks.py --check
+.venv/bin/python proof/83-body/h3_edge_response.py --check
+```
+
 
 ## Which changes come from resizing?
 
@@ -94,9 +137,6 @@ Run this after the grid checks above. It uses the same archived observations and
 ```sh
 THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_matched_fit.py --check
 ```
-
-With the [viewer](../81-sculpt/HANDOFF.md#inspect-saved-work-first) running, open **Orla · Front study → Compare**. Select **Quality**, then **Compare forehead** or **Compare eyelid**. Use **Mark** and **Copy link** to share a precise comparison on a machine with these private files. To check a new measurement, preserve this report and publish another content key.
-
 
 ## Studio replay
 

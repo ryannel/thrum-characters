@@ -8,6 +8,11 @@ file browser. It leaves the open notebook untouched.
 
 ## Get one photograph
 
+The underlined word below the pod status shows your current step. The large
+button advances it. The status shows Thrum’s own receipts, including other
+Thrum jobs using a pod. A price check is free. The first paid step is
+**Rent A40** or **Rent A100**.
+
 1. Choose **Run → Run All Cells**. Wait for the first front preview and the
    pod summary. This step reads local receipts and pictures. It cannot rent a
    GPU, send a picture, or start a render. On a narrow window, click the folder
@@ -62,6 +67,11 @@ use **Measure photo** separately while the pod is ready. The default checks
 pose, depth and normals on the full frame and torso. Choose the options
 before submitting. There is only one measurement job per take.
 
+If **Photo rim** appears, click it to inspect a dark band beside the blue
+before spending time on maps. With maps it opens the same spot next to the
+torso normal. A real fold can also look dark. Check the edges manually
+even when this shortcut is absent.
+
 - A **Detail** capture can also measure the head, hands and feet from that
   same photo. This adds ten predictions.
 - For a **Detail front**, tick **Include head, hands and feet** and then
@@ -93,6 +103,11 @@ the normal prediction. Both come from one photo. They can share errors.
 within 1 mm. Gold and red flag gaps over 2 mm. Choose **Matched grid**
 to use the original sampling, **Direct fit** for the current sculpt input
 or **Resize effect** to isolate what the conversion itself changed.
+
+**Cover edges** jumps to the strongest local change in direction on the
+exported clay. In **Quality → Cover edges**, choose an edge to inspect.
+The two numbers give the angle across it and nearby. Compare the original
+photo and the predicted surface direction. [See the measured examples](../proof/83-body/REVISED-FRONT.md#does-the-cover-reach-the-exported-surface).
 
 For your own kept **Detail front**, choose **Save set → Build first hollow**.
 The notebook reloads the photograph and fields on this computer and checks

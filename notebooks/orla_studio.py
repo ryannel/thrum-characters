@@ -47,6 +47,24 @@ def flag(message, color=TEAL):
             f'background:{PAPER};color:{INK};overflow-wrap:anywhere">{message}</div>')
 
 
+def journey(action, active, review=False):
+    """Orient the next action. These labels are status text, never controls."""
+    phase = (active or {}).get("phase")
+    if phase == "measure" or action == "measure" or (review and not active):
+        steps = ("GPU", "Setup", "Confirm photo", "Measure", "Collect maps")
+        stage = {"quote":0, "start":0, "status":1, "install":1, "measure":2,
+                 "progress":3 if active else 1, "collect":4}.get(action)
+    else:
+        steps = ("Preview", "GPU", "Setup", "Render", "Collect")
+        stage = {"guide":0, "local":0, "front":0, "prepare":0, "quote":1, "start":1,
+                 "status":2, "install":2, "progress":3 if active else 2, "render":3, "collect":4}.get(action)
+    if stage is None:
+        return ""
+    labels = [f'<strong aria-current="step">{label}</strong>' if i == stage else label
+              for i,label in enumerate(steps)]
+    return '<div class="orla-journey">' + ' <span aria-hidden="true">›</span> '.join(labels) + '</div>'
+
+
 def links(entries):
     """Keep the original, geometry and area checks easy to scan, even on a narrow screen."""
     groups = {"Photo": [], "Shape": [], "Details": [], "Sculpt": []}
@@ -492,6 +510,11 @@ class Studio:
         self.detail.description = ("Extra windows require Detail" if self.detail.disabled
                                    else "Include head, hands and feet")
         text = flag("<b>" + dimensions(r["size"]) + "</b> · " + esc(r["job"])) + links(r["links"]) + gallery(data["images"])
+        if rim := r.get("rim"):
+            part = {"Left":"image left", "Right":"image right", "Upper":"top", "Waist":"waist"}[rim["part"]]
+            text += flag(f'<b>Check Photo rim · {part}</b>　{rim["dark"]} of {rim["count"]} sampled points '
+                         'just outside this cover are darker than expected. Look for a shadow or seam. '
+                         'A natural fold can do this too.', CAUTION)
         if r["example"]:
             text += flag("Archive example only. Inspect it in the shared viewer. It cannot be selected or sent.", BLUE)
         text += flag('<details><summary>Submitted prompt · ' + esc(r["job"]) + '</summary>'
@@ -598,6 +621,9 @@ class Studio:
 .orla-desk .widget-html{min-width:0;max-width:100%}
 .orla-desk .orla-pin{background:var(--jp-layout-color0,white);padding:3px 0 7px;z-index:2}
 .orla-desk .orla-action{background:#edf6f3;padding:11px 15px;border-radius:8px;gap:7px}
+.orla-desk .orla-journey{font-size:12px;color:#49635f;line-height:1.75;margin-bottom:4px}
+.orla-desk .orla-journey span{padding:0 3px}
+.orla-desk .orla-journey strong{color:#005d50;border-bottom:2px solid #006c60;padding:0 0 1px}
 .orla-desk .jupyter-button.orla-go{background:#006c60;color:white;border:0;border-radius:6px;
     font-weight:650;font-size:14px;box-shadow:none}
 .orla-desk .jupyter-button.orla-go:hover{background:#005146}
@@ -666,7 +692,8 @@ class Studio:
 
     def route(self, key, title, text, *fields, button=None):
         self.next_action = key
-        self.cue.value = (f'<div style="font-size:14px;color:{INK}"><b style="font-size:17px">{esc(title)}</b>'
+        self.cue.value = (journey(key, self.pod.get("active"), self.mode == "review") +
+                          f'<div style="font-size:14px;color:{INK}"><b style="font-size:17px">{esc(title)}</b>'
                           f'<br>{esc(text)}</div>')
         self.go.description = button or self.buttons[key].description
         self.go.tooltip = self.go.description
@@ -775,7 +802,7 @@ class Studio:
             return route("quote", "This photo still needs maps",
                          "To measure the saved photo, check the available Canadian GPU price and prepare the pod.")
         return route("quote", "Your preview is ready",
-                     "Edit the prompt below, preview your changes, then check the lowest available Canadian GPU price for free.")
+                     "Edit your shot below or get a free GPU quote. Billing starts only when you confirm a rental.")
 
     def enable(self):
         if self.busy:

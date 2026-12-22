@@ -491,6 +491,35 @@ class Notebook(unittest.TestCase):
             self.assertEqual(query["u"], [view if view in ("Front", "Left", "L 45", "Rear") else "Front"])
             self.assertEqual(query["v"], [view])
 
+    def test_first_photo_review_finds_a_dark_edge_without_maps(self):
+        import h3_edge_light as light
+        scene = np.full((320,260,3),[200,161,131],dtype="uint8")
+        scene[35:105,50:210] = scene[175:280,55:205] = [24,80,170]
+        box = [0,0,260,320]
+        self.assertIsNone(light.hint(scene, box))
+        for band in (scene[31:35,50:210],scene[105:109,50:210]):
+            band[:] = [133,94,64]
+        original = scene.copy()
+        result = light.hint(scene,box)
+        self.assertEqual(result["part"],"Upper")
+        self.assertGreater(result["dark"],200)
+        self.assertTrue(np.array_equal(original,scene))
+        file = self.base / "with-rim.png"
+        Image.fromarray(scene).save(file)
+        window = dict(box=box,size=[260,320])
+        report = dict(key="b"*64,links={})
+        frame = dict(box=box,images={})
+        for measured in (False,True):
+            if measured:
+                frame["images"]["nearNormal"] = "example"
+            light.inspect(report,file,frame,window,review.href)
+            q = parse_qs(urlsplit(report["links"]["Photo rim"]).query)
+            self.assertEqual(q["r"], ["nearNormal" if measured else "colour"])
+            self.assertEqual(q["Z"], ["12"])
+            self.assertEqual(q["z"], ["12" if measured else "1"])
+            self.assertEqual(report["rim"],result)
+        self.assertIsNone(light.hint(scene[:140], [0,0,260,140]))
+
     def test_worker_stops_on_graph_mismatch_before_execution(self):
         p = d.prepare()
         graph = d.graph_for(p["job"], p["study"])
@@ -524,6 +553,9 @@ class Notebook(unittest.TestCase):
         self.online("collect", session=self.session)
         photo = drive.review(plan["job"])["review"]
         self.assertFalse(photo["mapped"])
+        self.assertIn("free=1",photo["links"]["Photo rim"])
+        self.assertEqual(photo["rim"]["part"],"Left")
+        self.assertEqual((photo["rim"]["dark"],photo["rim"]["count"]),(86,232))
         self.online("measure", session=self.session, job=plan["job"], inspected=photo["sha"], confirm=photo["sha"],
                     detail=offsets, offsets=offsets)
         if offsets:
@@ -534,6 +566,8 @@ class Notebook(unittest.TestCase):
         calls = self.provider.calls.copy()
         mapped = drive.review(plan["job"])["review"]
         self.assertTrue(mapped["mapped"])
+        self.assertIn("r=nearNormal",mapped["links"]["Photo rim"])
+        self.assertEqual(mapped["rim"],photo["rim"])
         self.assertIn("Waist", mapped["edges"])
         self.assertEqual(mapped["sha"], control["sha256"])
         if offsets:
@@ -586,6 +620,14 @@ class Notebook(unittest.TestCase):
             self.assertEqual(saved["order"],["previous","joint"] + (["four","confirm"] if offsets else []))
             self.assertEqual(saved["methods"]["joint"]["valid"],624446)
             self.assertEqual(saved["methods"]["joint"]["depth"][0],408626)
+            edge = parse_qs(urlsplit(result["links"]["Cover edges"]).query)
+            self.assertEqual(edge["walk"],qs["walk"])
+            self.assertEqual(edge["region"],["torso"])
+            self.assertLess(float(edge["x"][0]),0.)
+            self.assertEqual(saved["edges"]["source"],d.pins(job)["image.png"])
+            self.assertEqual(saved["edges"]["observed"]["Left"]["count"],204)
+            self.assertEqual(saved["edges"]["models"]["joint"]["build"],saved["methods"]["joint"]["build"])
+            self.assertAlmostEqual(saved["edges"]["models"]["joint"]["readings"]["Left"]["turn"]["edge"],8.99,2)
             if offsets:
                 self.assertEqual(saved["methods"]["confirm"]["depth"][0],320329)
                 self.assertEqual(saved["wider"]["confirm"]["regions"]["head"]["count"],148309)

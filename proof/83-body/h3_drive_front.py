@@ -113,6 +113,7 @@ def kept_front(job):
 def build(job):
     """Export a front-only comparison. Never promote or append a camera."""
     import h3_body
+    import h3_edge_checks
     import h3_sample_audit as audit
     import h3_sample_review as review
     from h3_realism_review import pupils, ruler
@@ -149,17 +150,19 @@ def build(job):
             report = dict(schema=1,subject="orla",studies=dict(orbitSelected=archive),
                           front=dict(archive=archive,job=job,order=list(methods),choice="joint",methods=methods))
             pin = dict(schema=1,archive=archive,run="joint",report=audit.sealed(audit.Cache(audit.BANK,False), report))
+        checked = h3_edge_checks.attach(pin, photo, pins["image.png"])
+        pin = checked["review"]
     if chosen != d.selections().get("front") or d.pins(job) != pins:
         raise ValueError("A different front was selected during the comparison")
     face = dict(x=round(x/d.h3.SIZE[0]-.5,7),y=round(y/d.h3.SIZE[1]-.5,7),
                 z=round(min(12.,max(4.,1960/spacing)),2),region="head")
-    urls = sculpt_links(pin,methods,face)
+    urls = sculpt_links(pin,methods,face,checked["edges"])
     result = dict(pin=pin,job=job,inputs=pins,links=urls,face=face)
     d.put(directory / ("hollow-" + pin["report"] + ".json"), d.encode(result))
     return dict(links=urls,message="Checked the reloaded first hollow. The front is still open. No later camera was used.")
 
 
-def sculpt_links(pin, methods, face):
+def sculpt_links(pin, methods, face, edges=None):
     # Receipts sort JSON keys. Restore the same camera argument order when reopening.
     face = dict(x=face["x"], y=face["y"], z=face["z"], region="head")
     run = pin["run"]
@@ -167,8 +170,12 @@ def sculpt_links(pin, methods, face):
     def link(**options):
         return "http://127.0.0.1:5204/sculpt/?"+urlencode(dict(selector,**options))
     baseline = "joint" if run == "confirm" else "previous"
-    return {"Front and clay":link(), "Compare face":link(**face,before=1,versus=baseline),
+    urls = {"Front and clay":link(), "Compare face":link(**face,before=1,versus=baseline),
             "Quality":link(**face,panel="quality",band=0,qa=methods[run]["quality"])}
+    if edges:
+        import h3_edge_checks
+        urls.update(h3_edge_checks.link(pin, edges))
+    return urls
 
 
 def saved_hollow(job, archive):
@@ -191,7 +198,7 @@ def saved_hollow(job, archive):
                 if (mesh.name != model["glb"] or d.h3.digest(mesh) != mesh.stem or
                         audit.read_build(audit.HOME, item["quality"])["report"] != archive):
                     raise ValueError("Check saved surface and quality report")
-            links = sculpt_links(pin, front["methods"], row["face"])
+            links = sculpt_links(pin, front["methods"], row["face"], front.get("edges"))
             if links == row["links"]:
                 return links
         except (OSError, KeyError, TypeError, ValueError):

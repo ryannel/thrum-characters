@@ -118,8 +118,8 @@ def paint(cache, n, z, mask):
     return [bank.image(cache, item) for item in (gray, vector, heat)]
 
 
-def boundary(n, z, blue, body, region, split, *, samples=None):
-    """Compare four-pixel chords at the edge and on two parallel strips +/- 8 px."""
+def boundary_indices(blue, body, split):
+    """Choose sampling locations from the two masks alone, before any map is read."""
     dist = cv2.distanceTransform(blue.astype('uint8'), cv2.DIST_L2, 5)
     dist -= cv2.distanceTransform((~blue).astype('uint8'), cv2.DIST_L2, 5)
     dy, dx = np.gradient(cv2.GaussianBlur(dist, (0, 0), 1.5))
@@ -128,14 +128,23 @@ def boundary(n, z, blue, body, region, split, *, samples=None):
     shifts = np.array([-10,-6,-2,2,6,10])[:, None] - .5
     i = np.rint(y+shifts*dy[y,x]/norm[y,x]).astype(int)
     j = np.rint(x+shifts*dx[y,x]/norm[y,x]).astype(int)
-    keep = ((i>=0)&(i<len(n))&(j>=0)&(j<n.shape[1])).all(0)
+    keep = ((i>=0)&(i<len(blue))&(j>=0)&(j<blue.shape[1])).all(0)
     i,j = i[:,keep], j[:,keep]
     take = ((dist[i[:3],j[:3]] < 0).all(0) & (dist[i[3:],j[3:]] > 0).all(0))
     i,j = i[:,take],j[:,take]
     if i.shape[1] < 30:
         return None
+    return y[keep][take],x[keep][take],i,j
+
+
+def boundary(n, z, blue, body, region, split, *, samples=None):
+    """Compare four-pixel chords at the edge and on two parallel strips +/- 8 px."""
+    location=boundary_indices(blue,body,split)
+    if location is None:
+        return None
+    _,_,i,j=location
     if samples is not None:
-        samples.append((y[keep][take],x[keep][take],i,j))
+        samples.append(location)
     samples = n[i,j]
     turns = angle(samples[::2], samples[1::2])
     steps = np.abs(z[i[::2],j[::2]] - z[i[1::2],j[1::2]])
