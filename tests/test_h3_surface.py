@@ -16,8 +16,93 @@ with patch.object(sys,'path',[str(FOLDER),str(FOLDER.parents[1]/'pipeline'),*sys
     import h3_refine as refine
     import h3_wrist as wrist
     import h3_motion as motion
+    import h3_palm as palm
+    import h3_check_regions as local_scores
+    import h3_clearance as clearance
     from h3_cameras import Camera, orbit
     from depth.shell import surface
+
+
+class Clearance(unittest.TestCase):
+    def test_cutting_one_surface_with_another_retreats_on_both(self):
+        v=np.array([[0,0,0],[.1,0,0],[0,.1,0],[.02,.02,.02],[.02,.02,.04],[.06,.02,.04]],'f')
+        f=np.array([[0,1,2],[3,4,5]],'i')
+        moved=v.copy()
+        moved[3,2]=-.02
+        n,mask=clearance.detect(moved,f)
+        self.assertEqual(n,1)
+        np.testing.assert_array_equal(mask,[True,True])
+        out=clearance.clear(v,f,moved)
+        self.assertEqual(clearance.detect(out,f)[0],0)
+        self.assertGreater(out[3,2],0.)
+        np.testing.assert_array_equal(v[:3],out[:3])
+
+    def test_do_not_flag_a_shared_edge_or_a_near_miss(self):
+        v=np.array([[0,0,0],[.1,0,0],[0,.1,0],[.1,.1,0],[0,0,.001],[0,.1,.001],[.1,0,.001]],'f')
+        t=np.array([[0,1,2],[2,1,3],[4,5,6]],'i')
+        self.assertEqual(clearance.detect(v,t)[0],0)
+        with self.assertRaises(ValueError):
+            clearance.detect(v,t+1)
+
+    def test_a_common_corner_does_not_excuse_crossing_the_opposite_edge(self):
+        v=np.array([[0,0,0],[.1,0,0],[0,.1,0],[.02,.02,-.02],[.02,.02,.02]],'f')
+        f=np.array([[0,1,2],[0,3,4]],'i')
+        self.assertEqual(clearance.detect(v,f)[0],1)
+        v[3,0]=-.09
+        self.assertEqual(clearance.detect(v,f)[0],0)
+
+
+class LocalFit(unittest.TestCase):
+    def test_reflection_and_leave_one_out_mapping(self):
+        x,y=np.mgrid[-4:5,-3:4]
+        p=np.column_stack([x.ravel(),y.ravel()])*5.
+        q=p*[-1.,1.]+[310.,24.]
+        fn,r,errors=palm.pairs(p,q)
+        np.testing.assert_allclose(fn(p),q,atol=1.e-6)
+        np.testing.assert_allclose(r,np.diag([-1.,1.]),atol=1.e-6)
+        self.assertLess(errors['worstMm'],1.e-5)
+        with self.assertRaises(ValueError):
+            palm.pairs(p,p)
+        with self.assertRaises(ValueError):
+            palm.pairs(p[:3],q[:3])
+        q[3]+=55
+        with self.assertRaises(ValueError):
+            palm.pairs(p,q)
+
+    def test_surface_lock_changes_only_the_hidden_side(self):
+        grid=np.mgrid[-13:14,-13:14,-13:14].astype('f')*.002
+        s=(grid**2).sum(0)-.022**2
+        v,t=surface.exterior(s,np.array([-.026,-.026,-.026]),.002,blur=0.)
+        v=v.astype('f').astype(float)
+        normals=surface.normals(v,t)
+        n=normals.copy()
+        n[:,0]+=.16
+        weight=np.ones(len(n))
+        after,report=palm.solve(v,t,weight,(normals,weight),(n,weight),protect='surface')
+        a,b,c=v[t.T]
+        fixed=t[np.cross(b-a,c-a)[:,2]>=0].ravel()
+        np.testing.assert_array_equal(after[fixed],v[fixed])
+        np.testing.assert_array_equal(after[:,:2],v[:,:2])
+        self.assertTrue(np.any(after[:,2]!=v[:,2]))
+        self.assertGreater(report['movementMm'][-1],0.)
+        self.assertTrue(surface.topology(after,t)['closed'])
+
+    def test_patch_ring_contains_all_triangles_incident_on_changed_point(self):
+        t=np.array([[0,1,2],[1,3,2],[1,4,3],[3,4,5]])
+        ids,sub=palm.patch(t,np.array([0.,1.,0.,0.,0.,0.]))
+        np.testing.assert_array_equal(ids[sub],t[:3])
+        with self.assertRaises(ValueError):
+            palm.patch(t,np.zeros(6))
+
+    def test_missing_region_is_not_a_perfect_score(self):
+        p=SimpleNamespace(view=SimpleNamespace(z=np.zeros((100,90)),camera=SimpleNamespace(scale=60.)),
+                          joints=np.zeros((63,3)))
+        p.joints[1:3]=[[35.,10.,1.],[42.,10.,1.]]
+        windows=local_scores.windows(p)
+        self.assertTrue(windows['face'][10,38])
+        self.assertFalse(windows['hands'].any() or windows['feet'].any())
+        with self.assertRaises(ValueError):
+            palm.Sensor(dict(used=False))
 
 
 class Forearms(unittest.TestCase):

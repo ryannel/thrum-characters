@@ -383,3 +383,30 @@ export THRUM_OFFLINE=1
 .venv/bin/python proof/83-body/h3_localfit.py .cache/body83/sequence/short.json --count 5 --use elbows
 .venv/bin/python proof/83-body/h3_localfit.py .cache/body83/sequence/orbit/order.json --count 6 --use elbows
 ```
+
+## Check the closed mesh for crossings
+
+A positive volume, two incident faces per edge, one component and Euler characteristic 2 did not exclude folds. With four observations the rear hand correction moved 79 front depths even though we had protected all locally front-facing triangles. A reverse-facing wrist patch was visible to the front camera. The two-scale audit detected the change. Now freeze the actual first-hit triangles too. [Inspect the protected hand](http://127.0.0.1:5204/sculpt/?a=22f4c83da1331ac0c98ecf50aa4f81f86ecbdc1cea11ec1309654de357dfeef2&b=3d94da71e8cb48c6faef01952e43e63f3fb4abacf22b883f5cef6978c78d8f18&v=0&z=7&x=-.343&y=.039).
+
+The [crossing test](h3_intersections.cpp) reuses the project's triangle tree and finite-segment intersection tests. Count a pair once. For triangles with a common vertex, check the opposite edges. Shared edges and coplanar contact are excluded. [The step guard](h3_clearance.py) checks the initial extraction, outline fit, normal fit and both local detail levels. Reduce movement on both sides of a crossing, taper along the graph and check again. Test the wrist join separately. Reload the exported surface and retest. One independent diagnostic counts rays whose nearest triangle points away from the sensor. The ten-view fit retains one such sample in front and one behind. The test does not prove a continuous clearance margin.
+
+| Views | Crossings before | Crossings after | Unused outline | Depth within 20 mm | Normals within 25° | Foot normals |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 4 | 3,746 | 0 | 88.99% | 54.48% | 85.32% | 56.80% |
+| 5 | 1,649 | 0 | 89.71% | 54.95% | 86.87% | 59.63% |
+| 6 | 844 | 0 | 89.56% | 55.63% | 87.56% | 60.05% |
+| 10 | 447 | 0 | 87.90% | 57.63% | 86.58% | 54.25% |
+
+Before uses the forearm correction. After includes clearance, wrist, palm and facial refinement. The last four columns use the same four photographic checks with no additional alignment. The views in the four- and five-camera trials arrive in a different order from six and ten. This compares complete recipes, including their calibration. A fifth photo is worth testing for shape. The advantage in mean outline over six is only 0.15 percentage point. Keep six when testing profile depth, and retain ten for visibility and colour. [Look at the ankles](http://127.0.0.1:5204/sculpt/?a=5c781a648d6a621ed8de9b262edbb592dde2b310e85c75623289884631ef99ac&b=b7f077595cba7e62783e0c93846a1576d04bbb72de9c20fcec3a566356e8992a&v=0&z=4&y=.374). One near the base of the shin is still pinched.
+
+### Do the local predictions add evidence?
+
+[Compare the rear of the hand](http://127.0.0.1:5204/sculpt/?a=48488abc0c6dc2c79925f42d8ae5ccc1d706fe4371c95032a3f9f075d65e14a9&b=3d94da71e8cb48c6faef01952e43e63f3fb4abacf22b883f5cef6978c78d8f18&v=2&z=6&x=.33&y=.03). Map the two predictions by 21 hand landmarks. Holding back each point in turn gave median transfer errors of 1.12 and 0.84 mm in their image planes at the assumed design height. Rotate normals by the rigid part of this correspondence. Reuse the head solver's area-weighted normal integration and orientation guard. Freeze the front hits during the reverse fit, including at double resolution. The reverse estimate changes the visible relief. Keep hand thickness and wrist joins marked as inferred. The same photographs supply the cropped fields, so no additional camera or colour sample has been introduced.
+
+[The central face](http://127.0.0.1:5204/sculpt/?a=3d94da71e8cb48c6faef01952e43e63f3fb4abacf22b883f5cef6978c78d8f18&b=1f3a93e8bcd3d979d3f5c9af0f8b66ad2ad9b9462596da41cfc5de1c0e5cd3c3&v=0&z=6&x=.003&y=-.393) uses its own front prediction, tapering away before the neck. The doubled eyelid is much less visible. The five-view face window reaches 87.33% outline, 45.49% range and 87.46% normal agreement on other photos. This is limited evidence for fine geometry, especially near the nostrils. Each regional score includes every valid foreground pixel in landmark windows and counts missed samples against the fit. Occlusion can replace fingers with thighs in a window. Keep the full frames available to diagnose this.
+
+```sh
+export THRUM_OFFLINE=1
+.venv/bin/python proof/83-body/h3_clearance.py .cache/body83/sequence/short.json 5c781a648d6a621ed8de9b262edbb592dde2b310e85c75623289884631ef99ac
+.venv/bin/python proof/83-body/h3_intersections.py 5c781a648d6a621ed8de9b262edbb592dde2b310e85c75623289884631ef99ac 1f3a93e8bcd3d979d3f5c9af0f8b66ad2ad9b9462596da41cfc5de1c0e5cd3c3
+```
