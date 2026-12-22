@@ -2,6 +2,29 @@
 
 22 December 2026 · [Inspect the original front error](http://127.0.0.1:5204/sculpt/?band=0&err=normal&mode=errors&qa=4cf070b3facf242d130a928593ab746a45d2d254f20907d7e6347638b649308b&region=head&source=normal&step=1&walk=671e4ff62d69d1a5abb0262bd4e5f750d411faf85c4ac40661173f048c3a4825&x=0.002652727272727362&y=-0.3939539393939394&z=4.3). This study uses one photograph, `blend48`, and the [existing first-step test](ORBIT.md#check-the-incoming-view-before-advancing). Keep the original witnesses fixed. No later camera or holdout enters the fit. Depth in millimetres assumes the design height of 1.71 m.
 
+## Which windows earn their place?
+
+[Full body and crop on the same hand](http://127.0.0.1:5204/sculpt/?walk=cdb87f924b37dba750a46235a3bfb28d40adb30d767074d42342dfb17233d4e6&run=three&before=1&versus=whole&region=hand0&x=-0.3535156&y=0.0409564&z=10&mode=clay) · [Palm before and after the margin change](http://127.0.0.1:5204/sculpt/?walk=cdb87f924b37dba750a46235a3bfb28d40adb30d767074d42342dfb17233d4e6&run=three&before=1&versus=rim&region=hand0&x=-0.3535156&y=0.0409564&z=10&mode=clay) · [Face](http://127.0.0.1:5204/sculpt/?walk=cdb87f924b37dba750a46235a3bfb28d40adb30d767074d42342dfb17233d4e6&run=three&before=1&versus=whole&region=head&x=0.0024858&y=-0.3925&z=6.6&mode=clay) · [Upper eyelid](http://127.0.0.1:5204/sculpt/?walk=cdb87f924b37dba750a46235a3bfb28d40adb30d767074d42342dfb17233d4e6&run=three&before=1&versus=whole&region=head&x=-0.0248580&y=-0.4029356&z=20&mode=clay) · [Toes](http://127.0.0.1:5204/sculpt/?walk=cdb87f924b37dba750a46235a3bfb28d40adb30d767074d42342dfb17233d4e6&run=five&before=1&versus=three&region=foot0&x=0.057&y=0.439&z=8&mode=clay) · [All measurements](front-margin.json).
+
+The [solver](h3_front_margin.py) allows measured slope constraints to reach the outline. Fading the displacement inside the body left a groove around the little finger and the palm. Retain the fade only at the rectangular edge of a window. Anchor to the common whole-frame fit with a 30 mm screen length and a 5 mm displacement limit. Where it already differs from the four-pass range by 5–13 mm, gradually increase that range weight. On grazing feet use 18 mm, 4 mm and one quarter of the original directions. These are exploratory scales for Orla. Each trial uses the same fitted contour, camera, 2,517,786 triangles, projected XY and support. The common full-frame 1,536-row prediction supplies the fine directions unless a local window is chosen. Preserve the strong-turn rule for the face.
+
+| Fine directions | Original Z ≤1 mm | Four-pass Z ≤1 mm | Original ≤5° | Wide head ≤5° | Hands left / right | Feet left / right |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Full body | 57.01% | 76.34% | 78.49% | 58.42% | 63.82 / 79.50% | 72.97 / 64.18% |
+| Face + hands | 56.93% | 76.59% | 77.70% | 62.45% | 98.41 / 97.46% | 72.97 / 64.18% |
+| Add feet | 56.87% | 76.71% | 77.60% | 62.45% | 98.41 / 97.46% | 74.71 / 66.61% |
+
+Left and right refer to the displayed photo. All local columns use the 5° test against aligned wider estimates. The wider and mirrored predictions stay out of the fit. They inform model selection. 11 of 57,570 left hand checks and 88 of 56,946 right hand checks miss the surface and count against every method. At the registered frontal resolution all foreground and background samples agree exactly. With mirrors, the hands go from 42.83 / 69.51% to 88.28 / 94.72%. The head improves from 50.46 to 54.48%. Before alignment the median wide head error rises from 6.78° to 6.85°. After alignment it falls from 4.53° to 4.29°. Lid turn grows from 8.48° to 18.27° and median signed response to 62 dark forehead spots stays at +0.05 µm. This is a relative relief diagnostic at the design scale.
+
+Prefer **Face + hands** for studying detail. Extra foot windows introduce small pits near the toes for a small change in consistency. The three crops also give up some agreement with the original directions. The original 20 mm and 25° limits still fail at 26 and 1,626 samples. Against the older **Fitted edge**, four-pass agreement at 1 mm falls from 82.09% to 76.59%. Keep both visible. This remains an open front.
+
+Run the earlier [dense comparison](#what-survives-on-the-dense-mesh) and [outline](#can-the-original-photograph-improve-the-outline) first, then [publish and check](h3_margin_review.py) offline.
+
+```sh
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_margin_review.py
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_margin_review.py --check
+```
+
 ## Can the original photograph improve the outline?
 
 [Fingertips](http://127.0.0.1:5204/sculpt/?walk=98d22e6f794d64f315d114067cddf01db1a894d1b4a83c521f5238355d5019cc&run=rim&before=1&versus=select&region=hand0&x=-0.3535156&y=0.0409564&z=10&mode=clay) · [Foot](http://127.0.0.1:5204/sculpt/?walk=98d22e6f794d64f315d114067cddf01db1a894d1b4a83c521f5238355d5019cc&run=rim&before=1&versus=select&region=feet&x=0&y=0.4469697&z=5&mode=clay) · [Jaw](http://127.0.0.1:5204/sculpt/?walk=98d22e6f794d64f315d114067cddf01db1a894d1b4a83c521f5238355d5019cc&run=rim&before=1&versus=select&region=head&x=0.0024858&y=-0.3925&z=6.6&mode=clay) · [Palm against source](http://127.0.0.1:5204/sculpt/?walk=98d22e6f794d64f315d114067cddf01db1a894d1b4a83c521f5238355d5019cc&run=rim&region=hand0&x=-0.3535156&y=0.0409564&z=10&mode=clay) · [Native counts](front-outline.json).
