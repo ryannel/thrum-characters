@@ -129,7 +129,7 @@ THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_framed_review.py --check
 
 | Trial | Between pupils | Forehead | Temples | Cheeks | Neck | Narrowest distal gap |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Joint drawing | 301 px | -0.558 | −1.644 | −0.564 | −1.542 | 2.95 px |
+| Joint drawing | 301 px | −0.558 | −1.644 | −0.564 | −1.542 | 2.95 px |
 | Frontal fill | 308 px | −0.622 | −1.363 | −0.584 | −1.355 | 2.95 px |
 
 Skin readings are in stops, right relative to left in the image. Neck compares the dark patch with the cheeks. Skin tone and form can both affect them. Gaps use the 682 × 1,023 predictor grid. The camera, joint drawing, whole sheet, seed, model files and sampler are unchanged. [The prompt](h3_exposure.py) now requests illumination from directly behind the camera and below the chin. It also changes the backdrop, complexion and coverage language. The trial compares those instructions together. The stronger wording was insufficient. It does not isolate a causal lighting effect.
@@ -142,3 +142,43 @@ One submission, no retry. Inference took 282.659 s. The Montréal A40 was delete
 THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_exposure.py axis --check
 THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_framed_review.py --take axis --check
 ```
+
+## What changed in her face?
+
+[See the exact inputs](http://127.0.0.1:5204/references/?person=orla&a=e1500060353774322cdf16159c74497290ba22641c4b762b8ea0773cd5b08303&b=d6b289ae9bad9bad48bbabe8951a868bf9c361d76d3a30363c588c51428e9e04&u=Front&v=Front&region=Face&faces=bfdf3441e8ec774355e0ba2801720fed94c85161e0889378cb2921ef32e3b411&prompts=1) · [Where the samples fall](http://127.0.0.1:5204/references/?person=orla&a=e1500060353774322cdf16159c74497290ba22641c4b762b8ea0773cd5b08303&b=d6b289ae9bad9bad48bbabe8951a868bf9c361d76d3a30363c588c51428e9e04&u=Front&v=Front&region=Face&faces=bfdf3441e8ec774355e0ba2801720fed94c85161e0889378cb2921ef32e3b411&areas=1) · [Read both submitted prompts](http://127.0.0.1:5204/references/?person=orla&a=d366f8355c49d5b2903439314da97edee30fca0de5e3092c457355616cad9074&b=d6b289ae9bad9bad48bbabe8951a868bf9c361d76d3a30363c588c51428e9e04&u=Front&v=Front&region=Face&faces=bfdf3441e8ec774355e0ba2801720fed94c85161e0889378cb2921ef32e3b411&prompts=1) · [Offline measurement](h3_face_fidelity.py)
+
+The user flagged the smooth face twice. The signed sheet and the pose drawing were the only inputs to both of those fronts. Neither prompt mentions freckles. The four-view sheet contains 49.88 px between the front pupils. The two much larger faces lose broad colour variation as well as tiny marks.
+
+Measure the signed photo without resampling. Use level eyes and round the spacing to 50 pixels. Area-sample each larger face to the same grid for the comparison alone. The shared viewer still loads each original PNG. Inspect 15 × 13 pixel boxes over the bridge of the nose, cheeks and forehead. Compare median redness (Lab a*) on the nose and the mean of both cheek medians to the forehead. For local contrast, read the 95th percentile of the mean of four green-channel neighbours two pixels away minus the centre. This is measured in 8-bit intensity levels. Recheck all boxes at nine placements within ±2 pixels. Screen left and right refer to the displayed image.
+
+| Input | Nose redness | Cheek redness | Left contrast | Right contrast | Forehead contrast |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Signed | 8.19 | 4.45 | 4.25 | 4.32 | 4.00 |
+| Joint drawing | 3.02 | 2.70 | 1.71 | 0.94 | 1.28 |
+| Frontal fill | 4.02 | 3.48 | 3.03 | 1.55 | 1.59 |
+
+The signed nose differs from the forehead by 7.69–8.28 across placements. Both proposals stay below 4.67. Cheek redness overlaps under a shift. Neither measurement is an identity score. Lighting, compression, surface orientation and noise can produce a dark or red response. Never use these scores to position a freckle, build relief or reward stronger spots. Look at the native photograph, the expression, coverage and measured lighting before deciding.
+
+**Check the input list.** Open **Prompt & inputs** to see each picture in submission order, then click a thumbnail to open the exact file. For two generated fronts select **Compare prompts**. Gold marks changed sentences. The **Samples** button toggles the four locations on frontal colour photos. Copy link retains the report revision and the full comparison state. New records rebuild earlier subsets so an old issue keeps its original options.
+
+
+## Does a face crop help?
+
+[Submitted text and all three inputs](http://127.0.0.1:5204/references/?person=orla&a=e1500060353774322cdf16159c74497290ba22641c4b762b8ea0773cd5b08303&b=cc6aebdae68962eee5438bef78ccba7a5b92fbf17b1bb91328fd3051c74a0830&u=Front&v=Front&region=Face&faces=00c08eab1084d5ab2dfe7087832afe725d1c4300fe3cea20fe76d6274d27b79e&prompts=1) · [Exactly what changed](http://127.0.0.1:5204/references/?person=orla&a=d6b289ae9bad9bad48bbabe8951a868bf9c361d76d3a30363c588c51428e9e04&b=cc6aebdae68962eee5438bef78ccba7a5b92fbf17b1bb91328fd3051c74a0830&u=Front&v=Front&region=Face&faces=00c08eab1084d5ab2dfe7087832afe725d1c4300fe3cea20fe76d6274d27b79e&prompts=1) · [Signed face](http://127.0.0.1:5204/references/?person=orla&a=e1500060353774322cdf16159c74497290ba22641c4b762b8ea0773cd5b08303&b=cc6aebdae68962eee5438bef78ccba7a5b92fbf17b1bb91328fd3051c74a0830&u=Front&v=Front&region=Face&faces=00c08eab1084d5ab2dfe7087832afe725d1c4300fe3cea20fe76d6274d27b79e) · [Native detail](http://127.0.0.1:5204/references/?person=orla&a=e1500060353774322cdf16159c74497290ba22641c4b762b8ea0773cd5b08303&b=cc6aebdae68962eee5438bef78ccba7a5b92fbf17b1bb91328fd3051c74a0830&u=Front&v=Front&region=Face&native=1) · [Body and pose](http://127.0.0.1:5204/references/?person=orla&a=e1500060353774322cdf16159c74497290ba22641c4b762b8ea0773cd5b08303&b=cc6aebdae68962eee5438bef78ccba7a5b92fbf17b1bb91328fd3051c74a0830&u=Front&v=Front&region=Fit)
+
+**Reject the capture.** The extra face condition brings the irises closer to the signed colour. The freckling across the nose and cheeks is still absent. The corners of the mouth flatten. A few lashes remain. The pose remains usable for a trial. The left/right difference across the cheeks reaches 0.605 stops, and the neck is 1.372 stops below the cheek reference. The tightest finger gap is 2.95 px on the predictor grid in both hands. The image fails before shape prediction.
+
+The [extra picture](h3_focus.py) is the original RGB rectangle from (259, 50) to (515, 306), exclusive at the high end. The whole sheet remains first and the joint drawing second. The sole extra sentence binds the third picture to the first subject. The 256 × 256 native crop raises effective spacing at each encoder input to roughly 200 pixels **by resampling the same 50**. It cannot supply lost positions of tiny marks. At matched scale the new measurements are 4.69 nose, 3.83 cheeks, 2.26 and 1.31 left and right contrast and 1.57 forehead contrast. The nose range across offsets is 4.27–5.69. Read [the protocol](#what-changed-in-her-face) before comparing. The result is one seed and one subject.
+
+One covered direct front, no retries. A capacity refusal was verified against the provider before another placement. The returned graph and all input bytes matched. The environment package lists match the frontal fill trial. Inference took 300.719 s. The Montréal A40 was deleted after 11.2 minutes. At $0.615/h including disk, that is about $0.115 for this trial, $6.297 cumulative. The estimates use unrounded durations.
+
+Restore the controls and run from the project root. `CHROME` points to the local Chrome executable. The last check uses a fresh browser context with loopback requests only.
+
+```sh
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_focus.py focus --check
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_framed_review.py --take focus --check
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_face_fidelity.py --check
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_face_browser.py --trial focus --browser "$CHROME"
+```
+
+[Exposure receipt](focus-evidence.json) · [Measured records](face-colour.json) · [Browser check](h3_face_browser.py). These checks reproduce the UI from private saved captures with no fresh AI calls.

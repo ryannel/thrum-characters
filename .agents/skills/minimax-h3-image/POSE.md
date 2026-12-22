@@ -48,3 +48,6 @@ Inspect the input lighting before editing. Orla’s signed sheet already favours
 
 
 [Frontal fill](../../../proof/83-body/POSE.md#does-asking-for-frontal-fill-help) kept the same seed, two inputs and graph settings. The prose changed. The cheek bias stayed at 0.58 stops and the shading under the chin still exceeded a stop. The request to keep natural complexion did not retain the freckles and cheek colour. Check the original sheet at native scale and compare the broad colour and expression at matched eye spacing. A pixel count on the output alone cannot qualify an appearance.
+
+
+[A third slot for the face](../../../proof/83-body/POSE.md#does-a-face-crop-help) gave the same 50 px of evidence about 200 px between pupils before encoding. The iris colour improved. Freckles and smile did not. The area of the face in conditioning matters, but additional output pixels and an enlarged input do not recover an unseen pattern. Use **Prompt & inputs** to inspect the exact order. For an A/B test click **Compare prompts** and **Copy prompt**. Keep the approved source unchanged. Read any new facial texture as proposed until it is approved and consistent across independent views.

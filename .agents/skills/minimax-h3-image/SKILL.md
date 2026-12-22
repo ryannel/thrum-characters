@@ -40,6 +40,8 @@ For a human capture keep the adult figure opaque and covered. A colour instructi
 
 ## When faces look synthetic
 
+Open [Prompt & inputs](../../../proof/83-body/POSE.md#what-changed-in-her-face) before changing any text. Check the actual files, their order, the submitted wording and the model settings. Choose two captures and **Compare prompts** to isolate changed sentences. **Samples** marks matched windows on the forehead, nose and cheeks. Compare redness and contrast at the source’s eye spacing. Changes in shading also affect these numbers. Do not equate detail with identity.
+
 [Check the joint drawing](../../../proof/83-body/POSE.md#signed-sheet-and-joint-drawing) against the full approved character at signed scale. Our 301 px between pupils allowed open lids and a plausible mouth while losing the smile, cheek colour and fine variation. Preserve expression and complexion through the appearance binding. Verify the neck light and lower coverage separately.
 
 First compare the face against the signed design at equal pupil spacing, then at native resolution. Recheck the jaw, lid shape, mouth, expression and distribution of marks. A faithful edit can preserve a drifted face. [All four earlier Orla fronts failed this check](../../../proof/83-body/REALISM.md). Her signed clothed four-view sheet is now the sole appearance source. Exclude earlier generated fronts, other portraits and their crops. If testing extra emphasis, use only a native crop of that same signed sheet. Record its exact bounds and hash, bind it to the same person and keep the original sheet present.

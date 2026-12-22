@@ -49,6 +49,10 @@ EXPOSURES={
             "The lighting request still leaves one side of the nose dark. The irises are pale, "
             "the colouring across the cheeks and nose is missing, and traces of brows remain. "
             "Do not use this face as the next input."),
+    "focus":("d150d9a18bf32cf8cd2f2fe08652ae7e771d3caddd0844852292054106367054",
+             [2821,866,300],"Face crop","Face crop · reject for likeness and texture",
+             "The irises are closer to the signed colour. The crop does not restore the freckles "
+             "or the lifted mouth corners. The cheeks remain smooth and the light is uneven."),
 }
 
 

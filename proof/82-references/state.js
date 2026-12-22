@@ -100,6 +100,9 @@ export function parse(query){
     }else if(k==='poses'){
       if(!/^[a-f0-9]{64}$/.test(v))throw Error('Invalid pose set')
       s.poses=v
+    }else if(k==='faces'){
+      if(!/^[a-f0-9]{64}$/.test(v))throw Error('Invalid face measurements')
+      s.faces=v
     }else if(k==='orbit'){
       if(!/^[a-f0-9]{64}$/.test(v))throw Error('Invalid orbit report')
       s.orbit=v
@@ -142,6 +145,7 @@ export function parse(query){
     (s.a===undefined)!==(s.b===undefined))throw Error('Invalid reference key or region')
   if((s.mx!=null)!=(s.my!=null)||(s.mx!=null&&!['a','b'].includes(s.on)))throw Error('Incomplete mark')
   if(s.poses&&(!s.a||s.set||s.study||s.orbit||s.looks||s.batch||s.person!=='orla'))throw Error('Choose a pair of capture poses')
+  if(s.faces&&(!s.a||s.set||s.study||s.poses||s.orbit||s.looks||s.batch||s.person!=='orla'))throw Error('Choose two matching face records')
   if((s.step||s.fitCount||s.window||s.lock||s.shot)&&!s.orbit)throw Error('Choose an orbit report')
   if(s.shot&&(!s.lock||s.shot>lockCounts[s.lock]))throw Error('Missing capture in sequence')
   if(s.orbit&&[...q.keys()].some(k=>!['orbit','step','fitCount','window','lock','shot'].includes(k)))throw Error('Conflicting orbit views')
@@ -165,6 +169,28 @@ export function paintBodySources(out,packed,mask){
     const c=palette[index]
     out[i]=c[0];out[i+1]=c[1];out[i+2]=c[2];out[i+3]=255
   }
+}
+export function faceComparison(report,rows,keys){
+  const {order,samples,signed}=report
+  const fields=['nose','cheeks','left','right','forehead']
+  const invalid=()=>{throw Error('Face measurement does not match the selected source')}
+  if(!Array.isArray(order)||order.length<2||new Set(order).size!==order.length||
+     order[0]!==signed||!samples||keys.length!==2||rows.length!==2||
+     keys.every(k=>k===signed))invalid()
+  for(const key of order){
+    const r=samples[key]
+    if(!/^[a-f0-9]{64}$/.test(key)||typeof r?.label!=='string'||
+       !/^[a-f0-9]{64}\.png$/.test(r.source)||!Array.isArray(r.boxes)||r.boxes.length!==4||
+       !r.boxes.every(b=>Array.isArray(b)&&b.length===4&&b.every(Number.isFinite)&&b[2]>0&&b[3]>0)||
+       fields.some(f=>!Number.isFinite(r.values?.[f])))invalid()
+  }
+  for(const [i,key] of keys.entries()){
+    const r=rows[i]
+    if(!order.includes(key)||samples[key].source!==r.frames?.Front?.images?.colour||
+       (key===signed?r.role!=='signed-design':r.scanFront?.signed!==signed||
+        r.scanFront.shot+'.png'!==samples[key].source||r.scanFront.comparison?.label!==samples[key].label))invalid()
+  }
+  return report
 }
 export function url(s){
   const q=new URLSearchParams()

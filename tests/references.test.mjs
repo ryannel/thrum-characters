@@ -1,6 +1,30 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {faceComparison} from '../proof/82-references/state.js'
+test('face windows follow both original photographs and reject a different build',()=>{
+  const a='1'.repeat(64),b='2'.repeat(64),faces='3'.repeat(64)
+  const state={a,b,faces,person:'orla',region:'Face',areas:'1',prompts:'1'}
+  for(const [k,v] of Object.entries(state))assert.equal(parse(url(state))[k],v)
+  for(const extra of [{person:'other'},{poses:faces},{faces:'fake'},{a:null,b:null}]){
+    assert.throws(()=>parse(url({...state,...extra})))
+  }
+  const pixels=key=>({Front:{images:{colour:key+'.png'}}})
+  const rows=[{role:'signed-design',frames:pixels(a)},
+    {frames:pixels(b),scanFront:{signed:a,shot:b,comparison:{label:'Second'}}}]
+  const sample=(k,label)=>({source:k+'.png',label,boxes:Array(4).fill([0,5,20,20]),
+    values:{nose:2,cheeks:5,left:1,right:2,forehead:1}})
+  const report={order:[a,b],signed:a,samples:{[a]:sample(a,'First'),[b]:sample(b,'Second')}}
+  assert.equal(faceComparison(report,rows,[a,b]),report)
+  assert.equal(faceComparison(report,rows.slice().reverse(),[b,a]),report)
+  assert.throws(()=>faceComparison(report,rows,[b,a]))
+  assert.throws(()=>faceComparison(report,rows,[a,a]))
+  for(const edit of [{source:a+'.png'},{boxes:[[0,1,1,1]]},{label:'New'},{values:{}}]){
+    const next=structuredClone(report)
+    Object.assign(next.samples[b],edit)
+    assert.throws(()=>faceComparison(next,rows,[a,b]))
+  }
+})
 test('capture diagrams restore anatomical hands, camera membership and pose selections',()=>{
   const a='1'.repeat(64),b='2'.repeat(64),poses='3'.repeat(64)
   const state={a,b,poses,person:'orla',region:'Hand',u:'Low L',v:'Top R',free:'1',l:'tiltTen',r:'tiltTwelve'}

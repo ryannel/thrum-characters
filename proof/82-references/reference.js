@@ -2,7 +2,8 @@ import {editionIndex,edgeQuery,bodySampleQuery,patchQuery,groups,chapters,paired
 import {nativeSampleQuery,comparePrompts,rearComparison,paintBodySources,jointWindow,regionChannel,footStudy,lockCounts,lockStep} from './state.js'
 const nativeReports=new Map()
 let bodyReview
-let poseChoices
+import {faceComparison} from './state.js'
+let poseChoices,faceStudy
 const $=id=>document.getElementById(id)
 const names=['a','b'],angles=['u','v'],channels=['l','r']
 const pct=n=>(100*n).toFixed(1)+'%'
@@ -148,6 +149,24 @@ function showWindows(ctx,p,scale){
   const el=p.get('.windows')
   el.hidden=!s.areas
   if(el.hidden)return
+  if(faceStudy){
+    const i=panels.indexOf(p)
+    if(s[angles[i]]!=='Front'||s[channels[i]]!=='colour'){
+      el.hidden=true
+      return
+    }
+    el.textContent='Forehead, nose and both cheeks · measured at the signed scale'
+    ctx.save()
+    for(const box of faceStudy.samples[s[names[i]]].boxes){
+      for(const [w,c] of [[2.7,'#162226'],[1.2,'#ffde90']]){
+        ctx.lineWidth=w/scale
+        ctx.strokeStyle=c
+        ctx.strokeRect(...box)
+      }
+    }
+    ctx.restore()
+    return
+  }
   if(!p.windows){el.textContent='Choose a front or rear body view to display the coverage windows.';return}
   const angle=s[angles[panels.indexOf(p)]]
   const shown=p.windows.filter(m=>!['Hips','Neckline','Waist'].includes(s.region)||m.name===s.region)
@@ -401,7 +420,13 @@ function setup(i){
       candidates.set(s[names[j]],comparison?.label||'Shaded guide')
       if(comparison)for(const entry of comparison.others)candidates.set(entry.key,entry.label)
     })
-    menu.push(...candidates)
+    if(faceStudy){
+      menu.length=0
+      for(const k of faceStudy.order){
+        if(k===faceStudy.signed&&s[names[1-i]]===k)continue
+        menu.push([k,faceStudy.samples[k].label])
+      }
+    }else menu.push(...candidates)
     options(get('.pick'),menu,s[names[i]],key=>{
       clear()
       reset(s.region)
@@ -506,6 +531,49 @@ function bitGrid(original){
   const packed=ctx.getImageData(0,0,image.width,image.height).data
   return {image,packed,buffer:ctx.createImageData(image.width,image.height),windows:null}
 }
+function guideStrip(item){
+  const labels={'signed.png':'Approved sheet','pose.png':'Joint drawing','detail.png':'Face crop'}
+  const strip=document.createElement('div')
+  strip.className='pictureInputs'
+  for(const [i,k] of item.study.guides.entries()){
+    const ref=item.guides[k]
+    if(!Object.hasOwn(labels,k)||!/^[a-f0-9]{64}$/.test(ref))throw Error('Missing capture input')
+    const link=document.createElement('a'),img=document.createElement('img'),label=document.createElement('span')
+    link.href=img.src='data/'+ref+'.png'
+    link.target='_blank'
+    link.rel='noopener'
+    img.alt='Picture '+(i+1)+' · '+labels[k]
+    label.textContent=(i+1)+' · '+labels[k]+' ↗'
+    link.title='Open original '+img.alt
+    link.append(img,label)
+    strip.append(link)
+  }
+  return strip
+}
+function promptButton(tabs,text){
+  const box=$('prompts')
+  const toggle=button(tabs,text,()=>{
+    if(s.prompts)delete s.prompts
+    else s.prompts='1'
+    display()
+    save()
+  })
+  function display(){
+    box.hidden=!s.prompts
+    toggle.setAttribute('aria-pressed',String(!!s.prompts))
+  }
+  toggle.setAttribute('aria-controls','prompts')
+  display()
+}
+function copyPrompt(panel,text){
+  const b=button(panel,'Copy prompt',async()=>{
+    try{await navigator.clipboard.writeText(text);b.textContent='Copied'}
+    catch{b.textContent='Select the text below'}
+    setTimeout(()=>b.textContent='Copy prompt',1800)
+  })
+  b.className='copyPrompt'
+  b.removeAttribute('aria-pressed')
+}
 function showPrompts(tabs){
   const box=$('prompts'),items=[frame(0),frame(1)]
   box.replaceChildren()
@@ -515,17 +583,6 @@ function showPrompts(tabs){
     return
   }
   const split=comparePrompts(...items.map(t=>t.study.prompt))
-  function display(){
-    box.hidden=!s.prompts
-    toggle.setAttribute('aria-pressed',String(!!s.prompts))
-  }
-  const toggle=button(tabs,'Prompts',()=>{
-    if(s.prompts)delete s.prompts
-    else s.prompts='1'
-    display()
-    save()
-  })
-  toggle.setAttribute('aria-controls','prompts')
   for(const [i,t] of items.entries()){
     const panel=document.createElement('article')
     const title=document.createElement('strong'),meta=document.createElement('span'),p=document.createElement('p')
@@ -541,10 +598,14 @@ function showPrompts(tabs){
       p.append(piece)
     }
     p.tabIndex=0
-    panel.append(title,meta,p)
+    if(faceStudy){
+      title.textContent=names[i].toUpperCase()+' · '+faceStudy.samples[s[names[i]]].label
+      copyPrompt(panel,t.study.prompt)
+      panel.append(title,meta,guideStrip(t),p)
+    }else panel.append(title,meta,p)
     box.append(panel)
   }
-  display()
+  promptButton(tabs,faceStudy?'Compare prompts':'Prompts')
 }
 function showScanPose(tabs){
   document.body.classList.add('pose-study')
@@ -595,18 +656,30 @@ function showCaptureFront(tabs){
   const links=[
     ['Design',a,b,'Fit'],['Face',a,b,'Face'],
     [r.stats.approximate?'Approximate scale':'At signed scale',a,b,'Face',{native:1,Z:r.stats.signedSpan/roll}],
-    ['Pose guide',b,b,'Fit',{l:'guide'}],['Outline',b,b,'Fit',{r:'deviation'}],
-    ['Prompt',b,b,'Fit',{l:'guide',prompts:1}]]
-  if(comparison)links.push(['Previous',comparison.others[0].key,b,s.region])
+    ['Pose guide',b,b,'Fit',{l:'guide'}],['Outline',b,b,'Fit',{r:'deviation'}]]
+  if(!paired&&!faceStudy)links.push(['Prompt',b,b,'Fit',{l:'guide',prompts:1}])
+  if(comparison&&(!faceStudy||faceStudy.order.includes(comparison.others[0].key)))
+    links.push(['Previous',comparison.others[0].key,b,s.region])
   for(const [text,x,y,region,extra] of links){
     const link=document.createElement('a')
-    link.href=url({person:'orla',a:x,b:y,region,...extra})
+    link.href=url({person:'orla',a:x,b:y,region,faces:s.faces,...extra})
     link.textContent=text
     tabs.append(link)
   }
   $('prompts').replaceChildren()
   $('prompts').hidden=!s.prompts
-  if(s.prompts){
+  if(paired)showPrompts(tabs)
+  else if(faceStudy){
+    const f=r.frames.Front
+    const desc=document.createElement('article'),brief=document.createElement('p'),meta=document.createElement('strong')
+    brief.textContent=f.study.prompt
+    meta.textContent=comparison.label+' · '+f.study.sampler+' · seed '+f.study.seed
+    copyPrompt(desc,f.study.prompt)
+    desc.append(meta,brief)
+    $('prompts').append(guideStrip(f),desc)
+    promptButton(tabs,'Prompt & inputs')
+  }
+  else if(s.prompts){
     const brief=document.createElement('p')
     brief.textContent=r.frames.Front.study.prompt
     $('prompts').append(brief)
@@ -624,6 +697,18 @@ function showCaptureFront(tabs){
   $('lightTable').hidden=false
   $('lightNumbers').replaceChildren()
   const measured=paired?rows:[r]
+  if(faceStudy){
+    const item=document.getElementById('sampleTable')
+    item.hidden=false
+    $('sampleNumbers').replaceChildren()
+    const selected=[...new Set([a,s.a,s.b])]
+    table('sampleNumbers','Front colours at 50 px between pupils. Nose and cheeks show extra redness over the forehead (Lab a*). Local contrast shows the strength of small dark details on each cheek and the forehead. Shadows, noise and texture all contribute.',
+      ['Reference','Nose','Cheeks','Left contrast','Right contrast','Forehead contrast'],
+      selected.map(k=>{
+        const {label,values:v}=faceStudy.samples[k]
+        return [label,...[v.nose,v.cheeks,v.left,v.right,v.forehead].map(x=>x.toFixed(2))]
+      }))
+  }
   table('lightNumbers',(measured.some(x=>x.stats.approximate)?'Closed lids use approximate centres. ':'')+'Differences in stops between paired skin samples and between cheeks and the darkest neck patch. Shape and pigmentation can affect these readings.',
     ['Trial','Forehead','Temples','Cheeks','Neck','Clipped'],measured.map(({stats,scanFront})=>{
       const {pairs,clipped}=stats.light
@@ -2174,6 +2259,7 @@ async function start(){
     }
   }
   rows=await Promise.all(names.map(k=>json('data/'+s[k]+'.json')))
+  if(s.faces)faceStudy=faceComparison(await json('data/'+s.faces+'.json'),rows,[s.a,s.b])
   if(s.poses){
     const index=await json('data/'+s.poses+'.json')
     if(!index.poses||!Object.entries(index.poses).every(([k,label])=>/^[a-f0-9]{64}$/.test(k)&&typeof label==='string')||
@@ -2213,7 +2299,11 @@ async function start(){
         bodyReview={report:turn.locks,native:turn.key,steps}
     }
     $('finding').hidden=true
-    $('areas').hidden=true
+    $('areas').hidden=!faceStudy
+    if(faceStudy){
+      $('areas').textContent='Samples'
+      $('areas').title='Mark the colour samples on both frontal photographs'
+    }
     $('pixels').title='One RGB pixel per display pixel. Maps stay registered to the photograph.'
     $('set').hidden=false
     $('set').dataset.approved='false'
@@ -2339,7 +2429,7 @@ async function start(){
           v+' · '+f.study.sampler+' · '+f.size.join(' × ')+' · seed '+(f.study.seed??12345)+' · '+f.seconds+(f.origin?' s for sheet':' s')+' · prompt and provenance'
         details.append(summary,document.createTextNode(f.study.prompt))
         const info=document.createElement('p')
-        info.textContent='Original '+f.source+' · Graph '+f.graph+' · '+Object.keys(f.guides).join(', ')+(f.maps?' · Fields '+f.maps:'')+
+        info.textContent='Original '+f.source+' · Graph '+f.graph+' · '+(f.study.guides||Object.keys(f.guides)).join(' → ')+(f.maps?' · Fields '+f.maps:'')+
           (f.origin?' · Source '+f.origin.sheet+' · Window '+f.origin.box.join(', ')+' · '+f.origin.pixels:'')
         if(f.probe)info.textContent+=' · Probe arrays '+f.probe.fieldHash+' · Input pixels '+f.probe.inputs.join(' → ')
         details.append(info)
