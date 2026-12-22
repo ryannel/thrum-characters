@@ -566,6 +566,20 @@ class Expenses(unittest.TestCase):
     def save(self,name,record):
         (self.root/(name+".json")).write_text(json.dumps(record))
 
+    def test_first_bill_retains_creation_second_fractions(self):
+        created=self.start+timedelta(milliseconds=77)
+        checked=self.start+timedelta(milliseconds=220)
+        self.remote["createdAt"]=created.isoformat()
+        with (patch.object(h3_session,"ROOT",self.root),
+              patch.object(h3_session,"api",return_value=self.remote),
+              patch.object(h3_session,"datetime",wraps=datetime) as clock, patch("builtins.print")):
+            clock.now.return_value=checked
+            h3_session.verify()
+        self.assertEqual(h3_session.read(self.root/"billing.json")["checked"],checked.isoformat())
+        first=pod_spend.estimate(self.base)["pods"][0]
+        self.assertEqual(first["untilStop"],1.22999)
+        self.assertGreater(first["estimate"],0)
+
     def test_one_hour_includes_disk_and_requires_deletion(self):
         self.save("billing",dict(self.remote,checked=self.now.isoformat()))
         totals=pod_spend.estimate(self.base)

@@ -18,10 +18,12 @@ import h3_realism as first
 import h3_realism_subtle as subtle
 import h3_realism_plain as plain
 import h3_rig_front as rig
+from h3_framed import TAKES
 
 FILES=("h3.py","h3-models.json","h3-turn-models.json","h3_setup.py","h3_realism.py")
 RETURN=("receipt.json","graph.json","image.png","face.png","preview.png")
 LOCKS={"h3_setup.py":"dab15e674ac6be5c3bbbf58b23944b9f5258d7dcf37315ae56a0ca24926c4d2e",
+       "h3_framed.py":"36e7c55454fd9412de19c5095cb565ef71e5b93a14866856ed631aba5ce32225",
        "h3_rig_front.py":"45f1ba900c91fc450ee654b9312d1ddfe97ae9eec1956669f2bd64d04baa310d",
        "h3_realism.py":"dbda551318514339776ad17ae7a3d51f140b47072dc451fd45b43d8b5af9c609",
        "h3_realism_subtle.py":"7a46a77a70be165534201417cae7430944a42d63c6665fcaad558782fcc501c0",
@@ -29,7 +31,9 @@ LOCKS={"h3_setup.py":"dab15e674ac6be5c3bbbf58b23944b9f5258d7dcf37315ae56a0ca2492
 WORKERS={first:(control.RESPONSE,FILES),
          subtle:(control.SOURCE_STUDY,(*FILES,"h3_realism_subtle.py")),
          plain:(control.PLAIN_STUDY,(*FILES,"h3_realism_subtle.py","h3_realism_plain.py")),
-         rig:(control.RIG_STUDY,(*FILES,"h3_rig_front.py"))}
+         rig:(control.RIG_STUDY,(*FILES,"h3_rig_front.py")),
+         **{worker:(control.TAKES[name],(*FILES,"h3_framed.py")) for name,worker in TAKES.items()}}
+SIGNED=(rig,*TAKES.values())
 
 
 def verify(job):
@@ -38,11 +42,11 @@ def verify(job):
     receipt=job.plan()
     receipt["files"]["h3_setup.py"]=digest(HERE/"h3_setup.py")
     files=WORKERS[job][1]
-    source=rig.h3.DESIGN if job is rig else first.SOURCE
+    source=rig.h3.DESIGN if job in SIGNED else first.SOURCE
     if (receipt["job"]!=job.NAME or receipt["graph"]!=job.GRAPH or
             receipt["calls"]!=1 or receipt["retries"]!=0 or
             receipt["study"]["anchor"]!=source or receipt["study"]["guides"]!=list(job.GUIDES)
-            or job is rig and receipt.get("inputs")!=rig.INPUTS
+            or job in SIGNED and receipt.get("inputs")!=job.INPUTS
             or set(receipt["files"])!=set(files)
             or any(receipt["files"][k]!=LOCKS.get(k,first.LOCKS.get(k)) for k in files)):
         raise ValueError("Check planned source graph")
@@ -93,14 +97,15 @@ def run(action,job):
         before=guard+" && grep -qx READY setup.log && test ! -e run.log && test ! -e "+job.NAME
         target="ComfyUI/input/blend48.png"
         pins=photo(target)
-        if job is rig:
+        if job in SIGNED:
             call(before+" && test -d ComfyUI/input")
-            targets=rig.inputs()
-            if {k.name:digest(k) for k in targets}!=rig.INPUTS or len(targets)!=2:
+            targets=job.inputs()
+            if ([k.name for k in targets]!=list(job.GUIDES)
+                    or {k.name:digest(k) for k in targets}!=job.INPUTS or len(targets)!=2):
                 raise ValueError("Check rig and signed reference")
             sp.run([*scp,*targets,host+":"+str(job.REMOTE/"ComfyUI/input")+"/"],check=True)
             pins=" && ".join(f'test "$(sha256sum ComfyUI/input/{k} | cut -c1-64)" = {v}'
-                             for k,v in rig.INPUTS.items())
+                             for k,v in job.INPUTS.items())
         elif original:
             call(before+" && grep -qx FINISHED /root/response/run.log && "
                  +photo("/root/response/image.png")+" && cp -n /root/response/image.png "+target)
@@ -108,6 +113,8 @@ def run(action,job):
             call(before+" && test -d ComfyUI/input")
             sp.run([*scp,first.ORIGINAL/"image.png",host+":"+str(job.REMOTE/target)],check=True)
         script=worker_files[-1]
+        if job in TAKES.values():
+            script+=" "+next(name for name,worker in TAKES.items() if worker==job)
         call(before+" && "+pins+
              " && (set -C && : >run.log && (nohup env/bin/python -u "+script+
              " --render >>run.log 2>&1 </dev/null &))")
@@ -117,7 +124,7 @@ def run(action,job):
         with tempfile.TemporaryDirectory(dir=job.HOME) as tmp:
             dst=Path(tmp)/job.NAME
             dst.mkdir()
-            wanted=RETURN[:3] if job is rig else RETURN
+            wanted=RETURN[:3] if job in SIGNED else RETURN
             paths=[host+":"+str(job.REMOTE/job.NAME/k) for k in wanted]
             sp.run([*scp,*paths,str(dst)],check=True)
             sp.run([*scp,host+":"+str(job.REMOTE/"versions.txt"),str(dst)],check=True)
@@ -133,8 +140,9 @@ if __name__=="__main__":
     variant.add_argument("--subtle",action="store_true",help="Use the second, separated comparison")
     variant.add_argument("--plain",action="store_true",help="Test one sentence deletion")
     variant.add_argument("--rig",action="store_true",help="Signed design in a rigged pose")
+    variant.add_argument("--take",choices=TAKES,help="Signed design first, then a sparse pose")
     args=cli.parse_args()
-    job=rig if args.rig else plain if args.plain else subtle if args.subtle else first
+    job=TAKES[args.take] if args.take else rig if args.rig else plain if args.plain else subtle if args.subtle else first
     if args.action=="plan":
         print(verify(job))
     else:

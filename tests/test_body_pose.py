@@ -12,9 +12,30 @@ with study_imports():
     import h3_pose_plan as plan
     import h3_pose_review as review
     import h3_rig_front as capture
+    import h3_pose_lines as lines
+    import h3_framed as signed
 
 
 class PoseStudy(unittest.TestCase):
+    def test_signed_design_first_and_pose_without_torso(self):
+        pair=signed.TAKES["bones"]
+        spec=pair.specification()
+        self.assertEqual(spec["guides"],["signed.png","pose.png"])
+        self.assertEqual(pair.INPUTS["signed.png"],capture.h3.DESIGN)
+        self.assertEqual(pair.INPUTS["pose.png"],sha256(lines.payload()).hexdigest())
+        self.assertIn("Both eyes are open",spec["prompt"])
+        self.assertIn("opaque",spec["prompt"])
+        self.assertEqual(spec["seed"],capture.specification()["seed"])
+        diagram=np.asarray(lines.diagram())
+        self.assertTrue((diagram.max(2)==diagram.min(2)).all())
+        # At waist height only the centre line passes through the trunk.
+        self.assertLess((diagram[555,390:634,0]<210).sum(),24)
+        xyz,tips=study.body(*study.POSES["open"])
+        c,*_=study.scene(xyz,(0,0),1024)
+        x,y=np.rint(c.project(tips.reshape(-1,3))[:,:2]).astype(int).T
+        self.assertTrue((diagram[y,x,0]==106).all())
+        self.assertFalse(np.array_equal(diagram,lines.diagram((45,-55))))
+
     def test_exact_occluder_and_backface_do_not_count(self):
         v=np.array([[0,0,0],[1,0,0],[0,1,0.]],float)
         # Second face only just covers the centre, with no raster dependency.

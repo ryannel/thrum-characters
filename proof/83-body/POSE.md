@@ -75,3 +75,19 @@ Replay with `THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_rig_review.py --c
 A single 22 December observation during step five showed 48,222 MiB in use and 100% utilisation on the A40. This includes cached allocations. ComfyUI stages the INT8 text encoder, INT8 DiT and FP16 decoder. Neither minimum VRAM nor the effect of offload can be read from that sample. The [A40](https://www.runpod.io/gpu-models/a40) at $0.615/h including disk is the cost baseline. The [5090](https://www.runpod.io/gpu-models/rtx-5090) has 32 GB. At the observed secure rate of $1.415/h with disk it would need to finish the same job in under 123 s to beat this execution cost. A 48 GB L40S at $1.115/h needs under 156 s. These are break-even times, with no claim about speed on those cards. Actual jobs used different references. Recheck regional stock and prices. Keep setup, review and transfer in the spend estimate.
 
 One capacity refusal was verified empty before the eventual placement. One submission and zero generation retries. The provider confirmed deletion. Nine rentals to date cost an estimated $5.957 of $10. To reproduce the ledger run `THRUM_OFFLINE=1 .venv/bin/python proof/83-body/pod_spend.py --closed`.
+
+
+## Separating pose from appearance
+
+[Pose, likeness and image order](../../.agents/skills/minimax-h3-image/POSE.md) traces the still model, edit instructions, Civitai graphs and the different input order used by a pose adapter. The base model gives the guide an ordinary reference slot. A written assignment does not exclude geometry in that picture.
+
+The [joint drawing](h3_pose_lines.py) projects the same Open hands pose and camera as the previous trial. It keeps hand and foot silhouettes, shoulder, elbow, wrist, pelvis, knee and ankle joints and coarse head orientation. It omits torso contours, face shape and model shading. The [single base-model control](h3_framed.py) uses the complete signed four-view sheet first and the drawing second. It restores the open-eye instruction. The prompt asks for a photograph in even light with opaque blue coverage. There is no separate portrait or previously generated identity.
+
+This compares two recipes. Input order, guide content and wording all change together. Keep the 5,632 × 8,448 canvas, seed 12345, six simple LCM steps and original three weights fixed. The 1,024 × 1,536 guide and the signed sheet both reach the vision encoder and VAE. Their roles are inferred from the text. No LoRA, video checkpoint or text expander.
+
+```sh
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_source_lease.py plan --take bones
+THRUM_OFFLINE=1 .venv/bin/python -m unittest tests/test_body_pose.py tests/test_body_source_lease.py
+```
+
+These checks make no requests. The [controller skill](../../.agents/skills/thrum-runpod/SKILL.md) explains how to identify a live lease. Require confirmed rate, region, cap and stop before sending anything. Keep the approved sheet and the exact submitted graph in the private bank.

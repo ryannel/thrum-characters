@@ -7,18 +7,31 @@ description: Write MiniMax H3 Image prompts and build reproducible stills and mu
 
 Decide which image is being changed and which features may move. For Thrum, use [the casting decision](../thrum-casting/SKILL.md). A requested change of build or face creates a candidate. Keep the approved source and its private bytes intact until sign-off. A character name or a trigger learned by another checkpoint cannot reproduce a face here.
 
-For a character turn, use [the direct photographic study](../../../proof/83-body/DIRECT.md) first. Check a front and profile against the design, including the actual pose, palms, shape, colour boundaries and lighting. Keep one selected complete photograph as the common anchor. The [earlier controls](../../../proof/83-body/H3-TURN.md#camera-and-skin-checks) show that a posed guide can improve the requested angle while changing the character.
+For a character turn, check the [pose against the proposed cameras](../../../proof/83-body/POSE.md) before generating. Start with one front. Compare it with the approved design, including expression, build, palm orientation, coverage and lighting. Keep the approved source constant through the turn. Use the [photographic study](../../../proof/83-body/DIRECT.md) for measurements and failure cases.
+
+## Choosing the pose input
+
+MiniMax defines pose and composition as properties transferable in an edit. The base still model takes an ordered list of pictures. A skeleton occupies an ordinary picture slot and can affect appearance. Read [Pose, likeness and image order](POSE.md) before wiring the graph.
+
+| Task | First picture | Second picture |
+| --- | --- | --- |
+| Pose an existing character with base H3 Image | Signed appearance | Pose drawing, with camera and framing assigned explicitly |
+| Design from words and a pose | Pose guide | Leave empty |
+| Recover a badly missed elevation | Camera guide | Appearance. Recheck for the guide’s body and face |
+| Test the Z4z3 v2 pose adapter | Pose source | Original character, using the adapter’s own recipe |
+
+These are starting points for different workflows. Inspect the final conditioning node and exact prompt. Save their input order, sizes and hashes. Do not copy a video ControlNet graph or mix the adapter order into the base recipe. Keep the signed sheet as Orla’s only likeness. Start from the base checkpoint.
 
 ## Writing the prompt
 
 **From words** describe the finished photograph in natural sentences. Establish the count, framing and main subject first. Specify the physical relationships that will show the requested difference. For a character sheet give rows, columns, reading order, constant pose, equal scale, floor line and outer margins. Say when the frame has no lettering. Leave pixel dimensions and seed to the graph.
 
-**From pictures** inspect every guide. Put the base composition first. Send only evidence useful to this view. For a single figure from a sheet, use the matching panel first so the model need not undo the grid. A second guide can provide side projection. A crop can give a face more conditioning area, but it contains no extra observation.
+**From pictures** inspect every guide. Put the object being edited first unless the selected workflow requires another order. Send only evidence useful to this view. For a single figure from a sheet, specify one photograph and identify the same person across panels. A matching panel alone is a separate control where the brief permits. A crop can give a face more conditioning area, but it contains no extra observation.
 
 Use [MiniMax's edit grammar](https://github.com/MiniMax-AI/MiniMax-H3-Image/blob/main/skills/h3-image-prompt-writing/references/edit-en.txt) in one paragraph.
 
 1. Bind each independent source to a stable `<Subject N>` using `<Picture N>` in attachment order. A donor can be just a colour or a shape. Number only what the edit needs.
-2. Start the result with `The target image` and define its count, layout and framing. For each binding state whether it stays intact, changes in part or supplies a specific attribute. Full preservation is only accurate if position, appearance and role all stay the same. A turn is a change.
+2. Start the result with `The target image` and define count, layout and framing. Name exactly what moves and what stays. For example, keep a character’s appearance and expression while transferring the posture from a drawing. Avoid vague requests for partial preservation.
 3. Describe the new visible surfaces and what fills vacated areas. End when the change is specified. Prefer a single clear edit over conflicting references, repeated quality tags or a list of prohibitions.
 
 For example, “The ceramic jug in <Picture 1> is <Subject 1>. The blue glaze in <Picture 2> is <Subject 2>. The target image shows one jug in its original position. <Subject 1> keeps its shape, handle and painted motif. <Subject 2> supplies only the blue colour on the unpainted body. The original highlights still follow the curved surface.”
@@ -31,7 +44,7 @@ First compare the face against the signed design at equal pupil spacing, then at
 
 In a photographic edit, describe the surface sparingly and preserve age and expression. Lists of fine lines exaggerated age here. Asking for equally fine texture on the neck and hands produced a band of parallel ridges. Deleting that one sentence at fixed seed removed them. Inspect **Low**, **Lines**, **Soft** and **Plain**, including the unmentioned regions, the shadow under the chin and the background at 1∶1. The same seed can reproduce fine background noise as convincingly as skin variation. Require a stronger correspondence check before interpreting an apparent pore as recovered detail.
 
-Keep the [photographic brief](../../../proof/83-body/H3-IMAGE.md#photographic-brief) separate from casting. For a posed scan, bind one picture to the camera, framing and pose. Bind the other to the adult subject’s complete likeness and body proportions. Preserve both attributes explicitly. Let the signed image describe the person. Omit a verbal description of the face, vague partial retention, lists of traits and off-camera anatomy. Specify only the required changes, coverage and capture conditions.
+Keep the [photographic brief](../../../proof/83-body/H3-IMAGE.md#photographic-brief) separate from casting. For a posed scan, bind the first picture to the adult subject’s complete likeness and body proportions. Give the second picture the camera, framing and pose. Preserve both attributes explicitly. Let the signed image describe the person. Omit a verbal description of the face, vague partial retention, lists of traits and off-camera anatomy. Specify only the required changes, coverage and capture conditions.
 
 For skin capture, use flat neutral light. Describe symmetric diffuse sources, frontal fill above and below the lens, matte colour, no visible shine and the entire figure in focus. Keep the floor, exposure and background constant. Avoid film grain, defocus, cosmetic retouching and lists of quality tags. Cross-polarisation in a prompt describes an appearance. Generated RGB contains no measured diffuse/specular separation.
 
@@ -94,7 +107,7 @@ Run a same-size comparison first. The pinned [community sampler](https://github.
 
 ## Running and reviewing
 
-Use [the ComfyScript study](../../../proof/83-body/h3.py) and [operating notes](../../../proof/83-body/H3-IMAGE.md). Keep the controller key off the pod. Budget before renting and respect the approved data transfer, region and stop time. Check current [licence and acceptable use](https://huggingface.co/MiniMaxAI/MiniMax-H3-Image/blob/main/LICENSE) and any applicable written waiver before reuse or publication.
+Use [the ComfyScript study](../../../proof/83-body/h3.py) and [operating notes](../../../proof/83-body/H3-IMAGE.md). Check [elapsed time and cost at 47.6 MP](../../../proof/83-body/POSE.md#which-gpu-fits-the-current-graph). A 48 GB A40 has run the pinned two-input graph. Budget setup, rendering and transfer before renting and respect the approved data transfer, region and stop time. Check current [licence and acceptable use](https://huggingface.co/MiniMaxAI/MiniMax-H3-Image/blob/main/LICENSE) and any applicable written waiver before reuse or publication.
 
 Use [Thrum RunPod](../thrum-runpod/SKILL.md) to check existing work, budget elapsed time, verify a rolling two-hour stop and confirm deletion. Do not copy controller secrets to a GPU.
 

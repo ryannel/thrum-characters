@@ -19,8 +19,8 @@ def plan(worker):
     files=job.WORKERS[worker][1]
     return dict(job=worker.NAME,graph=worker.GRAPH,calls=1,retries=0,
                 files={f:job.digest(job.HERE/f) for f in files if f!="h3_setup.py"},
-                inputs=job.rig.INPUTS if worker is job.rig else {},
-                study=dict(anchor=job.rig.h3.DESIGN if worker is job.rig else job.first.SOURCE,
+                inputs=worker.INPUTS if worker in job.SIGNED else {},
+                study=dict(anchor=job.rig.h3.DESIGN if worker in job.SIGNED else job.first.SOURCE,
                            guides=list(worker.GUIDES)))
 
 
@@ -52,8 +52,8 @@ class SourceLease(unittest.TestCase):
 
     def test_scoped_roots_and_nonadditive_clock(self):
         roots=[row[0] for row in job.WORKERS.values()]
-        self.assertEqual(len(set(roots)),4)
-        self.assertEqual(roots,[control.RESPONSE,control.SOURCE_STUDY,control.PLAIN_STUDY,control.RIG_STUDY])
+        self.assertEqual(len(set(roots)),len(roots))
+        self.assertEqual(roots,[control.RESPONSE,*control.ISOLATED])
         for root in roots[1:]:
             self.assertIn(root.name,costs.SENSORS)
             with patch.object(control,"ROOT",root),patch.object(control,"verify") as verify:
@@ -85,14 +85,15 @@ class SourceLease(unittest.TestCase):
                         job.run("extra",worker)
                     for key,value in (("job","extra"),("calls",2),("retries",1),("graph","changed"),
                                       ("files",{}),("study",dict(anchor="extra",guides=[]))):
-                        with patch.object(worker,"plan",return_value=dict(plan(worker),**{key:value})):
+                        owner=type(worker) if worker in job.TAKES.values() else worker
+                        with patch.object(owner,"plan",return_value=dict(plan(worker),**{key:value})):
                             with self.assertRaises(ValueError):
                                 job.run("submit",worker)
                 verify.assert_not_called()
 
     def test_one_upload_of_the_covered_front_and_no_replacement(self):
         for worker,(root,files) in job.WORKERS.items():
-            if worker is job.rig:
+            if worker in job.SIGNED:
                 continue
             with (tempfile.TemporaryDirectory() as tmp,patch.object(worker,"HOME",Path(tmp)),
                   patch.dict(os.environ,{"THRUM_OFFLINE":""}),patch.object(control,"ROOT",root),
@@ -115,15 +116,20 @@ class SourceLease(unittest.TestCase):
                 verify.assert_called_with(active=False)
 
     def test_rig_uses_only_the_pose_and_signed_sheet(self):
-        worker=job.rig
-        files=[Path("private")/k for k in ("pose.png","signed.png")]
+        for worker in job.SIGNED:
+            with self.subTest(worker=worker.NAME):
+                self.check_signed(worker)
+
+    def check_signed(self,worker):
+        files=[Path("private")/k for k in worker.GUIDES]
+        owner=type(worker) if worker in job.TAKES.values() else worker
         hashes={**worker.INPUTS,**{f:job.digest(job.HERE/f) for f in job.WORKERS[worker][1]}}
-        with (tempfile.TemporaryDirectory() as tmp,patch.object(worker,"HOME",Path(tmp)),
-              patch.dict(os.environ,{"THRUM_OFFLINE":""}),patch.object(control,"ROOT",control.RIG_STUDY),
+        with (tempfile.TemporaryDirectory() as tmp,patch.object(owner,"HOME",Path(tmp)),
+              patch.dict(os.environ,{"THRUM_OFFLINE":""}),patch.object(control,"ROOT",job.WORKERS[worker][0]),
               patch.object(control,"verify") as verify,patch.object(job.sp,"run") as call,
-              patch.object(worker,"inputs",return_value=files),
+              patch.object(owner,"inputs",return_value=files),
               patch.object(job,"digest",side_effect=lambda f:hashes[f.name]),
-              patch.object(worker,"plan",side_effect=lambda:plan(worker)),
+              patch.object(owner,"plan",side_effect=lambda:plan(worker)),
               patch.object(job,"transport",return_value=(["ssh"],["scp"],"host"))):
             job.run("submit",worker)
             verify.assert_called_once_with(active=True)

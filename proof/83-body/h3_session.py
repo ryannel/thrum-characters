@@ -16,7 +16,7 @@ import time
 
 from h3 import digest, HERE, PORTRAIT, write
 from h3_pod import api, CACHE, IMAGE, transport, terminate
-from pod_spend import CAP, ORBIT_CAP, FRONT_CAP, MONTHLY, estimate, display
+from pod_spend import CAP, ORBIT_CAP, FRONT_CAP, MONTHLY, CAPTURES, estimate, display
 
 ROOT = CACHE.parent / "turn"
 ORBIT = CACHE.parent / "orbit"
@@ -26,7 +26,9 @@ RESPONSE = CACHE.parent / "front-response"
 SOURCE_STUDY = CACHE.parent / "front-source"
 PLAIN_STUDY = CACHE.parent / "front-plain"
 RIG_STUDY = CACHE.parent / "front-rig"
-MEASUREMENTS = (FRONT, NATIVE, RESPONSE, SOURCE_STUDY, PLAIN_STUDY, RIG_STUDY)
+TAKES={name:CACHE.parent/("front-"+name) for name in CAPTURES}
+ISOLATED=(SOURCE_STUDY,PLAIN_STUDY,RIG_STUDY,*TAKES.values())
+MEASUREMENTS = (FRONT, NATIVE, RESPONSE, *ISOLATED)
 ART = CACHE.parent / "turn"
 GPU, DC = "NVIDIA A40", "CA-MTL-1"
 DISK, LIMIT, HOURS = 180, .59, 2
@@ -117,7 +119,8 @@ def create():
     start = now()
     prefix={ORBIT: "orla-orbit-", FRONT: "orla-front-", NATIVE: "orla-native-",
             RESPONSE: "orla-response-", SOURCE_STUDY: "orla-source-",
-            PLAIN_STUDY: "orla-plain-", RIG_STUDY: "orla-rig-"}.get(ROOT, "orla-turn-")
+            PLAIN_STUDY: "orla-plain-", RIG_STUDY: "orla-rig-",
+            **{folder:"orla-"+name+"-" for name,folder in TAKES.items()}}.get(ROOT, "orla-turn-")
     req = dict(name=prefix + secrets.token_hex(6), requested=start.isoformat(),
                rate=price, stopAt=lease(start, start).isoformat())
     if ROOT==ORBIT:
@@ -227,7 +230,10 @@ def _verify(active=False, renew=False, *, fit=False, single=None):
         raise RuntimeError("Session exhausted. Retrieve results and terminate.")
     summary = {k: data.get(k) for k in ("name", "status", "dataCenterId", "cost", "createdAt", "stopAt")}
     direct = (data.get("ssh") or {}).get("direct")
-    summary.update(checked=now().isoformat(), direct=bool(direct))
+    # Keep subsecond precision here. The first status can arrive in the
+    # same second as a fractional provider createdAt. Lease stops use now()
+    # rounded down to match the server's timer granularity.
+    summary.update(checked=datetime.now(timezone.utc).isoformat(), direct=bool(direct))
     if not (ROOT / "billing.json").exists() or read(ROOT / "billing.json")["stopAt"] != data["stopAt"]:
         with (ROOT / "leases.jsonl").open("a") as out:
             out.write(json.dumps(summary) + "\n")
@@ -290,7 +296,7 @@ def install_return(dest, take, action, name, received):
 
 
 def connect(action, items, after=None):
-    if ROOT in (SOURCE_STUDY, PLAIN_STUDY, RIG_STUDY):
+    if ROOT in ISOLATED:
         if action!="renew" or items or after:
             raise ValueError("Use the pinned single-call source controller")
         verify(active=True,renew=True)
@@ -678,6 +684,7 @@ if __name__ == "__main__":
     job.add_argument("--source",action="store_true",help="Placement and shutdown for the separate source comparison")
     job.add_argument("--plain",action="store_true",help="Placement and shutdown for the last wording control")
     job.add_argument("--rig",action="store_true",help="Placement and shutdown for the signed-sheet and rig comparison")
+    job.add_argument("--take",choices=TAKES,help="Placement and shutdown for a signed-design front")
     cli.add_argument("--after", help="Require FINISHED in the named pod log before a planned batch")
     args = cli.parse_args()
     if args.orbit:
@@ -694,6 +701,8 @@ if __name__ == "__main__":
         ROOT=PLAIN_STUDY
     if args.rig:
         ROOT=RIG_STUDY
+    if args.take:
+        ROOT=TAKES[args.take]
     if args.action == "terminate":
         terminate(ROOT)
     elif args.action in {"create", "recover", "quote", "status"}:
