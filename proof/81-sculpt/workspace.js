@@ -240,6 +240,7 @@ export async function workspace(query,fail,qualityPin){
   const inputs=()=>s.page==='inputs'
   const sensors=front?.sensors
   const sensor=()=>inputs()&&s.sensor?sensors.items[s.sensor]:null
+  const leftSensor=()=>s.against?sensors.items[s.against]:sensor()
   const comparing=()=>sensor()&&s.peer
   const deck=()=>inputs()&&sensors
   const frontKeys=()=>deck()?['',...sensors.order]:front.order
@@ -281,6 +282,7 @@ export async function workspace(query,fail,qualityPin){
       if(out.field==='slope')out.field='depth'
     }
     if(!out.peer)delete out.peer
+    if(!out.against||!out.peer||out.peer==='target')delete out.against
     if(out.mode!=='errors'||out.page==='inputs')out.err=''
     if(track&&out.v!==s.v&&s.region){
       out=followRegion(out,s.region,source(out.v))
@@ -297,7 +299,7 @@ export async function workspace(query,fail,qualityPin){
     if(!deck()||key===undefined)return
     const images=sensors.items[key]?.images
     commit({sensor:key,field:images?.[s.field]?s.field:key?'depth':s.field==='slope'?'depth':s.field,
-      peer:images?.[s.peer]||s.peer==='target'?s.peer:'',raw:false,crop:false,conflict:false,panel:''})
+      peer:images?.[s.peer]||s.against||s.peer==='target'?s.peer:'',raw:false,crop:false,conflict:false,panel:''})
   }
   function advance(key){
     if(deck())chooseMap(key)
@@ -401,7 +403,7 @@ export async function workspace(query,fail,qualityPin){
     $('actual').title='One image pixel per screen pixel · '+(srcType()==='source'?'original photo':'left map')
     if(comparing()){
       $('imageInfo').textContent=number(ref.naturalWidth)+' × '+number(ref.naturalHeight)+' px'
-      $('imageInfo').title=s.peer==='target'?'Registered field used for scoring':sensor().label+' · '+views[s.peer]
+      $('imageInfo').title=s.peer==='target'?'Registered field used for scoring':leftSensor().label+' · '+views[s.peer]
     }
     const n=current.stats.views[f.name]
     $('resultInfo').textContent=inputs()?number(field.naturalWidth)+' × '+number(field.naturalHeight)+' px':
@@ -590,6 +592,18 @@ export async function workspace(query,fail,qualityPin){
     $('zoomOut').onclick=()=>centre(s.z/1.5)
     $('actual').onclick=actualSize
     if(sensors){
+      const chooser=$('leftMap')
+      chooser.add(new Option('Photo',''))
+      chooser.add(new Option('Target','target'))
+      chooser.add(new Option('Same model','same'))
+      for(const key of sensors.order)chooser.add(new Option(sensors.items[key].label,'map-'+key))
+      chooser.onchange=()=>{
+        const key=chooser.value
+        if(!key||key==='target')return commit({peer:key})
+        const against=key==='same'?'':key.slice(4)
+        const images=sensors.items[against||s.sensor].images
+        commit({against,peer:images[s.peer]?s.peer:images[s.field]?s.field:'depth'})
+      }
       const b=button($('mapStage'),'1:1',()=>centre(field.naturalWidth/pixelScale()))
       b.title='Show one map pixel per screen pixel'
       b.id='mapPixels'
@@ -657,7 +671,10 @@ export async function workspace(query,fail,qualityPin){
       if(e.key==='?')shortcuts()
     })
     figures.forEach(gestures)
-    const resize=new ResizeObserver(()=>paint())
+    const resize=new ResizeObserver(()=>{
+      if(front&&ready)strip()
+      paint()
+    })
     for(const f of figures)resize.observe(f)
     window.addEventListener('resize',paint)
     window.addEventListener('popstate',()=>{
@@ -790,7 +807,7 @@ export async function workspace(query,fail,qualityPin){
     caption($('focusPicker'),focus?focus.label.split(' on ')[0]:'Focus')
     $('focusPicker').title=focus?'Following '+focus.label.toLowerCase()+' across views':'Zoom to a region'
     active($('focusPicker'),!!focus)
-    $('labelLeft').textContent=sensor()?(comparing()?s.peer==='target'?'Original':'Compare':'Reference'):s.before?'Previous':inputs()?'Original photo':s.crop&&mapVisible()?'Crop':'Reference'
+    $('labelLeft').textContent=sensor()?(comparing()?s.peer==='target'?'Original':leftSensor().label:'Reference'):s.before?'Previous':inputs()?'Original photo':s.crop&&mapVisible()?'Crop':'Reference'
     $('labelRight').textContent=sensor()?.label||(s.conflict?'Conflict':inputs()?(raw()?s.crop?'Crop':'Full frame':'Target'):s.err?metricNames[s.err]:
       s.mode==='errors'?'Outline errors':s.before?'Current':'Sculpt')
     const mapStage=$('mapStage')
@@ -804,6 +821,8 @@ export async function workspace(query,fail,qualityPin){
     active($('conflict'),s.conflict)
     active($('fitInput'),!raw())
     if(sensors){
+      $('leftMap').hidden=!sensor()
+      $('leftMap').value=s.against?'map-'+s.against:comparing()?(s.peer==='target'?'target':'same'):''
       $('mapPixels').hidden=!sensor()
       for(const id of ['prediction','localMap','fitInput'])$(id).hidden=!!sensor()
       if(sensor())$('conflict').hidden=true
@@ -835,7 +854,7 @@ export async function workspace(query,fail,qualityPin){
     $('rightModes').setAttribute('aria-label',inputs()?'Predicted field':'Sculpt display')
     for(const b of $('leftModes').children){
       const k=b.dataset.kind
-      b.hidden=sensor()?!['source','target'].includes(k)&&!sensor().images[k]:
+      b.hidden=sensor()?!['source','target'].includes(k)&&!leftSensor().images[k]:
         ['target','slope'].includes(k)||k==='before'&&s.step===1&&(!front||flow.run==='previous')
       active(b,k===(s.before?'before':srcType()))
       if(k==='target')b.title='Scored '+(s.field==='depth'?'depth':'normals')+' from the original front'
@@ -941,7 +960,7 @@ export async function workspace(query,fail,qualityPin){
       if(sensor()&&sensors.source!==photo.source)throw Error('Different front photo')
       if(!ref.hidden&&!original){
         const target=s.field==='depth'?'depth':'normal'
-        const src=comparing()?s.peer==='target'?data(f.images[target]):originals(sensor().images[s.peer]):data(f.images[srcType()])
+        const src=comparing()?s.peer==='target'?data(f.images[target]):originals(leftSensor().images[s.peer]):data(f.images[srcType()])
         jobs.push(picture(ref,src,f.name+' · '+srcType()))
       }
       if(inputs()||raw()){
@@ -958,8 +977,8 @@ export async function workspace(query,fail,qualityPin){
       }
       await Promise.all(jobs)
       if(ticket!==serial)return
-      const wrongImage=el=>el.naturalWidth!==sensor().width||el.naturalHeight!==sensor().height
-      if(sensor()?wrongImage(field)||comparing()&&s.peer!=='target'&&wrongImage(ref):
+      const wrongImage=(el,item)=>el.naturalWidth!==item.width||el.naturalHeight!==item.height
+      if(sensor()?wrongImage(field,sensor())||comparing()&&s.peer!=='target'&&wrongImage(ref,leftSensor()):
          windowMap?(field.naturalWidth*windowMap.box[3]!==field.naturalHeight*windowMap.box[2]):
          inputs()&&field.naturalWidth*f.shape[0]!==field.naturalHeight*f.shape[1])
         throw Error('This map does not match the reference crop')
@@ -1194,10 +1213,13 @@ export async function workspace(query,fail,qualityPin){
       if(s.err)el(mark,'p',probe(errors[1].codes,f.shape,s.mx,s.my)+' on the current export.')
     }
     if(sensor()){
-      const card=panel(sensor().label+' · '+sensor().short)
-      info(card,'Native map',number(sensor().width)+' × '+number(sensor().height)+' px')
-      for(const [label,value] of Object.entries(sensor().detail))info(card,label,value)
-      el(root,'p',sensor().note)
+      const pair=s.against&&s.against!==s.sensor?[leftSensor(),sensor()]:[sensor()]
+      for(const item of pair){
+        const card=panel(item.label+' · '+item.short)
+        info(card,'Native map',number(item.width)+' × '+number(item.height)+' px')
+        for(const [label,value] of Object.entries(item.detail))info(card,label,value)
+        el(root,'p',item.note)
+      }
       el(root,'p','Slopes come from adjacent depth samples on the native grid. A single scale and offset align depth to the original estimate. Nano slopes use the requested scale. The displayed depth range can vary between models.')
       el(root,'p','The tests compare predictions on this same photo. Neither the original field nor a second reading is physical ground truth. The sculpt scores stay tied to the original registered targets.')
       return

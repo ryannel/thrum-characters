@@ -181,11 +181,14 @@ export function parseWalk(query,flow,checks){
   const changes=choice(p,'changes',['0','1'],'0')==='1'
   const sensor=choice(p,'sensor',['',...flow.front?.sensors?.order||[]],'')
   const peer=choice(p,'peer',['','depth','normal','slope','target'],'')
+  const against=choice(p,'against',['',...flow.front?.sensors?.order||[]],'')
   const kinds=sensor?Object.keys(flow.front.sensors.items[sensor].images):['depth','normal','mask']
+  const left=against?Object.keys(flow.front.sensors.items[against].images):kinds
   const field=p.get('field')==='source'?'depth':choice(p,'field',kinds,'depth')
   const raw=choice(p,'raw',['0','1'],'0')==='1'
   if(sensor&&(page!=='inputs'||raw||p.get('crop')==='1')||
-     peer&&(!sensor||peer!=='target'&&!kinds.includes(peer)))throw Error('Incompatible map comparison')
+     against&&(!peer||peer==='target')||
+     peer&&(!sensor||peer!=='target'&&!left.includes(peer)))throw Error('Incompatible map comparison')
   const region=choice(p,'region',['','feet',...Object.keys(crops)],'')
   const crop=choice(p,'crop',['0','1'],'0')==='1'
   const err=choice(p,'err',['','depth','normal'],'')
@@ -208,7 +211,7 @@ export function parseWalk(query,flow,checks){
     (step===1&&(before&&(!flow.front||run==='previous')||changes))||
     (changes&&state.mode!=='clay'))throw Error('Invalid step, camera or display combination')
   return {...state,v,step,walk,run,page,pin,before,changes,field,raw,region,crop,err,band,panel,qa,conflict,
-    ...(sensor?{sensor}:{}),...(peer?{peer}:{})}
+    ...(sensor?{sensor}:{}),...(peer?{peer}:{}),...(against?{against}:{})}
 }
 
 export function walkURL(s){
@@ -309,6 +312,7 @@ export function changePage(s,page,count){
   if(page!=='inputs'){
     delete out.sensor
     delete out.peer
+    delete out.against
     if(out.field==='slope')out.field='depth'
   }
   if(s.conflict)Object.assign(out,{conflict:false,qa:''})

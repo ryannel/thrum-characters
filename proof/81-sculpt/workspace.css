@@ -64,6 +64,7 @@ button.icon{padding:0;width:32px;height:32px;flex-shrink:0}
 .footline>span:first-child{margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .footline button{font-size:12px;padding:4px 7px}
 .footline button.icon{height:29px;width:29px}
+#desk #leftMap{font:inherit;min-width:0;max-width:42%;padding:4px 7px;border:1px solid #395454;border-radius:6px;color:#dcf4ef;background:#18292c}
 #mapStage{flex-wrap:nowrap;gap:2px}
 #mapStage button{white-space:nowrap;padding-inline:5px}
 #added svg{color:var(--gold)}
@@ -238,6 +239,7 @@ body.compare #history{max-width:215px}
   .footline{padding:3px 4px;min-height:52px;align-content:center;flex-wrap:wrap}
   .footline>span:first-child{width:100%;text-align:center}
   .footline button{padding:2px 6px;margin:auto;font-size:11px}
+  #desk #leftMap{max-width:calc(100% - 58px);padding:3px}
   .footline button.icon{height:24px}
   #mapStage{width:100%}
   #mapStage button{padding:3px 1px;flex:auto;font-size:10px}
@@ -268,6 +270,9 @@ body.compare #history{max-width:215px}
 .singleFront #stageTitle {min-width:125px}
 .singleFront #area span[hidden] {display:none}
 @media(max-width:710px) {
+  #desk #referencePane:has(#leftMap:not([hidden])) :is(#actual svg,button[data-kind=source],button[data-kind=target]){display:none}
+  #desk #leftMap {max-width:calc(100% - 44px)}
+  #desk #referencePane:has(#leftMap:not([hidden])) #actual {padding-inline:3px}
   .singleFront #stageTitle {min-width:94px}
   .singleFront #stageName {font-size:13px}
   .singleFront #film {grid-template-columns:repeat(var(--count),minmax(106px,1fr))}

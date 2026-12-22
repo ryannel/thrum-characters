@@ -39,6 +39,13 @@ test('full-frame map links preserve the exact pair, zoom and mark and keep score
   assert.deepEqual(parseWalk(walkURL(state),front,0),state)
   assert.equal(state.sensor,'raw')
   assert.equal(state.peer,'normal')
+  const other=url.replace('sensor=raw','sensor=mono&against=raw')
+  const different=parseWalk(other,front,0)
+  assert.equal(different.against,'raw')
+  assert.deepEqual(parseWalk(walkURL(different),front,0),different)
+  assert.equal(changePage(different,'sculpt',1).against,undefined)
+  for(const bad of [url+'&against=mono',url+'&against=missing',other.replace('peer=normal','peer=target'),
+                    other.replace('peer=normal','')])assert.throws(()=>parseWalk(bad,front,0))
   const next=changePage(state,'sculpt',1)
   assert.equal(next.sensor,undefined)
   assert.equal(next.peer,undefined)
