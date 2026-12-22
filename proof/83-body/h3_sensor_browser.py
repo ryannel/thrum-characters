@@ -105,6 +105,22 @@ def verify(browser):
     ready()
     assert query()["versus"]=="detail" and query()["run"]==pins[first]["choice"]
     copy_and_open()
+    if "fan-study" in pins:
+        p.locator("#area").click()
+        ready()
+        if first!="fan-study":
+            choose("fan-study")
+        p.locator("#inspectBody summary",has_text="Adjacent triangles").click()
+        p.get_by_role("button",name="Compare torso",exact=True).click()
+        ready()
+        assert query()["err"]=="fan" and query()["versus"]=="lines"
+        p.locator("#markHere").click()
+        p.locator("#referencePane figure").click()
+        p.locator("#observation").fill("Which triangle?")
+        ready()
+        assert "Worst" in p.locator("#guideLine").inner_text(),(p.url,p.locator("#guideLine").inner_text())
+        copy_and_open()
+        assert "Worst" in p.locator("#guideLine").inner_text(),(p.url,p.locator("#guideLine").inner_text())
     folds = "line-study" if "line-study" in pins else "edge-study"
     if folds in pins:
         p.locator("#area").click()

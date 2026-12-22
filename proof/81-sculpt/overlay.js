@@ -57,26 +57,32 @@ export function difference(foreground,projected){
 // proof/83-body/h3_review_quality.py from a reopened GLB. Never estimate an
 // error by comparing two colourised previews or a filtered WebGL screenshot.
 export function errorPixels(codes,record,score,field,band,repeated=null){
-  const pair=field==='pair'
-  if(!['depth','normal','both','pair'].includes(field)||![0,1,2].includes(band)||
-     pair&&repeated?.length!==codes.length)
+  const pair=field==='pair',fan=field==='fan'
+  if(!['depth','normal','both','pair','fan'].includes(field)||![0,1,2].includes(band)||
+     (pair||fan)&&repeated?.length!==codes.length)
     throw Error('Invalid comparison band')
   const colors=[[12,19,23],[255,144,74],[67,198,255],[49,59,64],
     [109,138,143],[255,92,95],[164,120,255],[255,197,72]]
   const rgba=new Uint8ClampedArray(codes.length*4)
-  let missed=0,outside=0,count=0,agree=0,inRange=0,inAngle=0,inRepeat=0,conflicts=0
+  let missed=0,outside=0,count=0,agree=0,inRange=0,inAngle=0,inRepeat=0,conflicts=0,anyCorner=0
   for(let i=0;i<codes.length;i++){
     const value=codes[i],bits=value-4
     let c=value
-    if(pair&&(bits<0&&repeated[i]!==value||bits>=0&&(repeated[i]<4||repeated[i]>35)))
-      throw Error('Different support on the repeated depth map')
+    if((pair||fan)&&(bits<0&&repeated[i]!==value||bits>=0&&(repeated[i]<4||repeated[i]>(fan?19:35))))
+      throw Error('Different support on the comparison map')
     if(bits>=0){
       if(bits>31)throw Error('Corrupt diagnostic pixel')
       count++
       const range=(bits&3)<=band,angle=((bits>>2)&3)<=band
       if(range)inRange++
       if(angle)inAngle++
-      if(pair){
+      if(fan){
+        const cell=repeated[i]-4,worst=cell&3,best=(cell>>2)&3,first=(bits>>2)&3
+        if(best>first||worst<first)throw Error('First triangle outside the measured interval')
+        if(worst<=band)agree++
+        if(best<=band)anyCorner++
+        c=worst<=band?4:best<=band?7:5
+      }else if(pair){
         const bits4=repeated[i]-4
         const repeat=(bits4&3)<=band,conflict=((bits4>>2)&3)>band
         if(repeat)inRepeat++
@@ -108,7 +114,7 @@ export function errorPixels(codes,record,score,field,band,repeated=null){
   if(field!=='normal'&&mismatch('depth',score.depth,inRange)||
      field!=='depth'&&mismatch('normal',score.angle,inAngle)||agree!==record[field]?.[band]||
      pair&&(inRepeat!==record.repeat?.[band]||conflicts!==record.conflicts?.[band])||
-     missed!==score.missed||outside!==score.outside)
+     fan&&anyCorner!==record.anyCorner?.[band]||missed!==score.missed||outside!==score.outside)
     throw Error('Error map and measured counts disagree')
   return rgba
 }
@@ -133,13 +139,14 @@ async function samples(src,shape,binary){
 
 export async function diagnostic(src,frame,record,score,field,band,second=null){
   const [codes,repeated]=await Promise.all([
-    samples(src,frame.shape,false),field==='pair'?samples(second,frame.shape,false):null
+    samples(src,frame.shape,false),['pair','fan'].includes(field)?samples(second,frame.shape,false):null
   ])
   const rgba=errorPixels(codes,record,score,field,band,repeated)
-  return {rgba,codes,repeated,id:record.image+'/'+(repeated?record.pairImage+'/':'')+field+'/'+band}
+  const extra=field==='fan'?record.fanImage:record.pairImage
+  return {rgba,codes,repeated,id:record.image+'/'+(repeated?extra+'/':'')+field+'/'+band}
 }
 
-export function probe(codes,[h,w],u,v,repeated=null,band=0){
+export function probe(codes,[h,w],u,v,repeated=null,band=0,field='pair'){
   if(codes.length!==w*h)throw Error('Diagnostic dimensions changed')
   if(!(u>=0&&u<1&&v>=0&&v<1))return 'Outside the image'
   const value=codes[Math.floor(v*h)*w+Math.floor(u*w)]
@@ -150,6 +157,10 @@ export function probe(codes,[h,w],u,v,repeated=null,band=0){
   if(repeated){
     if(repeated.length!==codes.length)throw Error('Different repeat depth dimensions')
     const second=repeated[Math.floor(v*h)*w+Math.floor(u*w)]-4
+    if(field==='fan'){
+      const angles=['≤5°','5–10°','10–25°','>25°']
+      return 'Best '+angles[(second>>2)&3]+' · First '+angles[(bits>>2)&3]+' · Worst '+angles[second&3]
+    }
     return 'Original '+distance+' · Mean '+bins[second&3]+
       (((second>>2)&3)>band?' · Readings >'+[2,10,40][band]+' mm apart':'')
   }

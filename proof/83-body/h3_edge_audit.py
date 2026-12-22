@@ -83,7 +83,7 @@ def shape(reference, mesh, marks, ring, support, native, native_mask, jaw):
                 vertices=len(mesh.xyz),added=len(mesh.xyz)-count,minimumJawMm=round(1000.*float(gaps.min()),5))
 
 
-def compare(pin, *, study=None, refined=(), regions=None):
+def compare(pin, *, study=None, refined=(), regions=None, adjacent=None):
     study = experiment() if study is None else study
     book = read_build(BANK,pin["report"])
     table,v = book["front"],study.trial.view
@@ -106,7 +106,7 @@ def compare(pin, *, study=None, refined=(), regions=None):
     measured = {k:readout(field,test.box,probes) for k,field in
                 (("whole",test.whole[0]),("tight",test.local[0]),("wide",test.wide),("aligned",test.adjusted))}
     cache = Cache(HOME,False)
-    summaries,indices,geometry,local = {},{},{},{}
+    summaries,indices,geometry,local,fans = {},{},{},{},{}
     ref,base,support = front.restore(table["methods"]["follow"])
     ring = boundary(base.faces,len(base.xyz))
     mask = raster(native.project(base.xyz),base.faces,*SIZE)[0]>=0
@@ -121,6 +121,8 @@ def compare(pin, *, study=None, refined=(), regions=None):
         if not np.array_equal(hit>=0,study.contact):
             raise ValueError("Changed coverage")
         r = attach(cache,v,hit,height,fields,item,record)
+        if adjacent is not None:
+            fans[key] = adjacent(cache,key,item,row,mesh,marks,hit,height)
         indices[key] = dict(build=r["build"],mesh=r["mesh"])
         summaries[key] = r
         if key in ("follow","fixed","local","split",*refined):
@@ -136,6 +138,8 @@ def compare(pin, *, study=None, refined=(), regions=None):
                  methods=summaries,geometry=geometry,folds=measured,probes=[list(s) for s in LINES],**checks)
     if local:
         stats["changes"] = local
+    if fans:
+        stats["fans"] = fans
     report = sealed(Cache(BANK,False),dict(book,front=dict(table,pairs=stats)))
     return stats,dict(pin,report=report,methods=indices)
 

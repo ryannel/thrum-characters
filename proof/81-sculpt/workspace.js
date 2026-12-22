@@ -284,6 +284,10 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     metricNames.pair='Two depths'
     limits.pair=limits.depth
   }
+  if(front?.pairs?.fans){
+    metricNames.fan='Adjacent triangles'
+    limits.fan=limits.normal
+  }
   const auditFrame=()=>qualityRecord(quality,s.walk,flow,stage(),current,s.v)
   const detailSample=()=>detailScore(quality,stages[s.v],s.region)
   function localScore(t=stage()){
@@ -488,11 +492,12 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       orbit()?'Free orbit · click Fit to match the photo again':
       inputs()||mode()==='errors'?'Drag to pan · scroll to zoom':s.before?'Drag to orbit · Shift-drag to pan · scroll to zoom':
       'Drag photo to pan · drag sculpt to orbit · scroll to zoom'
-    $('guideLine').textContent=s.err&&pinned()&&ready&&!marking?'Mark · '+probe(errors[1].codes,f.shape,s.mx,s.my,errors[1].repeated,s.band):hint
+    $('guideLine').textContent=s.err&&pinned()&&ready&&!marking?'Mark · '+probe(errors[1].codes,f.shape,s.mx,s.my,errors[1].repeated,s.band,s.err):hint
     $('fieldLegend').textContent=s.conflict?'Gold >10° apart · Teal ≤10° · Dark unscored':
       sensor()&&sensors.residual?'Depth · red closer, violet farther    /    Angle · gold    /    Brighter means larger error':
       sensor()&&(s.field==='slope'||s.peer==='slope')?'Slopes from adjacent native depth samples':
       sensor()&&s.field==='normal'?'Camera normals · red faces left':
+      s.err==='fan'?'Teal all pass · Gold mixed · Red none pass · Blue missing':
       s.err==='pair'?'Red incompatible · Gold miss · Teal both pass · Blue missing':
       s.err==='both'?'Red depth · Gold normal · Purple both · Blue missing · Teal pass':
       s.err==='depth'?'Red closer · Purple farther · Blue missing · Orange outside':
@@ -986,7 +991,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         const compare=async (i,step,record)=>{
           const r=qualityRecord(front&&i===0?other:qa,s.walk,flow,step,record,s.v)
           maps[i]=await diagnostic(data(r.image),f,r,record.stats.views[f.name],s.err,s.band,
-            s.err==='pair'?data(r.pairImage):null)
+            s.err==='pair'?data(r.pairImage):s.err==='fan'?data(r.fanImage):null)
         }
         jobs.push(compare(1,stage(),current))
         if(s.before)jobs.push(compare(0,baseline(),parent))
@@ -1108,6 +1113,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       el(b,'small',({depth:'Where the surface is too close or too far away',
         normal:'Where triangle directions differ from the prediction',
         both:'Depth and direction at the same point',
+        fan:'Compare all triangles that meet at each sample',
         pair:'Where the original depth and repeated mean disagree'})[k])
     }
   }
@@ -1367,6 +1373,34 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     }
     el(group,'p','Measured over four pixels on the '+grid.join(' × ')+' grid, with samples eight pixels to either side. A large turn can follow a real fold or a colour edge. Neither establishes the shape underneath.')
   }
+  function adjacentChecks(root){
+    const group=el(root,'details',null,'coverCheck')
+    const fans=front.pairs.fans,r=fans[flow.run],b=s.band
+    const v=trial().valid
+    el(group,'summary','Adjacent triangles · '+areaText(r.all[b]/v)+' all pass')
+    el(group,'p','Several triangles meet on a ray. The usual score samples the first one hit. A tiny change in projection can switch that choice. Test every incident triangle against the same normal at '+limits.normal[b]+'.')
+    info(group,'All pass',areaText(r.all[b]/v))
+    info(group,'Mixed results',number(r.any[b]-r.all[b]))
+    info(group,'None pass',number(front.pairs.methods[flow.run].covered-r.any[b]))
+    info(group,'Original depth and all directions',areaText(r.joint[b]/v))
+    info(group,'Both depths and all directions',areaText(r.three[b]/v))
+    info(group,'Mean depth and first direction',areaText(r.repeat[b]/v))
+    if(r.protected){
+      el(group,'p','The five close-ups and open edges stay fixed. Only '+number(r.active)+' points on the rest of the front can move.')
+      info(group,'All pass in that area',areaText(r.every[b]/r.active))
+      if(r.moveMm)info(group,'Median / 95th movement',r.moveMm.slice(0,2).map(x=>x.toFixed(3)).join(' / ')+' mm')
+    }
+    const bar=el(group,'nav',null,'bands')
+    button(bar,'Inspect adjacent triangles',()=>{
+      $('inspector').close()
+      fieldMode('errors','fan')
+    })
+    button(bar,'Compare torso',()=>{
+      $('inspector').close()
+      chooseMethod(front.choice,{...probeView(front,'lid'),region:'torso',x:.012,y:-.09,z:5.5,
+        versus:'lines',mode:'errors',err:'fan',band:b})
+    })
+  }
   function depthChecks(root){
     const r=front.balance[flow.run]
     const group=el(root,'details',null,'coverCheck')
@@ -1484,6 +1518,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
           (r.measuredMissing?number(r.measuredMissing)+' had predictions and count as misses in every column.':
           'All measured points remain on the surface.'))
       }
+      if(front.pairs?.fans)adjacentChecks(root)
       depthChecks(root)
       if(front.optics)lensChecks(root)
     }else{
@@ -1492,7 +1527,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     el(root,'h3',trial().label)
     el(root,'p',trial().note)
     if(front.pairs?.steep)turnEvidence(root)
-    if(front.pairs?.folds)foldEvidence(root)
+    if(front.pairs?.folds&&!front.pairs.fans)foldEvidence(root)
     if(front.jaw)jawEvidence(root)
     if(front.edges)coverChecks(root)
     if(front.relief)faceEvidence(root)
@@ -1581,7 +1616,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       const mark=panel('Mark · '+$('where').textContent)
       if(s.note)el(mark,'p',s.note)
       if(s.cause)el(mark,'p','Possible cause · '+s.cause)
-      if(s.err)el(mark,'p',probe(errors[1].codes,f.shape,s.mx,s.my,errors[1].repeated,s.band)+' on the current export.')
+      if(s.err)el(mark,'p',probe(errors[1].codes,f.shape,s.mx,s.my,errors[1].repeated,s.band,s.err)+' on the current export.')
     }
     if(sensor()){
       const pair=s.against&&s.against!==s.sensor?[leftSensor(),sensor()]:[sensor()]

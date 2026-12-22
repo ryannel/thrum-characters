@@ -27,6 +27,8 @@ Use [Orla · Front study](../../../proof/83-body/FRONT.md#compare-the-five-front
 
 For the [fitted camera and triangle solve](../../../proof/83-body/PLANES.md), compare Closer range with Short reach on the same camera. Read Both at the tightest band, then check the lid turn and the reserved wider direction before and after the fixed tilt correction. A gain in depth agreement can conceal a loss of local form. Orbit below the chin to expose a stretched bridge.
 
+For the [broad depth fit](../../../proof/83-body/FAN.md), check **Quality → Adjacent triangles**. At a shared vertex measure the best and worst incident angles as well as the first hit on the reloaded GLB. Keep the original depth and repeat mean separate. When a fine change misses on all triangles, compare the reserved wider crop before deciding whether to suppress the change.
+
 For [coherent folds](../../../proof/83-body/LINES.md), compare **Quality → Local detail** with the forehead, lids and both knuckles. Evaluate changes in camera-space normals on both sides. Solver slopes include a perspective adjustment and belong only in the fit. Continuous folds restores the lid without deepening dark marks, but Finer folds matches more of the wider crop. Report the cost and missed samples as well as the direction score.
 
 For [boundary and fine folds](../../../proof/83-body/EDGES.md), compare Fixed outline, Local planes and Finer folds in **Quality → Knuckle folds**. Verify the 12,586 open-edge coordinates after GLB export as well as silhouette pixels. Check the forehead alongside the hand. A fit can recover true-looking lines and still dig dents under colour. The signed component test uses small-angle equivalents. Compare nearby controls on the same camera.

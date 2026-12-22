@@ -335,6 +335,28 @@ test('the two-depth map separates joint misses and contradictory observations',(
     assert.throws(()=>check(record,bad))
 })
 
+test('incident triangles include the chosen normal and cannot change support',()=>{
+  const first=Uint8Array.of(4,4+4,4+8,2,3)
+  const fan=Uint8Array.of(4,4+2,4+3+4,2,3)
+  const record={valid:4,depth:[3,3,3],normal:[1,2,3],fan:[1,1,2],anyCorner:[2,3,3]}
+  const m={valid:4,covered:3,agreeing:3}
+  const score={depth:m,angle:m,missed:1,outside:0}
+  const check=(field=record,data=fan,band=0)=>errorPixels(first,field,score,'fan',band,data)
+  const rgba=check()
+  const rgb=i=>Array.from(rgba.slice(4*i,4*i+3))
+  assert.deepEqual(rgb(0),[109,138,143])
+  assert.deepEqual(rgb(1),[255,197,72])
+  assert.deepEqual(rgb(2),[255,92,95])
+  assert.deepEqual(rgb(3),[67,198,255])
+  check(record,fan,1)
+  check(record,fan,2)
+  assert.equal(probe(first,[1,5],.3,.5,fan,0,'fan'),'Best ≤5° · First 5–10° · Worst 10–25°')
+  assert.throws(()=>check({...record,fan:[2,2,3]}))
+  assert.throws(()=>check({...record,anyCorner:[3,3,3]}))
+  for(const bad of [fan.slice(1),fan.with(4,2),fan.with(0,8),fan.with(1,4),fan.with(2,20)])
+    assert.throws(()=>check(record,bad))
+})
+
 test('combined errors count both metrics on each ray, even when the totals agree',()=>{
   const pixels=Uint8Array.of(4,4+16+1,4+4,4+8+1,2,3)
   const record={valid:5,depth:[2,4,4],normal:[2,3,4],both:[1,3,4]}

@@ -122,12 +122,13 @@ function frontWorkflow(report,run){
 function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
   const base=p.geometry?.follow
   const valid=a=>Array.isArray(a)&&a.length===4&&a.every(Number.isFinite)
-  const additions=p.changes?['facing','lines']:[]
-  if(choice!==(p.changes?'lines':'split')||p.nativePixels!==w*h||!count(base?.boundaryVertices)||!base.boundaryVertices||
+  const additions=p.fans?['lines','corners','average','cycle']:p.changes?['facing','lines']:[]
+  const controls=p.fans?['follow']:['follow','fixed','local','split']
+  if(choice!==(p.fans?'cycle':p.changes?'lines':'split')||p.nativePixels!==w*h||!count(base?.boundaryVertices)||!base.boundaryVertices||
      !count(base.vertices)||base.vertices<=base.boundaryVertices||p.probes?.length!==4||
      !p.probes.every(a=>valid(a)&&a[0]>=0&&a[0]<a[1]&&a[1]<=w&&a[2]>=0&&a[2]<h))
     throw Error('Missing fold locations')
-  for(const name of ['follow','fixed','local','split',...additions]){
+  for(const name of [...controls,...additions]){
     const v=p.geometry[name]
     if(!order.includes(name)||v?.moved!==0||v.nativeChanges!==0||!count(v.added)||
        v.boundaryVertices!==base.boundaryVertices||v.vertices!==base.vertices+v.added||
@@ -137,6 +138,16 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
   for(const name of ['whole','tight','wide','aligned',...order]){
     if(!['short','long','nearby'].every(k=>valid(p.folds[name]?.[k])))
       throw Error('Missing fold comparison')
+  }
+  if(p.fans){
+    for(const name of additions){
+      const m=p.fans[name],ref=p.fans.lines
+      if(!count(m?.active)||m.active!==ref?.active||!m.active||!count(m.protected)||
+         m.protected+m.active!==p.geometry[name].vertices||
+         name!=='lines'&&(!count(m.edited)||m.edited>m.active||
+           m.moveMm?.length!==3||!m.moveMm.every(x=>Number.isFinite(x)&&x>=0)))
+        throw Error('Different protected vertices')
+    }
   }
   if(p.changes)for(const id of order){
     for(const region of ['hand0','hand1','head','foot0','foot1']){
@@ -190,6 +201,15 @@ function checkBalance(front){
          !bands(p.conflicts?.slice().reverse())||JSON.stringify(p.pair)!==JSON.stringify(t.pair)||
          p.pair.some((n,i)=>n+p.conflicts[i]>max||n<r.allThree[i]))
         throw Error('Different results for the two depths')
+      if(front.pairs.fans){
+        const f=front.pairs.fans[name]
+        if(f?.build!==t.build||f.mesh!==r.mesh||!/^([a-f0-9]{64})\.png$/.test(f.image)||
+           ![f.any,f.all,f.every,f.some].every(bands)||JSON.stringify(t.fan)!==JSON.stringify(f.all)||
+           !joint(t.depth,f.all,f.joint)||!joint(r.offset,t.normal,f.repeat)||!joint(f.joint,r.offset,f.three)||
+           f.all.some((n,i)=>n>t.normal[i]||f.any[i]<t.normal[i]||f.any[i]>max||f.every[i]>f.some[i]||
+             f.some[i]>f.active||f.three[i]>r.allThree[i]))
+          throw Error('Invalid adjacent triangle scores')
+      }
     }
     if(r?.build!==t.build||r.mesh!==wider[name].mesh||r.valid!==t.valid||
        (r.measuredMissing??0)!==h.missing||(r.outlineMissing??0)!==(t.first?.missing??0)||
@@ -440,6 +460,12 @@ export function qualityRecord(q,walk,flow,stage,row,view){
          JSON.stringify(r.repeat)!==JSON.stringify(flow.front.balance[stage.method].offset)||
          JSON.stringify(r.conflicts)!==JSON.stringify(p.conflicts))
         throw Error('Different depth pair in the audit')
+      if(flow.front.pairs.fans){
+        const f=flow.front.pairs.fans[stage.method]
+        if(r.fanImage!==f.image||JSON.stringify(r.fan)!==JSON.stringify(f.all)||
+           JSON.stringify(r.anyCorner)!==JSON.stringify(f.any))
+          throw Error('Different adjacent triangle study')
+      }
     }
     if(t.build!==stage.build||t.valid!==r.valid||JSON.stringify(q.first)!==JSON.stringify(t.first)||
        ['normal','depth',...(flow.front.balance?['both']:[])].some(k=>JSON.stringify(r[k])!==JSON.stringify(t[k])))
@@ -496,7 +522,7 @@ export function parseWalk(query,flow,checks){
      against&&(!peer||peer==='target')||
      peer&&(!sensor||peer!=='target'&&!left.includes(peer)))throw Error('Incompatible map comparison')
   const crop=choice(p,'crop',['0','1'],'0')==='1'
-  const err=choice(p,'err',['','depth','normal',...(flow.front?.balance?['both']:[]),...(flow.front?.pairs?['pair']:[])],'')
+  const err=choice(p,'err',['','depth','normal',...(flow.front?.balance?['both']:[]),...(flow.front?.pairs?['pair']:[]),...(flow.front?.pairs?.fans?['fan']:[])],'')
   const band=Number(choice(p,'band',['0','1','2'],'2'))
   const panel=choice(p,'panel',['','quality','details'],'')
   const qa=p.get('qa')||''
