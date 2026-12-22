@@ -33,12 +33,17 @@ def studio_source():
 def inspect_offsets(cache, path, frame):
     """Prepare two ray-matched displays without mixing the measured depths into one."""
     import h3_body
+    import h3_drive_residual
     from h3_capture_front import read_front
     name = frame["job"]
     with studio_source():
         spec = h3_body.describe(name, {name:d.pins(name)})
         v = read_front(spec, 1).view
-    return layers(cache,path,frame,v)
+        original = read_front(spec).view
+    measured = layers(cache,path,frame,v)
+    with np.load(path / "samples.npz", allow_pickle=False) as data:
+        inspection = h3_drive_residual.publish(cache, measured, data, v, original)
+    return measured, h3_drive_residual.link(inspection)
 
 
 def layers(cache, path, frame, v):

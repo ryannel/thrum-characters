@@ -833,7 +833,10 @@ function showDrive(tabs){
 }
 function showGeometry(tabs){
   $('budget').textContent='Orla · same front · predicted geometry'
-  const views=[['Colour', 'colour','normal'],['Normals','normal','normal'],['Depth','depth','depth'],
+  const registered=rows.every(r=>r.geometryStudy.registration)
+  const views=registered?[['Photo','colour','matchedGap'],['Matched grid','matchedGap','matchedGap'],
+    ['Direct fit','directGap','directGap'],['Resize effect','pathGap','pathGap'],['Slopes','slope','slope']]:
+    [['Colour', 'colour','normal'],['Normals','normal','normal'],['Depth','depth','depth'],
     ['Depth vs normals','depth','normal'],['Slopes','slope','normal'],['Across covers','normal','normal','Torso']]
   for(const [text,l,r,region] of views){
     if(!frame(0).images[l]||!frame(1).images[r])continue
@@ -859,6 +862,18 @@ function showGeometry(tabs){
   promptButton(tabs,'Method')
   $('topic').textContent=s.a===s.b?rows[0].h3Study:rows.map(r=>r.h3Study).join(' vs ')
   $('reason').textContent=[...new Set(rows.map((r,i)=>frame(i).note||r.finding))].join(' ')
+  if(registered){
+    const gaps=rows.map((row,i)=>row.geometryStudy.registration[s[channels[i]]])
+    if(!gaps.some(Boolean))return
+    const caption={directGap:'Direct fit vs original',matchedGap:'Matched grid vs original',pathGap:'Two resize paths'}
+    const differences=gaps.flatMap((stat,i)=>stat?[
+      names[i].toUpperCase()+' · '+stat.over2.toLocaleString()+' over 2 mm ('+pct(stat.over2/stat.valid)+')'
+    ]:[])
+    const distinct=[...new Set(gaps.flatMap((stat,i)=>stat?[caption[s[channels[i]]]]:[]))]
+    $('topic').textContent=distinct.join(' / ')+'　'+differences.join('　')
+    $('reason').textContent='Teal ≤ 2 mm · Gold > 2 mm · Red > 5 mm · Dark outside measured areas. '+
+      'On gold or red pixels no depth can be within 1 mm of both estimates. Scale assumes 1.71 m.'
+  }
 }
 function showH3(){
   const set=catalog.orla,tabs=$('tabs')
@@ -1503,6 +1518,7 @@ async function update(){
     if(row.scanPose)Object.assign(channelLabels,{colour:'Arm overlap',guide:'Grey guide',baseTen:'Original 10',tiltTen:'Tilted 10',tiltTwelve:'Tilted 12'})
     if(row.scanFront)Object.assign(channelLabels,{guide:'Pose input',deviation:'Stock body difference'})
     if(row.geometryStudy)Object.assign(channelLabels,{slope:'Depth slopes',normal:'Normals',depth:'Relative depth',patch:'Patch boundaries'})
+    if(row.geometryStudy?.registration)Object.assign(channelLabels,{matchedGap:'Matched grid',directGap:'Direct fit',pathGap:'Resize effect'})
     if(row.drive){
       channelLabels.guide='Pose guide'
       for(const [key,label] of Object.entries({head:'Head',hand:'Hand',other:'Other hand',footA:'Foot A',footB:'Foot B'})){

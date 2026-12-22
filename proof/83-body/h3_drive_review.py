@@ -95,7 +95,7 @@ def windows(cache, path, frame):
                 frame["placement"][channel] = [x, y, r - x, b - y]
 
 
-def assemble(cache, name):
+def assemble(cache, name, *, extra_links=None):
     if name in EXAMPLES:
         path, inputs, fields = example(name)
     else:
@@ -145,7 +145,9 @@ def assemble(cache, name):
         if (path / "samples.json").exists():
             import h3_drive_front
             try:
-                frame["offsets"] = h3_drive_front.inspect_offsets(cache, path, frame)
+                frame["offsets"], difference = h3_drive_front.inspect_offsets(cache, path, frame)
+                if extra_links is not None:
+                    extra_links["Depth difference"] = difference
             except ValueError as err:
                 frame["warning"] = "Could not register the four depth readings. " + str(err)
     return frame
@@ -159,9 +161,9 @@ def href(key, view, *, signed=False, **state):
 
 def publish(names):
     cache = bank.Cache(bank.BANK, False)
-    frames = {}
+    frames, extra_links = {}, {}
     for job in names:
-        f = assemble(cache, job)
+        f = assemble(cache, job, extra_links=extra_links)
         label = VIEWS[f["study"]["view"]]
         if label in frames:
             raise ValueError("Choose one take per view")
@@ -185,18 +187,25 @@ def publish(names):
     if "offsets" in f:
         import h3_drive_front
         links.update(h3_drive_front.links(f["offsets"]))
+        links.update(extra_links)
     if first == "Front" and mapped and len(names) == 1 and names[0] not in EXAMPLES:
         import h3_drive_front
         links.update(h3_drive_front.saved_hollow(names[0], key))
     if names == ["feather48"]:
         # Navigate to the reviewed example only when installed on this machine.
         import h3_drive_front
+        import h3_drive_residual
         control = d.read(d.h3.HERE / "studio-offsets.json")
         offsets = control["measurements"]
-        keys = [offsets["index"], *offsets["keys"].values()]
-        if (f["source"] == control["source"] and
-                all((BANK / (k + ".json")).is_file() and d.h3.digest(BANK / (k + ".json")) == k for k in keys)):
+        def installed(row):
+            keys = [row["index"], *row["keys"].values()]
+            return all((BANK / (k + ".json")).is_file() and d.h3.digest(BANK / (k + ".json")) == k for k in keys)
+        if f["source"] == control["source"] and installed(offsets):
             links.update(h3_drive_front.links(offsets))
+            registration = d.read(d.h3.HERE / "studio-registration.json")
+            if (registration["source"] == f["source"] and registration["originalIndex"] == offsets["index"]
+                    and installed(registration)):
+                links["Depth difference"] = h3_drive_residual.link(registration)
         relief = d.read(d.h3.HERE / "feather-relief.json")
         study = relief["review"]
         report = BANK / (study["report"] + ".json")

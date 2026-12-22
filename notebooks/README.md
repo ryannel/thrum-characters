@@ -89,6 +89,11 @@ or **Compare hollows**. The first link compares the surface directions implied
 by depth. Use **Four offsets vs normal** to see how closely they agree with
 the normal prediction. Both come from one photo. They can share errors.
 
+**Depth difference** shows where a single depth cannot match both readings
+within 1 mm. Gold and red flag gaps over 2 mm. Choose **Matched grid**
+to use the original sampling, **Direct fit** for the current sculpt input
+or **Resize effect** to isolate what the conversion itself changed.
+
 For your own kept **Detail front**, choose **Save set → Build first hollow**.
 The notebook reloads the photograph and fields on this computer and checks
 each exported surface in the original camera. Allow a few minutes. Open

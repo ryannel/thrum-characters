@@ -57,6 +57,44 @@ export THRUM_OFFLINE=1
 .venv/bin/python -m unittest tests/test_body_relief.py tests/test_body_urgt.py
 ```
 
+
+## Which changes come from resizing?
+
+[Face](http://127.0.0.1:5204/references/?person=orla&geometry=dc09616cb81f97fad38d1a222333eba9db503cb78fe92af1f76601da4b11c36c&a=9aa490692d874ce93133b46c77e8bdba12cddf2fdf010b9c881fcb6196e3695f&b=18dc87ba1432d9db771f9e55852f0fb637a9c7fb2766fe4b39a9f266faa1ac0b&region=Face&l=matchedGap&r=matchedGap) · [Whole front](http://127.0.0.1:5204/references/?person=orla&geometry=dc09616cb81f97fad38d1a222333eba9db503cb78fe92af1f76601da4b11c36c&a=9aa490692d874ce93133b46c77e8bdba12cddf2fdf010b9c881fcb6196e3695f&b=18dc87ba1432d9db771f9e55852f0fb637a9c7fb2766fe4b39a9f266faa1ac0b&region=Fit&l=matchedGap&r=matchedGap) · [Two paths at the hand](http://127.0.0.1:5204/references/?person=orla&geometry=dc09616cb81f97fad38d1a222333eba9db503cb78fe92af1f76601da4b11c36c&a=9aa490692d874ce93133b46c77e8bdba12cddf2fdf010b9c881fcb6196e3695f&b=18dc87ba1432d9db771f9e55852f0fb637a9c7fb2766fe4b39a9f266faa1ac0b&region=Hand&l=pathGap&r=pathGap) · [Measurements](studio-registration.json)
+
+Choose **Saved takes → Revised → Depth difference**. The colours describe disagreement between depth estimates before fitting. At the design height of 1.71 m, a single depth is within 1 mm of both estimates only if they differ by at most 2 mm. Gold and red exceed that interval. Red also exceeds 5 mm. Dark areas have no measurement. These are constraints on two predictions from one photograph. A depth estimate can match the original exactly and still be wrong.
+
+| Compared against the original stamp on 624,446 valid rays | Median change | Over 2 mm | Over 5 mm |
+| --- | ---: | ---: | ---: |
+| Single reading, direct conversion | 0.1809 mm | 4,559 | 263 |
+| Single reading, matched conversion | 0.0081 mm | 0 | 0 |
+| Four readings, direct conversion | 0.7886 mm | 81,273 | 6,588 |
+| Four readings, matched conversion | 0.7886 mm | 81,199 | 6,361 |
+
+**Direct fit** goes from the 1,024-row raw predictor straight to 2,046 rows. **Matched grid** goes through the original 1,023-row grid first. It uses exactly the measured neighbours available to the first stamp, normalising their weights at the contour. The original stamp replays byte-for-byte on the measured heights. Both grids have their own snapped camera for GLB export. Their centres can differ by half a pixel after scaling.
+
+**Resize effect** compares the two conversions of each reading directly. For the four-reading mean, 1,111 rays move by more than 2 mm and 40 move by more than 5 mm. Every one lies within 16 pixels of missing support on the 2,046-row grid. Farther inside, 25,978 of 446,692 samples still differ by over 2 mm between the original and the matched four-reading estimate. The diagonal bands are visible around the scalp, face, neck and shoulders. The four readings reduce the alternating slopes, so raw depth agreement by itself would reward keeping some of the ridges.
+
+```sh
+export THRUM_OFFLINE=1
+.venv/bin/python proof/83-body/h3_drive_front.py --check
+.venv/bin/python proof/83-body/h3_drive_residual.py --check
+```
+
+### Does the correction improve the exported surface?
+
+[Underarm in clay](http://127.0.0.1:5204/sculpt/?walk=b8c3912cb30d6a5befc4830523ea24617fc3c0f48c37cd16ca39ff828e3aabe9&run=matched&before=1&versus=confirm&x=-0.124267&y=-0.216276&z=9&mode=clay) · [The same area in normals](http://127.0.0.1:5204/sculpt/?walk=b8c3912cb30d6a5befc4830523ea24617fc3c0f48c37cd16ca39ff828e3aabe9&run=matched&before=1&versus=confirm&x=-0.122067&y=-0.217742&z=16&mode=normal) · [Face](http://127.0.0.1:5204/sculpt/?walk=b8c3912cb30d6a5befc4830523ea24617fc3c0f48c37cd16ca39ff828e3aabe9&run=matched&before=1&versus=confirm&region=head&x=0.001776&y=-0.394886&z=6.5&mode=clay) · [Quality](http://127.0.0.1:5204/sculpt/?walk=b8c3912cb30d6a5befc4830523ea24617fc3c0f48c37cd16ca39ff828e3aabe9&run=matched&panel=quality&band=0&qa=ae6e3ca788b8137103f879c98a89281b4638a5d6df8f0dbf4814955af0f516d2) · [Measurements](matched-fit.json)
+
+I changed just the path from the four depth predictions to the fitting grid. Both runs keep the same mask, directions, regional detail, height calibration and cameras. After saving and reloading both surfaces, the largest depth change is **8.52 mm** near the underarm on the left of the image, at pixel (512, 580) on the 1,364 × 2,046 grid. The largest change in direction is 29.49° at (515, 577). Across all 624,446 original valid samples only 808 move over 1 mm and 15 over 5 mm. Only 242 first-visible triangle normals turn over 5° and two over 25°.
+
+Against the original fields, the share within 1 mm goes from 51.30% to 51.32% and the share within 5° goes from 88.46% to 88.51%. Against the wider head, raw agreement goes from 10.31% to 10.54% and aligned agreement from 75.97% to 76.12%. Errors above 20 mm **increase** from 131 to 140 and the total length of sharp bends rises from 2.550 to 2.566 m. The raised ring still follows the cover. Keep the matched grid for diagnosing interpolation. These small, mixed changes do not justify replacing the current fit or locking the front.
+
+Run this after the grid checks above. It uses the same archived observations and makes no inference requests.
+
+```sh
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_matched_fit.py --check
+```
+
 With the [viewer](../81-sculpt/HANDOFF.md#inspect-saved-work-first) running, open **Orla · Front study → Compare**. Select **Quality**, then **Compare forehead** or **Compare eyelid**. Use **Mark** and **Copy link** to share a precise comparison on a machine with these private files. To check a new measurement, preserve this report and publish another content key.
 
 

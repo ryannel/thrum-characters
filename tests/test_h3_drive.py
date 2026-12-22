@@ -442,6 +442,19 @@ class Notebook(unittest.TestCase):
             self.assertEqual(original, restored)
             self.assertEqual(parse_qs(urlsplit(original["Quality"]).query)["qa"], ["b"*64])
 
+    def test_depth_interval_and_unmeasured_pixels(self):
+        from h3_drive_residual import compare, COLOURS
+        z = np.zeros((1,6))
+        target = np.array([[0., .002, -.00200001, .005, -.005001, np.nan]])
+        valid = np.isfinite(target)
+        row, rgb = compare(z, target, valid, margin=0)
+        self.assertEqual((row["valid"], row["over2"], row["over5"]), (5, 3, 1))
+        np.testing.assert_array_equal(rgb[0], COLOURS[[1,1,2,2,3,0]])
+        with self.assertRaisesRegex(ValueError, "Non-finite"):
+            compare(z, target, np.ones_like(valid))
+        with self.assertRaisesRegex(ValueError, "same valid camera"):
+            compare(z.T, target, valid)
+
     def test_offsets_only_on_confirmed_detail_front_and_never_early_completion(self):
         plan = d.prepare()
         self.rent()
@@ -526,6 +539,13 @@ class Notebook(unittest.TestCase):
         if offsets:
             self.assertIn("One vs four offsets", mapped["links"])
             self.assertIn("Four offsets vs normal", mapped["links"])
+            from h3_closure import read_build
+            query = parse_qs(urlsplit(mapped["links"]["Depth difference"]).query)
+            self.assertEqual(query["l"], ["matchedGap"])
+            for side, expected in (("a",0), ("b",81199)):
+                comparison = read_build(review.bank.BANK, query[side][0])
+                self.assertEqual(comparison["geometryStudy"]["registration"]["matchedGap"]["over2"], expected)
+                self.assertEqual(comparison["geometryStudy"]["colour"], control["sha256"])
             self.assertIn("Head", mapped["links"])
             self.assertIn("Other hand", mapped["links"])
             self.assertEqual(mapped["offsets"]["single"]["count"],112163)

@@ -57,7 +57,7 @@ def links(entries):
             group = "Sculpt"
         elif name in ("Design", "Face", "Pose + prompt"):
             group = "Photo"
-        elif name in ("Depth + normals", "One vs four offsets", "Four offsets vs normal"):
+        elif name in ("Depth + normals", "One vs four offsets", "Four offsets vs normal", "Depth difference"):
             group = "Shape"
         else:
             group = "Details"

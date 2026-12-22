@@ -272,6 +272,7 @@ def inspect(browser, redirect, origin):
             compare.screenshot(path=OUT / "viewer.png")
             compare.close()
             for label, file, selector in (("One vs four offsets", "slopes", "body[data-ready=true]"),
+                                          ("Depth difference", "depth-change", "body[data-ready=true]"),
                                           ("Compare hollows", "hollows", "#desk[aria-busy=false]")):
                 # Optional private studies appear only if their reviewed files are installed.
                 study = studio.get_by_role("link", name=label, exact=False)
@@ -287,6 +288,13 @@ def inspect(browser, redirect, origin):
                 assert not compare.locator("#error").is_visible()
                 if file == "hollows":
                     assert "run=confirm" in compare.url and "versus=joint" in compare.url
+                elif file == "depth-change":
+                    assert "l=matchedGap" in compare.url and "r=matchedGap" in compare.url
+                    expect(compare.locator("#topic")).to_contain_text("13.0%")
+                    compare.get_by_role("button", name="Resize effect", exact=True).click()
+                    expect(compare.locator("#topic")).to_contain_text("Two resize paths")
+                    compare.get_by_role("button", name="Matched grid", exact=True).click()
+                    expect(compare.locator("#topic")).to_contain_text("13.0%")
                 else:
                     assert "geometry=" in compare.url and "l=slope" in compare.url and "r=slope" in compare.url
                 compare.screenshot(path=OUT / (file + ".png"))
