@@ -124,9 +124,11 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
   const valid=a=>Array.isArray(a)&&a.length===4&&a.every(Number.isFinite)
   const diagonal=!!p.fans?.corner?.diagonal
   const blend=!!p.fans?.tangent?.blend
-  const additions=blend?['cycle','corner','linear','tangent']:diagonal?['cycle','length','corner']:p.fans?['lines','corners','average','cycle']:p.changes?['facing','lines']:[]
+  const rim=!!p.fans?.tangent?.rim
+  if(rim)checkRim(p,count)
+  const additions=rim?['cycle','corner','linear','tangent','chord','radial']:blend?['cycle','corner','linear','tangent']:diagonal?['cycle','length','corner']:p.fans?['lines','corners','average','cycle']:p.changes?['facing','lines']:[]
   const controls=p.fans?['follow']:['follow','fixed','local','split']
-  if(choice!==(blend?'tangent':diagonal?'corner':p.fans?'cycle':p.changes?'lines':'split')||p.nativePixels!==w*h||!count(base?.boundaryVertices)||!base.boundaryVertices||
+  if(choice!==(rim?'radial':blend?'tangent':diagonal?'corner':p.fans?'cycle':p.changes?'lines':'split')||p.nativePixels!==w*h||!count(base?.boundaryVertices)||!base.boundaryVertices||
      !count(base.vertices)||base.vertices<=base.boundaryVertices||p.probes?.length!==4||
      !p.probes.every(a=>valid(a)&&a[0]>=0&&a[0]<a[1]&&a[1]<=w&&a[2]>=0&&a[2]<h))
     throw Error('Missing fold locations')
@@ -195,6 +197,31 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
           throw Error('Missing comparison of local changes')
       }
     }
+  }
+}
+
+function checkRim(p,count){
+  const fans=p.fans,{profile,controls,crossings}=fans.tangent.rim
+  const curve=v=>v?.length===49&&v.every(x=>Number.isFinite(x)&&Math.abs(x)<=180)
+  if(!['Left','Right'].includes(profile?.region)||profile.step!==(profile.region==='Left'?1:-1)||
+     !curve(profile.depth)||!curve(profile.normal)||profile.origin?.length!==2||
+     !profile.origin.every((v,k)=>count(v)&&v<p.grid[k])||
+     profile.origin[0]<24||profile.origin[0]>=p.grid[0]-24||
+     !crossings?.[profile.region]?.active||!Object.values(fans).every(r=>curve(r.transect)))
+    throw Error('Missing cover profile')
+  for(const name of ['Left','Right']){
+    const r=crossings[name]
+    if(!count(r?.flagged)||!count(r.total)||!r.total||r.flagged>r.total||r.active!==(2*r.flagged>r.total)||
+       !['normal','original','mean','short'].every(k=>Number.isFinite(controls?.[k]?.[name]?.excess)))
+      throw Error('Missing sweep of the cover edge')
+  }
+  for(const name of ['radial','chord']){
+    const a=fans[name]?.adjustment
+    if(!count(a?.selected)||!count(a.changed)||!a.changed||a.changed>a.selected||
+       a.selected>p.geometry.tangent.vertices||a.shiftMm?.length!==3||
+       !a.shiftMm.every((v,i)=>Number.isFinite(v)&&v>=0&&(!i||v>=a.shiftMm[i-1]))||
+       JSON.stringify(fans[name].blend)!==JSON.stringify(fans.tangent.blend))
+      throw Error('Unexpected change outside the colour correction')
   }
 }
 

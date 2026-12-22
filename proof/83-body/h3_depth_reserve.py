@@ -83,7 +83,7 @@ def score(pred, target, areas, angles=None):
     return result
 
 
-def compare(work):
+def compare(work,*,also=None):
     folder = Path(work)
     cache = replay.Cache(folder,False)
     studio = replay.Front(cache,reserve=restrict)
@@ -97,12 +97,19 @@ def compare(work):
     print("Training with 0 and 2, including calibration",flush=True)
     records = {}
     def check(key,mesh,flags,*_):
+        if key in records or not key.isalnum():
+            raise ValueError("Use a new trial name")
         path = folder/(key+".glb")
         mesh.export(path,flags)
         records[key] = dict(mesh=replay.digest(path)+".glb")
         print("Reopened",key,records[key]["mesh"][:10],flush=True)
         return replay.Surface.reload(path)
     _,quality,topology,chart = replay.assemble(studio,check,compare_average=True)
+    if also is not None:
+        extra = also(studio,folder,check,areas["blocks"].copy())
+        if set(areas)&set(extra):
+            raise ValueError("A new test replaced a reserved region")
+        areas.update(extra)
     if any(t["state"]!="build" for t in cache.trace):
         raise ValueError("A field solve was reused")
     with np.load(solver.folder/"samples/samples.npz",allow_pickle=False) as data:

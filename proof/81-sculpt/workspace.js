@@ -259,7 +259,14 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   const options=key=>sensors.items[key]?.windows?.head.images||sensors.items[key]?.images
   const comparing=()=>sensor()&&s.peer
   const deck=()=>inputs()&&sensors
-  const frontKeys=()=>deck()?['',...sensors.order]:front.order
+  let allTrials=false
+  const focused=front?.pairs?.fans?.tangent?.rim?['tangent','chord','radial']:
+    front?.pairs?.fans?.tangent?.blend?['body','corner','linear','tangent']:null
+  function frontKeys(){
+    if(deck())return ['',...sensors.order]
+    if(!focused||allTrials)return front.order
+    return front.order.filter(name=>focused.includes(name)||name===flow.run||s.before&&name===s.versus)
+  }
   const neighbour=d=>{
     const names=frontKeys()
     return names[names.indexOf(deck()?s.sensor||'':flow.run)+d]
@@ -742,14 +749,15 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     if(front){
       const maps=deck()
       const keys=frontKeys()
-      const section=maps?'fields':'trials'
+      const compact=!maps&&focused
+      const section=maps?'fields':'trials-'+keys.join('-')
       if(film.dataset.page!==section){
         film.replaceChildren()
         film.dataset.page=section
       }
       $('stripLabel').textContent=maps?sensors.residual?'Sampling check':'Input maps':topic?.label||(front.consistency||front.wider?'Same photo · vs original fields':'Front trials')
       film.setAttribute('aria-label',maps?'Compare input maps':'Compare front trials')
-      film.style.setProperty('--count',keys.length)
+      film.style.setProperty('--count',keys.length+(compact?1:0))
       const choice=run=>maps?run?sensors.items[run]:{label:'Original',short:'Scored fields',note:'Registered target and same-photo crops'}:front.methods[run]
       if(!film.childElementCount)for(const run of keys){
         const r=choice(run)
@@ -759,7 +767,18 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         b.dataset.run=run
         el(b,'span',null,'scoreLine')
       }
+      if(compact&&!film.querySelector('.moreTrials')){
+        const more=button(film,null,()=>{
+          allTrials=!allTrials
+          labels()
+          film.querySelector('.moreTrials').focus()
+        })
+        more.className='moreTrials'
+        el(more,'strong',allTrials?'Focus comparison':'All '+front.order.length+' trials')
+        el(more,'span',allTrials?'Return to this test':'Include earlier controls','scoreLine')
+      }
       for(const b of film.children){
+        if(b.classList.contains('moreTrials'))continue
         const name=b.dataset.run,r=choice(name)
         if(maps){
           b.lastChild.textContent=r.short
@@ -1409,6 +1428,85 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         versus:fans.corner?'cycle':'lines',mode:'errors',err:'fan',band:b})
     })
   }
+  function rimComparison(root){
+    const f=front.pairs.fans
+    const {profile,controls,crossings}=f.tangent.rim
+    const {region,origin:[cx,cy],step}=profile
+    const [w,h]=front.edges.grid
+    const group=el(root,'details',null,'coverCheck rimDetail')
+    group.open=s.region==='torso'
+    el(group,'summary','Colour edge · test the ridge')
+    const bar=el(group,'nav',null,'bands')
+    function jump(key,options={}){
+      $('inspector').close()
+      chooseMethod(key,{...coverView(front,region),before:true,versus:'tangent',light:70,...options})
+    }
+    button(bar,'Compare rim',()=>jump('radial'))
+    button(bar,'Both directions',()=>jump('chord'))
+    button(bar,'Source normals',()=>jump('radial',{before:false,versus:'',source:'normal'}))
+    const row=crossings[region],other=crossings[region==='Left'?'Right':'Left']
+    el(group,'p','The normal map bends over 5° more than the depth readings near '+
+      number(row.flagged)+' of '+number(row.total)+' crossings on the '+region.toLowerCase()+
+      ' and '+number(other.flagged)+' of '+number(other.total)+' on the other side. We adjust only the edge where a majority disagree.')
+    const edges=front.edges.models
+    const delta=value=>(value>0?'+':'')+value.toFixed(2)+'°'
+    const table=el(group,'table',null,'accuracy'),head=el(el(table,'thead'),'tr')
+    for(const text of ['Across the edge','Extra turn','Peak shift'])el(head,'th',text)
+    function add(label,value,change,key){
+      const tr=el(table,'tr')
+      if(key===flow.run)tr.setAttribute('aria-current','step')
+      el(tr,'th',label)
+      el(tr,'td',delta(value))
+      el(tr,'td',change)
+    }
+    add('Source normal',controls.normal[region].excess,'—')
+    add('Mean depth',controls.mean[region].excess,'—')
+    for(const id of ['tangent','chord','radial']){
+      const shift=f[id].adjustment?.shiftMm
+      add(front.methods[id].label,edges[id].readings[region].turn.excess,shift?shift[2].toFixed(2)+' mm':'0 mm',id)
+    }
+    el(group,'p','Extra turn compares the bend at the edge to its two neighbours. The trial changes '+
+      number(f.radial.adjustment.changed)+' positions. This is an estimate across a covered area.')
+    const which=flow.run==='chord'?'chord':'radial'
+    const curves=[['Normal',profile.normal,'#ffc56e'],['Mean depth',profile.depth,'#be9eff'],
+      ['Before',f.tangent.transect,'#c7d2d6'],[front.methods[which].label,f[which].transect,'#62edca']]
+    const all=curves.flatMap(c=>c[1])
+    const lo=5*Math.floor(Math.min(...all)/5),hi=Math.max(lo+5,5*Math.ceil(Math.max(...all)/5))
+    const y=a=>110-98*(a-lo)/(hi-lo),x=i=>36+i*6
+    el(group,'strong','Tilt across a single row')
+    const key=el(group,'div',null,'rimLegend')
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+    svg.setAttribute('viewBox','0 0 332 136')
+    svg.setAttribute('role','img')
+    svg.setAttribute('aria-label','Horizontal surface angle at 49 samples through the colour boundary, row '+cy)
+    group.append(svg)
+    function draw(tag,attrs,label){
+      const obj=document.createElementNS(svg.namespaceURI,tag)
+      for(const [k,v] of Object.entries(attrs))obj.setAttribute(k,v)
+      if(label)obj.textContent=label
+      svg.append(obj)
+    }
+    draw('rect',{x:x(0),y:10,width:x(24.5)-x(0),height:100,fill:'#243958'})
+    for(const value of [lo,hi,...(lo<0&&hi>0?[0]:[])]){
+      draw('line',{x1:x(0),x2:x(48),y1:y(value),y2:y(value),stroke:'#48616b'})
+      draw('text',{x:31,y:y(value)+4,'text-anchor':'end'},value+'°')
+    }
+    for(const [name,v,colour] of curves){
+      el(key,'span',name).style.color=colour
+      draw('polyline',{stroke:colour,points:v.map((a,i)=>x(i)+','+y(a)).join(' '),fill:'none',
+        'stroke-width':name==='Before'?1.5:2,'stroke-dasharray':name==='Before'?'4 3':'none'})
+    }
+    draw('line',{x1:x(24.5),x2:x(24.5),y1:9,y2:111,stroke:'#90b2e9','stroke-dasharray':'3 3'})
+    draw('text',{x:x(0),y:127},'Covered')
+    draw('text',{x:x(48),y:127,'text-anchor':'end'},'Outside')
+    const index=profile.normal.reduce((m,a,i,v)=>Math.abs(a-profile.depth[i])>Math.abs(v[m]-profile.depth[m])?i:m,0)
+    draw('circle',{cx:x(index),cy:y(profile.normal[index]),r:3.5,fill:curves[0][2],stroke:'#141b1d'})
+    const u=cx+step*(index-24),mx=(u+.5)/w,my=(cy+.5)/h
+    const focus=el(group,'nav',null,'bands')
+    button(focus,'Mark largest difference',()=>jump(which,{x:mx-.5,y:my-.5,z:20,mx,my}))
+    el(group,'p','The dot marks column '+u+' on row '+cy+'. Normal and depth differ by '+
+      Math.abs(profile.normal[index]-profile.depth[index]).toFixed(1)+'° in horizontal tilt here. Follow the mark in the viewer.')
+  }
   function blendChecks(root){
     const group=el(root,'details',null,'coverCheck')
     const fans=front.pairs.fans
@@ -1543,6 +1641,8 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         location.assign(walkURL(studyView(s,option)))
       }
     }
+    const offerRim=front.pairs?.fans?.tangent?.rim
+    if(offerRim&&s.region==='torso')rimComparison(root)
     el(root,'h3','Front remains open','warning')
     const setting=front.optics?perspective(front.optics):'the same camera'
     el(root,'p','Each trial uses '+setting+'. Scores include every valid sample, even when a triangle misses. Select a score to inspect its errors.')
@@ -1583,6 +1683,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
           (r.measuredMissing?number(r.measuredMissing)+' had predictions and count as misses in every column.':
           'All measured points remain on the surface.'))
       }
+      if(offerRim&&s.region!=='torso')rimComparison(root)
       if(front.pairs?.fans?.[flow.run]?.blend)blendChecks(root)
       if(front.pairs?.fans?.[flow.run]?.directions)cropChecks(root)
       if(front.pairs?.fans)adjacentChecks(root)

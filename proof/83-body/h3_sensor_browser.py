@@ -125,6 +125,30 @@ def verify(browser):
             if zoom!=18:
                 p.locator("#area").click()
                 ready()
+    if "chord-study" in pins:
+        p.locator("#area").click()
+        ready()
+        choose("chord-study")
+        p.locator("#inspectBody summary",has_text="Colour edge · test the ridge").click()
+        p.get_by_role("button",name="Compare rim",exact=True).click()
+        ready()
+        assert query()["run"]=="radial" and query()["versus"]=="tangent"
+        assert p.locator("#film button[data-run]").count()==3
+        p.locator("#film .moreTrials").click()
+        assert p.locator("#film button[data-run]").count()==len(pins["chord-study"]["methods"])
+        p.locator("#film .moreTrials").click()
+        assert p.locator("#film button[data-run]").count()==3
+        p.locator("#area").click()
+        ready()
+        chart = p.locator("#inspectBody .rimDetail svg")
+        assert chart.is_visible() and chart.locator("polyline").count()==4
+        for width in (320,390,1220):
+            p.set_viewport_size(dict(width=width,height=925))
+            assert p.locator("#inspector").evaluate("e => e.scrollWidth <= e.clientWidth+1"),width
+        p.get_by_role("button",name="Mark largest difference",exact=True).click()
+        ready()
+        assert query()["z"]=="20" and "mx" in query() and "my" in query()
+        copy_and_open()
     if "diagonal-study" in pins:
         p.locator("#area").click()
         ready()

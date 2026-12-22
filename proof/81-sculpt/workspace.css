@@ -90,6 +90,9 @@ button.icon{padding:0;width:32px;height:32px;flex-shrink:0}
 .accuracy button{width:100%;color:var(--fg);font-size:inherit;background:transparent;border:0;text-align:inherit;padding:8px 0}
 .accuracy td button{color:#afe4d9}
 .coverCheck{margin:12px 0;border-block:1px solid #335254;padding:10px 0}
+.rimDetail svg{display:block;width:100%;margin:4px 0}
+.rimDetail svg text{font:12px system-ui;fill:#d1dfe0}
+.rimLegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin:6px 0}
 .coverCheck summary{font-weight:600;cursor:pointer;color:#9fe0d2}
 .coverCheck th button{color:#9fe0d2;text-decoration:underline;text-underline-offset:3px}
 #inspector .accuracy button:hover{color:white;text-decoration:underline}
@@ -272,6 +275,8 @@ body.compare #history{max-width:215px}
 /* Alternatives at the same camera, separate from the chronological filmstrip. */
 .singleFront #film {grid-template-columns:repeat(var(--count),minmax(120px,1fr));padding-bottom:2px}
 .singleFront #film button {padding:9px 5px;line-height:1.3;gap:3px}
+.singleFront #film .moreTrials{border:1px dashed #3e595a;background:transparent;color:var(--quiet)}
+.singleFront #film .moreTrials:hover{background:#203334;color:var(--fg)}
 .singleFront #film strong {font-weight:550;font-size:13px}
 .singleFront #film .scoreLine {font-variant-numeric:tabular-nums;font-size:11.5px}
 .singleFront #stageTitle {min-width:125px}
