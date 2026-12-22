@@ -89,6 +89,7 @@ function frontWorkflow(report,run){
   }
   if(front.relief)checkRelief(front)
   if(front.edges)checkEdges(front)
+  if(front.balance)checkBalance(front)
   const job=front.job??'blend48'
   if(typeof job!=='string'||!/^[a-z][a-z0-9_]{0,40}$/.test(job))throw Error('Missing front job')
   const stage=name=>{
@@ -98,6 +99,23 @@ function frontWorkflow(report,run){
   }
   return {count:1,stages:[stage(run)],run,subject:report.subject,native:studies.orbitSelected,
     front,baseline:stage('previous')}
+}
+
+function checkBalance({order,methods,balance,wider,relief,edges}){
+  if(!wider||!relief||!edges||Object.keys(balance).length!==order.length)
+    throw Error('Missing range checks')
+  for(const name of order){
+    const t=methods[name],r=balance[name],h=relief.methods[name].height
+    const bands=counts=>Array.isArray(counts)&&counts.length===3&&
+      counts.every((n,i)=>Number.isSafeInteger(n)&&n>=0&&n<=r.valid&&(!i||n>=counts[i-1]))
+    const joint=(a,b,c)=>bands(c)&&c.every((n,i)=>n<=Math.min(a[i],b[i])&&n>=a[i]+b[i]-r.valid)
+    if(r?.build!==t.build||r.mesh!==wider[name].mesh||r.valid!==t.valid||
+       ['depth','normal','both'].some(k=>JSON.stringify(r[k])!==JSON.stringify(t[k]))||
+       !joint(t.depth,t.normal,t.both)||!bands(r.offset)||!joint(t.both,r.offset,r.allThree)||
+       r.offset[0]!==h.offset.within1||!Number.isFinite(r.worstMm)||r.worstMm<0||
+       r.worstXY?.length!==2||!r.worstXY.every((v,i)=>Number.isSafeInteger(v)&&v>=0&&v<edges.grid[i]))
+      throw Error('Invalid simultaneous agreement')
+  }
 }
 
 function checkEdges({edges,order,methods,sensors}){
@@ -131,11 +149,11 @@ export function coverView(front,part){
     changes:false,err:'',crop:false,conflict:false,raw:false,panel:'',pin:false}
 }
 
-function checkRelief({order,methods,wider,relief,sensors,choice,contradictions}){
+function checkRelief({order,methods,wider,relief,sensors,choice,contradictions,balance}){
   const count=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max
   const n=relief.selectedXY?.length
   if(!wider||!n||!count(n,relief.proposed)||relief.image!==sensors.source||
-     !digest(relief.report)||choice!=='confirm'||!methods.locally||!methods.joint||
+     !digest(relief.report)||!methods.confirm||(!balance&&choice!=='confirm')||!methods.locally||!methods.joint||
      Object.keys(relief.methods??{}).length!==order.length||
      sensors.size?.length!==2||!sensors.size.every(x=>Number.isSafeInteger(x)&&x>0))
     throw Error('Invalid front probe source')
@@ -288,7 +306,7 @@ export function qualityRecord(q,walk,flow,stage,row,view){
   if(flow.front){
     const t=flow.front.methods[stage.method]
     if(t.build!==stage.build||t.valid!==r.valid||JSON.stringify(q.first)!==JSON.stringify(t.first)||
-       ['normal','depth'].some(k=>JSON.stringify(r[k])!==JSON.stringify(t[k])))
+       ['normal','depth',...(flow.front.balance?['both']:[])].some(k=>JSON.stringify(r[k])!==JSON.stringify(t[k])))
       throw Error('Disagreement between front table and original audit')
   }
   for(const [field,metric] of [['depth',n.depth],['normal',n.angle]]){
@@ -342,7 +360,7 @@ export function parseWalk(query,flow,checks){
      against&&(!peer||peer==='target')||
      peer&&(!sensor||peer!=='target'&&!left.includes(peer)))throw Error('Incompatible map comparison')
   const crop=choice(p,'crop',['0','1'],'0')==='1'
-  const err=choice(p,'err',['','depth','normal'],'')
+  const err=choice(p,'err',flow.front?.balance?['','depth','normal','both']:['','depth','normal'],'')
   const band=Number(choice(p,'band',['0','1','2'],'2'))
   const panel=choice(p,'panel',['','quality','details'],'')
   const qa=p.get('qa')||''

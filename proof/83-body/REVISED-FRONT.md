@@ -1,5 +1,7 @@
 # How much shape survives one front photograph?
 
+Follow [the joint depth and direction check](BALANCE.md) for the later trials on this same photograph.
+
 [Photo and hollow](http://127.0.0.1:5204/sculpt/?walk=e08d0a241ed640fbd4d4e04b40e59b27a29b99d0f9de3d17dd0686d52176333d&run=confirm&region=head&x=0.001776&y=-0.394886&z=6.5&mode=clay) · [The same face before and after](http://127.0.0.1:5204/sculpt/?walk=e08d0a241ed640fbd4d4e04b40e59b27a29b99d0f9de3d17dd0686d52176333d&run=confirm&before=1&versus=joint&region=head&x=0.001776&y=-0.394886&z=6.5&mode=clay) · [All scores](http://127.0.0.1:5204/sculpt/?walk=e08d0a241ed640fbd4d4e04b40e59b27a29b99d0f9de3d17dd0686d52176333d&run=confirm&region=head&x=0.001776&y=-0.394886&z=6.5&panel=quality&band=0&qa=d044f3e0b6ffa3b6789165dc67681ae4935afc15930a7de21191126f752c4854) · [Hand](http://127.0.0.1:5204/sculpt/?walk=e08d0a241ed640fbd4d4e04b40e59b27a29b99d0f9de3d17dd0686d52176333d&run=confirm&before=1&versus=joint&region=hand0&x=-0.397400&y=-0.086225&z=8.5&mode=normal)
 
 Keep **Supported turns** as a detail experiment. Keep **Depth and normals** as the original combined baseline. The first camera remains open. Revising the input fields reduced ripples and let us retain lid folds. It also worsened agreement with the original depth. The mask outline agrees exactly after the [eye repair](COVERS.md). That tells us little about the lip margin, the join between head and neck or the underside of an arm.

@@ -314,6 +314,25 @@ test('diagnostic bytes preserve direction and count misses at every tolerance',(
     assert.throws(()=>inspect({...q,...damage}))
 })
 
+test('combined errors count both metrics on each ray, even when the totals agree',()=>{
+  const pixels=Uint8Array.of(4,4+16+1,4+4,4+8+1,2,3)
+  const record={valid:5,depth:[2,4,4],normal:[2,3,4],both:[1,3,4]}
+  const frame={valid:5,covered:4,agreeing:4}
+  const score={depth:frame,angle:frame,missed:1,outside:0}
+  const rgba=errorPixels(pixels,record,score,'both',0)
+  const rgb=i=>Array.from(rgba.slice(4*i,4*i+3))
+  assert.deepEqual(rgb(0),[109,138,143])
+  assert.deepEqual(rgb(1),[255,92,95])
+  assert.deepEqual(rgb(2),[255,197,72])
+  assert.deepEqual(rgb(3),[164,120,255])
+  assert.deepEqual(rgb(4),[67,198,255])
+  assert.deepEqual(rgb(5),[49,59,64])
+  for(const damage of [{both:[2,3,4]},{depth:[1,4,4]},{normal:[1,3,4]}])
+    assert.throws(()=>errorPixels(pixels,{...record,...damage},score,'both',0))
+  assert.throws(()=>parseWalk('?walk='+hash(9)+'&run=clean&mode=errors&err=both&qa='+hash(5),
+    workflow(alternatives,'clean'),0))
+})
+
 const firstTrial=(build,quality)=>({
   label:'Trial',triangles:10,build,quality,valid:12,depth:[1,6,12],normal:[3,7,10],
   outline:.99,first:{step:1,state:'needs-work'}
@@ -395,6 +414,25 @@ test('face comparisons reopen at the measured pixels and reject reassigned probe
     assert.equal(state.before,true)
     assert.ok(Math.abs((state.x+.5)*4000-px)<.01)
     assert.ok(Math.abs((state.y+.5)*6000-py)<.01)
+  }
+  const reading={Upper:null,Waist:null,Lower:null}
+  const views=Object.fromEntries(Object.keys(reading).map(k=>[k,{x:0,y:0,z:5}]))
+  front.edges={observed:reading,source:sensors.source,views,grid:[60,90],models:{}}
+  front.balance={}
+  for(const name of front.order){
+    const t=front.methods[name],mesh=front.wider[name].mesh
+    t.both=[1,5,10]
+    front.edges.models[name]={build:t.build,mesh,readings:reading}
+    front.balance[name]={...t,mesh,offset:[8,10,12],allThree:[1,4,10],worstXY:[8,77],worstMm:12}
+  }
+  const combined=workflow(project,'confirm')
+  const url='?walk='+hash(9)+'&run=confirm&mode=errors&err=both&qa='+front.methods.confirm.quality+'&band=1'
+  const state=parseWalk(url,combined,0)
+  assert.deepEqual(parseWalk(walkURL(state),combined,0),state)
+  for(const change of [r=>r.both=[0,5,9],r=>r.allThree=[1,4,9],r=>r.mesh=hash(8)+'.glb',r=>r.worstXY=[8,90]]){
+    const altered=structuredClone(project)
+    change(altered.front.balance.confirm)
+    assert.throws(()=>workflow(altered,'confirm'))
   }
   for(const change of [r=>r.image=hash(2),r=>r.methods.confirm.mesh=hash(4)+'.glb',
     r=>r.methods.previous.height.original.within1=4,r=>r.methods.joint.spots.centre.n=3,

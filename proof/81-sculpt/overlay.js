@@ -57,22 +57,29 @@ export function difference(foreground,projected){
 // proof/83-body/h3_review_quality.py from a reopened GLB. Never estimate an
 // error by comparing two colourised previews or a filtered WebGL screenshot.
 export function errorPixels(codes,record,score,field,band){
-  if(!['depth','normal'].includes(field)||![0,1,2].includes(band))
+  if(!['depth','normal','both'].includes(field)||![0,1,2].includes(band))
     throw Error('Invalid comparison band')
   const colors=[[12,19,23],[255,144,74],[67,198,255],[49,59,64],
     [109,138,143],[255,92,95],[164,120,255],[255,197,72]]
   const rgba=new Uint8ClampedArray(codes.length*4)
-  let missed=0,outside=0,count=0,agree=0
+  let missed=0,outside=0,count=0,agree=0,inRange=0,inAngle=0
   for(let i=0;i<codes.length;i++){
     const value=codes[i],bits=value-4
     let c=value
     if(bits>=0){
       if(bits>31)throw Error('Corrupt diagnostic pixel')
       count++
-      const depth=field==='depth'
-      const good=((bits>>(depth?0:2))&3)<=band
-      if(good)agree++
-      c=good?4:depth?(bits&16?6:5):7
+      const range=(bits&3)<=band,angle=((bits>>2)&3)<=band
+      if(range)inRange++
+      if(angle)inAngle++
+      if(field==='both'){
+        if(range&&angle)agree++
+        c=range?(angle?4:7):(angle?5:6)
+      }else{
+        const depth=field==='depth',good=depth?range:angle
+        if(good)agree++
+        c=good?4:depth?(bits&16?6:5):7
+      }
     }else if(value===2)missed++
     else if(value===1)outside++
     const p=colors[c]
@@ -81,9 +88,11 @@ export function errorPixels(codes,record,score,field,band){
     rgba[4*i+2]=p[2]
     rgba[4*i+3]=255
   }
-  const metric=score[field==='depth'?'depth':'angle']
-  if(count!==metric.covered||record.valid!==metric.valid||agree!==record[field][band]||
-     record[field][2]!==metric.agreeing||missed!==score.missed||outside!==score.outside)
+  const mismatch=(name,metric,n)=>count!==metric.covered||record.valid!==metric.valid||
+    record[name][band]!==n||record[name][2]!==metric.agreeing
+  if(field!=='normal'&&mismatch('depth',score.depth,inRange)||
+     field!=='depth'&&mismatch('normal',score.angle,inAngle)||agree!==record[field]?.[band]||
+     missed!==score.missed||outside!==score.outside)
     throw Error('Error map and measured counts disagree')
   return rgba
 }

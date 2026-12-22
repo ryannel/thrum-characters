@@ -272,6 +272,10 @@ export async function workspace(query,fail,qualityPin){
   const orbit=()=>s.yaw||s.pitch
   const metricNames={depth:'Depth errors',normal:'Normal errors'}
   const limits={depth:['1 mm','5 mm','20 mm'],normal:['5°','10°','25°']}
+  if(front?.balance){
+    metricNames.both='Combined errors'
+    limits.both=limits.depth.map((depth,i)=>depth+' / '+limits.normal[i])
+  }
   const auditFrame=()=>qualityRecord(quality,s.walk,flow,stage(),current,s.v)
   const detailSample=()=>detailScore(quality,stages[s.v],s.region)
   function localScore(t=stage()){
@@ -481,6 +485,7 @@ export async function workspace(query,fail,qualityPin){
       sensor()&&sensors.residual?'Depth · red closer, violet farther    /    Angle · gold    /    Brighter means larger error':
       sensor()&&(s.field==='slope'||s.peer==='slope')?'Slopes from adjacent native depth samples':
       sensor()&&s.field==='normal'?'Camera normals · red faces left':
+      s.err==='both'?'Red depth · Gold normal · Purple both miss · Teal both pass':
       s.err==='depth'?'Red closer · Purple farther · Blue missing · Orange outside':
       s.err==='normal'?'Gold outside tolerance · Blue missing · Orange outside outline':
       windowMap&&channel()==='depth'?'Crop depth · relative range':
@@ -1193,15 +1198,21 @@ export async function workspace(query,fail,qualityPin){
     const r=front.relief,{locally,confirm,joint}=r.methods
     const local=locally.spots.centre,kept=confirm.spots.centre
     const lid=row=>row.eyes.leftLower.degrees.toFixed(1)+'°'
-    el(root,'h3','Why keep Supported turns?')
+    el(root,'h3',front.balance?'How much facial detail survives?':'Why keep Supported turns?')
     el(root,'p','Local directions put a small dent under '+local.negative+' of '+local.n+
       ' dark spots on the forehead. Requiring a turn in the full frame cuts that to '+kept.negative+
       '. The lower lid still bends '+lid(confirm)+' across 12 pixels, up from '+lid(joint)+' in the first combined fit.')
+    if(front.balance){
+      const current=r.methods[flow.run]
+      el(root,'p',trial().label+' has '+current.spots.centre.negative+' of '+local.n+
+        ' negative spots and a '+lid(current)+' lower lid turn.')
+    }
     const bar=el(root,'nav',null,'bands')
     for(const [id,title] of [['forehead','Compare forehead'],['lid','Compare eyelid']]){
       button(bar,title,()=>{
         $('inspector').close()
-        chooseMethod(front.choice,probeView(front,id))
+        const out=probeView(front,id)
+        chooseMethod(front.balance&&flow.run!==out.versus?flow.run:front.choice,out)
       })
     }
     el(root,'p','These are checks for colour leaking into shape. The photograph cannot verify individual pores.')
@@ -1234,6 +1245,23 @@ export async function workspace(query,fail,qualityPin){
     }
     el(group,'p','Measured over four pixels on the '+grid.join(' × ')+' grid, with samples eight pixels to either side. A large turn can follow a real fold or a colour edge. Neither establishes the shape underneath.')
   }
+  function depthChecks(root){
+    const r=front.balance[flow.run]
+    const group=el(root,'details',null,'coverCheck')
+    el(group,'summary','Repeat depth check · '+areaText(r.allThree[s.band]/r.valid)+' pass all three')
+    el(group,'p','We also measured depth four times with the same photo shifted across the model’s grid. Each result was shifted back. The original prediction contributes to the mean.')
+    info(group,'Within '+limits.depth[s.band]+' of that mean',areaText(r.offset[s.band]/r.valid))
+    info(group,'Both depths and the normal',areaText(r.allThree[s.band]/r.valid))
+    if(r.worstMm>0){
+      const [mx,my]=r.worstXY.map((v,i)=>(v+.5)/front.edges.grid[i])
+      button(group,'Largest depth miss · '+r.worstMm.toFixed(1)+' mm ↗',()=>{
+        $('inspector').close()
+        chooseMethod(flow.run,{...fitView(s),page:'sculpt',before:false,versus:'',region:'',
+          z:18,x:mx-.5,y:my-.5,mx,my,mode:'errors',err:'both',source:'source',band:s.band,
+          changes:false,panel:'',cause:'',note:'',crop:false,raw:false,conflict:false,pin:false})
+      })
+    }
+  }
   function frontQuality(){
     const root=drawer('Front quality')
     el(root,'h3','Front remains open','warning')
@@ -1245,26 +1273,34 @@ export async function workspace(query,fail,qualityPin){
     }
     const table=el(root,'table',null,'accuracy')
     const head=el(el(table,'thead'),'tr')
-    for(const text of ['Trial','Outline','Depth','Normals'])el(head,'th',text)
+    const columns=front.balance?['depth','normal','both']:['outline','depth','normal']
+    const labels={outline:'Outline',depth:'Depth',normal:'Normals',both:'Both'}
+    for(const text of ['Trial',...columns.map(k=>labels[k])])el(head,'th',text)
     for(const run of front.order){
       const r=front.methods[run]
       const line=el(table,'tr')
       if(run===flow.run)line.setAttribute('aria-current','step')
       const jump=err=>{
         const out={mode:err?'errors':'clay',err:err==='outline'?'':err,
-          before:false,panel:'',source:err&&err!=='outline'?err:'source',yaw:0,pitch:0,crop:false,raw:false}
+          before:false,panel:'',source:['depth','normal'].includes(err)?err:'source',yaw:0,pitch:0,crop:false,raw:false}
         if(orbit())Object.assign(out,{mx:null,my:null,cause:'',note:''})
         $('inspector').close()
         chooseMethod(run,out)
       }
       button(el(line,'th'),r.label,()=>jump(''))
-      for(const field of ['outline','depth','normal']){
+      for(const field of columns){
         const rate=field==='outline'?r.outline:r[field][s.band]/r.valid
         const b=button(el(line,'td'),areaText(rate),()=>jump(field))
         b.title=r.label+' · '+field+' errors'
       }
     }
-    el(root,'p','Whole front · '+number(trial().valid)+' valid rays. The outline includes unsupported edges. Normals come from the first visible triangle.')
+    if(front.balance){
+      el(root,'p','Both counts points that match depth and direction at once. The entire front has '+
+        number(trial().valid)+' measured points. The outline matches '+areaText(trial().outline)+' of the mask.')
+      depthChecks(root)
+    }else{
+      el(root,'p','Whole front · '+number(trial().valid)+' valid rays. The outline includes unsupported edges. Normals come from the first visible triangle.')
+    }
     el(root,'h3',trial().label)
     el(root,'p',trial().note)
     if(front.edges)coverChecks(root)
