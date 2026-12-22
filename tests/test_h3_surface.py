@@ -1,0 +1,99 @@
+"""Synthetic, fully offline controls for the photographic surface adapters."""
+import sys
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from types import SimpleNamespace
+import numpy as np
+
+
+FOLDER=Path(__file__).resolve().parents[1]/'proof'/'83-body'
+with patch.object(sys,'path',[str(FOLDER),str(FOLDER.parents[1]/'pipeline'),*sys.path]):
+    import h3_distal as distal
+    import h3_regions as regions
+    import h3_verify as audit
+    import h3_optics as optics
+    from h3_cameras import Camera, orbit
+
+
+class Hands(unittest.TestCase):
+    def test_partial_grid_preserves_physical_coordinates(self):
+        y,x = np.mgrid[:8,:12]
+        values = np.float32(x+3*y)
+        u = distal.axis_samples(12,[(3.2,6.1)],4)
+        self.assertTrue(np.all(np.diff(u)>0))
+        self.assertTrue(np.isin(np.arange(12),u).all())
+        self.assertEqual(len(u),12+4*3)
+        new = distal.interpolate(values,1,u)
+        np.testing.assert_allclose(new,u[None,:]+3*np.arange(8)[:,None])
+        v = distal.axis_samples(8,[(2,3),(3.1,4.1)],2)
+        np.testing.assert_allclose(distal.interpolate(new,0,v),u[None,:]+3*v[:,None])
+
+    def test_gaps_must_reach_exterior_and_have_both_fingers(self):
+        m=np.zeros((80,80),bool)
+        m[45:56,7:63]=True
+        p=np.zeros((21,2))
+        for i in range(5):
+            x=10+i*12
+            m[18:46,x-3:x+4]=True
+            p[4*i:4*i+4]=[[x,k] for k in (22,30,38,46)]
+        self.assertEqual(regions.gaps(m,p)['gaps'],[True]*4)
+        m[18:21,10:22]=True
+        m[17:40,55:62]=False
+        self.assertEqual(regions.gaps(m,p)['gaps'],[False,True,True,False])
+        with self.assertRaises(ValueError):
+            regions.gaps(m,p[:19])
+
+    def test_reject_foreshortened_front(self):
+        f=SimpleNamespace(camera=Camera(np.eye(3),50.,[22,20,0]),z=np.ones((41,45)))
+        with self.assertRaisesRegex(ValueError,"forearm"):
+            distal.Hands(f,np.ones((63,3)))
+        with self.assertRaisesRegex(ValueError,"detections"):
+            distal.Hands(f,np.ones((64,3)))
+
+
+class Lens(unittest.TestCase):
+    def test_pinhole_vs_orthographic_on_independent_blocks(self):
+        y,x = np.mgrid[:113,:121]
+        z = 2.+.003*x+.1*np.sin(y/7.)
+        cloud = np.stack(((x-56.2)*z/290.,(y-54.9)*z/290.,z),axis=2)
+        check=optics.fit(cloud,z>0.)
+        self.assertAlmostEqual(check["perspective"]["f"],290.)
+        self.assertLess(check["perspective"]["p90"],1.e-7)
+        self.assertGreater(check["parallel"]["median"],1.)
+        with self.assertRaises(ValueError):
+            optics.fit(cloud,z<0.)
+
+    def test_epipolar_error_keeps_depth_inside_possible_subject(self):
+        front=optics.Portrait(np.eye(3),85,[85,85,0],[84.5,84.5],.4)
+        other=optics.Portrait(orbit(65,0),91,[89,86,-.2],[84.5,84.5],.32)
+        world=np.array([[.03,.22,.11],[.03,.22,.7]])
+        a,b=[k.project(world)[:,:2] for k in (front,other)]
+        d=optics.epipolar(front,other,a,b)
+        self.assertLess(d[0],1.e-12)
+        self.assertGreater(d[1],.2)
+
+
+class IndependentAudit(unittest.TestCase):
+    def test_first_triangle_depth_and_empty_counts_are_separate(self):
+        k="a@2"
+        frame=dict(count=1,empty=4,first="id",depth="z")
+        previous={}
+        row=dict(diagnostic=dict(pixels={k:"id"},stage=dict(verified={k:dict(changed=0,filled=0)})))
+        audit.preserve(previous,k,frame,row)
+        audit.preserve(previous,k,dict(frame),row)
+        for change in (dict(first='different'),dict(depth='another'),dict(empty=3)):
+            with self.assertRaises(ValueError):
+                audit.preserve(previous,k,dict(frame,**change),row)
+
+    def test_audit_rejects_late_views_and_reparenting(self):
+        row=dict(sequence=dict(index=1,total=2,control=[]),parent=None,
+                 frames=[dict(name='a',used=True),dict(name='b',used=False)],
+                 diagnostic=dict(stage=dict(view='a')),inputs=dict(a='x',b='y'))
+        audit.verify_prefix(row,1,2,None)
+        for row2 in (dict(row,parent='z'),dict(row,inputs=dict(a='x',b='x'))):
+            with self.assertRaises(ValueError):
+                audit.verify_prefix(row2,1,2,None)
+        row['frames'][1]['used']=True
+        with self.assertRaises(ValueError):
+            audit.verify_prefix(row,1,2,None)

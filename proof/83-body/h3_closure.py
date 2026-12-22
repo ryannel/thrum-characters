@@ -82,17 +82,35 @@ def voting(exposures,policy):
     return selected
 
 
-def close(exposures,step,*,span=.38,blur=.86,passes=4,steps=2,policy='full'):
+def close(exposures,step,*,span=.38,blur=.86,passes=4,steps=2,policy='full',levels=0,hands=None):
     """Use the head field at a physical scale suitable for body parts.
 
     Span here sets local integration lengths, not the character's height.
     """
     exposures = voting(exposures,policy)
     data,origin = field.field(exposures,step,span,truncation=.16,slack=.04)
-    v,t = surface.exterior(data,origin,step,blur=blur,close=1)
+    if hands is None:
+        v,t = surface.exterior(data,origin,step,blur=blur,close=1)
+    else:
+        v,t = hands.insert(data,origin,step,blur)
     del data
+    before = v.copy()
     v = outline.fit_outline(v,t,[e for e in exposures if e.silhouette],span,step,passes=passes)
     v = normal_fit.refine(v,t,exposures,span,step,steps=steps)
+    if hands is not None:
+        v = hands.protect(before,t,v)
+    for _ in range(levels):
+        # Preserve the coarse topology. Splitting shared edges gives the
+        # measured gradients more samples without carving a new silhouette.
+        step *= .5
+        v,t = surface.subdivide(v,t)
+        candidate = surface.redistribute(v,t,passes=3,shrink=.04)
+        v = normal_fit.guarded_update(v,t,candidate-v)
+        before = v.copy()
+        v = normal_fit.refine(v,t,exposures,span,step,steps=steps,
+                              falloff=.042,bias=.045,smooth=6)
+        if hands is not None:
+            v = hands.protect(before,t,v)
     return Surface(v.astype('f').astype(float),t,np.zeros(len(v),'f'))
 
 
@@ -115,13 +133,30 @@ def one(cache, series, accepted, raw, exposures, count, settings, environment):
     front = read_mesh(cache.home,read_build(cache.home,series['builds'][raw[0].name])) if keep else None
     front_view = raw[0]
     def run(out):
-        model = close(inputs,**{k:v for k,v in settings.items() if k!='paired'})
+        hands = None
+        if settings.get('hands'):
+            if keep:
+                raise ValueError("Compare hand estimates separately from the two-layer surface")
+            from h3_cameras import DIM, RAW
+            from h3_distal import Hands
+            with np.load(RAW/series['order'][0]/'fields.npz',allow_pickle=False) as data:
+                joints = data['pose'].astype(float)*np.array([*DIM,1.])
+            joints[:,:2] = (joints[:,:2]+.5)*series['options'].get('factor',1)-.5
+            hands = Hands(inputs[0],joints,factor=settings.get('hand_grid',1))
+        params = {k:v for k,v in settings.items() if k not in ('paired','hands','hand_grid')}
+        model = close(inputs,hands=hands,**params)
         extra = {}
         if keep:
             model,extra = paired.close(front,front_view.camera,front_view.foreground,model,rear=rear)
         support = fit.support(model,raw[:count],LIMIT)
         # Mark every unsupported vertex of a closed estimate as inferred.
-        model = replace(model,prior=(support==0).astype('f'))
+        supplied = support==0
+        if hands is not None:
+            estimated = hands.inferred(model)
+            extra['handEstimate'] = int(estimated.sum())
+            supplied |= estimated
+        extra['supplied'] = int(supplied.sum())
+        model = replace(model,prior=supplied.astype('f'))
         path = out/'surface.glb'
         model.export(path,support)
         actual,seen = Surface.reload(path)
@@ -150,8 +185,20 @@ def one(cache, series, accepted, raw, exposures, count, settings, environment):
         decision="The head solver closed the observed fields into a new surface. No view lock applies. Pink marks vertices without support within 20 mm.",
         glb=glb,solver=folder.name,check=checked.name,parent=series['builds'][raw[count-1].name],
         diagnostic=result,settings=settings,
-        stats=dict(topology=result['topology'],views=stats,unsupported=result['unknown'],supplied=result['unknown']))
+        stats=dict(topology=result['topology'],views=stats,unsupported=result['unknown'],supplied=result['supplied']))
     record['closure'] = record.pop('sequence')
+    if settings.get('hands'):
+        record['label']+=' · Hands'
+        record['stage']+='-hands'
+        if settings.get('hand_grid'):
+            record['label']+=f" {settings['hand_grid']}×"
+            record['stage']+=str(settings['hand_grid'])
+        record['decision']+=" Front finger gaps determine shape. Pink includes the estimated thickness of each hand."
+    if settings.get('levels',0):
+        levels = settings['levels']
+        record['label']+=f" · {levels} split"
+        record['stage']+=f"-split{levels}"
+        record['decision']+=" Each split keeps the coarse connectivity and refits to observed normals."
     if settings.get('policy','full')!='full':
         record['label']+=' · '+settings['policy']
         record['stage']+='-'+settings['policy']
@@ -181,6 +228,8 @@ def build(series,counts,settings,home=HOME):
     env['shell'] = {p.name:digest(p) for p in (ROOT/'pipeline/depth/shell').iterdir()
                     if p.suffix in ('.py','.cpp','.h')}
     env['adapter'] = digest(Path(__file__))
+    if settings.get('hands'):
+        env['hands'] = digest(HERE/'h3_distal.py')
     raw,exposures = observations(home,series,read(HERE/'h3-turns.json')['files'])
     output = dict(calls=0,retries=0,usd=0,settings=settings,stages={})
     for n in counts:
@@ -200,6 +249,9 @@ if __name__=='__main__':
     cli.add_argument('history',type=Path)
     cli.add_argument('--counts',nargs='+',type=int,required=True)
     cli.add_argument('--step',type=float,default=.006)
+    cli.add_argument('--levels',type=int,choices=(0,1,2),default=0)
+    cli.add_argument('--hands',action='store_true',help="Keep separated front fingers with explicit estimated thickness")
+    cli.add_argument('--hand-grid',type=int,choices=(2,3,4,5,6),help="Split sample intervals crossing a hand")
     group = cli.add_mutually_exclusive_group()
     group.add_argument('--paired',action='store_true',help="Keep a rim stamp and estimate its far side")
     group.add_argument('--registered',action='store_true',help="Retain the front and incorporate the opposing range")
@@ -207,6 +259,17 @@ if __name__=='__main__':
     cli.add_argument('--out',type=Path)
     args = cli.parse_args()
     keep = 'registered' if args.registered else args.paired
-    output = build(read(args.history),args.counts,dict(step=args.step,paired=keep,policy=args.policy))
+    settings = dict(step=args.step,paired=keep,policy=args.policy)
+    if args.levels:
+        settings['levels'] = args.levels
+    if args.hands or args.hand_grid:
+        settings['hands'] = True
+    if args.hand_grid:
+        settings['hand_grid'] = args.hand_grid
+    output = build(read(args.history),args.counts,settings)
     suffix = '-registered' if args.registered else '-paired' if args.paired else '-closed'
+    if args.levels:
+        suffix += f'-split{args.levels}'
+    if args.hands or args.hand_grid:
+        suffix += '-hands'+str(args.hand_grid or '')
     atomic(args.out or OUTPUT/(args.history.stem+suffix+'.json'),encode(output))

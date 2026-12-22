@@ -47,6 +47,8 @@ PROFILES["balanced"] = dict(PROFILES["opposingPairs"],origin=True)
 PROFILES["balancedTiles"] = dict(PROFILES["regional"],origin=True)
 PROFILES["framed"] = dict(PROFILES["supplement"],poses="detail")
 PROFILES["framedPairs"] = dict(PROFILES["regional"],poses="opposingPairs")
+PROFILES["landmarks"] = dict(PROFILES["detail"],poses="detail",landmarks=True)
+PROFILES["landmarkTiles"] = dict(PROFILES["supplement"],poses="detail",landmarks=True)
 
 
 def fingerprint():
@@ -155,12 +157,23 @@ def decoded_camera(record):
     return Camera(**dict(record,scale=np.float64(record["scale"])))
 
 
-def same_pose(photo,template,options):
+def same_pose(photo,template,options,first=None):
     """Keep calibration independent of supplementary gradients and later views."""
     meta=template["meta"]
     if any(meta.get(k)!=photo.meta.get(k) for k in ("angle","job","span","sampleFactor","inside","usable")):
         raise ValueError("Different source or sample grid in camera pass")
     camera=decoded_camera(template["camera"])
+    if options.get("landmarks") and first is not None:
+        from h3_cameras import centres, PAIRS
+        from h3_optics import registered
+        xyz = centres(first)
+        fitted = registered(dict(joints=photo.joints[:,:2],base=camera),
+            dict(joints=first.joints[:,:2],base=first.view.camera),xyz[:,2],0.)
+        def loss(cam):
+            return float(np.median(np.linalg.norm(cam.project(xyz)[:,:2]-photo.joints[PAIRS,:2],axis=1)))
+        meta = dict(meta,fit="landmarks",priorCamera=camera.record(),
+                    jointMedian=dict(before=loss(camera),after=loss(fitted)))
+        camera = fitted
     updated=replace(photo,view=replace(photo.view,camera=camera),
                     meta=dict(meta,local=options.get('local',False),tiles=photo.meta.get('tiles'),
                               calibrationPass=template["source"]))
@@ -176,7 +189,7 @@ def solve(cache, rows, photos, options, environment, poses=None):
         pose = None if poses is None else poses[len(accepted)]
         def build(folder):
             nonlocal sequence
-            raw,incoming = (same_pose(photo,pose,options) if pose else
+            raw,incoming = (same_pose(photo,pose,options,accepted[0] if accepted else None) if pose else
                             prepare(photo, accepted[0] if accepted else None, sequence, options))
             if sequence is None:
                 sequence = Sequence(incoming,raw.meta['span'],rim=options.get('rim',False))
@@ -295,6 +308,8 @@ def run(cast, pins, profile, *, order=None, held=(), dry=False, reference=None, 
     if options.get('tiles'):
         from h3_local_relief import bind
         photos = [bind(p) for p in photos]
+    if options.get('landmarks'):
+        env = dict(env,landmarks=digest(HERE/'h3_optics.py'))
     history,accepted = solve(cache,rows,photos,options,env,poses)
     controls = []
     for i,h in enumerate(held,1):

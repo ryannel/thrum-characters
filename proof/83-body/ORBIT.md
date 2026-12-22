@@ -245,3 +245,36 @@ export THRUM_OFFLINE=1
 Use `--profile framed` on the same sequence to derive each pose using the original front detail run, then use the 50 extractions of the same colour frames with those exact poses. Comparable sensor positions prevent a change in camera from passing for a change in shape. At 6 mm the six-camera closed fit moves from 88.10 to 88.12% unused overlap. Ten move from 86.27 to 86.38%. Overall outline is a weak reason to predict extra maps. Review each small feature separately.
 
 The registration code converts sampled joint radii to double precision before division. Without that step, the scale of a saved camera changed scalar promotion and could shift a depth origin by a few nanometres. A check photo must differ by file digest from every fitted photo and every other check.
+
+## Keep the finger gaps
+
+[Original 6 mm and uniform 3 mm](http://127.0.0.1:5204/sculpt/?a=5379522aa9d538dc8b9ba2028856435b5e3bf825f19df9a4f8c092664c2666ac&b=a4df9a7b4c15907e0e34f6e01c7a60cbf2db02d399e5eaec56d3c4ff4fb419b3&v=0&z=7&x=-.343&y=.039) use the same six photographs. The 3 mm fit changes the four unused outline scores from a mean 88.10% to 88.15% and lowers normal agreement from 84.31% to 82.13%. It also introduces three through-holes. Splitting each 6 mm triangle into four after extraction retains the topology and reaches 84.49% normal agreement but cannot recreate the missing fingers.
+
+[Use front finger separation](http://127.0.0.1:5204/sculpt/?a=5379522aa9d538dc8b9ba2028856435b5e3bf825f19df9a4f8c092664c2666ac&b=7f60ae8232fb6282fe2d395d706477877af15bb9772384c46658670191a5e3ae&v=0&z=7&x=-.343&y=.039) before extracting the head solver’s exterior. The [hand adapter](h3_distal.py) locates the two exposed hands by the wrists, elbows and 21 landmarks per hand. In these regions an undisturbed spread front is a better indication of the gaps than the changing pose on a later observation. Use the original distance to the outline, front depth and a bounded estimate for palm and digit thickness. Split intervals that intersect a hand to 1 mm in the front plane and 2 mm in depth. Extract one common surface. [The back is marked as inferred](http://127.0.0.1:5204/sculpt/?a=5379522aa9d538dc8b9ba2028856435b5e3bf825f19df9a4f8c092664c2666ac&b=7f60ae8232fb6282fe2d395d706477877af15bb9772384c46658670191a5e3ae&v=3&z=6&x=.343&y=.039&mode=support). These assumptions require unclipped, extended hands.
+
+[The 4 mm pass](http://127.0.0.1:5204/sculpt/?a=0f80ca34239a95f8b9d75ab4e0acd68bbf285e740352fd0a3a880b8d17ac06b4&b=6de954f6e60d2768ac5a2cc92497633a29709a14d971ed9b249047379ed692d3&v=0&z=7&x=-.343&y=.039) places a probe in each of the eight gaps but leaves small bridges closer to the palm. Check the topology separately. The finer grid restores one exterior with Euler characteristic 2. A small reduction in raster stepping takes the front outline agreement to 99.8% in each hand window, from 67.9% and 66.3% on the 6 mm control. All ten tips and all eight gaps pass. Whole-body agreement on the four unused photos is 88.17% for outline and 82.86% for normals. These are **front-guided fingers**, with no claim that the back, nail bed, knuckle depth or individual folds are correct.
+
+[The feet](http://127.0.0.1:5204/sculpt/?a=5379522aa9d538dc8b9ba2028856435b5e3bf825f19df9a4f8c092664c2666ac&b=7f60ae8232fb6282fe2d395d706477877af15bb9772384c46658670191a5e3ae&v=0&z=4.5&x=.105&y=.4) remain weak. They do not have the same front separation. Never interpret a connected exterior as evidence of correct toes or fingers.
+
+```sh
+export THRUM_OFFLINE=1
+.venv/bin/python proof/83-body/h3_closure.py .cache/body83/sequence/round.json --counts 6 --hand-grid 6
+.venv/bin/python proof/83-body/h3_verify.py .cache/body83/sequence/round.json .cache/body83/sequence/round-closed-hands6.json
+```
+
+The independent GLB audit reads only the review files. It re-rasterises every prefix on all committed grids and checks earlier triangles, depths, empty rays, parent links, calibration and source membership. The ten-stage run checked 296,294,955 rays. A source from the unused camera list cannot appear in the fit, even under a new job name.
+
+## Estimate the lens independently
+
+Run `h3_optics.py .cache/body83/sequence/round.json` offline and append `--compare` with the six-camera control build ID to repeat the surface screen. The point map presumes a finite camera. Test this on spatially separate blocks of the same prediction. Then fit each body pose from the shoulders, elbows, wrists, hips, knees and ankles, keeping the head, feet and fingertips out. Compare the distance of each withheld feature from the corresponding front ray in the second photograph. Axial depth is free within 24 cm of the origin.
+
+| Fraction of predicted inverse distance | Check head | Check feet | Check fingertips | Unused outline in original cameras | Normal agreement |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original registration | — | — | — | 88.10% | 84.31% |
+| Parallel refit | 7.09 mm | 29.82 mm | 17.95 mm | **89.80%** | 84.99% |
+| ¼ | 6.26 mm | 23.13 mm | 14.46 mm | 89.67% | **85.57%** |
+| ½ | 5.02 mm | 16.06 mm | 11.77 mm | 89.10% | 84.68% |
+| ¾ | 5.47 mm | 8.67 mm | 12.71 mm | 88.66% | 84.36% |
+| Full | 6.62 mm | **8.58 mm** | 14.00 mm | 88.00% | 84.51% |
+
+These are median landmark residuals in image-plane millimetres at design scale. The surface columns use the 6 mm free closure on the six-camera prefix without the hand adapter. They use the original four check cameras for every model. The shape score favors adjusting pose. A single global perspective correction does not explain the inconsistency at the feet. Preserve the original registration as a control.

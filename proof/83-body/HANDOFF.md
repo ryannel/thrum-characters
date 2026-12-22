@@ -1,5 +1,7 @@
 # Orla • individual cameras after sign-off
 
+22 December 2026 · [Finger recovery](ORBIT.md#keep-the-finger-gaps) and [lens controls](ORBIT.md#estimate-the-lens-independently). Check both topology and tips. A correct tip count can coexist with extra bridges between fingers. `h3_verify.py` checks the exported prefixes without reading the work cache. `h3_replay.py --history` passed again in 1,020 s, including 78 jobs, 50 reports and six archives.
+
 22 December 2026 · [Compare closed surfaces with the original front locked](ORBIT.md#keep-the-front-and-measure-the-back). Use `--registered` only with an exact opposite camera. Other views change during closure. The separate open sequence still preserves all earlier views.
 
 Start with [the selected ten photographs, supplementary maps and calibration comparisons](ORBIT.md#selected-inputs-and-remaining-contradictions). All three GPU rentals are closed. No more AI calls are necessary for the recorded trials. Check the original file hashes with `THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_sensors.py --check`. The current selection is a development fit. The user asked for a solid Orla result before involving the rest of the cast.
