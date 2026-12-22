@@ -1,0 +1,86 @@
+"""Controller boundaries for the fixed, one-shot source comparisons."""
+from datetime import datetime, timedelta, timezone
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from tests.body_imports import study_imports
+
+with study_imports():
+    import h3_source_lease as job
+    import pod_spend as costs
+
+control=job.control
+
+
+def plan(worker):
+    files=job.WORKERS[worker][1]
+    return dict(job=worker.NAME,graph=worker.GRAPH,calls=1,retries=0,
+                files={f:job.digest(job.HERE/f) for f in files if f!="h3_setup.py"},
+                study=dict(anchor=job.first.SOURCE,guides=list(job.first.GUIDES)))
+
+
+class SourceLease(unittest.TestCase):
+    def test_scoped_roots_and_nonadditive_clock(self):
+        roots=[row[0] for row in job.WORKERS.values()]
+        self.assertEqual(len(set(roots)),3)
+        self.assertEqual(roots,[control.RESPONSE,control.SOURCE_STUDY,control.PLAIN_STUDY])
+        for root in roots[1:]:
+            self.assertIn(root.name,costs.SENSORS)
+            with patch.object(control,"ROOT",root),patch.object(control,"verify") as verify:
+                start=datetime.now(timezone.utc)
+                self.assertEqual(control.lease(start,start)-start,timedelta(hours=2))
+                self.assertLessEqual(control.lease(start,start+timedelta(days=1)),
+                                     control.remaining_deadline(start,.62))
+                for action,items in [("submit",[]),("geometry",["extra"]),("setup",[]),
+                                     ("anchors",[]),("renew",["extra"])]:
+                    with self.assertRaises(ValueError):
+                        control.connect(action,items)
+                verify.assert_not_called()
+                control.connect("renew",[])
+                verify.assert_called_once_with(active=True,renew=True)
+
+    def test_all_guards_precede_remote_access(self):
+        for worker,(root,_) in job.WORKERS.items():
+            with (patch.object(control,"ROOT",root),patch.object(control,"verify") as verify,
+                  patch.dict(os.environ,{"THRUM_OFFLINE":"1"})):
+                for action in ("setup","logs","submit","fetch"):
+                    with self.assertRaises(ValueError):
+                        job.run(action,worker)
+                with patch.dict(os.environ,{"THRUM_OFFLINE":""}):
+                    for other in job.WORKERS:
+                        if other is not worker:
+                            with self.assertRaises(ValueError):
+                                job.run("logs",other)
+                    with self.assertRaises(ValueError):
+                        job.run("extra",worker)
+                    for key,value in (("job","extra"),("calls",2),("retries",1),("graph","changed"),
+                                      ("files",{}),("study",dict(anchor="extra",guides=[]))):
+                        with patch.object(worker,"plan",return_value=dict(plan(worker),**{key:value})):
+                            with self.assertRaises(ValueError):
+                                job.run("submit",worker)
+                verify.assert_not_called()
+
+    def test_one_upload_of_the_covered_front_and_no_replacement(self):
+        for worker,(root,files) in job.WORKERS.items():
+            with (tempfile.TemporaryDirectory() as tmp,patch.object(worker,"HOME",Path(tmp)),
+                  patch.dict(os.environ,{"THRUM_OFFLINE":""}),patch.object(control,"ROOT",root),
+                  patch.object(control,"verify") as verify,patch.object(job.sp,"run") as call,
+                  patch.object(worker,"plan",side_effect=lambda:plan(worker)),
+                  patch.object(job,"transport",return_value=(["ssh"],["scp"],"host"))):
+                job.run("submit",worker)
+                verify.assert_called_once_with(active=True)
+                commands=[c.args[0] for c in call.call_args_list]
+                self.assertIn(files[-1]+" --render",commands[-1][-1])
+                self.assertIn("test ! -e run.log",commands[-1][-1])
+                self.assertIn(job.first.SOURCE,commands[-1][-1])
+                uploads=[c[1] for c in commands if c[0]=="scp"]
+                self.assertEqual(uploads,[] if worker is job.first else [job.first.ORIGINAL/"image.png"])
+                (Path(tmp)/worker.NAME).mkdir()
+                with self.assertRaises(FileExistsError):
+                    job.run("submit",worker)
+                verify.assert_called_once()
+                job.run("logs",worker)
+                verify.assert_called_with(active=False)

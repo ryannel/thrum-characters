@@ -1,0 +1,125 @@
+"""Single-call studies, each bound to its own Canadian lease.
+
+The first reused the measurement upload. The two wording tests use fresh
+workers and only the identical original. No new camera or pose.
+"""
+import argparse
+import os
+from pathlib import Path
+import subprocess as sp
+import tempfile
+import time
+
+import h3_session as control
+from h3 import digest, HERE
+from h3_pod import transport
+import h3_realism as first
+import h3_realism_subtle as subtle
+import h3_realism_plain as plain
+
+FILES=("h3.py","h3-models.json","h3-turn-models.json","h3_setup.py","h3_realism.py")
+RETURN=("receipt.json","graph.json","image.png","face.png","preview.png")
+LOCKS={"h3_setup.py":"dab15e674ac6be5c3bbbf58b23944b9f5258d7dcf37315ae56a0ca24926c4d2e",
+       "h3_realism.py":"dbda551318514339776ad17ae7a3d51f140b47072dc451fd45b43d8b5af9c609",
+       "h3_realism_subtle.py":"7a46a77a70be165534201417cae7430944a42d63c6665fcaad558782fcc501c0",
+       "h3_realism_plain.py":"91a27cd6bec4607785fff871c559136a344f67c29f25e4e3f5207158abac2c97"}
+WORKERS={first:(control.RESPONSE,FILES),
+         subtle:(control.SOURCE_STUDY,(*FILES,"h3_realism_subtle.py")),
+         plain:(control.PLAIN_STUDY,(*FILES,"h3_realism_subtle.py","h3_realism_plain.py"))}
+
+
+def verify(job):
+    if job not in WORKERS:
+        raise ValueError("Unknown source job")
+    receipt=job.plan()
+    receipt["files"]["h3_setup.py"]=digest(HERE/"h3_setup.py")
+    files=WORKERS[job][1]
+    if (receipt["job"]!=job.NAME or receipt["graph"]!=job.GRAPH or
+            receipt["calls"]!=1 or receipt["retries"]!=0 or
+            receipt["study"]["anchor"]!=first.SOURCE or receipt["study"]["guides"]!=list(first.GUIDES)
+            or set(receipt["files"])!=set(files)
+            or any(receipt["files"][k]!=LOCKS.get(k,first.LOCKS.get(k)) for k in files)):
+        raise ValueError("Check planned source graph")
+    return receipt
+
+
+def run(action,job):
+    original=job is first
+    if (action not in ("setup","logs","submit","fetch") or os.getenv("THRUM_OFFLINE")
+            or job not in WORKERS or control.ROOT!=WORKERS[job][0]):
+        raise ValueError("Use the designated source lease")
+    root,worker_files=WORKERS[job]
+    output=job.HOME/job.NAME
+    if action!="logs":
+        receipt=verify(job)
+        if output.exists():
+            raise FileExistsError("Verify the existing study instead")
+    active=action in ("setup","submit")
+    endpoint=control.verify(active=active)
+    if action=="setup":
+        for _ in range(24):
+            if endpoint:
+                break
+            time.sleep(10)
+            endpoint=control.verify(active=True)
+    ssh,scp,host=transport(endpoint,root)
+    def call(command):
+        sp.run([*ssh,"cd "+str(job.REMOTE)+" && "+command],check=True)
+    def photo(path):
+        return f'test "$(sha256sum {path} | cut -c1-64)" = {first.SOURCE}'
+    if active:
+        files=list(receipt["files"])
+        guard=" && ".join(f'test "$(sha256sum {k} | cut -c1-64)" = {v}' for k,v in receipt["files"].items())
+    if action=="setup":
+        sp.run([*ssh,"mkdir -p "+str(job.REMOTE)],check=True)
+        call("df -h . && test $(df -Pk . | tail -1 | awk '{print $4}') -gt 66560000 && "
+             "test ! -f setup.log && test ! -f run.log"+
+             (" && "+photo("/root/response/image.png") if original else ""))
+        sp.run([*scp,*[HERE/f for f in files],host+":"+str(job.REMOTE)+"/"],check=True)
+        call(guard+" && test ! -f setup.log && python -m venv --system-site-packages --without-pip env && "
+             "(nohup env/bin/python -u h3_setup.py turn >setup.log 2>&1 </dev/null &)")
+    elif action=="logs":
+        call("df -h . | tail -1; nvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv; "
+             "du -sh ComfyUI/models/* 2>/dev/null | grep -E 'diffusion_models|text_encoders|/vae$'; "
+             "for f in setup.log comfy.log run.log; do if test -f $f; then "
+             "echo ==== $f; tail -c 720 $f | tr '\\r' '\\n' | tail -10; fi; done")
+    elif action=="submit":
+        before=guard+" && grep -qx READY setup.log && test ! -e run.log && test ! -e "+job.NAME
+        target="ComfyUI/input/blend48.png"
+        if original:
+            call(before+" && grep -qx FINISHED /root/response/run.log && "
+                 +photo("/root/response/image.png")+" && cp -n /root/response/image.png "+target)
+        else:
+            call(before+" && test -d ComfyUI/input")
+            sp.run([*scp,first.ORIGINAL/"image.png",host+":"+str(job.REMOTE/target)],check=True)
+        script=worker_files[-1]
+        call(before+" && "+photo(target)+
+             " && (set -C && : >run.log && (nohup env/bin/python -u "+script+
+             " --render >>run.log 2>&1 </dev/null &))")
+    else:
+        call("grep -qx FINISHED run.log")
+        job.HOME.mkdir(mode=0o700,parents=True,exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=job.HOME) as tmp:
+            dst=Path(tmp)/job.NAME
+            dst.mkdir()
+            paths=[host+":"+str(job.REMOTE/job.NAME/k) for k in RETURN]
+            sp.run([*scp,*paths,str(dst)],check=True)
+            sp.run([*scp,host+":"+str(job.REMOTE/"versions.txt"),str(dst)],check=True)
+            record=job.check(dst)
+            dst.rename(output)
+            print("Verified",job.NAME,record["seconds"],record["sha256"])
+
+
+if __name__=="__main__":
+    cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("action",choices=("plan","setup","logs","submit","fetch"))
+    variant=cli.add_mutually_exclusive_group()
+    variant.add_argument("--subtle",action="store_true",help="Use the second, separated comparison")
+    variant.add_argument("--plain",action="store_true",help="Test one sentence deletion")
+    args=cli.parse_args()
+    job=plain if args.plain else subtle if args.subtle else first
+    if args.action=="plan":
+        print(verify(job))
+    else:
+        control.ROOT=WORKERS[job][0]
+        run(args.action,job)

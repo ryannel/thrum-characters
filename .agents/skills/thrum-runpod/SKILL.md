@@ -9,7 +9,9 @@ Start with the elapsed cost of the whole job. A successful image can be cheap wh
 
 ## Find the session
 
-The [one-photo studies](../../../proof/83-body/FRONT.md) use separate receipts. `--front` selects the original resolution experiment. `--native` selects the implementation and workflow checks. Both are sublimits inside the Orla budget. They never increase it. Confirm the directory and stop before sending the single covered front. The study controllers have no still-image generation action. Never recycle a closed receipt.
+The [one-photo studies](../../../proof/83-body/FRONT.md) use separate receipts. `--front` selects the original resolution experiment. `--native` selects the implementation and workflow checks. `--response` selects the 80 sampling and colour controls. All are sublimits inside the Orla budget. They never increase it.
+
+The [source controls](../../../proof/83-body/REALISM.md) bind each job to its own directory. `h3_source_lease.py plan` reviews the single retake staged from the original already on the response worker. Its `--subtle` and `--plain` plans select the two subsequent leases. For billing and termination with `h3_session.py`, use `--response`, `--source` and `--plain` respectively. Check the directory, price, remaining time and original digest before any transfer. The face condition is a crop made on the worker from the same covered photograph. Never recycle a closed receipt.
 
 When a rear image survived a stop but its predictions are missing, [prepare the verified PNG alone](../../../proof/83-body/DIRECT.md#resume-the-missing-rear-measurements). Start with `h3_map_job.py JOB --plan` in the project environment. Staging is offline. Budget for setup and transfer on a new authorised worker. Keep the recovered files separate until the image, arrays and model versions pass `--check-return` and the result has been inspected.
 
