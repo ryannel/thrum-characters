@@ -83,8 +83,8 @@ def shape(reference, mesh, marks, ring, support, native, native_mask, jaw):
                 vertices=len(mesh.xyz),added=len(mesh.xyz)-count,minimumJawMm=round(1000.*float(gaps.min()),5))
 
 
-def compare(pin):
-    study = experiment()
+def compare(pin, *, study=None, refined=(), regions=None):
+    study = experiment() if study is None else study
     book = read_build(BANK,pin["report"])
     table,v = book["front"],study.trial.view
     if (pin["source"]!=study.pins["image.png"] or pin["source"]!=table["sensors"]["source"] or
@@ -106,7 +106,7 @@ def compare(pin):
     measured = {k:readout(field,test.box,probes) for k,field in
                 (("whole",test.whole[0]),("tight",test.local[0]),("wide",test.wide),("aligned",test.adjusted))}
     cache = Cache(HOME,False)
-    summaries,indices,geometry = {},{},{}
+    summaries,indices,geometry,local = {},{},{},{}
     ref,base,support = front.restore(table["methods"]["follow"])
     ring = boundary(base.faces,len(base.xyz))
     mask = raster(native.project(base.xyz),base.faces,*SIZE)[0]>=0
@@ -123,14 +123,19 @@ def compare(pin):
         r = attach(cache,v,hit,height,fields,item,record)
         indices[key] = dict(build=r["build"],mesh=r["mesh"])
         summaries[key] = r
-        if key in ("follow","fixed","local","split"):
+        if key in ("follow","fixed","local","split",*refined):
             geometry[key] = shape(base,mesh,marks,ring,support,native,mask,ref["diagnostic"]["detail"]["new"])
         indices_hand,_,_ = raster_camera(hand,hand.project(mesh.xyz),mesh.faces,*test.core.shape[::-1])
-        predicted = np.where((indices_hand>=0)[...,None],face_geometry(mesh.xyz,mesh.faces)[0][indices_hand],0.)
+        normals = face_geometry(mesh.xyz,mesh.faces)[0] @ v.camera.R.T
+        predicted = np.where((indices_hand>=0)[...,None],normals[indices_hand],0.)
+        if regions is not None:
+            local[key] = regions(row,mesh,normals,predicted)
         measured[key] = readout(predicted,test.box,probes)
         print(key,measured[key]["short"],flush=True)
     stats = dict(report=pin["report"],grid=list(v.z.shape[::-1]),nativePixels=int(np.prod(SIZE)),
                  methods=summaries,geometry=geometry,folds=measured,probes=[list(s) for s in LINES],**checks)
+    if local:
+        stats["changes"] = local
     report = sealed(Cache(BANK,False),dict(book,front=dict(table,pairs=stats)))
     return stats,dict(pin,report=report,methods=indices)
 

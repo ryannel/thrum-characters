@@ -105,24 +105,33 @@ def verify(browser):
     ready()
     assert query()["versus"]=="detail" and query()["run"]==pins[first]["choice"]
     copy_and_open()
-    if "edge-study" in pins:
+    folds = "line-study" if "line-study" in pins else "edge-study"
+    if folds in pins:
         p.locator("#area").click()
         ready()
-        if first!="edge-study":
-            choose("edge-study")
+        if first!=folds:
+            choose(folds)
         for label in ("Compare knuckle","Check hand map"):
             p.locator("#inspectBody summary",has_text="Knuckle folds").click()
             p.get_by_role("button",name=label,exact=True).click()
             ready()
-            assert query()["run"]=="split" and query()["region"]=="hand0" and query()["z"]=="38"
+            assert query()["run"]==pins[folds]["choice"] and query()["region"]=="hand0" and query()["z"]=="38"
             if label=="Compare knuckle":
-                assert query()["versus"]=="local"
+                assert query()["versus"]==("fixed" if folds=="line-study" else "local")
             else:
                 assert query()["crop"]=="1" and query()["source"]=="normal" and query()["mode"]=="normal"
             copy_and_open()
             if label=="Compare knuckle":
                 p.locator("#area").click()
                 ready()
+        if folds=="line-study":
+            p.locator("#area").click()
+            ready()
+            p.locator("#inspectBody summary",has_text="Local detail").click()
+            p.get_by_role("button",name="Check forehead dents",exact=True).click()
+            ready()
+            assert query()["versus"]=="split" and query()["z"]=="19"
+            copy_and_open()
     if "confirmed-study" in pins:
         p.locator("#area").click()
         ready()

@@ -71,7 +71,7 @@ def region(name, box, shape, points, nearest):
     return weight
 
 
-def refine(study, start, support, ring, *, subdivide):
+def refine(study, start, support, ring, *, subdivide, evidence=None):
     """Fit true face normals to registered observations inside five parts.
 
     Keep the contact split, working camera, one open sheet, all original
@@ -87,18 +87,28 @@ def refine(study, start, support, ring, *, subdivide):
         distance = boundary.query(xy)[0]
         x,y = np.rint(xy).astype(int).T
         return xy,distance,owners[y,x]
+    def weight(name,box,points,d):
+        w = region(name,box,shape,points,d)
+        if evidence is not None:
+            confidence = evidence(name,box,points)
+            if (confidence.shape!=w.shape or not np.isfinite(confidence).all() or
+                    (confidence<0).any() or (confidence>1).any()):
+                raise ValueError("Check local direction confidence")
+            w *= confidence
+        return w
+
     xy,distance,owner = coordinates(start.xyz)
     active = np.zeros(len(xy),bool)
     for i,(name,box) in enumerate(boxes.items(),start=1):
         visible = np.flatnonzero((owner==i)&(distance>2))
         points = xy[visible]
-        w = region(name,box,shape,points,distance[visible])
+        w = weight(name,box,points,distance[visible])
         measure = read(bending(study.fields[name][0]),points,shape,box)
         active[visible] = (w>.3)&(measure>1.1)
 
     n = len(xy)
     xyz,faces = start.xyz.copy(),start.faces
-    if subdivide:
+    if subdivide and active.any():
         xyz,faces = split(xyz,faces,active)
         faces = anchor_faces(faces,int(study.contact.sum()),n)
         xy,distance,owner = coordinates(xyz)
@@ -108,8 +118,10 @@ def refine(study, start, support, ring, *, subdivide):
         enabled = (owner==i)&(distance>1.)
         indices = np.flatnonzero(enabled)
         mix = np.zeros(len(xyz))
-        mix[indices] = region(name,box,shape,xy[indices],distance[indices])
+        mix[indices] = weight(name,box,xy[indices],distance[indices])
         hit = (mix[faces]>0).any(axis=1)
+        if not hit.any():
+            continue
         ids,reverse = np.unique(faces[hit],return_inverse=True)
         tri = reverse.reshape(-1,3)
         p,w = xy[ids],mix[ids]

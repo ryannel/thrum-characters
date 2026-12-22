@@ -122,20 +122,33 @@ function frontWorkflow(report,run){
 function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
   const base=p.geometry?.follow
   const valid=a=>Array.isArray(a)&&a.length===4&&a.every(Number.isFinite)
-  if(choice!=='split'||p.nativePixels!==w*h||!count(base?.boundaryVertices)||!base.boundaryVertices||
+  const additions=p.changes?['facing','lines']:[]
+  if(choice!==(p.changes?'lines':'split')||p.nativePixels!==w*h||!count(base?.boundaryVertices)||!base.boundaryVertices||
      !count(base.vertices)||base.vertices<=base.boundaryVertices||p.probes?.length!==4||
      !p.probes.every(a=>valid(a)&&a[0]>=0&&a[0]<a[1]&&a[1]<=w&&a[2]>=0&&a[2]<h))
     throw Error('Missing fold locations')
-  for(const name of ['follow','fixed','local','split']){
+  for(const name of ['follow','fixed','local','split',...additions]){
     const v=p.geometry[name]
     if(!order.includes(name)||v?.moved!==0||v.nativeChanges!==0||!count(v.added)||
        v.boundaryVertices!==base.boundaryVertices||v.vertices!==base.vertices+v.added||
-       (v.added>0)!==(name==='split')||!(Number.isFinite(v.minimumJawMm)&&v.minimumJawMm>0))
+       (v.added>0)!==(name==='split'||additions.includes(name))||!(Number.isFinite(v.minimumJawMm)&&v.minimumJawMm>0))
       throw Error('Changed open boundary')
   }
   for(const name of ['whole','tight','wide','aligned',...order]){
     if(!['short','long','nearby'].every(k=>valid(p.folds[name]?.[k])))
       throw Error('Missing fold comparison')
+  }
+  if(p.changes)for(const id of order){
+    for(const region of ['hand0','hand1','head','foot0','foot1']){
+      for(const field of ['quiet','repeated']){
+        const r=p.changes[id]?.[region]?.[field]
+        if(!count(r?.count)||!r.count||r.count!==p.changes.fixed?.[region]?.[field]?.count||
+           !count(r.seen)||r.seen<1||r.seen>r.count||!count(r.within2)||r.within2>r.seen||
+           !Number.isFinite(r.median)||!Number.isFinite(r.p90)||r.p90<r.median||r.median<0||
+           field==='repeated'&&!Number.isFinite(r.projection))
+          throw Error('Missing comparison of local changes')
+      }
+    }
   }
 }
 

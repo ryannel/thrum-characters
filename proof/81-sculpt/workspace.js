@@ -1228,7 +1228,8 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   }
   function foldEvidence(root){
     const group=el(root,'details',null,'coverCheck')
-    const {folds,geometry,probes}=front.pairs
+    const {folds,geometry,probes,changes}=front.pairs
+    const id=front.choice
     const [w,h]=front.sensors.size
     const [a,b,y]=probes[0]
     const view={...probeView(front,'lid'),region:'hand0',x:(a+b)/(2*w)-.5,y:(y+.5)/h-.5,z:38}
@@ -1238,17 +1239,52 @@ export async function workspace(query,fail,qualityPin,projects=[]){
                               ['fixed','Fixed outline'],['local','Local planes'],['split','Finer folds']]){
       info(group,label,folds[key].short.slice(0,2).map(n=>n.toFixed(2)+'°').join('  ·  '))
     }
-    const v=geometry.split
-    el(group,'p',number(v.added)+' extra vertices over five regions. All '+number(v.boundaryVertices)+
+    if(changes){
+      for(const key of ['facing','lines']){
+        info(group,front.methods[key].label,folds[key].short.slice(0,2).map(n=>n.toFixed(2)+'°').join('  ·  '))
+      }
+    }
+    const v=geometry[id]
+    el(group,'p',front.methods[id].label+' uses '+number(v.added)+' extra vertices over five regions. All '+number(v.boundaryVertices)+
       ' open edge vertices stay fixed. No outline pixels changed. The two crops share one photograph. Agreement here cannot establish the true depth of the creases.')
     const bar=el(group,'nav',null,'bands')
     button(bar,'Compare knuckle',()=>{
       $('inspector').close()
-      chooseMethod('split',{...view,versus:'local'})
+      chooseMethod(id,{...view,versus:changes?'fixed':'local'})
     })
     button(bar,'Check hand map',()=>{
       $('inspector').close()
-      chooseMethod('split',{...view,mode:'normal',source:'normal',before:false,versus:'',crop:true})
+      chooseMethod(id,{...view,mode:'normal',source:'normal',before:false,versus:'',crop:true})
+    })
+    if(!changes)return
+    const [start,end,row]=probes[3]
+    el(group,'p','On another finger the wider crop gives '+folds.wide.short[3].toFixed(2)+
+      '° and '+front.methods[id].label+' gives '+folds[id].short[3].toFixed(2)+'°. Check the side of the finger before trusting that line.')
+    button(group,'Inspect other finger',()=>{
+      $('inspector').close()
+      chooseMethod(id,{...view,x:(start+end)/(2*w)-.5,y:(row+.5)/h-.5,before:false,versus:''})
+    })
+    const study=el(root,'details',null,'coverCheck')
+    el(study,'summary','Local detail · five regions')
+    el(study,'p','Median error in how fast the normals change across a fold. The two crops must agree on a strong bend first. The comparison uses the wider crop. Lower is closer.')
+    el(study,'p','Fixed outline → '+trial().label+' · small-angle degrees')
+    const current=changes[flow.run]
+    let n=0,miss=0,quiet=0,clear=0
+    for(const [k,name] of [['head','Face'],['hand0','Hand A'],['hand1','Hand B'],['foot0','Foot A'],['foot1','Foot B']]){
+      const r=current[k].repeated
+      n+=r.count
+      miss+=r.count-r.seen
+      clear+=current[k].quiet.within2
+      quiet+=current[k].quiet.count
+      info(study,name+' · '+number(r.count),changes.fixed[k].repeated.median.toFixed(2)+'° → '+r.median.toFixed(2)+'°')
+    }
+    el(study,'p',number(n)+' repeated bends sampled. '+number(miss)+' missing. In the '+number(quiet)+
+      ' quieter samples, '+areaText(clear/quiet)+' stay within 2°. The same image supplies both predictions.')
+    const spots=front.relief.methods[flow.run].spots.centre
+    info(study,'Forehead · median relief',spots.median.toFixed(2)+' µm')
+    button(study,'Check forehead dents',()=>{
+      $('inspector').close()
+      chooseMethod(id,{...probeView(front,'forehead'),versus:'split'})
     })
   }
   function jawEvidence(root){
