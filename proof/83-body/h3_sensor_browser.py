@@ -149,6 +149,33 @@ def verify(browser):
         ready()
         assert query()["z"]=="20" and "mx" in query() and "my" in query()
         copy_and_open()
+    if "grazing-study" in pins:
+        p.locator("#area").click()
+        ready()
+        choose("grazing-study")
+        for label,yaw,versus in (("Rotate left side",-45,"tangent"),("Rotate right side",45,"tangent"),
+                                  ("Paired only",45,"shared"),("Strong correction",45,"grazing"),
+                                  ("Planes alone",45,"planes"),("Original normals",0,None)):
+            panel = p.locator("#inspectBody .armDetail")
+            if not panel.locator("table").is_visible():
+                panel.locator("summary").click()
+            assert panel.locator("table tr").count()==6
+            panel.get_by_role("button",name=label,exact=True).click()
+            ready()
+            assert query()["run"]=="protect" and query().get("versus")==versus,query()
+            assert float(query().get("yaw",0))==yaw and query()["z"]=="20"
+            if versus is None:
+                assert query()["source"]=="normal" and "before" not in query()
+            if label in ("Rotate right side","Paired only"):
+                assert query()["light"]=="-60"
+                copy_and_open()
+            if label!="Original normals":
+                p.locator("#area").click()
+                ready()
+                if label=="Rotate left side":
+                    for width in (320,390,1220):
+                        p.set_viewport_size(dict(width=width,height=925))
+                        assert p.locator("#inspector").evaluate("e => e.scrollWidth <= e.clientWidth+1"),width
     if "diagonal-study" in pins:
         p.locator("#area").click()
         ready()

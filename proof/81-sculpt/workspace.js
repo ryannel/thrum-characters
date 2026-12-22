@@ -260,7 +260,8 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   const comparing=()=>sensor()&&s.peer
   const deck=()=>inputs()&&sensors
   let allTrials=false
-  const focused=front?.pairs?.fans?.tangent?.rim?['tangent','chord','radial']:
+  const focused=front?.pairs?.fans?.tangent?.underarms?['tangent','shared','planes','grazing','protect']:
+    front?.pairs?.fans?.tangent?.rim?['tangent','chord','radial']:
     front?.pairs?.fans?.tangent?.blend?['body','corner','linear','tangent']:null
   function frontKeys(){
     if(deck())return ['',...sensors.order]
@@ -1428,6 +1429,42 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         versus:fans.corner?'cycle':'lines',mode:'errors',err:'fan',band:b})
     })
   }
+  function armComparison(root){
+    const fans=front.pairs.fans
+    const group=el(root,'details',null,'coverCheck armDetail')
+    const right=s.region==='torso'&&s.x>.08
+    const side=right?'right':'left'
+    group.open=s.region==='torso'
+    el(group,'summary','Underarms · check steep folds')
+    const bar=el(group,'nav',null,'bands')
+    function jump(onRight,versus='tangent',options={}){
+      $('inspector').close()
+      chooseMethod('protect',{...probeView(front,'lid'),region:'torso',before:true,versus,
+        x:onRight ? .135 : -.12,y:-.23,z:20,light:onRight?-60:60,yaw:onRight?45:-45,...options})
+    }
+    button(bar,'Rotate left side',()=>jump(false))
+    button(bar,'Rotate right side',()=>jump(true))
+    button(bar,'From the front',()=>jump(right,'tangent',{yaw:0}))
+    const ref=fans.tangent.underarms[side]
+    el(group,'p','Screen '+side+' · '+number(ref.pairs)+' shared edges. A ridge counts when the surface turns over 5° more than either the whole image or the separate torso prediction. Fewer is better.')
+    const table=el(group,'table',null,'accuracy'),head=el(el(table,'thead'),'tr')
+    for(const text of ['Trial','Ridges','Folds kept','Torso'])el(head,'th',text)
+    for(const id of ['tangent','shared','planes','grazing','protect']){
+      const r=fans[id].underarms[side],tr=el(table,'tr')
+      if(id===flow.run)tr.setAttribute('aria-current','step')
+      el(tr,'th',front.methods[id].label)
+      for(const value of [r.large,r.kept,r.torso.within])el(tr,'td',number(value))
+    }
+    el(group,'p','The last columns count matches to the torso crop at '+number(ref.repeated)+
+      ' repeated folds and '+number(ref.count)+' steep triangles. Higher is better. Both predictions share the same photograph.')
+    const extra=fans.protect.adjustment.unpaired
+    el(group,'p','Across both sides, '+number(extra)+' positions have a usable direction without a reliable depth. Their heights remain estimates. All trials keep the open edge fixed.')
+    const variants=el(group,'nav',null,'bands')
+    button(variants,'Paired only',()=>jump(right,'shared'))
+    button(variants,'Planes alone',()=>jump(right,'planes'))
+    button(variants,'Strong correction',()=>jump(right,'grazing'))
+    button(variants,'Original normals',()=>jump(right,'',{yaw:0,before:false,source:'normal'}))
+  }
   function rimComparison(root){
     const f=front.pairs.fans
     const {profile,controls,crossings}=f.tangent.rim
@@ -1641,6 +1678,8 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         location.assign(walkURL(studyView(s,option)))
       }
     }
+    const offerArms=front.pairs?.fans?.tangent?.underarms
+    if(offerArms&&s.region==='torso')armComparison(root)
     const offerRim=front.pairs?.fans?.tangent?.rim
     if(offerRim&&s.region==='torso')rimComparison(root)
     el(root,'h3','Front remains open','warning')
@@ -1683,6 +1722,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
           (r.measuredMissing?number(r.measuredMissing)+' had predictions and count as misses in every column.':
           'All measured points remain on the surface.'))
       }
+      if(offerArms&&s.region!=='torso')armComparison(root)
       if(offerRim&&s.region!=='torso')rimComparison(root)
       if(front.pairs?.fans?.[flow.run]?.blend)blendChecks(root)
       if(front.pairs?.fans?.[flow.run]?.directions)cropChecks(root)

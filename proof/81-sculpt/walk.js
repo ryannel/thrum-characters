@@ -124,11 +124,25 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
   const valid=a=>Array.isArray(a)&&a.length===4&&a.every(Number.isFinite)
   const diagonal=!!p.fans?.corner?.diagonal
   const blend=!!p.fans?.tangent?.blend
-  const rim=!!p.fans?.tangent?.rim
-  if(rim)checkRim(p,count)
-  const additions=rim?['cycle','corner','linear','tangent','chord','radial']:blend?['cycle','corner','linear','tangent']:diagonal?['cycle','length','corner']:p.fans?['lines','corners','average','cycle']:p.changes?['facing','lines']:[]
+  const rim=!!p.fans?.tangent?.rim,arms=!!p.fans?.tangent?.underarms
+  let additions=[],selected='split'
+  if(blend){
+    additions=['cycle','corner','linear','tangent']
+    if(rim&&arms)throw Error('Ambiguous front comparison')
+    if(rim){
+      checkRim(p,count)
+      additions.push('chord','radial')
+    }
+    if(arms){
+      checkUnderarms(p,count)
+      additions.push('shared','planes','grazing','protect')
+    }
+  }else if(diagonal)additions=['cycle','length','corner']
+  else if(p.fans)additions=['lines','corners','average','cycle']
+  else if(p.changes)additions=['facing','lines']
+  if(additions.length)selected=additions.at(-1)
   const controls=p.fans?['follow']:['follow','fixed','local','split']
-  if(choice!==(rim?'radial':blend?'tangent':diagonal?'corner':p.fans?'cycle':p.changes?'lines':'split')||p.nativePixels!==w*h||!count(base?.boundaryVertices)||!base.boundaryVertices||
+  if(choice!==selected||p.nativePixels!==w*h||!count(base?.boundaryVertices)||!base.boundaryVertices||
      !count(base.vertices)||base.vertices<=base.boundaryVertices||p.probes?.length!==4||
      !p.probes.every(a=>valid(a)&&a[0]>=0&&a[0]<a[1]&&a[1]<=w&&a[2]>=0&&a[2]<h))
     throw Error('Missing fold locations')
@@ -196,6 +210,31 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
            field==='repeated'&&!Number.isFinite(r.projection))
           throw Error('Missing comparison of local changes')
       }
+    }
+  }
+}
+
+function checkUnderarms(p,count){
+  const fans=p.fans,base=fans.tangent
+  const degrees=v=>Number.isFinite(v)&&v>=0&&v<=180
+  for(const name of ['tangent','shared','planes','grazing','protect']){
+    const entry=fans[name],a=entry?.adjustment
+    if(name!=='tangent'&&(!count(a?.selected)||!count(a.changed)||!a.changed||
+       a.changed>a.selected||a.selected>p.geometry.tangent.vertices||!count(a.unpaired)||
+       a.unpaired>=a.selected||(name==='shared')!==(a.unpaired===0)||
+       a.selected-a.unpaired!==fans.shared.adjustment.selected||name!=='shared'&&a.unpaired!==fans.planes.adjustment.unpaired||
+       a.shiftMm?.length!==3||!a.shiftMm.every((m,i)=>Number.isFinite(m)&&m>=0&&(!i||m>=a.shiftMm[i-1]))||
+       JSON.stringify(base.blend)!==JSON.stringify(entry.blend)))
+      throw Error('Invalid steep surface adjustment')
+    for(const side of ['left','right']){
+      const r=entry?.underarms?.[side],ref=base.underarms[side]
+      if(!r||!['pairs','count','repeated'].every(k=>count(r[k])&&r[k]>0&&r[k]===ref[k])||
+          !count(r.large)||!count(r.kept)||r.kept>r.repeated||r.large>r.pairs||r.repeated>r.pairs||
+          !Number.isFinite(r.p99)||!count(r.unpaired?.count)||!r.unpaired.count||
+          r.unpaired.count!==ref.unpaired.count||r.unpaired.count>r.count||
+          ![r.normal,r.torso,r.unpaired].every(v=>count(v?.within)&&v.within<=(v.count??r.count)&&
+            degrees(v.median)&&degrees(v.p95)&&v.median<=v.p95))
+        throw Error('Invalid underarm comparison')
     }
   }
 }

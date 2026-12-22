@@ -17,13 +17,15 @@ import h3_line_detail as line
 import h3_fan_fit as body
 import h3_diagonal_review as diagonal
 import h3_tangent_review as fine
+import h3_grazing_fit as steep
 from h3_fan_review import repeated_depth
 from h3_sample_review import start, read_front, read, HERE, Cache, front, atomic, encode, digest
 from depth.rays import face_geometry
 from sculpt.surface import Surface
 
 STAGES = (("coupled","paired"),("jaw","follow"),("confirmed","bounded"),("edge","fixed"),
-          ("line","lines"),("fan","cycle"),("diagonal","corner"),("tangent","tangent"))
+          ("line","lines"),("fan","cycle"),("diagonal","corner"),("tangent","tangent"),
+          ("grazing","protect"))
 
 
 class Front(contact.Study):
@@ -108,7 +110,7 @@ def rebuild(tmp, cache, log):
         log("Verified "+key+" · "+expected[:10])
         return result
 
-    mesh,results,topology,chart = assemble(studio,check)
+    mesh,results,topology,chart = assemble(studio,check,underarms=True)
     final = STAGES[-1][1]
     if any(v!=records[final][k] for k,v in results.items()):
         raise ValueError("Different measurements on the reloaded surface")
@@ -116,7 +118,7 @@ def rebuild(tmp, cache, log):
                 camera=view.camera.record(),topology=topology,projection=chart,quality=results)
 
 
-def assemble(studio,check,*,compare_average=False):
+def assemble(studio,check,*,compare_average=False,underarms=False):
     """Run the same sequence on the production inputs or on a reserved-depth split."""
     view,mask = studio.trial.view,studio.contact
     z,note = camera_fit.coupled.anchor(studio,**camera_fit.OPTIONS["paired"])
@@ -147,6 +149,11 @@ def assemble(studio,check,*,compare_average=False):
     mesh,marks = check("corner",*proposal)
     proposal = fine.solve(studio,"tangent",(None,fixed,support),(None,lines,local_marks),(None,mesh,marks))
     mesh,marks = check("tangent",*proposal)
+    # The historical depth reserve ends at tangent. Its extensions repeat
+    # the same local experiment on a separate pair of offsets.
+    if underarms:
+        proposal = steep.solve(studio,mesh,marks,steep.patch(studio,mesh),"protect")
+        mesh,marks = check("protect",*proposal)
     intended = proposal[2]
     fitted = front.geometry(view,mask,int((view.valid&~mask).sum()))
     topology,chart = contact.files.verify(fitted,mesh,intended)
