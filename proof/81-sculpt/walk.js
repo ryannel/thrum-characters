@@ -56,6 +56,7 @@ function frontWorkflow(report,run){
        r[k].some((n,i)=>!Number.isInteger(n)||n<0||n>r.valid||i&&r[k][i-1]>n)))
       throw Error('Invalid front measurement')
   }
+  if(front.sensors)checkSensors(front.sensors)
   const stage=name=>{
     const t=methods[name]
     return {index:1,name:'Front',job:'blend48',build:t.build,parent:null,previous:0,method:name,
@@ -63,6 +64,20 @@ function frontWorkflow(report,run){
   }
   return {count:1,stages:[stage(run)],run,subject:report.subject,native:studies.orbitSelected,
     front,baseline:stage('previous')}
+}
+
+function checkSensors({order,items,source}){
+  if(!digest(source)||!Array.isArray(order)||!order.length||!items||
+     order.length!==Object.keys(items).length||new Set(order).size!==order.length)
+    throw Error('Missing front map set')
+  for(const key of order){
+    const r=items[key]
+    if(!/^[a-z][a-z0-9-]*$/.test(key)||!Object.hasOwn(items,key)||!r?.label||
+       ![r.width,r.height].every(n=>Number.isSafeInteger(n)&&n>0&&n<=16384)||
+       Math.abs(r.width*1.5-r.height)>1||!r.images?.depth||!r.images?.slope||
+       Object.entries(r.images).some(([kind,file])=>!['depth','normal','slope'].includes(kind)||
+          !/^[a-f0-9]{64}\.png$/.test(file)))throw Error('Invalid front map')
+  }
 }
 
 export function matchedFront(row,other){
@@ -164,8 +179,13 @@ export function parseWalk(query,flow,checks){
   const pin=choice(p,'pin',['0','1'],'0')==='1'
   const before=choice(p,'before',['0','1'],'0')==='1'
   const changes=choice(p,'changes',['0','1'],'0')==='1'
-  const field=p.get('field')==='source'?'depth':choice(p,'field',['depth','normal','mask'],'depth')
+  const sensor=choice(p,'sensor',['',...flow.front?.sensors?.order||[]],'')
+  const peer=choice(p,'peer',['','depth','normal','slope','target'],'')
+  const kinds=sensor?Object.keys(flow.front.sensors.items[sensor].images):['depth','normal','mask']
+  const field=p.get('field')==='source'?'depth':choice(p,'field',kinds,'depth')
   const raw=choice(p,'raw',['0','1'],'0')==='1'
+  if(sensor&&(page!=='inputs'||raw||p.get('crop')==='1')||
+     peer&&(!sensor||peer!=='target'&&!kinds.includes(peer)))throw Error('Incompatible map comparison')
   const region=choice(p,'region',['','feet',...Object.keys(crops)],'')
   const crop=choice(p,'crop',['0','1'],'0')==='1'
   const err=choice(p,'err',['','depth','normal'],'')
@@ -187,7 +207,8 @@ export function parseWalk(query,flow,checks){
     (page==='inputs'&&(before||changes||state.yaw||state.pitch))||
     (step===1&&(before&&(!flow.front||run==='previous')||changes))||
     (changes&&state.mode!=='clay'))throw Error('Invalid step, camera or display combination')
-  return {...state,v,step,walk,run,page,pin,before,changes,field,raw,region,crop,err,band,panel,qa,conflict}
+  return {...state,v,step,walk,run,page,pin,before,changes,field,raw,region,crop,err,band,panel,qa,conflict,
+    ...(sensor?{sensor}:{}),...(peer?{peer}:{})}
 }
 
 export function walkURL(s){
@@ -285,6 +306,11 @@ export function pickCamera(s,v,follow=false){
 export function changePage(s,page,count){
   if(page===s.page)return {...s}
   let out={...s,page}
+  if(page!=='inputs'){
+    delete out.sensor
+    delete out.peer
+    if(out.field==='slope')out.field='depth'
+  }
   if(s.conflict)Object.assign(out,{conflict:false,qa:''})
   if(page==='checks'||s.page==='checks')out=pickCamera(out,page==='checks'?count:s.step-1,true)
   if(page==='inputs'){

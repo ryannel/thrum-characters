@@ -238,12 +238,22 @@ export async function workspace(query,fail,qualityPin){
   const source=(view=s.v)=>nativeFrame(turn,first,view,audit)
   const stage=()=>stages[s.step-1]
   const inputs=()=>s.page==='inputs'
+  const sensors=front?.sensors
+  const sensor=()=>inputs()&&s.sensor?sensors.items[s.sensor]:null
+  const comparing=()=>sensor()&&s.peer
+  const deck=()=>inputs()&&sensors
+  const frontKeys=()=>deck()?['',...sensors.order]:front.order
+  const neighbour=d=>{
+    const names=frontKeys()
+    return names[names.indexOf(deck()?s.sensor||'':flow.run)+d]
+  }
+  const views={source:'Photo',depth:'Depth',normal:'Normals',slope:'Slopes',target:'Target'}
   const channel=()=>inputs()?s.field:s.before?'':s.source
-  const mapVisible=()=>['depth','normal'].includes(channel())
-  const raw=()=>mapVisible()&&(inputs()&&s.raw||s.crop)
-  const matchNormals=()=>raw()&&channel()==='normal'&&!s.conflict
+  const mapVisible=()=>['depth','normal','slope'].includes(channel())
+  const raw=()=>mapVisible()&&(inputs()&&s.raw||s.crop||!!sensor())
+  const matchNormals=()=>raw()&&channel()==='normal'&&!s.conflict&&!sensor()
   const checking=()=>s.page==='checks'
-  const srcType=()=>inputs()?'source':s.source
+  const srcType=()=>inputs()?s.peer||'source':s.source
   const mode=()=>inputs()?s.field:s.mode
   const pinned=()=>s.mx!=null
   const orbit=()=>s.yaw||s.pitch
@@ -265,6 +275,12 @@ export async function workspace(query,fail,qualityPin){
     if(href!==location.search)history[push?'pushState':'replaceState'](null,'',href)
   }
   function change(out,push=true,track=true){
+    if(out.page!=='inputs'||out.raw||out.crop||out.field==='mask'||!out.sensor){
+      delete out.sensor
+      delete out.peer
+      if(out.field==='slope')out.field='depth'
+    }
+    if(!out.peer)delete out.peer
     if(out.mode!=='errors'||out.page==='inputs')out.err=''
     if(track&&out.v!==s.v&&s.region){
       out=followRegion(out,s.region,source(out.v))
@@ -277,6 +293,16 @@ export async function workspace(query,fail,qualityPin){
     refresh().catch(fail)
   }
   function commit(changes){change({...s,...changes})}
+  function chooseMap(key){
+    if(!deck()||key===undefined)return
+    const images=sensors.items[key]?.images
+    commit({sensor:key,field:images?.[s.field]?s.field:key?'depth':s.field==='slope'?'depth':s.field,
+      peer:images?.[s.peer]||s.peer==='target'?s.peer:'',raw:false,crop:false,conflict:false,panel:''})
+  }
+  function advance(key){
+    if(deck())chooseMap(key)
+    else chooseMethod(key)
+  }
   function chooseMethod(run,extra={}){
     if(!front||!front.order.includes(run))return
     flow=workflow(report,run)
@@ -293,7 +319,10 @@ export async function workspace(query,fail,qualityPin){
   }
   function setCamera(v,follow=false){change(pickCamera(s,v,follow))}
   function fieldMode(k,err=''){
-    if(inputs()){commit({field:k});return}
+    if(inputs()){
+      if(sensor()&&!sensor().images[k])return
+      commit({field:k});return
+    }
     const updates={mode:k,changes:false,err,qa:err?s.qa||packageKey:'',panel:''}
     if(k==='errors')Object.assign(updates,{yaw:0,pitch:0})
     commit(updates)
@@ -322,7 +351,7 @@ export async function workspace(query,fail,qualityPin){
   }
   function actualSize(){
     const photo=srcType()==='source'&&!s.before
-    const w=photo?(source().size?.[0]||targetZoom):windowMap?
+    const w=comparing()?ref.naturalWidth:photo?(source().size?.[0]||targetZoom):windowMap?
       field.naturalWidth*source().size[0]/windowMap.box[2]:frame().shape[1]
     if(w>0)centre(w/pixelScale())
     else fullPhoto(true)
@@ -369,7 +398,11 @@ export async function workspace(query,fail,qualityPin){
       pendingPhoto?'Loading full photo…':unavailable?'Original unavailable · preview only':
       name+' · '+(native?'Original':inputs()?'Photo':role)
     $('imageInfo').title=s.before?'Previous export':(!inputs()&&windowMap?field.naturalWidth+' × '+field.naturalHeight:dim)+' px · '+role
-    $('actual').title='One image pixel per screen pixel · '+(srcType()==='source'?'original photo':'registered map')
+    $('actual').title='One image pixel per screen pixel · '+(srcType()==='source'?'original photo':'left map')
+    if(comparing()){
+      $('imageInfo').textContent=number(ref.naturalWidth)+' × '+number(ref.naturalHeight)+' px'
+      $('imageInfo').title=s.peer==='target'?'Registered field used for scoring':sensor().label+' · '+views[s.peer]
+    }
     const n=current.stats.views[f.name]
     $('resultInfo').textContent=inputs()?number(field.naturalWidth)+' × '+number(field.naturalHeight)+' px':
       s.changes?'+'+number(stage().here.triangles-stage().previous)+' triangles':
@@ -421,6 +454,8 @@ export async function workspace(query,fail,qualityPin){
       'Drag photo to pan · drag sculpt to orbit · scroll to zoom'
     $('guideLine').textContent=s.err&&pinned()&&ready&&!marking?'Mark · '+probe(errors[1].codes,f.shape,s.mx,s.my):hint
     $('fieldLegend').textContent=s.conflict?'Gold >10° apart · Teal ≤10° · Dark unscored':
+      sensor()&&(s.field==='slope'||s.peer==='slope')?'Slopes from adjacent native depth samples':
+      sensor()&&s.field==='normal'?'Camera normals · red faces left':
       s.err==='depth'?'Red closer · Purple farther · Blue missing · Orange outside':
       s.err==='normal'?'Gold outside tolerance · Blue missing · Orange outside outline':
       windowMap&&channel()==='depth'?'Crop depth · relative range':
@@ -528,8 +563,9 @@ export async function workspace(query,fail,qualityPin){
   }
 
 
-  const leftChoices={source:'Photo',depth:'Depth',normal:'Normals',before:'Before'}
-  const rightChoices={clay:'Clay',depth:'Depth',normal:'Normals',mask:'Mask'}
+  const leftChoices={source:'Photo',depth:'Depth',normal:'Normals',
+    ...(sensors?{slope:'Slopes',target:'Target'}:{}),before:'Before'}
+  const rightChoices={clay:'Clay',depth:'Depth',normal:'Normals',...(sensors?{slope:'Slopes'}:{}),mask:'Mask'}
   const modes={support:'Support',facets:'Triangles',mask:'Mask',errors:'Outline errors'}
   function controls(){
     $('destinations').replaceChildren()
@@ -540,7 +576,8 @@ export async function workspace(query,fail,qualityPin){
       b.dataset.page=page
     }
     for(const [k,v] of Object.entries(leftChoices)){
-      const b=button($('leftModes'),v,()=>commit(k==='before'?{before:true,crop:false}:{source:k,before:false}))
+      const b=button($('leftModes'),v,()=>sensor()?commit({peer:k==='source'?'':k}):
+        commit(k==='before'?{before:true,crop:false}:{source:k,before:false}))
       b.dataset.kind=k
       if(k==='before')b.title='Compare the previous sculpt with this step'
     }
@@ -552,6 +589,11 @@ export async function workspace(query,fail,qualityPin){
     $('zoomIn').onclick=()=>centre(s.z*1.5)
     $('zoomOut').onclick=()=>centre(s.z/1.5)
     $('actual').onclick=actualSize
+    if(sensors){
+      const b=button($('mapStage'),'1:1',()=>centre(field.naturalWidth/pixelScale()))
+      b.title='Show one map pixel per screen pixel'
+      b.id='mapPixels'
+    }
     $('prediction').onclick=()=>commit({raw:true,crop:false})
     $('localMap').onclick=()=>Object.hasOwn(crops,s.region)?commit({raw:false,crop:true,conflict:false}):focusMenu(true)
     $('conflict').onclick=showConflict
@@ -592,7 +634,7 @@ export async function workspace(query,fail,qualityPin){
       if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
         const d=e.key==='ArrowRight'?1:-1
         e.preventDefault()
-        if(front)chooseMethod(front.order[front.order.indexOf(flow.run)+d])
+        if(front)advance(neighbour(d))
         else if(e.shiftKey&&checking()){
           const next=s.v+d
           if(next>=count&&next<count+checks)setCamera(next)
@@ -631,19 +673,32 @@ export async function workspace(query,fail,qualityPin){
   function strip(){
     const film=$('film')
     if(front){
-      $('stripLabel').textContent='Front trials'
-      film.setAttribute('aria-label','Compare front trials')
-      film.style.setProperty('--count',front.order.length)
-      if(!film.childElementCount)for(const run of front.order){
-        const r=front.methods[run]
-        const b=button(film,null,()=>chooseMethod(run))
+      const maps=deck()
+      const keys=frontKeys()
+      const section=maps?'fields':'trials'
+      if(film.dataset.page!==section){
+        film.replaceChildren()
+        film.dataset.page=section
+      }
+      $('stripLabel').textContent=maps?'Input maps':'Front trials'
+      film.setAttribute('aria-label',maps?'Compare input maps':'Compare front trials')
+      film.style.setProperty('--count',keys.length)
+      const choice=run=>maps?run?sensors.items[run]:{label:'Original',short:'Scored fields',note:'Registered target and same-photo crops'}:front.methods[run]
+      if(!film.childElementCount)for(const run of keys){
+        const r=choice(run)
+        const b=button(film,null,()=>advance(run))
         el(b,'strong',r.label)
         b.title=r.note
         b.dataset.run=run
         el(b,'span',null,'scoreLine')
       }
       for(const b of film.children){
-        const name=b.dataset.run,r=front.methods[name]
+        const name=b.dataset.run,r=choice(name)
+        if(maps){
+          b.lastChild.textContent=r.short
+          active(b,name===(s.sensor||''))
+          continue
+        }
         const m=s.err||(s.mode==='depth'?'depth':'normal')
         const i=s.err?s.band:0
         b.lastChild.textContent=areaText(r[m][i]/r.valid)+' ≤ '+limits[m][i]
@@ -707,8 +762,8 @@ export async function workspace(query,fail,qualityPin){
     $('stageName').textContent=inputs()?view:longName(stage().name)
     if(front){
       $('stageCount').textContent=inputs()?'One photo':'Front · Trial'
-      $('stageName').textContent=inputs()?view:trial().label
-      document.title=subject+' · Front · '+trial().label+' · Thrum'
+      $('stageName').textContent=sensor()?.label||(inputs()?view:trial().label)
+      document.title=subject+' · Front · '+$('stageName').textContent+' · Thrum'
     }
     $('stageTitle').title=inputs()?'Original reference photograph':tag(s.step)
     for(const [id,d] of [['backStep',-1],['nextStep',1]]){
@@ -719,11 +774,11 @@ export async function workspace(query,fail,qualityPin){
       b.setAttribute('aria-label',b.title)
       b.onclick=()=>inputs()?setCamera(i-1):step(i)
       if(front){
-        const next=front.order[front.order.indexOf(flow.run)+d]
-        b.disabled=!next
-        b.title=d>0?'Next trial':'Previous trial'
+        const next=neighbour(d)
+        b.disabled=next===undefined
+        b.title=(d>0?'Next':'Previous')+(deck()?' map set':' trial')
         b.setAttribute('aria-label',b.title)
-        b.onclick=()=>chooseMethod(next)
+        b.onclick=()=>advance(next)
       }
     }
     const camera=$('cameraPicker')
@@ -735,9 +790,9 @@ export async function workspace(query,fail,qualityPin){
     caption($('focusPicker'),focus?focus.label.split(' on ')[0]:'Focus')
     $('focusPicker').title=focus?'Following '+focus.label.toLowerCase()+' across views':'Zoom to a region'
     active($('focusPicker'),!!focus)
-    $('labelLeft').textContent=s.before?'Previous':inputs()?'Original photo':s.crop&&mapVisible()?'Crop':'Reference'
-    $('labelRight').textContent=s.conflict?'Conflict':inputs()?(raw()?s.crop?'Crop':'Full frame':'Target'):s.err?metricNames[s.err]:
-      s.mode==='errors'?'Outline errors':s.before?'Current':'Sculpt'
+    $('labelLeft').textContent=sensor()?(comparing()?s.peer==='target'?'Original':'Compare':'Reference'):s.before?'Previous':inputs()?'Original photo':s.crop&&mapVisible()?'Crop':'Reference'
+    $('labelRight').textContent=sensor()?.label||(s.conflict?'Conflict':inputs()?(raw()?s.crop?'Crop':'Full frame':'Target'):s.err?metricNames[s.err]:
+      s.mode==='errors'?'Outline errors':s.before?'Current':'Sculpt')
     const mapStage=$('mapStage')
     mapStage.hidden=!mapVisible()||checking()||!digest(detailBank)
     if(inputs())$('resultInfo').after(mapStage)
@@ -748,6 +803,11 @@ export async function workspace(query,fail,qualityPin){
     $('conflict').hidden=!inputs()||channel()!=='normal'||!detailSample()
     active($('conflict'),s.conflict)
     active($('fitInput'),!raw())
+    if(sensors){
+      $('mapPixels').hidden=!sensor()
+      for(const id of ['prediction','localMap','fitInput'])$(id).hidden=!!sensor()
+      if(sensor())$('conflict').hidden=true
+    }
     const area=$('area')
     area.hidden=inputs()
     if(front){
@@ -771,16 +831,18 @@ export async function workspace(query,fail,qualityPin){
       active(b,s.band===i)
       b.title='Show errors larger than '+value
     })
-    $('leftModes').hidden=inputs()
+    $('leftModes').hidden=inputs()&&!sensor()
     $('rightModes').setAttribute('aria-label',inputs()?'Predicted field':'Sculpt display')
     for(const b of $('leftModes').children){
       const k=b.dataset.kind
-      b.hidden=k==='before'&&s.step===1&&(!front||flow.run==='previous')
-      active(b,k===(s.before?'before':s.source))
+      b.hidden=sensor()?!['source','target'].includes(k)&&!sensor().images[k]:
+        ['target','slope'].includes(k)||k==='before'&&s.step===1&&(!front||flow.run==='previous')
+      active(b,k===(s.before?'before':srcType()))
+      if(k==='target')b.title='Scored '+(s.field==='depth'?'depth':'normals')+' from the original front'
     }
     for(const b of $('rightModes').children){
       const k=b.dataset.kind
-      b.hidden=inputs()?k==='clay':k==='mask'
+      b.hidden=sensor()?!sensor().images[k]:k==='slope'||(inputs()?k==='clay':k==='mask')
       active(b,k===mode())
     }
     $('otherModes').hidden=inputs()
@@ -795,6 +857,7 @@ export async function workspace(query,fail,qualityPin){
     $('stepInfo').textContent=s.conflict?'Full frame vs crop':checking()?'Excluded from every step':inputs()?(s.crop&&mapVisible()?'Crop from this same image':'One full-body image per angle'):
       (s.pin?'Viewing '+view+' · ':'')+(s.step===1?'Hollow front':s.step===count?'Closed shell':(s.step-1)+' earlier '+(s.step===2?'view':'views')+' locked')
     if(front)$('stepInfo').textContent=inputs()?'Same original in each trial':s.before?'Previous vs '+trial().label:'Same photo · same camera'
+    if(sensor())$('stepInfo').textContent=sensor().note
     left.hidden=!s.before
     right.hidden=inputs()
     ref.hidden=s.before||(!inputs()&&raw())
@@ -875,9 +938,14 @@ export async function workspace(query,fail,qualityPin){
           stats.box.some((v,i)=>windowMap.stats.box[i]!==v)))
           throw Error('The disagreement map has a different crop')
       }
-      if(!ref.hidden&&!original)jobs.push(picture(ref,data(f.images[srcType()]),f.name+' · '+srcType()))
+      if(sensor()&&sensors.source!==photo.source)throw Error('Different front photo')
+      if(!ref.hidden&&!original){
+        const target=s.field==='depth'?'depth':'normal'
+        const src=comparing()?s.peer==='target'?data(f.images[target]):originals(sensor().images[s.peer]):data(f.images[srcType()])
+        jobs.push(picture(ref,src,f.name+' · '+srcType()))
+      }
       if(inputs()||raw()){
-        const src=s.conflict?data(detailSample().image):raw()?originals(windowMap?.key||prediction(photo,channel())):data(f.images[s.field])
+        const src=sensor()?originals(sensor().images[s.field]):s.conflict?data(detailSample().image):raw()?originals(windowMap?.key||prediction(photo,channel())):data(f.images[s.field])
         jobs.push(picture(field,src,f.name+' · '+channel()))
       }
       if(!inputs()){
@@ -890,7 +958,9 @@ export async function workspace(query,fail,qualityPin){
       }
       await Promise.all(jobs)
       if(ticket!==serial)return
-      if(windowMap?(field.naturalWidth*windowMap.box[3]!==field.naturalHeight*windowMap.box[2]):
+      const wrongImage=el=>el.naturalWidth!==sensor().width||el.naturalHeight!==sensor().height
+      if(sensor()?wrongImage(field)||comparing()&&s.peer!=='target'&&wrongImage(ref):
+         windowMap?(field.naturalWidth*windowMap.box[3]!==field.naturalHeight*windowMap.box[2]):
          inputs()&&field.naturalWidth*f.shape[0]!==field.naturalHeight*f.shape[1])
         throw Error('This map does not match the reference crop')
       if(matchNormals())drawPrediction()
@@ -1122,6 +1192,15 @@ export async function workspace(query,fail,qualityPin){
       if(s.note)el(mark,'p',s.note)
       if(s.cause)el(mark,'p','Possible cause · '+s.cause)
       if(s.err)el(mark,'p',probe(errors[1].codes,f.shape,s.mx,s.my)+' on the current export.')
+    }
+    if(sensor()){
+      const card=panel(sensor().label+' · '+sensor().short)
+      info(card,'Native map',number(sensor().width)+' × '+number(sensor().height)+' px')
+      for(const [label,value] of Object.entries(sensor().detail))info(card,label,value)
+      el(root,'p',sensor().note)
+      el(root,'p','Slopes come from adjacent depth samples on the native grid. A single scale and offset align depth to the original estimate. Nano slopes use the requested scale. The displayed depth range can vary between models.')
+      el(root,'p','The tests compare predictions on this same photo. Neither the original field nor a second reading is physical ground truth. The sculpt scores stay tied to the original registered targets.')
+      return
     }
     const sample=detailSample()
     if(sample){

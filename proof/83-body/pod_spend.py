@@ -12,8 +12,10 @@ import math
 BASE=Path(__file__).resolve().parents[2]/".cache/body83"
 CAP=3.
 ORBIT_CAP=7.  # $10 total, preserving the original $3 allocation separately
+FRONT_CAP=1.70  # A sublimit inside the remaining $10. Never add to the total.
 # Ephemeral container GB and the rate ceiling used at placement.
-SESSIONS={"h3":("A100 80 GB",160),"turn":("A40 48 GB",180),"orbit":("A40 48 GB",180)}
+SESSIONS={"h3":("A100 80 GB",160),"turn":("A40 48 GB",180),"orbit":("A40 48 GB",180),
+          "front-fields":("A40 48 GB",180)}
 MONTHLY=.10
 
 
@@ -71,6 +73,8 @@ def estimate(base=BASE):
         if row["session"]=="orbit":
             cap+=ORBIT_CAP
             row.update(allocationUSD=ORBIT_CAP, availableUSD=round(ORBIT_CAP-row["estimate"],4))
+        elif row["session"]=="front-fields":
+            row.update(allocationUSD=FRONT_CAP, availableUSD=round(FRONT_CAP-row["estimate"],4))
     return dict(pods=items,active=sum(x["state"]=="RUNNING" for x in items),capUSD=cap,
                 estimateUSD=round(total,4),remainingUSD=round(cap-total,4),
                 throughStopsUSD=round(sum(x["untilStop"] for x in items),4),
@@ -84,7 +88,7 @@ def display(data):
         print(f'{p["gpu"]} · {p["region"]} · {p["state"]} · {p["elapsedMinutes"]:.1f} min '
               f'× ${p["hourly"]:.4f}/h including disk · ${p["estimate"]:.3f} · {stamp}')
         if p.get("allocationUSD"):
-            print(f'  Separate Orla allocation · ${p["availableUSD"]:.3f} left of ${p["allocationUSD"]:.2f}')
+            print(f'  Session limit · ${p["availableUSD"]:.3f} left of ${p["allocationUSD"]:.2f}')
     print(f'${data["estimateUSD"]:.3f} of ${data["capUSD"]:.2f} · ${data["remainingUSD"]:.3f} left · '
           f'${data["throughStopsUSD"]:.3f} projected at current stops')
     if not data["verifiedClosed"]:

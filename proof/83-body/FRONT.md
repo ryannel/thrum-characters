@@ -55,3 +55,41 @@ THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_front_review.py --check
 ```
 
 The first command writes a private proposal. The second audits the published [comparison](front-review.json). Keep the original witnesses when testing a new estimator.
+
+
+## Is the source good enough?
+
+Keep the original 5,632 × 8,448 exposure. Inspect [the eyelid](http://127.0.0.1:5204/sculpt/?walk=5649d4544bf48ccff2a0b46fb584088d231139a5602598b18d6f583ac7d4f16e&run=balanced&page=inputs&sensor=s2048&field=normal&region=head&x=-0.0248580&y=-0.4029356&z=20), [both lips](http://127.0.0.1:5204/sculpt/?walk=5649d4544bf48ccff2a0b46fb584088d231139a5602598b18d6f583ac7d4f16e&run=balanced&page=inputs&sensor=s2048&field=normal&region=head&x=0.0024858&y=-0.3910985&z=12.5), [one palm](http://127.0.0.1:5204/sculpt/?walk=5649d4544bf48ccff2a0b46fb584088d231139a5602598b18d6f583ac7d4f16e&run=balanced&page=inputs&sensor=s2048&field=normal&region=hand0&x=-0.3535156&y=0.0409564&z=10), [the other palm](http://127.0.0.1:5204/sculpt/?walk=5649d4544bf48ccff2a0b46fb584088d231139a5602598b18d6f583ac7d4f16e&run=balanced&page=inputs&sensor=s2048&field=normal&region=hand1&x=0.3487216&y=0.0350379&z=10) and [the toes](http://127.0.0.1:5204/sculpt/?walk=5649d4544bf48ccff2a0b46fb584088d231139a5602598b18d6f583ac7d4f16e&run=balanced&page=inputs&sensor=s2048&field=normal&region=feet&x=0.0000000&y=0.4469697&z=5). Select **Photo** on the left and **1∶1**. Confirm that the caption changes to **Original**. Compare the 2K full-frame normals at the same framing on the right. The eyelid fold and lid edge are distinct. At x = 2,676 their dark lines cross y ≈ 770 and 798, a 28-pixel spacing that becomes just 3.4 samples at 1,024 rows. The lip line and ten finger silhouettes are readable. Some palm lines and the narrow nail edges disappear in the normals. Toes touch and the soles and underside of the chin are unobserved. Fine variations on the cheek are colour evidence. A height for each pore cannot be established from this photograph.
+
+## What does one whole-frame prediction preserve?
+
+Inspect [one pass](http://127.0.0.1:5204/sculpt/?walk=5649d4544bf48ccff2a0b46fb584088d231139a5602598b18d6f583ac7d4f16e&run=balanced&page=inputs&sensor=raw&peer=normal&field=slope&region=head&x=0.002652727272727362&y=-0.3939539393939394&z=4.3) and [the same input two columns apart](http://127.0.0.1:5204/sculpt/?walk=5649d4544bf48ccff2a0b46fb584088d231139a5602598b18d6f583ac7d4f16e&run=balanced&page=inputs&sensor=dual&peer=normal&field=slope&region=head&x=0.002652727272727362&y=-0.3939539393939394&z=4.3). Left is the predicted normal. Right is a normal calculated from the depth by adjacent central differences at the decoder grid. **Details** reports the grid and errors. The black borders of open-weight maps use a common photo mask for display only. Measure before encoding any PNG.
+
+The [5B pointmap](https://huggingface.co/facebook/sapiens2-pointmap-5b) has strong diagonal, four-pixel oscillations in X, Y and Z. Strict FP32 still reverses the order of 51,429 of 114,282 horizontal edges on the interior before any resize or post-processing. The [5B normal](https://huggingface.co/facebook/sapiens2-normal-5b) is much less affected. Increasing the input size alone makes raw slope agreement worse. The decoder after resizing to 1,023 rows and the exact 1,024-row array are different tests.
+
+| Decoder on the full frame | Median slope vs own normal | Median depth change on reflection |
+| --- | ---: | ---: |
+| 5B 1,024 rows, cropped and resized to 1,023 | 23.65° | 2.47 mm |
+| 5B 1,536 | 43.56° | 2.95 mm |
+| 5B 2,048 resized to 2,046 | 42.48° | 2.17 mm |
+| 5B 4,096 resized to 4,095 | 63.16° | 3.12 mm |
+| 1B 1,024 | 16.34° | 2.15 mm |
+| [DAViD](https://github.com/microsoft/DAViD), 512 square | 3.89° | 6.49 mm |
+
+The larger input grids bypass the fixed-size scalar head and retain relative geometry. Fit one scale and offset to the original range on alternating 48-pixel blocks, report the remaining blocks separately. The [DA3 Mono](https://huggingface.co/depth-anything/DA3MONO-LARGE) 2,016-row slopes differ from the original normals by a median 9.44°. It has no paired normal. Agreement between models, reflected inputs and windows on the same photo measures repeatability, never ground truth. The [measured cases](front-sensors.json) include held-window rotations, reflected fields, offsets, failed runs, recovery controls and file hashes.
+
+**Two-pass test.** On the exact 1,024-row output, run the same input at offsets 0 and 2 in its black horizontal padding. Undo the shift by integer indexing, then average the two XYZ estimates of **each ray**. The first independent normal prediction is unchanged. No spatial blur or resampling enters this comparison. Reversals fall to 135. The fraction of mixed-difference power around the diagonal frequency falls from 77.08% to 0.11% for Z. The median slope error falls from 27.72° to 4.05°. Held depth changes by a median 0.79 mm. Offsets 1 and 3 reproduce the result with 130 reversals and about 4.08°. This addresses a specific decoder pattern. Check the hands and occlusions separately.
+
+## Can Nano Banana recover the fields?
+
+[Two independent 4K requests](http://127.0.0.1:5204/sculpt/?walk=5649d4544bf48ccff2a0b46fb584088d231139a5602598b18d6f583ac7d4f16e&run=balanced&page=inputs&sensor=nano&field=normal&peer=depth) · [Native depth slopes vs normals](http://127.0.0.1:5204/sculpt/?walk=5649d4544bf48ccff2a0b46fb584088d231139a5602598b18d6f583ac7d4f16e&run=balanced&page=inputs&sensor=nano&field=slope&peer=normal&region=head&x=0.002652727272727362&y=-0.3939539393939394&z=4.3) · [Prompt and receipts](h3_front_nano.py) · [Measured pair](front-fields.json). Both requests used the same 5,632 × 8,448 JPEG of the covered front. No retries. Both returned 3,328 × 4,992 PNGs. The estimated total was $0.408 at the [provider rates](https://aistudio.google.com/docs/pricing#gemini-nano-banana-3). The depth and normal silhouettes overlap the reference by 99.64% and 99.62%. None of 34,140 interior blue samples have a vector length within 10% of one. The median length is 1.53. On the clear interior the depth slope at the requested scale differs from the returned normal by a median 49.61°. One grey step would represent 2.23 mm. Reject the pair for geometry.
+
+## Replay the whole-frame checks
+
+Use the original and the private sensor bank in `.cache/body83/front-fields`. Run the following in order after the first-hollow replay. These checks use no provider. All four leases through the resolution tests have verified deletion. The last A40 cost an estimated $0.543 including disk and idle time.
+
+```sh
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_front_nano.py --check
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_front_resolution.py --check
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_front_maps.py --check
+```

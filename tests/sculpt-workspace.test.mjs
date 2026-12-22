@@ -25,6 +25,34 @@ const record=(k=1)=>({
   stats:{topology:{triangles:7+k*3},views:{Front:{},Left:{},Rear:{},Test:{}}},
   inputs:{a:hash(1),b:hash(2),c:hash(3),d:hash(4)}
 })
+
+
+test('full-frame map links preserve the exact pair, zoom and mark and keep scores separate',()=>{
+  const report=structuredClone(alternatives)
+  const item={width:682,height:1024,label:'One pass',
+    images:{depth:hash(4)+'.png',normal:hash(5)+'.png',slope:hash(6)+'.png'}}
+  const {depth,slope}=item.images
+  report.front.sensors={source:hash(1),order:['raw','mono'],items:{raw:item,mono:{...item,images:{depth,slope}}}}
+  const front=workflow(report,'clean')
+  const url='?walk='+hash(9)+'&run=clean&page=inputs&sensor=raw&peer=normal&field=slope&z=2.2&mx=.46&my=.2&note=eye'
+  const state=parseWalk(url,front,0)
+  assert.deepEqual(parseWalk(walkURL(state),front,0),state)
+  assert.equal(state.sensor,'raw')
+  assert.equal(state.peer,'normal')
+  const next=changePage(state,'sculpt',1)
+  assert.equal(next.sensor,undefined)
+  assert.equal(next.peer,undefined)
+  assert.equal(next.field,'depth')
+  assert.equal(next.note,'eye')
+  for(const bad of [url.replace('inputs','sculpt'),url+'&raw=1',url.replace('raw','typo'),
+                    url.replace('raw','mono'),url.replace('slope','mask')])
+    assert.throws(()=>parseWalk(bad,front,0))
+  assert.throws(()=>parseWalk(url,workflow(alternatives,'clean'),0))
+  for(const invalid of [{width:681},{images:{depth:'https://example.org/a.png',slope}},{images:{depth}}]){
+    report.front.sensors.items.mono={...item,...invalid}
+    assert.throws(()=>workflow(report,'clean'))
+  }
+})
 const query='?walk='+hash(7)+'&run=three'
 const start=parseWalk(query,flow,1)
 function roundtrip(s){assert.deepEqual(parseWalk(walkURL(s),flow,1),s)}

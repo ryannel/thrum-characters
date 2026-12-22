@@ -16,10 +16,11 @@ import time
 
 from h3 import digest, HERE, PORTRAIT, write
 from h3_pod import api, CACHE, IMAGE, transport, terminate
-from pod_spend import CAP, ORBIT_CAP, MONTHLY, estimate, display
+from pod_spend import CAP, ORBIT_CAP, FRONT_CAP, MONTHLY, estimate, display
 
 ROOT = CACHE.parent / "turn"
 ORBIT = CACHE.parent / "orbit"
+FRONT = CACHE.parent / "front-fields"
 ART = CACHE.parent / "turn"
 GPU, DC = "NVIDIA A40", "CA-MTL-1"
 DISK, LIMIT, HOURS = 180, .59, 2
@@ -50,14 +51,15 @@ def read(path):
 
 
 def lease(start, current):
-    limit = 630 if ROOT == ORBIT else MAX_MINUTES
+    limit = {ORBIT: 630, FRONT: 140}.get(ROOT, MAX_MINUTES)
     return min(current + timedelta(hours=HOURS), start + timedelta(minutes=limit))
 
 
 def remaining_deadline(start, cost):
     """Keep earlier session charges and storage inside the same permission."""
-    if ROOT == ORBIT:
-        seconds = int(3600 * (ORBIT_CAP - RESERVE) / (float(cost) + DISK * MONTHLY / 720))
+    if ROOT in (ORBIT, FRONT):
+        allowance = FRONT_CAP if ROOT == FRONT else ORBIT_CAP
+        seconds = int(3600 * (allowance - RESERVE) / (float(cost) + DISK * MONTHLY / 720))
         return start + timedelta(seconds=seconds)
     earlier = ROOT.parent / "h3"
     prior = .45
@@ -93,7 +95,12 @@ def create():
     ROOT.mkdir(mode=0o700, parents=True, exist_ok=True)
     if (ROOT / "requested.json").exists():
         raise FileExistsError("One request only. Use recover for a lost response.")
-    if ROOT == ORBIT:
+    if ROOT == FRONT:
+        prior=estimate()
+        if (not prior["verifiedClosed"] or prior["capUSD"]!=CAP+ORBIT_CAP
+                or prior["remainingUSD"]<FRONT_CAP):
+            raise RuntimeError("Verify the turn receipts and remaining overall budget first")
+    elif ROOT == ORBIT:
         prior=estimate()
         if not prior["verifiedClosed"] or prior["estimateUSD"]>CAP:
             raise RuntimeError("Check prior charges and closure")
@@ -102,11 +109,13 @@ def create():
     if not key.exists():
         sp.run(["ssh-keygen", "-q", "-t", "ed25519", "-f", key, "-N", "", "-C", "orla-turn"], check=True)
     start = now()
-    prefix="orla-orbit-" if ROOT==ORBIT else "orla-turn-"
+    prefix={ORBIT: "orla-orbit-", FRONT: "orla-front-"}.get(ROOT, "orla-turn-")
     req = dict(name=prefix + secrets.token_hex(6), requested=start.isoformat(),
                rate=price, stopAt=lease(start, start).isoformat())
     if ROOT==ORBIT:
         req["allocationUSD"]=ORBIT_CAP
+    if ROOT==FRONT:
+        req["allocationUSD"]=FRONT_CAP
     if lease(start,start)>remaining_deadline(start,price):
         raise RuntimeError("Insufficient funds for the initial lease")
     spec = dict(name=req["name"], image=IMAGE, disk=DISK, ports=["22/tcp"], cloud="SECURE",
@@ -149,6 +158,8 @@ def _verify(active=False, renew=False, *, fit=False, single=None):
     p = read(ROOT / "pod.json")
     if ROOT==ORBIT and p.get("allocationUSD")!=ORBIT_CAP:
         raise ValueError("Check study allocation")
+    if ROOT==FRONT and p.get("allocationUSD")!=FRONT_CAP:
+        raise ValueError("Check front allocation")
     path = "pods/" + p["id"]
     data = api("GET", path)
     start = datetime.fromisoformat(p["requested"])
@@ -247,6 +258,35 @@ def install_return(dest, take, action, name, received):
 def connect(action, items, after=None):
     for name in items:
         validate(name)
+    probes={"probeinstall","probeverify","probelog","probeinput","probereturn"}
+    if ROOT!=FRONT and action in {"correct4k","maps4k","relative","rangelog","ranges"}|probes:
+        raise ValueError("Use the dedicated front worker")
+    if ROOT == FRONT:
+        if not (items or after) and action in probes:
+            from h3_front_clean import remote
+            remote(action,ROOT,verify(active=action in {"probeinstall","probeverify","probeinput"}))
+            return
+        if not (items or after) and action in {"relative","rangelog","ranges"}:
+            from h3_front_large import remote
+            remote(action,ROOT,verify(active=action=="relative"))
+            return
+        if not (items or after) and action in {"correct4k","progress","maps4k"}:
+            from h3_front_memory import remote
+            remote(action,ROOT,verify(active=action=="correct4k"))
+            return
+        if items or after or action not in {"setup","geometry","logs","maps","renew"}:
+            raise ValueError("This worker accepts just the registered front")
+        endpoint = verify(active=action in {"setup","geometry","renew"}, renew=action=="renew")
+        if action == "setup":
+            for _ in range(24):
+                if endpoint:
+                    break
+                time.sleep(10)
+                endpoint = verify(active=True)
+        if action != "renew":
+            from h3_front_sensor import remote
+            remote(action, ROOT, endpoint)
+        return
     if action in ("regions","tiles"):
         if (ROOT!=ORBIT or not 1<=len(items)<=5 or len(set(items))!=len(items) or
                 any(n not in ("blend48","capture48_right","capture48_rear4") and
@@ -556,14 +596,20 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("action", choices=["quote", "create", "recover", "status", "renew", "setup", "weights",
                                         "upload", "anchors", "submit", "geometry", "logs", "progress", "fetch",
-                                        "maps", "preview", "inspect", "collect", "inputs", "panels", "form", "solver",
+                                        "maps", "correct4k", "maps4k", "relative", "rangelog", "ranges",
+                                        "probeinstall", "probeverify", "probelog", "probeinput", "probereturn",
+                                        "preview", "inspect", "collect", "inputs", "panels", "form", "solver",
                                         "sculpt", "surface", "probe", "controls", "regions", "tiles", "terminate"])
     cli.add_argument("items", nargs="*")
-    cli.add_argument("--orbit",action="store_true",help="Use the separate Orla turnaround rental")
+    job=cli.add_mutually_exclusive_group()
+    job.add_argument("--orbit",action="store_true",help="Use the separate Orla turnaround rental")
+    job.add_argument("--front",action="store_true",help="Front fields only, within the Orla budget")
     cli.add_argument("--after", help="Require FINISHED in the named pod log before a planned batch")
     args = cli.parse_args()
     if args.orbit:
         ROOT=ORBIT
+    if args.front:
+        ROOT=FRONT
     if args.action == "terminate":
         terminate(ROOT)
     elif args.action in {"create", "recover", "quote", "status"}:
