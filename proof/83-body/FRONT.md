@@ -2,6 +2,30 @@
 
 22 December 2026 · [Inspect the original front error](http://127.0.0.1:5204/sculpt/?band=0&err=normal&mode=errors&qa=4cf070b3facf242d130a928593ab746a45d2d254f20907d7e6347638b649308b&region=head&source=normal&step=1&walk=671e4ff62d69d1a5abb0262bd4e5f750d411faf85c4ac40661173f048c3a4825&x=0.002652727272727362&y=-0.3939539393939394&z=4.3). This study uses one photograph, `blend48`, and the [existing first-step test](ORBIT.md#check-the-incoming-view-before-advancing). Keep the original witnesses fixed. No later camera or holdout enters the fit. Depth in millimetres assumes the design height of 1.71 m.
 
+## Does the arm meet the torso?
+
+[Original join and split](http://127.0.0.1:5204/sculpt/?walk=c3c49155dde204d3ffb275417918d0cee58e7f6062884e629b44b1850df13b04&run=joint&before=1&versus=three&region=torso&x=0.1276634&y=-0.2076231&z=9&mode=clay) · [Rotated 8°](http://127.0.0.1:5204/sculpt/?walk=c3c49155dde204d3ffb275417918d0cee58e7f6062884e629b44b1850df13b04&run=joint&before=1&versus=three&region=torso&x=0.1276634&y=-0.2076231&z=9&mode=clay&yaw=8) · [Which edge to follow](http://127.0.0.1:5204/sculpt/?walk=c3c49155dde204d3ffb275417918d0cee58e7f6062884e629b44b1850df13b04&run=joint&before=1&versus=separate&region=torso&x=0.1276634&y=-0.2076231&z=9&mode=clay) · [25° misses](http://127.0.0.1:5204/sculpt/?walk=c3c49155dde204d3ffb275417918d0cee58e7f6062884e629b44b1850df13b04&run=joint&before=1&versus=three&region=torso&x=0.1276634&y=-0.2076231&z=9&mode=errors&err=normal&band=2&qa=757931375a415bdbb88005c092747dcc163cbe1987a26d008148c9773e79762d) · [20 mm misses](http://127.0.0.1:5204/sculpt/?walk=c3c49155dde204d3ffb275417918d0cee58e7f6062884e629b44b1850df13b04&run=joint&before=1&versus=three&region=torso&x=0.1276634&y=-0.2076231&z=9&mode=errors&err=depth&band=2&qa=757931375a415bdbb88005c092747dcc163cbe1987a26d008148c9773e79762d) · [Geometry](front-banks.json) · [Other estimates](front-overlap.json).
+
+The [detector](h3_front_occlusion.py) looks for long, consistent horizontal range jumps ending at a gap in the colour silhouette. Confirm them against an abrupt change in direction. In Orla’s front the two traces run from rows 547–627 and 549–626. The original triangulation bridges across the overlap. Cut only the crossing triangles. Keep both new edges in the same image columns and join them at a shared tip. Keep the other end on a real open boundary. Reject reversed depth order, folds, transverse intersections, detached components and any changed native silhouette sample. The [controlled re-fit](h3_occlusion_review.py) solves for heights from projected triangle slopes and the four-pass range with a fixed exterior. No new measured support is granted.
+
+The [separate check](h3_occlusion_audit.py) uses a common strip of 762 samples within three pixels of the first trace, excluding its ends. The 1,536 and 2,048 row depth measurements and the torso crop use a single scale and offset each, fitted on even blocks more than 48 pixels from both traces. Keep the normal axes unchanged. These are consistency checks on one exposure. They cannot establish a true physical gap.
+
+| Hollow | Original outside 20 mm | Original outside 25° | Centre median original Z | Centre median original direction | Centre median torso direction | Centre median 2K direction |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Face + hands | 26 | 1,626 | 4.65 mm | 53.75° | 46.59° | 57.76° |
+| Joined re-fit | 396 | 2,926 | 11.09 mm | 56.58° | 41.01° | 61.22° |
+| Split at horizontal turn | 336 | 637 | 11.07 mm | 8.00° | 9.41° | 11.26° |
+| Split at depth and turn | 291 | 536 | 10.27 mm | 7.68° | 8.62° | 10.80° |
+
+The first two columns cover all 645,092 valid rays. The last trial also improves the centre depth median against the torso crop from 10.56 to 7.10 mm. The median against 2K stays poor at 40.48 mm. The largest one-pixel steps across the two profiles grow from about 19 mm on the four-pass 1K field to 39–46 mm at 2K. The joint trace reaches 61–66 mm. It reduces the bright line at the upper end but leaves a visible residual there. It has one connected component, 2,518,482 faces and identical native coverage on all 11,140,141 hits. The open edges become visible on rotation. Never count them as a recovered armpit. Keep both **Face + hands** and **Depth + turn**. Neither passes the original front test. Encourage a visible gap with the next capture pose.
+
+Replay the [window comparison](#which-windows-earn-their-place), then run the following. Omit `--check` to recreate the reports in the private work area.
+
+```sh
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_occlusion_review.py --check
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_occlusion_audit.py --check
+```
+
 ## Which windows earn their place?
 
 [Full body and crop on the same hand](http://127.0.0.1:5204/sculpt/?walk=cdb87f924b37dba750a46235a3bfb28d40adb30d767074d42342dfb17233d4e6&run=three&before=1&versus=whole&region=hand0&x=-0.3535156&y=0.0409564&z=10&mode=clay) · [Palm before and after the margin change](http://127.0.0.1:5204/sculpt/?walk=cdb87f924b37dba750a46235a3bfb28d40adb30d767074d42342dfb17233d4e6&run=three&before=1&versus=rim&region=hand0&x=-0.3535156&y=0.0409564&z=10&mode=clay) · [Face](http://127.0.0.1:5204/sculpt/?walk=cdb87f924b37dba750a46235a3bfb28d40adb30d767074d42342dfb17233d4e6&run=three&before=1&versus=whole&region=head&x=0.0024858&y=-0.3925&z=6.6&mode=clay) · [Upper eyelid](http://127.0.0.1:5204/sculpt/?walk=cdb87f924b37dba750a46235a3bfb28d40adb30d767074d42342dfb17233d4e6&run=three&before=1&versus=whole&region=head&x=-0.0248580&y=-0.4029356&z=20&mode=clay) · [Toes](http://127.0.0.1:5204/sculpt/?walk=cdb87f924b37dba750a46235a3bfb28d40adb30d767074d42342dfb17233d4e6&run=five&before=1&versus=three&region=foot0&x=0.057&y=0.439&z=8&mode=clay) · [All measurements](front-margin.json).
