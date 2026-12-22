@@ -2,6 +2,36 @@
 
 22 December 2026 · [Inspect the original front error](http://127.0.0.1:5204/sculpt/?band=0&err=normal&mode=errors&qa=4cf070b3facf242d130a928593ab746a45d2d254f20907d7e6347638b649308b&region=head&source=normal&step=1&walk=671e4ff62d69d1a5abb0262bd4e5f750d411faf85c4ac40661173f048c3a4825&x=0.002652727272727362&y=-0.3939539393939394&z=4.3). This study uses one photograph, `blend48`, and the [existing first-step test](ORBIT.md#check-the-incoming-view-before-advancing). Keep the original witnesses fixed. No later camera or holdout enters the fit. Depth in millimetres assumes the design height of 1.71 m.
 
+## Where do two visible surfaces meet?
+
+[Compare the lower edge](http://127.0.0.1:5204/sculpt/?walk=c7a6fb7edb8e83d0cf8c11ee532531668a05e7e946d74a1a4421733166b3d226&run=folds&before=1&versus=bounded&region=torso&x=0.10557185&y=-0.1808915&z=15&mode=clay) · [Rotate away from the front](http://127.0.0.1:5204/sculpt/?walk=c7a6fb7edb8e83d0cf8c11ee532531668a05e7e946d74a1a4421733166b3d226&run=folds&before=1&versus=continuous&region=torso&x=0.10557185&y=-0.1808915&z=15&mode=clay&pitch=-6) · [Normal errors above 25°](http://127.0.0.1:5204/sculpt/?walk=c7a6fb7edb8e83d0cf8c11ee532531668a05e7e946d74a1a4421733166b3d226&run=folds&region=torso&x=0.10557185&y=-0.1808915&z=15&mode=errors&err=normal&band=2&qa=0c5162a231910af767001da66fc65b411c8a19bf8ae213d4de200647c4160e2e) · [Depth errors above 20 mm](http://127.0.0.1:5204/sculpt/?walk=c7a6fb7edb8e83d0cf8c11ee532531668a05e7e946d74a1a4421733166b3d226&run=folds&region=torso&x=0.1276634&y=-0.2076231&z=9&mode=errors&err=depth&band=2&qa=0c5162a231910af767001da66fc65b411c8a19bf8ae213d4de200647c4160e2e) · [Measurements](front-folds.json)
+
+**Four edges** is the stronger overlap hypothesis. The visible chest passes in front of the upper arm on each side and in front of the lower torso along two curved edges. One continuous height field stretches triangles between the near and far skin. In the first revision the long vertical steps were separated. An arc of large normal errors remained below each side of the chest, well away from the blue pigment.
+
+The [revised fit](h3_front_folds.py) starts at **Face + hands**, repeats the [vertical split](#does-the-arm-meet-the-torso) and applies the same face refinement as **Limit · 4×**. In the arm neighbourhood solve for the actual triangle directions. For an image height gradient `g` in pixel units the direction is the unit vector along `(−gx, gy, 1)`. The cost of a face with unit target `t` and direction `n` includes `d + 50d²` where `d = 1 − dot(t,n)`. A small quadratic slope penalty restrains nearly vertical faces. Use a 20 mm screening length and eight damped Gauss–Newton iterations. Keep the four-pass range, single full-frame directions, original camera and original scoring. This improves the arm without chasing every mixed range value.
+
+For the other two curves require a vertical depth drop above 2 mm and a drop of more than nine green-channel levels on the same pair of samples. Fit one quartic arc per long connected run. Start at the first 4 mm step and extend to the silhouette. Turn the screen axes by a quarter turn to reuse the existing cut solver. The matched **Keep joined** control uses the same curves, 16 px neighbourhood, range and slopes with continuous triangles. These exploratory parameters belong to the registered Orla chart. They do not prove which edge is in front on another subject. No appearance texture, extra camera, spatial blur or hidden surface enters the solve.
+
+| Reloaded trial | Within 5° | Over 25° | Over 20 mm | Lower band over 25° | Lower band over 20 mm | Lower centre vs torso crop |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Limit · 4× | 501,572 | 525 | 291 | 151 | 4 | 7.98° |
+| Arm angles | 502,867 | 495 | 241 | 150 | 1 | 7.94° |
+| Keep joined | 502,203 | 571 | 252 | 224 | 12 | 6.74° |
+| Four edges | 503,392 | 349 | 274 | 2 | 34 | 4.03° |
+
+Read the first three columns over all 645,092 measured rays. The lower band contains 4,824 rays within 14 registered pixels of the curved cuts. The centre has 903 rays within three. The last column is median angle against a separate torso crop of this photo, without rotation. Its depth scale and offset use 167,876 distant samples. It was excluded from the fit, but used to compare methods during development. The crop is a consistency check. It still differs by a median **16.81 mm** at those centres. Splitting the lower two arcs increases local depth failures. **Arm angles** has fewer gross whole-body depth errors. The choice favours the clearer edge supported by both sets of directions. In the arm centres, median disagreement against the torso prediction falls from 8.62° and 6.98 mm to 8.28° and 6.29 mm.
+
+All trials retain the identical 11,140,141 native hits and unchanged distant depth and normals. At the registered centres each exported height is bit-exact against its fitted field. A fractional first vertex on a clipped face initially changed a height at the opposite lattice vertex by less than a nanometre in the rasteriser. Starting that same triangle at a lattice vertex preserved winding and removed the rounding discrepancy. None of the 699 pairs in **Four edges** reverses depth order. Their separation ranges from 0.28 to 83.61 mm. Each new pair shares an image coordinate. Its true depths and the hidden return remain ambiguous. Rotate to see the open seams. Keep the first view unaccepted.
+
+Reproduce from the private [earlier controls](#where-did-the-eyelid-go) without paid calls. The [review](h3_folds_review.py) rebuilds the three controls, reads the saved GLBs, projects them at both sampling rates and preserves the earlier measurements. The check verifies the pinned meshes, silhouettes, topology, overlap results, intersections and original scores.
+
+```sh
+export THRUM_OFFLINE=1
+.venv/bin/python proof/83-body/h3_folds_review.py
+.venv/bin/python proof/83-body/h3_folds_review.py --check
+.venv/bin/python -m unittest tests/test_body_front_folds.py tests/test_body_front_occlusion.py
+```
+
 ## Do more source pixels fix a smooth face?
 
 [Eye at two source sizes](http://127.0.0.1:5204/sculpt/?walk=8b8d4c375d43d82369a7b506793e6ef4a19f1ea3874baeb88feb18506aafa3d6&run=bounded&page=inputs&sensor=div1&field=normal&peer=normal&against=div8&region=head&x=-0.0248580&y=-0.4029356&z=20) · [Hands](http://127.0.0.1:5204/sculpt/?walk=8b8d4c375d43d82369a7b506793e6ef4a19f1ea3874baeb88feb18506aafa3d6&run=bounded&page=inputs&sensor=div1&field=normal&peer=normal&against=div8&region=hand0&x=-0.3535156&y=0.0409564&z=10) · [Smaller field of view](http://127.0.0.1:5204/sculpt/?walk=8b8d4c375d43d82369a7b506793e6ef4a19f1ea3874baeb88feb18506aafa3d6&run=bounded&page=inputs&sensor=tight&field=normal&peer=normal&against=div1&region=head&x=-0.0248580&y=-0.4029356&z=20) · [Measurements](front-response.json).
