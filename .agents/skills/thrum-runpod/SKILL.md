@@ -9,6 +9,8 @@ Start with the elapsed cost of the whole job. A successful image can be cheap wh
 
 ## Find the session
 
+The facial emphasis study uses `--take focus` on both controllers. Start with `THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_source_lease.py plan --take focus`. Check the signed sheet, pose and native 256 px square of the same sheet in that order. The extra slot has its own file digest and decoded pixel digest. No previous generation or unrelated portrait goes to this worker. Verify the return with `h3_focus.py focus --check`. The placement, timer and spend rules below still apply.
+
 The [one-photo studies](../../../proof/83-body/FRONT.md) use separate receipts. `--front` selects the original resolution experiment. `--native` selects the implementation and workflow checks. `--response` selects the 80 sampling and colour controls. All are sublimits inside the Orla budget. They never increase it.
 
 The [source controls](../../../proof/83-body/REALISM.md) bind each job to its own directory. `h3_source_lease.py plan` reviews the single retake staged from the original already on the response worker. Its `--subtle` and `--plain` plans select the two subsequent leases. For billing and termination with `h3_session.py`, use `--response`, `--source` and `--plain` respectively. Check the directory, price, remaining time and original digest before any transfer. The face condition is a crop made on the worker from the same covered photograph. Never recycle a closed receipt.

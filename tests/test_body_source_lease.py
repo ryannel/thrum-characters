@@ -25,6 +25,21 @@ def plan(worker):
 
 
 class SourceLease(unittest.TestCase):
+    def test_extra_face_belongs_to_the_sheet_and_adds_one_slot(self):
+        baseline=job.TAKES["axis"]
+        trial=job.TAKES["focus"]
+        self.assertEqual(trial.GUIDES,(*baseline.GUIDES,"detail.png"))
+        spec=trial.specification()
+        self.assertEqual(spec.pop("faceBox"),[259,50,515,306])
+        self.assertEqual(len(spec.pop("facePixels")),64)
+        self.assertEqual(spec["guides"].pop(),"detail.png")
+        spec["prompt"]=spec["prompt"].replace(
+            "<Picture 3> is a close-up of the same <Subject 1> from <Picture 1>. ","")
+        self.assertEqual(spec,baseline.specification())
+        self.assertEqual({k:trial.INPUTS[k] for k in baseline.GUIDES},baseline.INPUTS)
+        self.assertEqual(job.WORKERS[trial][1][-1],"h3_focus.py")
+        self.assertNotEqual(baseline.GRAPH,trial.GRAPH)
+
     def test_exposure_takes_keep_all_conditions_except_prompt(self):
         baseline=job.TAKES['bones']
         for worker in job.EXPOSURES.values():
@@ -149,8 +164,10 @@ class SourceLease(unittest.TestCase):
             self.assertNotIn(job.first.SOURCE,commands[-1][-1])
             for value in worker.INPUTS.values():
                 self.assertIn(value,commands[-1][-1])
-            hashes['signed.png']='changed'
-            call.reset_mock()
-            with self.assertRaises(ValueError):
-                job.run("submit",worker)
-            self.assertFalse(any(c.args[0][0]=="scp" for c in call.call_args_list))
+            for name in worker.GUIDES:
+                hashes[name]='changed'
+                call.reset_mock()
+                with self.assertRaises(ValueError):
+                    job.run("submit",worker)
+                self.assertFalse(any(c.args[0][0]=="scp" for c in call.call_args_list))
+                hashes[name]=worker.INPUTS[name]
