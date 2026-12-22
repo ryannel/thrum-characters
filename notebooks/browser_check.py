@@ -18,9 +18,10 @@ VIEWER = "http://127.0.0.1:5204/references/"
 def exercise(page, origin, external=False):
     target = "Elsewhere.ipynb" if external else "Demo.ipynb"
     page.goto(origin + "lab/tree/" + target)
-    title = "Other job" if external else "H3 Image studio"
-    page.locator("h1:visible", has_text=title).first.wait_for(timeout=20000)
-    page.locator(".jp-Notebook:visible .jp-MarkdownCell").first.click()
+    title = "Other job" if external else "Simulated rental"
+    first = page.locator(".jp-Notebook:visible .jp-MarkdownCell:visible").filter(has_text=title).first
+    first.wait_for(timeout=25000)
+    first.click()
     page.locator(".lm-MenuBar-itemLabel:visible", has_text="Run").first.click()
     page.locator(".lm-Menu-itemLabel:visible", has_text="Run All Cells").first.click()
     desk = page.locator(".orla-desk:visible").first
@@ -30,6 +31,7 @@ def exercise(page, origin, external=False):
     def verify(text, filename):
         print("Checking", text, flush=True)
         expect(go).to_have_text(text, timeout=30000)
+        expect(desk.get_by_text("Operation interrupted.", exact=False)).to_have_count(0)
         page.screenshot(path=OUT / (filename + ".png"))
 
     if external:
@@ -83,17 +85,59 @@ def exercise(page, origin, external=False):
     verify("Collect photo", "collect")
     go.click()
     verify("Open photo", "collected")
-    if desk.locator("select:visible option", has_text="Revised").count():
-        go.click()
-        desk.get_by_text("Archive example only.", exact=False).first.wait_for()
-        page.screenshot(path=OUT / "collected-review.png")
+    go.click()
+    verify("Measure photo", "measure")
+    options = desk.locator('input[type="checkbox"]:visible')
+    expect(options).to_have_count(1)
+    desk.locator("select:visible").first.select_option(label="Front · detail · 01234567 · photo")
+    expect(go).to_have_text("Open photo")
+    go.click()
+    expect(go).to_have_text("Measure photo")
+    expect(options).to_have_count(3)
+    options.nth(2).check()
+    options.nth(1).check()
+    expect(options.nth(2)).not_to_be_checked()
+    desk.get_by_text("193 MiB", exact=False).first.wait_for()
+    page.screenshot(path=OUT / "measure-offsets.png")
+    page.locator(".jp-SideBar.jp-mod-left .lm-TabBar-tab.lm-mod-current:visible").first.click()
+    page.set_viewport_size(dict(width=490, height=920))
+    expect(desk.get_by_text("Check four depth offsets on this front", exact=False)).to_be_visible()
+    expect(go).to_be_in_viewport()
+    assert desk.evaluate("el => el.scrollWidth <= el.clientWidth + 2")
+    page.screenshot(path=OUT / "narrow-measure.png")
+    page.set_viewport_size(dict(width=1420, height=1370))
+    page.locator(".jp-SideBar.jp-mod-left .lm-TabBar-tab:visible").first.click()
+    options.nth(2).check()
+    go.click()
+    verify("Check maps", "measuring")
+    go.click()
+    verify("Collect maps", "collect-maps")
+    go.click()
+    verify("Open photo", "maps-saved")
+    go.click()
+    verify("Keep this view", "mapped")
+    desk.get_by_text("Four offsets 3.00", exact=False).first.wait_for()
+    expect(desk.get_by_text("0 of 5 checked", exact=False)).to_be_visible()
+    expect(options).to_have_count(5)
+    for box in options.all():
+        box.check()
+    expect(desk.get_by_text("Write a short reason below.", exact=False)).to_be_visible()
+    desk.locator("textarea:visible").fill("Simulation only")
+    expect(desk.get_by_text("5 of 5 checked", exact=False)).to_be_visible()
+    go.click()
+    verify("Export set", "saved-front")
+    expect(desk.get_by_text("Kept Front for this reference set.", exact=False)).to_be_visible()
+    desk.locator("button:visible", has_text="Build first hollow").click()
+    desk.get_by_text("Compare face",exact=False).first.wait_for()
     desk.locator("button:visible", has_text="End rental").click()
     verify("Delete pod", "end")
     desk.locator("input[placeholder='Exact pod name']").fill("orla-demo")
     go.click()
     desk.get_by_text("Deletion verified.", exact=False).first.wait_for()
     page.screenshot(path=OUT / "deleted.png")
-    verify("Get live quote", "closed")
+    verify("Preview changes", "closed")
+    go.click()
+    verify("Get live quote", "new-camera")
     go.click()
     verify("Rent A100", "fallback")
     desk.locator("input[placeholder='Rent A100']").fill("Rent A40")
@@ -227,6 +271,26 @@ def inspect(browser, redirect, origin):
             }""")
             compare.screenshot(path=OUT / "viewer.png")
             compare.close()
+            for label, file, selector in (("One vs four offsets", "slopes", "body[data-ready=true]"),
+                                          ("Compare hollows", "hollows", "#desk[aria-busy=false]")):
+                # Optional private studies appear only if their reviewed files are installed.
+                study = studio.get_by_role("link", name=label, exact=False)
+                if not study.count():
+                    continue
+                step = "opening " + label
+                url = study.get_attribute("href")
+                assert url.startswith("http://127.0.0.1:5204/")
+                with page.expect_popup() as popup:
+                    study.click()
+                compare = popup.value
+                compare.wait_for_selector(selector, timeout=30000)
+                assert not compare.locator("#error").is_visible()
+                if file == "hollows":
+                    assert "run=confirm" in compare.url and "versus=joint" in compare.url
+                else:
+                    assert "geometry=" in compare.url and "l=slope" in compare.url and "r=slope" in compare.url
+                compare.screenshot(path=OUT / (file + ".png"))
+                compare.close()
         print("Verified JupyterLab in Chrome. Private screenshots in", OUT)
     except Exception as error:
         if page.url.startswith(origin) and "token=" not in page.url:
@@ -245,8 +309,8 @@ def run(command):
         write(work / "Orla.ipynb")
         for filename, external in (("Demo.ipynb", False), ("Elsewhere.ipynb", True)):
             demo = json.loads((HERE / "Orla.ipynb").read_bytes())
-            if external:
-                demo["cells"][0]["source"][0] = "# Orla · Other job\n"
+            title = "Other job" if external else "Simulated rental"
+            demo["cells"][0]["source"][0] = f"# Orla · {title}\n"
             source = demo["cells"][1]["source"]
             source.insert(-1, f"from widget_checks import SimulatedClient\nsimulation = SimulatedClient(orla, external={external})\n")
             (work / filename).write_text(json.dumps(demo))

@@ -68,10 +68,17 @@ def example(name):
 
 
 def windows(cache, path, frame):
-    record = d.read(path / "tiles.json")
+    offset = (path / "samples.json").is_file()
+    source = "samples" if offset else "tiles"
+    record = d.read(path / (source + ".json"))
     frame["tiles"] = record["sha256"]
-    with np.load(path / "tiles.npz", allow_pickle=False) as arrays, Image.open(path / "image.png") as original:
-        for suffix, region in record["regions"].items():
+    if offset:
+        from h3_capture_samples import SLOTS
+        regions = {k:dict(box=record["plan"]["jobs"]["normal"+k]["box"], size=[768,1024]) for k in SLOTS}
+    else:
+        regions = record["regions"]
+    with np.load(path / (source + ".npz"), allow_pickle=False) as arrays, Image.open(path / "image.png") as original:
+        for suffix, region in regions.items():
             x, y, r, b = region["box"]
             rgb = np.asarray(original.crop((x,y,r,b)).resize(tuple(region["size"]), Image.Resampling.LANCZOS))
             z = arrays["pointmap" + suffix][:,:,2]
@@ -133,8 +140,14 @@ def assemble(cache, name):
                 except ValueError as err:
                     frame["warning"] = str(err)
         frame["maps"] = meta["sha256"]
-        if (path / "tiles.json").exists():
+        if (path / "tiles.json").exists() or (path / "samples.json").exists():
             windows(cache, path, frame)
+        if (path / "samples.json").exists():
+            import h3_drive_front
+            try:
+                frame["offsets"] = h3_drive_front.inspect_offsets(cache, path, frame)
+            except ValueError as err:
+                frame["warning"] = "Could not register the four depth readings. " + str(err)
     return frame
 
 
@@ -169,13 +182,35 @@ def publish(names):
         links.update({"Depth + normals": href(key, first, region="Fit", l="depth", r="normal"),
                       "Upper edge": href(key, first, region="Torso", r="nearNormal"),
                       "Waist": href(key, first, region="Waist", l="nearDepth", r="nearNormal")})
+    if "offsets" in f:
+        import h3_drive_front
+        links.update(h3_drive_front.links(f["offsets"]))
+    if first == "Front" and mapped and len(names) == 1 and names[0] not in EXAMPLES:
+        import h3_drive_front
+        links.update(h3_drive_front.saved_hollow(names[0], key))
+    if names == ["feather48"]:
+        # Navigate to the reviewed example only when installed on this machine.
+        import h3_drive_front
+        control = d.read(d.h3.HERE / "studio-offsets.json")
+        offsets = control["measurements"]
+        keys = [offsets["index"], *offsets["keys"].values()]
+        if (f["source"] == control["source"] and
+                all((BANK / (k + ".json")).is_file() and d.h3.digest(BANK / (k + ".json")) == k for k in keys)):
+            links.update(h3_drive_front.links(offsets))
+        relief = d.read(d.h3.HERE / "feather-relief.json")
+        study = relief["review"]
+        report = BANK / (study["report"] + ".json")
+        if (f["source"] == relief["image"] and report.is_file() and d.h3.digest(report) == study["report"]):
+            links["Compare hollows"] = "http://127.0.0.1:5204/sculpt/?" + urlencode(dict(
+                walk=study["report"],run=study["run"],before=1,versus="joint",region="head",x=.001776,y=-.394886,z=6.5))
     for k, label, region in (("head", "Head", "Face"), ("hand", "Hand", "Hand"), ("other", "Other hand", "Other hand"),
                              ("footA", "Foot A", "Feet"), ("footB", "Foot B", "Feet")):
         if k + "Normal" in f["images"]:
             links[label] = href(key, first, region=region, l="normal", r=k+"Normal", follow=1)
     return dict(job=names[0], key=key, links=links, sha=f["source"], size=f["size"], mapped=mapped, missed=f.get("missed", []),
                 images=f["images"], edges=f.get("coverChecks", {}).get("_crop"), general=f.get("edge"),
-                warning=f.get("warning"), prompt=f["study"]["prompt"], example=names[0] in EXAMPLES)
+                warning=f.get("warning"), prompt=f["study"]["prompt"], example=names[0] in EXAMPLES,
+                offsets=f.get("offsets"), view=f["study"]["view"])
 
 
 def select(job, key, checks, note):
@@ -225,8 +260,8 @@ def export():
                 missing=[v for v in d.VIEWS if v not in choices], frames=records, files=pins, review=report["key"])
     payload = d.encode(data)
     path = d.put(d.HOME / "sets" / (d.sha(payload) + ".json"), payload)
-    replay(path)
-    return dict(path=str(path), links=report["links"], missing=data["missing"],
+    links = replay(path)
+    return dict(path=str(path), links=links, missing=data["missing"],
                 message=f"Verified {len(records)} private captures. {len(data['missing'])} core views remain.")
 
 
@@ -263,6 +298,9 @@ def replay(path):
         report = publish([r["job"] for r in data["frames"]])
         if report["key"] != data["review"]:
             raise ValueError("The rebuilt comparison changed")
+        if len(frames) > 1:
+            import h3_drive_front
+            report["links"].update(h3_drive_front.saved_hollow(data["front"], frames[0]["review"]))
         return report["links"]
     finally:
         h3_body.RAW = before

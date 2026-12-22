@@ -2656,10 +2656,14 @@ async function start(){
       continue
     }
     if(row.geometryStudy){
-      const f=row.frames.Front, common=row.stats.common, score=common.clear.centred
+      const f=row.frames.Front, grid=row.geometryStudy.triangleGrid
+      const score=grid?row.stats.triangle:row.stats.common.clear.centred
+      const size=grid||row.stats.common.size
       const detail=document.createElement('details'), summary=document.createElement('summary')
-      summary.textContent=row.h3Study+' · '+(100*score.within5/score.count).toFixed(1)+'% within 5° at '+common.size.join(' × ')
-      p.textContent=score.within5.toLocaleString()+' of '+score.count.toLocaleString()+' clear interior directions agree with depth slopes. These are predictions from one photograph.'
+      summary.textContent=row.h3Study+' · '+(100*score.within5/score.count).toFixed(1)+'% within 5° at '+size.join(' × ')
+      p.textContent=score.within5.toLocaleString()+' of '+score.count.toLocaleString()+
+        (grid?' interior directions agree with adjacent depth triangles.':' clear interior directions agree with depth slopes.')+
+        ' These are predictions from one photograph.'
       const fields=document.createElement('p')
       fields.textContent=f.study.prompt+' Source '+f.source+' · Maps '+f.maps
       detail.append(summary,p,fields)

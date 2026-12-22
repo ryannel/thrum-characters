@@ -89,8 +89,7 @@ def score(cache,item,tests,photo,check):
     return dict(build=token,mesh=row["glb"],regions=result)
 
 
-def combined(name="feather",check=False):
-    solver,photo,methods,archive,token,plan=review.build(name)
+def assemble(solver,photo,methods,archive,token,plan,*,check,sample_dir=None):
     src=read_build(BANK,archive)["frames"]["Front"]
     if (src["job"]!=solver.spec["job"] or src["source"]!=plan["image"] or src["maps"]!=plan["maps"]
             or src["size"]!=list(SIZE)):
@@ -98,7 +97,8 @@ def combined(name="feather",check=False):
     bank=Cache(BANK,False)
     cache=Cache(HOME,False)
     # Open only after the fit and publication of each model.
-    with np.load(solver.folder/"samples/samples.npz",allow_pickle=False) as data:
+    directory=solver.folder/"samples" if sample_dir is None else sample_dir
+    with np.load(directory/"samples.npz",allow_pickle=False) as data:
         tests={k:controls.prepare(solver.folder,data,plan,k) for k in detail.REGIONS}
     frames={"Front "+v[1]:native(bank,src,tests[k]) for k,v in detail.REGIONS.items()}
     crop=sealed(bank,dict(schema=1,frames=frames,samples=token))
@@ -115,12 +115,16 @@ def combined(name="feather",check=False):
                 front=dict(archive=archive,job=solver.spec["job"],order=list(methods),choice=choice,methods=methods,
                            wider=wider,samples=token,sensors=inputs,rangeChecks=records,contradictions=limits))
     report=sealed(bank,result)
-    evidence=dict(schema=1,report=report,archive=archive,run=choice,samples=token,
-                  input=plan["image"],controls=crop)
+    return dict(schema=1,report=report,archive=archive,run=choice,samples=token,
+                input=plan["image"],controls=crop)
+
+
+def combined(name="feather",check=False):
+    evidence=assemble(*review.build(name),check=check)
     if check and evidence!=review.read(review.HERE/(name+"-samples.json")):
         raise ValueError("Saved front evidence has changed")
     atomic(review.front.DEST/(name+"-samples.json"),encode(evidence))
-    print("http://127.0.0.1:5204/sculpt/?walk="+report+"&run="+choice)
+    print("http://127.0.0.1:5204/sculpt/?walk="+evidence["report"]+"&run="+evidence["run"])
 
 
 if __name__=="__main__":

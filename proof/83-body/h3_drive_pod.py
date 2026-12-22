@@ -231,6 +231,8 @@ def progress(link, session):
         return "SSH ready. Install the worker first."
     log = task["job"] + "-" + task["phase"] + ".log" if task else "setup.log"
     marker = "DRIVE_FINISHED" if task else "READY"
+    if task and "offsetWorker" in task:
+        marker = "OFFSETS_FINISHED"
     # Show only coarse progress, never an arbitrary remote log or an environment variable.
     ready = ("echo Ready" if task else
              "echo Ready $(($(stat -c %Y setup.log) - $(stat -c %Y setup.started)))")
@@ -240,6 +242,9 @@ def progress(link, session):
                    "else echo Working preparing; fi")
     elif task["phase"] == "render":
         working = f"if test -f {task['job']}/prompt_id; then echo Working queued; else echo Working preparing; fi"
+    elif "offsetWorker" in task:
+        working = (f"if grep -qsx DRIVE_FINISHED {log}; then echo Working offsets; "
+                   f"elif grep -qs 'Loaded pose' {log}; then echo Working pose; else echo Working preparing; fi")
     else:
         working = (f"if grep -qs 'Loaded pointmap' {log}; then echo Working pointmap; "
                    f"elif grep -qs 'Loaded normal' {log}; then echo Working normal; "
@@ -268,6 +273,8 @@ def progress(link, session):
         return "Preparing the worker and checking dependencies."
     if elapsed == "queued":
         return "ComfyUI accepted the graph and is processing the photograph."
+    if elapsed == "offsets":
+        return "Standard maps complete. Measuring four depth offsets, extra windows and wider checks."
     if elapsed in ("pose", "normal", "pointmap"):
         return "Measuring " + {"pose":"the pose", "normal":"surface normals", "pointmap":"relative depth"}[elapsed] + "."
     return "In progress · " + (task["phase"] if task else "installing base weights")
@@ -299,7 +306,7 @@ def check_task(session, phase, job, inspected, confirm):
     return plan
 
 
-def start_task(link, session, phase, plan, detail=False):
+def start_task(link, session, phase, plan, detail=False, offsets=False):
     if progress(link, session) != "Ready to render.":
         raise ValueError("Check setup first")
     job = plan["job"]
@@ -310,6 +317,10 @@ def start_task(link, session, phase, plan, detail=False):
     started = time.monotonic()
     link.send([path / "plan.json"], job + ".json")
     hashes = {job + ".json": d.h3.digest(path / "plan.json")}
+    if offsets:
+        extra = d.offset_worker()
+        link.send([d.h3.HERE / k for k in extra])
+        hashes.update(extra)
     if phase == "render":
         link.call("test ! -e " + job)
         link.send([path / "inputs" / k for k in plan["study"]["guides"]], "ComfyUI/input/")
@@ -323,13 +334,16 @@ def start_task(link, session, phase, plan, detail=False):
     link.call(guard(hashes))
     transfer = round(time.monotonic() - started, 3)
     # Re-check the live provider clock after large transfers. Mark before the only launch.
-    control.verify(active=True, single="submit" if phase == "render" else "geometry")
+    control.verify(active=True, single="submit" if phase == "render" else None if offsets else "geometry")
     task = dict(job=job, phase=phase, session=session.name, when=control.now().isoformat(),
                 detail=phase == "measure" and detail is True, uploadSeconds=transfer)
+    if offsets:
+        task["offsetWorker"] = extra
     d.put(receipt, d.encode(task))
     d.put(session / "pending.json", d.encode(task))
     step = "detail" if task["detail"] else phase
-    link.call(f"test ! -e {log} && (nohup env/bin/python -u h3_drive_worker.py {job} {step} "
+    command = f"h3_drive_offsets.py {job}" if offsets else f"h3_drive_worker.py {job} {step}"
+    link.call(f"test ! -e {log} && (nohup env/bin/python -u {command} "
               f">{log} 2>&1 </dev/null &)")
     return "Submitted once. Use Check progress, then Collect."
 
@@ -343,7 +357,8 @@ def collect(link, session):
     if d.read(path / (task["phase"] + ".json")) != task:
         raise ValueError("Mismatched pending receipts")
     maps = task["phase"] == "measure"
-    files = (d.TILES + d.MAPS if task.get("detail") else d.MAPS) if maps else d.RENDER
+    windows = d.SAMPLES if "offsetWorker" in task else d.TILES
+    files = (windows + d.MAPS if task.get("detail") else d.MAPS) if maps else d.RENDER
     if progress(link, session) != "Ready to collect.":
         raise ValueError("No complete return yet. Check progress.")
     with tempfile.TemporaryDirectory(dir=path) as temp:
@@ -365,7 +380,10 @@ def collect(link, session):
         times["setup"] = worker["setupSeconds"]
     if maps:
         times.update(d.read(path / "fields.json")["seconds"])
-        if task["detail"]:
+        if "offsetWorker" in task:
+            results = d.read(path / "samples.json")["items"]
+            times["samples"] = round(sum(v["seconds"] for v in results.values()), 3)
+        elif task["detail"]:
             times["windows"] = round(sum(d.read(path / "tiles.json")["seconds"].values()), 3)
     else:
         times["render"] = d.read(path / "receipt.json")["seconds"]
@@ -402,9 +420,11 @@ def dismiss(link, session, confirm):
     return "Failed attempt retained. Prepare a different take or delete the pod."
 
 
-def run(action, *, session=None, ticket="", confirm="", job=None, inspected=None, discard=False, detail=False):
+def run(action, *, session=None, ticket="", confirm="", job=None, inspected=None, discard=False, detail=False, offsets=False):
     if os.getenv("THRUM_OFFLINE") or action not in ONLINE:
         raise ValueError("Online pod actions are disabled")
+    if type(offsets) is not bool or offsets and (action != "measure" or detail is not True):
+        raise ValueError("Choose extra windows to include the four depth offsets")
     if action in ("quote", "start"):
         return placement(action, ticket, confirm)
     path = current()
@@ -428,18 +448,20 @@ def run(action, *, session=None, ticket="", confirm="", job=None, inspected=None
             plan = check_task(path, action, job, inspected, confirm)
             if action == "measure" and detail and plan["study"]["size"] != list(d.h3.SIZE):
                 raise ValueError("Extra head, hand and foot windows require a Detail capture")
+            if offsets and plan["study"]["view"] != "front":
+                raise ValueError("Use four offsets only on the Detail front")
         if action == "install" and (path / "worker.json").exists():
             raise ValueError("Setup already requested. Check progress.")
         active = action in ("renew", "install", "render", "measure")
         endpoint = control.verify(active=active, renew=action == "renew",
-                                  single={"render": "submit", "measure": "geometry"}.get(action))
+                                  single=None if offsets else {"render": "submit", "measure": "geometry"}.get(action))
         if action in ("status", "renew"):
             return dict(message="Updated provider clock and spend.")
         link = Connection(endpoint, path)
         if action == "install":
             note = install(link, path)
         elif action in ("render", "measure"):
-            note = start_task(link, path, action, plan, detail)
+            note = start_task(link, path, action, plan, detail, offsets)
         elif action == "progress":
             note = progress(link, path)
         elif action == "interrupt":

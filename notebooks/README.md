@@ -58,9 +58,21 @@ and briefs. The signed design stays unchanged.
 
 **Saved takes** opens local photos, the submitted prompt, measurements and
 comparison links. Archive examples are read-only. For a new covered photo,
-approve **Measure photo** separately while the pod is ready. This estimates
-pose, depth and normals for the full frame and torso. Detail offers extra
-windows for head, hands and feet. Check progress and collect the maps.
+use **Measure photo** separately while the pod is ready. The default checks
+pose, depth and normals on the full frame and torso. Choose the options
+before submitting. There is only one measurement job per take.
+
+- A **Detail** capture can also measure the head, hands and feet from that
+  same photo. This adds ten predictions.
+- For a **Detail front**, tick **Include head, hands and feet** and then
+  **Check four depth offsets on this front** for the most useful comparison.
+  The second choice includes those five regions and adds up to 21 predictions
+  in total beyond the standard maps. It returns about 193 MiB of extra data.
+  Leave at least eight minutes on the pod clock. Changing either option
+  clears the measurement confirmation.
+- Confirm the covered photo, then choose **Measure photo → Check maps →
+  Collect maps → Open photo**. End the rental once you have the files.
+  You can return to them through **Saved takes**.
 
 Complete the five review checks and enter a reason to **Keep this view**.
 Keep a covered front before rendering the other angles. Each camera uses
@@ -68,6 +80,22 @@ that front for likeness and lighting. You can preview any pose before
 choosing a front. **Save set → Export set** saves a private manifest, missing
 views and a viewer link. Export before choosing a different front, which
 starts a new selection. **Verify offline** rebuilds the saved comparison.
+
+## Inspect a first hollow
+
+To try this without a pod, open **Saved takes → Revised** and choose
+[One vs four offsets](http://127.0.0.1:5204/references/?person=orla&geometry=4205f20f75b859fe85d8dfa4b9888040063cb49b10dd3c212b016f4b8ce254f4&a=2aed81a3f0329f21027316df5191024d212d3ad5bee877b3978d264b35d8fe6e&b=010d9944ebe086615cf8c6343a0364c02a2bc472bcc2ccd130f982c4ca1c59dc&region=Face&l=slope&r=slope)
+or **Compare hollows**. The first link compares the surface directions implied
+by depth. Use **Four offsets vs normal** to see how closely they agree with
+the normal prediction. Both come from one photo. They can share errors.
+
+For your own kept **Detail front**, choose **Save set → Build first hollow**.
+The notebook reloads the photograph and fields on this computer and checks
+each exported surface in the original camera. Allow a few minutes. Open
+**Front and clay**, **Compare face** or **Quality**. Without four offsets
+you get two whole-frame fits. With them you also get a fit to the combined
+depth and a fine-detail pass checked against wider crops. A comparison never
+locks the camera or changes your signed design.
 
 ## Reconnect and verify
 
@@ -96,4 +124,6 @@ THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_drive.py --replay HASH
 
 Replace `HASH` with the saved manifest filename without `.json`. Set
 `THRUM_DRIVE_ARCHIVE=1` for the additional private archive integration test
-when the historical captures are available.
+when the historical captures are available. Also set `THRUM_DRIVE_SCULPT=1`
+to verify the exported surfaces in a temporary bank. The optional example
+links appear after [rebuilding the private control](../proof/83-body/REVISED-FRONT.md#studio-replay).

@@ -3,6 +3,7 @@ import base64
 from contextlib import redirect_stdout
 from datetime import datetime, timedelta, timezone
 import io
+import json
 import os
 from pathlib import Path
 import shutil
@@ -113,7 +114,8 @@ class Transport:
             (local / "receipt.json").write_bytes(d.encode(record))
         elif self.archived:
             for file in files:
-                shutil.copyfile(ARCHIVE / "observations" / file, local / file)
+                base = ARCHIVE.parent.parent / "turn/feather48/samples" if file in d.SAMPLES else ARCHIVE / "observations"
+                shutil.copyfile(base / file, local / file)
         else:
             # Exercise the real map verifier, including the foreground control and registered grids.
             record = d.read(d.folder(name) / "receipt.json")
@@ -142,8 +144,9 @@ class Notebook(unittest.TestCase):
             self.enterContext(patch.object(module, "api", self.provider.request))
         self.enterContext(patch.object(pods, "Connection", return_value=self.link))
         self.enterContext(patch.object(controller, "estimate", lambda: pod_spend.estimate(self.base)))
-        self.enterContext(patch.object(controller.sp, "run", self.fake_keygen))
-        if self._testMethodName != "test_private_archived_turn":
+        # Leave subprocess.run intact for the local projector and native build checks.
+        self.enterContext(patch.object(controller, "sp", run=self.fake_keygen))
+        if not self._testMethodName.startswith("test_private_archived"):
             self.enterContext(patch.object(d, "assets", self.fake_assets))
             self.enterContext(patch.object(d, "pose", self.fake_pose))
         past = self.base / "orbit"
@@ -428,6 +431,39 @@ class Notebook(unittest.TestCase):
                 review.replay(path)
         self.assertEqual(self.provider.calls, calls)
 
+    def test_face_links_unchanged_after_sorted_receipt(self):
+        import h3_drive_front as view
+        point = dict(x=.02, y=-.40, z=6.5, region="head")
+        for key in ("joint", "confirm"):
+            pin = dict(report="a"*64, run=key)
+            methods = {key:dict(quality="b"*64)}
+            original = view.sculpt_links(pin, methods, point)
+            restored = view.sculpt_links(pin, methods, json.loads(d.encode(point)))
+            self.assertEqual(original, restored)
+            self.assertEqual(parse_qs(urlsplit(original["Quality"]).query)["qa"], ["b"*64])
+
+    def test_offsets_only_on_confirmed_detail_front_and_never_early_completion(self):
+        plan = d.prepare()
+        self.rent()
+        before = len(self.link.sent)
+        with self.assertRaisesRegex(ValueError, "extra windows"):
+            self.online("render", job=plan["job"], session=self.session, offsets=True, confirm=plan["graph"])
+        self.assertEqual(len(self.link.sent), before)
+        self.launch(plan)
+        self.online("collect", session=self.session)
+        sha = d.h3.digest(d.folder(plan["job"]) / "image.png")
+        for detail, match in [(True, "Detail"), (False, "extra windows")]:
+            with self.assertRaisesRegex(ValueError, match):
+                self.online("measure", session=self.session, job=plan["job"], inspected=sha,
+                            confirm=sha, detail=detail, offsets=True)
+        self.assertFalse((d.folder(plan["job"]) / "measure.json").exists())
+        self.assertFalse(pods.pending(pods.current()))
+        fake = dict(phase="measure", job=plan["job"], offsetWorker=d.offset_worker())
+        with patch.object(pods, "pending", return_value=fake):
+            self.link.state = "Working offsets"
+            self.assertIn("four depth", pods.progress(self.link, pods.current()))
+            self.assertIn("grep -qsx OFFSETS_FINISHED", self.link.commands[-1])
+
     def test_continuous_swim_top_and_briefs_are_measured_separately(self):
         mask = np.zeros((320, 260), bool)
         mask[35:105, 50:210] = True
@@ -454,6 +490,13 @@ class Notebook(unittest.TestCase):
 
     @unittest.skipUnless(os.getenv("THRUM_DRIVE_ARCHIVE") == "1", "Optional private archive integration")
     def test_private_archived_turn(self):
+        self.archive_case(False)
+
+    @unittest.skipUnless(os.getenv("THRUM_DRIVE_ARCHIVE") == "1", "Optional private archive integration")
+    def test_private_archived_offsets(self):
+        self.archive_case(True)
+
+    def archive_case(self, offsets):
         # Exercise the real receivers, maps, comparisons and sculpt handoff on a private
         # fixture. No invented receipts enter the working bank or any exported result.
         self.link.archived = True
@@ -468,7 +511,11 @@ class Notebook(unittest.TestCase):
         self.online("collect", session=self.session)
         photo = drive.review(plan["job"])["review"]
         self.assertFalse(photo["mapped"])
-        self.online("measure", session=self.session, job=plan["job"], inspected=photo["sha"], confirm=photo["sha"])
+        self.online("measure", session=self.session, job=plan["job"], inspected=photo["sha"], confirm=photo["sha"],
+                    detail=offsets, offsets=offsets)
+        if offsets:
+            self.assertIn("h3_drive_offsets.py", self.link.commands[-1])
+            self.assertEqual(set(self.link.sent[-1][0]), set(d.offset_worker()))
         self.online("collect", session=self.session)
         self.online("delete", session=self.session, confirm=pods.snapshot()["name"])
         calls = self.provider.calls.copy()
@@ -476,10 +523,64 @@ class Notebook(unittest.TestCase):
         self.assertTrue(mapped["mapped"])
         self.assertIn("Waist", mapped["edges"])
         self.assertEqual(mapped["sha"], control["sha256"])
+        if offsets:
+            self.assertIn("One vs four offsets", mapped["links"])
+            self.assertIn("Four offsets vs normal", mapped["links"])
+            self.assertIn("Head", mapped["links"])
+            self.assertIn("Other hand", mapped["links"])
+            self.assertEqual(mapped["offsets"]["single"]["count"],112163)
+            self.assertAlmostEqual(mapped["offsets"]["four"]["median"],2.8691,places=3)
+            self.assertTrue(set(d.SAMPLES) <= set(d.pins(plan["job"])))
+            self.assertFalse(set(d.TILES) & set(d.pins(plan["job"])))
+        else:
+            self.assertIsNone(mapped["offsets"])
         review.select(plan["job"], mapped["key"], review.CHECKS, "temporary local simulation")
         path = Path(review.export()["path"])
         self.assertEqual(review.replay(path), mapped["links"])
         self.assertEqual(self.provider.calls, calls)
+        if os.getenv("THRUM_DRIVE_SCULPT") == "1":
+            self.hollow_case(plan["job"], offsets, path)
+        if offsets:
+            book = d.folder(plan["job"]) / "samples.json"
+            meta = d.read(book)
+            meta["plan"]["jobs"]["pointmap1"]["dx"] = 0
+            book.write_bytes(d.encode(meta))
+            with self.assertRaisesRegex(ValueError,"source, plan"):
+                d.verified(plan["job"], maps=True)
+
+    def hollow_case(self, job, offsets, path):
+        # Isolate test manifests, exports and caches. No provider or new observations.
+        import h3_sample_audit as audit
+        import h3_front_branch as branch
+        import h3_drive_front as view
+        home = self.base / "sculpt"
+        with patch.object(audit, "BANK", review.bank.BANK), patch.object(audit, "HOME", home), \
+                patch.object(branch, "HOME", home), patch.object(audit.review.front, "HOME", home):
+            before = self.provider.calls.copy()
+            result = drive.dispatch("hollow",dict(job=job))
+            self.assertEqual(self.provider.calls,before)
+            qs = parse_qs(urlsplit(result["links"]["Compare face"]).query)
+            self.assertEqual(qs["run"],["confirm" if offsets else "joint"])
+            self.assertEqual(qs["versus"],["joint" if offsets else "previous"])
+            saved = audit.read_build(review.bank.BANK,qs["walk"][0])["front"]
+            self.assertEqual(saved["order"],["previous","joint"] + (["four","confirm"] if offsets else []))
+            self.assertEqual(saved["methods"]["joint"]["valid"],624446)
+            self.assertEqual(saved["methods"]["joint"]["depth"][0],408626)
+            if offsets:
+                self.assertEqual(saved["methods"]["confirm"]["depth"][0],320329)
+                self.assertEqual(saved["wider"]["confirm"]["regions"]["head"]["count"],148309)
+            self.assertEqual(saved["job"],job)
+            receipt = d.folder(job) / ("hollow-"+qs["walk"][0]+".json")
+            self.assertEqual(d.read(receipt)["inputs"],d.pins(job))
+            self.assertFalse("relief" in saved)  # No hard-coded landmarks from another take.
+            self.assertEqual(view.saved_hollow(job, "x"*64), {})
+            recovered = review.replay(path)
+            for title, url in result["links"].items():
+                self.assertEqual(recovered[title], url)
+            self.assertEqual(self.provider.calls, before)
+            model = audit.read_build(home, saved["methods"]["joint"]["build"])
+            (home / "review" / model["glb"]).write_bytes(b"damaged temporary export")
+            self.assertEqual(view.saved_hollow(job, saved["archive"]), {})
 
 
 if __name__ == "__main__":

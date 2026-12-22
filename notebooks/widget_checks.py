@@ -13,6 +13,7 @@ class SimulatedClient:
         self.local = studio.client
         self.plan = studio.plan
         self.job = self.plan["job"]
+        self.detail_job = "drive_front_0123456701234567"
         self.calls = []
         self.fallback = False
         self.ready_steps = 0
@@ -81,20 +82,58 @@ class SimulatedClient:
             p.update(active=dict(job=self.job, phase="render", when=stamp(-1)))
             self.data["takes"][0]["step"] = 3
             return dict(deepcopy(self.data), message="Submitted once.")
+        elif action == "measure":
+            assert args == dict(job=self.detail_job, session="simulated", inspected="test-photo",
+                                confirm="test-photo", offsets=True, detail=True)
+            p.update(active=dict(job=self.detail_job, phase="measure", when=stamp(-1)))
+            self.data["takes"][1]["step"] = 1
+            return dict(deepcopy(self.data), message="Simulated measurements submitted.")
         elif action == "collect":
+            maps = p["active"]["phase"] == "measure"
             p.update(active=None)
-            self.data["takes"][0]["step"] = 2
-            return dict(deepcopy(self.data), job=self.job, message="Photo and graph verified and saved.")
+            if maps:
+                self.data["takes"][1]["step"] = 0
+            else:
+                self.data["takes"][0]["step"] = 2
+                self.data["takes"].append(dict(job=self.detail_job,label="Front",view="front",resolution="detail",step=2))
+            return dict(deepcopy(self.data), job=self.detail_job if maps else self.job,
+                        message="Simulated maps saved." if maps else "Photo and graph verified and saved.")
         elif action == "review":
+            if args["job"] in (self.job, self.detail_job):
+                # Exercise a separate, simulated 47.6 MP front return. Do not copy
+                # private example pixels or create a reviewable take in its name.
+                detail = args["job"] == self.detail_job
+                mapped = self.data["takes"][int(detail)]["step"] == 0
+                row = dict(job=args["job"], key="ticket", view="front",
+                           size=[5632,8448] if detail else [1664,2496], sha="test-photo", example=False,
+                           mapped=mapped, warning=None, links={}, missed=[], prompt="Simulation only")
+                if mapped:
+                    row["offsets"] = dict(single=dict(count=100, median=12.), four=dict(count=100,median=3.))
+                return dict(deepcopy(self.data), review=row, images=[])
             row = self.local(root, "review", job="feather48")
             return dict(deepcopy(self.data), review=row["review"], images=row["images"])
+        elif action == "select":
+            assert args["job"] == self.detail_job and len(args["checks"]) == 5 and args["note"]
+            self.data["kept"] = {"front":self.detail_job}
+            return dict(deepcopy(self.data), message="Kept Front for this reference set. The sculpt is still unlocked.")
+        elif action == "hollow":
+            assert args == dict(job=self.detail_job)
+            return dict(deepcopy(self.data),links={"Compare face":"http://127.0.0.1:5204/sculpt/"},message="Simulation complete.")
+        elif action == "prepare":
+            assert args["view"] == "left45" and self.data["kept"]["front"] == self.detail_job
+            plan = deepcopy(self.plan)
+            plan["job"] = "drive_left45_0123456701234567"
+            plan["options"] = args
+            plan["study"].update(angle=[45, 0], prompt="Simulation only")
+            self.data["takes"].append(dict(job=plan["job"], label="Left 45°", view="left45",
+                                           resolution=args["resolution"], step=4))
+            return dict(deepcopy(self.data), plan=plan, images=[])
         elif action == "delete":
             assert args == dict(confirm="orla-demo", discard=False, session="simulated")
             p.update(session=None, name=None, active=None, state="Closed", setup="Idle", eligible=True)
             p.pop("pod")
             p["ledger"]["open"] = []
             self.fallback = True
-            self.data["takes"][0]["step"] = 4
             return dict(deepcopy(self.data), message="Deletion verified.")
         elif action in ("live", "open"):
             return deepcopy(self.data)
@@ -116,6 +155,7 @@ def simulate(studio):
     def advance(key):
         assert studio.next_action == key and not studio.go.disabled, (key, studio.next_action)
         studio.go.click()
+        assert "Operation interrupted" not in studio.notice.value, key
 
     advance("quote")
     studio.confirm.value = "Rent A40"
@@ -150,13 +190,43 @@ def simulate(studio):
     assert studio.go.description == "Collect photo"
     advance("collect")
     assert studio.saved.value == fixture.job and studio.mode == "review"
+    advance("review")
+    assert studio.next_action == "measure"
+    assert studio.offsets.layout.display == "none"
+    studio.saved.value = fixture.detail_job
+    advance("review")
+    assert studio.offsets.layout.display != "none" and not studio.offsets.value
+    studio.measure_consent.value = True
+    studio.offsets.value = True
+    assert not studio.measure_consent.value and "193 MiB" in studio.measure_hint.value
+    studio.detail.value = False
+    assert not studio.offsets.value and studio.offsets.layout.display == "none"
+    studio.detail.value = studio.offsets.value = True
+    studio.measure_consent.value = True
+    advance("measure")
+    advance("progress")
+    advance("collect")
+    advance("review")
+    assert studio.next_action == "select" and "Four offsets 3.00" in studio.result.value
+    for box in studio.checks.values():
+        box.value = True
+    studio.reason.value = "Simulation only"
+    advance("select")
+    assert studio.mode == "finish" and not studio.buttons["hollow"].disabled
+    assert "Kept Front" in studio.quality_note.value
+    studio.buttons["hollow"].click()
+    assert "Compare face" in studio.hollow_links.value
     studio.links["end"].click()
     studio.owner.value = "orla-demo"
     advance("delete")
     assert studio.buttons["delete"].disabled and "Deletion verified" in studio.finish_note.value
     assert [action for action, _ in fixture.calls] == [
         "quote", "quote", "quote", "start", "status", "install", "progress", "progress",
-        "render", "progress", "collect", "delete"]
+        "render", "progress", "collect", "review", "review", "measure", "progress", "collect", "review",
+        "select", "hollow", "delete"]
+    assert studio.kept.get("front") == fixture.detail_job
+    advance("prepare")
+    assert "Simulation only" in studio.transfer.value
     advance("quote")
     assert studio.go.description == "Rent A100"
     assert "CA-MTL-3" in studio.quote.value and "42 min" in studio.quote.value

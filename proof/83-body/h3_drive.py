@@ -15,7 +15,7 @@ from PIL import Image
 import h3_drive_plan as d
 import h3_drive_pod as pods
 
-LOCAL = {"open", "guide", "prepare", "review", "select", "export", "replay", "restore", "add"}
+LOCAL = {"open", "guide", "prepare", "review", "select", "export", "replay", "restore", "add", "hollow"}
 LABELS = {"signed.png": "Approved sheet", "panel.png": "Approved front", "detail.png": "Native crop",
           "pose.png": "Pose + camera", "front.png": "Selected covered front",
           "local.png": "Local Orla face"}
@@ -109,6 +109,9 @@ def local(action, params):
         return preview(d.signed_plan(params["job"]))
     if action == "review":
         return review(params["job"])
+    if action == "hollow":
+        from h3_drive_front import build
+        return build(params["job"])
     import h3_drive_review as inspector
     if action == "export":
         return inspector.export()

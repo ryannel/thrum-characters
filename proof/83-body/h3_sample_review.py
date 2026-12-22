@@ -35,13 +35,19 @@ def build(name):
             previous["studies"]["orbitSelected"]!=archive):
         raise ValueError("Check original two methods and photo")
     methods = {k:previous["front"]["methods"][k] for k in previous["front"]["order"]}
+    add_measurements(cache,photo,frame,pins,evidence,archive,token,solver,methods)
+    return solver,photo,methods,archive,token,plan
+
+
+def add_measurements(cache,photo,frame,pins,evidence,archive,token,solver,methods,selected=None):
     inputs = {k:digest(HERE/k) for k in ("h3_capture_fit.py","h3_front_observe.py","h3_local.py")}
     deps = dict(samples=token,code=inputs)
     for method,description in fit.METHODS.items():
+        if selected is not None and method not in selected:
+            continue
         trial = dict(dependencies=deps,description=description)
         methods[method] = front.build(cache,photo,frame,pins,evidence,method,archive,
                                       trial=trial,solver=solver.solve)
-    return solver,photo,methods,archive,token,plan
 
 
 if __name__=="__main__":

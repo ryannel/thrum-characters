@@ -48,10 +48,22 @@ def flag(message, color=TEAL):
 
 
 def links(entries):
-    return '<div style="display:flex;flex-wrap:wrap;gap:7px">' + "".join(
-        f'<a style="color:white;background:{TEAL};text-decoration:none;padding:6px 11px;border-radius:4px" '
-        f'target="_blank" rel="noopener" href="{esc(url)}">{esc(name)} ↗</a>'
-        for name, url in entries.items() if url.startswith("http://127.0.0.1:5204/")) + "</div>"
+    """Keep the original, geometry and area checks easy to scan, even on a narrow screen."""
+    groups = {"Photo": [], "Shape": [], "Details": [], "Sculpt": []}
+    for name, url in entries.items():
+        if not url.startswith("http://127.0.0.1:5204/"):
+            continue
+        if "/sculpt/" in url:
+            group = "Sculpt"
+        elif name in ("Design", "Face", "Pose + prompt"):
+            group = "Photo"
+        elif name in ("Depth + normals", "One vs four offsets", "Four offsets vs normal"):
+            group = "Shape"
+        else:
+            group = "Details"
+        groups[group].append(f'<a target="_blank" rel="noopener" href="{esc(url)}">{esc(name)} ↗</a>')
+    return "".join(f'<div class="orla-viewers"><b>{title}</b>{"".join(items)}</div>'
+                   for title, items in groups.items() if items)
 
 
 def gallery(images):
@@ -100,7 +112,7 @@ def request(root, action, **params):
     env = dict(os.environ, PYTHONNOUSERSITE="1")
     for key in ("RUNPOD_API_KEY","JUPYTER_TOKEN","GOOGLE_API_KEY","GEMINI_API_KEY","PYTHONPATH"):
         env.pop(key, None)
-    if action in ("open", "guide", "prepare", "restore", "select", "review", "export", "replay", "add"):
+    if action in ("open", "guide", "prepare", "restore", "select", "review", "export", "replay", "add", "hollow"):
         env["THRUM_OFFLINE"] = "1"
     result = sp.run([root / ".venv/bin/python", script, "--request"], cwd=root, env=env, text=True,
                     input=json.dumps(dict(action=action, params=params)), capture_output=True, timeout=800)
@@ -151,11 +163,12 @@ class Studio:
             return
         self.busy = True
         self.enable()
-        self.go.description = "Working…"
+        self.go.description = "Building front…" if action == "hollow" else "Working…"
         if action == "quote":
             self.offer = None
             self.confirm.value = self.quote.value = ""
-        output.value = flag("Working…")
+        output.value = flag("Rebuilding the first hollow locally and checking the exported surfaces. "
+                            "Allow a few minutes." if action == "hollow" else "Working…")
         try:
             if action in ("status","recover","renew","install","progress","collect","interrupt","render","measure","delete","dismiss"):
                 params.update(session=self.pod["session"])
@@ -213,14 +226,17 @@ class Studio:
                 self.mode = "review"
                 self.quality_note.value = flag(esc(response["message"]))
             if action == "select":
+                first = self.takes[params["job"]]["view"] == "front"
                 self.clear_review()
                 self.plan = None
                 self.consent.value = False
-                self.mode = "camera"
+                self.mode = "finish" if first else "camera"
                 next_view = next((k for k in self.views if k not in self.kept), "front")
                 self.camera.value = next_view
                 self.transfer.value = flag("Selection saved. Preview your next camera.")
                 output.value = flag(esc(response["message"]))
+            if action == "hollow":
+                self.hollow_links.value = links(response["links"])
             if action in ("replay", "export"):
                 self.exported.value = links(response["links"]) + (
                     flag("Manifest · " + esc(response["path"])) if response.get("path") else "")
@@ -381,6 +397,7 @@ class Studio:
         self.enable()
 
     def show_plan(self, data, restore=False):
+        self.plan = None
         plan = data["plan"]
         fields = plan["options"]
         self.consent.value = False
@@ -390,7 +407,6 @@ class Studio:
                                 ("likeness", self.look), ("light", self.light), ("direction", self.direction),
                                 ("face_ref", self.face_ref), ("pose_ref", self.pose_ref)):
                 widget.value = fields[key]
-        self.plan = plan
         self.plans.value = plan["job"]
         s = plan["study"]
         yaw, pitch = s["angle"]
@@ -402,15 +418,21 @@ class Studio:
             f'<details><summary>Take {plan["job"][-8:]} · Graph and input hashes</summary>'
             f'<code style="font-size:11px;word-break:break-all">{esc(plan["job"])}<br>Graph · {plan["graph"]}'
             f'<br>{hashes}</code></details>')
+        self.plan = plan
 
     def make_inspector(self):
         self.saved = choose([], 335)
         self.saved.observe(self.clear_review, "value")
-        self.detail = w.Checkbox(description="Include head, hands and feet", value=True, indent=False)
+        self.detail = w.Checkbox(description="Include head, hands and feet", value=True, indent=False,
+                                 layout=w.Layout(width="100%"))
+        self.offsets = w.Checkbox(description="Check four depth offsets on this front", value=False, indent=False,
+                                  layout=w.Layout(width="100%"))
+        self.measure_hint = w.HTML()
         self.measure_consent = w.Checkbox(description="I reviewed this covered image and can send it for measurement.",
                                           indent=False, layout=w.Layout(width="100%"))
         self.measure_consent.observe(lambda _: self.enable(), "value")
-        self.detail.observe(lambda _: setattr(self.measure_consent, "value", False), "value")
+        for box in (self.detail, self.offsets):
+            box.observe(self.measure_options, "value")
         self.checks = {}
         for tag, text in (("identity", "Face, expression, hairlessness and proportions match"),
                           ("pose", "Camera, stance, hands and feet match"),
@@ -424,19 +446,31 @@ class Studio:
         self.reason.observe(lambda _: self.enable(), "value")
         b, n = self.button, self.quality_note
         b("review", "Open take", "review", n, lambda: dict(job=self.saved.value))
-        self.measure_panel = column(label("Estimate pose, depth and normals with Sapiens2"),
-            w.HTML("One measurement job, no new photograph or retries. Allow several minutes for downloads "
-                   "and processing. Extra windows add about a minute on Detail."),
-            self.detail, self.measure_consent)
+        self.measure_panel = column(self.detail, self.offsets, self.measure_hint, self.measure_consent)
         b("measure", "Measure photo", "measure", n, lambda: dict(
-            job=self.inspected["job"], inspected=self.inspected["sha"], detail=self.detail.value,
+            job=self.inspected["job"], inspected=self.inspected["sha"], detail=self.detail.value, offsets=self.offsets.value,
             confirm=self.inspected["sha"] if self.measure_consent.value else ""))
-        self.keep_panel = column(label("Choose this camera"), *self.checks.values(), self.reason,
-            w.HTML("Choosing a different front starts a new set. Export the current set first to keep its viewer link."))
+        self.replace_note = w.HTML()
+        self.keep_panel = column(label("Choose this camera"), *self.checks.values(), self.reason, self.replace_note)
         b("select", "Keep this view", "select", n, lambda: dict(
             job=self.inspected["job"], key=self.inspected["key"], note=self.reason.value,
             checks=[k for k, item in self.checks.items() if item.value]))
-        self.inspector = column(line(label("Take"), self.saved), self.result, self.measure_panel, self.keep_panel)
+        self.inspector = column(line(label("Take"), self.saved), self.result, self.keep_panel)
+
+    def measure_options(self, *_):
+        self.measure_consent.value = False
+        can = self.detail.value and (self.inspected or {}).get("view") == "front"
+        self.offsets.layout.display = "" if can else "none"
+        if not can:
+            self.offsets.value = False
+        note = ("One job on the GPU. Sapiens2 estimates pose, depth and normals. "
+                "Allow several minutes for setup and transfer. No new photograph or retries.")
+        if self.offsets.value:
+            note += ("<br><b>Four offsets</b> · 21 extra predictions including the five regions and their wider checks. "
+                     "About 193 MiB of extra data. Allow 8 minutes on the rental clock.")
+        elif self.detail.value:
+            note += "<br>Five regions add 10 predictions. Allow about a minute extra."
+        self.measure_hint.value = flag(note)
 
     def clear_review(self, *_):
         self.inspected = None
@@ -453,6 +487,8 @@ class Studio:
         self.detail.disabled = r["size"] != self.initial["sizes"]["detail"]
         self.detail.layout.display = "none" if self.detail.disabled else ""
         self.detail.value = not self.detail.disabled
+        self.offsets.value = False
+        self.measure_options()
         self.detail.description = ("Extra windows require Detail" if self.detail.disabled
                                    else "Include head, hands and feet")
         text = flag("<b>" + dimensions(r["size"]) + "</b> · " + esc(r["job"])) + links(r["links"]) + gallery(data["images"])
@@ -464,9 +500,14 @@ class Studio:
             lines = []
             for phase, timings in r["timings"].items():
                 cols = [f"{k} {timings[k]:.2f}s" for k in ("setup", "upload", "render", "pose", "normal",
-                        "pointmap", "windows", "download", "validation") if k in timings]
+                        "pointmap", "windows", "samples", "download", "validation") if k in timings]
                 lines.append(f"<b>{esc(phase.capitalize())}</b> · " + " · ".join(cols))
             text += flag("<br>".join(lines) + "<br>Setup is shared per rental. Idle and queue time can add cost.")
+        if r.get("offsets"):
+            one, four = (r["offsets"][key] for key in ("single", "four"))
+            text += flag(f'<b>Depth slope vs normal</b>　One reading {one["median"]:.2f}° · '
+                         f'Four offsets {four["median"]:.2f}° · {one["count"]:,} shared samples.'
+                         '<br>Lower is closer. Compare the slopes above before keeping this camera.')
         if r.get("edges"):
             rows = []
             for name in ("Upper", "Left", "Right", "Waist", "Lower"):
@@ -491,10 +532,15 @@ class Studio:
         b, n = self.button, self.finish_note
         b("export", "Export set", "export", n)
         b("replay", "Verify offline", "replay", n, lambda: dict(key=self.sets.value))
+        build = b("hollow", "Build first hollow", "hollow", n, lambda: dict(job=self.kept["front"]), icon="cube")
+        build.add_class("orla-editor")
         b("delete", "Delete pod", "delete", n, lambda: dict(confirm=self.owner.value, discard=self.discard.value))
         self.saved_set = column(label("Private reference set"), self.grid, self.choices, self.exported)
         self.recheck = line(self.sets, self.buttons["replay"])
-        self.finish = column(self.saved_set, self.recheck)
+        self.hollow_note, self.hollow_links = w.HTML(), w.HTML()
+        self.hollow_panel = column(label("Inspect the first camera"), self.hollow_note,
+                                   line(build), self.hollow_links)
+        self.finish = column(self.hollow_panel, self.saved_set, self.recheck)
 
     def refresh(self, data):
         if self.pod.get("active") != data["pod"].get("active"):
@@ -502,6 +548,8 @@ class Studio:
         if self.pod["session"] != data["pod"]["session"]:
             self.owner.value = ""
             self.discard.value = self.consent.value = self.measure_consent.value = False
+        if getattr(self,"kept",{}).get("front") != data["kept"].get("front"):
+            self.hollow_links.value = self.exported.value = ""
         self.pod, self.kept = data["pod"], data["kept"]
         self.takes = {row["job"]: row for row in data["takes"]}
         rows = [(row["label"] + " · " + row["resolution"] + " · " + row["job"][-8:] + " · " +
@@ -565,6 +613,11 @@ class Studio:
 .orla-desk .widget-checkbox{height:auto;min-height:28px}
 .orla-desk .widget-toggle-buttons{min-width:0;max-width:100%}
 .orla-desk .orla-section{gap:4px}
+.orla-desk .orla-viewers{display:flex;align-items:center;gap:5px 14px;flex-wrap:wrap;padding:6px 10px;
+    background:#f6faf9;border-bottom:1px solid #dfeae7}
+.orla-desk .orla-viewers b{min-width:58px;color:#405b59}
+.orla-desk .orla-viewers a{color:#006358;font-weight:600;white-space:nowrap}
+.orla-desk .orla-viewers a:hover{text-decoration:underline}
 .orla-desk .p-Accordion,.orla-desk .lm-AccordionPanel{border-radius:6px}
 @container(max-width:550px){
 .orla-desk .jupyter-button.orla-go{width:100%!important}
@@ -654,7 +707,7 @@ class Studio:
                          "Your GPU is still billing. No pictures were sent. End this rental before starting again.",
                          button="End rental")
         if self.mode == "finish" and self.kept:
-            return route("export", "Save the selected views", "Create a private manifest and local viewer link.",
+            return route("export", "Save the selected views", "Export your set for offline review. You can add angles later.",
                          button="Export set")
         if self.mode == "review":
             if not self.saved.value:
@@ -669,10 +722,14 @@ class Studio:
                 return route("camera", "Check the covers", "Inspect the warning below before preparing a new take.",
                              button="Edit shot")
             if r["mapped"]:
-                return route("select", "Keep this camera?", "Check the maps and complete the five review items below.")
+                count = sum(item.value for item in self.checks.values())
+                help_text = ("Review the photo and maps, then tick the checks below." if count < 5 else
+                             "Write a short reason below." if not self.reason.value.strip() else
+                             "Save your choice for this camera. You can inspect the sculpt separately.")
+                return route("select", f"Keep this camera? · {count} of 5 checked", help_text)
             if ready:
                 return route("measure", "Check the covered photograph",
-                             "If it looks right, measure depth and normals on the pod without making a new image.")
+                             "Inspect the photo below, then choose your measurements and confirm here.", self.measure_panel)
         if p["state"] == "Recover":
             return route("recover", "A request has no response", "Look up that exact rental before doing anything else.")
         if p["session"] and not ssh and not self.offline:
@@ -748,11 +805,29 @@ class Studio:
             self.role.value = "pose"
         self.discard.layout.display = "" if active else "none"
         self.measure_panel.layout.display = "" if ready and r and not r["example"] and not r["mapped"] else "none"
-        self.keep_panel.layout.display = "" if r and not r["example"] and r["mapped"] else "none"
+        self.keep_panel.layout.display = "" if r and not r["example"] and r["mapped"] and not r["warning"] else "none"
+        changing = r and r["view"] == "front" and self.kept.get("front") not in (None, r["job"])
+        self.replace_note.value = flag("Choosing a different front starts a new set. Export this set first "
+                                       "to keep its viewer link.", CAUTION) if changing else ""
         fresh = self.plan and self.takes.get(self.plan["job"], {}).get("step") == 4
         can_quote = can and p["eligible"] and not p["session"]
         self.consent.disabled = not (fresh and ready)
         self.measure_consent.disabled = not ready
+        front_job = self.takes.get(self.kept.get("front"), {})
+        detail_front = front_job.get("resolution") == "detail" and front_job.get("step") == 0
+        self.hollow_panel.layout.display = "" if self.kept.get("front") else "none"
+        self.buttons["hollow"].layout.display = "" if detail_front and not active else "none"
+        if detail_front:
+            msg = ("Build the front on this computer from the saved fields. Allow a few minutes. "
+                   "The comparison stays separate from your reference set.")
+            if active:
+                msg = "Collect the pending result to return to the first hollow."
+            elif p.get("pod"):
+                msg = "<b>The GPU is still billing.</b> Use End rental before working offline to save money. " + msg
+            self.hollow_note.value = flag(msg, CAUTION if p.get("pod") else TEAL)
+        else:
+            self.hollow_note.value = flag("You can export this set now. The first hollow uses a kept Detail front "
+                                          "at 47.6 MP with pose, depth and normals.", BLUE)
         available = {
             "reload": True, "live": can, "quote": can_quote,
             "start": can_quote and self.offer and self.confirm.value == self.offer.get("confirm", "Rent A40"),
@@ -767,16 +842,16 @@ class Studio:
                        and self.takes[r["job"]]["step"] == 2,
             "select": r and not r["example"] and r["mapped"] and not r["warning"]
                       and all(item.value for item in self.checks.values()) and self.reason.value.strip(),
-            "export": self.kept, "replay": self.sets.value,
+            "export": self.kept, "replay": self.sets.value, "hollow": detail_front and not active,
             "delete": rented and self.owner.value == p["name"] and (not active or self.discard.value),
         }
         for key, button in self.buttons.items():
             button.disabled = not bool(available[key])
         self.guide_next(ready, ssh, active)
         nav = []
-        if self.mode != "camera":
+        if self.mode != "camera" and self.next_action != "camera":
             nav.append(self.links["camera"])
-        if self.mode != "review" and self.saved.value:
+        if self.mode != "review" and self.saved.value and self.next_action != "review-mode":
             nav.append(self.links["review"])
         if self.mode != "finish" and self.kept:
             nav.append(self.links["finish"])

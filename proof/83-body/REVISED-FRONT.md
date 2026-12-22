@@ -58,3 +58,21 @@ export THRUM_OFFLINE=1
 ```
 
 With the [viewer](../81-sculpt/HANDOFF.md#inspect-saved-work-first) running, open **Orla · Front study → Compare**. Select **Quality**, then **Compare forehead** or **Compare eyelid**. Use **Mark** and **Copy link** to share a precise comparison on a machine with these private files. To check a new measurement, preserve this report and publish another content key.
+
+
+## Studio replay
+
+[Try the saved example](../../notebooks/README.md#inspect-a-first-hollow) · [One vs four offsets](http://127.0.0.1:5204/references/?person=orla&geometry=4205f20f75b859fe85d8dfa4b9888040063cb49b10dd3c212b016f4b8ce254f4&a=2aed81a3f0329f21027316df5191024d212d3ad5bee877b3978d264b35d8fe6e&b=010d9944ebe086615cf8c6343a0364c02a2bc472bcc2ccd130f982c4ca1c59dc&region=Face&l=slope&r=slope) · [Four offsets vs normal](http://127.0.0.1:5204/references/?person=orla&geometry=4205f20f75b859fe85d8dfa4b9888040063cb49b10dd3c212b016f4b8ce254f4&a=010d9944ebe086615cf8c6343a0364c02a2bc472bcc2ccd130f982c4ca1c59dc&b=010d9944ebe086615cf8c6343a0364c02a2bc472bcc2ccd130f982c4ca1c59dc&region=Face&l=slope&r=normal)
+
+Rebuild the two inspection layers from the archived model grids with `THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_drive_front.py --check`. The [measurement record](studio-offsets.json) identifies the original photograph, supplementary fields, two displays and sample counts. The paired display uses a common set of 112,163 interior triangles. The camera, RGB photo and target normal stay fixed. A local change of colour may affect both predictors.
+
+For a new Studio front, choose measurements before dispatch. The standard job measures the whole photo, torso and registration control. A Detail front can add five pairs of local fields. The optional four-offset job includes those ten local predictions, four full-frame depths, two whole-frame normals and five wider checks. It requires the original photograph, saved pose, same model pins and eight minutes available at launch. The worker sends a separate completion marker after verifying and saving the extra fields. A standard map return alone cannot complete this option.
+
+**Build first hollow** reads only the user’s selected 47.58 MP front, verified images, fields and review record. It uses the two original whole-frame fits. With four offsets it adds **Four offsets** and **Supported turns** and scores each surface on withheld wider regions. It measures the face position again. Forehead spots and preselected lid coordinates from Revised do not carry over. The links appear in **Saved takes** and on set replay when the surface, photograph and field hashes still match. No sculpt choice, approval or new angle is implied.
+
+To exercise both branches on the private Revised fixture, run the following from the repository root. This uses a simulated provider, a temporary drive and real geometry. The test checks the reloaded exports, then deliberately damages a temporary export to check that its links disappear. No credential, inference or GPU is needed.
+
+```sh
+THRUM_OFFLINE=1 THRUM_DRIVE_ARCHIVE=1 THRUM_DRIVE_SCULPT=1 \
+  .venv/bin/python -m unittest tests/test_h3_drive.py tests/test_h3_active.py
+```

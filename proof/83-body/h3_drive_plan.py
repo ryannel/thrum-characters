@@ -48,6 +48,14 @@ JOB = re.compile(r"drive_[a-z0-9]+_[a-f0-9]{16}")
 RENDER = ("graph.json", "image.png", "receipt.json")
 MAPS = ("fields.npz", "fields.json")
 TILES = ("tiles.npz", "tiles.json")
+SAMPLES = ("samples.npz", "samples.json")
+
+
+def offset_worker():
+    # Staged only for a separately confirmed measurement. Keep the colour
+    # graph and all previously prepared takes byte-for-byte unchanged.
+    from h3_capture_samples import WORKER as sensors
+    return {f: h3.digest(h3.HERE / f) for f in (*sensors, "h3_drive_offsets.py") if f not in WORKER}
 
 
 def read(path):
@@ -307,7 +315,8 @@ def signed_plan(name):
 
 
 def pins(name):
-    files = RENDER + MAPS + (TILES if (folder(name) / "tiles.json").exists() else ())
+    extras = SAMPLES if (folder(name) / "samples.json").exists() else TILES if (folder(name) / "tiles.json").exists() else ()
+    files = RENDER + MAPS + extras
     return {f: h3.digest(folder(name) / f) for f in files}
 
 
@@ -339,7 +348,18 @@ def verified(name, *, maps=False, received=None):
         from h3_field_return import verify_return
         verify_return(record, path, grids(record["size"]))
         work = folder(name) / "measure.json"
-        detail = work.is_file() and read(work).get("detail")
+        task = read(work) if work.is_file() else {}
+        detail = task.get("detail")
+        if "offsetWorker" in task or any((path / f).exists() for f in SAMPLES):
+            if (task.get("offsetWorker") != offset_worker() or task.get("job") != name
+                    or task.get("phase") != "measure" or detail is not True
+                    or record["study"]["view"] != "front" or record["size"] != list(h3.SIZE)
+                    or any((path / f).exists() for f in TILES)):
+                raise ValueError("Check four-offset measurement and matching Detail front")
+            import h3_capture_samples
+            expected = h3_capture_samples.plan(path, record["sha256"], h3.digest(path / "fields.npz"))
+            h3_capture_samples.verify(path, expected)
+            return plan
         if detail or any((path / f).exists() for f in TILES):
             if record["size"] != list(h3.SIZE):
                 raise ValueError("Extra windows require a Detail capture")
