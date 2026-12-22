@@ -547,3 +547,36 @@ export THRUM_OFFLINE=1
 Omit `--case five` to run all six cases and compare the common checks. Check the printed cost before a longer replay. `h3_profile_check` holds the left, right and extra left cameras fixed using the same front landmarks. Measured chest projection relative to the abdomen is 1.77%, 3.13% and 1.87% of subject height. Correcting for the shoulder-to-hip slope still gives 1.77%, 3.34% and 1.96%. Treat the two sides as conflicting observations. The signed clothed design and H3 appearance also differ in identity, pose, clothing and camera.
 
 Three smaller diagnostics are parked here. [Taper the cheek correction](http://127.0.0.1:5204/sculpt/?a=878c2bcc1279e9d598986830e54a307a15001b7d7a9df0d4e6f1ca34117333cc&b=e09fe390388df01a8ea3a10fece7024ed3ba8df2b862fd7d46de98f8efd12527&v=1&z=6&y=-.39&x=.065) instead of changing the whole face. [Inspect the wrist transition](http://127.0.0.1:5204/sculpt/?a=0b150ee471f2c72c4e0f0c2bd7886ea1cddf17334a188d8e32127f64ca8495ac&b=9b913e14d92c51a89594ce67e70c8fbdcc907e3affa509560d5a42b650ec7756&v=1&z=6&x=.257&y=.039) after relaxing only the hand edge. Compare rear depth weight and rear outline separately with `h3_leg_subset.sweep` on the six level cameras. A zero normal suppresses range and normal votes while keeping the rear grid bounds and outline. Test those fits on the same unused toe windows, both with the original depth origin and the frozen shin offset. None of these diagnostics promotes a new sequence.
+
+## Check the incoming view before advancing
+
+22 December 2026 · The [audit](h3_review_quality.py) stops on **step 1, Front**. The preserved camera rays can be identical across exports even when the first sculpt misses the reference. All 45 later comparisons of earlier error maps are byte-identical in the ten-step experiment. This includes the errors below.
+
+| Registered front sample | Valid rays | Missing hits | Depth ≤1 mm | ≤5 mm | ≤20 mm | Normals ≤5° | ≤10° | ≤25° |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Whole frame | 645,092 | 289 | 60.08% | 91.97% | 99.09% | 66.31% | 89.22% | 97.88% |
+| Head window | 84,136 | 55 | 43.39% | 92.08% | 98.87% | 42.29% | 87.93% | 98.30% |
+
+The full silhouette has 832 missed and 201 outside pixels. The valid field excludes some of the rim, so it has a smaller missed count. Depth is in model millimetres. Angles compare the visible triangle with the predicted normal. Missing valid rays count as failures in both columns. The head sample uses all valid pixel centres inside the saved 1,536 × 2,048 colour window, which maps to a 372 × 496 rectangle on the front scoring grid. It includes some neck. The comparison uses the registered full-frame fields throughout. The independently predicted crop helps inspect detail but supplies no independent geometry truth.
+
+The first left oblique reaches only 93.56% outline overlap. The earlier front already protrudes into its background. Even filling every missing pixel would cap this camera at 96.61% while retaining the front triangles. Recheck the camera and the first surface before accepting a second view. Do not equate front agreement with correct depth in profile.
+
+### Reproduce the decision
+
+Use the [published ten-step exports](#count-the-views-that-change-a-locked-surface) and the original private observations. The first command checks the exact prefix up to the named GLB record. Its expected exit status is **1** here. Running with `--gate` alone checks in the published order and stops at the same front. Use the prefix check before accepting another view. It reloads each export in turn and does not read later photographs to decide the current one. A perfect sampled match still needs visual checks for likeness, joins and missing coverage.
+
+```sh
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_review_quality.py --gate --prefix 0a650e64f666e901c5c1102316fe10755e93b4c747233f92125ccadacfe2d282
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_review_quality.py --build
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_review_quality.py --check
+```
+
+The latter commands restore and verify [the pinned diagnostics](orbit-quality.json) for historical inspection. The complete run reopened ten GLBs in ten registered and four excluded cameras, compared each numeric result with the original measurements and reproduced 140 maps in about 30 seconds. No new solve, inference, AI calls or rental. The ten-step trial remains available even when the production check fails. The bands reveal the error distribution. None is a pass threshold for an exact match.
+
+### The next camera decision
+
+The [head sequence](../80-surface/third.py) went front, left 45°, high, right 45°, left, right, rear, left 135°, right 135°, below the jaw. This body trial tested a different order with the rear fourth. By then 99.81% of the final area was already fixed. Test the earlier head order on the same body inputs only after the first-view problem is resolved. Preserve the comparison with the same four excluded photos.
+
+The current low view aims at −135° yaw and −35° pitch, behind the shoulder. It cannot settle the underside of the chin. Retain the low rear for inspection and request a low frontal camera with the head neutral for that question. Check that the jaw, throat and upper neck are actually visible before treating it as evidence. This view has not been captured.
+
+The front colour source has 5,632 × 8,448 pixels. The full-frame predictions have 682 × 1,023. The 1,364 × 2,046 registered front interpolates the fields and resamples the silhouette from colour. This creates no new measurement of eyelids or fingers. The solver can also use smoothed and local estimates. Compare a larger **model input** on the same front with the default input and its existing native windows, holding the scoring grid and camera fixed. Check model support, memory and cost first. A sharper estimate can still invent detail. Prefer one colour frame per angle while testing this.
