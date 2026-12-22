@@ -63,6 +63,8 @@ Check **Coverage gaps** or **Open seams** for gaps between pixel centres, **Join
 
 ## Decide whether to advance
 
+For a [connected hollow](../../83-body/ORBIT.md#connected-hollow-and-locked-views), inspect each new camera, then return to the first camera and check both profiles. Compare previously exposed coordinates and triangle order, first hits and background at both resolutions, and the saved normals at every visible vertex. A cut can change shading without moving a point. Count every image used to set depth before the first lock. Separate newly committed area from surface supported by observed depth.
+
 For a closed body, compare [the camera trials](http://127.0.0.1:5204/references/?orbit=5023ec80162c16d1d502b417185ce989f3331eda7f604ca1d2f92fea7dc69254&window=feet) on the same unused photos. Audit the exported geometry with `THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_intersections.py BUILD`. Check the counts of crossing pairs, affected triangles and visible reverse faces. A closed mesh can still intersect itself. The test excludes coplanar contact and shared edges.
 
 Check the toes from below with the same lens on both sides. A higher outline score can hide a flat undersurface. Keep raw depth separate from the score after aligning to the shin. Verify the reloaded mesh against all protected camera rays after editing hidden regions.
