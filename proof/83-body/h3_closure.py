@@ -143,9 +143,17 @@ def one(cache, series, accepted, raw, exposures, count, settings, environment):
                 joints = data['pose'].astype(float)*np.array([*DIM,1.])
             joints[:,:2] = (joints[:,:2]+.5)*series['options'].get('factor',1)-.5
             hands = Hands(inputs[0],joints,factor=settings.get('hand_grid',1))
-        params = {k:v for k,v in settings.items() if k not in ('paired','hands','hand_grid')}
-        model = close(inputs,hands=hands,**params)
+        wrist = settings.get('wrist')
+        params = {k:v for k,v in settings.items() if k not in ('paired','hands','hand_grid','wrist','detail')}
+        model = close(inputs,hands=None if wrist else hands,**params)
         extra = {}
+        if settings.get('detail'):
+            from h3_refine import detail as local_detail
+            model,extra['refinement'] = local_detail(model,voting(inputs,params.get('policy','full')),
+                accepted['span'],settings['step']/2**settings.get('levels',0),settings['detail'])
+        if wrist:
+            from h3_wrist import isolate, supplied as transition
+            model,extra['wrist'] = isolate(model,hands,pitch=wrist)
         if keep:
             model,extra = paired.close(front,front_view.camera,front_view.foreground,model,rear=rear)
         support = fit.support(model,raw[:count],LIMIT)
@@ -153,6 +161,8 @@ def one(cache, series, accepted, raw, exposures, count, settings, environment):
         supplied = support==0
         if hands is not None:
             estimated = hands.inferred(model)
+            if wrist:
+                estimated |= transition(model.xyz,hands)
             extra['handEstimate'] = int(estimated.sum())
             supplied |= estimated
         extra['supplied'] = int(supplied.sum())
@@ -187,10 +197,18 @@ def one(cache, series, accepted, raw, exposures, count, settings, environment):
         diagnostic=result,settings=settings,
         stats=dict(topology=result['topology'],views=stats,unsupported=result['unknown'],supplied=result['supplied']))
     record['closure'] = record.pop('sequence')
+    if settings.get('detail'):
+        record['label']+=f" · Detail {settings['detail']}"
+        record['stage']+=f"-detail{settings['detail']}"
+        record['decision']+=" Shared edges split around the head and feet. Detail uses the original views."
     if settings.get('hands'):
         record['label']+=' · Hands'
         record['stage']+='-hands'
-        if settings.get('hand_grid'):
+        if settings.get('wrist'):
+            record['label']+=f" · Local {1000*settings['wrist']:g} mm"
+            record['stage']+=f"-local{settings['wrist']}"
+            record['decision']+=" Each wrist transition is estimated. The other body triangles retain their original resolution."
+        elif settings.get('hand_grid'):
             record['label']+=f" {settings['hand_grid']}×"
             record['stage']+=str(settings['hand_grid'])
         record['decision']+=" Front finger gaps determine shape. Pink includes the estimated thickness of each hand."
@@ -230,6 +248,10 @@ def build(series,counts,settings,home=HOME):
     env['adapter'] = digest(Path(__file__))
     if settings.get('hands'):
         env['hands'] = digest(HERE/'h3_distal.py')
+    if settings.get('wrist'):
+        env['wrist'] = digest(HERE/'h3_wrist.py')
+    if settings.get('detail'):
+        env['detail'] = digest(HERE/'h3_refine.py')
     raw,exposures = observations(home,series,read(HERE/'h3-turns.json')['files'])
     output = dict(calls=0,retries=0,usd=0,settings=settings,stages={})
     for n in counts:
@@ -250,8 +272,10 @@ if __name__=='__main__':
     cli.add_argument('--counts',nargs='+',type=int,required=True)
     cli.add_argument('--step',type=float,default=.006)
     cli.add_argument('--levels',type=int,choices=(0,1,2),default=0)
+    cli.add_argument('--detail',type=int,choices=(1,2,3),help="Local refinement of head and feet")
     cli.add_argument('--hands',action='store_true',help="Keep separated front fingers with explicit estimated thickness")
     cli.add_argument('--hand-grid',type=int,choices=(2,3,4,5,6),help="Split sample intervals crossing a hand")
+    cli.add_argument('--wrist',type=float,help="Local hand spacing in metres with separate wrist transitions")
     group = cli.add_mutually_exclusive_group()
     group.add_argument('--paired',action='store_true',help="Keep a rim stamp and estimate its far side")
     group.add_argument('--registered',action='store_true',help="Retain the front and incorporate the opposing range")
@@ -262,14 +286,24 @@ if __name__=='__main__':
     settings = dict(step=args.step,paired=keep,policy=args.policy)
     if args.levels:
         settings['levels'] = args.levels
+    if args.detail:
+        settings['detail'] = args.detail
     if args.hands or args.hand_grid:
         settings['hands'] = True
     if args.hand_grid:
         settings['hand_grid'] = args.hand_grid
+    if args.wrist is not None:
+        if not .0007<=args.wrist<=.004:
+            cli.error('Choose a local grid spacing in the range 0.0007 to 0.004 m')
+        settings.update(wrist=args.wrist,hands=True,hand_grid=6)
     output = build(read(args.history),args.counts,settings)
     suffix = '-registered' if args.registered else '-paired' if args.paired else '-closed'
     if args.levels:
         suffix += f'-split{args.levels}'
     if args.hands or args.hand_grid:
         suffix += '-hands'+str(args.hand_grid or '')
+    if args.wrist:
+        suffix += '-local'+str(args.wrist)
+    if args.detail:
+        suffix += '-detail'+str(args.detail)
     atomic(args.out or OUTPUT/(args.history.stem+suffix+'.json'),encode(output))

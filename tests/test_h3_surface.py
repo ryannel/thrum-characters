@@ -13,10 +13,39 @@ with patch.object(sys,'path',[str(FOLDER),str(FOLDER.parents[1]/'pipeline'),*sys
     import h3_regions as regions
     import h3_verify as audit
     import h3_optics as optics
+    import h3_refine as refine
+    import h3_wrist as wrist
     from h3_cameras import Camera, orbit
+    from depth.shell import surface
 
 
 class Hands(unittest.TestCase):
+    def test_partial_splits_retain_winding_and_shared_edges(self):
+        v=np.array([[0,0,0],[1,0,0],[0,1,0],[0,0,1]],'f')
+        f=np.array([[0,2,1],[0,1,3],[1,2,3],[0,3,2]],'i')
+        for code in range(1,16):
+            mask=(np.arange(4).astype('i')[:,None]==np.flatnonzero([code>>k&1 for k in range(4)])).any(axis=1)
+            p,t=refine.split(v,f,mask)
+            check=surface.topology(p,t)
+            self.assertTrue(check['closed'])
+            self.assertEqual(check['euler'],2)
+            self.assertAlmostEqual(check['volume'],1/6)
+            np.testing.assert_array_equal(p[:len(v)],v)
+
+    def test_wrist_transition_uses_oriented_shared_loops(self):
+        grid=np.mgrid[-16:17,-12:13,-12:13].astype('f')*.004
+        x,y,z=grid
+        s=x*x*.3+y*y+z*z-.028**2
+        v,t=surface.exterior(s,np.array([-.064,-.048,-.048]),.004,blur=0.)
+        core=wrist.trim(v.astype(float),t,-.021,body=True,reach=.08)
+        a,b=surface.subdivide(v,t)
+        hand=wrist.trim(a.astype(float),b,.019)
+        p,f=wrist.connect(core,hand)
+        self.assertTrue(surface.topology(p,f)['closed'])
+        self.assertEqual(surface.topology(p,f)['euler'],2)
+        np.testing.assert_array_equal(p[:len(core[0])][core[0][:,0]<-.035],
+                                      core[0][core[0][:,0]<-.035])
+
     def test_partial_grid_preserves_physical_coordinates(self):
         y,x = np.mgrid[:8,:12]
         values = np.float32(x+3*y)

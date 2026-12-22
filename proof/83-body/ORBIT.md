@@ -278,3 +278,28 @@ Run `h3_optics.py .cache/body83/sequence/round.json` offline and append `--compa
 | Full | 6.62 mm | **8.58 mm** | 14.00 mm | 88.00% | 84.51% |
 
 These are median landmark residuals in image-plane millimetres at design scale. The surface columns use the 6 mm free closure on the six-camera prefix without the hand adapter. They use the original four check cameras for every model. The shape score favors adjusting pose. A single global perspective correction does not explain the inconsistency at the feet. Preserve the original registration as a control.
+
+## Keep the body grid fixed
+
+[Whole body](http://127.0.0.1:5204/sculpt/?a=d5168c70fa444c1fe929610a0e109b7925af40292b2692229a2a88d95e7f6199&b=67d742e4ed7e343425d71b81c1aa3801618c96a5300abab232f5b0c427e8d9e4&v=0) · [Front fingers](http://127.0.0.1:5204/sculpt/?a=d5168c70fa444c1fe929610a0e109b7925af40292b2692229a2a88d95e7f6199&b=67d742e4ed7e343425d71b81c1aa3801618c96a5300abab232f5b0c427e8d9e4&v=0&z=7&x=-.343&y=.039) · [Side of the head](http://127.0.0.1:5204/sculpt/?a=d5168c70fa444c1fe929610a0e109b7925af40292b2692229a2a88d95e7f6199&b=67d742e4ed7e343425d71b81c1aa3801618c96a5300abab232f5b0c427e8d9e4&v=1&z=4&x=.01&y=-.39) · [Feet](http://127.0.0.1:5204/sculpt/?a=d5168c70fa444c1fe929610a0e109b7925af40292b2692229a2a88d95e7f6199&b=67d742e4ed7e343425d71b81c1aa3801618c96a5300abab232f5b0c427e8d9e4&v=0&z=4.5&x=.105&y=.4)
+
+On the 6 mm closure, use the head solver’s plane cut, boundary walk and bridge to join two 1 mm hand fields to the existing forearms. The global grid no longer moves when a finger needs a smaller cell. The joins and back thickness count as estimates. Split shared edges near the head and feet twice, gradually reducing the update to zero towards the torso. Each round uses the original normal observations. The [face in the obliques-first order](http://127.0.0.1:5204/sculpt/?a=330dcf66e3a8438277697c07867484547716b9a4f4b2eb7132a8dce9a6774fb9&b=d8f2b376ff6fae06599bf79419b7883ca93e6d91054741c55c8a5e2bc6b667f5&v=0&z=6&x=.003&y=-.393) improves from 86.7% to 89.9% of front normals within 25°, while the face outline drops from 92.4% to 90.8%. Inspect the eyelids. A visible fold can still be misplaced.
+
+The columns below average four unused photographs. All fits use the same source colours. Only the camera order, local sampling and wrist treatment vary. Each line is a separate closure. Use the open sequence to inspect exact locks.
+
+| Order and treatment | Outline | Within 20 mm | Within 25° |
+| --- | ---: | ---: | ---: |
+| Both front obliques first, coarse | 89.80% | 54.42% | 84.99% |
+| Same plus local wrists | 89.87% | 54.60% | 85.37% |
+| Same plus wrists, head and feet | 89.58% | 54.76% | 85.47% |
+| Profiles before obliques, coarse | 89.77% | 55.14% | 85.67% |
+| Profiles before obliques with all three local changes | 89.56% | 55.65% | 86.09% |
+
+Four cardinal views alone reached 86.67% overlap. The two obliques help. In the last row, all ten front tip and eight gap tests pass. The ear and lips read from the side. The cranial outline, a crease across the forearm, the wrist joins and the feet remain weak. Only 47.1% and 66.1% of the two foot regions agree within 25° on the front. Do not treat this fit as a production asset.
+
+```sh
+export THRUM_OFFLINE=1
+.venv/bin/python proof/83-body/h3_sequence.py --profile landmarks --order front right rear left right45 left45 --held capture48_left45 capture48_right45 capture48_left shot_orla_left135_back --out .cache/body83/sequence/cross4.json
+.venv/bin/python proof/83-body/h3_closure.py .cache/body83/sequence/cross4.json --counts 4 5 6
+.venv/bin/python proof/83-body/h3_closure.py .cache/body83/sequence/cross4.json --counts 6 --wrist .001 --detail 2 --out .cache/body83/sequence/cross4-head2.json
+```

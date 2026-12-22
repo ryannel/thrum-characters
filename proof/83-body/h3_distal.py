@@ -85,8 +85,8 @@ class Hands:
     def weight(self,v):
         return self.field(self.camera.project(v)[:,:2])
 
-    def insert(self,data,origin,step,blur):
-        """Combine signed distances before extracting a single shared exterior."""
+    def profile(self):
+        """Signed lateral distance, near range and estimated width in metres."""
         c = self.camera
         mask = self.front.domain
         valid = mask & self.front.valid
@@ -111,6 +111,12 @@ class Hands:
             ratio = ndi.gaussian_filter(mask*width/unit,sigma)
             width = (ratio/np.maximum(norm,.001))*unit
             near = ndi.gaussian_filter(near,1.)
+        return boundary,near,width
+
+    def insert(self,data,origin,step,blur):
+        """Combine signed distances before extracting a single shared exterior."""
+        c = self.camera
+        boundary,near,width = self.profile()
         smooth = ndi.gaussian_filter(np.float32(data),blur)
         body = ndi.binary_closing(smooth<0,iterations=1)
         smooth[body & (smooth>=0)] = -.5*step
