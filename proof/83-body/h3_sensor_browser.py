@@ -105,6 +105,25 @@ def verify(browser):
     ready()
     assert query()["versus"]=="detail" and query()["run"]==pins[first]["choice"]
     copy_and_open()
+    if "diagonal-study" in pins:
+        p.locator("#area").click()
+        ready()
+        if first!="diagonal-study":
+            choose("diagonal-study")
+        p.locator("#inspectBody summary",has_text="Normal errors · do the close-ups").click()
+        p.get_by_role("button",name="Lip errors · 25°",exact=True).click()
+        ready()
+        assert query()["err"]=="normal" and query().get("band","2")=="2" and query()["versus"]=="body"
+        p.locator("#markHere").click()
+        p.locator("#referencePane figure").click()
+        p.locator("#observation").fill("Lip seam")
+        ready()
+        assert "Wider" in p.locator("#guideLine").inner_text()
+        copy_and_open()
+        assert "Wider" in p.locator("#guideLine").inner_text()
+        for width in (320,390,1220):
+            p.set_viewport_size(dict(width=width,height=925))
+            ready()
     if "fan-study" in pins:
         p.locator("#area").click()
         ready()
@@ -169,6 +188,7 @@ def verify(browser):
         p.locator("#markHere").click()
         p.locator("#referencePane figure").click()
         p.locator("#observation").fill("Check this fold")
+        ready()
         assert "Mean" in p.locator("#guideLine").inner_text()
         copy_and_open()
         assert "Mean" in p.locator("#guideLine").inner_text()

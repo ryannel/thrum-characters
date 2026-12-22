@@ -335,6 +335,26 @@ test('the two-depth map separates joint misses and contradictory observations',(
     assert.throws(()=>check(record,bad))
 })
 
+test('normal errors keep the full-frame count and expose held crop support',()=>{
+  const first=Uint8Array.of(4,4+4,4+8,2,3)
+  const map=Uint8Array.of(4,5+64+32,5+1+8,2,3)
+  const cross={available:2,held:1,resolved:[1,0,0],confirmed:[1,1,2]}
+  const record={valid:4,normal:[1,2,3],directions:cross}
+  const score={angle:{valid:4,covered:3,agreeing:3},missed:1,outside:0}
+  const check=(field=record,data=map,band=0)=>errorPixels(first,field,score,'normal',band,data)
+  const rgba=check()
+  assert.deepEqual(Array.from(rgba.slice(4,7)),[164,120,255])
+  assert.deepEqual(Array.from(rgba.slice(8,11)),[255,197,72])
+  check(record,map,1)
+  check(record,map,2)
+  assert.equal(probe(first,[1,5],.1,.5,map,0,'normal'),'Full ≤5° · No crop check')
+  assert.equal(probe(first,[1,5],.3,.5,map,0,'normal'),'Full 5–10° · Tight ≤5° · Wider ≤5° · Raw 10–25° · Held')
+  assert.throws(()=>check({...record,directions:{...cross,held:0}}))
+  assert.throws(()=>check({...record,directions:{...cross,resolved:[2,0,0]}}))
+  for(const bad of [map.slice(1),map.with(0,0),map.with(1,133),map.with(3,3),map.with(2,4)])
+    assert.throws(()=>check(record,bad))
+})
+
 test('incident triangles include the chosen normal and cannot change support',()=>{
   const first=Uint8Array.of(4,4+4,4+8,2,3)
   const fan=Uint8Array.of(4,4+2,4+3+4,2,3)

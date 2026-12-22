@@ -501,6 +501,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       s.err==='pair'?'Red incompatible · Gold miss · Teal both pass · Blue missing':
       s.err==='both'?'Red depth · Gold normal · Purple both · Blue missing · Teal pass':
       s.err==='depth'?'Red closer · Purple farther · Blue missing · Orange outside':
+      s.err==='normal'&&front?.pairs?.fans?.[flow.run]?.directions?'Violet miss passes both crops · Gold other miss · Blue missing':
       s.err==='normal'?'Gold outside tolerance · Blue missing · Orange outside outline':
       windowMap&&channel()==='depth'?'Crop depth · relative range':
       raw()&&channel()==='depth'?'Relative depth · contrast scaled per image':
@@ -991,7 +992,8 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         const compare=async (i,step,record)=>{
           const r=qualityRecord(front&&i===0?other:qa,s.walk,flow,step,record,s.v)
           maps[i]=await diagnostic(data(r.image),f,r,record.stats.views[f.name],s.err,s.band,
-            s.err==='pair'?data(r.pairImage):s.err==='fan'?data(r.fanImage):null)
+            s.err==='pair'?data(r.pairImage):s.err==='fan'?data(r.fanImage):
+            s.err==='normal'&&r.directions?data(r.directions.image):null)
         }
         jobs.push(compare(1,stage(),current))
         if(s.before)jobs.push(compare(0,baseline(),parent))
@@ -1385,7 +1387,13 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     info(group,'Original depth and all directions',areaText(r.joint[b]/v))
     info(group,'Both depths and all directions',areaText(r.three[b]/v))
     info(group,'Mean depth and first direction',areaText(r.repeat[b]/v))
-    if(r.protected){
+    if(r.diagonal){
+      const a=r.diagonal
+      el(group,'p','All '+number(a.fixed)+' vertices stay fixed. '+number(a.flipped)+' of '+number(a.cells)+
+        ' intact squares change diagonal. The biggest change at a square centre is '+a.crossingMm[2].toFixed(3)+' mm.')
+      info(group,'Inside triangles · second grid',areaText(r.dense.within[b]/r.dense.count))
+      info(group,'Variable depth · same grid',areaText(fans.cycle.dense.within[b]/r.dense.count))
+    }else if(r.protected){
       el(group,'p','The five close-ups and open edges stay fixed. Only '+number(r.active)+' points on the rest of the front can move.')
       info(group,'All pass in that area',areaText(r.every[b]/r.active))
       if(r.moveMm)info(group,'Median / 95th movement',r.moveMm.slice(0,2).map(x=>x.toFixed(3)).join(' / ')+' mm')
@@ -1398,8 +1406,33 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     button(bar,'Compare torso',()=>{
       $('inspector').close()
       chooseMethod(front.choice,{...probeView(front,'lid'),region:'torso',x:.012,y:-.09,z:5.5,
-        versus:'lines',mode:'errors',err:'fan',band:b})
+        versus:fans.corner?'cycle':'lines',mode:'errors',err:'fan',band:b})
     })
+  }
+  function cropChecks(root){
+    const q=front.pairs.fans[flow.run].directions
+    const group=el(root,'details',null,'coverCheck')
+    const held=q.severe.mouth
+    el(group,'summary','Normal errors · do the close-ups agree?')
+    el(group,'p','Check the same triangle against full-frame, tight and wider predictions from this photo. Violet marks a full-frame miss that passes both aligned crop checks at '+limits.normal[s.band]+'. It still counts as a miss.')
+    info(group,'Rays checked',number(q.available))
+    info(group,'Violet misses',number(q.resolved[s.band]))
+    el(group,'p','The lip comparison uses the same '+number(held.held)+' large misses from Variable depth for every trial. These samples were kept out of the rotation fit. Raw shows the wider prediction before alignment.')
+    const degrees=x=>x.toFixed(1)+'°'
+    info(group,'Median to wider crop',degrees(held.median[1])+' · raw '+degrees(held.median[2]))
+    info(group,'Full frame to wider crop',degrees(held.fullMedian[0])+' · raw '+degrees(held.fullMedian[1]))
+    info(group,'Closer than full frame',number(held.closer[0])+' of '+number(held.held))
+    const bar=el(group,'nav',null,'bands')
+    function inspect(label,map,y,z){
+      button(bar,label,()=>{
+        $('inspector').close()
+        chooseMethod(flow.run,{...probeView(front,'lid'),x:.002,y,z,versus:flow.run==='body'?front.choice:'body',
+          mode:map?'errors':'clay',err:map?'normal':'',band:map?2:s.band})
+      })
+    }
+    inspect('Lip seam',false,-.358,25)
+    inspect('Lip errors · 25°',true,-.358,25)
+    inspect('Eye errors · 25°',true,-.396,15)
   }
   function depthChecks(root){
     const r=front.balance[flow.run]
@@ -1518,6 +1551,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
           (r.measuredMissing?number(r.measuredMissing)+' had predictions and count as misses in every column.':
           'All measured points remain on the surface.'))
       }
+      if(front.pairs?.fans?.[flow.run]?.directions)cropChecks(root)
       if(front.pairs?.fans)adjacentChecks(root)
       depthChecks(root)
       if(front.optics)lensChecks(root)

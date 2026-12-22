@@ -122,9 +122,10 @@ function frontWorkflow(report,run){
 function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
   const base=p.geometry?.follow
   const valid=a=>Array.isArray(a)&&a.length===4&&a.every(Number.isFinite)
-  const additions=p.fans?['lines','corners','average','cycle']:p.changes?['facing','lines']:[]
+  const diagonal=!!p.fans?.corner?.diagonal
+  const additions=diagonal?['cycle','length','corner']:p.fans?['lines','corners','average','cycle']:p.changes?['facing','lines']:[]
   const controls=p.fans?['follow']:['follow','fixed','local','split']
-  if(choice!==(p.fans?'cycle':p.changes?'lines':'split')||p.nativePixels!==w*h||!count(base?.boundaryVertices)||!base.boundaryVertices||
+  if(choice!==(diagonal?'corner':p.fans?'cycle':p.changes?'lines':'split')||p.nativePixels!==w*h||!count(base?.boundaryVertices)||!base.boundaryVertices||
      !count(base.vertices)||base.vertices<=base.boundaryVertices||p.probes?.length!==4||
      !p.probes.every(a=>valid(a)&&a[0]>=0&&a[0]<a[1]&&a[1]<=w&&a[2]>=0&&a[2]<h))
     throw Error('Missing fold locations')
@@ -139,7 +140,39 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
     if(!['short','long','nearby'].every(k=>valid(p.folds[name]?.[k])))
       throw Error('Missing fold comparison')
   }
-  if(p.fans){
+  if(diagonal){
+    const ref=p.fans.cycle
+    for(const name of ['corner','length']){
+      const m=p.fans[name],a=m?.diagonal
+      if(a?.method!==name||a.fixed!==p.geometry.cycle.vertices||
+          !count(a.cells)||!count(a.flipped)||a.flipped<1||!count(a.protected)||
+          a.flipped+a.protected>a.cells||a.cells!==p.fans.corner.diagonal.cells||
+          a.crossingMm?.length!==3||!a.crossingMm.every((x,i)=>Number.isFinite(x)&&x>=0&&
+            (!i||x>=a.crossingMm[i-1]))||m?.active!==ref?.active||
+          p.geometry[name].vertices!==a.fixed)throw Error('Different diagonal comparison')
+    }
+    for(const name of order){
+      const f=p.fans[name],q=f?.directions,r=f?.dense
+      if(!q||!r||!count(r.count)||!r.count||r.count!==ref.dense.count||r.within?.length!==3||
+          !r.within.every((v,i)=>count(v)&&v<=r.count&&(!i||v>=r.within[i-1]))||
+          ![r.median,r.mean].every(v=>Number.isFinite(v)&&v>=0&&v<=180)||
+          !/^[a-f0-9]{64}\.png$/.test(q.image)||!count(q.held)||!q.held||q.held>q.available||
+          q.available!==ref.directions.available||q.held!==ref.directions.held||
+          !count(q.available)||q.available>p.methods[name].covered||
+          q.resolved?.length!==3||q.confirmed?.length!==3||
+          !q.confirmed.every((n,i)=>count(n)&&n<=q.available&&(!i||n>=q.confirmed[i-1])&&
+            count(q.resolved[i])&&q.resolved[i]<=n))
+        throw Error('Invalid comparison across scales')
+      for(const area of ['mouth','eyes','mouthBox']){
+        const spot=q.severe?.[area]
+        if(!count(spot?.count)||!count(spot.held)||spot.held<1||spot.held>spot.count||
+           spot.held!==ref.directions.severe[area].held||!valid(spot.median)||
+           spot.fullMedian?.length!==2||!spot.fullMedian.every(Number.isFinite)||
+           spot.closer?.length!==2||!spot.closer.every(n=>count(n)&&n<=spot.held))
+          throw Error('Invalid normal check at a face feature')
+      }
+    }
+  }else if(p.fans){
     for(const name of additions){
       const m=p.fans[name],ref=p.fans.lines
       if(!count(m?.active)||m.active!==ref?.active||!m.active||!count(m.protected)||
@@ -465,6 +498,12 @@ export function qualityRecord(q,walk,flow,stage,row,view){
         if(r.fanImage!==f.image||JSON.stringify(r.fan)!==JSON.stringify(f.all)||
            JSON.stringify(r.anyCorner)!==JSON.stringify(f.any))
           throw Error('Different adjacent triangle study')
+        if(f.directions){
+          const q=r.directions
+          if(!q||['image','available','held','resolved','confirmed'].some(k=>
+             JSON.stringify(q[k])!==JSON.stringify(f.directions[k])))
+            throw Error('Different crop comparison on these rays')
+        }
       }
     }
     if(t.build!==stage.build||t.valid!==r.valid||JSON.stringify(q.first)!==JSON.stringify(t.first)||

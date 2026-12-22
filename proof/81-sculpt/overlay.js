@@ -57,9 +57,11 @@ export function difference(foreground,projected){
 // proof/83-body/h3_review_quality.py from a reopened GLB. Never estimate an
 // error by comparing two colourised previews or a filtered WebGL screenshot.
 export function errorPixels(codes,record,score,field,band,repeated=null){
-  const pair=field==='pair',fan=field==='fan'
+  const pair=field==='pair',fan=field==='fan',windowCheck=field==='normal'&&record.directions
+  const maxCode=windowCheck?132:fan?19:35
+  let available=0,held=0,confirmed=0,resolved=0
   if(!['depth','normal','both','pair','fan'].includes(field)||![0,1,2].includes(band)||
-     (pair||fan)&&repeated?.length!==codes.length)
+     (pair||fan||windowCheck)&&repeated?.length!==codes.length)
     throw Error('Invalid comparison band')
   const colors=[[12,19,23],[255,144,74],[67,198,255],[49,59,64],
     [109,138,143],[255,92,95],[164,120,255],[255,197,72]]
@@ -68,7 +70,7 @@ export function errorPixels(codes,record,score,field,band,repeated=null){
   for(let i=0;i<codes.length;i++){
     const value=codes[i],bits=value-4
     let c=value
-    if((pair||fan)&&(bits<0&&repeated[i]!==value||bits>=0&&(repeated[i]<4||repeated[i]>(fan?19:35))))
+    if((pair||fan||windowCheck)&&(bits<0&&repeated[i]!==value||bits>=0&&(repeated[i]<4||repeated[i]>maxCode)))
       throw Error('Different support on the comparison map')
     if(bits>=0){
       if(bits>31)throw Error('Corrupt diagnostic pixel')
@@ -93,6 +95,20 @@ export function errorPixels(codes,record,score,field,band,repeated=null){
         }
         // Keep the map simple. Red is impossible, amber can still improve.
         c=conflict?5:range&&repeat?4:7
+      }else if(windowCheck){
+        // Keep the original pass metric. Violet distinguishes a whole-frame
+        // miss that passes the aligned wider and tight crop checks together.
+        if(angle)agree++
+        c=angle?4:7
+        const local=repeated[i]-5
+        if(local>=0){
+          available++
+          if(local&64)held++
+          if((local&3)<=band&&((local>>2)&3)<=band){
+            confirmed++
+            if(!angle){resolved++;c=6}
+          }
+        }
       }else if(field==='both'){
         if(range&&angle)agree++
         c=range?(angle?4:7):(angle?5:6)
@@ -114,6 +130,8 @@ export function errorPixels(codes,record,score,field,band,repeated=null){
   if(field!=='normal'&&mismatch('depth',score.depth,inRange)||
      field!=='depth'&&mismatch('normal',score.angle,inAngle)||agree!==record[field]?.[band]||
      pair&&(inRepeat!==record.repeat?.[band]||conflicts!==record.conflicts?.[band])||
+     windowCheck&&(available!==windowCheck.available||held!==windowCheck.held||
+       confirmed!==windowCheck.confirmed?.[band]||resolved!==windowCheck.resolved?.[band])||
      fan&&anyCorner!==record.anyCorner?.[band]||missed!==score.missed||outside!==score.outside)
     throw Error('Error map and measured counts disagree')
   return rgba
@@ -139,10 +157,11 @@ async function samples(src,shape,binary){
 
 export async function diagnostic(src,frame,record,score,field,band,second=null){
   const [codes,repeated]=await Promise.all([
-    samples(src,frame.shape,false),['pair','fan'].includes(field)?samples(second,frame.shape,false):null
+    samples(src,frame.shape,false),
+    ['pair','fan'].includes(field)||field==='normal'&&record.directions?samples(second,frame.shape,false):null
   ])
   const rgba=errorPixels(codes,record,score,field,band,repeated)
-  const extra=field==='fan'?record.fanImage:record.pairImage
+  const extra=field==='fan'?record.fanImage:field==='normal'?record.directions?.image:record.pairImage
   return {rgba,codes,repeated,id:record.image+'/'+(repeated?extra+'/':'')+field+'/'+band}
 }
 
@@ -157,8 +176,15 @@ export function probe(codes,[h,w],u,v,repeated=null,band=0,field='pair'){
   if(repeated){
     if(repeated.length!==codes.length)throw Error('Different repeat depth dimensions')
     const second=repeated[Math.floor(v*h)*w+Math.floor(u*w)]-4
+    const angles=['≤5°','5–10°','10–25°','>25°']
+    if(field==='normal'){
+      const packed=second-1
+      const first='Full '+angles[(bits>>2)&3]
+      return packed<0?first+' · No crop check':first+
+        ' · Tight '+angles[packed&3]+' · Wider '+angles[(packed>>2)&3]+
+        ' · Raw '+angles[(packed>>4)&3]+(packed&64?' · Held':'')
+    }
     if(field==='fan'){
-      const angles=['≤5°','5–10°','10–25°','>25°']
       return 'Best '+angles[(second>>2)&3]+' · First '+angles[(bits>>2)&3]+' · Worst '+angles[second&3]
     }
     return 'Original '+distance+' · Mean '+bins[second&3]+
