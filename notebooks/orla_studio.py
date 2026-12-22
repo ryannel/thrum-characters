@@ -130,7 +130,7 @@ def request(root, action, **params):
     env = dict(os.environ, PYTHONNOUSERSITE="1")
     for key in ("RUNPOD_API_KEY","JUPYTER_TOKEN","GOOGLE_API_KEY","GEMINI_API_KEY","PYTHONPATH"):
         env.pop(key, None)
-    if action in ("open", "guide", "prepare", "restore", "select", "review", "export", "replay", "add", "hollow"):
+    if action in ("recipe", "as_face", "pictures", "open", "guide", "prepare", "restore", "select", "review", "export", "replay", "add", "hollow"):
         env["THRUM_OFFLINE"] = "1"
     result = sp.run([root / ".venv/bin/python", script, "--request"], cwd=root, env=env, text=True,
                     input=json.dumps(dict(action=action, params=params)), capture_output=True, timeout=800)
@@ -158,13 +158,20 @@ class Studio:
         self.top, self.quote, self.transfer, self.result, self.grid = [w.HTML() for _ in range(5)]
         self.make_pod()
         self.make_camera()
+        self.make_images()
         self.make_inspector()
         self.make_set()
+        self.face_bar = line(label("Replace face"), self.original_face, self.body_face)
+        self.capture.children = (*self.capture.children[:3],self.face_bar,*self.capture.children[3:])
         self.make_desk()
         self.refresh(self.initial)
         self.busy = False
         # Re-execution touches only local inputs and saved examples, even on a live lease.
-        self.perform("prepare", self.shot_note, **self.params())
+        previous = self.initial.get("last",{})
+        if previous.get("camera") in self.takes:
+            self.perform("restore",self.notice,job=previous["camera"])
+        else:
+            self.perform("prepare",self.notice,**self.params())
 
     def button(self, key, title, action, note, params=None, *, style="", icon=""):
         button = w.Button(description=title, icon=icon, button_style=style, tooltip=title,
@@ -190,7 +197,10 @@ class Studio:
         try:
             if action in ("status","recover","renew","install","progress","collect","interrupt","render","measure","delete","dismiss"):
                 params.update(session=self.pod["session"])
-            response = self.client(self.root, action, **params)
+            if action in ("quote","start"):
+                params.update(minutes=self.minutes.value)
+            request_action = {"quote":"offers", "start":"rent"}.get(action,action)
+            response = self.client(self.root, request_action, **params)
             if "pod" in response:
                 self.refresh(response)
             if not response["ok"]:
@@ -201,7 +211,7 @@ class Studio:
                 self.last_status = response.get("message", "")
             if action in ("render", "measure", "start", "install", "dismiss", "delete", "collect"):
                 self.last_status = ""
-            if action in ("render", "measure"):
+            if action == "measure":
                 self.mode = "camera"
             if action == "delete":
                 self.mode = "camera"
@@ -210,16 +220,26 @@ class Studio:
             if action == "live":
                 output.value = flag("Checked known rentals. This read does not extend the stop time.")
             if action == "quote":
-                self.offer = response["quote"]
-                rate = self.offer["hourly"]
-                minutes = self.offer.get("minutes", 120)
-                self.confirm.placeholder = self.offer.get("confirm", "Rent A40")
-                self.quote.value = flag(
-                    f'<b>Secure {esc(self.offer.get("label", "A40"))} · {esc(self.offer.get("site", "CA-MTL-1"))} '
-                    f'· USD {rate:.3f}/h</b> including disk. Server stop in {minutes} min '
-                    f'≈ USD {minutes*rate/60:.2f}. Session limit USD {self.offer["cap"]:.2f}. '
-                    'Setup and idle time count. Quote expires in five minutes.', BLUE)
-            if action == "add":
+                self.offers = response["offers"]
+                models = dict.fromkeys(o["gpu"] for o in self.offers)
+                self.gpu.options = [(f'{gpu.removeprefix("NVIDIA ")} · {next(o["vram"] for o in self.offers if o["gpu"]==gpu)} GB',gpu)
+                                    for gpu in models]
+                self.gpu.index = 0
+                self.select_model()
+            if action == "recipe":
+                self.recipe_result(response)
+            if action == "add" and self.mode == "images":
+                slot = min(self.upload_slot.value,len(self.image_params()["refs"]))
+                self.image_refs[slot].value = response["reference"]
+                self.image_upload.value = ()
+                self.image_attest.value = False
+                self.image_changed()
+                self.show_refs()
+                return
+            if action in ("add","as_face"):
+                self.mode = "camera"
+                if action == "as_face":
+                    self.camera.value = "front"
                 self.upload.value = ()
                 self.attest.value = False
                 if response["role"] == "face":
@@ -227,15 +247,29 @@ class Studio:
                     self.face_ref.value = response["reference"]
                 else:
                     self.pose_ref.value = response["reference"]
-                self.transfer.value = gallery(response["images"])
                 self.plan = None
+                if self.camera.value == "front":
+                    updated = self.client(self.root,"prepare",**self.params())
+                    if not updated["ok"]:
+                        output.value = flag(esc(updated["message"]),CAUTION)
+                        return
+                    self.refresh(updated)
+                    self.show_plan(updated)
+                else:
+                    self.draft_note.value = flag("Preview changes to check the selected pose.")
                 output.value = flag(esc(response["message"]))
             if action == "guide":
                 self.last_status = "pose"
-                self.transfer.value = gallery(response["images"]) + flag(esc(response["description"]))
+                images = self.body_pictures.copy()
+                images[1:2] = response["images"]
+                self.transfer.value = gallery(images) + flag(esc(response["description"]))
+                self.draft_note.value = flag("Pose preview · the other pictures are from the last body preview.",BLUE)
                 self.plan = None
             if action in ("prepare", "restore"):
-                self.show_plan(response, restore=action=="restore")
+                if response["plan"]["study"]["view"] == "image":
+                    self.image_result(response,action=="restore")
+                else:
+                    self.show_plan(response, restore=action=="restore")
             if action == "review":
                 self.show_result(response)
             if action == "collect":
@@ -276,7 +310,36 @@ class Studio:
             self.busy = False
             self.enable()
 
+    def select_model(self, *_):
+        if self.gpu.value is None:
+            return
+        self.site.options = [(f'{o["site"]} · ${o["hourly"]:.3f}/h · {o["stock"].lower()} stock',i)
+                             for i,o in enumerate(self.offers) if o["gpu"]==self.gpu.value]
+        self.site.index = 0
+        self.select_gpu()
+
+    def select_gpu(self, *_):
+        if self.site.value is None:
+            return
+        self.offer = o = self.offers[self.site.value]
+        self.confirm.value = ""
+        self.confirm.placeholder = o["confirm"]
+        warning = ("<br><b>Below 48 GB.</b> Try a draft first. Larger renders and maps may run out of memory."
+                   if o["vram"]<48 else "")
+        self.quote.value = flag(
+            f'<b>{esc(o["gpu"])}  · {esc(o["site"])} · USD {o["hourly"]:.3f}/h</b> including temporary disk. '
+            f'Stop after {o["minutes"]} min · about USD {o["minutes"]*o["hourly"]/60:.2f} if left running. '
+            'Setup and idle time count. Quotes expire in five minutes. Delete after use to end storage charges.' + warning, BLUE)
+        self.enable()
+
     def make_pod(self):
+        self.minutes = choose([(f"{v} min",v) for v in (120,90,60,45,30,15)], 108)
+        self.minutes.observe(self.dismiss_quote,"value")
+        self.gpu = choose([],362)
+        self.site = choose([],310)
+        self.gpu.observe(self.select_model,"value")
+        self.site.observe(self.select_gpu,"value")
+        self.picker = line(label("GPU"),self.gpu,label("Site"),self.site)
         self.confirm = w.Text(placeholder="Confirm rental", layout=w.Layout(width="172px"))
         self.confirm.observe(lambda _:self.enable(), "value")
         self.cancel = w.Button(description="Dismiss quote", icon="times", layout=w.Layout(width="auto", padding="0 9px"))
@@ -284,7 +347,9 @@ class Studio:
         self.approval = line(self.confirm, self.cancel)
         b = self.button
         n = self.pod_note
-        b("quote", "Get live quote", "quote", n, icon="tag")
+        b("quote", "Choose GPU", "quote", n, icon="server")
+        self.rent_bar = line(label("Auto-stop"),self.minutes,self.buttons["quote"])
+        self.rent_bar.add_class("orla-rental")
         b("start", "Rent pod", "start", n, lambda: dict(ticket=self.offer["code"], confirm=self.confirm.value))
         b("status", "Refresh status", "status", n, icon="refresh")
         b("install", "Install H3", "install", n)
@@ -311,7 +376,7 @@ class Studio:
 
     def add_params(self):
         image = self.upload.value[0]
-        return dict(role=self.role.value, content=base64.b64encode(image["content"]).decode(),
+        return dict(role=self.role.value, filename=image["name"], content=base64.b64encode(image["content"]).decode(),
                     orla=self.attest.value)
 
     def make_camera(self):
@@ -339,7 +404,7 @@ class Studio:
         self.direction = w.Textarea(rows=2, layout=w.Layout(width="100%"), placeholder="Optional instructions for this camera only")
         self.plans = choose([], 290)
         self.consent = w.Checkbox(indent=False, layout=w.Layout(width="100%"),
-            description="I can send this prompt and these Orla pictures to Montréal for one render.")
+            description="I can send the displayed inputs to this pod for one render.")
         self.consent.observe(lambda _: self.enable(), "value")
         b, n = self.button, self.shot_note
         prior = settings("Restore a prepared take", line(self.plans, b(
@@ -369,14 +434,16 @@ class Studio:
         b("guide", "Preview pose", "guide", n, lambda: dict(view=self.camera.value, pose_ref=self.pose_ref.value))
         b("prepare", "Preview changes", "prepare", n, self.params, style="info", icon="eye")
         b("render", "Render one", "render", n, lambda: dict(
-            job=self.plan["job"], confirm=self.plan["graph"] if self.consent.value else ""))
+            job=self.render_plan["job"], confirm=self.render_plan["graph"] if self.consent.value else ""))
         b("collect", "Collect", "collect", n)
         b("interrupt", "Stop render", "interrupt", n, lambda: dict(confirm=self.pod["active"]["job"]))
         b("dismiss", "Dismiss failed", "dismiss", n, lambda: dict(confirm=self.pod["active"]["job"]))
         self.locked = label("Uses your selected front")
         self.lens = line(label("Camera"), self.camera, label("Likeness"), self.source, self.locked, label("Seed"), self.seed)
+        self.body_pictures = []
+        self.draft_note = w.HTML()
         self.capture = column(self.lens, line(label("Resolution"), self.resolution), self.speed,
-                              line(*self.editors.values()), self.tweak, self.local, self.transfer, prior)
+                              line(*self.editors.values()), self.tweak, self.local, self.draft_note, self.transfer, prior)
         self.capture.add_class("orla-section")
 
     def edit(self, selected):
@@ -405,12 +472,14 @@ class Studio:
         self.speed.value = f'<b>{dimensions(self.initial["sizes"][k])}</b>　{SPEED[k]}'
 
     def dirty(self, *_):
+        if self.updating_refs:
+            return
         self.plan = None
         self.offer = None
         self.confirm.value = self.quote.value = ""
         self.consent.value = False
         self.show_speed()
-        self.transfer.value = flag("Choose Preview changes above to see the exact pictures and prompt.")
+        self.draft_note.value = flag("Last preview below · choose Preview changes to update it before rendering.",CAUTION)
         self.shot_note.value = ""
         self.enable()
 
@@ -425,10 +494,12 @@ class Studio:
                                 ("likeness", self.look), ("light", self.light), ("direction", self.direction),
                                 ("face_ref", self.face_ref), ("pose_ref", self.pose_ref)):
                 widget.value = fields[key]
+        self.draft_note.value = ""
         self.plans.value = plan["job"]
         s = plan["study"]
         yaw, pitch = s["angle"]
         hashes = "<br>".join(f'{i} · {esc(k)} · {plan["inputs"][k]}' for i, k in enumerate(s["guides"], 1))
+        self.body_pictures = data["images"]
         self.transfer.value = gallery(data["images"]) + flag(
             f'<b>H3 Image · {dimensions(s["size"])} · {yaw}° yaw, {pitch}° elevation</b>　 LCM · 6 steps · seed {s["seed"]}'
             f'<p style="font-size:13px;color:{INK};line-height:1.55;margin:9px 0;white-space:pre-wrap">{esc(s["prompt"])}</p>'
@@ -437,6 +508,167 @@ class Studio:
             f'<code style="font-size:11px;word-break:break-all">{esc(plan["job"])}<br>Graph · {plan["graph"]}'
             f'<br>{hashes}</code></details>')
         self.plan = plan
+
+    def make_images(self):
+        self.updating_refs = False
+        self.image_plan = self.archive = None
+        self.image_kind = choose([("Headshot", "head"), ("Four views","sheet"), ("Custom image","custom")], 180)
+        self.shape = choose([(k,k) for k in self.initial["imageSizes"]], 130)
+        self.image_size = choose([("Draft · 4 MP","draft"),("Reference · 16 MP","reference"),
+                                  ("Detail · 48 MP","detail")],190)
+        self.image_seed = choose([("12345",12345), ("12346",12346)],110)
+        self.image_prompt = w.Textarea(rows=6,layout=w.Layout(width="100%"),
+            placeholder="Describe the photograph. Refer to your pictures as <Picture 1>, <Picture 2> and <Picture 3>.")
+        self.image_refs = [choose([("No picture","")],250) for _ in range(3)]
+        self.image_preview, self.image_info, self.recipe_view = w.HTML(), w.HTML(), w.HTML()
+        self.image_upload = w.FileUpload(accept="image/png,image/jpeg", multiple=False, description="Upload picture")
+        self.image_attest = w.Checkbox(description="I can use this reference. People shown are clothed adults.",
+                                      indent=False, layout=w.Layout(width="100%"))
+        self.image_upload.observe(lambda _: self.reset_image_upload(), "value")
+        self.image_attest.observe(lambda _: self.enable(),"value")
+        self.upload_slot = choose([(f"Picture {i+1}",i) for i in range(3)],132)
+        self.image_history = choose([],330)
+        b, note = self.button, self.notice
+        self.image_tools = column(
+            line(label("Create"),self.image_kind,label("Frame"),self.shape,label("Size"),self.image_size,
+                 label("Seed"),self.image_seed),
+            self.image_info,
+            line(*(column(label(f"Picture {i+1}"),ref) for i,ref in enumerate(self.image_refs))),
+            line(self.image_upload,self.upload_slot,
+                 b("image_add","Add picture","add",note,lambda:dict(role="face",filename=self.image_upload.value[0]["name"],orla=self.image_attest.value,
+                   content=base64.b64encode(self.image_upload.value[0]["content"]).decode()))),
+            self.image_attest,self.image_preview,
+            label("Prompt"),self.image_prompt,
+
+            settings("Restore a previous image request",line(self.image_history,
+                b("image_restore","Restore image","restore",note,lambda:dict(job=self.image_history.value)))))
+        for item in self.image_tools.children[2].children:
+            item.layout.width="auto"
+            item.layout.flex="1 1 200px"
+        b("image_preview","Preview image request","prepare",note,self.image_params,icon="eye")
+        self.image_tools.add_class("orla-images")
+        self.recipe_choice = w.ToggleButtons(options=[("Four body views","sheet"),("Four head views","heads")],
+                                             layout=w.Layout(width="auto",flex_flow="row wrap"))
+        self.recipe_choice.observe(lambda _:self.load_recipe(),"value")
+        self.recipe_panel = column(self.recipe_choice, self.recipe_view)
+        self.body_face = b("head_file","Use dedicated head","as_face",note,lambda:dict(key="head"))
+        self.original_face = b("portrait_file","Use original portrait","as_face",note,lambda:dict(key="portrait"))
+        b("use_result","Use as body face","as_face",note,lambda:dict(key=self.inspected["job"]))
+        self.image_kind.observe(lambda _:self.preset(),"value")
+        for field in [self.shape,self.image_size,self.image_prompt,self.image_seed,*self.image_refs]:
+            field.observe(self.image_changed,"value")
+        self.image_ready = False
+        self.drafts = {}
+        self.last_kind = None
+
+    def reset_image_upload(self):
+        self.image_attest.value = False
+        self.enable()
+
+    def load_recipe(self):
+        self.archive = None
+        self.recipe_view.value = ""
+        if not self.busy:
+            self.perform("recipe",self.notice,key=self.recipe_choice.value)
+
+    def image_params(self):
+        return dict(view="image",source="image",kind=self.image_kind.value,shape=self.shape.value,
+                    resolution=self.image_size.value,seed=self.image_seed.value,prompt=self.image_prompt.value,
+                    refs=[r.value for r in self.image_refs if r.value])
+
+    def image_changed(self, change=None):
+        if self.updating_refs:
+            return
+        self.image_plan = None
+        self.consent.value = False
+        size = self.initial["imageSizes"][self.shape.value][self.image_size.value]
+        self.image_info.value = flag(f'<b>H3 Image · {dimensions(size)}</b>　Use up to three pictures or leave them empty for text only. '
+                                     'Preview locally before rendering. Pictures are numbered left to right.')
+        if not self.busy:
+            if change and change.owner in self.image_refs:
+                refs = self.image_params()["refs"]
+                self.busy = True
+                try:
+                    for i,field in enumerate(self.image_refs):
+                        field.value = refs[i] if i<len(refs) else ""
+                    self.show_refs()
+                finally:
+                    self.busy = False
+            self.enable()
+
+    def show_refs(self):
+        refs = self.image_params()["refs"]
+        if not refs:
+            self.image_preview.value = flag("Text only · no pictures will be sent.", BLUE)
+            return
+        response = self.client(self.root,"pictures",refs=refs)
+        self.image_preview.value = gallery(response["images"]) if response["ok"] else flag(esc(response["message"]),CAUTION)
+
+    def fill_image(self, args):
+        was_busy = self.busy
+        self.busy = True
+        try:
+            self.image_kind.value = self.last_kind = args["kind"]
+            self.image_prompt.value = args["prompt"]
+            self.shape.value,self.image_size.value,self.image_seed.value = args["shape"],args["resolution"],args["seed"]
+            for i,field in enumerate(self.image_refs):
+                field.value = args["refs"][i] if i<len(args["refs"]) else ""
+            self.image_ready = True
+            self.image_changed()
+        finally:
+            self.busy = was_busy
+
+    def preset(self, recipe=None):
+        if self.busy:
+            return
+        if self.last_kind:
+            self.drafts[self.last_kind] = dict(self.image_params(),kind=self.last_kind)
+        kind = "sheet" if recipe else self.image_kind.value
+        args = self.drafts.get(kind)
+        if recipe or not args:
+            if kind=="sheet":
+                if not recipe:
+                    data = self.client(self.root,"recipe",key="sheet")
+                    if not data["ok"]:
+                        self.image_changed()
+                        self.notice.value = flag(esc(data["message"]),CAUTION)
+                        return
+                    recipe=data["recipe"]
+                args=dict(kind=kind,shape="Wide",refs=["portrait"],prompt=recipe["prompt"],
+                          resolution="draft",seed=recipe["seed"])
+            else:
+                args=dict(kind=kind,shape="Square",resolution="draft",seed=12345,
+                          refs=["portrait"] if kind=="head" else [],
+                          prompt=("A straight-on head and shoulders photograph of the adult woman in <Picture 1>. "
+                                  "Keep her exact likeness, expression, natural complexion and fine freckles. "
+                                  "Her green crew neck shirt is visible. Soft even studio lighting, neutral background, "
+                                  "sharp eyes and unretouched skin texture." if kind=="head" else ""))
+        self.fill_image(args)
+        self.show_refs()
+        self.enable()
+
+    def image_result(self, data, restore):
+        plan = data["plan"]
+        if restore:
+            self.fill_image(plan["options"])
+        self.mode = "images"
+        self.image_history.value = plan["job"]
+        self.image_plan = plan
+        self.consent.value = False
+        self.image_preview.value = gallery(data["images"]) if data["images"] else flag("Text only · no pictures.")
+        self.image_info.value = flag(f'<b>Preview saved · {dimensions(plan["study"]["size"])}</b>　'
+                                     f'H3 Image · 6 steps · one render · no retries · {esc(plan["job"][-8:])}')
+
+    def recipe_result(self, data):
+        item = self.archive = data["recipe"]
+        config = item["config"]
+        self.recipe_view.value = (flag(
+            f'<b>Original portrait → {esc(self.recipe_choice.label)}</b>　Nano Banana 3 · {esc(config["image_size"])} '
+            f'· {esc(config["aspect_ratio"])} · seed {item["seed"]} · one call, no retries. '
+            'The body sheet is approved. The head sheet is an experiment from the same portrait. '
+            'Open either picture for native resolution. Reusing the prompt makes a separate H3 candidate.')
+            + gallery(data["images"]) + '<h4>Original prompt</h4>'
+            + '<div style="white-space:pre-wrap;line-height:1.55">'+esc(item["prompt"])+'</div>')
 
     def make_inspector(self):
         self.saved = choose([], 335)
@@ -541,7 +773,7 @@ class Studio:
                          "<br>Inspect the actual boundaries. Colour alone can change a depth prediction.")
         if r["warning"]:
             text += flag(esc(r["warning"]), CAUTION)
-        if r["missed"]:
+        if r.get("missed"):
             text += flag("No usable depth in " + esc(", ".join(r["missed"])), CAUTION)
         self.result.value = text
 
@@ -578,15 +810,31 @@ class Studio:
         rows = [(row["label"] + " · " + row["resolution"] + " · " + row["job"][-8:] + " · " +
                  ["maps", "measuring", "photo", "submitted", "preview"][row["step"]], row["job"])
                 for row in data["takes"]]
-        update_choices(self.plans, rows)
+        update_choices(self.plans, [row for row in rows if self.takes[row[1]]["view"]!="image"])
+        update_choices(self.image_history, [row for row in rows if self.takes[row[1]]["view"]=="image"])
         available = [(name, key) for name, key in rows if self.takes[key]["step"] <= 2]
         update_choices(self.saved, available + [(v, k) for k, v in self.initial["examples"].items()])
         update_choices(self.sets, [("Set · " + k[:16], k) for k in data["sets"]])
         self.recheck.layout.display = "" if data["sets"] else "none"
-        refs = data["references"]
-        update_choices(self.face_ref, [("Choose a local face", "")] + [("Orla · " + k[:16], k) for k in refs["face"]])
-        update_choices(self.pose_ref, [("Joint drawing for this camera", "")] +
-                       [("Local pose · " + k[:16], k) for k in refs["pose"]])
+        self.updating_refs = True
+        try:
+            self.refresh_choices(data["references"],available,data.get("referenceNames",{}))
+        finally:
+            self.updating_refs = False
+        self.update_status()
+
+    def refresh_choices(self,refs,available,names):
+        def files(role):
+            return [(names.get(k,"Local "+role)+" · "+k[:6],k) for k in refs[role]]
+        update_choices(self.face_ref,[("Choose a local face","")]+files("face"))
+        update_choices(self.pose_ref,[("Joint drawing for this camera","")]+files("pose"))
+        choices = [("No picture","")] + [(v,k) for k,v in self.initial["originals"].items()]
+        choices += files("face")
+        choices += [(name,key) for name,key in available if self.takes[key]["view"]=="image"]
+        for field in self.image_refs:
+            update_choices(field,choices)
+
+    def update_status(self):
         core = [k for k, v in self.views.items() if not v["optional"]]
         count = sum(k in self.kept for k in core)
         self.grid.value = flag(f'<b>{count} / {len(core)} core views</b> · ' +
@@ -607,10 +855,14 @@ class Studio:
         self.context, self.navigation, self.body = column(), line(), column()
         self.cue_row = line(self.cue, self.go)
         self.cue_row.add_class("orla-action")
-        self.pin = column(self.top, self.cue_row, self.context, self.notice, self.navigation)
+        self.pin = column(self.top, line(self.navigation,self.rent_bar), self.cue_row, self.context, self.notice)
+        self.navigation.layout.width="auto"
+        self.navigation.layout.flex="1 1 540px"
+        self.rent_bar.layout.width="auto"
         self.pin.add_class("orla-pin")
         self.links = {}
-        for tag, title, icon in (("camera", "Edit shot", "camera"), ("review", "Saved takes", "images"),
+        for tag, title, icon in (("camera", "Body capture", "camera"), ("images","Create image","plus"),
+                                 ("recipes","Original recipes","book"), ("review", "Saved takes", "images"),
                                  ("finish", "Save set", "save"), ("end", "End rental", "power-off")):
             button = w.Button(description=title, icon=icon, layout=w.Layout(width="auto", padding="0 9px"))
             button.on_click(lambda _, key=tag: self.navigate(key))
@@ -620,6 +872,7 @@ class Studio:
 .orla-desk .widget-html-content{white-space:normal;line-height:1.55;overflow-wrap:anywhere}
 .orla-desk .widget-html{min-width:0;max-width:100%}
 .orla-desk .orla-pin{background:var(--jp-layout-color0,white);padding:3px 0 7px;z-index:2}
+.orla-desk .orla-rental{padding:0 6px;gap:8px}
 .orla-desk .orla-action{background:#edf6f3;padding:11px 15px;border-radius:8px;gap:7px}
 .orla-desk .orla-journey{font-size:12px;color:#49635f;line-height:1.75;margin-bottom:4px}
 .orla-desk .orla-journey span{padding:0 3px}
@@ -630,6 +883,9 @@ class Studio:
 .orla-desk .jupyter-button.orla-go.orla-warning{background:#a14911}
 .orla-desk .jupyter-button.orla-go.orla-danger{background:#af3530}
 .orla-desk .widget-button{border-radius:5px}
+.orla-desk .jupyter-button.orla-current{color:white;background:#15584e;font-weight:600}
+.orla-desk .orla-images textarea{font-size:14px;line-height:1.55;padding:9px}
+.orla-desk .orla-rental{background:var(--jp-layout-color1);border-radius:7px}
 .orla-desk .jupyter-button.orla-editor{border:1px solid #477f77;color:#12534a;background:#f8fffc;font-weight:600}
 .orla-desk .jupyter-button.orla-editor:hover,.orla-desk .jupyter-button.orla-selected{background:#d8eee8}
 .orla-desk .orla-form{background:var(--jp-layout-color1);border-left:3px solid #477f77;padding:8px 12px}
@@ -659,8 +915,17 @@ class Studio:
         if self.busy:
             return
         self.mode = key
+        self.consent.value = self.measure_consent.value = False
         self.notice.value = ""
         self.enable()
+        if key == "images" and not self.image_ready:
+            previous = self.initial.get("last",{}).get("images")
+            if previous in self.takes:
+                self.perform("restore",self.notice,job=previous)
+            else:
+                self.preset()
+        if key == "recipes" and not self.archive:
+            self.load_recipe()
         if key == "review" and self.saved.value and not self.inspected:
             self.buttons["review"].click()
 
@@ -671,7 +936,12 @@ class Studio:
         if self.busy:
             return
         action = self.next_action
-        if action in ("camera", "finish", "end", "review-mode"):
+        if action == "reuse":
+            self.mode = "images"
+            self.preset(self.archive)
+        elif action in ("camera", "finish", "end", "review-mode"):
+            if action=="review-mode" and self.render_plan and self.takes[self.render_plan["job"]]["step"]<=2:
+                self.saved.value=self.render_plan["job"]
             self.navigate("review" if action == "review-mode" else action)
         elif action == "front":
             self.camera.value = "front"
@@ -733,6 +1003,15 @@ class Studio:
             return route("end", "H3 installation failed",
                          "Your GPU is still billing. No pictures were sent. End this rental before starting again.",
                          button="End rental")
+        if self.offer and not p["session"] and not self.offline:
+            confirm = self.offer["confirm"]
+            return route("start", "Start a pod", f"Select a GPU and site. Type {confirm} only when ready to start billing.",
+                         self.picker, self.quote, self.approval, button=confirm)
+        if self.mode == "recipes":
+            if self.archive:
+                return route("reuse", "How this sheet was made", "Copy the original prompt, seed and portrait into the H3 editor.",
+                             button="Edit in H3")
+            return route("camera","Original requests","Load the saved pictures and prompt locally.",button="Body capture")
         if self.mode == "finish" and self.kept:
             return route("export", "Save the selected views", "Export your set for offline review. You can add angles later.",
                          button="Export set")
@@ -742,6 +1021,8 @@ class Studio:
             if not r:
                 return route("review", "Review the selected photo", "Open its full-size colour and available maps.",
                              button="Open photo")
+            if r["view"] == "image":
+                return route("use_result","Your saved image","Click the picture for full size. Apply a headshot to picture 3 or reuse any result in Create image.",button="Use as face")
             if r["example"]:
                 return route("camera", "Example only", "Use the comparison links below or go back to your own shot.",
                              button="Edit shot")
@@ -768,6 +1049,15 @@ class Studio:
             return route("progress", "Preparing the GPU",
                          elapsed(p.get("started")) + "The first download is about 49 GB and can take several minutes.",
                          button="Check setup")
+        if self.mode == "images":
+            if not self.image_plan:
+                return route("image_preview","Create a reference", "Write a prompt or use a saved recipe. Previewing is free.")
+            if self.takes.get(self.image_plan["job"],{}).get("step",4) != 4:
+                return route("review-mode","This image has a saved request","Inspect the result, or edit the request.",button="Open saved image")
+            if ready:
+                return route("render","Ready to render an image","Confirm the prompt and pictures for this GPU.",self.consent)
+            if self.offline:
+                return route("image_preview","Preview saved","Offline mode. The full request is stored on this Mac.")
         if self.mode == "camera":
             if self.camera.value != "front" and "front" not in self.kept:
                 if self.last_status == "pose":
@@ -791,18 +1081,13 @@ class Studio:
         if self.offline:
             return route("tweak", "Your preview is ready", "Try changing the wording below. Offline mode keeps RunPod disconnected.",
                          button="Edit prompt")
-        if not p["eligible"]:
-            return route("tweak", "Preview locally", f'Check the rental receipts and available ${p["cap"]:.2f} session budget.',
-                         button="Edit prompt")
-        if self.offer:
-            confirm = self.offer.get("confirm", "Rent A40")
-            return route("start", "Approve the " + self.offer.get("label", "A40") + " rental",
-                         f"Type {confirm} below and click the button to start billing.", self.quote, self.approval, button=confirm)
+        if p["ledger"].get("error"):
+            return route("reload", "Check rental history", "Resolve the receipt error above before renting.")
         if self.mode == "review":
             return route("quote", "This photo still needs maps",
-                         "To measure the saved photo, check the available Canadian GPU price and prepare the pod.")
+                         "Choose a location and GPU for the measurements.")
         return route("quote", "Your preview is ready",
-                     "Edit your shot below or get a free GPU quote. Billing starts only when you confirm a rental.")
+                     "Compare live prices for free. Only confirming the rental starts billing.")
 
     def enable(self):
         if self.busy:
@@ -836,8 +1121,14 @@ class Studio:
         changing = r and r["view"] == "front" and self.kept.get("front") not in (None, r["job"])
         self.replace_note.value = flag("Choosing a different front starts a new set. Export this set first "
                                        "to keep its viewer link.", CAUTION) if changing else ""
-        fresh = self.plan and self.takes.get(self.plan["job"], {}).get("step") == 4
-        can_quote = can and p["eligible"] and not p["session"]
+        self.render_plan = self.image_plan if self.mode == "images" else self.plan
+        fresh = self.render_plan and self.takes.get(self.render_plan["job"], {}).get("step") == 4
+        self.image_attest.layout.display = "" if self.image_upload.value else "none"
+        self.buttons["image_add"].layout.display = "" if self.image_upload.value and self.image_attest.value else "none"
+        self.face_bar.layout.display = "flex" if front else "none"
+        can_quote = can and not p["session"] and not p["ledger"].get("error")
+        self.rent_bar.layout.display = "flex" if can_quote else "none"
+        self.consent.description = f'I can send these inputs to {p.get("site","this pod")} for one render.'
         self.consent.disabled = not (fresh and ready)
         self.measure_consent.disabled = not ready
         front_job = self.takes.get(self.kept.get("front"), {})
@@ -856,6 +1147,9 @@ class Studio:
             self.hollow_note.value = flag("You can export this set now. The first hollow uses a kept Detail front "
                                           "at 47.6 MP with pose, depth and normals.", BLUE)
         available = {
+            "head_file":front, "portrait_file":front, "image_preview":True,
+            "image_add":self.image_upload.value and self.image_attest.value,
+            "image_restore":self.image_history.value, "use_result":r and r["view"]=="image",
             "reload": True, "live": can, "quote": can_quote,
             "start": can_quote and self.offer and self.confirm.value == self.offer.get("confirm", "Rent A40"),
             "status": rented, "install": ssh and p["setup"] == "Not installed",
@@ -875,11 +1169,15 @@ class Studio:
         for key, button in self.buttons.items():
             button.disabled = not bool(available[key])
         self.guide_next(ready, ssh, active)
-        nav = []
-        if self.mode != "camera" and self.next_action != "camera":
-            nav.append(self.links["camera"])
-        if self.mode != "review" and self.saved.value and self.next_action != "review-mode":
-            nav.append(self.links["review"])
+        self.buttons["quote"].layout.display = "none" if self.offer or self.next_action == "quote" else ""
+        tabs = ["camera","images","recipes"] + (["review"] if self.saved.value else [])
+        nav = [self.links[key] for key in tabs]
+        for key in tabs:
+            btn = self.links[key]
+            if self.mode == key:
+                btn.add_class("orla-current")
+            else:
+                btn.remove_class("orla-current")
         if self.mode != "finish" and self.kept:
             nav.append(self.links["finish"])
         if self.mode != "end" and rented and self.next_action != "end":
@@ -888,13 +1186,23 @@ class Studio:
             nav.append(self.buttons["status"])
         elif self.next_action not in ("live", "reload"):
             nav.append(self.buttons["reload"])
+        if available["install"] and self.next_action!="install" and self.mode!="end":
+            nav.append(self.buttons["install"])
+        if (ssh and not ready and not active and p["setup"]=="Installing"
+                and self.next_action!="progress" and self.mode!="end"):
+            nav.append(self.buttons["progress"])
+        if available["renew"] and p.get("manualMinutes") and self.mode!="end":
+            self.buttons["renew"].description = f'Reset stop · {p["manualMinutes"]} min'
+            self.buttons["renew"].tooltip = "Extend this paid rental from now at the current hourly price"
+            nav.append(self.buttons["renew"])
         if available["interrupt"] and self.next_action == "progress":
             nav.append(self.buttons["interrupt"])
         if self.mode == "camera" and not self.offer and not active and self.next_action not in ("guide", "front"):
             nav.append(self.buttons["guide"])
         if self.navigation.children != tuple(nav):
             self.navigation.children = tuple(nav)
-        content = {"review": self.inspector, "camera": self.capture, "end": self.saved_set,
+        content = {"review": self.inspector, "camera": self.capture, "images":self.image_tools,
+                   "recipes":self.recipe_panel, "end": self.saved_set,
                    "finish": self.finish}[self.mode]
         if self.body.children != (content,):
             self.body.children = (content,)

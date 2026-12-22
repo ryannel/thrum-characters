@@ -48,14 +48,16 @@ class SimulatedClient:
         self.calls.append((action, args))
         self.studio.demo = True
         p = self.pod
-        if action == "quote":
-            if self.fallback:
-                return dict(deepcopy(self.data), quote=dict(code="fixture", hourly=2.115, cap=1.7,
-                    label="A100", confirm="Rent A100", minutes=42, site="CA-MTL-3"))
-            return dict(deepcopy(self.data), quote=dict(code="fixture", hourly=.615, cap=1.7))
-        if action == "start":
-            assert args == dict(ticket="fixture", confirm="Rent A100" if self.fallback else "Rent A40")
-            model, site, rate, limit = (("A100 80 GB", "CA-MTL-3", 2.115, 42) if self.fallback else
+        if action == "offers":
+            choices = [dict(code="fixture1", label="A40",gpu="NVIDIA A40",vram=48,hourly=.615,confirm="Rent A40",
+                            stock="LOW",minutes=args["minutes"],site="CA-MTL-1"),
+                       dict(code="fixture2",label="A100",gpu="NVIDIA A100 80GB PCIe",vram=80,hourly=2.115,
+                            confirm="Rent A100",stock="HIGH",minutes=args["minutes"],site="CA-MTL-3")]
+            return dict(deepcopy(self.data),offers=choices[1:] if self.fallback else choices)
+        if action == "rent":
+            assert args == dict(ticket="fixture2" if self.fallback else "fixture1",
+                                confirm="Rent A100" if self.fallback else "Rent A40",minutes=120)
+            model, site, rate, limit = (("A100 80 GB", "CA-MTL-3", 2.115, 120) if self.fallback else
                                         ("A40 48 GB", "CA-MTL-1", .615, 120))
             p.update(eligible=False, session="simulated", name="orla-demo", state="RUNNING",
                      setup="Waiting for SSH", pod="test", ssh=False)
@@ -221,7 +223,7 @@ def simulate(studio):
     advance("delete")
     assert studio.buttons["delete"].disabled and "Deletion verified" in studio.finish_note.value
     assert [action for action, _ in fixture.calls] == [
-        "quote", "quote", "quote", "start", "status", "install", "progress", "progress",
+        "offers", "offers", "offers", "rent", "status", "install", "progress", "progress",
         "render", "progress", "collect", "review", "review", "measure", "progress", "collect", "review",
         "select", "hollow", "delete"]
     assert studio.kept.get("front") == fixture.detail_job
@@ -229,10 +231,10 @@ def simulate(studio):
     assert "Simulation only" in studio.transfer.value
     advance("quote")
     assert studio.go.description == "Rent A100"
-    assert "CA-MTL-3" in studio.quote.value and "42 min" in studio.quote.value
+    assert "CA-MTL-3" in studio.quote.value and "120 min" in studio.quote.value
     studio.confirm.value = "Rent A40"
     advance("start")
-    assert fixture.calls[-1][0] == "quote" and "Type Rent A100" in studio.notice.value
+    assert fixture.calls[-1][0] == "offers" and "Type Rent A100" in studio.notice.value
     studio.confirm.value = "Rent A100"
     advance("start")
     advance("status")

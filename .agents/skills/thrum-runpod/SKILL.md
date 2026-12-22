@@ -17,7 +17,11 @@ A [Global Volume](https://docs.runpod.io/storage/globalvolume/overview) is an op
 
 ## Find the session
 
-[Orla Studio](../../../notebooks/README.md) shows active Thrum rentals across controllers. A pod busy elsewhere stays read only. The local banner uses saved receipts until an explicit status check. Open the private notebook with `./notebook orla` and choose **Run → Run All Cells**. GET-only quotes choose the cheapest supported available Montréal A40 or A100. Check the displayed rate, device and time. Only the exact confirmation starts billing. Never replace a failed order with a different GPU. Studio limits a rental to the remaining ledger balance and $1.70, with reserve. Ordinary notebook work preserves its confirmed stop. **End rental** must confirm deletion even if a quote is missing. Closing Jupyter leaves an active rental running.
+[Orla Studio](../../../notebooks/README.md) shows active Thrum rentals across controllers. Open it with `./notebook orla` and choose **Run → Run All Cells**. Existing jobs from other controllers are read only. The banner uses saved receipts until an explicit status check.
+
+The manual **Choose GPU** flow belongs to the user. It shows worldwide Secure NVIDIA stock from 24 GB, with a warning below 48 GB. Each selection binds a site, GPU, price, disk and a server stop of 15 to 120 minutes. Only explicit confirmation orders that machine. A timer reset can extend billing. Never substitute another site or GPU after an error. Collect files before **End rental** and verify deletion. Closing Jupyter leaves a rental running.
+
+Keep agent spend and transfers within the user's authorization. Never use manual Studio rentals to extend agent authority. The `manualUSD` ledger field counts the owner's jobs separately. Existing research controllers retain their approved limits. Use the live catalogue only for price and availability. The successful archived A40 run gives no evidence that a draft, full image or measurements fit a smaller device.
 
 The closed `panel` lease owns both Panel and Flush plus the extra 21 measurements on Revised. [Recheck them offline](../../../proof/83-body/COVERS.md#offline-replay). Never submit new work to a deleted rental.
 

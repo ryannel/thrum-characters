@@ -55,6 +55,27 @@ assert orla.plan["job"] == expected
 orla.camera.value = "right"
 orla.buttons["guide"].click()
 assert "image right" in orla.transfer.value and orla.plan is None
+# A second notebook instance must reconstruct both previews from local files.
+from orla_studio import Studio
+copy = Studio(root)
+assert copy.plan["job"] == expected
+copy.navigate("images")
+copy.image_kind.value = "custom"
+copy.image_prompt.value = "A landscape of a small island."
+copy.go.click()
+assert copy.image_plan and not copy.image_plan["inputs"], copy.notice.value
+copy.image_kind.value = "head"
+copy.go.click()
+assert copy.image_plan["study"]["guides"] == ["ref1.png"]
+copy.navigate("camera")
+copy.body_face.click()
+assert copy.plan and "Dedicated head" in copy.transfer.value
+again = Studio(root)
+assert again.plan == copy.plan
+again.navigate("images")
+assert again.image_plan == copy.image_plan, again.notice.value
+again.navigate("camera")
+assert "Dedicated head" in again.transfer.value
 from widget_checks import simulate
 simulate(orla)
 print("Verified isolated kernel, signed inputs, three resolutions, restore, offline controls and simulated clicks.")

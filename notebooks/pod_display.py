@@ -18,7 +18,7 @@ def banner(ledger, *, offline=False, demo=False):
     if "error" in ledger:
         rows.append(("Check rental receipts", esc(ledger["error"]), "#ffce88"))
     else:
-        cost = f'Orla experiment · USD {ledger["remainingUSD"]:.2f} left of {ledger["capUSD"]:.2f}'
+        cost = f'Studio rentals · USD {ledger.get("manualUSD", 0):.2f} estimated'
         for row in ledger.get("open", ()):
             status = "Check stop" if row["expired"] else row["state"].capitalize()
             name = "Orla" if row["notebook"] else esc(row["job"])

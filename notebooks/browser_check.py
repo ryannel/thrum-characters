@@ -1,6 +1,7 @@
 """Offline smoke test against a real JupyterLab, isolated kernel, Chrome and local viewer."""
 import json
 import os
+import re
 from pathlib import Path
 from startup import write
 import subprocess as sp
@@ -31,7 +32,7 @@ def exercise(page, origin, external=False):
     def verify(text, filename):
         print("Checking", text, flush=True)
         expect(go).to_have_text(text, timeout=30000)
-        stage = {"Get live quote":"GPU", "Rent A40":"GPU", "Rent A100":"GPU",
+        stage = {"Choose GPU":"GPU", "Rent A40":"GPU", "Rent A100":"GPU",
                  "Preview changes":"Preview", "Check startup":"Setup", "Install H3":"Setup", "Check setup":"Setup",
                  "Render one":"Render", "Check render":"Render", "Collect photo":"Collect",
                  "Measure photo":"Confirm photo", "Check maps":"Measure", "Collect maps":"Collect maps"}.get(text)
@@ -45,7 +46,7 @@ def exercise(page, origin, external=False):
         expect(desk.get_by_text("Busy elsewhere · read only")).to_be_visible()
         assert not desk.locator("button:visible", has_text="End rental").count()
         return
-    verify("Get live quote", "online")
+    verify("Choose GPU", "online")
     expect(desk.get_by_text("GPU price depends on availability", exact=False).first).to_be_visible()
     desk.locator(".orla-editor", has_text="Edit prompt").click()
     expect(desk.locator("textarea:visible")).to_have_count(3)
@@ -60,9 +61,14 @@ def exercise(page, origin, external=False):
     page.locator(".jp-SideBar.jp-mod-left .lm-TabBar-tab:visible").first.click()
     go.click()
     verify("Rent A40", "quote")
+    gpu = desk.locator("select:visible").filter(has=page.locator("option",has_text="A40")).first
+    gpu.select_option(index=1)
+    expect(go).to_have_text("Rent A100")
+    gpu.select_option(index=0)
+    expect(go).to_have_text("Rent A40")
     desk.locator("input[placeholder='Rent A40']").fill("Rent A40")
     desk.locator("button:visible", has_text="Dismiss quote").click()
-    expect(go).to_have_text("Get live quote")
+    expect(go).to_have_text("Choose GPU")
     desk.get_by_text("Quote dismissed.", exact=False).first.wait_for()
     go.click()
     expect(go).to_have_text("Rent A40")
@@ -143,7 +149,7 @@ def exercise(page, origin, external=False):
     page.screenshot(path=OUT / "deleted.png")
     verify("Preview changes", "closed")
     go.click()
-    verify("Get live quote", "new-camera")
+    verify("Choose GPU", "new-camera")
     go.click()
     verify("Rent A100", "fallback")
     desk.locator("input[placeholder='Rent A100']").fill("Rent A40")
@@ -211,12 +217,46 @@ def inspect(browser, redirect, origin):
             original.locator("img").wait_for()
             assert tuple(original.locator("img").evaluate("i => [i.naturalWidth, i.naturalHeight]")) == size
             original.close()
+        step = "checking original recipes and image editor"
+        studio.locator("button:visible",has_text="Original recipes").click()
+        studio.get_by_text("Original prompt",exact=True).first.wait_for()
+        expect(pictures).to_have_count(2)
+        page.screenshot(path=OUT/"recipes.png")
+        studio.locator(".orla-go",has_text="Edit in H3").click()
+        prompt = studio.locator(".orla-images textarea:visible")
+        expect(prompt).to_have_value(re.compile("Photorealistic character design sheet"))
+        expect(pictures).to_have_count(1)
+        studio.locator(".orla-go").click()
+        studio.get_by_text("Preview saved ·",exact=False).first.wait_for()
+        page.screenshot(path=OUT/"image.png")
+        prompt.fill("A test of the same clothed adult character in the park.")
+        studio.locator("button:visible",has_text="Body capture").first.click()
+        expect(pictures).to_have_count(3)
+        studio.locator("button:visible",has_text="Create image").first.click()
+        expect(prompt).to_have_value("A test of the same clothed adult character in the park.")
+        expect(pictures).to_have_count(1)
+        step = "uploading a headshot to the custom image editor"
+        edit = studio.locator(".orla-images")
+        with page.expect_file_chooser() as picker:
+            edit.get_by_text("Upload picture",exact=False).first.click()
+        picker.value.set_files(HERE.parent/"sources/orla/concept.png")
+        edit.locator("input[type=checkbox]:visible").first.check()
+        edit.get_by_text("Add picture",exact=True).first.click()
+        edit.locator("select").filter(has=page.locator("option",has_text="concept.png")).first.wait_for()
+        studio.locator(".orla-go",has_text="Preview image request").click()
+        edit.get_by_text("Preview saved ·",exact=False).first.wait_for()
+        expect(pictures).to_have_count(1)
+        studio.locator("button:visible",has_text="Body capture").first.click()
+        step = "using a dedicated reference without leaving body capture"
+        studio.locator("button:visible",has_text="Use dedicated head").click()
+        expect(pictures.nth(2)).to_have_attribute("alt","3 · Dedicated head",timeout=30000)
+        page.screenshot(path=OUT/"replacement.png")
         step = "checking resolution controls"
         for name, dims in (("Reference · 16.6 MP", "3,328 × 4,992"),
                            ("Detail · 47.6 MP", "5,632 × 8,448"),
                            ("Fast draft · 4.2 MP", "1,664 × 2,496")):
             studio.locator("button:visible", has_text=name).first.click()
-            expect(pictures).to_have_count(0)
+            expect(pictures).to_have_count(3)
             studio.locator("button.orla-go", has_text="Preview changes").click()
             expect(pictures).to_have_count(3, timeout=30000)
             studio.get_by_text("H3 Image · " + dims, exact=False).first.wait_for()
@@ -228,7 +268,7 @@ def inspect(browser, redirect, origin):
         expect(pictures).to_have_count(2, timeout=30000)
         studio.locator(".orla-section").get_by_text("Edit prompt", exact=True).first.click()
         studio.locator("textarea:visible").first.fill("Keep her exact warm smile and proportions.")
-        expect(pictures).to_have_count(0)
+        expect(pictures).to_have_count(2)
         studio.locator(".orla-section").get_by_text("Edit prompt", exact=True).first.click()
         step = "adding an approved Orla detail locally"
         # Reuse the exact signed crop from this disposable run. No arbitrary files or provider calls.
@@ -248,7 +288,6 @@ def inspect(browser, redirect, origin):
         local.locator("button:visible", has_text="Add locally").click()
         studio.get_by_text("Saved only on this computer", exact=False).first.wait_for()
         step = "checking the consented picture and edited prompt"
-        studio.locator("button.orla-go", has_text="Preview changes").click()
         expect(pictures).to_have_count(3, timeout=30000)
         expect(pictures.nth(2)).to_have_attribute("alt", "3 · Local Orla face")
         studio.get_by_text("Keep her exact warm smile", exact=False).first.wait_for()
@@ -256,7 +295,7 @@ def inspect(browser, redirect, origin):
         photos.click()
         controls.nth(0).select_option(index=2)
         studio.locator("button.orla-go", has_text="Preview pose").click()
-        expect(pictures).to_have_count(1, timeout=30000)
+        expect(pictures).to_have_count(3, timeout=30000)
         studio.get_by_text("A strict profile facing image left", exact=False).wait_for()
         page.screenshot(path=OUT / "pose.png")
         step = "reviewing a saved example"

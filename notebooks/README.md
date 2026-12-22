@@ -15,40 +15,63 @@ once. For a separate copy use `./notebook orla --preview-copy`. When the
 main file already exists the new name includes a timestamp. Offline mode
 and custom ports take effect when the server starts.
 
-## Get one photograph
+## Open a workspace
 
-The underlined word below the pod status shows your current step. The large
-button advances it. The status shows Thrum’s own receipts, including other
-Thrum jobs using a pod. A price check is free. The first paid step is
-**Rent A40** or **Rent A100**.
+Choose **Run → Run All Cells** once. Opening Studio, previewing a prompt,
+reading the original recipes and adding a file are local operations. The
+first page shows Thrum’s known rentals and estimated spend on manual Studio
+rentals. Account credit is available in [RunPod billing](https://console.runpod.io/billing).
 
-1. Choose **Run → Run All Cells**. Wait for the first front preview and the
-   pod summary. This step reads local receipts and pictures. It cannot rent a
-   GPU, send a picture, or start a render. On a narrow window, click the folder
-   icon on the far left to collapse the file browser.
-2. Try **Edit prompt** or **Change pictures**. Choose **Preview changes** above
-   the camera to check the exact prompt and numbered inputs. Click a picture
-   to see the original. The default order is the signed, clothed Orla sheet,
-   the camera's joint drawing, and the face crop from the sheet.
-3. Choose **Get live quote**. It checks which supported Montréal GPU costs
-   least, an A40 or an A100 80 GB PCIe. Check the site, hourly price including
-   disk, estimated cost and stop time. The budget at the top belongs to this
-   Orla experiment. Find your account credit separately in RunPod.
-4. To start billing, type the exact phrase shown, **Rent A40** or **Rent A100**,
-   then click the matching button. A quote expires after five minutes. Use
-   **Dismiss quote** to get a new price without starting a rental. Editing
-   the shot clears the quote and any transfer approval.
-5. Use **Check startup**, then **Install H3**. The first download is about
-   49 GB. **Check setup** shows the stage and elapsed time. Setup and idle
-   time are billable. If installation fails, choose **End rental**.
-6. Review the pictures and prompt. Tick the transfer confirmation and choose
-   **Render one**. Use **Check render** and **Collect photo**, then **Open
-   photo** for the [shared viewer](http://127.0.0.1:5204/references/). A
-   submitted take cannot be submitted twice. Change a setting for a new one.
-7. **End rental** when finished. Collect results first. Type the exact pod
-   name and choose **Delete pod**. Wait for deletion verification. Closing
-   the browser or stopping Jupyter leaves the rental in place. The scheduled
-   stop is a backup and does not verify deletion.
+- **Original recipes** shows the original portrait and each four-view sheet.
+  Click either image for the full file. Both came from Nano Banana 3 with
+  seed 12345. The body used 2K and the head used 4K. **Edit in H3** copies
+  the saved prompt, portrait and seed to a new H3 request. The model and
+  output dimensions change. The original remains available.
+- **Create image** starts with a headshot. Choose **Custom image** for a
+  blank prompt, or **Four views** for the editable sheet recipe. Choose a
+  frame and size. Use zero to three pictures from the menus, or choose
+  **Upload picture**, confirm its contents and use **Add picture**. The
+  selected pictures are numbered in order, starting at **Picture 1**.
+  **Preview image request** saves the exact request locally.
+- **Body capture** combines the approved sheet, pose and a face. **Use
+  original portrait** or **Use dedicated head** changes picture 3 immediately.
+  **Change pictures** also accepts your own face or pose. After edits the last
+  preview stays visible until **Preview changes** replaces it. Use a smaller
+  size to try wording quickly.
+- **Saved takes** opens collected files and earlier measurements. Open a
+  generated headshot and choose **Use as face** to preview a body with it.
+  Independent images can be used as inputs in **Create image**. Only body
+  captures enter the depth and sculpt checks.
+
+Switching workspaces keeps your editors and previews. Running the notebook
+again restores the latest saved body preview and image preview. Preview
+edits before restarting to keep them. The restore menus under each editor
+list earlier requests. Rendering the same request twice is blocked to prevent
+duplicate submissions. Change the seed or another setting for a new take.
+
+## Start a pod and render
+
+1. Set **Auto-stop** between 15 and 120 minutes, then **Choose GPU**. You
+   can start a pod before preparing a picture. Choose a GPU and site from
+   current worldwide Secure NVIDIA stock. Studio lists 48 GB and larger
+   cards first. Smaller cards down to 24 GB are experimental. A large
+   image or measurement may run out of memory. Check the site for your
+   intended processing and transfer permissions.
+2. Review the price with 180 GB temporary disk, estimated cost through
+   the stop, and location. Type the confirmation shown and click **Rent**
+   for your chosen device. Only this step starts billing. A quote lasts
+   five minutes. Stock and price are checked again before the order.
+   No automatic retry or fallback is made. Manual rentals use your chosen
+   rate and duration independently of the agent's spending allowance.
+3. **Check startup → Install H3 → Check setup**. The first download is about
+   49 GB. Setup and idle time count. If installation fails, end the rental.
+4. Review the prompt and pictures, confirm transfer, then **Render one →
+   Check render → Collect photo**. Choose **Open photo** for review. The
+   provider stop runs on its own. **Reset stop** starts the selected interval
+   again from now and can add paid time.
+5. Collect your results before **End rental**. Enter the pod name and choose
+   **Delete pod**. Wait for verification. Closing the browser leaves the pod
+   running. A stopped pod can still incur storage charges.
 
 | Resolution | Dimensions | When to use it |
 | --- | --- | --- |
