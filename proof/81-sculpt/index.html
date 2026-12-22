@@ -2,9 +2,31 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Thrum · Sculpt review</title><link rel="icon" href="data:,">
 <link rel="stylesheet" href="review.css">
-<script type="importmap">{"imports":{"three":"/three.module.js","three/addons/":"/addons/"}}</script>
-<header><b>THRUM</b><span>01 &nbsp; / &nbsp; Sculpting</span><nav id="subjects" aria-label="Studies"></nav>
-<a href="/references/">02 References ↗</a><a href="/compare/?view=front&joined=">Head studies ↗</a><button id="copy">Copy link</button></header>
+<link rel="stylesheet" href="workspace.css">
+<script type="importmap">{"imports":{"three":"/three.module.js","three/addons/":"/addons/","/82-references/state.js":"/references/state.js"}}</script>
+<header>
+<b>THRUM</b>
+<button id="project" aria-haspopup="dialog" title="Choose a project or open the archive">Studies</button>
+<nav id="destinations" aria-label="Review area" hidden></nav>
+<a id="backToWork" hidden>Body steps</a>
+<div class="mainActions">
+<button id="markHere" title="Mark a spot to share (M)" data-icon="pin" aria-label="Mark a spot" hidden>Mark</button>
+<button id="copy" data-icon="link" aria-label="Copy link" title="Copy this exact view">Copy link</button>
+</div>
+</header>
+<dialog id="library" aria-labelledby="libraryTitle">
+<div class="dialogBar"><strong id="libraryTitle">Review library</strong>
+<form method="dialog"><button class="icon" aria-label="Close library" data-icon="close"></button></form></div>
+<section id="projects"></section>
+<div class="libraryLinks">
+<a href="/compare/?view=front&amp;joined=">Head studies ↗</a><a href="/references/">Reference gallery ↗</a>
+<a href="?guide=1">Phase 1 findings ↗</a>
+</div>
+<details id="archive"><summary>Study archive</summary>
+<input type="search" id="searchStudies" aria-label="Filter studies" placeholder="Find a subject or study">
+<nav id="subjects" aria-label="Studies"></nav>
+</details>
+</dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
 <form method="dialog"><button aria-label="Close findings">Close</button></form>
 <h2 id="guideTitle">1.4 &nbsp; What generalises?</h2>
@@ -45,4 +67,92 @@
 <section id="facts"><div id="factsSource"></div><div id="factsA"></div><div id="factsB"></div></section>
 <details><summary>Measurements and export records</summary><p id="detail"></p>
 <div id="exports"></div></details>
-</main><script type="module" src="review.js"></script></html>
+</main>
+<template id="workspace">
+<section id="desk" aria-label="Character review">
+  <div id="rail">
+    <div id="pager">
+      <button id="backStep" aria-label="Previous step" title="Previous step (←)" class="icon" data-icon="left"></button>
+      <div id="stageTitle"><small id="stageCount"></small><strong id="stageName"></strong></div>
+      <button id="nextStep" aria-label="Next step" title="Next step (→)" class="icon" data-icon="right"></button>
+    </div>
+    <div class="barGroup" id="viewTools">
+      <button id="cameraPicker" aria-haspopup="dialog" title="Choose a viewing angle" data-icon="camera"></button>
+      <button id="focusPicker" aria-haspopup="dialog" title="Zoom to a region" data-icon="focus">Focus</button>
+    </div>
+    <div class="barGroup" id="zoomTools">
+      <button id="zoomOut" aria-label="Zoom out" class="icon" title="Zoom out (−)" data-icon="minus"></button>
+      <button id="fit" aria-label="Fit and reset the angle" title="Fit the photograph and reset the viewing angle (F)">Fit</button>
+      <button id="zoomIn" aria-label="Zoom in" class="icon" title="Zoom in (+)" data-icon="plus"></button>
+    </div>
+    <button id="detailsOpen" data-icon="info" aria-haspopup="dialog" aria-label="View details" title="Evidence and measurements">Details</button>
+  </div>
+  <div id="pair">
+    <section class="pane" id="referencePane" aria-label="Reference">
+      <div class="paneTitle"><strong id="labelLeft">Reference</strong>
+        <nav id="leftModes" aria-label="Reference display"></nav>
+      </div>
+      <figure aria-label="Reference image" tabindex="0">
+        <img id="photo" alt="Registered reference" draggable="false">
+        <canvas aria-label="Previous sculpt" hidden></canvas><i></i>
+      </figure>
+      <div class="footline"><span id="imageInfo"></span>
+        <button id="actual" title="Zoom to original pixels" aria-label="Show original at one to one" data-icon="expand">1∶1</button>
+      </div>
+    </section>
+    <section class="pane" id="resultPane" aria-label="Review result">
+      <div class="paneTitle"><strong id="labelRight">Sculpt</strong>
+        <nav id="rightModes" aria-label="Sculpt display"></nav>
+        <button id="otherModes" aria-haspopup="dialog" class="icon" aria-label="More sculpt views" title="More sculpt views" data-icon="more"></button>
+      </div>
+      <figure aria-label="Current sculpt" tabindex="0">
+        <img id="otherImage" alt="Estimated field" draggable="false" hidden>
+        <canvas aria-label="Current sculpt"></canvas>
+        <canvas id="modelDisplay" aria-label="Model prediction in the sculpt display convention" hidden></canvas><i></i>
+      </figure>
+      <div class="footline">
+        <span id="resultInfo"></span>
+        <nav id="mapStage" aria-label="Map stage" hidden>
+          <button id="prediction" title="Prediction from the whole image">Full<span> frame</span></button>
+          <button id="localMap" title="Prediction from a crop of this same image">Crop</button>
+          <button id="fitInput" title="Registered map used to score this view">Target</button>
+        </nav>
+        <nav id="threshold" aria-label="Error tolerance" hidden></nav>
+        <button id="added" title="Highlight the triangles added at this step (A)" data-icon="changes">New area</button>
+        <button id="lighting" title="Adjust the light on the clay" aria-label="Lighting" class="icon" data-icon="light" aria-haspopup="dialog"></button>
+      </div>
+    </section>
+    <div id="loadState" role="status" hidden></div>
+  </div>
+  <div id="markerTools" hidden>
+    <strong id="where"></strong>
+    <button id="trace" hidden></button>
+    <input id="observation" maxlength="220" aria-label="Observation" placeholder="Describe the issue at this spot">
+    <input id="hypothesis" maxlength="220" aria-label="Possible cause" placeholder="Possible cause (optional)">
+    <button id="removeNote" class="icon" aria-label="Remove mark" title="Remove mark" data-icon="close"></button>
+  </div>
+  <div id="stripHead">
+    <strong id="stripLabel">Build steps</strong><span id="stepInfo"></span>
+    <button id="area" title="Inspect view quality and lock order" aria-haspopup="dialog"><span></span><strong></strong><b>Quality</b></button>
+    <button id="help" class="icon" title="Controls and shortcuts" aria-label="Controls and shortcuts" data-icon="help" aria-haspopup="dialog"></button>
+  </div>
+  <nav id="film" aria-label="Build steps"></nav>
+  <div id="legendLine">
+    <span id="guideLine"></span>
+    <span id="fieldLegend"></span>
+  </div>
+</section>
+<dialog id="picker" aria-labelledby="pickTitle">
+  <div class="dialogBar"><strong id="pickTitle"></strong><button class="icon" aria-label="Close choices" data-icon="close"></button></div>
+  <div id="picks"></div>
+</dialog>
+<dialog id="inspector" aria-labelledby="inspectTitle">
+  <div class="dialogBar">
+    <strong id="inspectTitle"></strong>
+    <button id="drawerCopy" data-icon="link" aria-label="Copy link to this panel">Copy link</button>
+    <button class="icon" aria-label="Close details" data-icon="close"></button>
+  </div>
+  <div id="inspectBody"></div>
+</dialog>
+</template>
+<script type="module" src="review.js"></script></html>

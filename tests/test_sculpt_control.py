@@ -150,6 +150,40 @@ class ControlTest(unittest.TestCase):
         (server.SCULPT / name).write_text("{}")
         self.assertEqual(server.sculpt_catalog(), [])
 
+    def test_workspace_uses_an_explicit_identified_report(self):
+        spec = importlib.util.spec_from_file_location(
+            "sculpt_projects", ROOT / "proof/80-surface/serve.py"
+        )
+        viewer = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(viewer)
+        viewer.REFERENCES = self.bank
+        self.assertEqual(viewer.active_projects(), [])
+        token = "a"*64
+        catalogue = {
+            "orla": {"h3-orbitSelected": {"locks": token}},
+            "unpublished": {"h3-orbitSelected": {"results": "b"*64}},
+            "older": {"h3-test": {"locks": "c"*64}},
+            "broken": {"h3-orbitSelected": {"locks": "../invalid"}},
+        }
+        (self.bank / "catalog.json").write_text(json.dumps(catalogue))
+        self.assertEqual(viewer.active_projects(), [dict(name="orla",report=token)])
+        viewer.SCULPT = self.bank
+        viewer.HERE = self.bank / "80-surface"
+        pin = self.bank / "83-body/orbit-quality.json"
+        pin.parent.mkdir()
+        package = b'{"schema":1}'
+        sha = viewer.sha256(package).hexdigest()
+        info = dict(schema=1, report=token, quality=sha, run="ten")
+        pin.write_text(json.dumps(info))
+        self.assertNotIn("quality", viewer.study_keys())
+        (self.bank / (sha + ".json")).write_bytes(package)
+        self.assertEqual(viewer.study_keys()["quality"], info)
+        pin.write_text(json.dumps(dict(info, report="e"*64)))
+        self.assertNotIn("quality", viewer.study_keys())
+        pin.write_text(json.dumps(info))
+        (self.bank / (sha + ".json")).write_bytes(b"{}")
+        self.assertNotIn("quality", viewer.study_keys())
+
     def test_witness_cannot_seed_fit(self):
         self.recipe["stages"] = self.recipe["stages"][-1:]
         with self.assertRaisesRegex(ValueError, "Witness"):

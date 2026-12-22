@@ -1,0 +1,266 @@
+// A work session always points to one published report. The experiment
+// catalogue, its insertion order and newer reruns cannot change an old link.
+import {lockStep} from '../82-references/state.js'
+import {clamp,readView,serialize} from './state.js'
+
+export const digest=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value)
+export const pages=['inputs','sculpt','checks']
+export const pageLabel={inputs:'References',sculpt:'Sculpt',checks:'Checks'}
+const choice=(p,key,values,initial)=>{
+  const v=p.get(key)??initial
+  if(!values.includes(v))throw Error('Invalid '+key+' in review link')
+  return v
+}
+const whole=(p,key,limit,fallback)=>{
+  const v=Number(p.get(key)??fallback)
+  if(!Number.isInteger(v)||v<1||v>limit)throw Error('No such '+key+' in this sequence')
+  return v
+}
+export function workflow(report,run='ten'){
+  const group=report.locks
+  const path=group?.cases?.[run]
+  if(!path?.scores?.length||!digest(report.studies?.orbitSelected))throw Error('Missing published steps')
+  const count=path.scores.length
+  const stages=path.scores.map((entry,i)=>{
+    const step=lockStep(group,run,i+1)
+    if(!digest(entry.build)||!path.trial.order[i]||!entry.view||
+       !Number.isInteger(entry.triangles)||entry.triangles<=0||
+       i>0&&entry.triangles<path.scores[i-1].triangles)
+      throw Error('Invalid step record')
+    return {...step,index:i+1,name:entry.view,job:path.trial.order[i],build:entry.build,
+      parent:i?step.earlier.build:null,previous:i?step.earlier.triangles:0}
+  })
+  for(const field of ['name','build','job']){
+    if(new Set(stages.map(r=>r[field])).size!==count)throw Error('Duplicate '+field+' in step list')
+  }
+  return {count,stages,run,subject:report.subject,native:report.studies.orbitSelected,
+    checks:report.studies.orbitAudit}
+}
+
+export function checkRecord(flow,index,row,anchor){
+  const {stages,count,native}=flow
+  const step=stages[index-1],s=row.sequence
+  if(!s||!step||s.index!==index||s.total!==count||s.reference!==native||
+     row.parent!==step.parent||step.here.triangles!==row.stats.topology.triangles||
+     row.diagnostic.stage.view!==step.name||!digest(s.family)||!Array.isArray(s.control)||
+     row.frames.length!==count+s.control.length||!row.glb?.match(/^[0-9a-f]{64}\.glb$/))
+    throw Error('This export does not belong to the requested step')
+  const seen=new Set()
+  row.frames.forEach((f,i)=>{
+    const sha=row.inputs[f.job]
+    if(!digest(sha)||seen.has(sha)||f.name!==(i<count?stages[i].name:s.control[i-count])||
+       (i<count&&f.job!==stages[i].job)||f.used!==(i<index)||!row.stats.views[f.name])
+      throw Error('The saved steps and camera list disagree')
+    seen.add(sha)
+  })
+  if(anchor&&(s.family!==anchor.sequence.family||anchor.calibration!==row.calibration||
+     anchor.registration!==row.registration||anchor.span!==row.span||
+     row.frames.length!==anchor.frames.length||row.frames.some((f,i)=>{
+       const g=anchor.frames[i]
+       return f.name!==g.name||f.job!==g.job||row.inputs[f.job]!==anchor.inputs[g.job]||
+         ['camera','images','shape'].some(k=>JSON.stringify(f[k])!==JSON.stringify(g[k]))
+     })))throw Error('Cannot compare steps with different cameras')
+  return row
+}
+
+export function nativeFrame(native,row,i,audit){
+  const f=row.frames[i],sha=row.inputs[f.job]
+  if(!digest(sha))throw Error('Missing original photograph')
+  const held=i>=row.sequence.total
+  const photo=held?Object.values(audit?.frames||{}).find(p=>p.job===f.job&&p.source===sha):native.frames[f.name]
+  if(held&&!photo&&!audit)return {source:sha}
+  if(!photo||photo.job!==f.job||photo.source!==sha||photo.images.colour!==sha+'.png'||
+    photo.size[0]*f.shape[0]!==photo.size[1]*f.shape[1]||
+    photo.crop.some((v,j)=>v!==[0,0,...photo.size][j]))throw Error('The native image is not the full registered frame')
+  return photo
+}
+
+// Each band uses the same valid domain, including misses. Reject swapped
+// cameras and rounded display scores before painting a diagnostic.
+export function qualityRecord(q,walk,flow,stage,row,view){
+  const f=row.frames[view],n=row.stats.views[f.name]
+  const r=q?.steps?.[stage.build]?.[f.name]
+  if(q?.schema!==1||q.report!==walk||q.run!==flow.run||
+     JSON.stringify(q.depthMm)!=='[1,5,20]'||JSON.stringify(q.normalDeg)!=='[5,10,25]'||
+     !r?.image?.match(/^[0-9a-f]{64}\.png$/)||!Number.isInteger(r.valid)||r.valid<=0)
+    throw Error('Missing matching quality audit')
+  for(const [field,metric] of [['depth',n.depth],['normal',n.angle]]){
+    const counts=r[field]
+    if(metric.valid!==r.valid||counts?.length!==3||counts[2]!==metric.agreeing||
+       counts.some((v,i)=>!Number.isInteger(v)||v<0||v>metric.covered||i&&v<counts[i-1]))
+      throw Error('Wrong '+field+' audit for '+f.name)
+  }
+  return r
+}
+
+export function parseWalk(query,flow,checks){
+  const p=new URLSearchParams(query)
+  const {count,run}=flow
+  const walk=p.get('walk')
+  if(!digest(walk)||p.has('a')||p.has('b')||p.has('subject')||(p.get('run')||'ten')!==run)
+    throw Error('Incompatible review link')
+  const state=readView(p)
+  const page=choice(p,'page',pages,'sculpt')
+  const held=page==='checks'
+  const step=whole(p,'step',count,held?count:1)
+  const pin=choice(p,'pin',['0','1'],'0')==='1'
+  const before=choice(p,'before',['0','1'],'0')==='1'
+  const changes=choice(p,'changes',['0','1'],'0')==='1'
+  const field=choice(p,'field',['depth','normal','mask'],'depth')
+  const raw=choice(p,'raw',['0','1'],'0')==='1'
+  const region=choice(p,'region',['','feet',...Object.keys(crops)],'')
+  const crop=choice(p,'crop',['0','1'],'0')==='1'
+  const err=choice(p,'err',['','depth','normal'],'')
+  const band=Number(choice(p,'band',['0','1','2'],'2'))
+  const panel=choice(p,'panel',['','quality','details'],'')
+  const qa=p.get('qa')||''
+  if((err&&(state.mode!=='errors'||page==='inputs'||!digest(qa)))||
+     (panel==='quality'&&page==='inputs')||(!err&&!panel&&(p.has('qa')||p.has('band')))||qa&&!digest(qa))
+    throw Error('Invalid quality link')
+  const v=p.has('v')?state.v:held?count:pin?0:step-1
+  if(crop&&(!Object.hasOwn(crops,region)||raw||held))throw Error('Choose a registered crop for this image')
+  if(v>=count+checks||held!==(v>=count)||(!pin&&!held&&v!==step-1)||
+    (page==='inputs'&&(before||changes||state.yaw||state.pitch))||
+    (step===1&&(before||changes))||(changes&&state.mode!=='clay'))throw Error('Invalid step, camera or display combination')
+  return {...state,v,step,walk,run,page,pin,before,changes,field,raw,region,crop,err,band,panel,qa}
+}
+
+export function walkURL(s){
+  const {page,run,pin,before,changes,field,raw,region,crop,err,band,panel,qa,...params}=s
+  if(page!=='sculpt')params.page=page
+  if(run!=='ten')params.run=run
+  if(field!=='depth')params.field=field
+  if(region)params.region=region
+  if(panel)params.panel=panel
+  if(err)params.err=err
+  if((panel||err)&&qa)params.qa=qa
+  if((panel||err)&&band!=null&&band!==2)params.band=band
+  for(const [k,v] of Object.entries({pin,before,changes,raw,crop}))if(v)params[k]=1
+  if(s.v===0&&s.page!=='checks'&&s.step!==1)params.v='0'
+  return serialize(params)
+}
+
+export function fitView(s,v=s.v){
+  const out={...s,v,z:1,x:0,y:0,yaw:0,pitch:0,region:'',crop:false}
+  if(v!==s.v||s.yaw||s.pitch)for(const k of ['mx','my','note','cause'])delete out[k]
+  return out
+}
+// A raw prediction is a full-frame display supplied by the reference
+// bank. A cropped field would stretch features onto the wrong pixels.
+export function prediction(photo,field){
+  if(!['depth','normal'].includes(field))throw Error('Missing prediction')
+  const key=photo.images?.[field],rect=photo.placement?.[field]
+  if(!key?.match(/^[0-9a-f]{64}\.png$/)||!photo.size||rect?.length!==4||
+     rect.some((n,i)=>n!==[0,0,...photo.size][i]))throw Error('Missing full-frame '+field+' prediction')
+  return key
+}
+export const crops={head:'head',torso:'torso',hand0:'hand',hand1:'other hand',foot0:'foot A',foot1:'foot B'}
+
+// Each close-up comes from an integer window on this exact PNG. The
+// prediction has its own depth scale. Display it alone in its true place.
+export function cropRecord(photo,series,name,region,field){
+  const item=region==='torso'?photo:series?.frames?.[name+' '+crops[region]]
+  const channel=field==='normal'?'nearNormal':'nearDepth'
+  const box=item?.placement?.[channel],key=item?.images?.[channel]
+  if(!['depth','normal'].includes(field)||!item||item.job!==photo.job||item.source!==photo.source||
+     item.maps!==photo.maps||!digest(photo.maps)||!key?.match(/^[0-9a-f]{64}\.png$/)||
+     box?.length!==4||!box.every(Number.isInteger)||!item.size.every((v,i)=>v===photo.size[i]))
+    throw Error('Missing matching '+region+' prediction')
+  const [x,y,w,h]=box
+  if(x<0||y<0||w<=0||h<=0||x+w>photo.size[0]||y+h>photo.size[1]||w*4!==h*3||
+     region!=='torso'&&[x,y,x+w,y+h].some((v,i)=>v!==item.window?.box?.[i]))
+    throw Error('The saved crop does not align with the original')
+  return {key,box,stats:item.window}
+}
+export function cropPlacement(r,box,size){
+  const [x,y,w,h]=box
+  return {left:r.left+x*r.width/size[0],top:r.top+y*r.height/size[1],
+    width:w*r.width/size[0],height:h*r.height/size[1]}
+}
+
+// h3_metrics.paint stores +X as red and uses 18 for the masked background.
+// sculpt.job.frame_images and the GLB shader display -X as red. Match
+// their convention in the viewer without resampling the original pixels.
+export function displayPrediction(rgba){
+  for(let i=0;i<rgba.length;i+=4){
+    if(rgba[i]===18&&rgba[i+1]===18&&rgba[i+2]===18){
+      rgba[i]=rgba[i+1]=rgba[i+2]=0
+    }else rgba[i]=255-rgba[i]
+  }
+}
+// The lock audit proves that each export begins with all earlier faces
+// in their original order. Face numbers in Three.js are zero-based.
+export function firstStep(stages,index,face){
+  if(face==null)return null
+  const step=stages[index-1]
+  if(!step||!Number.isInteger(face)||face<0||face>=step.here.triangles)
+    throw Error('The marked triangle is outside the saved step')
+  return stages.find(s=>face<s.here.triangles)
+}
+
+export function traceCamera(s,index){
+  if(s.mx==null||s.my==null||s.page==='inputs'||!Number.isInteger(index)||index<1||index>s.step)
+    throw Error('Mark a visible surface first')
+  return {...s,step:index,pin:s.page!=='checks',mode:'clay',changes:index>1,before:false,err:'',qa:'',band:2,panel:''}
+}
+export function pickStep(s,index){
+  if(s.page==='inputs')return pickCamera(s,index-1)
+  const out=s.pin||s.page==='checks'||index-1===s.v?{...s}:fitView(s,index-1)
+  out.step=index
+  if(index===1)Object.assign(out,{before:false,changes:false})
+  return out
+}
+export function pickCamera(s,v,follow=false){
+  const out=v===s.v?{...s}:fitView(s,v)
+  if(s.page==='inputs')out.step=v+1
+  out.pin=!follow&&s.page==='sculpt'
+  return out
+}
+export function changePage(s,page,count){
+  if(page===s.page)return {...s}
+  let out={...s,page}
+  if(page==='checks'||s.page==='checks')out=pickCamera(out,page==='checks'?count:s.step-1,true)
+  if(page==='inputs'){
+    if(out.yaw||out.pitch)out=fitView(out)
+    Object.assign(out,{before:false,changes:false,err:'',qa:'',band:2,panel:''})
+  }
+  return out
+}
+
+// All image gestures use normalised frame coordinates. Zooming on either
+// side keeps the same material point under the pointer on both panels.
+export function zoomAt(s,rect,w,h,x,y,zoom){
+  const z=clamp(zoom,.25,40)
+  return {...s,z,x:clamp(s.x+(1-s.z/z)*(x-w/2)/rect.width,-1,1),
+    y:clamp(s.y+(1-s.z/z)*(y-h/2)/rect.height,-1,1)}
+}
+export function focusTargets(photo){
+  if(!photo?.joints||!photo?.size)return []
+  const [w,h]=photo.size
+  const items=[]
+  const group=(i,j)=>photo.joints.slice(i,j).filter(([x,y,c])=>
+    c>.35&&x>=0&&x<w&&y>=0&&y<h)
+  const focus=(id,label,p,amount)=>{
+    if(!p.length)return
+    const centre=k=>p.reduce((v,row)=>v+row[k],0)/p.length
+    items.push({id,label,x:centre(0)/w-.5,y:centre(1)/h-.5,z:amount})
+  }
+  focus('head','Head',group(0,5),4.3)
+  focus('torso','Torso',group(5,7).concat(group(9,11)),2.35)
+  // Keep the joint group independent of the side of the screen it occupies.
+  const palms=[group(21,42),group(42,63)].map((p,id)=>({p,id})).filter(t=>t.p.length>12)
+  const meanX=({p})=>p.reduce((sum,row)=>sum+row[0],0)/p.length
+  palms.sort((a,b)=>meanX(a)-meanX(b)).forEach(({p,id},i)=>
+    focus('hand'+id,palms.length===1?'Hand':i?'Hand on right':'Hand on left',p,5.7))
+  focus('feet','Feet',group(13,21),3.7)
+  const feet=[[13,15,16,17],[14,18,19,20]].map((ids,id)=>({id,p:ids.flatMap(i=>group(i,i+1))})).filter(t=>t.p.length>2)
+  feet.sort((a,b)=>meanX(a)-meanX(b)).forEach(({p,id},i)=>
+    focus('foot'+id,feet.length===1?'Foot':i?'Foot on right':'Foot on left',p,5.1))
+  return items
+}
+
+export function followRegion(s,region,photo){
+  const t=focusTargets(photo).find(r=>r.id===region)
+  if(!t)return fitView(s)
+  return {...s,region,x:t.x,y:t.y,z:t.z}
+}

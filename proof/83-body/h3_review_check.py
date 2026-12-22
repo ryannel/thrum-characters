@@ -82,11 +82,11 @@ def orbit(page,args,path):
     print(page.locator('.orbit-focus').inner_text(),flush=True)
 
 
-def inspect(browser, url, path):
+def inspect(browser, url, path, width=1380, height=945):
     parts = urlsplit(url)
     if not url.startswith(BASE) or parts.path not in ('/sculpt/','/references/'):
         raise ValueError('Pass a local sculpt or reference URL')
-    page = browser.new_page(viewport=dict(width=1380,height=945))
+    page = browser.new_page(viewport=dict(width=width,height=height))
     errors = []
     page.on('pageerror',lambda e: errors.append(str(e)))
     page.on('console',lambda msg: errors.append(msg.text) if msg.type=='error' else None)
@@ -97,7 +97,19 @@ def inspect(browser, url, path):
     path.parent.mkdir(parents=True,exist_ok=True)
     if page.locator('#error').is_visible():
         raise ValueError(page.locator('#error').inner_text())
-    if parts.path=='/sculpt/':
+    if parts.path=='/sculpt/' and ('walk' in args or page.locator('#desk').count()):
+        page.locator('#desk[aria-busy=false]').wait_for(timeout=10000)
+        if page.locator('#desk').get_attribute('data-step')!=args.get('step',['1'])[0]:
+            raise ValueError('Wrong step')
+        if page.locator('body').get_attribute('data-page')!=args.get('page',['sculpt'])[0]:
+            raise ValueError('Wrong review area')
+        if page.locator('#film button[aria-pressed=true]').count()!=1:
+            raise ValueError('No unique selection in review strip')
+        if page.locator('body').evaluate('(b)=>b.scrollWidth>window.innerWidth'):
+            raise ValueError('Workspace overflows horizontally')
+        page.wait_for_function("""()=>Array.from(document.querySelectorAll('#desk img')).every(
+          el=>el.hidden||el.complete&&el.naturalWidth)""",timeout=10000)
+    elif parts.path=='/sculpt/':
         for k in ('a','b'):
             if page.locator('#'+k).input_value()!=args[k][0]:
                 raise ValueError('Build changed '+k)
@@ -140,6 +152,8 @@ if __name__=='__main__':
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('pairs',nargs='+',help='Name=URL')
     cli.add_argument('--browser')
+    cli.add_argument('--width',type=int,default=1380)
+    cli.add_argument('--height',type=int,default=945)
     args=cli.parse_args()
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=args.browser,args=['--enable-unsafe-swiftshader'])
@@ -147,5 +161,5 @@ if __name__=='__main__':
             name,_,url = pair.partition('=')
             if not re.fullmatch('[a-z0-9_-]+',name):
                 raise ValueError('Use a filename stem')
-            inspect(browser,url,OUT/(name+'.png'))
+            inspect(browser,url,OUT/(name+'.png'),args.width,args.height)
         browser.close()

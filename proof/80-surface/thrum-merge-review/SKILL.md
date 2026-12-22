@@ -34,6 +34,8 @@ Read the [reference handoff](../../82-references/HANDOFF.md) for missing sources
 
 ## Rough subjects in /sculpt/
 
+For a [body step](../../../docs/ux-map.md), open **Quality** and inspect the first unresolved incoming view. Run [the prefix check](../../83-body/ORBIT.md#reproduce-the-decision) on its saved export before advancing. A lock preserves old misses too. Report the tolerance and whether the score covers the whole frame or a fixed window. **Crop** predicts from the same colour image. Errors use the registered **Target**. **Mark** a defect, trace **Added in step**, then reopen the copied link. Confirm visibility in the actual photo before crediting an angle. Orla’s low rear misses the underside of the jaw.
+
 For an [ordered body trial](http://127.0.0.1:5204/references/?orbit=9ec9fdc9eb374dbb2a025585870d3aa9a6149abfdac9e0cd9ad30eb023228b85) compare the incoming view with its immediate parent. Then use **Inspect lock** on each earlier camera. A perfect lock includes unchanged misses. Inspect the final stage from an unseen angle to find gaps and floating fragments. Check the separate closed estimate against the same photographic inputs and read the number of lost front hits before preferring it. For different camera orders use a comparison on the common unused photographs. See [the review and replay](../../83-body/ORBIT.md#the-camera-study-in-one-replay).
 
 Use the saved link and the two linked records. Verify the GLB keys, source, fit or withheld flag, camera set and displayed units. Keep the old URL. If a record or checksum is missing, name it and keep inspection open. For an older head link use the head procedure below.

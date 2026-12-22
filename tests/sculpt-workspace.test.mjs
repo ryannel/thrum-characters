@@ -1,0 +1,215 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {checkRecord,workflow,nativeFrame,parseWalk,walkURL,pickStep,pickCamera,
+  fitView,changePage,focusTargets,followRegion,prediction,displayPrediction,zoomAt,firstStep,traceCamera,
+  cropRecord,cropPlacement,qualityRecord} from '../proof/81-sculpt/walk.js'
+import {errorPixels,probe} from '../proof/81-sculpt/overlay.js'
+import {viewport} from '../proof/81-sculpt/state.js'
+
+const hash=i=>String(i).repeat(64)
+const keys=[hash(1),hash(2),hash(3)]
+const report={
+  subject:'orla',studies:{orbitSelected:hash(4),orbitAudit:hash(5)},
+  locks:{cases:{three:{
+    trial:{name:'three',builds:keys,order:['a','b','c']},
+    scores:keys.map((build,i)=>({build,components:1,view:['Front','Left','Rear'][i],triangles:10+3*i,incoming:[.9]})),
+    proof:{cameras:3,closed:{closed:true},steps:keys.map((build,i)=>({build,stable:i,before:i,area:i+1}))}
+  }}}
+}
+const flow=workflow(report,'three')
+const record=(k=1)=>({
+  sequence:{index:k,total:3,family:hash(6),reference:hash(4),control:['Test']},
+  parent:k===1?null:keys[k-2],glb:hash(k)+'.glb',span:1.7,
+  diagnostic:{stage:{view:['Front','Left','Rear'][k-1]}},
+  frames:['Front','Left','Rear','Test'].map((name,i)=>({name,shape:[12,8],job:'abcd'[i],used:i<k})),
+  stats:{topology:{triangles:7+k*3},views:{Front:{},Left:{},Rear:{},Test:{}}},
+  inputs:{a:hash(1),b:hash(2),c:hash(3),d:hash(4)}
+})
+const query='?walk='+hash(7)+'&run=three'
+const start=parseWalk(query,flow,1)
+function roundtrip(s){assert.deepEqual(parseWalk(walkURL(s),flow,1),s)}
+
+test('a marked triangle traces to the first export that contains its index',()=>{
+  assert.equal(firstStep(flow.stages,3,null),null)
+  for(const [face,step] of [[0,1],[9,1],[10,2],[12,2],[13,3],[15,3]])
+    assert.equal(firstStep(flow.stages,3,face).index,step)
+  assert.throws(()=>firstStep(flow.stages,2,13))
+  const selected={...pickStep(start,3),mx:0,my:.7,note:'edge',z:3,yaw:25}
+  const traced=traceCamera(selected,2)
+  assert.equal(traced.pin,true)
+  assert.equal(traced.v,2)
+  assert.equal(traced.changes,true)
+  assert.equal(traced.note,'edge')
+  roundtrip(traced)
+  assert.throws(()=>traceCamera(start,2))
+})
+
+test('step highlight uses the actual parent triangle interval',()=>{
+  assert.equal(flow.stages[0].previous,0)
+  assert.equal(flow.stages[2].previous,13)
+  assert.equal(checkRecord(flow,3,record(3),record(1)).parent,hash(2))
+  const broken=structuredClone(report)
+  broken.locks.cases.three.proof.steps[2].stable=0
+  assert.throws(()=>workflow(broken,'three'))
+})
+test('unrelated camera, wrong prefix or reused check is rejected',()=>{
+  for(const damage of [
+    r=>r.parent=keys[2],r=>r.glb='other',r=>r.sequence.index=1,r=>r.sequence.family=hash(7),
+    r=>r.inputs.d=r.inputs.a,r=>r.frames[3].used=true,r=>r.frames[1].shape=[108,72],
+    r=>r.frames[0].job='b',r=>r.frames[0].name='Changed',r=>r.stats.topology.triangles++
+  ]){
+    const row=record(2)
+    damage(row)
+    assert.throws(()=>checkRecord(flow,2,row,record()))
+  }
+})
+test('the original must have the same photo, field of view and frame shape',()=>{
+  const front={source:hash(1),images:{colour:hash(1)+'.png'},size:[80,120],crop:[0,0,80,120],job:'a'}
+  const native={frames:{Front:front}}
+  assert.equal(nativeFrame(native,record(),0),front)
+  const audit={frames:{Angle:{...front,source:hash(4),job:'d',images:{colour:hash(4)+'.png'}}}}
+  assert.equal(nativeFrame(native,record(),3,audit),audit.frames.Angle)
+  assert.throws(()=>nativeFrame(native,record(),3,native))
+  front.crop[0]=1
+  assert.throws(()=>nativeFrame(native,record(),0))
+  front.crop[0]=0
+  front.images.colour=hash(3)+'.png'
+  assert.throws(()=>nativeFrame(native,record(),0))
+})
+test('the viewing camera and active step can move separately at an annotated spot',()=>{
+  const s={...start,source:'normal',mode:'depth',z:6,x:.12,y:-.18,light:23,mx:.31,my:.2,note:'wrist & edge',cause:'cast?'}
+  const next=pickStep(s,2)
+  assert.equal(next.v,1)
+  assert.equal(next.source,'normal')
+  assert.equal(next.mx,undefined)
+  assert.equal(next.z,1)
+  const pinned=pickStep(pickCamera(s,0),3)
+  assert.equal(pinned.v,0)
+  assert.equal(pinned.note,s.note)
+  assert.equal(pinned.z,6)
+  roundtrip(s)
+  roundtrip(pinned)
+  roundtrip({...pinned,before:true,mode:'clay',changes:true})
+  const follow=pickCamera(pinned,2,true)
+  assert.equal(follow.v,2)
+  assert.equal(follow.pin,false)
+  assert.equal(follow.mx,undefined)
+  roundtrip(follow)
+  roundtrip(pickStep({...pinned,before:true},1))
+  assert.equal(fitView(pinned).step,3)
+  assert.equal(fitView(pinned).note,s.note)
+  assert.equal(fitView({...pinned,yaw:65}).note,undefined)
+})
+test('selected input advances the build and checks stay outside it',()=>{
+  assert.equal(parseWalk(query+'&page=checks',flow,1).step,3)
+  const photo=pickCamera(changePage(start,'inputs',3),2)
+  assert.equal(photo.step,3)
+  assert.equal(photo.pin,false)
+  const next=changePage(photo,'sculpt',3)
+  assert.equal(next.v,2)
+  roundtrip(photo)
+  roundtrip(next)
+  const check=changePage(next,'checks',3)
+  assert.equal(check.v,3)
+  const earlier=pickStep(check,2)
+  assert.equal(earlier.v,3)
+  roundtrip(earlier)
+  const back=changePage(earlier,'sculpt',3)
+  assert.equal(back.v,1)
+  roundtrip(back)
+})
+test('corrupt links never silently open another result',()=>{
+  for(const bad of ['&a=x','&v=100','&step=0','&step=2&v=0','&v=3&pin=1','&step=4','&step=2.5',
+                    '&before=1','&changes=1','&pin=yes','&page=checks&v=0','&page=inputs&yaw=8',
+                    '&field=unknown','&mode=bogus','&region=fake','&raw=3','&step=2&mode=depth&changes=1'])
+    assert.throws(()=>parseWalk(query+bad,flow,1),bad)
+})
+test('pointer zoom is reversible at a fixed image location in a tall pane',()=>{
+  const frame={shape:[1023,682],camera:{scale:10,offset:[400,480,0]}}
+  const bounds=s=>viewport(s,frame,365,549)
+  const p=zoomAt(start,bounds(start),365,549,144,157,6)
+  for(const [k,v] of Object.entries(zoomAt(p,bounds(p),365,549,144,157,1)))
+    typeof v==='number'?assert.ok(Math.abs(v-start[k])<1e-8):assert.equal(v,start[k])
+})
+test('hand shortcuts follow image sides, skipping unreliable joints',()=>{
+  const joints=Array.from({length:63},(_,i)=>i<21?[15,25,.1]:[i<42?90:20,60,.9])
+  const targets=focusTargets({size:[100,150],joints})
+  assert.deepEqual(targets.map(p=>p.label),['Hand on left','Hand on right'])
+  assert.ok(targets[0].x<0&&targets[1].x>0)
+  assert.deepEqual(focusTargets({}),[])
+  const right=targets[1]
+  const follow=followRegion(start,right.id,{size:[100,150],joints:joints.map(([x,y,c])=>[100-x,y,c])})
+  assert.ok(follow.x<0)
+  roundtrip(follow)
+  assert.equal(followRegion(follow,right.id,{}).z,1)
+  assert.equal(fitView(follow).region,'')
+})
+test('model predictions use an explicitly registered full frame',()=>{
+  const normal=hash(8)+'.png'
+  const f={images:{normal},size:[400,600],placement:{normal:[0,0,400,600]}}
+  assert.equal(prediction(f,'normal'),normal)
+  assert.throws(()=>prediction(f,'depth'))
+  f.placement.normal=[100,100,200,300]
+  assert.throws(()=>prediction(f,'normal'))
+  roundtrip({...changePage(start,'inputs',3),raw:true,field:'normal'})
+  const rgba=new Uint8ClampedArray([10,130,200,255,18,18,18,255])
+  displayPrediction(rgba,'normal')
+  assert.deepEqual([...rgba],[245,130,200,255,0,0,0,255])
+})
+
+test('native crops require the same photo, map archive, aspect and exact window',()=>{
+  const placement={nearNormal:[40,30,60,80]},images={nearNormal:hash(1)+'.png'}
+  const photo={size:[200,300],source:hash(4),job:'b',maps:hash(5),placement,images}
+  const hand={...photo,window:{box:[40,30,100,110]}}
+  const get=sample=>cropRecord(photo,{frames:{'Front hand':sample}},'Front','hand0','normal')
+  const crop=get(hand)
+  assert.deepEqual(crop.box,[40,30,60,80])
+  assert.deepEqual(cropPlacement({left:-2,top:-1,width:400,height:600},crop.box,photo.size),
+    {left:78,top:59,width:120,height:160})
+  assert.equal(cropRecord(photo,null,'Front','torso','normal').key,crop.key)
+  for(const damage of [{source:hash(2)},{job:'c'},{maps:hash(2)},{window:{box:[41,30,101,110]}},
+      {size:[400,600]},{placement:{nearNormal:[40,30,70,80]}}])
+    assert.throws(()=>get({...hand,...damage}))
+  roundtrip({...start,region:'hand1',source:'normal',crop:true})
+  for(const suffix of ['&crop=1','&crop=1&raw=1&region=head','&crop=1&region=feet','&crop=1&region=head&page=checks'])
+    assert.throws(()=>parseWalk(query+suffix,flow,1))
+})
+
+test('links pin error overlays, thresholds, selected camera and quality table',()=>{
+  const s={...start,err:'depth',mode:'errors',qa:hash(2),band:0}
+  roundtrip(s)
+  roundtrip({...s,panel:'quality',err:'normal',band:1})
+  roundtrip(pickCamera(pickStep(s,2),0))
+  roundtrip(changePage(s,'inputs',3))
+  roundtrip(traceCamera({...s,mx:.5,my:.2},1))
+  for(const suffix of ['&err=depth','&err=normal&mode=errors','&band=1','&panel=test',
+       '&panel=quality&qa=bad','&err=depth&qa='+hash(4)+'&mode=errors&band=3',
+       '&err=depth&qa='+hash(4)+'&mode=errors&page=inputs'])
+    assert.throws(()=>parseWalk(query+suffix,flow,1))
+})
+
+test('diagnostic bytes preserve direction and count misses at every tolerance',()=>{
+  const pixels=Uint8Array.from([0,1,2,3,4,5,6+16,7+12])
+  assert.equal(probe(pixels,[2,4],.5,.5),'Depth 5–20 mm farther · Normal ≤5°')
+  assert.equal(probe(pixels,[2,4],.82,.8),'Depth >20 mm closer · Normal >25°')
+  assert.equal(probe(pixels,[2,4],.55,.1),'Missing surface')
+  assert.equal(probe(pixels,[2,4],1,.1),'Outside the image')
+  const rec={image:hash(1)+'.png',depth:[1,2,3],normal:[3,3,3],valid:5}
+  const metric={valid:5,covered:4,agreeing:3}
+  const score={depth:metric,angle:metric,missed:1,outside:1}
+  const colors=(k,i)=>errorPixels(pixels,rec,score,k,i)
+  const rgb=(data,i)=>Array.from(data.slice(i*4,i*4+3))
+  const strict=colors('depth',0)
+  assert.deepEqual(rgb(strict,5),[255,92,95])
+  assert.deepEqual(rgb(strict,6),[164,120,255])
+  assert.deepEqual(rgb(colors('depth',2),6),rgb(strict,4))
+  assert.deepEqual(rgb(colors('normal',1),7),[255,197,72])
+  assert.throws(()=>errorPixels(pixels,{...rec,depth:[1,2,4]},score,'depth',2))
+  const row=record()
+  row.stats.views.Front=score
+  const q={schema:1,report:hash(7),run:'three',depthMm:[1,5,20],normalDeg:[5,10,25],steps:{[keys[0]]:{Front:rec}}}
+  const inspect=q=>qualityRecord(q,hash(7),flow,flow.stages[0],row,0)
+  assert.deepEqual(inspect(q),rec)
+  for(const damage of [{run:'ten'},{report:hash(6)},{depthMm:[1,5,21]},{steps:{}}])
+    assert.throws(()=>inspect({...q,...damage}))
+})

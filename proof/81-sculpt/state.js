@@ -92,8 +92,9 @@ export function fixedLimit(record){
 export function sequenceSteps(record,key,catalog){
   if(!record.sequence)return []
   const {profile,total,family}=record.sequence
+  const prefix=profile+'-'+(family?family.slice(0,16)+'-':'')
   const rows=catalog.filter(r=>r.subject===record.subject&&r.calibration===record.calibration&&
-    r.stage.startsWith(profile+'-')&&(family?r.stage.split('-')[1]===family.slice(0,16):r.stage.split('-').length===2))
+    r.stage.startsWith(prefix)&&/^\d+$/.test(r.stage.slice(prefix.length))&&Number(r.stage.slice(prefix.length))===r.fitCount)
   return record.frames.slice(0,total).map((f,i)=>{
     const find=n=>record.sequence.index===n?key:rows.find(r=>r.fitCount===n)?.key
     return {name:f.name,a:find(Math.max(1,i)),b:find(i+1),v:i}
@@ -112,8 +113,7 @@ export function choices(rows,key) {
   return result
 }
 
-export function restore(query, catalog) {
-  const params=new URLSearchParams(query)
+export function readView(params) {
   const state={...initial}
   for(const [key,lo,hi] of [['v',0,999],['z',.25,40],['x',-20,20],['y',-20,20],
     ['yaw',-360,360],['pitch',-180,180],['light',-180,180],['mx',-20,20],['my',-20,20]]){
@@ -127,6 +127,12 @@ export function restore(query, catalog) {
   if(!Object.hasOwn(modes,state.mode)||!['source','mask','normal','depth'].includes(state.source)||
      !Number.isInteger(state.v)||(state.mx==null)!=(state.my==null)) throw Error('Invalid saved view')
   if(state.mode==='errors'&&(state.yaw||state.pitch))throw Error('Outline errors require the registered camera')
+  return state
+}
+
+export function restore(query, catalog) {
+  const params=new URLSearchParams(query)
+  const state=readView(params)
   const rows=catalog.filter(r=>!params.has('subject')||r.subject===params.get('subject'))
   const find=k=>rows.find(r=>r.key===params.get(k))
   if(params.has('a')||params.has('b')){

@@ -2,8 +2,18 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Thrum · Reference studies</title><link rel="icon" href="data:,">
 <link rel="stylesheet" href="reference.css">
-<header><b>THRUM</b><span>02 &nbsp; / &nbsp; Reference studies</span><nav id="people" aria-label="Characters"></nav>
-<a href="/sculpt/">Sculpts ↗</a><button id="copy">Copy link</button></header>
+<header><b>THRUM</b><button id="openLibrary" aria-haspopup="dialog">Reference library</button>
+<nav id="people" aria-label="Characters"></nav>
+<a href="/sculpt/" id="backToSculpt">Sculpts ↗</a><button id="copy">Copy link</button></header>
+<dialog id="studyLibrary" aria-labelledby="libraryName">
+  <form method="dialog"><strong id="libraryName">Reference library</strong>
+    <button aria-label="Close library" title="Close">×</button></form>
+  <section><h2>Current review</h2><nav id="workLinks" aria-label="Current review">
+    <a href="/sculpt/">Sculpts ↗</a><a href="/compare/?view=front&amp;joined=">Head studies ↗</a>
+  </nav></section>
+  <section><h2>Phase 2</h2><nav id="setsLinks" aria-label="Phase 2 reviews"></nav></section>
+  <section><h2>Earlier studies</h2><nav id="earlierLinks" aria-label="Earlier studies"></nav></section>
+</dialog>
 <p id="error" role="alert" hidden></p>
 <section id="orbit" aria-label="Orla camera study" hidden></section>
 <section id="batch" hidden>

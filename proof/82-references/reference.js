@@ -1,6 +1,7 @@
 import {editionIndex,edgeQuery,bodySampleQuery,patchQuery,groups,chapters,pairedDecision,regions,clamp,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery,subsets,paintRays,sumRays,openings,openingGuide,scoreOpening} from './state.js'
 import {nativeSampleQuery,comparePrompts,rearComparison,paintBodySources,jointWindow,regionChannel,footStudy,lockCounts,lockStep} from './state.js'
 const nativeReports=new Map()
+let bodyReview
 const $=id=>document.getElementById(id)
 const names=['a','b'],angles=['u','v'],channels=['l','r']
 const pct=n=>(100*n).toFixed(1)+'%'
@@ -519,13 +520,26 @@ function showPrompts(tabs){
 function showH3(){
   const set=catalog.orla,tabs=$('tabs')
   tabs.replaceChildren()
+  if(bodyReview){
+    const {report,native,steps}=bodyReview
+    const side=names.findIndex(key=>s[key]===native)
+    const name=side<0?'':s[angles[side]]
+    const step=steps.findIndex(row=>row.view===name)+1
+    const back=$('backToSculpt')
+    back.href=step?'/sculpt/?'+new URLSearchParams({walk:report,step}):'/sculpt/'
+    back.textContent=step?'Sculpt · '+name+' ↗':'Sculpts ↗'
+  }
   $('budget').textContent=s.a===s.b?rearComparison(frame(0),frame(1)):''
   showPrompts(tabs)
   const history=document.createElement('details')
   const summary=document.createElement('summary')
   summary.textContent='Earlier trials'
   history.append(summary)
-  let destination=tabs
+  const related=document.createElement('details')
+  const more=document.createElement('summary')
+  more.textContent='Related comparisons'
+  related.append(more)
+  let destination=related
   function pair(label,a,b,region='Face',q={}){
     if(!a||!b)return
     const link=document.createElement('a')
@@ -645,8 +659,7 @@ function showH3(){
     pair('Missed angle',pick('sweep'),pick('mixed'),'Fit',{u:'L 45',v:'L 45'})
     pair('First sculpt',pick('review_volume'),pick('review_volume'),'Torso',{l:'rawNormal',r:'volumeNormal'})
     if(fresh)pair('Other experiments',pick('photo16'),pick('texture16'))
-    tabs.append(history)
-    destination=tabs
+    destination=related
   }
   if(f.window){
     pair('Local prediction',id,id,'Fit',{u:v,v,l:'colour',r:'nearNormal'})
@@ -754,6 +767,8 @@ function showH3(){
     open.href='/sculpt/?'+new URLSearchParams({a:builds.raw,b:builds[stage],v:index})
     tabs.append(open)
   }
+  if(related.childElementCount>1)tabs.append(related)
+  if(history.childElementCount>1)tabs.append(history)
   const notes=rows.flatMap((r,j)=>r.h3Study?[frame(j).note]:[])
   $('topic').textContent=rows[i].h3Study+' · '+v
   const orbitRows=rows.filter(r=>r.role?.startsWith('h3-orbit'))
@@ -1630,25 +1645,39 @@ function orbitStudy(set){
   return ['orbitSelected','orbitReserve','orbitTen','orbitPitch','orbitPose','orbitGuides','orbitLevel','orbitStart'].map(k=>set?.['h3-'+k]).find(r=>r?.views.includes('L 45'))
 }
 function menu(current){
+  const library=$('studyLibrary')
+  $('openLibrary').onclick=()=>library.showModal()
+  library.onclick=e=>{
+    if(e.target!==library)return
+    const r=library.getBoundingClientRect()
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)library.close()
+  }
+  function studyLink(group,label,view,selected){
+    const link=document.createElement('a')
+    link.href=url(view)
+    link.textContent=label
+    if(selected)link.setAttribute('aria-current','page')
+    $(group+'Links').append(link)
+  }
   const entry=catalog.orla?.['h3-orbitSelected']
   const study=entry?.locks||entry?.ground||entry?.results
-  if(study)button($('people'),'Orla · View count',()=>navigate({orbit:study}),s.orbit===study)
+  if(study)studyLink('work','Orla · View count',{orbit:study},s.orbit===study)
   const h3=orbitStudy(catalog.orla)||catalog.orla?.['h3-final']||catalog.orla?.['h3-pilot']||catalog.orla?.['h3-mixed']||catalog.orla?.['h3-sweep']||catalog.orla?.['h3-active16']||
     catalog.orla?.['h3-primary']||catalog.orla?.['h3-photo16']
-  if(h3)button($('people'),'H3 Image',()=>navigate(h3.views.includes('Left')||h3.views.includes('Right')?
+  if(h3)studyLink('work','H3 Image',h3.views.includes('Left')||h3.views.includes('Right')?
     {person:'orla',a:h3.key,b:h3.key,u:'Front',v:h3===orbitStudy(catalog.orla)?'L 45':h3.views.includes('Right')?'Right':'Left',free:1,region:'Fit'}:
-    {person:'orla',a:catalog.orla['h3-guide'].key,b:h3.key,region:'Fit'}),s.b===h3.key)
+    {person:'orla',a:catalog.orla['h3-guide'].key,b:h3.key,region:'Fit'},s.b===h3.key)
   const signed=catalog.orla?.['signed-design']?.lineup
-  if(signed)button($('people'),'Signed designs',()=>navigate({looks:signed}),s.looks===signed)
+  if(signed)studyLink('sets','Signed designs',{looks:signed},s.looks===signed)
   const looks=catalog.orla?.fieldlook2?.revised||catalog.orla?.fieldlook2?.lineup
-  if(looks)button($('people'),'Wardrobe history',()=>navigate({looks}),s.looks===looks)
+  if(looks)studyLink('earlier','Wardrobe history',{looks},s.looks===looks)
   const sameCast=groups.approved&&current.split('.').sort().join('.')===groups.approved.split('.').sort().join('.')
-  if(current&&!sameCast)button($('people'),'All sets',()=>navigate({batch:current}),s.batch===current)
+  if(current&&!sameCast)studyLink('sets','All sets',{batch:current},s.batch===current)
   for(const [k,v] of Object.entries(groups)){
     if(!hasGroup(k))continue
-    button($('people'),({development:'Development',first:'First attempts',approved:'Reviewed cast'})[k],()=>navigate({batch:v}),s.batch===v||k==='approved'&&sameCast&&s.batch===current)
+    studyLink(k==='first'?'earlier':'sets',({development:'Development',first:'First attempts',approved:'Reviewed cast'})[k],{batch:v},s.batch===v||k==='approved'&&sameCast&&s.batch===current)
   }
-  if(!s.batch&&!s.looks&&current&&!(s.a&&s.a===s.b&&catalog[s.person]?.['signed-design']?.key===s.a))button($('people'),'Why this recipe?',()=>navigate({batch:sameCast?groups.approved:current,guide:'1'}))
+  if(!s.batch&&!s.looks&&current&&!(s.a&&s.a===s.b&&catalog[s.person]?.['signed-design']?.key===s.a))studyLink('sets','Why this recipe?',{batch:sameCast?groups.approved:current,guide:'1'})
 }
 function hasGroup(k){
   const people={development:['orla','arun','mara','ivar','ren'],first:['sanaa','lev']}
@@ -1769,6 +1798,8 @@ async function showBatch(current){
   $('copy').onclick=copy
   const totals=k=>sheets.reduce((sum,v)=>sum+v.data.cost[k],0)
   const archive=s.batch===groups.first
+  $('batch').querySelector('h1').textContent=archive?'First attempts':s.batch===groups.approved?
+    'Phase 2 · Reviewed cast':s.batch===groups.development?'Phase 2 · Development':'Reference sets'
   const status=archive
     ?'First attempts · '+sheets.filter(v=>!v.data.reasons.length).length+' of '+sheets.length+' passed technical checks · before visual review'
     :sheets.filter(v=>v.wrap.review).length+' of '+sheets.length+' approved'
@@ -2031,6 +2062,7 @@ async function start(){
   }
   if(rows.some(r=>r.name!==s.person))throw Error('Wrong subject for requested build')
   for(const name of Object.keys(catalog)){
+    if(rows.some(r=>r.h3Study&&!catalog[name][r.role]))continue
     if(s.a===s.b&&rows[0].role==='signed-design'&&!catalog[name]['signed-design'])continue
     const tab=button($('people'),title(name),()=>changePerson(name).catch(fail),name===s.person)
     const carry=s.study?rows.every(r=>catalog[name][r.role]):s.tab&&catalog[name].contour?.review
@@ -2045,6 +2077,13 @@ async function start(){
   $('reason').textContent=study?.[6]||'Pick any two references. Selecting an angle changes both panels when available. Choose different channels to check registration. All map values are predictions.'
   if(rows.some(row=>row.h3Study)){
     document.body.classList.add('h3')
+    const turn=catalog.orla?.['h3-orbitSelected']
+    if(turn?.locks&&names.some(key=>s[key]===turn.key)){
+      const report=await json('data/'+turn.locks+'.json').catch(()=>null)
+      const steps=report?.locks?.cases?.ten?.scores
+      if(report?.studies?.orbitSelected===turn.key&&Array.isArray(steps))
+        bodyReview={report:turn.locks,native:turn.key,steps}
+    }
     $('finding').hidden=true
     $('areas').hidden=true
     $('pixels').title='One RGB pixel per display pixel. Maps stay registered to the photograph.'
@@ -2307,7 +2346,7 @@ async function showOrbit(current){
   if(s.lock&&!report.locks)throw Error('This report predates connected locks')
   if(report.locks){
     const {locks}=report
-    const direct=link(action,'Inspect one step ↗','#')
+    const direct=link(action,'Review sculpt steps ↗','#')
     const panel=put(root,'div',null,'orbit-split lock-study')
     const left=put(panel,'div',null,'orbit-panel')
     const table=put(left,'table')
@@ -2364,8 +2403,9 @@ async function showOrbit(current){
       put(stats,'p',step>1?num(proof.stable)+' earlier visible vertex normals unchanged. All earlier ray hits, depths and misses match on both grids.':'An open sheet with one connected surface. Change the viewing angle to look inside.','high')
       put(stats,'p','Area includes inferred patches. It does not measure observed skin or reconstruction accuracy.')
       const links=put(stats,'nav')
-      direct.href=sculpt(earlier,here,step-1)
-      link(links,step>1?'Before & after ↗':'Inspect the front ↗',direct.href)
+      direct.href='/sculpt/?'+new URLSearchParams({walk:s.orbit,run:id,step,v:step-1})
+      $('backToSculpt').href=direct.href
+      link(links,step>1?'Before & after ↗':'Inspect the front ↗',direct.href+(step>1?'&before=1':''))
       link(links,'First vs last ↗',sculpt(trial.scores[0],final,0))
       link(links,'Depth & normals ↗',compare('orbitSelected',here.view,here.view,'depth','normal'))
       const detail=put(right,'section')

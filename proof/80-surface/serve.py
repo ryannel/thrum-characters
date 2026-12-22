@@ -35,7 +35,8 @@ for module in "studio materials oral cornea ocular lash beard assets performance
 # Subject-independent review records are addressed by content, never by a
 # user-supplied path. Nothing in inputs, work or the rest of the cache is served.
 SCULPT = ROOT / ".cache/sculpt81/review"
-for item in ("index.html", "review.css", "review.js", "state.js", "overlay.js", "guide.js"):
+for item in ("index.html", "review.css", "review.js", "state.js", "overlay.js", "guide.js",
+             "scene.js", "workspace.css", "workspace.js", "walk.js"):
     FILES["/sculpt/" + ("" if item == "index.html" else item)] = HERE.parent / "81-sculpt" / item
 
 
@@ -44,9 +45,36 @@ for item in ("index.html", "reference.css", "reference.js", "state.js"):
     FILES["/references/" + ("" if item == "index.html" else item)] = HERE.parent / "82-references" / item
 
 
+def active_projects():
+    """Only explicit published turns can be a workspace. Never sort solver scratch by date."""
+    catalog = REFERENCES / "catalog.json"
+    if not catalog.is_file() or catalog.is_symlink():
+        return []
+    projects = []
+    for who, studies in json.loads(catalog.read_bytes()).items():
+        turn = studies.get("h3-orbitSelected", {})
+        report = turn.get("locks", "")
+        if not isinstance(report, str) or not re.fullmatch(r"[a-f0-9]{64}", report):
+            continue
+        projects.append(dict(name=who, report=report))
+    return projects
+
+
 def study_keys():
     """Keep guide links pinned to the measured study, even after newer runs."""
-    result = {}
+    result = {"projects": active_projects()}
+    # A separate, optional map package. Older and public replays can work
+    # without these diagnostics. Shared links pin the exact package used.
+    pin = HERE.parent / "83-body/orbit-quality.json"
+    if pin.is_file() and not pin.is_symlink():
+        q = json.loads(pin.read_bytes())
+        key = q.get("quality")
+        if (q.get("schema") == 1 and q.get("run") == "ten" and
+                isinstance(key, str) and re.fullmatch(r"[a-f0-9]{64}", key) and
+                any(p["report"] == q.get("report") for p in result["projects"])):
+            path = SCULPT / (key + ".json")
+            if path.is_file() and not path.is_symlink() and sha256(path.read_bytes()).hexdigest() == key:
+                result["quality"] = q
     for report in ("trials", "withheld", "control"):
         path = HERE.parent / "81-sculpt" / (report + ".json")
         if path.is_file():

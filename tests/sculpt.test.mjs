@@ -33,6 +33,13 @@ test('ordered review compares the actual incoming frame and never adds an unused
   assert.equal(historyLabel(rows,{sequence:{total:3,profile:'paired'}}),'3 steps · paired')
   assert.deepEqual(sequenceSteps({},'',rows),[])
 })
+test('multi-word profile names resolve only steps with the exact same family',()=>{
+  const sequence={profile:'lock-ten',family:'a'.repeat(64),index:1,total:2}
+  const record={sequence,subject:'subject',calibration:'v1',frames:[{name:'Front'},{name:'Left'}]}
+  const rows=['lock-ten-bbbbbbbbbbbbbbbb-02','lock-ten-aaaaaaaaaaaaaaaa-extra-02','lock-ten-aaaaaaaaaaaaaaaa-02']
+    .map((stage,i)=>({subject:'subject',calibration:'v1',stage,fitCount:2,key:'key'+i}))
+  assert.deepEqual(sequenceSteps(record,'start',rows)[1],{name:'Left',a:'start',b:'key2',v:1})
+})
 test('a rear update can improve depth without changing the boundary',()=>{
   const stats=(z,n)=>({views:{Rear:{iou:.91,depth:{within:z},angle:{within:n}}}})
   const a={stats:stats(.34,.59)},b={parent:'a',stats:stats(.74,.74),sequence:{index:3},

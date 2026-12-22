@@ -1,0 +1,31 @@
+# Reviewing the body
+
+[Open the shared viewer](http://127.0.0.1:5204/sculpt/) · [Start the local server](../proof/81-sculpt/HANDOFF.md#inspect-saved-work-first) · [Current quality findings](../proof/83-body/ORBIT.md#check-the-incoming-view-before-advancing)
+
+## Start with the question
+
+| Question | Where to go | What stays fixed |
+| --- | --- | --- |
+| What did the camera see? | [References](http://127.0.0.1:5204/sculpt/?field=normal&light=36&page=inputs&step=3&v=2&walk=671e4ff62d69d1a5abb0262bd4e5f750d411faf85c4ac40661173f048c3a4825) → choose a thumbnail, then **Focus** or **1∶1** | The photo and field share the same frame. The original loads as you zoom. |
+| Did the full image contain enough detail? | [Head](http://127.0.0.1:5204/sculpt/?crop=1&field=normal&light=36&page=inputs&region=head&step=1&walk=671e4ff62d69d1a5abb0262bd4e5f750d411faf85c4ac40661173f048c3a4825&x=0.002652727272727362&y=-0.3939539393939394&z=4.3) → switch between **Full frame**, **Crop** and **Target** | The first two predictions use different portions of the same colour image. Target is the registered scoring field. |
+| Which geometry changed? | [Sculpt](http://127.0.0.1:5204/sculpt/?changes=1&step=2&v=1&walk=671e4ff62d69d1a5abb0262bd4e5f750d411faf85c4ac40661173f048c3a4825) → **Before** or **New area** | Before is the previous export in the current camera. Amber shows newly appended triangles, including inferred parts. |
+| What happened to an earlier view? | [Front at step 3](http://127.0.0.1:5204/sculpt/?pin=1&step=3&v=0&walk=671e4ff62d69d1a5abb0262bd4e5f750d411faf85c4ac40661173f048c3a4825) → move through steps, then **Follow each step** | Picking a camera pins it. Following changes the camera with the step. The build always follows the numbered order. |
+| Is the view ready? | [Quality](http://127.0.0.1:5204/sculpt/?band=0&panel=quality&qa=a9eae8195b33cbf3961704ce12b8d25caee49da463297d6fb225678f4b0e3533&step=1&walk=671e4ff62d69d1a5abb0262bd4e5f750d411faf85c4ac40661173f048c3a4825) → choose tolerances and click an outline, depth or normal score | Each row measures the whole incoming frame at its own step. Fixed is the share of the final surface already committed. |
+| Where did it go wrong? | [Compare earlier and later outlines](http://127.0.0.1:5204/sculpt/?before=1&mode=errors&step=2&v=1&walk=671e4ff62d69d1a5abb0262bd4e5f750d411faf85c4ac40661173f048c3a4825) → **Details** → choose an error map | The registered camera and numerical domain stay fixed. Choose **Focus** for a measured window and **Fit** for the whole frame. |
+| Does the shape hold up elsewhere? | [Checks](http://127.0.0.1:5204/sculpt/?field=mask&light=36&page=checks&step=10&v=11&walk=671e4ff62d69d1a5abb0262bd4e5f750d411faf85c4ac40661173f048c3a4825) → choose one of four excluded photographs | The chosen step stays active. These are other outputs from the same generator, separate from the two reserved characters. |
+| How do I share a defect? | [Example mark](http://127.0.0.1:5204/sculpt/?cause=Check+the+join+%26+lighting.&changes=1&field=mask&light=36&mx=0.5558495884720364&my=0.08326638245783453&note=Rough+edge+above+the+ear&pin=1&region=head&step=2&v=1&walk=671e4ff62d69d1a5abb0262bd4e5f750d411faf85c4ac40661173f048c3a4825&x=-0.00566314985795463&y=-0.39449496448863636&z=4.3) → **Mark**, click the spot, describe what you see, then **Copy link** | The URL includes the build, camera, selected fields, zoom, mark and notes. **Added in step** follows the current triangle back to its first export. Orbiting changes the ray. |
+
+Use **D** and **N** for paired depth and normals, **C** for photo and clay, **B** for the previous export, **A** for additions, **M** for a mark and **F** to fit. Left and right arrows change steps. In Checks, Shift plus an arrow changes the excluded camera. The **?** button lists the shortcuts.
+
+On an [error map with a mark](http://127.0.0.1:5204/sculpt/?band=0&err=normal&mode=errors&mx=0.48365141019697105&my=0.09626024812195373&note=Compare+eyelid+relief+with+the+target&pin=1&qa=a9eae8195b33cbf3961704ce12b8d25caee49da463297d6fb225678f4b0e3533&region=head&source=normal&step=1&walk=671e4ff62d69d1a5abb0262bd4e5f750d411faf85c4ac40661173f048c3a4825&x=0.002652727272727362&y=-0.3939539393939394&z=4.3), read the depth and normal ranges at the bottom left. Those ranges apply to the current export at the marked pixel. **Details** shows the full note. Recording a mark pins the camera. To move with the sequence again, choose **Follow each step**.
+
+## Return paths and limits
+
+- The character menu opens the review library. Search **Study archive** for a previous experiment. **Phase 1 findings** and **Head studies** open the older baselines. With no private turn installed the sculpt route keeps the original study picker.
+- **Details** links to the original files, the reference inspector and the historical comparison. **Body steps** returns from a compatible historical pair. The [view-count report](http://127.0.0.1:5204/references/?orbit=671e4ff62d69d1a5abb0262bd4e5f750d411faf85c4ac40661173f048c3a4825&lock=ten&shot=2) opens the selected step or a comparison with its immediate parent. Browser Back restores a prior selection.
+- Shared links need the same private cache. The address contains the notes in plain text. No review action requests AI, changes a sculpt or records approval. Open a received link before making a comparison. Prefer the shortest sequence that reproduces the problem.
+- The [low rear](http://127.0.0.1:5204/sculpt/?field=normal&page=inputs&region=head&step=10&v=9&walk=671e4ff62d69d1a5abb0262bd4e5f750d411faf85c4ac40661173f048c3a4825&x=-0.011663625710227221&y=-0.38181285984848484&z=4.3) hides the underside of the jaw. View locks preserve errors too. A close match to predicted fields cannot establish identity or the accuracy of hidden surfaces.
+
+## Verification
+
+22 December 2026 · Dark interface, saved private turn on loopback. [Browser checks](../proof/81-sculpt/workspace_check.py) cover the ten steps, four check cameras, crop placement, error maps, drawer links, history, an annotated link in a fresh session and layouts from 320 to 1,380 CSS pixels. The [reference checks](../proof/82-references/review_check.py) cover the gallery and inspector. The [historical checks](../proof/81-sculpt/review_check.py) exercise the older paired comparisons.

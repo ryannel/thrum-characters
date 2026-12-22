@@ -1,5 +1,7 @@
 # Phase 2 · private reference studies
 
+Use [References in the body workspace](http://127.0.0.1:5204/sculpt/?field=normal&light=36&page=inputs&step=3&v=2&walk=671e4ff62d69d1a5abb0262bd4e5f750d411faf85c4ac40661173f048c3a4825) for the selected Orla turn. **Full frame** and **Crop** compare independent estimates from the same colour source. **Target** shows the map used for scoring. The **Reference library** in the [gallery](http://127.0.0.1:5204/references/) keeps the earlier studies and sign-offs separate. Use **Review sculpt steps** in a locked camera study to inspect the exact incoming view. [Navigation and limitations](../../docs/ux-map.md).
+
 For the historical technical study, open the [reviewed cast](http://127.0.0.1:5204/references/?batch=approved) or the [recipe and alternatives](http://127.0.0.1:5204/references/?batch=approved&guide=1). The [roadmap](../../docs/roadmap.md#phase-2-human-reference-generation) tracks completion. [Sanaa and Lev](http://127.0.0.1:5204/references/?batch=first) are the original pre-decision records from `f86bac3`. The test used the [frozen contract](freeze.md) from commit `a42e04d`. Both decisions refer to the unmodified originals. Both subjects are reserved again for the end of Phase 3. Use only the [development five](http://127.0.0.1:5204/references/?batch=development) when work on that phase begins.
 
 ## Character sheet

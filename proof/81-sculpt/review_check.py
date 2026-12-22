@@ -106,7 +106,9 @@ def inspect(browser, output, rows, guide=False):
     page.get_by_role("button", name="Normals", exact=True).click()
     page.locator("#source").select_option("depth")
     canvas = page.locator("figure").last
-    canvas.hover()
+    # A perfectly centred wheel gesture leaves both pan values at zero.
+    # Move off the axes so the link must round-trip nonzero x and y.
+    canvas.hover(position={"x": 99, "y": 165})
     page.mouse.wheel(0, -195)
     page.wait_for_function("()=>new URLSearchParams(location.search).has('z')")
     rect = canvas.bounding_box()

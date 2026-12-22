@@ -1,7 +1,6 @@
-import * as T from 'three'
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {modes,matched,clamp,restore,serialize,viewport,defaultPair,historyLabel,choices,sequenceSteps,pairedGain,fixedLimit,cameraRole,cameraUse} from './state.js'
-import {outline} from './overlay.js'
+import {modes,matched,clamp,initial,restore,serialize,viewport,defaultPair,historyLabel,choices,sequenceSteps,pairedGain,fixedLimit,cameraRole,cameraUse} from './state.js'
+import {legends,scene} from './scene.js'
+import {header,archiveChoices,connectLegacy,workspace} from './workspace.js'
 import {fillGuide} from './guide.js'
 const $=id=>document.getElementById(id)
 const figures=[...document.querySelectorAll('figure')]
@@ -11,6 +10,8 @@ const mm=v=>(1000*v).toFixed(1)+' mm'
 const link=name=>'data/'+name
 let s, records, current, catalog, marking=false
 function fail(e){
+  const work=$('desk')
+  if(work)work.hidden=true
   $('error').textContent=e.message+' · Inspection open.'
   $('error').hidden=false
   main.hidden=true
@@ -53,81 +54,10 @@ function snap(v){
   Object.assign(s,{v,x:0,y:0,yaw:0,pitch:0,z:1})
   display()
 }
-const legends={
-  clay:'Smooth shading · local GLB',facets:'Face normals · local GLB',mask:'White = silhouette',
-  normal:'Camera normals · left is red, up is green',depth:'Calibrated depth · brighter is nearer',
-  support:'Teal ≥ 2 cameras · blue 1 · amber 0 · pink supplied',
-  errors:'Blue missing · orange outside · grey matched'
-}
-const vertexShader=`
-attribute float _support;
-attribute float _prior;
-varying vec3 pos;
-varying vec3 axis;
-varying vec2 proof;
-void main(){
-  pos=(modelViewMatrix*vec4(position,1.)).xyz;
-  axis=normalMatrix*normal;
-  proof=vec2(_support,_prior);
-  gl_Position=projectionMatrix*vec4(pos,1.);
-}`
-const fragmentShader=`
-varying vec3 pos;
-varying vec3 axis;
-varying vec2 proof;
-uniform float span;
-uniform float distanceToOrigin;
-uniform float light;
-uniform int mode;
-void main(){
-  vec3 tri=normalize(cross(dFdx(pos),dFdy(pos)))*(gl_FrontFacing?1.:-1.);
-  vec3 n=mode==1?tri:normalize(axis);
-  vec3 dir=normalize(vec3(-sin(light),.68,cos(light)));
-  float lambert=max(0.,dot(n,dir));
-  float rim=pow(1.-clamp(n.z,0.,1.),3.);
-  vec3 color=vec3(.76,.81,.82)*(.32+.68*lambert)+vec3(.09,.11,.14)*rim
-    +vec3(.09)*pow(max(0.,dot(n,normalize(dir+vec3(0.,0.,1.)))),20.);
-  if(mode==2)color=vec3(1.);
-  if(mode==3)color=vec3(clamp((128.+224.*(pos.z+distanceToOrigin)/span)/255.,0.,1.));
-  if(mode==4)color=.5+.5*tri*vec3(-1.,1.,1.);
-  if(mode==5)color=(proof.y>.1?vec3(1.,.34,.66):proof.x<.5?vec3(1.,.64,.20):
-    proof.x<1.5?vec3(.37,.63,1.):vec3(.21,.89,.73))*(.61+.39*lambert);
-  gl_FragColor=vec4(color,1.);
-}`
 async function panel(canvas,entry){
-  const asset=await new GLTFLoader().loadAsync(link(entry.glb))
-  const mesh=asset.scene.children[0]
-  if(!mesh.geometry?.attributes._support||!mesh.geometry.attributes._prior)throw Error('Missing evidence fields')
-  const overlay=outline(canvas,mesh.geometry,entry,fail)
-  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true})
-  const parallel=new T.OrthographicCamera(),finite=new T.PerspectiveCamera()
-  const uniforms={mode:{value:0},light:{value:0},span:{value:entry.span},distanceToOrigin:{value:entry.span*5}}
-  mesh.material=new T.ShaderMaterial({vertexShader,fragmentShader,uniforms,side:T.DoubleSide})
-  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio))
-  return (frame,w,h,rect,style)=>{
-    if(s.mode==='errors')return overlay(link(frame.images.mask),frame,style)
-    renderer.setSize(w,h,false)
-    const camera=rect.lens?finite:parallel
-    const distance=rect.lens?rect.lens[2]:entry.span*5
-    const rotation=new T.Matrix4().makeBasis(...frame.camera.R.map(row=>new T.Vector3(...row)))
-    camera.quaternion.setFromRotationMatrix(rotation)
-    camera.rotateY(s.yaw*Math.PI/180)
-    camera.rotateX(s.pitch*Math.PI/180)
-    camera.position.set(...(rect.lens||[0,0,distance])).applyQuaternion(camera.quaternion)
-    camera.near=.001
-    camera.far=distance+Math.max(entry.span*2,distance)
-    if(rect.lens){
-      camera.projectionMatrix.makePerspective(...rect.frustum.map(v=>v*camera.near/distance),camera.near,camera.far)
-      camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
-    }else{
-      ;[camera.left,camera.right,camera.top,camera.bottom]=rect.frustum
-      camera.updateProjectionMatrix()
-    }
-    uniforms.distanceToOrigin.value=distance+frame.camera.offset[2]
-    uniforms.light.value=s.light*Math.PI/180
-    uniforms.mode.value=Object.keys(modes).indexOf(s.mode)
-    renderer.render(asset.scene,camera)
-  }
+  const view=scene(canvas,fail)
+  await view.load(entry)
+  return (...args)=>view.draw(s,...args)
 }
 let renders
 function draw(){
@@ -289,6 +219,16 @@ function gestures(fig,i){
   }
 }
 async function start(){
+  const {projects=[],quality}=await json('study.json')
+  header(projects,async()=>{
+    try{archiveChoices(catalog||await json('catalog.json'))}
+    catch(e){$('subjects').textContent=e.message}
+  })
+  const request=new URLSearchParams(location.search)
+  if(request.has('walk')||(!request.size&&projects.length)){
+    const query=request.has('walk')?request:new URLSearchParams({walk:projects[0].report})
+    return workspace(query,fail,quality)
+  }
   catalog=await json('catalog.json')
   const primary=catalog.find(row=>row.stage==='nominal'&&row.task==='1.1')
   const query=new URLSearchParams(location.search)
@@ -325,7 +265,6 @@ async function start(){
     if(['depth','normal'].includes(s.mode))throw Error('This review has outlines only')
     for(const option of $('source').options)option.disabled=['depth','normal'].includes(option.value)
   }
-  const task=name=>catalog.find(r=>r.subject===name).task
   function openGuide(){
     $('guide').showModal()
     s.guide=1
@@ -336,19 +275,14 @@ async function start(){
     }
   }
   $('guide').onclose=()=>{delete s.guide;url()}
-  const findings=button('subjects','1.4 Findings',openGuide)
-  for(const subject of [...new Set(catalog.map(r=>r.subject))].sort((a,b)=>
-    task(a).localeCompare(task(b),undefined,{numeric:true})||a.localeCompare(b))){
-    const row=catalog.find(r=>r.subject===subject)
-    if(row.task.startsWith('2.') && subject!==current.subject)continue
-    const study=subject.replace(/^orla-h3-/,'')
-    if(study==='direct'&&subject!==current.subject&&catalog.some(r=>r.subject==='orla-h3-blend'))continue
-    const label=study===subject?row.title:({'direct':'First fit','blend':'Colour test','sequence':'Orla · View locks',
-      'checks':'Orla · Unused photos','sweep':'Orla · level views','final':'Orla · full turn','volume':'Orla · depth test'})[study]||'Orla · '+study
-    const tab=button('subjects',row.task+' '+label,()=>{location.search='?subject='+encodeURIComponent(subject)})
-    if(row.task.localeCompare('1.4',undefined,{numeric:true})<0)findings.before(tab)
-    selected(tab,subject===current.subject)
-  }
+  document.body.classList.add('compare')
+  $('project').textContent=current.title
+  $('project').setAttribute('aria-label','Open review library · '+current.title)
+  archiveChoices(catalog,current.subject,openGuide)
+  const refreshLink=()=>connectLegacy(projects,current,s).catch(()=>$('backToWork').hidden=true)
+  refreshLink()
+  $('backToWork').onfocus=refreshLink
+  $('backToWork').onpointerenter=refreshLink
   const groups=new Map()
   for(const row of catalog.filter(r=>r.subject===current.subject)){
     if(!groups.has(row.calibration))groups.set(row.calibration,[])
@@ -405,13 +339,6 @@ async function start(){
   for(const k of ['note','cause']){
     $(k).value=s[k]||''
     $(k).oninput=e=>{s[k]=e.target.value;url()}
-  }
-  $('copy').onclick=async()=>{
-    try{
-      await navigator.clipboard.writeText(location.href)
-      $('copy').textContent='Copied'
-      setTimeout(()=>$('copy').textContent='Copy link',1400)
-    }catch{window.prompt('Copy this link',location.href)}
   }
   renders=await Promise.all([...document.querySelectorAll('canvas')].map((c,i)=>panel(c,records[i])))
   if(!$('error').hidden)return

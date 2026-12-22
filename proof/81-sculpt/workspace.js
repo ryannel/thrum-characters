@@ -1,0 +1,1081 @@
+import {cameraRole,clamp,viewport} from './state.js'
+import {scene,legends} from './scene.js'
+import {diagnostic,probe} from './overlay.js'
+import {pages,pageLabel,digest,workflow,checkRecord,nativeFrame,qualityRecord,parseWalk,walkURL,prediction,displayPrediction,crops,cropRecord,cropPlacement,
+  fitView,pickStep,pickCamera,changePage,zoomAt,focusTargets,followRegion,firstStep,traceCamera} from './walk.js'
+
+const $=id=>document.getElementById(id)
+const data=file=>'data/'+file
+const originals=file=>'/references/data/'+file
+const cleanName=s=>s[0].toUpperCase()+s.slice(1)
+const number=n=>n.toLocaleString('en')
+const percent=n=>(100*n).toFixed(1)+'%'
+const pending=new Map()
+async function manifest(path){
+  if(!pending.has(path))pending.set(path,(async()=>{
+    const r=await fetch(path)
+    if(!r.ok)throw Error('Missing or changed review record '+path)
+    return r.json()
+  })())
+  return pending.get(path)
+}
+const paths={
+  link:'M9 15l6-6 M10 6l1-1 2-2a5.65 5.65 0 0 1 8 8l-3 3 M14 18l-3 3a5.65 5.65 0 0 1-8-8l3-3',
+  pin:'M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0 M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',down:'M6 9l6 6 6-6',close:'M6 6l12 12M6 18L18 6',
+  plus:'M5 12h14M12 5v14',minus:'M5 12h14',more:'M5 12h.2M12 12h.2M19 12h.2',
+  camera:'M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+  focus:'M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  expand:'M10 5H5v5M14 5h5v5M5 14v5h5M19 14v5h-5M9 12h6',
+  info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 16v-5M12 7.5h.01',
+  light:'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12l1 1M5 19l1-1M18 6l1-1',
+  changes:'M12 3l9 5-9 5-9-5z M3 12l9 5 9-5M3 16l9 5 9-5',
+  help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4.6 2.5c-1 .6-1.6 1-1.6 2.2M12 17h.01',
+  tick:'M5 12l5 5L20 6',
+}
+function el(parent,tag,value,cls){
+  const element=document.createElement(tag)
+  if(value!=null)element.textContent=value
+  if(cls)element.className=cls
+  parent.append(element)
+  return element
+}
+function icon(node,name){
+  const ns='http://www.w3.org/2000/svg'
+  const svg=document.createElementNS(ns,'svg')
+  svg.setAttribute('viewBox','0 0 24 24')
+  svg.setAttribute('aria-hidden','true')
+  const path=document.createElementNS(ns,'path')
+  path.setAttribute('d',paths[name])
+  if(name==='more')path.setAttribute('stroke-width','4')
+  svg.append(path)
+  node.prepend(svg)
+}
+function button(parent,label,click){
+  const b=el(parent,'button',label)
+  b.onclick=click
+  return b
+}
+function link(parent,label,url){
+  const a=el(parent,'a',label)
+  a.href=url
+  return a
+}
+function active(b,value){b.setAttribute('aria-pressed',String(value))}
+function caption(b,label){
+  b.replaceChildren()
+  if(b.dataset.icon)icon(b,b.dataset.icon)
+  if(label)el(b,'span',label)
+}
+function initIcons(root){
+  for(const node of root.querySelectorAll('[data-icon]'))caption(node,node.textContent)
+}
+function thumbnail(b,src,label){
+  const img=el(b,'img')
+  img.src=src
+  img.alt=''
+  img.draggable=false
+  el(b,'span',label)
+}
+function dismiss(dialog){
+  dialog.onclick=e=>{
+    if(e.target===dialog){
+      const o=dialog.getBoundingClientRect()
+      if(e.clientX<o.left||e.clientX>o.right||e.clientY<o.top||e.clientY>o.bottom)dialog.close()
+    }
+  }
+}
+
+export function header(projects,loadArchive){
+  initIcons(document.querySelector('header'))
+  initIcons($('library'))
+  dismiss($('library'))
+  $('project').onclick=()=>$('library').showModal()
+  $('projects').hidden=!projects.length
+  for(const {name,report} of projects){
+    if(!digest(report))throw Error('Invalid project pin')
+    const row=el($('projects'),'section')
+    el(row,'strong',cleanName(name)+' · Full body')
+    const links=el(row,'nav')
+    for(const page of pages)link(links,pageLabel[page],'?walk='+report+'&page='+page)
+  }
+  $('archive').ontoggle=()=>{
+    if($('archive').open&&!$('subjects').children.length){
+      $('subjects').textContent='Loading the archive…'
+      loadArchive()
+    }
+  }
+  clipboard($('copy'))
+}
+function clipboard(b){
+  let timer
+  b.onclick=async()=>{
+    const url=location.href
+    try{
+      await navigator.clipboard.writeText(url)
+      b.dataset.icon='tick'
+      caption(b,'Copied')
+      clearTimeout(timer)
+      timer=setTimeout(()=>{b.dataset.icon='link';caption(b,'Copy link')},1500)
+    }catch{window.prompt('Copy this link',url)}
+  }
+}
+export function archiveChoices(catalog,subject,findings){
+  const root=$('subjects')
+  root.replaceChildren()
+  const labels={direct:'First fit',blend:'Colour test',sequence:'View locks',checks:'Unused photos',
+    sweep:'Level views',final:'Full turn',volume:'Depth test'}
+  const subjects=new Map()
+  for(const row of catalog){
+    if(!subjects.has(row.subject))subjects.set(row.subject,row)
+  }
+  const sorted=[...subjects.values()].sort((a,b)=>
+    a.task.localeCompare(b.task,undefined,{numeric:true})||a.title.localeCompare(b.title))
+  const sections=new Map()
+  const duplicates=new Set()
+  const seen=new Set()
+  for(const row of sorted){
+    if(seen.has(row.title))duplicates.add(row.title)
+    seen.add(row.title)
+  }
+  for(const row of sorted){
+    const group=row.task.split('.')[0]
+    if(!sections.has(group)){
+      const box=el(root,'section')
+      el(box,'strong',({1:'Sculpt studies',2:'Reference studies',3:'Body experiments'})[group]||'Phase '+group)
+      sections.set(group,box)
+    }
+    const study=row.subject.replace(/^orla-h3-/,'')
+    const label=study===row.subject?row.title:labels[study]||cleanName(study)
+    const suffix=study===row.subject&&duplicates.has(row.title)?' · '+row.subject.split('-').slice(1).join(' '):''
+    const tab=link(sections.get(group),label+suffix,'?subject='+encodeURIComponent(row.subject))
+    tab.dataset.search=(row.task+' '+row.subject+' '+row.title+' '+label).toLowerCase()
+    if(row.subject===subject)tab.setAttribute('aria-current','page')
+  }
+  const empty=el(root,'p','No studies match this filter.')
+  const search=$('searchStudies')
+  search.oninput=()=>{
+    const words=search.value.toLowerCase().trim().split(/\s+/)
+    for(const box of sections.values()){
+      for(const row of box.querySelectorAll('a'))row.hidden=!words.every(w=>row.dataset.search.includes(w))
+      box.hidden=!box.querySelector('a:not([hidden])')
+    }
+    empty.hidden=[...sections.values()].some(e=>!e.hidden)
+  }
+  search.oninput()
+  if(findings){
+    const a=$('library').querySelector('[href="?guide=1"]')
+    a.onclick=e=>{e.preventDefault();$('library').close();findings()}
+  }
+}
+
+// Old comparison links still open on the original camera and crop.
+// If a check camera is part of the working sequence, offer a way back.
+export async function connectLegacy(projects,record,view){
+  const project=projects.find(p=>record.subject.startsWith(p.name+'-h3-'))
+  if(!project)return
+  const a=$('backToWork')
+  a.href='?walk='+project.report
+  a.hidden=false
+  const report=await manifest(originals(project.report+'.json'))
+  const flow=workflow(report)
+  const i=flow.stages.findIndex(x=>x.build===view.b)
+  const stage=flow.stages[i<0?flow.count-1:i]
+  const ref=await manifest(data(stage.build+'.json'))
+  const source=record.frames[view.v]
+  const v=ref.frames.findIndex(f=>f.job&&f.job===source.job&&record.inputs?.[f.job]===ref.inputs[f.job])
+  if(v<0)return
+  const page=v>=flow.count?'checks':'sculpt'
+  const next={...view,walk:project.report,run:flow.run,step:stage.index,v,page,
+    pin:page==='sculpt'&&v!==stage.index-1,field:'depth'}
+  for(const k of ['a','b','guide'])delete next[k]
+  if(i<0)for(const k of ['mx','my','cause','note'])delete next[k]
+  a.href=walkURL(next)
+}
+
+export async function workspace(query,fail,qualityPin){
+  const key=query.get('walk')
+  if(!digest(key))throw Error('Missing published review')
+  const report=await manifest(originals(key+'.json'))
+  const flow=workflow(report,query.get('run')||'ten')
+  const packageKey=qualityPin?.report===key&&qualityPin?.run===flow.run?qualityPin.quality:''
+  const detailBank=report.studies.orbitSelectedDetail
+  const {count,stages}=flow
+  const get=async index=>manifest(data(stages[index-1].build+'.json'))
+  const [first,turn,audit]=await Promise.all([get(1),manifest(originals(flow.native+'.json')),
+    digest(flow.checks)?manifest(originals(flow.checks+'.json')):null])
+  checkRecord(flow,1,first)
+  const angles=name=>{
+    const target=first.frames.find(f=>f.name===name)?.target
+    const short=name.replace(/^Check \d+ · /,'').replace(/^([LR]) (45|135)$/,'$1 $2°')
+    if(!['High','Low'].includes(short)||!target)return short
+    return short+(Math.abs(target[0])>90?' rear':Math.abs(target[0])<90?' front':' side')
+  }
+  const longName=name=>angles(name).replace(/^L /,'Left ').replace(/^R /,'Right ')
+  const checks=first.sequence.control.length
+  const read=p=>parseWalk(p,flow,checks)
+  let s=read(query),current,previous,ready=false,marking=false,serial=0
+  let original='',pendingPhoto='',unavailable='',targetZoom=0,paintId=0
+  const pane=$('workspace').content.cloneNode(true)
+  initIcons(pane)
+  document.body.append(pane)
+  document.body.classList.add('working')
+  const subject=cleanName(flow.subject)
+  $('project').textContent=subject+(flow.run==='ten'?'':' · Archive')
+  $('project').setAttribute('aria-label',subject+' · Review library')
+  $('destinations').hidden=false
+  $('markHere').hidden=false
+  const figures=[...$('pair').querySelectorAll('figure')]
+  const ref=$('photo'),field=$('otherImage')
+  const modelDisplay=$('modelDisplay')
+  const [left,right]=figures.map(f=>f.querySelector('canvas'))
+  let now,prior,windowMap,quality,errors=[]
+  const frame=()=>first.frames[s.v]
+  const source=(view=s.v)=>nativeFrame(turn,first,view,audit)
+  const stage=()=>stages[s.step-1]
+  const inputs=()=>s.page==='inputs'
+  const channel=()=>inputs()?s.field:s.before?'':s.source
+  const mapVisible=()=>['depth','normal'].includes(channel())
+  const raw=()=>mapVisible()&&(inputs()&&s.raw||s.crop)
+  const matchNormals=()=>raw()&&channel()==='normal'
+  const checking=()=>s.page==='checks'
+  const srcType=()=>inputs()?'source':s.source
+  const mode=()=>inputs()?s.field:s.mode
+  const pinned=()=>s.mx!=null
+  const orbit=()=>s.yaw||s.pitch
+  const metricNames={depth:'Depth errors',normal:'Normal errors'}
+  const limits={depth:['1 mm','5 mm','20 mm'],normal:['5°','10°','25°']}
+  const auditFrame=()=>qualityRecord(quality,s.walk,flow,stage(),current,s.v)
+  function localScore(t=stage()){
+    const r=quality?.windows?.[t.build]?.[frame().name]?.[s.region]
+    return r?.valid?r:null
+  }
+  const tag=view=>view===1?'Hollow front':view===count?'Closed shell':'Open surface'
+  const usage=()=>({Locked:'Locked',Withheld:'Check photo','Later step':'Later step',Landmarks:'Landmarks','Shape guide':'Shape guide'})[cameraRole(current,s.v)]
+  function save(push=false){
+    const href=walkURL(s)
+    if(href!==location.search)history[push?'pushState':'replaceState'](null,'',href)
+  }
+  function change(out,push=true,track=true){
+    if(out.mode!=='errors'||out.page==='inputs')out.err=''
+    if(!out.err&&!out.panel)Object.assign(out,{qa:'',band:2})
+    if(track&&out.v!==s.v&&s.region){
+      out=followRegion(out,s.region,source(out.v))
+      out.crop=s.crop&&out.page!=='checks'&&!!out.region
+    }
+    s=out
+    save(push)
+    refresh().catch(fail)
+  }
+  function commit(changes){change({...s,...changes})}
+  function step(index){
+    if(index>=1&&index<=count&&index!==s.step)change(pickStep(s,index))
+  }
+  function setCamera(v,follow=false){change(pickCamera(s,v,follow))}
+  function fieldMode(k,err=''){
+    if(inputs()){commit({field:k});return}
+    const updates={mode:k,changes:false,err,qa:err?s.qa||packageKey:'',panel:''}
+    if(k==='errors')Object.assign(updates,{yaw:0,pitch:0})
+    commit(updates)
+  }
+  function mark(on){
+    marking=on
+    active($('markHere'),on)
+    document.body.classList.toggle('marking',on)
+    if(current&&ready)captionLine()
+  }
+  function target(x,local=s.crop){
+    const out=fitView(s)
+    if(!x){change(out);return}
+    out.crop=local&&Object.hasOwn(crops,x.id)
+    if(out.crop)out.raw=false
+    change(followRegion(out,x.id,source()))
+  }
+  function centre(z){
+    const fig=figures[0],w=fig.clientWidth,h=fig.clientHeight
+    const r=viewport(s,frame(),w,h)
+    change(zoomAt(s,r,w,h,w/2,h/2,z))
+  }
+  function pixelScale(){
+    const f=figures[0],r=viewport({...s,z:1},frame(),f.clientWidth,f.clientHeight)
+    return r.width
+  }
+  function actualSize(){
+    const photo=srcType()==='source'&&!s.before
+    const w=photo?(source().size?.[0]||targetZoom):windowMap?
+      field.naturalWidth*source().size[0]/windowMap.box[2]:frame().shape[1]
+    if(w>0)centre(w/pixelScale())
+    else fullPhoto(true)
+  }
+  function fullPhoto(zoom=false){
+    const sha=source().source
+    if(original===sha||unavailable===sha)return
+    if(pendingPhoto===sha&&!zoom)return
+    pendingPhoto=sha
+    const item=new Image()
+    const src=originals(sha+'.png')
+    $('imageInfo').textContent='Loading full photo…'
+    item.onload=()=>{
+      if(s.before||srcType()!=='source'||sha!==source().source||pendingPhoto!==sha)return
+      if(item.naturalWidth*frame().shape[0]!==item.naturalHeight*frame().shape[1]||
+          source().size&&item.naturalWidth!==source().size[0]){
+        fail(Error('The original photograph has a different crop'));return
+      }
+      pendingPhoto=''
+      original=sha
+      ref.src=src
+      targetZoom=item.naturalWidth
+      if(zoom)centre(targetZoom/pixelScale())
+      else captionLine()
+    }
+    item.onerror=()=>{
+      if(pendingPhoto!==sha)return
+      unavailable=sha
+      pendingPhoto=''
+      captionLine()
+      $('actual').disabled=true
+    }
+    item.src=src
+  }
+  function captionLine(){
+    const f=frame()
+    const native=original===source().source
+    const name=longName(f.name)
+    const w=native?targetZoom:f.shape[1],h=native?Math.round(targetZoom*f.shape[0]/f.shape[1]):f.shape[0]
+    const dim=number(w)+' × '+number(h)
+    const role=usage()
+    $('imageInfo').textContent=s.before?'Step '+(s.step-1)+' · '+longName(stages[s.step-2].name):
+      !inputs()&&mapVisible()&&!checking()?name:
+      pendingPhoto?'Loading full photo…':unavailable?'Original unavailable · preview only':
+      name+' · '+(native?'Original':inputs()?'Photo':role)
+    $('imageInfo').title=s.before?'Previous export':(!inputs()&&windowMap?field.naturalWidth+' × '+field.naturalHeight:dim)+' px · '+role
+    $('actual').title='One image pixel per screen pixel · '+(srcType()==='source'?'original photo':'registered map')
+    const n=current.stats.views[f.name]
+    $('resultInfo').textContent=inputs()?number(field.naturalWidth)+' × '+number(field.naturalHeight)+' px':
+      s.changes?'+'+number(stage().here.triangles-stage().previous)+' triangles':
+      orbit()?'Free orbit':percent(n.iou)+' overlap'
+    $('resultInfo').title=inputs()?(windowMap?'Crop of this same image':raw()?'Full-frame model output':'Registered field'):
+      s.changes?'New triangles at this step':orbit()?'Camera has moved away from the reference':'Silhouette overlap at the registered camera'
+    if(s.mode==='errors'&&!inputs()&&!s.err){
+      $('resultInfo').textContent=areaText(n.iou)+' overlap'
+      if(s.before)$('imageInfo').textContent='Step '+(s.step-1)+' · '+areaText(previous.stats.views[f.name].iou)+' overlap'
+    }
+    if(!inputs()&&!orbit()&&quality&&Object.hasOwn(limits,s.mode)){
+      const local=localScore(),m=local||auditFrame()
+      $('resultInfo').textContent=(windowMap?'vs target':local?'Window':'Frame')+' · '+areaText(m[s.mode][0]/m.valid)+' within '+limits[s.mode][0]
+      $('resultInfo').title='Compared with the registered '+s.mode+' target. Select More sculpt views to see errors.'
+    }
+    if(s.err){
+      const local=localScore(),m=local||auditFrame(),agree=m[s.err][s.band]
+      const scope=local?focusTargets(source()).find(t=>t.id===s.region)?.label.split(' on ')[0]||'Crop':'Frame'
+      $('resultInfo').textContent=(windowMap?'vs target':scope)+' · '+areaText(agree/m.valid)
+      $('resultInfo').title=number(agree)+' of '+number(m.valid)+' valid rays within '+limits[s.err][s.band]+
+        (local?' in the fixed '+scope.toLowerCase()+' window.':' in the entire frame.')+' Missing rays count as failures.'
+      if(s.before){
+        const t=stages[s.step-2]
+        const p=localScore(t)||qualityRecord(quality,s.walk,flow,t,previous,s.v)
+        $('imageInfo').textContent='Step '+(s.step-1)+' · '+scope+' · '+areaText(p[s.err][s.band]/p.valid)
+      }
+    }
+    $('fit').textContent=s.z===1&&!orbit()?'Fit':s.z.toFixed(s.z<10?1:0)+'×'
+    $('zoomIn').disabled=s.z>=40
+    $('zoomOut').disabled=s.z<=.25
+    const hint=marking?'Click the issue in either panel. Press Esc to cancel.':
+      orbit()?'Free orbit · click Fit to match the photo again':
+      inputs()||mode()==='errors'?'Drag to pan · scroll to zoom':s.before?'Drag to orbit · Shift-drag to pan · scroll to zoom':
+      'Drag photo to pan · drag sculpt to orbit · scroll to zoom'
+    $('guideLine').textContent=s.err&&pinned()&&ready&&!marking?'Mark · '+probe(errors[1].codes,f.shape,s.mx,s.my):hint
+    $('fieldLegend').textContent=s.err==='depth'?'Red closer · Purple farther · Blue missing · Orange outside':
+      s.err==='normal'?'Gold outside tolerance · Blue missing · Orange outside outline':
+      windowMap&&channel()==='depth'?'Crop depth · relative range':
+      raw()&&channel()==='depth'?'Relative depth · contrast scaled per image':
+      s.changes?'Amber marks added surface':mode()==='clay'?
+      (s.before?'Both steps share one camera':s.pin?'Camera pinned to '+name:s.step===1?'Orbit to look inside':tag(s.step)):legends[mode()]
+    const inside=s.mx>=0&&s.my>=0&&s.mx<1&&s.my<1
+    const pixel=(w,h)=>Math.floor(s.mx*w)+', '+Math.floor(s.my*h)
+    $('where').textContent=pinned()?(orbit()?'Orbit view':inside?name+' · '+pixel(f.shape[1],f.shape[0]):'Outside image'):''
+    $('where').title=pinned()&&!orbit()&&inside?'Registered map pixel'+(source().size?' · Original pixel '+pixel(...source().size):''):''
+  }
+  let lastRay,rayTimer
+  function trace(){
+    const button=$('trace')
+    if(!pinned()||inputs()){
+      clearTimeout(rayTimer)
+      lastRay=null
+      button.hidden=true
+      return
+    }
+    // Panning and zooming keep the same ray. Orbiting changes it.
+    const key=[s.step,s.v,s.mx,s.my,s.yaw,s.pitch].join('/')
+    if(key===lastRay)return
+    lastRay=key
+    clearTimeout(rayTimer)
+    button.hidden=false
+    button.disabled=true
+    button.textContent='Checking…'
+    rayTimer=setTimeout(()=>{
+      if(!ready||key!==lastRay){lastRay=null;return}
+      const {clientWidth:w,clientHeight:h}=figures[1]
+      const r=viewport(s,frame(),w,h)
+      const face=now.triangle((r.left+s.mx*r.width)/w,(r.top+s.my*r.height)/h)
+      const found=firstStep(stages,s.step,face)
+      button.disabled=!found||found.index===s.step
+      button.textContent=found?'Added in step '+found.index+(!button.disabled?' ↗':''):'No surface'
+      button.title=found?'First export with this triangle on the current sculpt · '+longName(found.name):
+        'The current sculpt has no triangle under this mark'
+      button.onclick=found?()=>change(traceCamera(s,found.index)):null
+    },90)
+  }
+  function paint(){
+    if(!ready)return
+    // Text may wrap or expose the mark row, changing the available height.
+    // Measure both panels only after the control layout has settled.
+    captionLine()
+    const f=frame()
+    const from=s.changes?stage().previous:null
+    for(const [i,fig] of figures.entries()){
+      const w=fig.clientWidth,h=fig.clientHeight
+      if(!w||!h)continue
+      const r=viewport(s,f,w,h)
+      const style={left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'}
+      if(i===Number(inputs())&&raw()){
+        if(windowMap){
+          const box=cropPlacement(r,windowMap.box,source().size)
+          for(const k of Object.keys(style))style[k]=box[k]+'px'
+        }
+        Object.assign((matchNormals()?modelDisplay:field).style,style)
+      }else if(i===0&&!s.before){
+        Object.assign(ref.style,style)
+        if(srcType()==='source'&&r.width>1.02*f.shape[1])fullPhoto()
+      }else if(inputs())Object.assign(field.style,style)
+      else (i?now:prior).draw(s,f,w,h,r,style,i?from:null,errors[i])
+      const pin=fig.querySelector('i')
+      Object.assign(pin.style,{display:pinned()?'block':'none',
+        left:r.left+r.width*s.mx+'px',top:r.top+r.height*s.my+'px'})
+    }
+    trace()
+  }
+  function move(out){
+    s=out
+    if(!paintId)paintId=requestAnimationFrame(()=>{paintId=0;save();paint()})
+  }
+  function gestures(fig,i){
+    let drag
+    fig.onpointerdown=e=>{
+      if(!ready||e.button!==0)return
+      const b=fig.getBoundingClientRect(),r=viewport(s,frame(),b.width,b.height)
+      if(marking){
+        const mx=clamp((e.clientX-b.left-r.left)/r.width,-20,20)
+        const my=clamp((e.clientY-b.top-r.top)/r.height,-20,20)
+        mark(false)
+        commit({mx,my,pin:s.page==='sculpt'||s.pin})
+        $('observation').focus({preventScroll:true})
+        return
+      }
+      fig.setPointerCapture(e.pointerId)
+      drag={x:e.clientX,y:e.clientY,pan:e.shiftKey||!i&&!s.before||inputs()||s.mode==='errors',r,start:{...s}}
+    }
+    fig.onpointermove=e=>{
+      if(!drag||!ready)return
+      const dx=e.clientX-drag.x,dy=e.clientY-drag.y,{start,r}=drag
+      if(drag.pan)move({...s,x:clamp(start.x-dx/r.width,-1,1),y:clamp(start.y-dy/r.height,-1,1)})
+      else move({...s,yaw:(start.yaw-dx*.45)%360,pitch:clamp(start.pitch-dy*.45,-180,180)})
+    }
+    fig.onlostpointercapture=()=>{drag=undefined}
+    fig.onwheel=e=>{
+      e.preventDefault()
+      if(!ready)return
+      const b=fig.getBoundingClientRect()
+      const r=viewport(s,frame(),b.width,b.height)
+      move(zoomAt(s,r,b.width,b.height,e.clientX-b.left,e.clientY-b.top,s.z*Math.exp(-e.deltaY*.002)))
+    }
+  }
+
+
+  const leftChoices={source:'Photo',depth:'Depth',normal:'Normals',before:'Before'}
+  const rightChoices={clay:'Clay',depth:'Depth',normal:'Normals',mask:'Mask'}
+  const modes={support:'Support',facets:'Triangles',mask:'Mask',errors:'Outline errors'}
+  function controls(){
+    $('destinations').replaceChildren()
+    for(const page of pages){
+      const b=button($('destinations'),pageLabel[page],()=>change(changePage(s,page,count)))
+      b.disabled=page==='checks'&&!checks
+      b.dataset.page=page
+    }
+    for(const [k,v] of Object.entries(leftChoices)){
+      const b=button($('leftModes'),v,()=>commit(k==='before'?{before:true}:{source:k,before:false}))
+      b.dataset.kind=k
+      if(k==='before')b.title='Compare the previous sculpt with this step'
+    }
+    for(const [k,v] of Object.entries(rightChoices)){
+      const b=button($('rightModes'),v,()=>fieldMode(k))
+      b.dataset.kind=k
+    }
+    $('fit').onclick=()=>target()
+    $('zoomIn').onclick=()=>centre(s.z*1.5)
+    $('zoomOut').onclick=()=>centre(s.z/1.5)
+    $('actual').onclick=actualSize
+    $('prediction').onclick=()=>commit({raw:true,crop:false})
+    $('localMap').onclick=()=>Object.hasOwn(crops,s.region)?commit({raw:false,crop:true}):focusMenu(true)
+    $('fitInput').onclick=()=>commit({raw:false,crop:false})
+    $('added').onclick=()=>commit({changes:!s.changes,mode:'clay'})
+    $('markHere').onclick=()=>mark(!marking)
+    $('removeNote').onclick=()=>{
+      const clean={...s}
+      for(const k of ['mx','my','note','cause'])delete clean[k]
+      change(clean)
+    }
+    for(const [id,k] of [['observation','note'],['hypothesis','cause']]){
+      $(id).oninput=e=>{s[k]=e.target.value;e.target.title=s[k];save()}
+    }
+    for(const id of ['inspector','picker']){
+      const box=$(id)
+      box.querySelector('.dialogBar button.icon').onclick=()=>box.close()
+      dismiss(box)
+    }
+    $('focusPicker').onclick=()=>focusMenu(false)
+    $('cameraPicker').onclick=cameraMenu
+    $('otherModes').onclick=displayMenu
+    $('lighting').onclick=lightingMenu
+    $('help').onclick=shortcuts
+    clipboard($('drawerCopy'))
+    $('detailsOpen').onclick=()=>commit({panel:'details'})
+    $('area').onclick=()=>commit({panel:'quality',qa:s.qa||packageKey,band:s.err||!quality?s.band:0})
+    $('inspector').addEventListener('close',()=>{
+      if(s.panel&&!$('inspector').open){
+        s.panel=''
+        if(!s.err)Object.assign(s,{qa:'',band:2})
+        save()
+      }
+    })
+    window.addEventListener('keydown',e=>{
+      if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,textarea,select')||document.querySelector('dialog[open]'))return
+      if(e.key==='Escape'){mark(false);return}
+      if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+        const d=e.key==='ArrowRight'?1:-1
+        e.preventDefault()
+        if(e.shiftKey&&checking()){
+          const next=s.v+d
+          if(next>=count&&next<count+checks)setCamera(next)
+        }else step((inputs()?s.v+1:s.step)+d)
+      }
+      if(e.repeat)return
+      if(e.key==='d'||e.key==='n'){
+        const k=e.key==='d'?'depth':'normal'
+        if(inputs())fieldMode(k)
+        else commit({mode:k,source:k,before:false,changes:false,yaw:0,pitch:0})
+      }
+      if(e.key==='c'&&!inputs())commit({mode:'clay',source:'source',before:false,changes:false})
+      if(e.key==='e'&&!inputs())fieldMode('errors')
+      if(e.key==='f')target()
+      if(e.key==='+'||e.key==='=')centre(s.z*1.5)
+      if(e.key==='-')centre(s.z/1.5)
+      if(e.key==='m')mark(!marking)
+      if(e.key==='a'&&!inputs()&&s.step>1)$('added').click()
+      if(e.key==='b'&&!inputs()&&s.step>1)commit({before:!s.before})
+      if(e.key==='?')shortcuts()
+    })
+    figures.forEach(gestures)
+    const resize=new ResizeObserver(()=>paint())
+    for(const f of figures)resize.observe(f)
+    window.addEventListener('resize',paint)
+    window.addEventListener('popstate',()=>{
+      try{
+        const p=new URLSearchParams(location.search)
+        for(const el of document.querySelectorAll('dialog[open]'))el.close()
+        if(p.get('walk')!==s.walk||(p.get('run')||'ten')!==flow.run){location.reload();return}
+        s=read(p)
+        refresh().catch(fail)
+      }catch(e){fail(e)}
+    })
+  }
+  function strip(){
+    const film=$('film')
+    const n=checking()?checks:count
+    const base=checking()?count:0
+    const idx=checking()?s.v-count:inputs()?s.v:s.step-1
+    if(film.dataset.page!==s.page){
+      film.dataset.page=s.page
+      film.replaceChildren()
+      film.style.setProperty('--count',n)
+      for(let i=0;i<n;i++){
+        const f=first.frames[base+i]
+        const b=button(film,null,()=>{
+          if(checking())setCamera(base+i)
+          else if(inputs())setCamera(i)
+          else step(i+1)
+        })
+        const label=(checking()?'Check ':inputs()?'Reference ':'Step ')+(i+1)+' · '+longName(f.name)
+        b.setAttribute('aria-label',label)
+        b.title=label
+        const photo=nativeFrame(turn,first,base+i,audit)
+        const thumb=photo.thumb?originals(photo.thumb):data(f.images.source)
+        thumbnail(b,thumb,angles(f.name))
+        const num=el(b,'small',i+1)
+        num.setAttribute('aria-hidden','true')
+      }
+    }
+    const label=checking()?'Check photos':inputs()?'Reference photos':'Build steps'
+    $('stripLabel').textContent=label
+    film.setAttribute('aria-label',label)
+    for(const [i,b] of [...film.children].entries()){
+      active(b,i===idx)
+      b.classList.toggle('done',!checking()&&!inputs()&&i<idx)
+      b.classList.toggle('held',!checking()&&!inputs()&&s.pin&&i===s.v&&i!==idx)
+      b.title=b.getAttribute('aria-label')+(inputs()?'':' · '+cameraRole(current,i+base))
+    }
+    const item=film.children[idx]
+    const left=item.offsetLeft-film.offsetLeft
+    if(left<film.scrollLeft||left+item.offsetWidth>film.scrollLeft+film.clientWidth)
+      film.scrollLeft=left-(film.clientWidth-item.offsetWidth)/2
+  }
+  function labels(){
+    const f=frame(),view=longName(f.name)
+    document.body.dataset.page=s.page
+    document.body.dataset.mode=inputs()?'images':s.mode
+    document.body.dataset.source=srcType()
+    $('desk').dataset.step=s.step
+    $('desk').dataset.camera=f.name
+    $('desk').dataset.before=s.before?'yes':'no'
+    document.title=subject+' · '+pageLabel[s.page]+' · '+(inputs()?view:'Step '+s.step+' · '+longName(stage().name))+' · Thrum'
+    for(const b of $('destinations').children)active(b,b.dataset.page===s.page)
+    $('stageCount').textContent=inputs()?'Photo '+(s.v+1)+' of '+count:'Step '+s.step+' of '+count
+    $('stageName').textContent=inputs()?view:longName(stage().name)
+    $('stageTitle').title=inputs()?'Original reference photograph':tag(s.step)
+    for(const [id,d] of [['backStep',-1],['nextStep',1]]){
+      const i=(inputs()?s.v+1:s.step)+d
+      const b=$(id)
+      b.disabled=i<1||i>count
+      b.title=(d===1?'Next':'Previous')+(inputs()?' photo':' step')
+      b.setAttribute('aria-label',b.title)
+      b.onclick=()=>inputs()?setCamera(i-1):step(i)
+    }
+    const camera=$('cameraPicker')
+    camera.hidden=inputs()
+    caption(camera,checking()?'Check '+(s.v-count+1):s.pin?view:'Follow step')
+    camera.title=checking()?'Check photo · '+view:s.pin?'Pinned camera · '+view:'Camera follows each new step'
+    active(camera,s.pin&&!checking())
+    const focus=focusTargets(source()).find(t=>t.id===s.region)
+    caption($('focusPicker'),focus?focus.label.split(' on ')[0]:'Focus')
+    $('focusPicker').title=focus?'Following '+focus.label.toLowerCase()+' across views':'Zoom to a region'
+    active($('focusPicker'),!!focus)
+    $('labelLeft').textContent=s.before?'Previous':inputs()?'Original photo':s.crop&&mapVisible()?'Crop':'Reference'
+    $('labelRight').textContent=inputs()?(raw()?s.crop?'Crop':'Full frame':'Target'):s.err?metricNames[s.err]:
+      s.mode==='errors'?'Outline errors':s.before?'Current':'Sculpt'
+    const mapStage=$('mapStage')
+    mapStage.hidden=!mapVisible()||checking()||!digest(detailBank)
+    if(inputs())$('resultInfo').after(mapStage)
+    else $('imageInfo').after(mapStage)
+    $('prediction').hidden=!inputs()
+    active($('prediction'),s.raw)
+    active($('localMap'),s.crop)
+    active($('fitInput'),!raw())
+    const area=$('area')
+    area.hidden=inputs()
+    area.querySelector('span').style.setProperty('--share',stage().share*100+'%')
+    area.querySelector('strong').textContent=areaText(stage().share)+' fixed'
+    const stop=quality?.first
+    const status=stop?.step?'Step '+stop.step+' needs work':'Inspect each view'
+    const action=area.querySelector('b')
+    action.textContent='Quality'
+    el(action,'em',' · '+status)
+    area.title=status+' · Review incoming views and the share of the final surface already fixed'
+    const threshold=$('threshold')
+    threshold.hidden=!s.err
+    threshold.replaceChildren()
+    if(s.err)limits[s.err].forEach((value,i)=>{
+      const b=button(threshold,value,()=>commit({band:i}))
+      active(b,s.band===i)
+      b.title='Show errors larger than '+value
+    })
+    $('leftModes').hidden=inputs()
+    $('rightModes').setAttribute('aria-label',inputs()?'Predicted field':'Sculpt display')
+    for(const b of $('leftModes').children){
+      const k=b.dataset.kind
+      b.hidden=k==='before'&&s.step===1
+      active(b,k===(s.before?'before':s.source))
+    }
+    for(const b of $('rightModes').children){
+      const k=b.dataset.kind
+      b.hidden=inputs()?k==='clay':k==='mask'
+      active(b,k===mode())
+    }
+    $('otherModes').hidden=inputs()
+    active($('otherModes'),Object.hasOwn(modes,s.mode))
+    $('added').hidden=inputs()||s.step===1||!!s.err
+    active($('added'),s.changes)
+    $('actual').hidden=s.before
+    $('lighting').hidden=inputs()||!['clay','facets','support'].includes(s.mode)
+    $('markerTools').hidden=!pinned()
+    $('observation').title=$('observation').value=s.note||''
+    $('hypothesis').title=$('hypothesis').value=s.cause||''
+    $('stepInfo').textContent=checking()?'Excluded from every step':inputs()?(s.crop&&mapVisible()?'Crop from this same image':'One full-body image per angle'):
+      (s.pin?'Viewing '+view+' · ':'')+(s.step===1?'Hollow front':s.step===count?'Closed shell':(s.step-1)+' earlier '+(s.step===2?'view':'views')+' locked')
+    left.hidden=!s.before
+    right.hidden=inputs()
+    ref.hidden=s.before||(!inputs()&&raw())
+    const mapPanel=figures[Number(inputs())]
+    if(field.parentElement!==mapPanel)mapPanel.append(field,modelDisplay)
+    field.hidden=(!inputs()&&!raw())||matchNormals()
+    modelDisplay.hidden=!matchNormals()
+    figures[0].setAttribute('aria-label',s.before?'Previous sculpt':'Reference image')
+    figures[1].setAttribute('aria-label',inputs()?'Predicted field':'Current sculpt')
+    for(const [i,fig] of figures.entries())fig.dataset.layer=i===0&&!s.before?srcType():mode()
+    strip()
+  }
+  async function picture(element,src,name){
+    if(element.getAttribute('src')===src&&element.complete&&element.naturalWidth)return
+    element.alt=name
+    element.src=src
+    await element.decode()
+    if(element.naturalWidth===0)throw Error('Missing '+name)
+  }
+  function drawPrediction(){
+    if(modelDisplay.dataset.src===field.src)return
+    const w=field.naturalWidth,h=field.naturalHeight
+    modelDisplay.width=w
+    modelDisplay.height=h
+    const ctx=modelDisplay.getContext('2d')
+    ctx.drawImage(field,0,0)
+    const pixels=ctx.getImageData(0,0,w,h)
+    displayPrediction(pixels.data)
+    ctx.putImageData(pixels,0,0)
+    modelDisplay.dataset.src=field.src
+  }
+  async function refresh(){
+    const ticket=++serial
+    ready=false
+    $('desk').setAttribute('aria-busy','true')
+    $('loadState').textContent=inputs()?'Loading reference…':'Loading step '+s.step+'…'
+    const timer=setTimeout(()=>{if(ticket===serial&&!ready)$('loadState').hidden=false},140)
+    try{
+      const k=s.step
+      const pin=s.qa||packageKey
+      const [row,parent,qa]=await Promise.all([get(k),k>1?get(k-1):null,
+        digest(pin)?manifest(data(pin+'.json')):null])
+      if(ticket!==serial)return
+      current=checkRecord(flow,k,row,first)
+      previous=parent&&checkRecord(flow,k-1,parent,first)
+      quality=qa
+      if(pin)auditFrame()
+      mark(false)
+      labels()
+      const photo=source(),f=frame()
+      const jobs=[]
+      const maps=[]
+      if(s.err){
+        const compare=async (i,step,record)=>{
+          const r=qualityRecord(qa,s.walk,flow,step,record,s.v)
+          maps[i]=await diagnostic(data(r.image),f,r,record.stats.views[f.name],s.err,s.band)
+        }
+        jobs.push(compare(1,stage(),current))
+        if(s.before)jobs.push(compare(0,stages[k-2],parent))
+      }
+      if(srcType()!=='source'||photo.source!==original||s.before){
+        original=pendingPhoto=unavailable=''
+        targetZoom=0
+        $('actual').disabled=false
+      }
+      windowMap=null
+      if(raw()&&s.crop){
+        if(!digest(detailBank))throw Error('Missing close-up record')
+        const detail=await manifest(originals(detailBank+'.json'))
+        if(ticket!==serial)return
+        windowMap=cropRecord(photo,detail,f.name,s.region,channel())
+      }
+      if(!ref.hidden&&!original)jobs.push(picture(ref,data(f.images[srcType()]),f.name+' · '+srcType()))
+      if(inputs()||raw()){
+        const src=raw()?originals(windowMap?.key||prediction(photo,channel())):data(f.images[s.field])
+        jobs.push(picture(field,src,f.name+' · '+channel()))
+      }
+      if(!inputs()){
+        now??=scene(right,fail)
+        jobs.push(now.load(row))
+      }
+      if(s.before){
+        prior??=scene(left,fail)
+        jobs.push(prior.load(parent))
+      }
+      await Promise.all(jobs)
+      if(ticket!==serial)return
+      if(windowMap?(field.naturalWidth*windowMap.box[3]!==field.naturalHeight*windowMap.box[2]):
+         inputs()&&field.naturalWidth*f.shape[0]!==field.naturalHeight*f.shape[1])
+        throw Error('This map does not match the reference crop')
+      if(matchNormals())drawPrediction()
+      errors=maps
+      ready=true
+      $('loadState').hidden=true
+      $('desk').setAttribute('aria-busy','false')
+      paint()
+      if(s.panel==='quality')growth()
+      if(s.panel==='details')details()
+      save()
+    }catch(e){
+      if(ticket===serial)throw e
+    }finally{clearTimeout(timer)}
+  }
+
+
+  function menu(label,kind='choices'){
+    const box=$('picker'),root=$('picks')
+    $('pickTitle').textContent=label
+    root.className=kind
+    root.replaceChildren()
+    box.showModal()
+    return root
+  }
+  function option(root,label,click,selected=false){
+    const b=button(root,label,()=>{$('picker').close();click()})
+    active(b,selected)
+    return b
+  }
+  function cameraMenu(){
+    const root=menu(checking()?'Check photos':'Viewing angle','cameras')
+    if(!checking())option(root,'Follow each step',()=>setCamera(s.step-1,true),!s.pin)
+    const grid=el(root,'nav')
+    first.frames.forEach((f,i)=>{
+      if((i>=count)!==checking())return
+      const b=option(grid,null,()=>setCamera(i),i===s.v)
+      const photo=nativeFrame(turn,first,i,audit)
+      thumbnail(b,photo.thumb?originals(photo.thumb):data(f.images.source),longName(f.name))
+      el(b,'small',cameraRole(current,i))
+    })
+    el(root,'p',checking()?'These photographs stay outside the fit.':
+      'Choose a camera to hold it still while you change steps.')
+  }
+  function focusMenu(local){
+    const root=menu(local?'Inspect a prediction from this image':'Focus on a region')
+    if(!local)option(root,'Whole body',()=>target(),!s.region&&s.z===1)
+    const targets=focusTargets(source())
+    for(const t of targets){
+      if(local&&!Object.hasOwn(crops,t.id))continue
+      option(root,t.label,()=>target(t,local||s.crop),s.region===t.id)
+    }
+    if(!targets.length)el(root,'p','This check has no registered landmarks. Zoom directly on the image.')
+    else el(root,'p',local?'Each crop uses pixels from the same photo. Compare its prediction with the scoring target at the same zoom.':
+      'The region follows the estimated landmarks across angles. Check the hands where they overlap. Fit returns to the whole body.')
+  }
+  function displayMenu(){
+    const root=menu('Inspect the surface')
+    for(const [k,v] of Object.entries(modes)){
+      const b=option(root,v,()=>fieldMode(k),s.mode===k&&!s.err)
+      el(b,'small',legends[k])
+    }
+    if(quality)for(const [k,v] of Object.entries(metricNames)){
+      const b=option(root,v,()=>fieldMode('errors',k),s.err===k)
+      el(b,'small',k==='depth'?'Where the surface is too close or too far away':'Where triangle directions differ from the prediction')
+    }
+  }
+  function lightingMenu(){
+    const root=menu('Clay lighting','lighting')
+    const row=el(root,'label','Direction')
+    const output=el(row,'output',s.light+'°')
+    const range=el(row,'input')
+    Object.assign(range,{type:'range',min:-180,max:180,value:s.light})
+    range.setAttribute('aria-label','Direction')
+    range.oninput=()=>{output.value=range.value+'°';move({...s,light:+range.value})}
+    button(root,'Reset light',()=>{range.value=35;range.oninput()})
+  }
+  function drawer(title){
+    const box=$('inspector'),root=$('inspectBody')
+    $('inspectTitle').textContent=title
+    root.replaceChildren()
+    $('drawerCopy').hidden=!s.panel
+    if(!box.open)box.showModal()
+    box.scrollTop=0
+    return root
+  }
+  function info(root,label,value){
+    const row=el(root,'div',null,'measure')
+    el(row,'span',label)
+    el(row,'strong',value)
+    return row
+  }
+  function shortcuts(){
+    const root=drawer('Review controls')
+    for(const [title,action] of [
+      ['Previous or next step','←   →'],['Show or hide new area','A'],['Compare with previous','B'],
+      ['Matched depth / normals','D / N'],['Photo and clay / outline errors','C / E'],
+      ['Mark a spot','M'],['Fit and reset angle','F'],['Zoom','Scroll or + / −'],
+      ['Pan both panels','Drag photo or Shift-drag'],['Orbit the sculpt','Drag sculpt'],
+      ['Show controls','?'],['Close or cancel','Esc']])info(root,title,action)
+    el(root,'p','A mark records a screen position. Select “Added in step” to revisit the first export with the triangle under that point on the current sculpt. Orbiting changes the triangle under the mark.')
+    el(root,'p','Add a description, then copy the link to share this view. The link includes your notes.')
+  }
+  function areaText(value){
+    if(value<1&&value>.99995)return '>99.99%'
+    return (value*100).toFixed(value===1?0:2)+'%'
+  }
+  function growth(){
+    const root=drawer('View quality')
+    const stop=quality?.first
+    const jump=(t,metric,before=false)=>{
+      const out=pickStep({...s,page:'sculpt',pin:false,panel:'',changes:false,before:false},t.index)
+      Object.assign(out,{mode:metric?'errors':'clay',err:metric==='outline'?'':metric,before,
+        source:metric&&metric!=='outline'?metric:'source',yaw:0,pitch:0,crop:false,raw:false})
+      if(s.yaw||s.pitch)for(const k of ['mx','my','cause','note'])delete out[k]
+      $('inspector').close()
+      if(metric)change(fitView(out),true,false)
+      else change(out)
+    }
+    if(stop?.step){
+      el(root,'h3','Stop at step '+stop.step+' · '+longName(stop.view),'warning')
+      el(root,'p',stop.state==='needs-work'?
+        number(stop.missing)+' missing pixels and '+number(stop.outside)+' outside the silhouette. Later steps are experiments. A lock keeps earlier mistakes too.':
+        'The registered surface still differs from the target. Later steps are experiments.')
+    }else el(root,'p','Exploratory sequence. A lock preserves earlier geometry, including any errors.')
+    const bands=el(root,'nav',null,'bands')
+    if(quality)for(const [i,d] of limits.depth.entries()){
+      const b=button(bands,d+' / '+limits.normal[i],()=>{
+        s.band=i
+        save()
+        refresh().catch(fail)
+      })
+      active(b,s.band===i)
+    }
+    el(root,'p','Choose a score to see its errors. Fixed shows how much of the final surface, including inferred areas, can no longer move.')
+    const table=el(root,'table',null,'accuracy')
+    const head=el(el(table,'thead'),'tr')
+    for(const text of ['View','Fixed','Outline','Depth','Normals'])el(head,'th',text)
+    const body=el(table,'tbody')
+    for(const t of stages){
+      const tr=el(body,'tr')
+      if(t.index===s.step)tr.setAttribute('aria-current','step')
+      const label=t.index+' · '+angles(t.name)
+      const view=button(el(tr,'th'),label,()=>jump(t,''))
+      view.title='Open step '+label
+      el(tr,'td',areaText(t.share))
+      const stats=quality?.steps[t.build]?.[t.name]
+      const [outline,depth,normal]=t.here.incoming
+      if(quality&&(!stats||['depth','normal'].some((k,i)=>Math.abs(stats[k][2]/stats.valid-[depth,normal][i])>.000001)))
+        throw Error('Wrong incoming scores')
+      for(const [k,value] of [['outline',outline],['depth',depth],['normal',normal]]){
+        const n=stats&&k!=='outline'?stats[k][s.band]/stats.valid:value
+        const cell=el(tr,'td')
+        if(!stats&&k!=='outline'){cell.textContent=areaText(n);continue}
+        const b=button(cell,areaText(n),()=>jump(t,k))
+        b.title='Step '+label+' · '+(metricNames[k]||'Outline errors')
+        b.setAttribute('aria-label',b.title+' · '+areaText(n))
+      }
+    }
+    el(root,'p','Scores use the whole incoming frame at each step. Outline measures overlap. Missing valid rays count against depth and normals.'+
+      (quality?' The limits help locate errors. They cannot certify a perfect match.':' The saved limits are 20 mm and 25°.'))
+    const blocked=stages.find(t=>t.here.ceiling!=null&&t.here.ceiling<1)
+    if(blocked){
+      el(root,'h3','First conflict · '+longName(blocked.name))
+      el(root,'p','The earlier surface already extends beyond this outline. Filling every gap at step '+blocked.index+
+        ' could reach at most '+areaText(blocked.here.ceiling)+' overlap. Recheck the camera and earlier fit first.')
+      if(blocked.index>1)button(root,'Compare outlines before and after',()=>jump(blocked,'outline',true))
+    }
+    const low=stages.find(t=>angles(t.name)==='Low rear')
+    if(low&&!first.frames.some(f=>f.target?.[1]<0&&Math.abs(f.target[0])<90)){
+      el(root,'h3','Missing view under the chin')
+      el(root,'p','The low camera faces the back of the head. A low frontal view would show the underside of the jaw.')
+      button(root,'Inspect low rear',()=>{
+        $('inspector').close()
+        const out=fitView({...s,page:'inputs',step:low.index,mode:'clay',source:'source',field:'normal',
+          changes:false,before:false,pin:false,panel:'',err:'',raw:false},low.index-1)
+        change(followRegion(out,'head',source(out.v)),true,false)
+      })
+    }
+  }
+  function details(){
+    const f=frame(),t=stage(),dataRow=current.stats.views[f.name]
+    const root=drawer(inputs()?'Reference details':'Step '+s.step+' · '+longName(t.name))
+    const panel=(name)=>{el(root,'h3',name);return el(root,'section')}
+    if(pinned()){
+      const mark=panel('Mark · '+$('where').textContent)
+      if(s.note)el(mark,'p',s.note)
+      if(s.cause)el(mark,'p','Possible cause · '+s.cause)
+      if(s.err)el(mark,'p',probe(errors[1].codes,f.shape,s.mx,s.my)+' on the current export.')
+    }
+    if(!inputs()){
+      const build=panel(tag(s.step))
+      if(flow.run!=='ten')info(build,'Saved sequence',report.locks.cases[flow.run].trial.title)
+      info(build,'Scale',current.scale)
+      info(build,'New triangles',number(t.here.triangles-t.previous))
+      info(build,'Final area fixed',areaText(t.share))
+      info(build,'Connected pieces',t.here.components)
+      if(s.step>1)info(build,'Earlier visible normals unchanged',number(t.proof.stable))
+      el(root,'p',s.step===1?'The front is open at the back. Drag the clay to look inside.':
+        'Earlier camera hits, empty rays and visible normals stayed fixed. The surface area includes inferred patches. It does not measure accuracy.')
+      if(current.settings?.trial?.recipe?.calibrate?.length)el(root,'p',current.note)
+      const scores=panel(longName(f.name)+' · '+usage())
+      const compare=previous?.stats.views[f.name]
+      const delta=fn=>(compare?percent(fn(compare))+' → ':'')+percent(fn(dataRow))
+      info(scores,'Outline overlap',delta(v=>v.iou))
+      info(scores,'Depth within '+Math.round(1000*dataRow.depth.tolerance)+' mm',delta(v=>v.depth.within))
+      info(scores,'Normals within '+dataRow.angle.tolerance+'°',delta(v=>v.angle.within))
+      info(scores,'Missing / outside pixels',number(dataRow.missed)+' / '+number(dataRow.outside))
+      if(previous)el(root,'p','Previous → current at the same camera. Measurements stay fixed during free orbit.')
+      el(root,'p','Depth and normals are model estimates. A perfect lock can preserve an incorrect shape.')
+      const actions=el(root,'nav')
+      for(const [k,label] of [['errors','Outline errors'],['support','Surface support']])
+        button(actions,label,()=>{$('inspector').close();fieldMode(k)})
+      if(quality)for(const [k,label] of Object.entries(metricNames))
+        button(actions,label,()=>{$('inspector').close();fieldMode('errors',k)})
+      if(s.err){
+        const measurements=auditFrame()
+        const failures=panel(metricNames[s.err]+' · Whole frame')
+        const missed=dataRow.depth.missing
+        info(failures,'Valid rays',number(measurements.valid))
+        info(failures,'Without a hit',number(missed))
+        for(const [i,value] of measurements[s.err].entries())
+          info(failures,'Outside '+limits[s.err][i]+' or missing',number(measurements.valid-value))
+        const area=localScore()
+        if(area){
+          const [x,y,x1,y1]=area.box
+          const section=panel((focusTargets(source()).find(t=>t.id===s.region)?.label||'Region')+' · Fixed window')
+          info(section,'Registered window',(x1-x)+' × '+(y1-y)+' px')
+          info(section,'Valid rays',number(area.valid))
+          info(section,'Without a hit',number(area.missed))
+          for(const [i,value] of area[s.err].entries())
+            info(section,'Within '+limits[s.err][i],areaText(value/area.valid))
+          el(root,'p','This rectangle follows the saved crop. Other visible surfaces in it count too. Panning and zooming keep this sample fixed. Choose Fit for the whole frame.')
+        }
+        el(root,'p','Grey marks rays within tolerance. Dark edges have no valid prediction. The colours compare the first visible triangle with the registered numerical target.')
+      }
+    }
+    const photo=source(),camera=panel('Source · '+longName(f.name))
+    if(photo.size)info(camera,'Original',photo.size.map(number).join(' × ')+' px')
+    info(camera,'Registered maps',f.shape.slice().reverse().map(number).join(' × ')+' px')
+    if(f.target)info(camera,'Requested yaw / pitch',f.target.map(v=>v+'°').join(' / '))
+    if(f.angle)info(camera,'Fitted yaw / pitch',f.angle.map(v=>v+'°').join(' / '))
+    if(inputs()||windowMap){
+      if(raw())info(camera,windowMap?'Crop prediction':'Full-frame prediction',number(field.naturalWidth)+' × '+number(field.naturalHeight)+' px')
+      if(windowMap){
+        info(camera,'Crop on original',windowMap.box.slice(2).map(number).join(' × ')+' px')
+        if(windowMap.stats){
+          info(camera,'Same region on full-frame map',windowMap.stats.pixels.join(' × ')+' px')
+          if(Number.isFinite(windowMap.stats.normal))info(camera,'Median difference in normals',windowMap.stats.normal+'°')
+        }
+        el(root,'p','The crop uses the same colour image. More samples can reveal finer features. The two estimates can also disagree.')
+      }
+      el(root,'p','Target shows the registered map used for scoring. The solver can use a separate smoothed field and local estimates. Full frame and Crop are independent predictions from this photo. Red faces left in the normal displays. Each depth prediction has its own contrast.')
+    }
+    if(checking())el(root,'p','This image comes from a separate attempt by the same generator. It was never used to fit the surface.')
+    else el(root,'p','The requested angle is a label. The estimated camera can differ from it. Zoom into the photo to inspect native pixels.')
+    const files=panel('Files and comparisons')
+    const nav=el(files,'nav')
+    link(nav,'Original photo ↗',originals(photo.source+'.png')).target='_blank'
+    if((inputs()||windowMap)&&mapVisible()){
+      link(nav,'Full frame ↗',originals(prediction(photo,channel()))).target='_blank'
+      if(windowMap)link(nav,'Crop ↗',originals(windowMap.key)).target='_blank'
+      link(nav,'Target ↗',data(f.images[channel()])).target='_blank'
+    }
+    if(!checking()){
+      const href='/references/?'+new URLSearchParams({person:flow.subject,a:flow.native,b:flow.native,u:f.name,v:f.name,l:'depth',r:'normal'})
+      link(nav,'Reference inspector',href)
+    }
+    if(!inputs()){
+      link(nav,'Download sculpt',data(current.glb)).download=current.glb
+      const params=new URLSearchParams({a:t.parent||t.build,b:t.build,v:s.v,mode:s.mode,source:s.source})
+      for(const k of ['x','y','yaw','pitch','z','light','mx','my','cause','note'])if(s[k]!=null)params.set(k,s[k])
+      link(nav,'Compare side by side','?'+params)
+      link(nav,'Study report','/references/?'+new URLSearchParams({orbit:s.walk,lock:flow.run,shot:s.step}))
+      link(nav,'Record '+t.build.slice(0,10)+' ↗',data(t.build+'.json')).target='_blank'
+    }
+  }
+  controls()
+  await refresh()
+}

@@ -53,13 +53,48 @@ export function difference(foreground,projected){
   return {rgba,missed,outside}
 }
 
+// One lossless byte per registered ray. The numeric audit is produced by
+// proof/83-body/h3_review_quality.py from a reopened GLB. Never estimate an
+// error by comparing two colourised previews or a filtered WebGL screenshot.
+export function errorPixels(codes,record,score,field,band){
+  if(!['depth','normal'].includes(field)||![0,1,2].includes(band))
+    throw Error('Invalid comparison band')
+  const colors=[[12,19,23],[255,144,74],[67,198,255],[49,59,64],
+    [109,138,143],[255,92,95],[164,120,255],[255,197,72]]
+  const rgba=new Uint8ClampedArray(codes.length*4)
+  let missed=0,outside=0,count=0,agree=0
+  for(let i=0;i<codes.length;i++){
+    const value=codes[i],bits=value-4
+    let c=value
+    if(bits>=0){
+      if(bits>31)throw Error('Corrupt diagnostic pixel')
+      count++
+      const depth=field==='depth'
+      const good=((bits>>(depth?0:2))&3)<=band
+      if(good)agree++
+      c=good?4:depth?(bits&16?6:5):7
+    }else if(value===2)missed++
+    else if(value===1)outside++
+    const p=colors[c]
+    rgba[4*i]=p[0]
+    rgba[4*i+1]=p[1]
+    rgba[4*i+2]=p[2]
+    rgba[4*i+3]=255
+  }
+  const metric=score[field==='depth'?'depth':'angle']
+  if(count!==metric.covered||record.valid!==metric.valid||agree!==record[field][band]||
+     record[field][2]!==metric.agreeing||missed!==score.missed||outside!==score.outside)
+    throw Error('Error map and measured counts disagree')
+  return rgba
+}
+
 const masks=new Map()
-async function sourceMask(src,shape){
+async function samples(src,shape,binary){
   const image=new Image()
   image.src=src
   await image.decode()
   const [h,w]=shape
-  if(image.naturalWidth!==w||image.naturalHeight!==h)throw Error('Mask dimensions changed')
+  if(image.naturalWidth!==w||image.naturalHeight!==h)throw Error('Diagnostic dimensions changed')
   const canvas=document.createElement('canvas')
   canvas.width=w
   canvas.height=h
@@ -67,8 +102,26 @@ async function sourceMask(src,shape){
   ctx.drawImage(image,0,0)
   const data=ctx.getImageData(0,0,w,h).data
   const mask=new Uint8Array(w*h)
-  for(let i=0;i<mask.length;i++)mask[i]=Number(data[4*i]>127)
+  for(let i=0;i<mask.length;i++)mask[i]=binary?Number(data[4*i]>127):data[4*i]
   return mask
+}
+
+export async function diagnostic(src,frame,record,score,field,band){
+  const codes=await samples(src,frame.shape,false)
+  const rgba=errorPixels(codes,record,score,field,band)
+  return {rgba,codes,id:record.image+'/'+field+'/'+band}
+}
+
+export function probe(codes,[h,w],u,v){
+  if(codes.length!==w*h)throw Error('Diagnostic dimensions changed')
+  if(!(u>=0&&u<1&&v>=0&&v<1))return 'Outside the image'
+  const value=codes[Math.floor(v*h)*w+Math.floor(u*w)]
+  if(value<4)return ['Background','Outside the silhouette','Missing surface','No valid target'][value]
+  const bits=value-4
+  const distance=['≤1 mm','1–5 mm','5–20 mm','>20 mm'][bits&3]
+  const angle=['≤5°','5–10°','10–25°','>25°'][(bits>>2)&3]
+  // The first bin includes zero, which has no direction.
+  return 'Depth '+distance+((bits&3)===0?'':bits&16?' farther':' closer')+' · Normal '+angle
 }
 
 export function outline(canvas,geometry,entry,fail){
@@ -76,25 +129,35 @@ export function outline(canvas,geometry,entry,fail){
   overlay.className='difference'
   canvas.after(overlay)
   let pending
-  async function paint(src,frame){
-    if(!masks.has(src))masks.set(src,sourceMask(src,frame.shape))
+  async function paint(src,frame,id){
+    if(!masks.has(src))masks.set(src,samples(src,frame.shape,true))
     const mask=await masks.get(src)
-    if(pending!==frame.name)return
+    if(pending!==id)return
     const projected=projectMask(frame,geometry.attributes.position.array,geometry.index.array)
     const {rgba,missed,outside}=difference(mask,projected)
     const row=entry.stats.views[frame.name]
     if(missed!==row.missed||outside!==row.outside)throw Error('Outline disagrees with '+entry.glb)
+    show(rgba,frame)
+  }
+  function show(rgba,frame){
     const [h,w]=frame.shape
     overlay.width=w
     overlay.height=h
     overlay.getContext('2d').putImageData(new ImageData(rgba,w,h),0,0)
     overlay.dataset.ready=frame.name
   }
-  return (src,frame,style)=>{
+  const draw=(src,frame,style,errors)=>{
     Object.assign(overlay.style,style)
-    if(pending===frame.name)return
-    pending=frame.name
+    const id=errors?.id??frame.name
+    if(pending===id)return
+    pending=id
     delete overlay.dataset.ready
-    paint(src,frame).catch(fail)
+    if(errors)show(errors.rgba,frame)
+    else paint(src,frame,id).catch(fail)
   }
+  draw.dispose=()=>{
+    pending=undefined
+    overlay.remove()
+  }
+  return draw
 }
