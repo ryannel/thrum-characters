@@ -209,6 +209,23 @@ class ControlTest(unittest.TestCase):
         f.write_bytes(payload+b" ")
         self.assertNotIn("front",projects())
 
+        # Prefer the inspected single capture only when its measurements agree.
+        f.write_bytes(payload)
+        probes=dict(image="9"*64,report="e"*64,methods={"confirm":{}})
+        single=dict(subject="orla",studies=dict(orbitSelected="2"*64),front=dict(
+            archive="2"*64,choice="confirm",methods={"joint":{},"confirm":{}},
+            relief=probes,sensors=dict(source=probes["image"])))
+        data=json.dumps(single).encode()
+        token=viewer.sha256(data).hexdigest()
+        choice=dict(schema=1,archive="2"*64,run="confirm",report=token)
+        updated=p.with_name("feather-relief.json")
+        updated.write_text(json.dumps(dict(probes,review=choice)))
+        self.assertEqual(projects()["front"]["run"],"clean")
+        (self.bank/(token+".json")).write_bytes(data)
+        self.assertEqual(projects()["front"],dict(report=token,run="confirm",compare="joint"))
+        updated.write_text(json.dumps(dict(probes,image="6"*64,review=choice)))
+        self.assertEqual(projects()["front"]["run"],"clean")
+
     def test_witness_cannot_seed_fit(self):
         self.recipe["stages"] = self.recipe["stages"][-1:]
         with self.assertRaisesRegex(ValueError, "Witness"):

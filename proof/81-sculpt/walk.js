@@ -56,18 +56,23 @@ function frontWorkflow(report,run){
        r[k].some((n,i)=>!Number.isInteger(n)||n<0||n>r.valid||i&&r[k][i-1]>n)))
       throw Error('Invalid front measurement')
   }
-  if(front.consistency){
-    if(!digest(front.sampling)||Object.keys(front.consistency).length!==order.length)
+  const wider=front.wider??front.consistency
+  if(wider){
+    if(front.consistency&&front.wider||Object.keys(wider).length!==order.length||
+       !digest(front.wider?front.samples:front.sampling)||
+       front.wider&&(!digest(studies.orbitSelectedDetail)||!front.sensors))
       throw Error('Missing front controls')
     for(const k of order){
-      const control=front.consistency[k],method=methods[k]
+      const control=wider[k],method=methods[k]
       if(control?.build!==method.build||!control.mesh?.match(/^[0-9a-f]{64}\.glb$/)||
-         !Number.isFinite(control.relief?.centre?.median)||!Number.isFinite(control.lid))
+         front.consistency&&(!Number.isFinite(control.relief?.centre?.median)||!Number.isFinite(control.lid)))
         throw Error('Mismatched front controls')
-      for(const region of ['head','hand0','hand1']){
+      const regions=front.wider?['head','hand0','hand1','foot0','foot1']:['head','hand0','hand1']
+      for(const region of regions){
         const row=control.regions?.[region]
         if(!row||!Number.isSafeInteger(row.count)||row.count<1||
-           row.count!==front.consistency.previous.regions[region].count||
+           row.count!==wider.previous?.regions?.[region]?.count||
+           front.wider&&row.tilt!==wider.previous?.regions?.[region]?.tilt||
            !Number.isSafeInteger(row.missing)||row.missing<0||row.missing>row.count||
            [row.raw,row.aligned].some(n=>!Number.isSafeInteger(n)||n<0||n>row.count-row.missing)||
            [row.median,row.tilt].some(n=>!(n>=0&&n<=180&&Number.isFinite(n)))||
@@ -82,6 +87,7 @@ function frontWorkflow(report,run){
     if(ref&&(!order.includes(ref.method)||methods[ref.method].build!==ref.build))
       throw Error('Different mesh in sampling control')
   }
+  if(front.relief)checkRelief(front)
   const job=front.job??'blend48'
   if(typeof job!=='string'||!/^[a-z][a-z0-9_]{0,40}$/.test(job))throw Error('Missing front job')
   const stage=name=>{
@@ -91,6 +97,55 @@ function frontWorkflow(report,run){
   }
   return {count:1,stages:[stage(run)],run,subject:report.subject,native:studies.orbitSelected,
     front,baseline:stage('previous')}
+}
+
+function checkRelief({order,methods,wider,relief,sensors,choice,contradictions}){
+  const count=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max
+  const n=relief.selectedXY?.length
+  if(!wider||!n||!count(n,relief.proposed)||relief.image!==sensors.source||
+     !digest(relief.report)||choice!=='confirm'||!methods.locally||!methods.joint||
+     Object.keys(relief.methods??{}).length!==order.length||
+     sensors.size?.length!==2||!sensors.size.every(x=>Number.isSafeInteger(x)&&x>0))
+    throw Error('Invalid front probe source')
+  const [w,h]=sensors.size
+  const [a,b,c,d]=relief.box??[],[x,y]=relief.lids?.leftLower??[]
+  if(!count(c,w)||!count(d,h)||!count(a,c-1)||!count(b,d-1)||!count(x,w-1)||!count(y,h-1)||
+     !relief.selectedXY.every(([u,v])=>count(u,767)&&count(v,1023)))
+    throw Error('Invalid probe coordinates')
+  for(const name of order){
+    const r=relief.methods[name],m=methods[name],p=r?.spots?.centre,e=r?.eyes?.leftLower
+    if(r?.build!==m.build||r.mesh!==wider[name].mesh||p?.n!==n||!count(p.negative,n)||
+       !Number.isFinite(p.median)||!Number.isFinite(e?.degrees)||e.degrees<0||e.degrees>180||
+       r.height?.valid!==m.valid||r.height.original?.within1!==m.depth[0]||
+       !count(r.height.missing,m.valid)||!count(r.height.offset?.within1,m.valid-r.height.missing))
+      throw Error('Mismatched surface probes')
+  }
+  for(const r of [contradictions?.[1],relief.offsetChecks?.[1]]){
+    if(r?.marginMm!==1||r.threshold!==5||r.valid!==methods.previous.valid||
+       !count(r.inside,r.valid)||!count(r.incompatible,r.inside)||r.inside!==contradictions[1].inside)
+      throw Error('Mismatched conflict controls')
+  }
+}
+
+// Keep the focus on the same photo pixels irrespective of the incoming camera or mark.
+export function probeView(front,part){
+  const {relief,sensors:{size:[w,h]}}=front
+  let x,y,z,versus
+  if(part==='forehead'){
+    const [a,b,c,d]=relief.box
+    const mean=i=>relief.selectedXY.reduce((s,p)=>s+p[i]+.5,0)/relief.selectedXY.length
+    x=a+mean(0)*(c-a)/768
+    y=b+mean(1)*(d-b)/1024
+    z=19
+    versus='locally'
+  }else if(part==='lid'){
+    ;[x,y]=relief.lids.leftLower
+    z=23
+    versus='joint'
+  }else throw Error('Missing probe')
+  return {run:front.choice,page:'sculpt',before:true,versus,mode:'clay',source:'source',light:35,
+    region:'head',x:x/w-.5,y:y/h-.5,z,yaw:0,pitch:0,mx:null,my:null,cause:'',note:'',
+    changes:false,err:'',crop:false,conflict:false,raw:false,panel:'',pin:false}
 }
 
 function checkSensors({order,items,source,size,residual}){
@@ -148,7 +203,8 @@ export function checkRecord(flow,index,row,anchor){
      row.diagnostic.stage.view!==step.name||!digest(s.family)||!Array.isArray(s.control)||
      row.frames.length!==count+s.control.length||!row.glb?.match(/^[0-9a-f]{64}\.glb$/))
     throw Error('This export does not belong to the requested step')
-  if(flow.front?.consistency&&flow.front.consistency[flow.run].mesh!==row.glb)
+  const wider=flow.front?.wider??flow.front?.consistency
+  if(wider&&wider[flow.run].mesh!==row.glb)
     throw Error('Window checks use a different mesh')
   if(flow.front&&(s.profile!==flow.run||s.control.length||row.stats.topology.components!==1||
      !row.stats.topology.boundaryEdges||row.stats.topology.nonmanifoldEdges||

@@ -60,9 +60,9 @@ def active_projects():
     return projects
 
 
-def attach_front(projects):
-    """Offer the curated study only for the matching private turn."""
-    pin = HERE.parent / "83-body/front-selection.json"
+def attach_front(projects, *, revised=False):
+    """Prefer the measured single exposure when its private files are installed."""
+    pin = HERE.parent / "83-body" / ("feather-relief.json" if revised else "front-selection.json")
     if not pin.is_file() or pin.is_symlink():
         return
     data = json.loads(pin.read_bytes())
@@ -80,18 +80,29 @@ def attach_front(projects):
     book = json.loads(raw)
     front = book.get("front", {})
     if (front.get("archive") != q.get("archive") or front.get("choice") != run
-            or run not in front.get("methods", {}) or front.get("consistency") != data.get("rows")
-            or not data.get("rows")):
+            or run not in front.get("methods", {})):
+        return
+    entry = {"report": key, "run": run}
+    if revised:
+        # A registered single front uses a different photo from the ten-step turn.
+        if (front.get("relief") != {k: v for k, v in data.items() if k != "review"}
+                or not data.get("image") or data["image"] != front.get("sensors", {}).get("source")
+                or book.get("studies", {}).get("orbitSelected") != q.get("archive")
+                or "joint" not in front["methods"] or run != "confirm"):
+            return
+        entry["compare"] = "joint"
+    elif front.get("consistency") != data.get("rows") or not data.get("rows"):
         return
     for project in projects:
-        if project["report"] == q["archive"] and project["name"] == book.get("subject"):
-            project["front"] = {"report": key, "run": run}
+        if (revised or project["report"] == q["archive"]) and project["name"] == book.get("subject"):
+            project["front"] = entry
 
 
 def study_keys():
     """Keep guide links pinned to the measured study, even after newer runs."""
     result = {"projects": active_projects()}
     attach_front(result["projects"])
+    attach_front(result["projects"], revised=True)
     # A separate, optional map package. Older and public replays can work
     # without these diagnostics. Shared links pin the exact package used.
     pin = HERE.parent / "83-body/orbit-quality.json"

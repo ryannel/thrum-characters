@@ -36,11 +36,44 @@ def verify(browser):
     assert option.count()==1
     assert option.locator("a").all_text_contents()==["References","Sculpt","Compare"]
     compare=option.get_by_role("link",name="Compare")
-    assert pin["report"] in compare.get_attribute("href")
-    p.screenshot(path=OUT/"pick-front.png")
-    compare.click()
-    p.wait_for_url("**/*versus=previous*")
-    ready()
+    if pin["report"] not in compare.get_attribute("href"):
+        study=json.loads(Path(__file__).with_name("feather-relief.json").read_bytes())["review"]
+        assert study["report"] in compare.get_attribute("href")
+        compare.click()
+        p.wait_for_url("**/*versus=joint*")
+        ready()
+        assert p.locator("#film button").count()==6
+        assert query()["run"]=="confirm"
+        p.locator("#area").click()
+        ready()
+        assert "Why keep Supported turns?" in p.locator("#inspectBody h3").all_text_contents()
+        for width in (320,390,1380):
+            p.set_viewport_size(dict(width=width,height=945))
+            assert p.locator("#inspector").evaluate("e => e.scrollWidth <= e.clientWidth+1"),width
+        for label,method,zoom in [("forehead","locally","19"),("eyelid","joint","23")]:
+            p.get_by_role("button",name="Compare "+label,exact=True).click()
+            ready()
+            state=query()
+            assert state["run"]=="confirm" and state["before"]=="1"
+            assert state["region"]=="head" and state["versus"]==method
+            assert state["z"]==zoom and "qa" not in state and "panel" not in state
+            p.locator("#copy").click()
+            p.wait_for_function("async () => await navigator.clipboard.readText() === location.href")
+            p.reload()
+            ready()
+            assert query()==state
+            p.screenshot(path=OUT/("probe-"+label+".png"))
+            print("Probe",p.url,flush=True)
+            p.locator("#area").click()
+            ready()
+        # Older shared links must retain their own five choices and mark coordinates.
+        p.goto(BASE+"sculpt/?walk="+pin["report"]+"&run="+pin["run"]+"&before=1&versus=previous")
+        ready()
+    else:
+        p.screenshot(path=OUT/"pick-front.png")
+        compare.click()
+        p.wait_for_url("**/*versus=previous*")
+        ready()
     assert p.locator("#film button").count()==5
     p.locator("#area").click()
     p.get_by_role("button",name="Hand on left",exact=True).click()

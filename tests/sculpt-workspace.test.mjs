@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {checkRecord,workflow,nativeFrame,parseWalk,walkURL,pickStep,pickCamera,
   fitView,changePage,focusTargets,followRegion,prediction,displayPrediction,zoomAt,firstStep,traceCamera,
-  cropRecord,cropPlacement,qualityRecord,detailScore,selectedMap} from '../proof/81-sculpt/walk.js'
+  cropRecord,cropPlacement,qualityRecord,detailScore,selectedMap,probeView} from '../proof/81-sculpt/walk.js'
 import {errorPixels,probe} from '../proof/81-sculpt/overlay.js'
 import {viewport} from '../proof/81-sculpt/state.js'
 
@@ -339,6 +339,70 @@ test('wider window scores cannot be assigned to a different export or hide missi
   }
   consistency.clean=control(hash(1))
   assert.throws(()=>workflow(report,'clean'))
+})
+
+test('one exposure compares both hands and both feet against the same wider sensors',()=>{
+  const report=structuredClone(alternatives)
+  const images={depth:hash(4)+'.png',normal:hash(5)+'.png',slope:hash(6)+'.png'}
+  const item={width:60,height:90,images,label:'Four offsets'}
+  const sensors={source:hash(1),order:['four'],items:{four:item}}
+  const win={count:20,missing:1,raw:12,aligned:18,tilt:9.9,median:6.4,cosine:.88}
+  const controls=build=>({build,mesh:hash(1)+'.glb',regions:Object.fromEntries(
+    ['head','hand0','hand1','foot0','foot1'].map(id=>[id,{...win}]))})
+  const wider={previous:controls(hash(1)),clean:controls(hash(2))}
+  Object.assign(report.front,{wider,sensors,samples:hash(7)})
+  assert.throws(()=>workflow(report,'clean'))
+  report.studies.orbitSelectedDetail=hash(6)
+  const flow=workflow(report,'clean')
+  checkRecord(flow,1,sheet())
+  const url='?walk='+hash(9)+'&run=clean&region=foot0&panel=quality&qa='+hash(5)+'&band=0'
+  const state=parseWalk(url,flow,0)
+  assert.deepEqual(parseWalk(walkURL(state),flow,0),state)
+  for(const field of [{tilt:8.7},{count:19},{missing:3},{cosine:2}]){
+    wider.clean.regions.foot1={...win,...field}
+    assert.throws(()=>workflow(report,'clean'))
+  }
+  delete wider.clean.regions.foot1
+  assert.throws(()=>workflow(report,'clean'))
+})
+
+test('face comparisons reopen at the measured pixels and reject reassigned probes',()=>{
+  const project=structuredClone(alternatives),front=project.front
+  const images={depth:hash(4)+'.png',normal:hash(5)+'.png',slope:hash(6)+'.png'}
+  const sensors={source:hash(1),order:['four'],size:[4000,6000],
+    items:{four:{width:60,height:90,images,label:'Four offsets'}}}
+  const win={count:20,missing:1,raw:12,aligned:18,tilt:9.9,median:6.4,cosine:.88}
+  const constraint={marginMm:1,threshold:5,valid:12,inside:10,incompatible:1}
+  const relief={report:hash(1),image:sensors.source,methods:{},offsetChecks:[{},constraint],
+    proposed:3,selectedXY:[[4,5],[6,7]],box:[1000,0,2536,2048],lids:{leftLower:[1800,800]}}
+  project.studies.orbitSelectedDetail=hash(6)
+  Object.assign(front,{order:['previous','joint','locally','confirm'],choice:'confirm',methods:{},
+    sensors,relief,samples:hash(7),wider:{},contradictions:[{},constraint]})
+  for(const [i,name] of front.order.entries()){
+    const build=hash(i+1),mesh=hash(4-i)+'.glb'
+    front.methods[name]=firstTrial(build,hash(i+4))
+    front.wider[name]={build,mesh,regions:Object.fromEntries(
+      ['head','hand0','hand1','foot0','foot1'].map(id=>[id,win]))}
+    relief.methods[name]={build,mesh,spots:{centre:{n:2,median:.2,negative:1}},
+      height:{valid:12,missing:0,original:{within1:1},offset:{within1:8}},eyes:{leftLower:{degrees:17}}}
+  }
+  const flow=workflow(project,'confirm')
+  const source=parseWalk('?walk='+hash(9)+'&run=confirm&mode=clay',flow,0)
+  for(const [id,vs,px,py] of [['forehead','locally',1011,13],['lid','joint',1800,800]]){
+    const next={...source,...probeView(front,id)}
+    const state=parseWalk(walkURL(next),flow,0)
+    assert.equal(state.versus,vs)
+    assert.equal(state.before,true)
+    assert.ok(Math.abs((state.x+.5)*4000-px)<.01)
+    assert.ok(Math.abs((state.y+.5)*6000-py)<.01)
+  }
+  for(const change of [r=>r.image=hash(2),r=>r.methods.confirm.mesh=hash(4)+'.glb',
+    r=>r.methods.previous.height.original.within1=4,r=>r.methods.joint.spots.centre.n=3,
+    r=>r.offsetChecks[1].incompatible=11,r=>r.selectedXY[0][0]=900]){
+    const altered=structuredClone(project)
+    change(altered.front.relief)
+    assert.throws(()=>workflow(altered,'confirm'))
+  }
 })
 
 function sheet(method='clean'){

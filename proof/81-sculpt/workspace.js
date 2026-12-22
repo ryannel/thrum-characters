@@ -2,7 +2,7 @@ import {cameraRole,clamp,viewport} from './state.js'
 import {scene,legends} from './scene.js'
 import {diagnostic,probe} from './overlay.js'
 import {pages,pageLabel,digest,workflow,checkRecord,nativeFrame,qualityRecord,detailScore,parseWalk,walkURL,prediction,displayPrediction,crops,cropRecord,cropPlacement,
-  fitView,pickStep,pickCamera,changePage,zoomAt,focusTargets,followRegion,firstStep,traceCamera,selectedMap} from './walk.js'
+  fitView,pickStep,pickCamera,changePage,zoomAt,focusTargets,followRegion,firstStep,traceCamera,selectedMap,probeView} from './walk.js'
 
 const $=id=>document.getElementById(id)
 const data=file=>'data/'+file
@@ -101,7 +101,7 @@ export function header(projects,loadArchive){
       const links=el(row,'nav'),base='?walk='+front.report+'&run='+front.run
       link(links,'References',base+'&page=inputs')
       link(links,'Sculpt',base)
-      link(links,'Compare',base+'&before=1&versus=previous')
+      link(links,'Compare',base+'&before=1&versus='+(front.compare==='joint'?'joint':'previous'))
     }
     const row=el($('projects'),'section')
     el(row,'strong',cleanName(name)+' · Full body')
@@ -727,7 +727,7 @@ export async function workspace(query,fail,qualityPin){
         film.replaceChildren()
         film.dataset.page=section
       }
-      $('stripLabel').textContent=maps?sensors.residual?'Sampling check':'Input maps':front.consistency?'Same photo · vs original fields':'Front trials'
+      $('stripLabel').textContent=maps?sensors.residual?'Sampling check':'Input maps':front.consistency||front.wider?'Same photo · vs original fields':'Front trials'
       film.setAttribute('aria-label',maps?'Compare input maps':'Compare front trials')
       film.style.setProperty('--count',keys.length)
       const choice=run=>maps?run?sensors.items[run]:{label:'Original',short:'Scored fields',note:'Registered target and same-photo crops'}:front.methods[run]
@@ -1134,8 +1134,9 @@ export async function workspace(query,fail,qualityPin){
     return (value*100).toFixed(value===1?0:2)+'%'
   }
   function windowChecks(root){
-    const region=['hand0','hand1'].includes(s.region)?s.region:'head'
-    const check=front.consistency[flow.run],controls=check.regions[region]
+    const wider=front.wider??front.consistency,check=wider[flow.run]
+    const region=Object.hasOwn(check.regions,s.region)?s.region:'head'
+    const controls=check.regions[region]
     const parts=focusTargets(source()).filter(p=>Object.hasOwn(check.regions,p.id))
     const selected=parts.find(p=>p.id===region)
     if(!selected)return
@@ -1150,7 +1151,7 @@ export async function workspace(query,fail,qualityPin){
     const table=el(root,'table',null,'accuracy'),head=el(el(table,'thead'),'tr')
     for(const text of ['Trial','Raw','Aligned','Missed'])el(head,'th',text)
     for(const run of front.order){
-      const line=el(table,'tr'),v=front.consistency[run].regions[region]
+      const line=el(table,'tr'),v=wider[run].regions[region]
       if(run===flow.run)line.setAttribute('aria-current','step')
       const jump=()=>{
         $('inspector').close()
@@ -1163,6 +1164,17 @@ export async function workspace(query,fail,qualityPin){
       el(line,'td',number(v.missing))
     }
     el(root,'p',number(controls.count)+' test rays. Misses count against both scores. Select a trial to inspect its visible normals. Agreement here measures consistency within one photo.')
+    if(front.wider){
+      info(root,'Median angle after alignment',controls.median.toFixed(2)+'°')
+      info(root,'Direction change over 12 pixels',controls.cosine.toFixed(3))
+      el(root,'p','A value near 1 means the mesh turns in the same direction as the wider crop. The two predictions share a photograph and model. This check cannot prove the true shape.')
+      button(root,'Inspect the local normals',()=>{
+        $('inspector').close()
+        change(followRegion({...changePage(s,'inputs',count),sensor:'',against:'',peer:'',field:'normal',
+          crop:true,raw:false,panel:'',mx:null,my:null,cause:'',note:''},region,source()))
+      })
+      return
+    }
     button(root,'Compare the two crops',()=>{
       $('inspector').close()
       change(followRegion({...changePage(s,'inputs',count),sensor:'wide',against:'tile',
@@ -1176,6 +1188,29 @@ export async function workspace(query,fail,qualityPin){
     const a=link(root,'Inspect sampling at the arm ↗','?walk='+front.sampling+
       '&run=folds&page=inputs&sensor=self&peer=depth&against=observed&field=depth&region=torso&x=0.1276634&y=-0.2076231&z=18')
     a.className='samplingLink'
+  }
+  function faceEvidence(root){
+    const r=front.relief,{locally,confirm,joint}=r.methods
+    const local=locally.spots.centre,kept=confirm.spots.centre
+    const lid=row=>row.eyes.leftLower.degrees.toFixed(1)+'°'
+    el(root,'h3','Why keep Supported turns?')
+    el(root,'p','Local directions put a small dent under '+local.negative+' of '+local.n+
+      ' dark spots on the forehead. Requiring a turn in the full frame cuts that to '+kept.negative+
+      '. The lower lid still bends '+lid(confirm)+' across 12 pixels, up from '+lid(joint)+' in the first combined fit.')
+    const bar=el(root,'nav',null,'bands')
+    for(const [id,title] of [['forehead','Compare forehead'],['lid','Compare eyelid']]){
+      button(bar,title,()=>{
+        $('inspector').close()
+        chooseMethod(front.choice,probeView(front,id))
+      })
+    }
+    el(root,'p','These are checks for colour leaking into shape. The photograph cannot verify individual pores.')
+    const orig=front.contradictions[1],offset=r.offsetChecks[1],meas=r.methods[flow.run]
+    el(root,'h3','Why is the front still open?')
+    el(root,'p','On the original triangle grid, at least '+number(orig.incompatible)+' of '+number(orig.inside)+
+      ' interior samples cannot match both depth within 1 mm and normals within 5°. Reading each ray at four offsets lowers that minimum to '+
+      number(offset.incompatible)+'. The table above keeps the original targets.')
+    info(root,'Within 1 mm of the four readings’ mean',areaText(meas.height.offset.within1/meas.height.valid))
   }
   function frontQuality(){
     const root=drawer('Front quality')
@@ -1207,10 +1242,11 @@ export async function workspace(query,fail,qualityPin){
         b.title=r.label+' · '+field+' errors'
       }
     }
-    el(root,'p','Whole front · '+number(trial().valid)+' valid rays. The outline includes unsupported edges. Normals come from the first visible triangle. The bands locate errors. Passing a band does not certify an exact match.')
+    el(root,'p','Whole front · '+number(trial().valid)+' valid rays. The outline includes unsupported edges. Normals come from the first visible triangle.')
     el(root,'h3',trial().label)
     el(root,'p',trial().note)
-    if(front.consistency)windowChecks(root)
+    if(front.relief)faceEvidence(root)
+    if(front.consistency||front.wider)windowChecks(root)
     el(root,'p','A single front cannot reveal the underside of the jaw. No other camera has been added.')
   }
   function growth(){
