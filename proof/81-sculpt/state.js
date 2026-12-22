@@ -101,11 +101,16 @@ export function viewport(s,frame,w,h){
   const [height,width]=frame.shape
   const factor=Math.min(w/width,h/height)*s.z
   const left=w/2-(.5+s.x)*width*factor, top=h/2-(.5+s.y)*height*factor
-  const span=w/factor/frame.camera.scale
-  const x=(left+(frame.camera.offset[0]+.5)*factor)/w
-  const y=(top+(frame.camera.offset[1]+.5)*factor)/h
+  const {scale,offset,center,inverse_distance:k}=frame.camera
+  if(k!=null&&(!Number.isFinite(k)||k<0||!center||center.length!==2||!center.every(Number.isFinite)))
+    throw Error('Invalid focal distance or image centre')
+  const axis=k?center:offset
+  const span=w/factor/scale
+  const x=(left+(axis[0]+.5)*factor)/w
+  const y=(top+(axis[1]+.5)*factor)/h
+  const lens=k?[(axis[0]-offset[0])/scale,(offset[1]-axis[1])/scale,1/k]:null
   return {left,top,width:width*factor,height:height*factor,
-    frustum:[-x*span,(1-x)*span,y*span*h/w,(y-1)*span*h/w]}
+    frustum:[-x*span,(1-x)*span,y*span*h/w,(y-1)*span*h/w],lens}
 }
 
 // A change of fit membership or resolution is comparable only if the

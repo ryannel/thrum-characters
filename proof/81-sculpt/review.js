@@ -100,23 +100,29 @@ async function panel(canvas,entry){
   if(!mesh.geometry?.attributes._support||!mesh.geometry.attributes._prior)throw Error('Missing evidence fields')
   const overlay=outline(canvas,mesh.geometry,entry,fail)
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true})
-  const camera=new T.OrthographicCamera()
-  const distance=entry.span*5
-  const uniforms={mode:{value:0},light:{value:0},span:{value:entry.span},distanceToOrigin:{value:distance}}
+  const parallel=new T.OrthographicCamera(),finite=new T.PerspectiveCamera()
+  const uniforms={mode:{value:0},light:{value:0},span:{value:entry.span},distanceToOrigin:{value:entry.span*5}}
   mesh.material=new T.ShaderMaterial({vertexShader,fragmentShader,uniforms,side:T.DoubleSide})
   renderer.setPixelRatio(Math.min(2,window.devicePixelRatio))
   return (frame,w,h,rect,style)=>{
     if(s.mode==='errors')return overlay(link(frame.images.mask),frame,style)
     renderer.setSize(w,h,false)
+    const camera=rect.lens?finite:parallel
+    const distance=rect.lens?rect.lens[2]:entry.span*5
     const rotation=new T.Matrix4().makeBasis(...frame.camera.R.map(row=>new T.Vector3(...row)))
     camera.quaternion.setFromRotationMatrix(rotation)
     camera.rotateY(s.yaw*Math.PI/180)
     camera.rotateX(s.pitch*Math.PI/180)
-    camera.position.set(0,0,distance).applyQuaternion(camera.quaternion)
-    ;[camera.left,camera.right,camera.top,camera.bottom]=rect.frustum
+    camera.position.set(...(rect.lens||[0,0,distance])).applyQuaternion(camera.quaternion)
     camera.near=.001
-    camera.far=distance*2
-    camera.updateProjectionMatrix()
+    camera.far=distance+Math.max(entry.span*2,distance)
+    if(rect.lens){
+      camera.projectionMatrix.makePerspective(...rect.frustum.map(v=>v*camera.near/distance),camera.near,camera.far)
+      camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+    }else{
+      ;[camera.left,camera.right,camera.top,camera.bottom]=rect.frustum
+      camera.updateProjectionMatrix()
+    }
     uniforms.distanceToOrigin.value=distance+frame.camera.offset[2]
     uniforms.light.value=s.light*Math.PI/180
     uniforms.mode.value=Object.keys(modes).indexOf(s.mode)

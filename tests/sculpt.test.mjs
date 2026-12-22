@@ -39,6 +39,24 @@ test('image and orthographic camera share pixel centres at arbitrary crop',()=>{
     assert.ok(Math.abs((top-.1)/(top-bottom)*h-(r.top+(30.2-10+.5)*r.height/70))<1e-10)
   }
 })
+test('off-centre perspective and mask project onto the same cropped sensor pixels',()=>{
+  const camera={R:[[1,0,0],[0,1,0],[0,0,1]],scale:100,offset:[51,31,.02],center:[48.2,33.3],inverse_distance:.5}
+  const frame={shape:[70,95],camera}
+  const points=[[.12,.1,.2],[-.12,.14,-.2],[0,-.11,.1]]
+  const uv=points.map(([x,y,z])=>[48.2+(100*x+51-48.2)/(1-.5*z),33.3+(-100*y+31-33.3)/(1-.5*z)])
+  for(const [w,h] of [[333,500],[350,255]]){
+    const r=viewport({x:.22,y:-.04,z:2.7},frame,w,h)
+    const [l,right,top,bottom]=r.frustum,[a,b,d]=r.lens
+    for(const [i,[x,y,z]] of points.entries()){
+      assert.ok(Math.abs(((x-a)*d/(d-z)-l)/(right-l)*w-(r.left+(uv[i][0]+.5)*r.width/95))<1e-10)
+      assert.ok(Math.abs((top-(y-b)*d/(d-z))/(top-bottom)*h-(r.top+(uv[i][1]+.5)*r.height/70))<1e-10)
+    }
+  }
+  const other={...frame,camera:{R:camera.R,scale:1,offset:[0,0,0]}}
+  assert.deepEqual(projectMask(frame,points.flat(),[0,1,2]),projectMask(other,uv.flatMap(([u,v])=>[u,-v,0]),[0,1,2]))
+  assert.throws(()=>projectMask(frame,[0,0,2],[]))
+  assert.throws(()=>viewport({x:0,y:0,z:1},{...frame,camera:{...camera,center:[1]}},300,300))
+})
 test('a marked orbit has a canonical, repeatable URL across fresh sessions',()=>{
   const state={...restore('?a=old&b=new',catalog),mx:.6,my:.7,note:'Overlap?',cause:'x & y',z:1.55,light:24}
   const link=serialize(state)

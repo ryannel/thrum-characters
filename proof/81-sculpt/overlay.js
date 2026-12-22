@@ -2,13 +2,16 @@
 // WebGL multisampling or device pixel ratio enters the source-sized mask.
 export function projectMask({camera,shape},positions,indices) {
   const [height,width]=shape
-  const {R,scale,offset}=camera
+  const {R,scale,offset,inverse_distance:k,center}=camera
   const xy=new Float32Array(positions.length/3*2)
-  for(let i=0,k=0;i<positions.length;i+=3){
+  for(let i=0,address=0;i<positions.length;i+=3){
+    const denominator=k?1-k*(R[2][0]*positions[i]+R[2][1]*positions[i+1]+R[2][2]*positions[i+2]):1
+    if(!(denominator>0))throw Error('Vertex behind camera')
     for(let j=0;j<2;j++){
       const a=R[j]
       const v=a[0]*positions[i]+a[1]*positions[i+1]+a[2]*positions[i+2]
-      xy[k++]=v*(j?-scale:scale)+offset[j]
+      const p=v*(j?-scale:scale)+offset[j]
+      xy[address++]=k?center[j]+(p-center[j])/denominator:p
     }
   }
   const pixels=new Uint8Array(width*height)
