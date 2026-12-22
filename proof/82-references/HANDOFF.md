@@ -4,6 +4,20 @@ Use [References in the body workspace](http://127.0.0.1:5204/sculpt/?field=norma
 
 For the historical technical study, open the [reviewed cast](http://127.0.0.1:5204/references/?batch=approved) or the [recipe and alternatives](http://127.0.0.1:5204/references/?batch=approved&guide=1). The [roadmap](../../docs/roadmap.md#phase-2-human-reference-generation) tracks completion. [Sanaa and Lev](http://127.0.0.1:5204/references/?batch=first) are the original pre-decision records from `f86bac3`. The test used the [frozen contract](freeze.md) from commit `a42e04d`. Both decisions refer to the unmodified originals. Both subjects are reserved again for the end of Phase 3. Use only the [development five](http://127.0.0.1:5204/references/?batch=development) when work on that phase begins.
 
+## Additional head reference
+
+22 December 2026 · Compare [the original portrait](http://127.0.0.1:5204/references/?person=orla&a=3de4a0359e05634feeb7764101ce72e4dcff11004148e5e0b817c6d316f831c6&b=e4f67dbe4bf13046afe32a90eddd5dde2896df8e3d406fa01ed77ddacec72e48&u=Front&v=Front&region=Face), [the approved full-body sheet](http://127.0.0.1:5204/references/?person=orla&a=e1500060353774322cdf16159c74497290ba22641c4b762b8ea0773cd5b08303&b=e4f67dbe4bf13046afe32a90eddd5dde2896df8e3d406fa01ed77ddacec72e48&u=Front&v=Front&region=Face) and the proposed head at matched eye spacing. In **Prompt & input**, check which file supplied the face. The [other angles](http://127.0.0.1:5204/references/?person=orla&a=e4f67dbe4bf13046afe32a90eddd5dde2896df8e3d406fa01ed77ddacec72e48&b=e4f67dbe4bf13046afe32a90eddd5dde2896df8e3d406fa01ed77ddacec72e48&u=Front&v=L+45&region=Fit&free=1) are proposals. Keep the approved body sheet and the new face decision separate.
+
+Orla’s signed design came from `looks/orla-portrait-extreme.json` and her original 2,048 px square concept. The requested head experiment reuses that file, identity, clothing, model, thinking level, seed 12345, 21∶9 canvas and four-view order. Framing changes to head and shoulders at eye level. I chose 4K instead of the earlier 2K setting. Nano Banana 3 returned 6,122 × 2,624 in 53.0 seconds, one call, zero retries, $0.1531 estimated from usage against a $0.17 plan.
+
+The [new front at native scale](http://127.0.0.1:5204/references/?person=orla&a=3de4a0359e05634feeb7764101ce72e4dcff11004148e5e0b817c6d316f831c6&b=e4f67dbe4bf13046afe32a90eddd5dde2896df8e3d406fa01ed77ddacec72e48&u=Front&v=Front&region=Face&native=1) has 318.81 px between pupils against 49.88 on the body sheet and 473.75 on the portrait. The aligned landmark distance is 2.17% of pupil spacing from the signed front and 2.63% from the original portrait. The slightly stronger dimples, lid shape and freckle distribution deserve separate visual review. Individual spots and the profile remain inferred. The signed body remains unchanged.
+
+```sh
+THRUM_OFFLINE=1 .venv/bin/python proof/82-references/face_sheet.py proof/82-references/looks/orla-portrait-extreme.json --check
+```
+
+This reopens the exact private portrait, original body request and saved head response in `.cache/references82/inputs/orla/face-sheet/portrait`. It reproduces the saved browser assets, checks [the head record](orla-head-sheet.json) and writes `links.json`. Omitting `--check` prints a plan. Reusing an attempted submission slot fails closed. No image bytes are tracked.
+
 ## Character sheet
 
 For the [post-approval capture study](../83-body/HANDOFF.md), the user stopped Nano Banana and local experiments. Keep the approved sheet intact. The eight saved technical views are a failure case for checking the next workflow. No replacement set has been approved.

@@ -39,6 +39,55 @@ diagnostics = local("measure")
 
 
 class DesignTest(unittest.TestCase):
+    def test_head_sheet_follows_verified_sourcing_of_signed_body(self):
+        trial = local("face_sheet")
+        brief = bank.read(STUDY / "looks/orla-portrait-extreme.json")
+        with (tempfile.TemporaryDirectory() as tmp, patch.object(trial.capture,"ROOT",Path(tmp)),
+              patch.object(trial.capture,"BANK",Path(tmp)),patch.object(trial,"approved") as read_design):
+            root = Path(tmp)
+            path = root / "sources/orla/concept.png"
+            path.parent.mkdir(parents=True)
+            path.write_bytes(b"selected portrait")
+            brief.update(face_reference=bank.filehash(path))
+            design = root/"body.json"
+            design.write_text(trial.json.dumps(brief))
+            panel = root/"extreme/image.png"
+            panel.parent.mkdir()
+            signed,_ = trial.sheet.prepare(brief,"extreme")
+            receipt = panel.with_name("submission.json")
+            receipt.write_text(trial.json.dumps(signed))
+            read_design.return_value = (dict(layout="four-view",path="extreme/image.png",sha256="b"*64),b"body")
+            proposed,original = trial.prepare(design,"head")
+            self.assertEqual(original,path.read_bytes())
+            for k in ("input","parent","model","seed","thinking"):
+                self.assertEqual(proposed[k],signed[k])
+            self.assertEqual(proposed["config"]["image_size"],"4K")
+            self.assertEqual((proposed["calls"],proposed["retries"]),(1,0))
+            self.assertEqual(proposed["role"],"face-sheet")
+            self.assertIn(brief["identity"], proposed["prompt"])
+            self.assertNotIn(brief["build"], proposed["prompt"])
+            receipt.write_text(trial.json.dumps(dict(signed,seed=12)))
+            with self.assertRaisesRegex(ValueError,"signed design"):
+                trial.prepare(design,"head")
+
+    def test_head_submission_preserves_fence_and_does_not_repeat(self):
+        trial = local("face_sheet")
+        image = b"selected portrait"
+        data = dict(subject="orla",input=trial.capture.digest(image))
+        pin = trial.capture.digest(trial.json.dumps(data,sort_keys=True).encode())
+        with (tempfile.TemporaryDirectory() as tmp,patch.object(trial.capture,"BANK",Path(tmp)),
+              patch.dict(os.environ,THRUM_OFFLINE=""),patch.object(trial.capture,"send") as network):
+            out,fence = Path(tmp)/"new",Path(tmp)/"limit-to"
+            fence.write_bytes(b"paused\n")
+            network.side_effect=RuntimeError("test interruption")
+            with self.assertRaisesRegex(RuntimeError,"interruption"):
+                trial.submit(out,data,image,pin)
+            self.assertEqual(fence.read_bytes(),b"paused\n")
+            out.mkdir()
+            with self.assertRaises(ValueError):
+                trial.submit(out,data,image,pin)
+            network.assert_called_once()
+
     def test_portrait_to_sheet_uses_only_the_requested_original(self):
         sheet = local("character_sheet")
         brief = bank.read(STUDY / "looks/orla-portrait-full.json")

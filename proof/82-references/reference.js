@@ -411,7 +411,17 @@ function setup(i){
   const choices=entries.map(([role,d])=>[role,d.title])
   if(!active)choices.unshift(['history',rows[i].scanPose?rows[i].h3Study:title(rows[i].role)+' · saved'])
   const front=rows.findIndex(r=>r.scanFront)
-  if(front>=0&&rows.every((r,j)=>r.scanFront||s[names[j]]===rows[front].scanFront.signed)){
+  if(rows.some(r=>r.faceSheet)){
+    const {index,original,signed,key}=headComparison()
+    const items=[[key,'Head proposal']]
+    if(index!==i||rows[1-i].faceSheet)items.unshift([original,'Original portrait'],[signed,'Approved body sheet'])
+    options(get('.pick'),items,s[names[i]],choice=>{
+      clear()
+      reset('Face')
+      navigate({...s,[names[i]]:choice,u:'Front',v:'Front',free:null})
+    })
+    get('.pick').disabled=items.length===1
+  }else if(front>=0&&rows.every((r,j)=>r.scanFront||s[names[j]]===rows[front].scanFront.signed)){
     const menu=[[rows[front].scanFront.signed,'Approved sheet']]
     const candidates=new Map()
     rows.forEach((row,j)=>{
@@ -533,7 +543,7 @@ function bitGrid(original){
 }
 function guideStrip(item){
   const labels={'signed.png':'Approved sheet','pose.png':'Joint drawing','detail.png':'Face crop',
-    'panel.png':'Approved front','front.png':'Captured front'}
+    'panel.png':'Approved front','front.png':'Captured front','head.png':'Head proposal','concept.png':'Original portrait'}
   const strip=document.createElement('div')
   strip.className='pictureInputs'
   for(const [i,k] of item.study.guides.entries()){
@@ -700,7 +710,7 @@ function showCaptureFront(tabs){
     ['Design',a,b,'Fit'],['Face',a,b,'Face'],
     [r.stats.approximate?'Approximate scale':'At signed scale',a,b,'Face',{native:1,Z:r.stats.signedSpan/roll}],
     ['Pose guide',b,b,'Fit',{l:'guide'}],['Outline',b,b,'Fit',{r:'deviation'}]]
-  if(!paired&&!faceStudy)links.push(['Prompt',b,b,'Fit',{l:'guide',prompts:1}])
+  if(!paired&&!faceStudy&&!r.stats.missingEyes)links.push(['Prompt',b,b,'Fit',{l:'guide',prompts:1}])
   if(comparison?.others.length&&(!faceStudy||faceStudy.order.includes(comparison.others[0].key)))
     links.push(['Previous',comparison.others[0].key,b,s.region])
   for(const [text,x,y,region,extra] of links){
@@ -713,7 +723,7 @@ function showCaptureFront(tabs){
   $('prompts').hidden=!s.prompts
   if(paired){
     if(!rows.every(row=>row.frames.Front.coverChecks))showPrompts(tabs)
-  }else if(faceStudy){
+  }else if(faceStudy||r.stats.missingEyes){
     const f=r.frames.Front
     const desc=document.createElement('article'),brief=document.createElement('p'),meta=document.createElement('strong')
     brief.textContent=f.study.prompt
@@ -759,6 +769,16 @@ function showCaptureFront(tabs){
       return [scanFront.comparison?.label||'Shaded guide',pairs.forehead,pairs.temple,pairs.cheek,stats.neck.stop,pct(clipped)]
     }))
   showCoverChecks(tabs,measured)
+  if(measured.some(q=>q.stats.missingEyes)){
+    const failed=measured.find(q=>q.stats.missingEyes)
+    if(!measured.some(q=>q.frames.Front.coverChecks)){
+      $('topic').textContent=failed.scanFront.comparison.verdict
+      $('reason').textContent=failed.finding
+    }else{
+      $('budget').textContent='Map test only · missing eyes'
+    }
+    $('lightTable').hidden=true
+  }
 }
 function showH3(){
   const set=catalog.orla,tabs=$('tabs')
@@ -1297,7 +1317,48 @@ function showH3(){
       }))
   }
 }
+function headComparison(){
+  const index=rows.findIndex(r=>r.faceSheet)
+  const r=rows[index],key=s[names[index]]
+  const {original,signed}=r.faceSheet
+  if(![original,signed,key].includes(s[names[1-index]]))throw Error('Choose the portrait or approved sheet for this proposal')
+  return {r,index,original,signed,key}
+}
+function showFaceSheet(){
+  const {r,original,signed,key}=headComparison(),tabs=$('tabs'),prompts=$('prompts')
+  const [portrait,body,proposal]=r.stats.pixels
+  tabs.replaceChildren()
+  $('links').replaceChildren()
+  $('budget').textContent='Proposal · 4K · four views'
+  for(const [text,a,v] of [['Portrait',original,'Front'],['Approved sheet',signed,'Front'],
+      ['Three-quarter',key,'L 45'],['Profile',key,'Left'],['Rear',key,'Rear']]){
+    const link=document.createElement('a')
+    link.href=url({person:r.name,a,b:key,u:'Front',v,region:a===key?'Fit':'Face',free:a===key?1:null})
+    link.textContent=text
+    if(s.a===a&&s.b===key&&s.u==='Front'&&s.v===v)link.setAttribute('aria-current','page')
+    tabs.append(link)
+  }
+  const sheet=document.createElement('a')
+  sheet.href='data/'+r.faceSheet.sheet
+  sheet.target='_blank'
+  sheet.rel='noopener'
+  sheet.textContent='Full sheet ↗'
+  tabs.append(sheet)
+  const desc=document.createElement('article'),brief=document.createElement('p'),meta=document.createElement('strong')
+  brief.textContent=r.faceSheet.prompt
+  meta.textContent=r.inputs.model+' · seed '+r.inputs.seed+' · '+r.size.join(' × ')
+  copyPrompt(desc,r.faceSheet.prompt)
+  desc.append(meta,brief)
+  prompts.replaceChildren(guideStrip({study:{guides:['concept.png']},guides:{'concept.png':r.inputs.parent}}),desc)
+  promptButton(tabs,'Prompt & input')
+  const front=s.u==='Front'&&s.v==='Front'
+  $('topic').textContent=front?'Facial likeness · compare at matched eye spacing':'Check the turn · proposed head sheet'
+  $('reason').textContent=front?
+    'Pixels between pupils · portrait '+Math.round(portrait)+' · approved body '+Math.round(body)+' · new head '+Math.round(proposal)+'. Compare the eyelids, smile and colour across the nose. The new sheet draws its own freckles.':
+    'Check the nose, jaw, ear and hairline as the shoulders turn. Only the front has a direct portrait comparison. Side and rear details are proposals.'
+}
 function angleEvidence(){
+  if(rows.some(r=>r.faceSheet))return showFaceSheet()
   if(rows.some(r=>r.h3Study))return showH3()
   const {combinations,tolerance}=rows[0]
   if(!(combinations||tolerance)||s.a!==s.b)return
@@ -2335,7 +2396,14 @@ async function start(){
   options($('finding'),[['','Choose a comparison'],...available.map(k=>[k,studies[k][0]])],s.study,k=>{if(k)openStudy(k)})
   $('topic').textContent=study?.[5]||'Inspect the source pixels'
   $('reason').textContent=study?.[6]||'Pick any two references. Selecting an angle changes both panels when available. Choose different channels to check registration. All map values are predictions.'
-  if(rows.some(row=>row.h3Study)){
+  if(rows.some(r=>r.faceSheet)){
+    document.body.classList.add('h3')
+    $('finding').hidden=$('areas').hidden=true
+    $('people').replaceChildren()
+    $('set').hidden=false
+    $('set').dataset.approved='false'
+    $('verdict').textContent=title(s.person)+' · Facial reference'
+  }else if(rows.some(row=>row.h3Study)){
     document.body.classList.add('h3')
     const turn=catalog.orla?.['h3-orbitSelected']
     if(turn?.locks&&names.some(key=>s[key]===turn.key)){
@@ -2430,7 +2498,8 @@ async function start(){
     $('sync').setAttribute('aria-pressed',String(!s.free))
     save()
   }
-  for(const r of regions)button($('regions'),regionName(r),()=>{
+  const windows=rows.some(row=>row.faceSheet)?['Fit','Face','Cheek']:regions
+  for(const r of windows)button($('regions'),regionName(r),()=>{
     reset(r)
     if(rows.some(row=>row.h3Study)){
       const active=channels.map((ch,i)=>regionChannel(frame(i),s.region,s[ch]))

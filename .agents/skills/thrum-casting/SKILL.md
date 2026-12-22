@@ -23,6 +23,8 @@ Use the same command with `--review` to open the saved sheet offline. Show the f
 
 ## After sign-off
 
+If a signed whole-body face is small and the user wants a separate head reference, trace the signed sheet back to its actual request. For a portrait-led sheet, use [the dedicated head replay](../../../proof/82-references/HANDOFF.md#additional-head-reference). Preserve the source, seed and view order. Show the proposed head next to both the concept and signed front at matched eye spacing, then inspect each angle at native scale. Distinguish any extra pixels from corresponding features. Keep the signed asset unchanged until the user signs off. Test the proposal as a separate input only at the user’s request.
+
 Keep the native sheet private. Record the asset ID, exact file, SHA-256, decision and review link in the handoff. Pin the approved version in `proof/82-references/designs.json` with `layout` set to `four-view` for the one-row character sheet. Paths are relative to `.cache/references82/`. Use the front panel for crown and sole rows. Preserve previous versions for replay. Earlier signed fronts remain historical comparison inputs.
 
 Run `.venv/bin/python proof/82-references/designs.py ID` to verify the approved file. If missing or changed, identify the exact input needed and stop dependent work. Use only the approved sheet and traceable derivatives for technical references. Record its hash with each branch. Judge likeness and shape against corresponding panels. Mark hidden geometry and newly generated detail as inferred. Design approval alone does not approve technical outputs or authorize spending.
