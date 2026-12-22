@@ -61,6 +61,9 @@ export function parse(query){
     }else if(k==='drop'||k==='dropB'){
       if(!/^\d{2}$/.test(v))throw Error('Invalid opening position')
       s[k]=Number(v)
+    }else if(k==='follow'){
+      if(v!=='1')throw Error('Invalid joint tracking')
+      s.follow=1
     }else if(k==='orbit'){
       if(!/^[a-f0-9]{64}$/.test(v))throw Error('Invalid orbit report')
       s.orbit=v
@@ -141,8 +144,34 @@ export function rearComparison(a,b){
   const change=(area<0?'−':area>0?'+':'')+Math.abs(area).toFixed(1)+'%'
   return 'B vs A · Blue area '+change+' · Candidate colour '+label(a)+' → '+label(b)+' · Upper window '+upper(a)+' → '+upper(b)
 }
-export function focus(frame,region,kind){
+// Full-frame predictions cover the face, hands and feet. The close map
+// on an individual full-body photo only measures a torso rectangle.
+export function regionChannel(frame,region,channel){
+  if(frame.window||!frame.joints||['Torso','Neckline','Waist','Hips'].includes(region))return channel
+  const full={nearDepth:'depth',nearNormal:'normal',nearBend:'bend'}[channel]
+  return full&&frame.images[full]?full:channel
+}
+export function jointWindow(frame,region){
+  const j=frame.joints
+  if(j?.length!==63)return null
+  const [start,end]=({Hand:[21,42],'Other hand':[42,63],Feet:[13,21]})[region]||[]
+  if(start==null)return null
+  const pts=j.slice(start,end).filter(([x,y,c])=>c>=.45&&x>=0&&y>=0&&x<frame.size[0]&&y<frame.size[1])
+  if(pts.length<.6*(end-start))return null
+  const bounds=[0,1].map(i=>{
+    const values=pts.map(p=>p[i]),a=Math.min(...values),b=Math.max(...values)
+    return [(a+b)/2,b-a]
+  })
+  const span=Math.max(...bounds.map(p=>p[1]))
+  if(span<.018*frame.size[1]||span>.44*frame.size[1])return null
+  return [bounds[0][0],bounds[1][0],Math.max(span*1.52,frame.size[1]*.135)]
+}
+export function focus(frame,region,kind,follow=false){
   const [x,y,w,h]=frame.box,mid=x+w/2
+  if(follow&&kind==='body'){
+    const box=jointWindow(frame,region)
+    if(box)return box
+  }
   if(frame.study?.view==='sheet'&&region==='Fit')return [mid,y+h/2,Math.max(h,w)*1.02]
   if(frame.focusEyes&&['Face','Cheek'].includes(region)){
     const [a,b,p]=frame.focusEyes
@@ -160,7 +189,7 @@ export function focus(frame,region,kind){
   return [mid,y+h/2,Math.max(h,w)*1.06]
 }
 export function viewport(s,i,f,kind,w,h,ratio){
-  const [cx,cy,span]=focus(f,s.region,kind)
+  const [cx,cy,span]=focus(f,s.region,kind,s.follow)
   const [x,y,z]=i?[s.X,s.Y,s.Z]:[s.x,s.y,s.z]
   const scale=(s.native?1/ratio:Math.min(w,h)/span)*z
   const sx=f.reflected?-scale:scale

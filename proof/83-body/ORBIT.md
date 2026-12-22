@@ -363,3 +363,23 @@ export THRUM_OFFLINE=1
 .venv/bin/python proof/83-body/h3_closure.py .cache/body83/sequence/short.json --counts 3 4 5 6 7
 .venv/bin/python proof/83-body/h3_closure.py .cache/body83/sequence/short.json --counts 4 5 --wrist .001 --detail 2 --out .cache/body83/sequence/short-head2.json
 ```
+
+## Why the forearm creased
+
+The same elbow sits at different apparent distances in different predictions. Estimate the limb centre from the hollow front and compare the expected surface depth with samples at the other views' wrist and elbow landmarks. Ignore low confidence, large residuals and occluded far joints. Subtract 80% of the discrepancy in the working point fields, tapering the change near the elbow and across the arm. Keep the original depth and normal fields for scoring. This is a motion estimate and an unlocked fit. The ordered surfaces are separate and unchanged.
+
+On the 6 mm five-view grid, a correction across the full arm brought front normal agreement on the affected forearm from 71.4% to 99.8%. Moving the joints in the image as well reduced agreement on unused normals. The depth adjustment alone [introduced a shoulder ridge](http://127.0.0.1:5204/sculpt/?a=90dd5990dc88dd752c4767b093d6c04263e89a99ad54d924b4421eb544069383&b=5c781a648d6a621ed8de9b262edbb592dde2b310e85c75623289884631ef99ac&v=2&z=3&x=-.14&y=-.275). Limiting it to the forearm gives the following local fits with identical settings.
+
+| Fit | Outline on four unused | Depth within 20 mm | Normals within 25° | Front forearm outlines |
+| --- | ---: | ---: | ---: | ---: |
+| [Five](http://127.0.0.1:5204/sculpt/?a=6913d4626edffe367e6a8ac91139122cf706bb601b17abdd3bd63a97efb295de&b=5c781a648d6a621ed8de9b262edbb592dde2b310e85c75623289884631ef99ac&v=0&z=5&x=-.242&y=-.046) | 89.73% | 54.75% | 86.50% | 96.1% / 95.3% |
+| [Six](http://127.0.0.1:5204/sculpt/?a=84d23e866ec720eff789b387b67f557b117e1cf886b1043d4b4c0eed01894dce&b=5f6bb5076c5646cda916de9b4cdea3f4e6721ea467ddd959af40fbcfbb18dbc3&v=2) | 89.57% | 55.59% | 87.25% | 92.1% / 95.1% |
+
+Both have one exterior with Euler characteristic 2. The five-view fit loses 9,591 front samples and shifts the median by 3.7 mm. A similar silhouette can hide a poor estimate of thickness. Inspect the [reverse of the hand](http://127.0.0.1:5204/sculpt/?a=6913d4626edffe367e6a8ac91139122cf706bb601b17abdd3bd63a97efb295de&b=5c781a648d6a621ed8de9b262edbb592dde2b310e85c75623289884631ef99ac&v=2&z=5&x=.33&y=.03) before choosing.
+
+```sh
+export THRUM_OFFLINE=1
+.venv/bin/python proof/83-body/h3_motion.py .cache/body83/sequence/short.json --count 5 --use control range gentle both
+.venv/bin/python proof/83-body/h3_localfit.py .cache/body83/sequence/short.json --count 5 --use elbows
+.venv/bin/python proof/83-body/h3_localfit.py .cache/body83/sequence/orbit/order.json --count 6 --use elbows
+```

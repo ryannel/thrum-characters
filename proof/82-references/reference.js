@@ -1,5 +1,5 @@
 import {editionIndex,edgeQuery,bodySampleQuery,patchQuery,groups,chapters,pairedDecision,regions,clamp,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery,subsets,paintRays,sumRays,openings,openingGuide,scoreOpening} from './state.js'
-import {nativeSampleQuery,comparePrompts,rearComparison,paintBodySources} from './state.js'
+import {nativeSampleQuery,comparePrompts,rearComparison,paintBodySources,jointWindow,regionChannel} from './state.js'
 const nativeReports=new Map()
 const $=id=>document.getElementById(id)
 const names=['a','b'],angles=['u','v'],channels=['l','r']
@@ -254,6 +254,9 @@ function draw(){
   if(!panels)return
   $('areas').setAttribute('aria-pressed',String(!!s.areas))
   $('pixels').setAttribute('aria-pressed',String(!!s.native))
+  const extremity=['Hand','Other hand','Feet'].includes(s.region)
+  $('follow').hidden=!extremity||!rows.some((r,i)=>r.kind==='body'&&frame(i)?.joints?.length===63)
+  $('follow').setAttribute('aria-pressed',String(!!s.follow))
   for(const b of $('regions').children)b.setAttribute('aria-pressed',String(b.textContent===s.region))
   for(const [i,p] of panels.entries()){
     if(!p.image)continue
@@ -287,6 +290,8 @@ function draw(){
       const box=f.placement?.[s[channels[i]]]||[0,0,...f.size]
       label[1]=(ratio*v.scale*box[2]/p.image.width).toFixed(2)+'×'
       if(f.form)label.push(f.angle.join('° / ')+'° · '+(s[channels[i]]==='design'?'Signed sheet':'Prescribed camera'))
+      else if(s.follow&&extremity&&f.joints?.length===63)label.push(jointWindow(f,s.region)?
+        ({Hand:'Right hand','Other hand':'Left hand',Feet:'Feet'})[s.region]+' · estimated position, check occlusion':'Low confidence · fixed window')
       else if(f.sample)label.push(f.sample.views[+s[channels[i]].startsWith('oblique')]+' · native window')
       else if(s[channels[i]].startsWith('mesh'))label.push('Mannequin · inferred')
       else if(f.rearRead&&s[channels[i]]==='textureMargin')label.push('Candidate colour · '+(100*f.rearRead.clear[10]).toFixed(2)+'%')
@@ -544,10 +549,11 @@ function showH3(){
     const choices=[['Colour','colour'],['Depth','nearDepth'],['Normals','nearNormal'],['Bend','nearBend']]
     for(const [label,ch] of choices){
       if(![0,1].every(k=>frame(k).images[ch]))continue
+      const active=rows.map((r,i)=>regionChannel(frame(i),s.region,ch))
       const b=button(tabs,'Both · '+label,()=>{
-        s.l=s.r=ch
+        ;[s.l,s.r]=active
         update().catch(fail)
-      },s.l===ch&&s.r===ch)
+      },s.l===active[0]&&s.r===active[1])
       b.title='Keep both selected views, marks, pan and zoom'
     }
   }
@@ -2120,7 +2126,19 @@ async function start(){
     $('sync').setAttribute('aria-pressed',String(!s.free))
     save()
   }
-  for(const r of regions)button($('regions'),r,()=>{reset(r);if(rows.some(row=>row.h3Study))showH3();draw()})
+  for(const r of regions)button($('regions'),r,()=>{
+    reset(r)
+    if(rows.some(row=>row.h3Study)){
+      const active=channels.map((ch,i)=>regionChannel(frame(i),s.region,s[ch]))
+      if(s.l!==active[0]||s.r!==active[1]){
+        ;[s.l,s.r]=active
+        update().catch(fail)
+        return
+      }
+      showH3()
+    }
+    draw()
+  })
   for(const row of rows){
     const p=document.createElement('p'),t=row.stats
     if(row.form){
@@ -2219,6 +2237,7 @@ async function start(){
   panels=[0,1].map(setup)
   $('areas').onclick=()=>{s.areas=s.areas?null:'1';draw()}
   $('pixels').onclick=()=>{s.native=s.native?null:1;s.z=s.Z=1;draw()}
+  $('follow').onclick=()=>{s.follow=s.follow?null:1;reset(s.region);draw()}
   $('reset').onclick=()=>{reset();clear();draw()}
   $('mark').onclick=()=>markMode(!mark)
   $('clear').onclick=()=>{clear();draw()}
@@ -2331,7 +2350,8 @@ async function showOrbit(current){
       num(order.verified.occupied)+' samples · one hollow sheet')
     put(stat,'p',i?'Earlier cameras unchanged at 1× and 2×':'Verified on reloaded geometry','high')
     const menu=put(overview,'nav')
-    link(menu,'Depth & normals ↗',compare('orbitSelected',c.name,c.name,'nearDepth','nearNormal'))
+    link(menu,'Depth & normals ↗',compare('orbitSelected',c.name,c.name,'depth','normal'))
+    link(menu,'Blue edges ↗',compare('orbitSelected',c.name,c.name,'nearDepth','nearNormal',{region:'Torso'}))
     if(i)link(menu,'Incoming view ↗',sculpt(order.locked[i-1],item,i))
     const lock=Math.min(i,8)
     link(menu,i===9?'Prior lock ↗':'Inspect lock ↗',sculpt(order.locked[lock],order.locked[9],lock,{mode:'errors',source:'mask'}))
@@ -2363,7 +2383,8 @@ async function showOrbit(current){
   group('Which views contribute colour?','The first six cover up to '+pct(coverage[k][2])+' of this surface. All ten reach '+pct(coverage[1023][2])+' and repeat '+pct(coverage[1023][3])+' in multiple cameras. Blue areas are excluded across all views. Fine marks can move between photos.',[
     ['First six vs ten',subsets(k,1023)],['Best six for colour',subsets(k,source.best[n].colour.mask)],
     ['Skin on unused views',compare('orbitChecks',site,site,'fine','obliqueFine')],
-    ['Hand fields',compare('orbitSelectedDetail','Front other hand','Front other hand','normal','nearNormal')]])
+    ['Hand fields',compare('orbitSelectedDetail','Front hand','Rear hand','nearNormal','nearNormal')],
+    ['Follow hand',compare('orbitSelected','Front','Rear','colour','colour',{region:'Hand',follow:1})]])
   const time=put(root,'div',null,'orbit-cost')
   put(time,'strong','GPU time on saved successes')
   put(time,'span','Six · '+span(cameras.slice(0,n)))

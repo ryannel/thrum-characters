@@ -35,6 +35,14 @@ Check lighting in the [front comparison](../../../proof/83-body/H3-TURN.md#front
 
 Compare against the donor and the last result separately. Check at matched eye spacing first, then at native resolution. A believable photograph can still be the wrong person. If the change improves skin but shifts the eyes, mouth or silhouette, keep it as a lighting study. Never count newly drawn speckles as measured texture.
 
+## Decide whether another image is worth it
+
+Use `THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_orbit_replay.py --check` and open [Orla’s camera study](http://127.0.0.1:5204/references/?orbit=9ec9fdc9eb374dbb2a025585870d3aa9a6149abfdac9e0cd9ad30eb023228b85) before buying more angles for this turn. Pick the observed problem in the native or sculpt inspector. Copy the marked link before changing inputs.
+
+Use [five cameras](../../../proof/83-body/ORBIT.md#can-we-drop-one-profile) for a quick body estimate when the arms, hands and both hips are visible. Orla’s front, left front oblique, rear, left profile and right front oblique nearly matched six on unused outlines. Include the opposite profile to check asymmetry, depth and normals. Inspect the other four photographs for additional skin, crown and underside visibility before including them in the shape fit. An outline win does not prove a face or hand matches. The warm-skin classifier is specific to this subject.
+
+Check the raw blue boundary and the fitted surface separately. A difference in limb depth across views can form a crease where the hollow front is smooth. Project native patches through the actual mesh and compare against a same-image round trip. If different angles lose correspondence, leave the fine pattern unverified. A clearer crop of the same pixels adds no independent evidence.
+
 ## Building a turn
 
 Run `.venv/bin/python proof/83-body/h3_orbit.py --plan`. The [subject file](../../../proof/83-body/orla-orbit.json) pins the appearance source, design height, requested bearings, attempts and selected images. Add `--view left45` or `--attempt shot_orla_left45_guide` to see the actual source order before a submission. The [first oblique](../../../proof/83-body/ORBIT.md#reproduce-the-first-control) kept the face recognisable but turned only about 33°. Use **Prompts** to compare the submitted text. Keep a new attempt on its own receipt.

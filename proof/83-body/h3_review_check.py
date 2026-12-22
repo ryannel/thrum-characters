@@ -72,13 +72,21 @@ def inspect(browser, url, path):
         orbit(page,args,path)
     else:
         have = parse_qs(urlsplit(page.url).query)
-        for k in ('a','b','keepA','keepB','mx','my','cause','note'):
+        for k in ('a','b','keepA','keepB','mx','my','cause','note','follow'):
             if k in args and args[k]!=have.get(k):
                 raise ValueError(f'Wrong reference {k} in {page.url}')
         for pair,selector in [('uv','.view'),('lr','.channel')]:
             for i,k in enumerate(pair):
                 if k in args and page.locator('select'+selector).nth(i).input_value()!=args[k][0]:
                     raise ValueError(f'Wrong active control {k} in {page.url}')
+        if args.get('follow')==['1'] and args.get('region')==['Hand']:
+            page.get_by_role('button',name='Both · Normals',exact=True).click()
+            page.wait_for_load_state('networkidle')
+            for i in range(2):
+                if page.locator('select.channel').nth(i).input_value()!='normal':
+                    raise ValueError('Hand shortcut clipped by the torso field')
+            page.screenshot(path=path.with_stem(path.stem+'-normals'))
+            page.goto(url,wait_until='networkidle')
     if errors:
         raise ValueError(errors)
     page.screenshot(path=path)

@@ -34,6 +34,8 @@ Read the [reference handoff](../../82-references/HANDOFF.md) for missing sources
 
 ## Rough subjects in /sculpt/
 
+For an [ordered body trial](http://127.0.0.1:5204/references/?orbit=9ec9fdc9eb374dbb2a025585870d3aa9a6149abfdac9e0cd9ad30eb023228b85) compare the incoming view with its immediate parent. Then use **Inspect lock** on each earlier camera. A perfect lock includes unchanged misses. Inspect the final stage from an unseen angle to find gaps and floating fragments. Check the separate closed estimate against the same photographic inputs and read the number of lost front hits before preferring it. For different camera orders use a comparison on the common unused photographs. See [the review and replay](../../83-body/ORBIT.md#the-camera-study-in-one-replay).
+
 Use the saved link and the two linked records. Verify the GLB keys, source, fit or withheld flag, camera set and displayed units. Keep the old URL. If a record or checksum is missing, name it and keep inspection open. For an older head link use the head procedure below.
 
 Check colour, mask, calibrated depth and normals on the same rays. For a mask-only comparison leave depth and normal agreement unknown. Turn the clay slightly and check the neighbouring registered camera. Free rotation leaves the evidence and measurements fixed. Mark the spot at the view you want to share. Put the visible symptom and possible cause in separate fields. Copy the link, then reopen it in a fresh session.

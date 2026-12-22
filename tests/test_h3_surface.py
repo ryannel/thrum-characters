@@ -15,8 +15,45 @@ with patch.object(sys,'path',[str(FOLDER),str(FOLDER.parents[1]/'pipeline'),*sys
     import h3_optics as optics
     import h3_refine as refine
     import h3_wrist as wrist
+    import h3_motion as motion
     from h3_cameras import Camera, orbit
     from depth.shell import surface
+
+
+class Forearms(unittest.TestCase):
+    def setUp(self):
+        size=(128,100)
+        self.view=SimpleNamespace(z=np.full(size,.04),valid=np.ones(size,bool),
+                                  camera=Camera(np.eye(3),200.,[50.,50.,0.]))
+        self.p=np.tile([0.,0.,0.],(12,1))
+        self.p[[0,2,10]]=[[30.,10.,0.],[30.,60.,0.],[30.,112.,0.]]
+        self.radius=np.full(len(self.p),.04)
+
+    def test_far_and_missing_joints_cannot_supply_a_depth_change(self):
+        w=np.zeros((12,3))
+        w[1,2]=.1
+        w[2,0]=.12
+        xy=self.view.camera.project(w)[:,:2]
+        confidence=np.ones(12)
+        confidence[4]=.2
+        xy[3,0]+=20.
+        _,error,ok=motion.measurements(self.view,w,self.radius,(xy,confidence))
+        self.assertEqual(list(ok[:5]),[False,True,True,False,False])
+        self.assertAlmostEqual(error[1,2],-.1)
+        self.assertAlmostEqual(error[3,0],.1)
+
+    def test_forearm_tapers_and_preserves_original_shoulder(self):
+        valid=np.zeros(12,bool)
+        valid[[0,2,10]]=1
+        error=np.tile([0.,0.,.03],(12,1))
+        d=motion.displacement(self.view,self.p,self.radius,error,valid,['forearms'])
+        self.assertEqual(d[30,30,2],0.)
+        self.assertLess(d[45,30,2],d[60,30,2])
+        self.assertAlmostEqual(d[60,30,2],.03)
+        self.assertAlmostEqual(d[81,30,2],.03)
+        self.assertEqual(d[81,90,2],0.)
+        with self.assertRaises(ValueError):
+            motion.align(self.view,self.p,self.radius,error,valid,depth=1.1)
 
 
 class Hands(unittest.TestCase):

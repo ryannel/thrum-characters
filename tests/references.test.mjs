@@ -1,8 +1,34 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {nativeSampleQuery,comparePrompts,rearComparison,paintBodySources} from '../proof/82-references/state.js'
+import {nativeSampleQuery,comparePrompts,rearComparison,paintBodySources,jointWindow,regionChannel} from '../proof/82-references/state.js'
 import {editionIndex,edgeQuery,bodySampleQuery,patchQuery,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery,pairedDecision,subsets,sumRays,paintRays,openingGuide,scoreOpening} from '../proof/82-references/state.js'
+
+test('body region shortcuts use fields that contain the requested region',()=>{
+  const f={images:{normal:'a',nearNormal:'b',depth:'c',nearDepth:'d'},joints:[1]}
+  assert.equal(regionChannel(f,'Feet','nearNormal'),'normal')
+  assert.equal(regionChannel(f,'Hand','nearDepth'),'depth')
+  assert.equal(regionChannel(f,'Face','nearNormal'),'normal')
+  assert.equal(regionChannel(f,'Hips','nearNormal'),'nearNormal')
+  assert.equal(regionChannel({...f,window:{}},'Fit','nearNormal'),'nearNormal')
+  assert.equal(regionChannel(f,'Other hand','colour'),'colour')
+})
+
+test('a joint window follows the same hand when it changes sides in the frame',()=>{
+  const photo=rear=>({size:[1000,1500],box:[100,100,800,1300],joints:Array.from({length:63},(_,i)=>
+    [((i>=42)!==rear?825:175),700+4*(i%21),.9])})
+  const a=photo(false),b=photo(true)
+  assert.deepEqual(focus(a,'Hand','body'),focus(b,'Hand','body'))
+  assert.equal(focus(a,'Hand','body',true)[0],175)
+  assert.equal(focus(b,'Hand','body',true)[0],825)
+  assert.equal(focus(b,'Other hand','body',true)[0],175)
+  b.joints.forEach(p=>p[2]=.12)
+  assert.equal(jointWindow(b,'Hand'),null)
+  assert.deepEqual(focus(b,'Hand','body',true),focus(b,'Hand','body'))
+  const state=parse('?follow=1&region=Hand&on=a&mx=124&my=138&note=thumb')
+  assert.deepEqual(parse(url(state)),state)
+  assert.throws(()=>parse('?follow=other'))
+})
 
 test('body coverage retains both ten-camera masks and the exact marked ray',()=>{
   const saved=parse('?u=Low&v=Low&keepA=0&keepB=1023&on=b&mx=501&my=1234&z=2.5&note=crease')
