@@ -105,6 +105,26 @@ def verify(browser):
     ready()
     assert query()["versus"]=="detail" and query()["run"]==pins[first]["choice"]
     copy_and_open()
+    if "tangent-study" in pins:
+        p.locator("#area").click()
+        ready()
+        if first!="tangent-study":
+            choose("tangent-study")
+        for label,zoom in (("Compare nose",31),("Check nose normals",31),
+                            ("Compare finger",38),("Compare toes",18)):
+            p.locator("#inspectBody summary",has_text="Fine detail · extra creases").click()
+            p.get_by_role("button",name=label,exact=True).click()
+            ready()
+            assert query()["run"]=="tangent" and query()["z"]==str(zoom),query()
+            if "normals" in label:
+                assert query()["source"]==query()["mode"]=="normal" and query()["crop"]=="1",query()
+            else:
+                assert query()["versus"]=="corner" and query()["light"]=="60",query()
+            if zoom==31:
+                copy_and_open()
+            if zoom!=18:
+                p.locator("#area").click()
+                ready()
     if "diagonal-study" in pins:
         p.locator("#area").click()
         ready()

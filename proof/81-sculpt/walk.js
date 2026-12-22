@@ -123,9 +123,10 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
   const base=p.geometry?.follow
   const valid=a=>Array.isArray(a)&&a.length===4&&a.every(Number.isFinite)
   const diagonal=!!p.fans?.corner?.diagonal
-  const additions=diagonal?['cycle','length','corner']:p.fans?['lines','corners','average','cycle']:p.changes?['facing','lines']:[]
+  const blend=!!p.fans?.tangent?.blend
+  const additions=blend?['cycle','corner','linear','tangent']:diagonal?['cycle','length','corner']:p.fans?['lines','corners','average','cycle']:p.changes?['facing','lines']:[]
   const controls=p.fans?['follow']:['follow','fixed','local','split']
-  if(choice!==(diagonal?'corner':p.fans?'cycle':p.changes?'lines':'split')||p.nativePixels!==w*h||!count(base?.boundaryVertices)||!base.boundaryVertices||
+  if(choice!==(blend?'tangent':diagonal?'corner':p.fans?'cycle':p.changes?'lines':'split')||p.nativePixels!==w*h||!count(base?.boundaryVertices)||!base.boundaryVertices||
      !count(base.vertices)||base.vertices<=base.boundaryVertices||p.probes?.length!==4||
      !p.probes.every(a=>valid(a)&&a[0]>=0&&a[0]<a[1]&&a[1]<=w&&a[2]>=0&&a[2]<h))
     throw Error('Missing fold locations')
@@ -142,7 +143,7 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
   }
   if(diagonal){
     const ref=p.fans.cycle
-    for(const name of ['corner','length']){
+    for(const name of blend?['corner']:['corner','length']){
       const m=p.fans[name],a=m?.diagonal
       if(a?.method!==name||a.fixed!==p.geometry.cycle.vertices||
           !count(a.cells)||!count(a.flipped)||a.flipped<1||!count(a.protected)||
@@ -153,6 +154,7 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
     }
     for(const name of order){
       const f=p.fans[name],q=f?.directions,r=f?.dense
+      if(blend)checkTransfer(p,name,count)
       if(!q||!r||!count(r.count)||!r.count||r.count!==ref.dense.count||r.within?.length!==3||
           !r.within.every((v,i)=>count(v)&&v<=r.count&&(!i||v>=r.within[i-1]))||
           ![r.median,r.mean].every(v=>Number.isFinite(v)&&v>=0&&v<=180)||
@@ -192,6 +194,25 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
            field==='repeated'&&!Number.isFinite(r.projection))
           throw Error('Missing comparison of local changes')
       }
+    }
+  }
+}
+
+function checkTransfer(p,name,count){
+  const f=p.fans[name],base=p.fans.corner
+  if(['tangent','linear'].includes(name)&&(!count(f?.changed)||!f.changed||
+      f.changed>p.geometry.corner.vertices||p.geometry[name].vertices!==p.geometry.corner.vertices||
+      JSON.stringify(f.dense)!==JSON.stringify(base.dense)))
+    throw Error('A detail adjustment changed the body grid')
+  for(const key of ['head','hand0','hand1','foot0','foot1']){
+    for(const field of ['quiet','repeated','transition',...(key==='head'?['nose']:[])]){
+      const g=f?.blend?.[key]?.[field]
+      if(!count(g?.count)||!g.count||g.count!==base.blend?.[key]?.[field]?.count||
+         !count(g.seen)||g.seen>g.count||
+          (['quiet','repeated'].includes(field)?
+            !count(g.within2)||g.within2>g.seen:
+            !count(g.large)||g.large>g.seen||!count(g.slight)||g.slight>g.seen||!Number.isFinite(g.p99)))
+        throw Error('Invalid comparison of secondary folds')
     }
   }
 }

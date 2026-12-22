@@ -1409,6 +1409,38 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         versus:fans.corner?'cycle':'lines',mode:'errors',err:'fan',band:b})
     })
   }
+  function blendChecks(root){
+    const group=el(root,'details',null,'coverCheck')
+    const fans=front.pairs.fans
+    const sum=(k,part,field)=>['head','hand0','hand1','foot0','foot1']
+      .reduce((n,area)=>n+fans[k].blend[area][part][field],0)
+    const key=flow.run
+    el(group,'summary','Fine detail · extra creases under the nose')
+    el(group,'p','Fading an edit in depth can add a second ridge. Count where the surface bends more than either crop predicts, by over 5° equivalent. Check the same skin below the nose in every trial.')
+    const table=el(group,'table',null,'accuracy')
+    const head=el(table,'tr')
+    for(const s of ['Method','Nose','All edges','Folds kept'])el(head,'th',s)
+    for(const id of new Set(['corner','linear','tangent',key])){
+      const tr=el(table,'tr')
+      if(id===key)tr.setAttribute('aria-current','step')
+      el(tr,'th',front.methods[id].label)
+      for(const value of [fans[id].blend.head.nose.large,sum(id,'transition','large'),sum(id,'repeated','within2')])
+        el(tr,'td',number(value))
+    }
+    el(group,'p','The edges column checks '+number(sum(key,'transition','count'))+' samples where crop weight changes. Fewer extra bends are better. The last column counts matches within 2° equivalent at '+number(sum(key,'repeated','count'))+' repeated bends. Both crops share a photograph.')
+    const bar=el(group,'nav',null,'bands')
+    function view(label,x,y,z,region,mode='clay'){
+      button(bar,label,()=>{
+        $('inspector').close()
+        chooseMethod(front.choice,{...probeView(front,'lid'),x,y,z,region,versus:'corner',light:60,mode,
+          ...(mode==='normal'?{before:false,versus:'',crop:true,source:'normal'}:{})})
+      })
+    }
+    view('Compare nose',.005,-.373,31,'head')
+    view('Check nose normals',.005,-.373,31,'head','normal')
+    view('Compare finger',-.38059,-.07937,38,'hand0')
+    view('Compare toes',.219,.454,18,'foot0')
+  }
   function cropChecks(root){
     const q=front.pairs.fans[flow.run].directions
     const group=el(root,'details',null,'coverCheck')
@@ -1551,6 +1583,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
           (r.measuredMissing?number(r.measuredMissing)+' had predictions and count as misses in every column.':
           'All measured points remain on the surface.'))
       }
+      if(front.pairs?.fans?.[flow.run]?.blend)blendChecks(root)
       if(front.pairs?.fans?.[flow.run]?.directions)cropChecks(root)
       if(front.pairs?.fans)adjacentChecks(root)
       depthChecks(root)

@@ -71,7 +71,7 @@ def region(name, box, shape, points, nearest):
     return weight
 
 
-def refine(study, start, support, ring, *, subdivide, evidence=None):
+def refine(study, start, support, ring, *, subdivide, evidence=None, transfer=None):
     """Fit true face normals to registered observations inside five parts.
 
     Keep the contact split, working camera, one open sheet, all original
@@ -140,16 +140,22 @@ def refine(study, start, support, ring, *, subdivide, evidence=None):
         else:
             target = unit(.6*tight+.15*frame+.25*coarse)
         ok = np.linalg.norm(target,axis=1)>.75
-        target[~ok] = face_geometry(old,tri)[0][~ok]
+        previous = face_geometry(old,tri)[0]
+        target[~ok] = previous[~ok]
+        if transfer is not None:
+            # Interpolate the requested directions before integration. A
+            # second fade on height would introduce a derivative of its own.
+            target = transfer(previous,target,w[tri].mean(axis=1))
         area = projective.coefficients(p,tri,cam)[1]
         confidence = pinned.area_weighted(tri,area,len(old))+25*(1.-w)**4
         axial = cam.project(old)[:,2]
         reach = .0016 if name.startswith("hand") else .0025
         fit = projective.objective(p,tri,cam,axial,axial,axial,confidence,target,
                                    length=reach,gain=0.)
-        fit.area *= w[tri].mean(axis=1)*ok
+        fit.area *= w[tri].mean(axis=1)*ok if transfer is None else ok
         heights,trace = pinned.solve(fit,free)
-        delta = w*.00075*np.tanh((heights-axial)/.00075)
+        gain = w if transfer is None else 1.
+        delta = gain*.00075*np.tanh((heights-axial)/.00075)
         next_xyz = cam.unproject(np.column_stack([p,axial+delta]))
         xyz[ids[free]] = next_xyz[free]
         changed[ids[free]] = True
