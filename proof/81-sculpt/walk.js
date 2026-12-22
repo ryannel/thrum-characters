@@ -56,7 +56,12 @@ function frontWorkflow(report,run){
        r[k].some((n,i)=>!Number.isInteger(n)||n<0||n>r.valid||i&&r[k][i-1]>n)))
       throw Error('Invalid front measurement')
   }
-  if(front.sensors)checkSensors(front.sensors)
+  if(front.sensors){
+    checkSensors(front.sensors)
+    const ref=front.sensors.residual
+    if(ref&&(!order.includes(ref.method)||methods[ref.method].build!==ref.build))
+      throw Error('Different mesh in sampling control')
+  }
   const stage=name=>{
     const t=methods[name]
     return {index:1,name:'Front',job:'blend48',build:t.build,parent:null,previous:0,method:name,
@@ -66,7 +71,7 @@ function frontWorkflow(report,run){
     front,baseline:stage('previous')}
 }
 
-function checkSensors({order,items,source,size}){
+function checkSensors({order,items,source,size,residual}){
   if(!digest(source)||!Array.isArray(order)||!order.length||!items||
      order.length!==Object.keys(items).length||new Set(order).size!==order.length)
     throw Error('Missing front map set')
@@ -88,7 +93,8 @@ function checkSensors({order,items,source,size}){
       }
       if(!r||
        ![r.width,r.height].every(n=>Number.isSafeInteger(n)&&n>0&&n<=16384)||
-       !item.windows&&Math.abs(r.width*1.5-r.height)>1||!r.images?.depth||!r.images?.slope||
+       !item.windows&&Math.abs(r.width*1.5-r.height)>1||!r.images?.depth||
+       (residual?!r.images.normal||item.windows||r.images.slope:!r.images.slope)||
        Object.entries(r.images).some(([kind,file])=>!['depth','normal','slope'].includes(kind)||
           !/^[a-f0-9]{64}\.png$/.test(file)))throw Error('Invalid front map')
     }

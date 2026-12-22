@@ -32,6 +32,33 @@ export THRUM_OFFLINE=1
 .venv/bin/python -m unittest tests/test_body_front_folds.py tests/test_body_front_occlusion.py
 ```
 
+
+## How much error comes from sampling an edge?
+
+[Depth at the arm](http://127.0.0.1:5204/sculpt/?walk=18f4611942ae0870bcf8005ca256ced1403526982598062f49c1fa02369abde1&run=folds&page=inputs&sensor=self&peer=depth&against=observed&field=depth&region=torso&x=0.1276634&y=-0.2076231&z=18) · [Normals](http://127.0.0.1:5204/sculpt/?walk=18f4611942ae0870bcf8005ca256ced1403526982598062f49c1fa02369abde1&run=folds&page=inputs&sensor=self&peer=normal&against=observed&field=normal&region=torso&x=0.1276634&y=-0.2076231&z=18) · [Grid comparison](http://127.0.0.1:5204/sculpt/?walk=18f4611942ae0870bcf8005ca256ced1403526982598062f49c1fa02369abde1&run=folds&page=inputs&sensor=matched&peer=depth&against=observed&field=depth&region=torso&x=0.1276634&y=-0.2076231&z=18) · [Numbers](http://127.0.0.1:5204/sculpt/?walk=18f4611942ae0870bcf8005ca256ced1403526982598062f49c1fa02369abde1&run=folds&page=inputs&sensor=self&peer=depth&against=observed&field=depth&region=torso&x=0.1276634&y=-0.2076231&z=18&panel=details&qa=0c5162a231910af767001da66fc65b411c8a19bf8ae213d4de200647c4160e2e)
+
+The arm in front of the chest has two different heights on either side of one edge. The original measurements occupy a 682 × 1,023 grid. Registration estimates the intermediate values on a 1,364 × 2,046 grid. Even a perfect input with a 120 mm step acquires 30 mm of error on the two rays either side of it in [a known example](../../tests/test_body_front_footprint.py).
+
+Keep all 645,092 measured rays and the **Four edges** export fixed. The [forward check](h3_front_footprint.py) reproduces the saved registration from the original arrays, including holes and direction normalisation. Then it renders the verified GLB at the smaller camera. Average visible samples within each pixel and register those simulated measurements back with precisely the same code. The depth units are relative to the design height. No filter or correction touches the observations, mesh or original score.
+
+| Samples per coarse pixel | Missing after registration | Over 20 mm vs original | Over 20 mm vs same mesh | Large in both original and self test, same sign |
+| --- | ---: | ---: | ---: | ---: |
+| Direct triangles | 0 | 274 | 0 | — |
+| One central ray | 174 | 186 | 81 | 45 |
+| 2 × 2 | 0 | 140 | 111 | 70 |
+| 4 × 4 | 0 | 152 | 123 | 83 |
+
+Missing rays are separate from the threshold counts. A single central ray misses 88 points on the native grid. A 2 × 2 pattern uses the exact registered pixel centres. At 4 × 4, 110 of the 123 large self errors occur along the two arms. The median for all rays is only 0.0143 mm. The corresponding direction test has 125 errors over 25°, against 349 on the real predictions.
+
+The two denser controls reproduce 59 of the same original outliers. All three reproduce 36. None of the shared errors has the opposite sign. These are sensitive to sampling. The real predictor's footprint is unknown. We cannot subtract a fixed number of errors, assert that the cut is correct or claim an exact fit. The diagonal component in **Original error** is absent from **Sampling only**. See the [four positions](front-phase-maps.json) for the separate range problem.
+
+```sh
+THRUM_OFFLINE=1 .venv/bin/python -m unittest tests/test_body_front_footprint.py
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_sampling_review.py --check
+```
+
+The second command regenerates the [maps](front-sampling-maps.json) and checks the [measurements](front-footprint.json) offline. Use the same command without `--check` to recreate a missing map report from the saved private inputs and mesh. **Original error** compares triangles to observations, **Sampling only** compares the triangles to their own resampled values, and **Matched grid** compares the resampled values to observations. All use the original bands. Black is unmeasured.
+
 ## Do more source pixels fix a smooth face?
 
 [Eye at two source sizes](http://127.0.0.1:5204/sculpt/?walk=8b8d4c375d43d82369a7b506793e6ef4a19f1ea3874baeb88feb18506aafa3d6&run=bounded&page=inputs&sensor=div1&field=normal&peer=normal&against=div8&region=head&x=-0.0248580&y=-0.4029356&z=20) · [Hands](http://127.0.0.1:5204/sculpt/?walk=8b8d4c375d43d82369a7b506793e6ef4a19f1ea3874baeb88feb18506aafa3d6&run=bounded&page=inputs&sensor=div1&field=normal&peer=normal&against=div8&region=hand0&x=-0.3535156&y=0.0409564&z=10) · [Smaller field of view](http://127.0.0.1:5204/sculpt/?walk=8b8d4c375d43d82369a7b506793e6ef4a19f1ea3874baeb88feb18506aafa3d6&run=bounded&page=inputs&sensor=tight&field=normal&peer=normal&against=div1&region=head&x=-0.0248580&y=-0.4029356&z=20) · [Measurements](front-response.json).

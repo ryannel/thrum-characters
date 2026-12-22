@@ -469,6 +469,7 @@ export async function workspace(query,fail,qualityPin){
       'Drag photo to pan · drag sculpt to orbit · scroll to zoom'
     $('guideLine').textContent=s.err&&pinned()&&ready&&!marking?'Mark · '+probe(errors[1].codes,f.shape,s.mx,s.my):hint
     $('fieldLegend').textContent=s.conflict?'Gold >10° apart · Teal ≤10° · Dark unscored':
+      sensor()&&sensors.residual?'Depth · red closer, violet farther    /    Angle · gold    /    Brighter means larger error':
       sensor()&&(s.field==='slope'||s.peer==='slope')?'Slopes from adjacent native depth samples':
       sensor()&&s.field==='normal'?'Camera normals · red faces left':
       s.err==='depth'?'Red closer · Purple farther · Blue missing · Orange outside':
@@ -615,7 +616,7 @@ export async function workspace(query,fail,qualityPin){
       const chooser=$('leftMap')
       chooser.add(new Option('Photo',''))
       chooser.add(new Option('Target','target'))
-      chooser.add(new Option('Same model','same'))
+      chooser.add(new Option(sensors.residual?'Same comparison':'Same model','same'))
       for(const key of sensors.order)chooser.add(new Option(sensors.items[key].label,'map-'+key))
       chooser.onchange=()=>{
         const key=chooser.value
@@ -1252,7 +1253,7 @@ export async function workspace(query,fail,qualityPin){
         el(root,'p',item.note)
       }
       el(root,'p',sensors.explanation||'Slopes come from adjacent depth samples on the native grid. A single scale and offset align depth to the original estimate. Nano slopes use the requested scale. The displayed depth range can vary between models.')
-      el(root,'p','The tests compare predictions on this same photo. Neither the original field nor a second reading is physical ground truth. The sculpt scores stay tied to the original registered targets.')
+      el(root,'p',sensors.residual?'The original quality check compares the unmodified mesh with the registered predictions. Similar patterns in the simulation suggest a sampling effect. They cannot establish true depth.':'The tests compare predictions on this same photo. Neither the original field nor a second reading is physical ground truth. The sculpt scores stay tied to the original registered targets.')
       return
     }
     const sample=detailSample()

@@ -60,6 +60,28 @@ test('full-frame map links preserve the exact pair, zoom and mark and keep score
     assert.throws(()=>workflow(report,'clean'))
   }
 })
+test('simulated residuals use the pinned mesh, depth and normals and no slope field',()=>{
+  const report=structuredClone(alternatives)
+  const images={depth:hash(4)+'.png',normal:hash(5)+'.png'}
+  const item={width:1364,height:2046,label:'Sampling only',images}
+  const residual={method:'clean',build:report.front.methods.clean.build}
+  const series=report.front.sensors={source:hash(1),order:['self'],items:{self:item},residual}
+  const front=workflow(report,'clean')
+  const url='?walk='+hash(9)+'&run=clean&page=inputs&sensor=self&peer=depth&field=normal'
+  const state=parseWalk(url,front,0)
+  assert.deepEqual(parseWalk(walkURL(state),front,0),state)
+  assert.throws(()=>parseWalk(url.replace('normal','slope'),front,0))
+  for(const key of [null,{method:'bad',build:residual.build},{method:'clean',build:hash(9)}]){
+    series.residual=key
+    assert.throws(()=>workflow(report,'clean'))
+  }
+  series.residual=residual
+  for(const bad of [{depth:images.depth},{...images,slope:hash(6)+'.png'}]){
+    item.images=bad
+    assert.throws(()=>workflow(report,'clean'))
+  }
+})
+
 test('paired native windows must agree with their own registered size on each side',()=>{
   const report=structuredClone(alternatives)
   const images={depth:hash(4)+'.png',normal:hash(5)+'.png',slope:hash(6)+'.png'}
