@@ -1198,6 +1198,30 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       '&run=folds&page=inputs&sensor=self&peer=depth&against=observed&field=depth&region=torso&x=0.1276634&y=-0.2076231&z=18')
     a.className='samplingLink'
   }
+  function jawEvidence(root){
+    const j=front.jaw,{strip,follow}=j.methods
+    const group=el(root,'details',null,'coverCheck')
+    el(group,'summary','Under the chin · compare the join')
+    el(group,'p','The full frame and tight head both show a drop below the chin. The narrow join is inferred. Orbit the mesh to check for ridges.')
+    const bar=el(group,'nav',null,'bands')
+    for(const [label,yaw,versus] of [['Compare jaw',0,'paired'],['Rotate jaw',35,'strip']]){
+      button(bar,label,()=>{
+        $('inspector').close()
+        chooseMethod('follow',{...probeView(front,'jaw'),yaw,versus})
+      })
+    }
+    const selected=j.methods[flow.run]??follow
+    const label=selected===follow?front.methods.follow.label:trial().label
+    el(group,'p',label+' · '+number(selected.points)+' measured points near the jaw. All counts here use 1 mm and 5°.')
+    info(group,'Both',number(selected.both)+' / '+number(selected.points))
+    info(group,'Directions over 25°',number(selected.angleOver25))
+    info(group,'Both including the outer edge',number(selected.extended.both)+' / '+number(selected.extended.points))
+    info(group,'Wider head at 5°',number(selected.raw.within5)+' / '+number(selected.raw.count))
+    info(group,'After the same rotation',number(selected.aligned.within5)+' / '+number(selected.aligned.count))
+    el(group,'p','Across the join, the 95th percentile of the angle to the traced curve drops from '+
+      strip.tangentDegrees[1].toFixed(2)+'° to '+follow.tangentDegrees[1].toFixed(2)+
+      '°. The '+number(follow.inferred)+' new vertices have no measured support. The native outline is unchanged from Closer range.')
+  }
   function faceEvidence(root){
     const r=front.relief,{locally,confirm,joint}=r.methods
     const local=(front.optics?r.methods.detail:locally).spots.centre
@@ -1227,9 +1251,9 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     el(root,'p','These are checks for colour leaking into shape. The photograph cannot verify individual pores.')
     const orig=front.contradictions[1],offset=r.offsetChecks[1],meas=r.methods[flow.run]
     el(root,'h3','Why is the front still open?')
-    el(root,'p','On the original triangle grid, at least '+number(orig.incompatible)+' of '+number(orig.inside)+
-      ' interior samples cannot match both depth within 1 mm and normals within 5°. Reading each ray at four offsets lowers that minimum to '+
-      number(offset.incompatible)+'. The table above keeps the original targets.')
+    el(root,'p','If every original grid depth stays within 1 mm, '+number(orig.incompatible)+' of '+number(orig.inside)+
+      ' interior samples cannot reach 5° on any incident triangle. With the four-offset mean this check flags '+
+      number(offset.incompatible)+'. Splitting cells or accepting a depth miss changes the constraint.')
     info(root,'Within 1 mm of the four readings’ mean',areaText(meas.height.offset.within1/meas.height.valid))
   }
   function coverChecks(root){
@@ -1364,6 +1388,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     }
     el(root,'h3',trial().label)
     el(root,'p',trial().note)
+    if(front.jaw)jawEvidence(root)
     if(front.edges)coverChecks(root)
     if(front.relief)faceEvidence(root)
     if(front.consistency||front.wider)windowChecks(root)

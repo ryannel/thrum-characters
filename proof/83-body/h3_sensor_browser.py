@@ -105,7 +105,20 @@ def verify(browser):
     ready()
     assert query()["versus"]=="detail" and query()["run"]==pins[first]["choice"]
     copy_and_open()
-    print("Verified pinned reports, score links, photo mark, error spot and two facial probes.")
+    if "jaw-study" in pins:
+        p.locator("#area").click()
+        ready()
+        choose("jaw-study")
+        for label,yaw,comparison in [("Compare jaw",0,"paired"),("Rotate jaw",35,"strip")]:
+            p.locator("#inspectBody summary",has_text="Under the chin").first.click()
+            p.get_by_role("button",name=label,exact=True).click()
+            ready()
+            assert query()["run"]=="follow" and query()["versus"]==comparison
+            assert float(query().get("yaw",0))==yaw and query()["z"]=="13"
+            copy_and_open()
+            p.locator("#area").click()
+            ready()
+    print("Verified pinned reports, score links, photo mark, error spot and facial probes.")
     context.close()
 
 

@@ -398,8 +398,8 @@ function measuredFront(order=['previous','joint','locally','confirm'],choice='co
   Object.assign(front,{order,choice,methods:{},
     sensors,relief,samples:hash(7),wider:{},contradictions:[{},constraint]})
   for(const [i,name] of front.order.entries()){
-    const build=hash(i+1),mesh=hash(4-i)+'.glb'
-    front.methods[name]=firstTrial(build,hash(i+4))
+    const build=hash(i+1),mesh=hash(((20-i)%16).toString(16))+'.glb'
+    front.methods[name]=firstTrial(build,hash((i+4).toString(16)))
     front.wider[name]={build,mesh,regions:Object.fromEntries(
       ['head','hand0','hand1','foot0','foot1'].map(id=>[id,win]))}
     relief.methods[name]={build,mesh,spots:{centre:{n:2,median:.2,negative:1}},
@@ -474,6 +474,36 @@ test('camera comparisons check projection, held slopes and exported depths toget
     const bad=structuredClone(r)
     mutate(bad)
     assert.throws(()=>checkRecord(flow,1,bad))
+  }
+})
+
+test('the jaw comparison uses its own measured centre, counts and exported surfaces',()=>{
+  const project=measuredFront(['previous','body','narrow','detail','paired','continuous','strip','follow'],'follow')
+  const f=project.front
+  const slope={count:20,parallel:8,candidate:2}
+  const camera={scale:1024,inverse_distance:.25,center:[30,42]}
+  f.optics={camera,factor:.5,focal:2048,parallelReport:hash(1),parallelMethod:'fingers',
+    held:70,slopes:{toes:slope,all:slope},parallelPx:[4,7],pinholePx:[1,3],charts:{}}
+  for(const key of f.order){
+    f.balance[key].measuredMissing=0
+    f.optics.charts[key]={valid:12,fitted:hash(7),intended:hash(8),maxUm:.62,changed:5,front:14}
+  }
+  const jaw=f.jaw={point:[.01,-.31],radius:10,nativePixels:24000000,report:hash(2),methods:{}}
+  const part={points:8,both:3,normal:5,depth:4,angleOver25:1,depthOver5:2}
+  for(const key of ['continuous','paired','strip','follow']){
+    jaw.methods[key]={...part,extended:{...part,points:10},mesh:f.balance[key].mesh,
+      raw:{count:11,within5:1},aligned:{count:11,within5:8},nativeChanges:0,outsideChanges:0,
+      tangentDegrees:[1,2,3],inferred:6,gapMm:[1,3,5]}
+  }
+  const flow=workflow(project,'follow')
+  const base=parseWalk('?walk='+hash(9)+'&run=follow&mode=clay',flow,0)
+  const state=parseWalk(walkURL({...base,...probeView(f,'jaw')}),flow,0)
+  assert.deepEqual([state.x,state.y,state.versus,state.z],[.01,-.31,'paired',13])
+  for(const change of [r=>r.mesh=f.balance.strip.mesh,r=>r.nativeChanges=2,
+    r=>r.extended.both=8,r=>r.gapMm[0]=0,r=>r.raw.count=13]){
+    const bad=structuredClone(project)
+    change(bad.front.jaw.methods.follow)
+    assert.throws(()=>workflow(bad,'follow'),/jaw/)
   }
 })
 

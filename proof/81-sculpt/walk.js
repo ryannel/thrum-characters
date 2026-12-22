@@ -91,6 +91,7 @@ function frontWorkflow(report,run){
   if(front.relief)checkRelief(front)
   if(front.edges)checkEdges(front)
   if(front.balance)checkBalance(front)
+  if(front.jaw)checkJaw(front)
   const job=front.job??'blend48'
   if(typeof job!=='string'||!/^[a-z][a-z0-9_]{0,40}$/.test(job))throw Error('Missing front job')
   const stage=name=>{
@@ -100,6 +101,27 @@ function frontWorkflow(report,run){
   }
   return {count:1,stages:[stage(run)],run,subject:report.subject,native:studies.orbitSelected,
     front,baseline:stage('previous')}
+}
+
+function checkJaw({jaw,balance,choice,sensors}){
+  const atMost=(v,n)=>Number.isSafeInteger(v)&&v>=0&&v<=n
+  const base=jaw.methods?.paired
+  if(!balance||!base||choice!=='follow'||!digest(jaw.report)||jaw.radius!==10||
+     jaw.nativePixels!==sensors.size[0]*sensors.size[1]||jaw.point?.length!==2||
+     !jaw.point.every(x=>Number.isFinite(x)&&Math.abs(x)<.5)||!base.points||!base.raw?.count||
+     Object.keys(jaw.methods).length!==4)throw Error('Missing jaw checks')
+  for(const key of ['paired','continuous','strip','follow']){
+    const r=jaw.methods[key]
+    if(!r||!balance[key]||balance[key].mesh!==r.mesh||r.nativeChanges!==0||r.outsideChanges!==0||
+       r.points!==base.points||!atMost(r.points,balance[key].valid)||r.extended?.points!==base.extended?.points||
+       !atMost(r.points,r.extended?.points)||!atMost(r.extended?.points,balance[key].valid)||
+       ![r,r.extended].every(v=>['normal','depth','depthOver5','angleOver25'].every(k=>atMost(v[k],v.points))&&
+         atMost(v.both,Math.min(v.normal,v.depth))&&v.both>=v.normal+v.depth-v.points)||
+       ![r.raw,r.aligned].every(v=>v?.count===base.raw.count&&atMost(v.within5,v.count))||
+       (['strip','follow'].includes(key)&&(!r.inferred||r.tangentDegrees?.length!==3||
+         !r.tangentDegrees.every(v=>Number.isFinite(v)&&v>=0&&v<=180)||!(r.gapMm?.[0]>0))))
+      throw Error('Invalid jaw comparison')
+  }
 }
 
 function checkBalance({order,methods,balance,wider,relief,edges}){
@@ -220,6 +242,11 @@ function checkRelief({order,methods,wider,relief,sensors,choice,contradictions,b
 export function probeView(front,part){
   const {relief,sensors:{size:[w,h]}}=front
   let x,y,z,versus
+  if(part==='jaw'&&front.jaw){
+    return {run:front.choice,page:'sculpt',before:true,versus:'paired',mode:'clay',source:'source',light:35,
+      region:'head',x:front.jaw.point[0],y:front.jaw.point[1],z:13,yaw:0,pitch:0,mx:null,my:null,cause:'',note:'',
+      changes:false,err:'',crop:false,conflict:false,raw:false,panel:'',pin:false}
+  }
   if(part==='forehead'){
     const [a,b,c,d]=relief.box
     const mean=i=>relief.selectedXY.reduce((s,p)=>s+p[i]+.5,0)/relief.selectedXY.length

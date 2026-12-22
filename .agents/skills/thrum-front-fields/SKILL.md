@@ -27,6 +27,8 @@ Use [Orla · Front study](../../../proof/83-body/FRONT.md#compare-the-five-front
 
 For the [fitted camera and triangle solve](../../../proof/83-body/PLANES.md), compare Closer range with Short reach on the same camera. Read Both at the tightest band, then check the lid turn and the reserved wider direction before and after the fixed tilt correction. A gain in depth agreement can conceal a loss of local form. Orbit below the chin to expose a stretched bridge.
 
+At a [depth step below the chin](../../../proof/83-body/JAW.md), require a second observation of the step location before changing the triangulation. Fit the slopes on each side. Keep the connecting strip unsupported. Check depth order after export, all native silhouette decisions and the outer ring of the fit. In **Quality → Under the chin**, use **Rotate jaw** to expose sawtooth errors hidden from the front.
+
 ## Find the first place the detail disappears
 
 1. Open **References → Photo** at **1∶1**. Confirm **Original** below the image. Pick two close features, e.g. the upper lid fold and lid edge. Mark the source pixel and reopen **Copy link**. Record the spacing in source pixels and in samples at the model input. Verify the finger and thigh gaps at that size.
