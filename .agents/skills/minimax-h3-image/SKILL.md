@@ -37,7 +37,7 @@ Compare against the donor and the last result separately. Check at matched eye s
 
 ## Decide whether another image is worth it
 
-Use `THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_shortlist.py --check` and open [Orla’s camera study](http://127.0.0.1:5204/references/?orbit=1c72c41fa0a535d7910ac94c2ee53552279254d2fc24dd00c4f0fbc261fb092e) before buying more angles for this turn. Compare the score for the affected region on the same unused photographs. Inspect the corresponding native pixels and closed fit. Copy the marked link before changing inputs.
+Use `THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_feet.py --check` and open [Orla’s camera study](http://127.0.0.1:5204/references/?orbit=5023ec80162c16d1d502b417185ce989f3331eda7f604ca1d2f92fea7dc69254) before buying more angles for this turn. Compare the score for the affected region on the same unused photographs. Inspect the corresponding native pixels and closed fit. Copy the marked link before changing inputs. For foot errors, [test the lens and toe crops](../../../proof/83-body/ORBIT.md#what-the-feet-reveal) before buying a new angle.
 
 Use [five cameras](../../../proof/83-body/ORBIT.md#can-we-drop-one-profile) for a quick body estimate when the arms, hands and both hips are visible. Orla’s front, left front oblique, rear, left profile and right front oblique nearly matched six on unused outlines. Include the opposite profile to check asymmetry, depth and normals. Inspect the other four photographs for additional skin, crown and underside visibility before including them in the shape fit. An outline win does not prove a face or hand matches. The warm-skin classifier is specific to this subject.
 

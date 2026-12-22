@@ -423,3 +423,33 @@ export THRUM_OFFLINE=1
 ```
 
 The first candidate took 260 s and a second replay with saved inputs and a populated solver cache took 239.5 s. Both produced the same report. A cold restoration can take substantially longer. There are no new AI calls. Five successful photographs and their initial map predictions represent about 24.7 minutes of an A40 ($0.25). Six use 29.3 minutes ($0.30). These sums exclude setup, rejects and the extra crop predictions. The three closed rentals used an estimated $4.316 including earlier experiments. Treat the agreement scores as development checks. Repeated comparisons on those same four photos can influence choices. They remain distinct from the final two cast holdouts.
+
+## What the feet reveal
+
+[Five-view feet](http://127.0.0.1:5204/references/?orbit=5023ec80162c16d1d502b417185ce989f3331eda7f604ca1d2f92fea7dc69254&window=feet&fitCount=5&step=2) · [Six-view toes](http://127.0.0.1:5204/sculpt/?a=1df973eac11a355129f8c85042495975eb74c2e0729e62c20b195a8f72235051&b=3d7f0375082641732db023c1dade8100517d06d2efde0201b9ca62f0c5c7e71b&v=0&z=8&x=.06&y=.443) · [An unused angle](http://127.0.0.1:5204/sculpt/?a=1df973eac11a355129f8c85042495975eb74c2e0729e62c20b195a8f72235051&b=3d7f0375082641732db023c1dade8100517d06d2efde0201b9ca62f0c5c7e71b&v=10&z=5&y=.412) · [Failure underneath](http://127.0.0.1:5204/sculpt/?a=e09e8c67110e2d80596176c90dd97eca4dd9ab9c41967f914b4e52f7572f81d5&b=c63225a9cde91b1ba90e9f5a6e1ef8b7818d240411596bf340daf3bbb35132a8&v=0&z=4&y=.341&pitch=54)
+
+The feet slope by 33–39 mm across their length in the five-view parallel fit. Correcting only the silhouette can fill over 99.9% of the front toe pixels and still square off the toes below. Reject that option.
+
+Fit camera distance from the input joints, then use a shared multiplier of 0.75 on inverse distance for this comparison. The four other images have median foot landmark residuals of 9.0 mm instead of 17.2 mm for five inputs, 11.1 mm instead of 18.9 mm for six. Scale comes from the chosen 1.71 m height. These values depend on Orla's framing and pose.
+
+Rebuild the lower legs on a 3.5 mm grid with 4 mm smoothing. Split the forefoot edges once. Use the head fitter on normals predicted from native front toe windows. Reuse its seam join at the shin. The join is inferred. Every original vertex above −530 mm remains unchanged. Each row uses the same fitted cameras and the same four unused photographs. Higher percentages mean closer agreement. Depth accepts 20 mm, normal direction 25°.
+
+| Fit | Outline | Raw depth | Depth after shin alignment | Normals |
+| --- | ---: | ---: | ---: | ---: |
+| Five, original | 74.65 | 26.93 | 71.35 | 65.09 |
+| Five, fitted feet | 84.08 | 22.75 | 67.73 | 76.42 |
+| Six, original | 74.96 | 28.03 | 70.23 | 62.38 |
+| Six, fitted feet | 84.42 | 25.49 | 71.82 | 75.73 |
+
+Depth remains weak. The adjusted column uses one offset per image measured against the original shin outside the foot window. Show both scores. For five images the sole slopes fall to 10.7 and 10.5 mm. For six they fall to 15.2 and 14.3 mm. Five-view front toe agreement rises from 40.0% to 81.6% for depth and from 45.7% to 89.3% for normals. That front supplied the targets. Gaps, nails, the crease behind the ankle and the underside still need evidence.
+
+The next test adds Low to each fitted body. Fix all vertices hit in previous views and solve the remaining degrees of freedom with fixed boundary conditions. Recheck the reloaded GLB against each protected parallel and perspective camera at 1× and 2×, including empty rays. With two earlier views protected, 14,535 points can move in the five-view fit. With all five protected, 2,135 move and mean unused normal agreement stays at 76.42%. Six gives 11,043 and 1,779 respectively. Keep the low photograph as a check for now. This tests a late addition. It does not settle whether Low would be useful earlier in the order.
+
+```sh
+export THRUM_OFFLINE=1
+.venv/bin/python proof/83-body/h3_feet.py --plan
+.venv/bin/python proof/83-body/h3_feet.py
+.venv/bin/python proof/83-body/h3_feet.py --check
+```
+
+The [pinned report](orbit-feet.json) extends the shortlist. The prototype took 231.6 seconds and replayed from cache in 130.5 seconds. The final candidate took 205.6 seconds, replayed in 132.4 seconds and passed a 36.4 second independent audit. Its eight exported sole meshes and scores agree exactly with the prototype. No paid calls or retries.

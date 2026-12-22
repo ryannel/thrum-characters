@@ -36,6 +36,25 @@ export function pairedDecision(set){
   if(decisions.includes(set))return first[decisions.indexOf(set)]
 }
 export const regions=['Fit','Face','Cheek','Torso','Neckline','Waist','Hips','Hand','Other hand','Feet']
+export function footStudy(report,count){
+  if(!report.ground||![5,6].includes(count))return null
+  const study=report.ground.options?.[count],trials=study?.models
+  const base=report.shortlist?.trials?.[count]?.fits?.head?.build
+  const steps=study?.sole?.results
+  if(!base||trials?.original?.token!==base||study.sole?.source!==trials.toes?.token||
+    !steps?.[count]||steps[count].changed.length||steps[count].locks!==count||
+    [0,2,count].some(k=>!steps[k]?.alias))throw Error('Mismatched foot study')
+  const variants=['original','fine','toes','tips']
+  const scores=variants.map(k=>{
+    const row=trials[k]
+    if(!row?.alias||row.anchor!==base||row.views.length!==4||row.shifted.length!==4||
+       row.feet.length!==3||!row.feet.every(x=>Number.isFinite(x)&&x>=0&&x<=100)||
+       !row.shifted.every(x=>Number.isFinite(x)&&x>=0&&x<=1))throw Error('Invalid regional score')
+    return {name:k,rates:row.feet.map(x=>x/100),adjusted:row.shifted.reduce((a,b)=>a+b)/4}
+  })
+  return {scores,steps,trials,failed:study.taper?.results,parallel:study.cameras['0.0'].test[0],
+    lens:study.cameras[String(report.ground.amount)].test[0]}
+}
 export const openings={
   v:{label:'V neckline',min:23,max:35,initial:31,region:'Neckline'},
   hip:{label:'Hip sides',min:40,max:49,initial:44,region:'Hips'}

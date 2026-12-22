@@ -17,14 +17,19 @@ def orbit(page,args,path):
     if controls.count()!=10 or page.locator('#orbit .original-scores tbody tr').count()!=7:
         raise ValueError('Missing angles or closure scores')
     if page.locator('#orbit .shortlist').count():
-        if page.locator('#orbit .shortlist tbody tr').count()!=4:
+        primary=page.locator('#orbit .shortlist table').first
+        if primary.locator('tbody tr').count()!=4:
             raise ValueError("Missing camera finalists")
         selected=page.locator('#orbit .shortlist tr.picked button')
         if selected.inner_text()!=args.get('fitCount',['5'])[0]:
             raise ValueError("Missing selected trial")
         if 'window' in args and args['window'][0]!='body':
-            if not page.locator('#orbit .shortlist caption').inner_text().lower().startswith(args['window'][0]):
+            if not primary.locator('caption').inner_text().lower().startswith(args['window'][0]):
                 raise ValueError("Wrong scores")
+        if page.locator('.foot-scores').count():
+            if (page.locator('.foot-scores tbody tr').count()!=4 or
+                page.locator('.shortlist a',has_text='Low source').count()!=1):
+                raise ValueError("Missing foot controls")
         original=page.url
         page.locator('.orbit-switch button').nth(2).click()
         page.locator('#orbit .shortlist tbody tr button').nth(2).click()
@@ -32,7 +37,7 @@ def orbit(page,args,path):
         if state['fitCount']!=['6'] or state['window']!=['hands']:
             raise ValueError("Unshareable selection")
         page.reload(wait_until='networkidle')
-        if selected.inner_text()!='6' or 'Hands' not in page.locator('#orbit .shortlist caption').inner_text():
+        if selected.inner_text()!='6' or 'Hands' not in primary.locator('caption').inner_text():
             raise ValueError("Lost selection on reload")
         page.goto(original,wait_until='networkidle')
     expected=int(args.get('step',['6'])[0])

@@ -1,7 +1,24 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {nativeSampleQuery,comparePrompts,rearComparison,paintBodySources,jointWindow,regionChannel} from '../proof/82-references/state.js'
+import {nativeSampleQuery,comparePrompts,rearComparison,paintBodySources,jointWindow,regionChannel,footStudy} from '../proof/82-references/state.js'
+test('foot controls share a fixed baseline, four check cameras and every promised view lock',()=>{
+  const control={alias:'k',token:'a',feet:[90,80,70],anchor:'a',views:[1,2,3,4],shifted:[.4,.4,.6,.6]}
+  const result={alias:'z',locks:5,changed:[]}
+  const options={5:{models:{original:control,fine:control,toes:{...control,token:'b'},tips:control},
+    cameras:{'0.0':{test:[18]},'0.75':{test:[10]}},sole:{source:'b',results:{0:result,2:result,5:result}}}}
+  const report={ground:{options,amount:.75},shortlist:{trials:{5:{fits:{head:{build:'a'}}}}}}
+  assert.equal(footStudy({},5),null)
+  assert.equal(footStudy(report,4),null)
+  const trial=footStudy(report,5)
+  assert.deepEqual(trial.scores[0],{name:'original',rates:[.9,.8,.7],adjusted:.5})
+  assert.equal(trial.lens,10)
+  result.changed=['Front']
+  assert.throws(()=>footStudy(report,5))
+  result.changed=[]
+  control.views.pop()
+  assert.throws(()=>footStudy(report,5))
+})
 import {editionIndex,edgeQuery,bodySampleQuery,patchQuery,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery,pairedDecision,subsets,sumRays,paintRays,openingGuide,scoreOpening} from '../proof/82-references/state.js'
 
 test('body region shortcuts use fields that contain the requested region',()=>{

@@ -19,9 +19,22 @@ with patch.object(sys,'path',[str(FOLDER),str(FOLDER.parents[1]/'pipeline'),*sys
     import h3_palm as palm
     import h3_check_regions as local_scores
     import h3_clearance as clearance
-    import h3_shortlist as shortlist
+    import h3_ground as ground
+    import h3_occluded as hidden
+    import h3_sole as sole
+    import h3_forefoot as toes
     from h3_cameras import Camera, orbit
     from depth.shell import surface
+    # The replay imports Phase 2's private study modules. In particular,
+    # its likeness.py must never shadow scripts/likeness.py in other tests.
+    study = {p.stem for p in (FOLDER.parent/'82-references').glob('*.py')}
+    previous = {k: sys.modules.pop(k) for k in study if k in sys.modules}
+    try:
+        import h3_shortlist as shortlist
+    finally:
+        for k in study:
+            sys.modules.pop(k, None)
+        sys.modules.update(previous)
 
 
 class Clearance(unittest.TestCase):
@@ -224,6 +237,92 @@ class Lens(unittest.TestCase):
         d=optics.epipolar(front,other,a,b)
         self.assertLess(d[0],1.e-12)
         self.assertGreater(d[1],.2)
+
+
+class LowerLegs(unittest.TestCase):
+    def test_change_hidden_sheet_with_an_immutable_first_hit(self):
+        from sculpt.surface import Surface
+        v=np.array([[-.1,-.1,.01],[.1,-.1,.01],[0,.1,.01],
+                    [-.04,-.05,-.02],[.04,-.05,-.02],[0,.06,-.02]],'f').astype(float)
+        t=np.array([[0,1,2],[3,4,5]],'i')
+        m=Surface(v,t,np.zeros(6))
+        views=[('first',Camera(np.eye(3),400,[55,55,0]),(111,111))]
+        expected,seen=hidden.witness(m,views)
+        self.assertEqual(list(seen),[True]*3+[False]*3)
+        after=v.copy()
+        after[3:,2]+=.01
+        candidate,log=hidden.coasts(m,after,views,seen)
+        self.assertEqual(hidden.witness(candidate,views)[0],expected)
+        self.assertEqual(log,[{}])
+        self.assertFalse(np.array_equal(v,candidate.xyz))
+        after[3:,0]+=.09
+        candidate,log=hidden.coasts(m,after,views,seen)
+        self.assertTrue(log[0])
+        self.assertEqual(hidden.witness(candidate,views)[0],expected)
+        after[0,1]+=.003
+        with self.assertRaises(ValueError):
+            hidden.coasts(m,after,views,seen)
+
+    def test_local_pose_keeps_pivot_and_excludes_check_or_repeated_photo(self):
+        lens=optics.Portrait(np.eye(3),420,[300,400,.03],[299.5,399.5],.26)
+        pivot=np.array([.1,-.76,-.12])
+        posed=sole.ankle_pose(lens,pivot,np.array([.12,-.19,.2,.08,4.,5.]))
+        np.testing.assert_allclose((posed.project(pivot)-lens.project(pivot))[:2],[4.,5.])
+        source=dict(frames=[dict(name='Low',job='trial',used=False)])
+        row=dict(closure=dict(control=['Check']),frames=[dict(name='Check',job='test',used=False)])
+        self.assertTrue(sole.added(row,source)['used'])
+        self.assertFalse(source['frames'][0]['used'])
+        row['frames'][0]['job']='trial'
+        with self.assertRaises(ValueError):
+            sole.added(row,source)
+        row['frames'][0].update(name='Before',used=True)
+        with self.assertRaises(ValueError):
+            sole.added(row,source)
+
+    def test_check_landmarks_cannot_shift_triangulation(self):
+        cams=[optics.Portrait(orbit(y,0),620,[304,500,.03],[300,512],.32)
+              for y in (0,-45,180,90)]
+        xyz=np.array([[i*x,y,z] for i in (-1,1) for x,y,z in
+                      ((.07,-.71,-.1),(.08,-.82,.12),(.12,-.81,.08),(.07,-.82,-.12))])
+        points=[]
+        for cam in cams:
+            joints=np.zeros((63,2))
+            joints[ground.FEET]=cam.project(xyz)[:,:2]
+            points.append(dict(joints=joints))
+        points[3]['joints']+=np.array([60.,20.])
+        actual,d=ground.solve(points,cams,3)
+        np.testing.assert_allclose(actual,xyz,atol=1.e-6)
+        self.assertGreater(np.linalg.norm(d[-1],axis=1).min(),.1)
+        with self.assertRaises(ValueError):
+            ground.solve(points,cams,2)
+
+    def test_depth_datum_excludes_the_toe_windows(self):
+        from sculpt.surface import Surface
+        cam=Camera(np.eye(3),400,[70,-180,0])
+        v=np.array([[-.1,-.54,0],[.1,-.54,0],[-.1,-.67,0],[.1,-.67,0]])
+        mesh=Surface(v,np.array([[0,2,1],[2,3,1]]),np.zeros(4))
+        z=np.full((120,140),-.022)
+        z[60:]=.18
+        view=SimpleNamespace(z=z,camera=cam,valid=z<1,normal=np.ones((*z.shape,3)))
+        with patch.object(local_scores,'windows',return_value={'feet':z>0}):
+            observed=ground.gauge(SimpleNamespace(view=view),mesh)
+        self.assertAlmostEqual(observed['offset'],.022)
+        self.assertEqual(observed['mad'],0.)
+        with patch.object(local_scores,'windows',return_value={'feet':z<1}),self.assertRaises(ValueError):
+            ground.gauge(SimpleNamespace(view=view),mesh)
+
+    def test_visible_toe_band_recovers_shift_and_rejects_large_motion(self):
+        cam=Camera(np.eye(3),500,[135,100,0])
+        s=SimpleNamespace(camera=cam,confidence=np.ones(63),xy=np.zeros((63,2)),
+                          mask=np.zeros((160,270),bool))
+        s.xy[[15,16,18,19]]=[[180,131],[220,130],[90,131],[50,130]]
+        s.mask[118:148,170:232]=True
+        np.testing.assert_allclose(toes.placement(s,cam,0,np.roll(s.mask,(0,4),(0,1))),[-4.,0.])
+        with self.assertRaises(ValueError):
+            toes.placement(s,cam,0,np.roll(s.mask,10,axis=1))
+        s.confidence[16]=0
+        with self.assertRaises(ValueError):
+            toes.zone(s,0)
 
 
 class IndependentAudit(unittest.TestCase):

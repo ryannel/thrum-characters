@@ -237,6 +237,10 @@ article:first-child .cut{color:var(--gold)}
 #orbit .shortlist .orbit-switch button{font-size:13px;padding:6px 9px}
 #orbit .shortlist td{padding-top:6px;padding-bottom:6px}
 #orbit .shortlist nav{row-gap:7px}
+#orbit .foot-samples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+#orbit .foot-samples a{display:grid;background:#0d1416;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+#orbit .foot-samples img{width:100%;height:clamp(95px,12vw,167px);object-fit:cover;object-position:center 87%}
+#orbit .foot-samples span{padding:6px 8px;font-size:12px}
 @media(min-width:701px){
   body:has(#orbit:not([hidden])) header{gap:11px}
   body:has(#orbit:not([hidden])) #people{flex:1;min-width:0;gap:6px;flex-wrap:nowrap;overflow-x:auto}

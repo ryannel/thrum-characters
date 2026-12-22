@@ -1,5 +1,5 @@
 import {editionIndex,edgeQuery,bodySampleQuery,patchQuery,groups,chapters,pairedDecision,regions,clamp,parse,url,viewport,focus,coverageBoxes,countCoverage,conflictQuery,subsets,paintRays,sumRays,openings,openingGuide,scoreOpening} from './state.js'
-import {nativeSampleQuery,comparePrompts,rearComparison,paintBodySources,jointWindow,regionChannel} from './state.js'
+import {nativeSampleQuery,comparePrompts,rearComparison,paintBodySources,jointWindow,regionChannel,footStudy} from './state.js'
 const nativeReports=new Map()
 const $=id=>document.getElementById(id)
 const names=['a','b'],angles=['u','v'],channels=['l','r']
@@ -1630,7 +1630,8 @@ function orbitStudy(set){
   return ['orbitSelected','orbitReserve','orbitTen','orbitPitch','orbitPose','orbitGuides','orbitLevel','orbitStart'].map(k=>set?.['h3-'+k]).find(r=>r?.views.includes('L 45'))
 }
 function menu(current){
-  const study=catalog.orla?.['h3-orbitSelected']?.results
+  const entry=catalog.orla?.['h3-orbitSelected']
+  const study=entry?.ground||entry?.results
   if(study)button($('people'),'Orla · View count',()=>navigate({orbit:study}),s.orbit===study)
   const h3=orbitStudy(catalog.orla)||catalog.orla?.['h3-final']||catalog.orla?.['h3-pilot']||catalog.orla?.['h3-mixed']||catalog.orla?.['h3-sweep']||catalog.orla?.['h3-active16']||
     catalog.orla?.['h3-primary']||catalog.orla?.['h3-photo16']
@@ -2263,6 +2264,7 @@ async function showOrbit(current){
   const {studies,contract,cameras,order,alternative,aliases}=report
   const [native,choices,checks]=await Promise.all(['orbitSelected','orbitSubset','orbitChecks']
     .map(k=>json('data/'+studies[k]+'.json')))
+  const details=report.ground?await json('data/'+studies.orbitSelectedDetail+'.json'):null
   const n=contract.selected,selected=order.detail[n],all=order.detail[10],source=choices.selection
   if(cameras.length!==10||cameras.some((v,i)=>native.frames[v.name]?.job!==v.job||
      source.names[i]!==v.name||order.locked[i]?.view!==v.name)||source.build!==selected.build)
@@ -2318,6 +2320,8 @@ async function showOrbit(current){
     for(const name of ['Views','Outline','Depth','Normals','Check'])put(columns,'th',name)
     const body=put(scoreTable,'tbody')
     const description=put(panel,'p')
+    const footScores=put(panel,'section')
+    footScores.hidden=true
     const inspect=put(experiment,'div',null,'orbit-panel')
     inspect.setAttribute('aria-live','polite')
     const section=(title,body)=>{
@@ -2339,6 +2343,9 @@ async function showOrbit(current){
     }
     function drawFinalists(){
       const count=s.fitCount||focus,region=s.window||'body'
+      const local=region==='feet'?footStudy(report,count):null
+      footScores.hidden=!local
+      footScores.replaceChildren()
       const {fits,health}=trials[count]
       const branch=count<6?shortlist.short:order
       const names=branch.locked.slice(0,count).map(o=>o.view)
@@ -2368,6 +2375,57 @@ async function showOrbit(current){
       link(pick,'Hollow vs closed ↗',sculpt(branch.locked[count-1],fits.head,v,near[region]))
       link(pick,'Compare colour coverage ↗',subsets(mask,1023))
       link(pick,'Support ↗',sculpt(fits.guarded,fits.head,v,{...near[region],mode:'support'}))
+      if(report.ground&&region!=='feet')link(pick,'Foot cameras ↗',
+        url({orbit:s.orbit,fitCount:count===6?6:5,window:'feet',step:s.step}))
+      if(report.ground&&region==='feet'&&!local){
+        const zoom=section('Foot camera experiment','Five and six reached the local camera comparison.')
+        for(const n of [5,6])link(zoom,n+' views ↗',url({orbit:s.orbit,fitCount:n,window:'feet',step:s.step}))
+      }
+      if(local){
+        const {steps,trials,failed,scores,parallel,lens}=local
+        const titles={original:'Original',fine:'New lens',toes:'Toe normals',tips:'Edge only'}
+        const comparison=put(footScores,'table',null,'foot-scores')
+        put(comparison,'caption',count+' views · Same perspective cameras on four unused photos')
+        const line=put(put(comparison,'thead'),'tr')
+        for(const head of ['Fit','Outline','Depth','Local¹','Normals'])put(line,'th',head)
+        const items=put(comparison,'tbody')
+        const footLink=(a,b,index,detail)=>sculpt(trials[a].alias,trials[b].alias,index,detail)
+        const front={z:8,x:.065,y:.443},sole={z:4,y:.341,pitch:54}
+        const left=branch.locked.findIndex(t=>t.view==='Left')
+        scores.forEach(({name,rates,adjusted},i)=>{
+          const item=put(items,'tr',null,name==='toes'?'picked':'')
+          link(put(item,'td'),titles[name]+' ↗',footLink(scores[Math.max(0,i-1)].name,name,0,front))
+          for(const value of [rates[0],rates[1],adjusted,rates[2]])put(item,'td',pct(value))
+        })
+        put(footScores,'p','¹ Local depth uses one offset per photo measured on the original shins. Toe pixels are excluded. The viewer shows raw depth.')
+        put(footScores,'p','Median foot landmark error fell from '+parallel.toFixed(1)+' to '+lens.toFixed(1)+' mm. The toe edges still merge. The edge-only pass makes square toes underneath.')
+        description.textContent='The first table uses the original body cameras. Compare the rows below within the new camera setting.'
+        openSculpt.href=footLink('original','toes',left,{z:4,y:.385})
+        openSculpt.textContent='Compare feet ↗'
+        const nav=section('Which detail survives?','Colour shows nail edges. The local normals recover broad toe shapes. This is a separate closed estimate and the hollow front has moved.')
+        link(nav,'Photo at 1:1 ↗',compare('orbitSelectedDetail','Front foot A','Front foot A','colour','nearNormal',{z:4.5,Z:4.5,y:.287,Y:.287}))
+        link(nav,'Toe relief ↗',footLink('fine','toes',0,front))
+        link(nav,'Profile ↗',openSculpt.href)
+        link(nav,'Rejected edge ↗',footLink('toes','tips',0,sole))
+        const photos=put(nav.parentNode,'div',null,'foot-samples')
+        for(const [name,channel,label] of [['Front foot A','colour','Front colour'],['Front foot A','nearNormal','Predicted normals'],['Low foot A','colour','Low angle']]){
+          const low=name.startsWith('Low')
+          const frame=details.frames[name]
+          if(!frame||frame.job!==native.frames[low?'Low':'Front'].job)throw Error('Different foot exposure')
+          const sample=link(photos,'',compare('orbitSelectedDetail',name,name,'colour','nearNormal',
+            low?{}:{z:4.5,Z:4.5,y:.287,Y:.287}))
+          const img=put(sample,'img')
+          img.src='data/'+frame.images[channel]
+          img.alt=''
+          put(sample,'span',label+' ↗')
+        }
+        const lock=section('Add the low photo?','The ankle pose changed. On the same '+count+'-view mesh, the fit moved '+num(steps[2].moved)+' vertices with two cameras locked and '+num(steps[count].moved)+' with all '+count+' locked. Every protected hit survived. The extra view had little effect on the four independent checks.')
+        link(lock,'Low source ↗',compare('orbitSelectedDetail','Low foot A','Low foot A','colour','nearNormal'))
+        link(lock,'Two vs all locks ↗',sculpt(steps[2].alias,steps[count].alias,0,sole))
+        if(failed)link(lock,'Ridges fixed ↗',sculpt(failed[count].alias,steps[count].alias,0,sole))
+        link(lock,'Original study ↗',url({orbit:report.ground.parent,window:'feet',fitCount:count}))
+        return
+      }
       const reverse=Object.values(health.head.reverse).reduce((a,b)=>a+b,0)
       const warnings=reverse?' Review '+num(reverse)+' reverse-facing pixels.':''
       const fixes=section('What changed during fitting?',

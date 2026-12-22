@@ -63,7 +63,9 @@ Check **Coverage gaps** or **Open seams** for gaps between pixel centres, **Join
 
 ## Decide whether to advance
 
-For a closed body, compare [the camera trials](http://127.0.0.1:5204/references/?orbit=1c72c41fa0a535d7910ac94c2ee53552279254d2fc24dd00c4f0fbc261fb092e&window=feet) on the same unused photos. Audit the exported geometry with `THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_intersections.py BUILD`. Check the counts of crossing pairs, affected triangles and visible reverse faces. A closed mesh can still intersect itself. The test excludes coplanar contact and shared edges.
+For a closed body, compare [the camera trials](http://127.0.0.1:5204/references/?orbit=5023ec80162c16d1d502b417185ce989f3331eda7f604ca1d2f92fea7dc69254&window=feet) on the same unused photos. Audit the exported geometry with `THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_intersections.py BUILD`. Check the counts of crossing pairs, affected triangles and visible reverse faces. A closed mesh can still intersect itself. The test excludes coplanar contact and shared edges.
+
+Check the toes from below with the same lens on both sides. A higher outline score can hide a flat undersurface. Keep raw depth separate from the score after aligning to the shin. Verify the reloaded mesh against all protected camera rays after editing hidden regions.
 
 Call a view unresolved if there is an unexplained extra contour, open join, lost relief or wrong outline. One bad angle blocks a clean result even when other views improve. Preserve the raw step and record the smallest failing comparison. Repeat on a contrasting head and at the preceding step before attributing a flaw to a specific merge. The same script must work without named anatomy fixes, individual thresholds or a warped reference.
 
