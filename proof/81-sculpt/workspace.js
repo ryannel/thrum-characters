@@ -92,8 +92,17 @@ export function header(projects,loadArchive){
   dismiss($('library'))
   $('project').onclick=()=>$('library').showModal()
   $('projects').hidden=!projects.length
-  for(const {name,report} of projects){
+  for(const {name,report,front} of projects){
     if(!digest(report))throw Error('Invalid project pin')
+    if(front){
+      if(!digest(front.report)||!/^[a-z][a-z0-9-]*$/.test(front.run))throw Error('Invalid front pin')
+      const row=el($('projects'),'section')
+      el(row,'strong',cleanName(name)+' · Front study')
+      const links=el(row,'nav'),base='?walk='+front.report+'&run='+front.run
+      link(links,'References',base+'&page=inputs')
+      link(links,'Sculpt',base)
+      link(links,'Compare',base+'&before=1&versus=previous')
+    }
     const row=el($('projects'),'section')
     el(row,'strong',cleanName(name)+' · Full body')
     const links=el(row,'nav')
@@ -718,7 +727,7 @@ export async function workspace(query,fail,qualityPin){
         film.replaceChildren()
         film.dataset.page=section
       }
-      $('stripLabel').textContent=maps?'Input maps':'Front trials'
+      $('stripLabel').textContent=maps?sensors.residual?'Sampling check':'Input maps':front.consistency?'Same photo · vs original fields':'Front trials'
       film.setAttribute('aria-label',maps?'Compare input maps':'Compare front trials')
       film.style.setProperty('--count',keys.length)
       const choice=run=>maps?run?sensors.items[run]:{label:'Original',short:'Scored fields',note:'Registered target and same-photo crops'}:front.methods[run]
@@ -1124,6 +1133,50 @@ export async function workspace(query,fail,qualityPin){
     if(value<1&&value>.99995)return '>99.99%'
     return (value*100).toFixed(value===1?0:2)+'%'
   }
+  function windowChecks(root){
+    const region=['hand0','hand1'].includes(s.region)?s.region:'head'
+    const check=front.consistency[flow.run],controls=check.regions[region]
+    const parts=focusTargets(source()).filter(p=>Object.hasOwn(check.regions,p.id))
+    const selected=parts.find(p=>p.id===region)
+    if(!selected)return
+    el(root,'h3','Wider crop · '+selected.label)
+    const bar=el(root,'nav',null,'bands')
+    for(const part of parts){
+      const b=button(bar,part.label,()=>change(followRegion({...fitView(s),panel:'quality',
+        mx:null,my:null,cause:'',note:''},part.id,source())))
+      active(b,part.id===region)
+    }
+    el(root,'p','A wider crop of the same photo stayed out of every fit. Compare normals within 5° before and after a '+controls.tilt.toFixed(1)+'° correction to the crop’s tilt. All trials use the same correction.')
+    const table=el(root,'table',null,'accuracy'),head=el(el(table,'thead'),'tr')
+    for(const text of ['Trial','Raw','Aligned','Missed'])el(head,'th',text)
+    for(const run of front.order){
+      const line=el(table,'tr'),v=front.consistency[run].regions[region]
+      if(run===flow.run)line.setAttribute('aria-current','step')
+      const jump=()=>{
+        $('inspector').close()
+        chooseMethod(run,followRegion({...fitView(s),run,mode:'normal',source:'normal',err:'',
+          crop:false,raw:false,panel:'',mx:null,my:null,cause:'',note:'',
+          before:run!=='previous',versus:'previous'},region,source()))
+      }
+      button(el(line,'th'),front.methods[run].label,jump)
+      for(const field of ['raw','aligned'])el(line,'td',areaText(v[field]/v.count))
+      el(line,'td',number(v.missing))
+    }
+    el(root,'p',number(controls.count)+' test rays. Misses count against both scores. Select a trial to inspect its visible normals. Agreement here measures consistency within one photo.')
+    button(root,'Compare the two crops',()=>{
+      $('inspector').close()
+      change(followRegion({...changePage(s,'inputs',count),sensor:'wide',against:'tile',
+        peer:'normal',field:'normal',crop:false,raw:false,panel:'',mx:null,my:null,cause:'',note:''},region,source()))
+    })
+    if(region==='head'){
+      info(root,'Lower lid turn',check.lid.toFixed(1)+'°')
+      info(root,'Median relief at '+check.relief.centre.n+' dark spots',check.relief.centre.median.toFixed(2)+' µm')
+      el(root,'p','The spot test detects a tendency to dent the surface under dark colour. It cannot verify pores.')
+    }
+    const a=link(root,'Inspect sampling at the arm ↗','?walk='+front.sampling+
+      '&run=folds&page=inputs&sensor=self&peer=depth&against=observed&field=depth&region=torso&x=0.1276634&y=-0.2076231&z=18')
+    a.className='samplingLink'
+  }
   function frontQuality(){
     const root=drawer('Front quality')
     el(root,'h3','Front remains open','warning')
@@ -1157,6 +1210,7 @@ export async function workspace(query,fail,qualityPin){
     el(root,'p','Whole front · '+number(trial().valid)+' valid rays. The outline includes unsupported edges. Normals come from the first visible triangle. The bands locate errors. Passing a band does not certify an exact match.')
     el(root,'h3',trial().label)
     el(root,'p',trial().note)
+    if(front.consistency)windowChecks(root)
     el(root,'p','A single front cannot reveal the underside of the jaw. No other camera has been added.')
   }
   function growth(){

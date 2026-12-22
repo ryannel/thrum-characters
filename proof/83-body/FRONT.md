@@ -2,6 +2,32 @@
 
 22 December 2026 · [Inspect the original front error](http://127.0.0.1:5204/sculpt/?band=0&err=normal&mode=errors&qa=4cf070b3facf242d130a928593ab746a45d2d254f20907d7e6347638b649308b&region=head&source=normal&step=1&walk=671e4ff62d69d1a5abb0262bd4e5f750d411faf85c4ac40661173f048c3a4825&x=0.002652727272727362&y=-0.3939539393939394&z=4.3). This study uses one photograph, `blend48`, and the [existing first-step test](ORBIT.md#check-the-incoming-view-before-advancing). Keep the original witnesses fixed. No later camera or holdout enters the fit. Depth in millimetres assumes the design height of 1.71 m.
 
+## Compare the five front trials
+
+[First hollow and overlaps](http://127.0.0.1:5204/sculpt/?walk=efb72919a86047f743b03ec423877491099f241bf9a9d45dad6f79cec9e989e3&run=folds&before=1&versus=previous&region=head&x=0.0024858&y=-0.3925&z=6.6&mode=clay) · [Eyelid](http://127.0.0.1:5204/sculpt/?walk=efb72919a86047f743b03ec423877491099f241bf9a9d45dad6f79cec9e989e3&run=folds&before=1&versus=previous&region=head&x=-0.0248580&y=-0.4029356&z=20&mode=clay) · [Hand normals](http://127.0.0.1:5204/sculpt/?walk=efb72919a86047f743b03ec423877491099f241bf9a9d45dad6f79cec9e989e3&run=folds&before=1&versus=whole&region=hand0&x=-0.3535156&y=0.0409564&z=10&mode=normal) · [Arm overlap](http://127.0.0.1:5204/sculpt/?walk=efb72919a86047f743b03ec423877491099f241bf9a9d45dad6f79cec9e989e3&run=folds&before=1&versus=three&region=torso&x=0.1276634&y=-0.2076231&z=9&mode=clay&yaw=8) · [Measurements](http://127.0.0.1:5204/sculpt/?walk=efb72919a86047f743b03ec423877491099f241bf9a9d45dad6f79cec9e989e3&run=folds&region=head&x=0.0024858&y=-0.3925&z=6.6&panel=quality&band=0&qa=0c5162a231910af767001da66fc65b411c8a19bf8ae213d4de200647c4160e2e)
+
+These are alternatives on one earlier technical exposure. Its face was rejected. **No candidate passes the first lock.** The Library entry **Orla · Front study** opens the five choices. A point on the strip changes only the right build. Set the other build at bottom left. Choose **Quality** and scroll to **Wider crop** to follow a region across all five. The top table and the error colours always refer to the original front measurements. The lower table answers a separate question.
+
+Do the normals of the visible triangles agree with a wider window excluded from the fit? Each cell shows the percentage within 5° before and after the same angular correction to that window. See [the comparison code](h3_transfer_audit.py) for how the tilt was estimated on separate samples. A miss remains in the denominator. The two hands are named by screen position.
+
+| Export | Head | Hand on left | Hand on right |
+| --- | ---: | ---: | ---: |
+| First hollow | 23.42 / 53.23 | 37.86 / 50.67 | 22.95 / 53.47 |
+| Whole frame | 21.14 / 58.42 | 41.29 / 63.82 | 33.15 / 79.50 |
+| Face + hands | 20.02 / 62.45 | 53.76 / 98.41 | 38.00 / 97.46 |
+| Eyelids | 19.77 / 63.08 | 53.76 / 98.41 | 38.00 / 97.46 |
+| Overlaps | 19.77 / 63.08 | 53.76 / 98.41 | 38.00 / 97.46 |
+
+The hand windows help under either comparison. The head ranking **reverses** with the 9.92° correction. The two hands need 6.20° and 5.54°. Overlaps misses 0 of 154,304 head rays and 11 of 57,570 and 88 of 56,946 hand rays. On the original 645,092 valid rays, 1 mm agreement falls from 60.08% to 56.93%, while 5° agreement rises from 66.31% to 78.03%. The strongest local turn below the eye changes from 8.51° to 18.69°. Median sampled relief at 62 dark spots moves from −5.10 µm to about zero. This removes a systematic dent. Neither the relief test nor an aligned crop verifies anatomical detail.
+
+Restore the margin, creases, folds and sampling reviews first. The comparison reopens the corresponding GLBs. It does not invoke a model or change the legacy ten-view sequence.
+
+```sh
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_front_selection.py --check
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_selection_browser.py --browser "$CHROME"
+```
+
+
 ## Where do two visible surfaces meet?
 
 [Compare the lower edge](http://127.0.0.1:5204/sculpt/?walk=c7a6fb7edb8e83d0cf8c11ee532531668a05e7e946d74a1a4421733166b3d226&run=folds&before=1&versus=bounded&region=torso&x=0.10557185&y=-0.1808915&z=15&mode=clay) · [Rotate away from the front](http://127.0.0.1:5204/sculpt/?walk=c7a6fb7edb8e83d0cf8c11ee532531668a05e7e946d74a1a4421733166b3d226&run=folds&before=1&versus=continuous&region=torso&x=0.10557185&y=-0.1808915&z=15&mode=clay&pitch=-6) · [Normal errors above 25°](http://127.0.0.1:5204/sculpt/?walk=c7a6fb7edb8e83d0cf8c11ee532531668a05e7e946d74a1a4421733166b3d226&run=folds&region=torso&x=0.10557185&y=-0.1808915&z=15&mode=errors&err=normal&band=2&qa=0c5162a231910af767001da66fc65b411c8a19bf8ae213d4de200647c4160e2e) · [Depth errors above 20 mm](http://127.0.0.1:5204/sculpt/?walk=c7a6fb7edb8e83d0cf8c11ee532531668a05e7e946d74a1a4421733166b3d226&run=folds&region=torso&x=0.1276634&y=-0.2076231&z=9&mode=errors&err=depth&band=2&qa=0c5162a231910af767001da66fc65b411c8a19bf8ae213d4de200647c4160e2e) · [Measurements](front-folds.json)

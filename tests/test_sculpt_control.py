@@ -184,6 +184,31 @@ class ControlTest(unittest.TestCase):
         (self.bank / (sha + ".json")).write_bytes(b"{}")
         self.assertNotIn("quality", viewer.study_keys())
 
+        # A current front comparison is optional, content addressed and
+        # bound to the exact selected archive and subject.
+        score={"clean":{"count":5}}
+        book=dict(subject="orla",front=dict(archive=token,choice="clean",
+                  methods={"clean":{}},consistency=score))
+        payload=json.dumps(book).encode()
+        key=viewer.sha256(payload).hexdigest()
+        q=dict(schema=1,archive=token,run="clean",report=key)
+        p=pin.with_name("front-selection.json")
+        p.write_text(json.dumps(dict(review=q,rows=score)))
+        def projects():
+            return viewer.study_keys()["projects"][0]
+        self.assertNotIn("front",projects())
+        f=self.bank/(key+".json")
+        f.write_bytes(payload)
+        self.assertEqual(projects()["front"],dict(report=key,run="clean"))
+        for bad in (dict(q,report="../other"),dict(q,archive="f"*64),dict(q,run="original")):
+            p.write_text(json.dumps(dict(review=bad,rows=score)))
+            self.assertNotIn("front",projects())
+        p.write_text(json.dumps(dict(review=q,rows={})))
+        self.assertNotIn("front",projects())
+        p.write_text(json.dumps(dict(review=q,rows=score)))
+        f.write_bytes(payload+b" ")
+        self.assertNotIn("front",projects())
+
     def test_witness_cannot_seed_fit(self):
         self.recipe["stages"] = self.recipe["stages"][-1:]
         with self.assertRaisesRegex(ValueError, "Witness"):

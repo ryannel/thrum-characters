@@ -585,10 +585,11 @@ function showScanPose(tabs){
     rows.flatMap((r,j)=>j&&s.a===s.b?[]:r.scanPose.order.map(k=>[r.h3Study,k,...['Left','Right','chin','crown','soles'].map(id=>r.stats[k][id].map(percent).join(' / '))])))
 }
 function showCaptureFront(tabs){
-  const best=rows.findLastIndex(r=>r.scanFront?.comparison)
-  const i=best>=0?best:rows.findIndex(r=>r.scanFront),r=rows[i],b=s[names[i]],a=r.scanFront.signed
+  const rank=r=>r.scanFront?r.scanFront.comparison?.others.length||0:-1
+  const i=rank(rows[0])>rank(rows[1])?0:1,r=rows[i],b=s[names[i]],a=r.scanFront.signed
   const comparison=r.scanFront.comparison
   const paired=rows.every(r=>r.scanFront)&&s.a!==s.b
+  const sameGuide=paired&&rows[0].scanFront.pose===rows[1].scanFront.pose
   const head=s.region==='Face',roll=r.stats.ruler[2]
   $('budget').textContent=paired?'Two capture trials':'Approved sheet · one capture proposal'
   const links=[
@@ -610,20 +611,21 @@ function showCaptureFront(tabs){
     brief.textContent=r.frames.Front.study.prompt
     $('prompts').append(brief)
   }
-  $('topic').textContent=paired?'Shaded body and joint drawing':comparison?.verdict||
+  $('topic').textContent=paired?rows.map(x=>x.scanFront.comparison?.label||'Shaded guide').join(' / '):comparison?.verdict||
     (r.stats.eyesOpen===false?'Rejected · eyes closed':'Signed character · new scan proposal')
   const delta=[s.l,s.r].includes('deviation')
   $('reason').textContent=delta?'Orange extends beyond the stock body. Blue is missing. Outline overlap '+pct(r.stats.pose.overlap)+' without alignment. '+(comparison?'The stock body is a check. Only the joint drawing was supplied for pose.':''):
+    sameGuide?'Same signed character and pose drawing. Compare the cheeks, bridge of the nose, lid shape and mouth corners. Both fronts are proposals.':
     paired?'Compare the physique, gaze and hand position. The pose drawing, input order and wording changed together. Closed lids use approximate eye centres.':head&&r.stats.approximate?
     'No visible pupils. The face windows use estimated lid centres. Compare the mouth, jaw and shadow across the face. The signed sheet has '+r.stats.signedSpan.toFixed(1)+' pixels between pupils.':head?
-    'Compare the eyes, mouth and jaw. The signed sheet has '+r.stats.signedSpan.toFixed(1)+' pixels between pupils. The proposed face has '+roll+'. Fine pigment in the larger face remains unverified.':r.finding
+    r.stats.signedSpan.toFixed(1)+' px between pupils on the sheet, '+roll+' in the capture. '+r.finding:r.finding
   $('links').replaceChildren()
   $('angleTable').hidden=$('edgeTable').hidden=true
   $('lightTable').hidden=false
   $('lightNumbers').replaceChildren()
   const measured=paired?rows:[r]
   table('lightNumbers',(measured.some(x=>x.stats.approximate)?'Closed lids use approximate centres. ':'')+'Differences in stops between paired skin samples and between cheeks and the darkest neck patch. Shape and pigmentation can affect these readings.',
-    ['Pose input','Forehead','Temples','Cheeks','Neck','Clipped'],measured.map(({stats,scanFront})=>{
+    ['Trial','Forehead','Temples','Cheeks','Neck','Clipped'],measured.map(({stats,scanFront})=>{
       const {pairs,clipped}=stats.light
       return [scanFront.comparison?.label||'Shaded guide',pairs.forehead,pairs.temple,pairs.cheek,stats.neck.stop,pct(clipped)]
     }))

@@ -17,6 +17,14 @@ const report={
   }}}
 }
 const flow=workflow(report,'three')
+test('clearing a mark while moving to a new detail leaves a replayable link',()=>{
+  const base=parseWalk('?walk='+hash(6)+'&run=three',flow,1)
+  const moved={...base,mx:null,my:null,note:'',cause:'',region:'hand0'}
+  const url=walkURL(moved)
+  assert.doesNotMatch(url,/\b(mx|my|cause|note)=/)
+  assert.equal(parseWalk(url,flow,1).region,'hand0')
+  assert.match(walkURL({...moved,mx:0,my:0,note:'Origin'}),/mx=0&my=0&note=Origin/)
+})
 const record=(k=1)=>({
   sequence:{index:k,total:3,family:hash(6),reference:hash(4),control:['Test']},
   parent:k===1?null:keys[k-2],glb:hash(k)+'.glb',span:1.7,
@@ -315,6 +323,24 @@ const alternatives={
   front:{order:['previous','clean'],choice:'clean',archive:hash(8),
     methods:{previous:firstTrial(hash(1),hash(3)),clean:firstTrial(hash(2),hash(5))}}
 }
+test('wider window scores cannot be assigned to a different export or hide missing rays',()=>{
+  const report=structuredClone(alternatives)
+  const win={count:20,missing:1,raw:12,aligned:18,tilt:9.9,median:6.4,cosine:.88}
+  const control=build=>({build,regions:{head:{...win},hand0:{...win},hand1:{...win}},
+    lid:17.2,mesh:hash(1)+'.glb',relief:{centre:{median:-.5}}})
+  const consistency={previous:control(hash(1)),clean:control(hash(2))}
+  Object.assign(report.front,{consistency,sampling:hash(7)})
+  const flow=workflow(report,'clean')
+  checkRecord(flow,1,sheet())
+  assert.throws(()=>checkRecord(flow,1,{...sheet(),glb:hash(7)+'.glb'}))
+  for(const field of [{count:19},{aligned:20},{raw:NaN},{median:-1},{missing:3},{cosine:2}]){
+    consistency.clean.regions.head={...win,...field}
+    assert.throws(()=>workflow(report,'clean'))
+  }
+  consistency.clean=control(hash(1))
+  assert.throws(()=>workflow(report,'clean'))
+})
+
 function sheet(method='clean'){
   const r=record()
   r.sequence={...r.sequence,total:1,profile:method,control:[]}

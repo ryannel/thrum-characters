@@ -10,14 +10,9 @@ from urllib.parse import urlencode
 import numpy as np
 from PIL import Image
 
-from h3_framed import TAKES
+from h3_source_lease import TAKES
 import h3_rig_review as rig
 from h3_rig_review import HOME, bank, portrait, earlier, atomic, encode, URL
-
-JOB=TAKES["bones"]
-SHOT=HOME/JOB.NAME
-PIN=Path(__file__).with_name("bones-evidence.json")
-
 
 def examine(job,probe):
     """Match original depths of detail by pupil scale. Keep grey pose control separate."""
@@ -47,37 +42,64 @@ NOTE=("The drawing keeps the fingertips apart and leaves more room for the chara
       "and the light favours image left. Hold this front out of the sculpt.")
 
 
-def run(check):
-    r=JOB.check(SHOT)
-    if r["sha256"]!=IMAGE:
+EXPOSURES={
+    "bones":(IMAGE,PROBE,"Joint drawing",VERDICT,NOTE),
+    "axis":("e8cf124582faa64f99a7f17eec9e4867e751be611ca3389343be064d0a64f59e",
+            [2825,886,308],"Frontal fill","Frontal fill · reject for likeness and texture",
+            "The lighting request still leaves one side of the nose dark. The irises are pale, "
+            "the colouring across the cheeks and nose is missing, and traces of brows remain. "
+            "Do not use this face as the next input."),
+}
+
+
+def pin(name):
+    return Path(__file__).with_name(name+"-evidence.json")
+
+
+def run(check,name="bones"):
+    job=TAKES[name]
+    image,probe,title,verdict,note=EXPOSURES[name]
+    r=job.check(HOME/job.NAME)
+    if r["sha256"]!=image:
         raise ValueError("Check coverage and eye centres before publication")
-    metrics,deviation=examine(JOB,PROBE)
+    metrics,deviation=examine(job,probe)
     previous=bank.read(rig.PIN)["view"]
     old=portrait.record(previous)
     if old["scanFront"]["shot"]!=rig.IMAGE or old["scanFront"]["signed"]!=portrait.SIGNED:
         raise ValueError("Check comparison source")
-    context=dict(others=[dict(key=previous,label="Shaded guide")],label="Joint drawing",verdict=VERDICT)
-    ident=rig.publish(r,metrics,deviation,NOTE,job=JOB,label="Signed sheet + joint drawing",context=context)
+    others=[dict(key=previous,label="Shaded guide")]
+    for key,(digest,_,label,_,_) in EXPOSURES.items():
+        if key==name:
+            break
+        previous=bank.read(pin(key))["view"]
+        row=portrait.record(previous)["scanFront"]
+        if row["shot"]!=digest or row["signed"]!=portrait.SIGNED or row["pose"]!=job.POSE:
+            raise ValueError("Different source for this control")
+        others.insert(0,dict(key=previous,label=label))
+    context=dict(others=others,label=title,verdict=verdict)
+    label="Signed sheet + "+title.lower()
+    ident=rig.publish(r,metrics,deviation,note,job=job,label=label,context=context)
     data=dict(view=ident,photo=r["sha256"],inputs=r["inputs"],graph=r["graph"],
               seconds=r["seconds"],metrics=metrics,approved=False,lock=False)
     links=rig.views(ident,metrics["signedSpan"],metrics["ruler"][2])
     for key,region in (("compare","Face"),("paired","Fit"),("hand","Hand")):
         links[key]=URL+"&"+urlencode(dict(a=previous,b=ident,u="Front",v="Front",region=region))
-    if check and encode(data)!=encode(bank.read(PIN)):
+    if check and encode(data)!=encode(bank.read(pin(name))):
         raise ValueError("Different capture evaluation")
-    atomic(HOME/PIN.name,encode(data))
-    atomic(HOME/"bones-links.json",encode(links))
+    atomic(HOME/pin(name).name,encode(data))
+    atomic(HOME/(name+"-links.json"),encode(links))
     print("Verified" if check else "Published",ident)
     print(links["face"])
 
 
 if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--take",choices=EXPOSURES,default="bones")
     group=cli.add_mutually_exclusive_group()
     group.add_argument("--preview",action="store_true")
     group.add_argument("--check",action="store_true")
     args=cli.parse_args()
     if args.preview:
-        rig.preview(JOB)
+        rig.preview(TAKES[args.take])
     else:
-        run(args.check)
+        run(args.check,args.take)

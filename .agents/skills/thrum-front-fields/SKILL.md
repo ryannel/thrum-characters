@@ -7,6 +7,11 @@ description: Diagnose depth, normals or a first hollow sculpt in Thrum. Use to d
 
 Keep the approved, covered exposure fixed. Confirm its digest, native dimensions and orientation. Start from the [front evidence and replay](../../../proof/83-body/FRONT.md) and [handoff](../../../proof/83-body/HANDOFF.md). Pin the test fields and camera before trying another measurement. Leave other views and holdouts out of a front-only fit.
 
+## Compare alternatives
+
+Use [Orla · Front study](../../../proof/83-body/FRONT.md#compare-the-five-front-trials) for a short view of the same photograph through five exports. Start with **First hollow** on the left. At **Quality → Wider crop**, choose a region, compare raw and aligned percentages, and select the trial to inspect its visible normals. Verify the copied link after changing hands. Never select by the aligned score alone. A ranking that changes under a single tilt leaves the absolute direction unresolved.
+
+
 ## Find the first place the detail disappears
 
 1. Open **References → Photo** at **1∶1**. Confirm **Original** below the image. Pick two close features, e.g. the upper lid fold and lid edge. Mark the source pixel and reopen **Copy link**. Record the spacing in source pixels and in samples at the model input. Verify the finger and thigh gaps at that size.

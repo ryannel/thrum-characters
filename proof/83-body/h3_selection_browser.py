@@ -1,0 +1,87 @@
+"""Only visit the shared local viewer using the pinned front records."""
+import argparse
+import json
+from pathlib import Path
+from urllib.parse import parse_qs,urlsplit
+
+from h3_review_check import BASE,OUT,sync_playwright
+
+
+def verify(browser):
+    pin=json.loads(Path(__file__).with_name("front-selection.json").read_bytes())["review"]
+    ctx=browser.new_context(viewport=dict(width=1380,height=945),
+                            permissions=["clipboard-write","clipboard-read"])
+    ctx.route("**/*",lambda r:r.continue_() if r.request.url.startswith(BASE) else r.abort())
+    p=ctx.new_page()
+    errors=[]
+    p.on("pageerror",lambda e:errors.append(str(e)))
+    p.on("console",lambda msg:errors.append(msg.text) if msg.type=="error" else None)
+
+    def ready():
+        try:
+            p.locator("#desk[aria-busy=false],#error:visible").first.wait_for(timeout=30000)
+        except Exception:
+            print(p.url,errors,p.locator("body").inner_text()[:360],flush=True)
+            raise
+        if p.locator("#error").is_visible() or errors:
+            raise ValueError([p.url,errors,p.locator("#error").inner_text()])
+
+    def query():
+        return {k:v[0] for k,v in parse_qs(urlsplit(p.url).query).items()}
+
+    p.goto(BASE+"sculpt/?walk="+pin["report"]+"&run="+pin["run"])
+    ready()
+    p.locator("#project").click()
+    option=p.locator("#projects section",has_text="Orla · Front study")
+    assert option.count()==1
+    assert option.locator("a").all_text_contents()==["References","Sculpt","Compare"]
+    compare=option.get_by_role("link",name="Compare")
+    assert pin["report"] in compare.get_attribute("href")
+    p.screenshot(path=OUT/"pick-front.png")
+    compare.click()
+    p.wait_for_url("**/*versus=previous*")
+    ready()
+    assert p.locator("#film button").count()==5
+    p.locator("#area").click()
+    p.get_by_role("button",name="Hand on left",exact=True).click()
+    ready()
+    assert query()["region"].startswith("hand")
+    assert "Hand on left" in p.locator("#inspectBody h3").all_text_contents()[-1]
+    p.locator("#drawerCopy").click()
+    url=p.evaluate("navigator.clipboard.readText()")
+    assert query()["panel"]=="quality" and "qa" in query() and p.url==url
+    p.reload()
+    ready()
+    assert "Hand on left" in p.locator("#inspectBody h3").all_text_contents()[-1]
+    for width in (320,390,1380):
+        p.set_viewport_size(dict(width=width,height=850))
+        p.locator("#inspectBody table").last.scroll_into_view_if_needed()
+        assert p.locator("#inspector").evaluate("e => e.scrollWidth <= e.clientWidth+1"),width
+        if width==320:
+            p.screenshot(path=OUT/"pick-narrow.png")
+    p.locator("#inspectBody table").last.get_by_role("button",name="Face + hands").click()
+    ready()
+    assert query()["run"]=="three" and query()["mode"]=="normal" and query()["before"]=="1"
+    assert "panel" not in query()
+    p.reload()
+    ready()
+    p.locator("#area").click()
+    p.get_by_role("button",name="Compare the two crops").click()
+    ready()
+    assert query()["against"]=="tile" and query()["sensor"]=="wide"
+    p.reload()
+    ready()
+    assert not errors,errors
+    print("Verified",url)
+    ctx.close()
+
+
+if __name__=="__main__":
+    cli=argparse.ArgumentParser()
+    cli.add_argument("--browser",required=True)
+    with sync_playwright() as runner:
+        browser=runner.chromium.launch(executable_path=cli.parse_args().browser,headless=True)
+        try:
+            verify(browser)
+        finally:
+            browser.close()

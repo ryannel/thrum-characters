@@ -119,3 +119,26 @@ THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_framed_review.py --check
 ```
 
 [Evidence](bones-evidence.json) and [publisher](h3_framed_review.py). Replay the shaded control first to restore the earlier comparison record. One 279.648 s still, no retries, $0.114 estimated for 11.2 min on the Montréal A40 including setup and download. Provider deletion confirmed. Total $6.071 of $10 after ten rentals. The [next wording test](h3_exposure.py) keeps this graph, order, pose, seed and both images fixed. It changes the photographic brief, the instruction to preserve complexion and the lower patch placement together.
+
+
+## Does asking for frontal fill help?
+
+[Signed sheet and capture](http://127.0.0.1:5204/references/?person=orla&a=e1500060353774322cdf16159c74497290ba22641c4b762b8ea0773cd5b08303&b=d6b289ae9bad9bad48bbabe8951a868bf9c361d76d3a30363c588c51428e9e04&u=Front&v=Front&region=Face) · [Both at signed scale](http://127.0.0.1:5204/references/?person=orla&a=e1500060353774322cdf16159c74497290ba22641c4b762b8ea0773cd5b08303&b=d6b289ae9bad9bad48bbabe8951a868bf9c361d76d3a30363c588c51428e9e04&u=Front&v=Front&region=Face&native=1&Z=0.16194805) · [Previous vs frontal fill](http://127.0.0.1:5204/references/?person=orla&a=d366f8355c49d5b2903439314da97edee30fca0de5e3092c457355616cad9074&b=d6b289ae9bad9bad48bbabe8951a868bf9c361d76d3a30363c588c51428e9e04&u=Front&v=Front&region=Face) · [Whole bodies](http://127.0.0.1:5204/references/?person=orla&a=d366f8355c49d5b2903439314da97edee30fca0de5e3092c457355616cad9074&b=d6b289ae9bad9bad48bbabe8951a868bf9c361d76d3a30363c588c51428e9e04&u=Front&v=Front&region=Fit) · [Submitted wording](http://127.0.0.1:5204/references/?person=orla&a=d6b289ae9bad9bad48bbabe8951a868bf9c361d76d3a30363c588c51428e9e04&b=d6b289ae9bad9bad48bbabe8951a868bf9c361d76d3a30363c588c51428e9e04&u=Front&v=Front&region=Fit&l=guide&r=colour&prompts=1)
+
+**Reject for likeness and texture.** In both direct 47.6 MP captures the colouring across the cheeks and nose fades, the eyes are pale and the smile loses its lift. The second keeps traces of brows. Both preserve open eyes and the pose. Neither gets a depth or normal request.
+
+| Trial | Between pupils | Forehead | Temples | Cheeks | Neck | Narrowest distal gap |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Joint drawing | 301 px | -0.558 | −1.644 | −0.564 | −1.542 | 2.95 px |
+| Frontal fill | 308 px | −0.622 | −1.363 | −0.584 | −1.355 | 2.95 px |
+
+Skin readings are in stops, right relative to left in the image. Neck compares the dark patch with the cheeks. Skin tone and form can both affect them. Gaps use the 682 × 1,023 predictor grid. The camera, joint drawing, whole sheet, seed, model files and sampler are unchanged. [The prompt](h3_exposure.py) now requests illumination from directly behind the camera and below the chin. It also changes the backdrop, complexion and coverage language. The trial compares those instructions together. The stronger wording was insufficient. It does not isolate a causal lighting effect.
+
+The bottom patch moves down 17 rows on a 2,046 px image. Its area falls from 50,564 to 48,982 pixels. Its shape and effect on predicted relief remain unverified. The colour alone is enough to reject this front.
+
+One submission, no retry. Inference took 282.659 s. The Montréal A40 was deleted after 10.9 minutes at $0.615/h including disk, about $0.112. Running total $6.183 of $10. To reproduce without inference, restore the original files and the two earlier viewer records first.
+
+```sh
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_exposure.py axis --check
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_framed_review.py --take axis --check
+```

@@ -56,6 +56,26 @@ function frontWorkflow(report,run){
        r[k].some((n,i)=>!Number.isInteger(n)||n<0||n>r.valid||i&&r[k][i-1]>n)))
       throw Error('Invalid front measurement')
   }
+  if(front.consistency){
+    if(!digest(front.sampling)||Object.keys(front.consistency).length!==order.length)
+      throw Error('Missing front controls')
+    for(const k of order){
+      const control=front.consistency[k],method=methods[k]
+      if(control?.build!==method.build||!control.mesh?.match(/^[0-9a-f]{64}\.glb$/)||
+         !Number.isFinite(control.relief?.centre?.median)||!Number.isFinite(control.lid))
+        throw Error('Mismatched front controls')
+      for(const region of ['head','hand0','hand1']){
+        const row=control.regions?.[region]
+        if(!row||!Number.isSafeInteger(row.count)||row.count<1||
+           row.count!==front.consistency.previous.regions[region].count||
+           !Number.isSafeInteger(row.missing)||row.missing<0||row.missing>row.count||
+           [row.raw,row.aligned].some(n=>!Number.isSafeInteger(n)||n<0||n>row.count-row.missing)||
+           [row.median,row.tilt].some(n=>!(n>=0&&n<=180&&Number.isFinite(n)))||
+           !Number.isFinite(row.cosine)||Math.abs(row.cosine)>1)
+          throw Error('Invalid wider window comparison')
+      }
+    }
+  }
   if(front.sensors){
     checkSensors(front.sensors)
     const ref=front.sensors.residual
@@ -126,6 +146,8 @@ export function checkRecord(flow,index,row,anchor){
      row.diagnostic.stage.view!==step.name||!digest(s.family)||!Array.isArray(s.control)||
      row.frames.length!==count+s.control.length||!row.glb?.match(/^[0-9a-f]{64}\.glb$/))
     throw Error('This export does not belong to the requested step')
+  if(flow.front?.consistency&&flow.front.consistency[flow.run].mesh!==row.glb)
+    throw Error('Window checks use a different mesh')
   if(flow.front&&(s.profile!==flow.run||s.control.length||row.stats.topology.components!==1||
      !row.stats.topology.boundaryEdges||row.stats.topology.nonmanifoldEdges||
      row.stats.views.Front?.iou!==flow.front.methods[flow.run].outline))
@@ -252,6 +274,7 @@ export function parseWalk(query,flow,checks){
 
 export function walkURL(s){
   const {page,run,pin,before,changes,field,raw,region,crop,err,band,panel,qa,conflict,...params}=s
+  if(params.mx==null&&params.my==null)for(const k of ['mx','my','cause','note'])delete params[k]
   if(page!=='sculpt')params.page=page
   if(!before||page!=='sculpt')delete params.versus
   if(run!=='ten')params.run=run

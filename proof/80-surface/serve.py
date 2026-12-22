@@ -60,9 +60,38 @@ def active_projects():
     return projects
 
 
+def attach_front(projects):
+    """Offer the curated study only for the matching private turn."""
+    pin = HERE.parent / "83-body/front-selection.json"
+    if not pin.is_file() or pin.is_symlink():
+        return
+    data = json.loads(pin.read_bytes())
+    q = data.get("review", {})
+    key, run = q.get("report"), q.get("run")
+    if (q.get("schema") != 1 or not isinstance(key, str) or not re.fullmatch(r"[a-f0-9]{64}", key)
+            or not isinstance(run, str) or not re.fullmatch(r"[a-z][a-z0-9-]*", run)):
+        return
+    path = REFERENCES / (key + ".json")
+    if not path.is_file() or path.is_symlink():
+        return
+    raw = path.read_bytes()
+    if sha256(raw).hexdigest() != key:
+        return
+    book = json.loads(raw)
+    front = book.get("front", {})
+    if (front.get("archive") != q.get("archive") or front.get("choice") != run
+            or run not in front.get("methods", {}) or front.get("consistency") != data.get("rows")
+            or not data.get("rows")):
+        return
+    for project in projects:
+        if project["report"] == q["archive"] and project["name"] == book.get("subject"):
+            project["front"] = {"report": key, "run": run}
+
+
 def study_keys():
     """Keep guide links pinned to the measured study, even after newer runs."""
     result = {"projects": active_projects()}
+    attach_front(result["projects"])
     # A separate, optional map package. Older and public replays can work
     # without these diagnostics. Shared links pin the exact package used.
     pin = HERE.parent / "83-body/orbit-quality.json"
