@@ -1,5 +1,7 @@
 # Orla • individual cameras after sign-off
 
+22 December 2026 · [Paused calibration trials](ORBIT.md#what-should-enter-the-first-lock) · Keep the published ten-step front-first comparison intact. The trials that fit several cameras before the first commitment are separate. The independent replay and leg variants were interrupted for viewer work. The RunPod leases are closed. Resume with the saved data only when requested.
+
 22 December 2026 · [Inspect the connected locks](http://127.0.0.1:5204/references/?orbit=671e4ff62d69d1a5abb0262bd4e5f750d411faf85c4ac40661173f048c3a4825&lock=ten&shot=4) and [replay the comparison](ORBIT.md#count-the-views-that-change-a-locked-surface). Adding a view after the relevant triangles are locked cannot repair them. Try a short calibration before committing the hollow. Keep a separate front-only baseline and count every photo used for calibration.
 
 22 December 2026 · [Connected front to closed body](ORBIT.md#connected-hollow-and-locked-views) · Compare the [third step](http://127.0.0.1:5204/sculpt/?a=10486b5f9b9a34372f19811f58caf62b477ceaf0a2bff3b7eb242b209b3e9e86&b=71f78526a95e09d6eac5fc7aaf00d986c682bd8b21222f470e8d3acd6e0fb551&v=2) with the [first camera](http://127.0.0.1:5204/sculpt/?a=10486b5f9b9a34372f19811f58caf62b477ceaf0a2bff3b7eb242b209b3e9e86&b=71f78526a95e09d6eac5fc7aaf00d986c682bd8b21222f470e8d3acd6e0fb551&v=0). The earlier surface and its visible normals stay fixed. Inspect both profiles before drawing a conclusion from a clean frontal silhouette. Keep pre-lock calibration separate from a front-only start.

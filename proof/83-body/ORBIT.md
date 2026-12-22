@@ -517,3 +517,33 @@ Means over the same four other photographs. Higher is better. Overlap is silhoue
 After Front, L 45 and Rear, more than 99% of the area is already fixed. Ten views can constrain the appearance and expose errors, but an extra image cannot move an already committed ear. Setting head depth from landmarks improves the face outline and normal direction on the four checks while worsening depth. Check [the profile](http://127.0.0.1:5204/references/?orbit=671e4ff62d69d1a5abb0262bd4e5f750d411faf85c4ac40661173f048c3a4825&lock=offset&shot=5) for the residual seam. Try calibrating broad shape with a few photos before making any permanent surface decisions.
 
 Run `THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_locks.py --plan`. Use `--case three` for one ordered reconstruction, `--check` to audit the saved exports (186 seconds here), and no flags for the pinned full replay and viewer menu. `--candidate` writes a provisional address under `.cache/body83/sequence/orbit/` without moving the menu. A warm candidate took 763 seconds with other solves running. The check rereads the GLBs and the four control records. Each ten-view path checks 296,294,955 rays across the exports. The photo bank stays private. No requests, retries or fees.
+
+## What should enter the first lock?
+
+22 December 2026 · Orla only. The [ten saved steps](http://127.0.0.1:5204/sculpt/?walk=671e4ff62d69d1a5abb0262bd4e5f750d411faf85c4ac40661173f048c3a4825&step=1) start with a single photograph. The following separate trials estimate the body with several photographs before committing any triangles. Keep those budgets separate. These experiments remain outside the working sequence.
+
+The common fit uses the head solver’s field, silhouette forces and normal integration. It starts at 6 mm with a smoothing radius of 1.30 cells and two refinement levels. It checks contacts on each grid, fits the wrists, hands and face, then aligns the first contour. At each step it tapers newly fitted displacement over 22 mm near the earlier surface. Restraint near a join can protect a conspicuous error. Check both profiles and the four excluded photographs. They come from the same generator and their ranges have an uncertain origin.
+
+| Cameras used before step 1 | Unused outline | Depth within 20 mm | Normals within 25° | Calf edges over 42° |
+| --- | ---: | ---: | ---: | ---: |
+| Front, L 45, rear | 87.68% | 54.50% | 83.30% | 586 mm |
+| Front, L 45, R 45, rear | 88.85% | 54.86% | 84.87% | 43 mm |
+| Front, L 45, rear, left profile, R 45 | 89.62% | 54.39% | 86.38% | 21 mm |
+| First row plus L 135 for legs | 88.41% | 54.60% | 83.20% | 307 mm |
+| Second row plus L 135 for legs | 88.77% | 54.93% | 84.66% | 6 mm |
+| Third row plus L 135 for legs | 89.41% | 54.10% | 85.38% | 0 mm |
+
+The last three trials also change the camera projection and fit a local leg volume, so the difference cannot be attributed to the extra photo alone. Edge length sums both shins in a fixed height range at the assumed scale. It helps locate a fold. It cannot certify anatomy. The five-camera fit still has 520 mm of flagged edges behind one arm. [See the opposite profile](http://127.0.0.1:5204/sculpt/?a=1983e9b17ff3e1dce9142c51e14a68efe8337bac40ea52c182be3ed1ba8e4239&b=0dcadf9203e38356952b5dd387b01808b8b84591373388748def56c5439becbd&v=1&z=2.55&y=-.209). In a separate comparison before locking, adding the other side profile in place of a leg-only input removes most of the sharp edge. [Six and ten before locking](http://127.0.0.1:5204/sculpt/?a=95423b516457a784edbc8d2cd7de6dfabce19d18fed419db3052a14ae7ec4c75&b=160ac1de2f5c0e81b76c87f21a506b27dd2bc1e21c662b9321cb5972a709d3c1&v=0) still disagree around the wrists.
+
+The first run produced individual records in `.cache/body83/sequence/orbit/locks/*-joint.json`. The user paused the independent replay and leg variants for viewer work. A final panel and full repeatability check remain open. No new quota or model is involved. When sculpt work resumes, plan first and use a named case for a targeted comparison.
+
+```sh
+export THRUM_OFFLINE=1
+.venv/bin/python proof/83-body/h3_budget.py --plan
+.venv/bin/python proof/83-body/h3_budget.py --case five
+.venv/bin/python proof/83-body/h3_budget.py --case five --check
+```
+
+Omit `--case five` to run all six cases and compare the common checks. Check the printed cost before a longer replay. `h3_profile_check` holds the left, right and extra left cameras fixed using the same front landmarks. Measured chest projection relative to the abdomen is 1.77%, 3.13% and 1.87% of subject height. Correcting for the shoulder-to-hip slope still gives 1.77%, 3.34% and 1.96%. Treat the two sides as conflicting observations. The signed clothed design and H3 appearance also differ in identity, pose, clothing and camera.
+
+Three smaller diagnostics are parked here. [Taper the cheek correction](http://127.0.0.1:5204/sculpt/?a=878c2bcc1279e9d598986830e54a307a15001b7d7a9df0d4e6f1ca34117333cc&b=e09fe390388df01a8ea3a10fece7024ed3ba8df2b862fd7d46de98f8efd12527&v=1&z=6&y=-.39&x=.065) instead of changing the whole face. [Inspect the wrist transition](http://127.0.0.1:5204/sculpt/?a=0b150ee471f2c72c4e0f0c2bd7886ea1cddf17334a188d8e32127f64ca8495ac&b=9b913e14d92c51a89594ce67e70c8fbdcc907e3affa509560d5a42b650ec7756&v=1&z=6&x=.257&y=.039) after relaxing only the hand edge. Compare rear depth weight and rear outline separately with `h3_leg_subset.sweep` on the six level cameras. A zero normal suppresses range and normal votes while keeping the rear grid bounds and outline. Test those fits on the same unused toe windows, both with the original depth origin and the frozen shin offset. None of these diagnostics promotes a new sequence.
