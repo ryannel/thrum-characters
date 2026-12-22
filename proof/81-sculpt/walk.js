@@ -93,6 +93,17 @@ export function qualityRecord(q,walk,flow,stage,row,view){
   return r
 }
 
+export function detailScore(q,stage,region){
+  const r=q?.detail?.[stage?.build]?.[region]
+  if(!r)return null
+  const count=k=>Number.isSafeInteger(r[k])&&r[k]>=0&&r[k]<=r.valid
+  if(!['valid','missing','whole','crop','both','conflict'].every(count)||
+      !r.image?.match(/^[0-9a-f]{64}\.png$/)||r.box?.length!==4||!r.box.every(Number.isInteger)||
+      r.valid>768*1024||r.both>Math.min(r.whole,r.crop,r.valid-r.conflict)||
+      r.whole+r.crop-r.both>r.valid-r.missing)throw Error('Invalid common-window score')
+  return r.valid?r:null
+}
+
 export function parseWalk(query,flow,checks){
   const p=new URLSearchParams(query)
   const {count,run}=flow
@@ -114,26 +125,31 @@ export function parseWalk(query,flow,checks){
   const band=Number(choice(p,'band',['0','1','2'],'2'))
   const panel=choice(p,'panel',['','quality','details'],'')
   const qa=p.get('qa')||''
+  const conflict=choice(p,'conflict',['0','1'],'0')==='1'
+  if(conflict&&(!digest(qa)||page!=='inputs'||!crop||region==='torso'||field!=='normal'))
+    throw Error('A conflict requires two matched normal estimates')
   if((err&&(state.mode!=='errors'||page==='inputs'||!digest(qa)))||
-     (panel==='quality'&&page==='inputs')||(!err&&!panel&&(p.has('qa')||p.has('band')))||qa&&!digest(qa))
+     (panel==='quality'&&page==='inputs')||(!err&&!panel&&!conflict&&p.has('qa'))||
+      (!err&&panel!=='quality'&&p.has('band'))||qa&&!digest(qa))
     throw Error('Invalid quality link')
   const v=p.has('v')?state.v:held?count:pin?0:step-1
   if(crop&&(!Object.hasOwn(crops,region)||raw||held))throw Error('Choose a registered crop for this image')
   if(v>=count+checks||held!==(v>=count)||(!pin&&!held&&v!==step-1)||
     (page==='inputs'&&(before||changes||state.yaw||state.pitch))||
     (step===1&&(before||changes))||(changes&&state.mode!=='clay'))throw Error('Invalid step, camera or display combination')
-  return {...state,v,step,walk,run,page,pin,before,changes,field,raw,region,crop,err,band,panel,qa}
+  return {...state,v,step,walk,run,page,pin,before,changes,field,raw,region,crop,err,band,panel,qa,conflict}
 }
 
 export function walkURL(s){
-  const {page,run,pin,before,changes,field,raw,region,crop,err,band,panel,qa,...params}=s
+  const {page,run,pin,before,changes,field,raw,region,crop,err,band,panel,qa,conflict,...params}=s
   if(page!=='sculpt')params.page=page
   if(run!=='ten')params.run=run
   if(field!=='depth')params.field=field
   if(region)params.region=region
   if(panel)params.panel=panel
   if(err)params.err=err
-  if((panel||err)&&qa)params.qa=qa
+  if(conflict)params.conflict=1
+  if((panel||err||conflict)&&qa)params.qa=qa
   if((panel||err)&&band!=null&&band!==2)params.band=band
   for(const [k,v] of Object.entries({pin,before,changes,raw,crop}))if(v)params[k]=1
   if(s.v===0&&s.page!=='checks'&&s.step!==1)params.v='0'
@@ -219,6 +235,7 @@ export function pickCamera(s,v,follow=false){
 export function changePage(s,page,count){
   if(page===s.page)return {...s}
   let out={...s,page}
+  if(s.conflict)Object.assign(out,{conflict:false,qa:''})
   if(page==='checks'||s.page==='checks')out=pickCamera(out,page==='checks'?count:s.step-1,true)
   if(page==='inputs'){
     if(out.yaw||out.pitch)out=fitView(out)

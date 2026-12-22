@@ -18,6 +18,7 @@ from h3_closure import (HOME, HERE, ROOT, Cache, Camera, read, read_build, read_
                         read_photo, digest, atomic, encode)
 from h3_ordered import witness, guard
 from h3_lock_audit import measured, preserve, saved_normals
+import h3_review_detail
 from depth.evaluate import residual
 from depth.rays import face_geometry
 from sculpt import checks
@@ -242,6 +243,9 @@ def build(report, run, keys, rows):
     start = time.monotonic()
     views = list(inputs(rows[0], read(HERE / "h3-turns.json")["files"]))
     regions = image_windows(report, rows[0])
+    index = read_build(REPORTS.parent, report)["studies"]["orbitSelectedDetail"]
+    detail = read_build(REPORTS.parent, index)["frames"]
+    comparisons = {}
     windows = {}
     review = dict(schema=1, report=report, run=run, depthMm=[round(n*1000) for n in DEPTH],
                   normalDeg=list(NORMAL), steps={}, first=review_state(rows))
@@ -261,12 +265,14 @@ def build(report, run, keys, rows):
                 windows[token][v.name] = {k: window_counts(data, v.valid, box)
                                           for k, box in regions[v.name].items()}
         review["steps"][token] = stage
+        comparisons[token] = h3_review_detail.audit(cache, row["frames"][k], mesh, detail)
         print(k+1, views[k].name, stage[views[k].name], round(time.monotonic()-start, 1), flush=True)
     # Keep shared links to the original whole-frame audit replayable.
     cache.blob(encode(review), "json")
     review["windows"] = windows
     locked_maps(review, keys, rows)
-    name = cache.blob(encode(review), "json")
+    cache.blob(encode(review), "json")
+    name = cache.blob(encode(dict(review, detail=comparisons)), "json")
     return dict(schema=1, report=report, run=run, quality=Path(name).stem)
 
 
@@ -311,14 +317,18 @@ def main():
                 or result["first"] != status or set(result["steps"]) != set(keys)):
             raise ValueError("Review differs from the selected sequence")
         locked_maps(result, keys, rows)
-        count = 0
+        def verify_image(file):
+            if not re.fullmatch("[a-f0-9]{64}\\.png", file) or digest(HOME/"review"/file) != file[:-4]:
+                raise ValueError("Wrong diagnostic image")
+        count = detail = 0
         for key, row in zip(keys, rows, strict=True):
             for f in row["frames"]:
-                file = result["steps"][key][f["name"]]["image"]
-                if not re.fullmatch("[a-f0-9]{64}\\.png", file) or digest(HOME/"review"/file) != file[:-4]:
-                    raise ValueError("Wrong diagnostic image")
+                verify_image(result["steps"][key][f["name"]]["image"])
                 count += 1
-        print(count, "verified error maps")
+            for region in h3_review_detail.REGIONS:
+                verify_image(result["detail"][key][region]["image"])
+                detail += 1
+        print(count, "verified error maps and", detail, "crop comparisons")
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 with patch.object(sys, 'path', [str(ROOT/'proof/83-body'), str(ROOT/'pipeline'), *sys.path]):
     import h3_review_quality as quality
+    import h3_review_detail as detail
     from depth.rays import View
     from depth.camera import Camera
 
@@ -22,6 +23,34 @@ def record(i, error=0.):
 
 
 class TestBodyReviewQuality(unittest.TestCase):
+    def test_native_window_pixel_centres_match_full_camera(self):
+        cam = Camera(np.eye(3), 80., [37., 55., .1])
+        frame = dict(camera=cam.record(), shape=[120, 80])
+        sub = detail.crop_camera(frame, (800, 1200), (101, 173, 401, 573), (200, 150))
+        p = np.array([[.03, .4, .01], [-.02, .15, .12]])
+        x = cam.project(p)
+        expected = ((x[:, :2]+.5)*10-[101, 173])*.5-.5
+        np.testing.assert_allclose(sub.project(p)[:, :2], expected)
+        np.testing.assert_allclose(sub.project(p)[:, 2], x[:, 2])
+        with self.assertRaises(ValueError):
+            detail.crop_camera(frame, (800, 1200), (101, 173, 401, 574), (200, 150))
+
+    def test_angular_conflict_is_independent_of_mesh_and_misses(self):
+        def vectors(angles):
+            radians = np.radians(angles)
+            return np.stack([np.sin(radians), np.zeros_like(radians), np.cos(radians)], axis=-1)
+        whole = vectors([[0., 0., 0., 0.]])
+        local = vectors([[0., 10., 11., 11.]])
+        axes = vectors([0., 5., 8.])
+        mask = np.ones((1, 4), bool)
+        stats, image = detail.inspect(mask, whole, local, np.array([[0, 1, 2, -1]]), axes)
+        self.assertEqual(stats,dict(valid=4,missing=1,whole=2,crop=3,both=2,conflict=2))
+        self.assertEqual(image.tolist(), [[1, 1, 2, 2]])
+        empty, again = detail.inspect(mask, whole, local, np.full((1,4), -1), axes)
+        self.assertEqual(empty['missing'],4)
+        self.assertEqual(empty['both'],0)
+        np.testing.assert_array_equal(image, again)
+
     def test_gate_checks_export_before_accessing_a_future_camera(self):
         from types import SimpleNamespace
         rows = [record(0, .003), record(1)]

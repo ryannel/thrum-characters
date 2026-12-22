@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {checkRecord,workflow,nativeFrame,parseWalk,walkURL,pickStep,pickCamera,
   fitView,changePage,focusTargets,followRegion,prediction,displayPrediction,zoomAt,firstStep,traceCamera,
-  cropRecord,cropPlacement,qualityRecord} from '../proof/81-sculpt/walk.js'
+  cropRecord,cropPlacement,qualityRecord,detailScore} from '../proof/81-sculpt/walk.js'
 import {errorPixels,probe} from '../proof/81-sculpt/overlay.js'
 import {viewport} from '../proof/81-sculpt/state.js'
 
@@ -186,6 +186,21 @@ test('links pin error overlays, thresholds, selected camera and quality table',(
        '&panel=quality&qa=bad','&err=depth&qa='+hash(4)+'&mode=errors&band=3',
        '&err=depth&qa='+hash(4)+'&mode=errors&page=inputs'])
     assert.throws(()=>parseWalk(query+suffix,flow,1))
+})
+
+test('conflict is a pinned comparison of two normal predictions from the same crop',()=>{
+  const c={...start,page:'inputs',field:'normal',qa:hash(1),crop:true,region:'head',conflict:true}
+  roundtrip(c)
+  roundtrip({...c,panel:'details'})
+  roundtrip(changePage(c,'sculpt',3))
+  for(const damage of [{field:'depth'},{qa:''},{crop:false},{region:'torso'}])
+    assert.throws(()=>parseWalk(walkURL({...c,...damage}),flow,1))
+  const sample={valid:10,missing:1,both:3,whole:6,crop:5,conflict:4,
+    image:hash(2)+'.png',box:[0,0,3,4]}
+  const review=r=>detailScore({detail:{[keys[0]]:{head:r}}},flow.stages[0],'head')
+  assert.equal(review(sample),sample)
+  for(const damage of [{image:'wrong'},{missing:3},{conflict:8},{crop:2},{valid:0}])
+    assert.throws(()=>review({...sample,...damage}))
 })
 
 test('diagnostic bytes preserve direction and count misses at every tolerance',()=>{

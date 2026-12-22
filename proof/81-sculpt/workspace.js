@@ -1,7 +1,7 @@
 import {cameraRole,clamp,viewport} from './state.js'
 import {scene,legends} from './scene.js'
 import {diagnostic,probe} from './overlay.js'
-import {pages,pageLabel,digest,workflow,checkRecord,nativeFrame,qualityRecord,parseWalk,walkURL,prediction,displayPrediction,crops,cropRecord,cropPlacement,
+import {pages,pageLabel,digest,workflow,checkRecord,nativeFrame,qualityRecord,detailScore,parseWalk,walkURL,prediction,displayPrediction,crops,cropRecord,cropPlacement,
   fitView,pickStep,pickCamera,changePage,zoomAt,focusTargets,followRegion,firstStep,traceCamera} from './walk.js'
 
 const $=id=>document.getElementById(id)
@@ -237,7 +237,7 @@ export async function workspace(query,fail,qualityPin){
   const channel=()=>inputs()?s.field:s.before?'':s.source
   const mapVisible=()=>['depth','normal'].includes(channel())
   const raw=()=>mapVisible()&&(inputs()&&s.raw||s.crop)
-  const matchNormals=()=>raw()&&channel()==='normal'
+  const matchNormals=()=>raw()&&channel()==='normal'&&!s.conflict
   const checking=()=>s.page==='checks'
   const srcType=()=>inputs()?'source':s.source
   const mode=()=>inputs()?s.field:s.mode
@@ -246,6 +246,7 @@ export async function workspace(query,fail,qualityPin){
   const metricNames={depth:'Depth errors',normal:'Normal errors'}
   const limits={depth:['1 mm','5 mm','20 mm'],normal:['5°','10°','25°']}
   const auditFrame=()=>qualityRecord(quality,s.walk,flow,stage(),current,s.v)
+  const detailSample=()=>detailScore(quality,stages[s.v],s.region)
   function localScore(t=stage()){
     const r=quality?.windows?.[t.build]?.[frame().name]?.[s.region]
     return r?.valid?r:null
@@ -258,11 +259,12 @@ export async function workspace(query,fail,qualityPin){
   }
   function change(out,push=true,track=true){
     if(out.mode!=='errors'||out.page==='inputs')out.err=''
-    if(!out.err&&!out.panel)Object.assign(out,{qa:'',band:2})
     if(track&&out.v!==s.v&&s.region){
       out=followRegion(out,s.region,source(out.v))
       out.crop=s.crop&&out.page!=='checks'&&!!out.region
     }
+    if(out.page!=='inputs'||out.field!=='normal'||!out.crop||out.region==='torso')out.conflict=false
+    if(!out.err&&!out.panel&&!out.conflict)Object.assign(out,{qa:'',band:2})
     s=out
     save(push)
     refresh().catch(fail)
@@ -364,6 +366,16 @@ export async function workspace(query,fail,qualityPin){
       const local=localScore(),m=local||auditFrame()
       $('resultInfo').textContent=(windowMap?'vs target':local?'Window':'Frame')+' · '+areaText(m[s.mode][0]/m.valid)+' within '+limits[s.mode][0]
       $('resultInfo').title='Compared with the registered '+s.mode+' target. Select More sculpt views to see errors.'
+      const sample=detailSample()
+      if(windowMap&&s.mode==='normal'&&channel()==='normal'&&sample&&s.v===s.step-1){
+        $('resultInfo').textContent='Crop · '+areaText(sample.crop/sample.valid)+' within 5°'
+        $('resultInfo').title='Visible triangle normals on the common crop pixels. Open Details for the comparison with both predictions.'
+      }
+    }
+    if(s.conflict){
+      const sample=detailSample()
+      $('resultInfo').textContent=areaText(sample.conflict/sample.valid)+' conflict'
+      $('resultInfo').title=number(sample.conflict)+' of '+number(sample.valid)+' shared pixels differ by over 10°. Open Details for both scores.'
     }
     if(s.err){
       const local=localScore(),m=local||auditFrame(),agree=m[s.err][s.band]
@@ -385,7 +397,8 @@ export async function workspace(query,fail,qualityPin){
       inputs()||mode()==='errors'?'Drag to pan · scroll to zoom':s.before?'Drag to orbit · Shift-drag to pan · scroll to zoom':
       'Drag photo to pan · drag sculpt to orbit · scroll to zoom'
     $('guideLine').textContent=s.err&&pinned()&&ready&&!marking?'Mark · '+probe(errors[1].codes,f.shape,s.mx,s.my):hint
-    $('fieldLegend').textContent=s.err==='depth'?'Red closer · Purple farther · Blue missing · Orange outside':
+    $('fieldLegend').textContent=s.conflict?'Gold >10° apart · Teal ≤10° · Dark unscored':
+      s.err==='depth'?'Red closer · Purple farther · Blue missing · Orange outside':
       s.err==='normal'?'Gold outside tolerance · Blue missing · Orange outside outline':
       windowMap&&channel()==='depth'?'Crop depth · relative range':
       raw()&&channel()==='depth'?'Relative depth · contrast scaled per image':
@@ -516,7 +529,8 @@ export async function workspace(query,fail,qualityPin){
     $('zoomOut').onclick=()=>centre(s.z/1.5)
     $('actual').onclick=actualSize
     $('prediction').onclick=()=>commit({raw:true,crop:false})
-    $('localMap').onclick=()=>Object.hasOwn(crops,s.region)?commit({raw:false,crop:true}):focusMenu(true)
+    $('localMap').onclick=()=>Object.hasOwn(crops,s.region)?commit({raw:false,crop:true,conflict:false}):focusMenu(true)
+    $('conflict').onclick=showConflict
     $('fitInput').onclick=()=>commit({raw:false,crop:false})
     $('added').onclick=()=>commit({changes:!s.changes,mode:'clay'})
     $('markHere').onclick=()=>mark(!marking)
@@ -539,12 +553,12 @@ export async function workspace(query,fail,qualityPin){
     $('lighting').onclick=lightingMenu
     $('help').onclick=shortcuts
     clipboard($('drawerCopy'))
-    $('detailsOpen').onclick=()=>commit({panel:'details'})
+    $('detailsOpen').onclick=()=>commit({panel:'details',qa:s.qa||(detailSample()?packageKey:'')})
     $('area').onclick=()=>commit({panel:'quality',qa:s.qa||packageKey,band:s.err||!quality?s.band:0})
     $('inspector').addEventListener('close',()=>{
       if(s.panel&&!$('inspector').open){
         s.panel=''
-        if(!s.err)Object.assign(s,{qa:'',band:2})
+        if(!s.err&&!s.conflict)Object.assign(s,{qa:'',band:2})
         save()
       }
     })
@@ -660,7 +674,7 @@ export async function workspace(query,fail,qualityPin){
     $('focusPicker').title=focus?'Following '+focus.label.toLowerCase()+' across views':'Zoom to a region'
     active($('focusPicker'),!!focus)
     $('labelLeft').textContent=s.before?'Previous':inputs()?'Original photo':s.crop&&mapVisible()?'Crop':'Reference'
-    $('labelRight').textContent=inputs()?(raw()?s.crop?'Crop':'Full frame':'Target'):s.err?metricNames[s.err]:
+    $('labelRight').textContent=s.conflict?'Conflict':inputs()?(raw()?s.crop?'Crop':'Full frame':'Target'):s.err?metricNames[s.err]:
       s.mode==='errors'?'Outline errors':s.before?'Current':'Sculpt'
     const mapStage=$('mapStage')
     mapStage.hidden=!mapVisible()||checking()||!digest(detailBank)
@@ -668,7 +682,9 @@ export async function workspace(query,fail,qualityPin){
     else $('imageInfo').after(mapStage)
     $('prediction').hidden=!inputs()
     active($('prediction'),s.raw)
-    active($('localMap'),s.crop)
+    active($('localMap'),s.crop&&!s.conflict)
+    $('conflict').hidden=!inputs()||channel()!=='normal'||!detailSample()
+    active($('conflict'),s.conflict)
     active($('fitInput'),!raw())
     const area=$('area')
     area.hidden=inputs()
@@ -709,7 +725,7 @@ export async function workspace(query,fail,qualityPin){
     $('markerTools').hidden=!pinned()
     $('observation').title=$('observation').value=s.note||''
     $('hypothesis').title=$('hypothesis').value=s.cause||''
-    $('stepInfo').textContent=checking()?'Excluded from every step':inputs()?(s.crop&&mapVisible()?'Crop from this same image':'One full-body image per angle'):
+    $('stepInfo').textContent=s.conflict?'Full frame vs crop':checking()?'Excluded from every step':inputs()?(s.crop&&mapVisible()?'Crop from this same image':'One full-body image per angle'):
       (s.pin?'Viewing '+view+' · ':'')+(s.step===1?'Hollow front':s.step===count?'Closed shell':(s.step-1)+' earlier '+(s.step===2?'view':'views')+' locked')
     left.hidden=!s.before
     right.hidden=inputs()
@@ -782,10 +798,15 @@ export async function workspace(query,fail,qualityPin){
         const detail=await manifest(originals(detailBank+'.json'))
         if(ticket!==serial)return
         windowMap=cropRecord(photo,detail,f.name,s.region,channel())
+        const stats=detailSample()
+        if(s.conflict&&!stats)throw Error('Missing matching prediction comparison')
+        if(stats&&(windowMap.stats.common!==stats.valid||
+          stats.box.some((v,i)=>windowMap.stats.box[i]!==v)))
+          throw Error('The disagreement map has a different crop')
       }
       if(!ref.hidden&&!original)jobs.push(picture(ref,data(f.images[srcType()]),f.name+' · '+srcType()))
       if(inputs()||raw()){
-        const src=raw()?originals(windowMap?.key||prediction(photo,channel())):data(f.images[s.field])
+        const src=s.conflict?data(detailSample().image):raw()?originals(windowMap?.key||prediction(photo,channel())):data(f.images[s.field])
         jobs.push(picture(field,src,f.name+' · '+channel()))
       }
       if(!inputs()){
@@ -854,6 +875,12 @@ export async function workspace(query,fail,qualityPin){
     if(!targets.length)el(root,'p','This check has no registered landmarks. Zoom directly on the image.')
     else el(root,'p',local?'Each crop uses pixels from the same photo. Compare its prediction with the scoring target at the same zoom.':
       'The region follows the estimated landmarks across angles. Check the hands where they overlap. Fit returns to the whole body.')
+  }
+  function showConflict(){
+    if(!detailSample())return
+    if($('inspector').open)$('inspector').close()
+    change({...changePage(s,'inputs',count),panel:'',field:'normal',raw:false,crop:true,
+      region:s.region,conflict:true,qa:s.qa||packageKey,band:2,source:'normal',mode:'normal'})
   }
   function displayMenu(){
     const root=menu('Inspect the surface')
@@ -988,6 +1015,22 @@ export async function workspace(query,fail,qualityPin){
       if(s.note)el(mark,'p',s.note)
       if(s.cause)el(mark,'p','Possible cause · '+s.cause)
       if(s.err)el(mark,'p',probe(errors[1].codes,f.shape,s.mx,s.my)+' on the current export.')
+    }
+    const sample=detailSample()
+    if(sample){
+      const pair=panel('Same photo · Two normal estimates')
+      info(pair,'Common crop pixels',number(sample.valid))
+      info(pair,'Over 10° apart',areaText(sample.conflict/sample.valid))
+      el(root,'p','One direction cannot be within 5° of both predictions where they differ by more than 10°. The common sample includes only usable pixels with warm colour in this window. It can include neighbouring surfaces.')
+      if(!s.conflict)button(root,'Show prediction conflict',showConflict)
+      if(s.v===s.step-1){
+        const test=panel('Step '+s.step+' · Within 5° at crop resolution')
+        info(test,'Whole image estimate',areaText(sample.whole/sample.valid))
+        info(test,'Crop estimate',areaText(sample.crop/sample.valid))
+        info(test,'Matches both',areaText(sample.both/sample.valid))
+        info(test,'Best possible for both', '≤ '+areaText(1-sample.conflict/sample.valid))
+        el(root,'p','Same first-hit triangles and same crop pixels for both tests. '+number(sample.missing)+' missed rays count against both. The registered target uses a different grid and includes other pixels.')
+      }
     }
     if(!inputs()){
       const build=panel(tag(s.step))

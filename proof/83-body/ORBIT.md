@@ -580,3 +580,21 @@ The [head sequence](../80-surface/third.py) went front, left 45°, high, right 4
 The current low view aims at −135° yaw and −35° pitch, behind the shoulder. It cannot settle the underside of the chin. Retain the low rear for inspection and request a low frontal camera with the head neutral for that question. Check that the jaw, throat and upper neck are actually visible before treating it as evidence. This view has not been captured.
 
 The front colour source has 5,632 × 8,448 pixels. The full-frame predictions have 682 × 1,023. The 1,364 × 2,046 registered front interpolates the fields and resamples the silhouette from colour. This creates no new measurement of eyelids or fingers. The solver can also use smoothed and local estimates. Compare a larger **model input** on the same front with the default input and its existing native windows, holding the scoring grid and camera fixed. Check model support, memory and cost first. A sharper estimate can still invent detail. Prefer one colour frame per angle while testing this.
+
+## Can both normal estimates be right?
+
+22 December 2026 · Open [the conflict map](http://127.0.0.1:5204/sculpt/?conflict=1&crop=1&field=normal&light=36&mode=normal&page=inputs&qa=4cf070b3facf242d130a928593ab746a45d2d254f20907d7e6347638b649308b&region=head&source=normal&step=1&walk=671e4ff62d69d1a5abb0262bd4e5f750d411faf85c4ac40661173f048c3a4825&x=0.002652727272727362&y=-0.3939539393939394&z=4.3) or [the measurements](http://127.0.0.1:5204/sculpt/?conflict=1&crop=1&field=normal&light=36&mode=normal&page=inputs&panel=details&qa=4cf070b3facf242d130a928593ab746a45d2d254f20907d7e6347638b649308b&region=head&source=normal&step=1&walk=671e4ff62d69d1a5abb0262bd4e5f750d411faf85c4ac40661173f048c3a4825&x=0.002652727272727362&y=-0.3939539393939394&z=4.3). Gold marks pixels where the predicted directions differ by more than 10°. At these pixels no single unit normal can be within 5° of both directions. Teal means that individual ray could satisfy both. Reconstructing one continuous surface through many such rays is a stronger constraint. Dark pixels are outside this comparison.
+
+| Front window | Shared pixels | Misses | Within 5° of whole | Within 5° of crop | Within 5° of both | Over 10° apart |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Head | 351,830 | 33 | 42.30% | 23.35% | 4.34% | 44.85% |
+| Hand on viewer’s left | 164,025 | 277 | 71.35% | 39.75% | 35.50% | 18.79% |
+| Hand on viewer’s right | 165,509 | 255 | 63.80% | 20.64% | 15.75% | 16.70% |
+| Foot A | 245,343 | 0 | 46.10% | 3.81% | 0.11% | 43.56% |
+| Foot B | 241,294 | 0 | 54.09% | 4.26% | 0.11% | 44.35% |
+
+The [script](h3_review_detail.py) reuses the [original crop study](h3_local.py) for the head, hands and feet of each incoming view. Restrict the comparison to warm-colour pixels with usable predictions from both sources after the study’s four-pixel erosion. Project the first visible triangle of the reloaded GLB at each 768 × 1,024 crop pixel centre, keeping the recorded camera and axes. Test both predictions on exactly this sample, counting misses against both. The five windows can overlap and include nearby surfaces. The head includes neck and shoulders. The separate registered target uses another grid and population. Compare the two columns **within** this table.
+
+On the front head, at most 55.15% could pass both direction checks simultaneously. The observed 4.34% leaves substantial error even among compatible measurements. The two estimates share a photograph. The fit has also used local information. These comparisons cannot select the true shape or prove that a sharper crease is genuine. A crop can change the model’s assumed perspective or the broad form. Recheck camera, silhouette and detail independently before adopting a crop as a constraint. Keep a single colour image per angle for the next measurement.
+
+The same [replay commands](#reproduce-the-decision) now reproduce all 140 error maps and 50 prediction comparisons in about 53 seconds offline. The earlier whole-frame and fixed-window links remain reproducible.
