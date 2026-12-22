@@ -74,12 +74,19 @@ def score(cache, v, item, other, *, projection=None):
     if any(item[k]!=x or field[k]!=x for k,x in counts.items()):
         raise ValueError("Different scoring rays")
     levels = simultaneous(data[v.valid])
-    field["both"] = item["both"] = bands(levels)
+    combined = bands(levels)
+    if any(record.get("both",combined)!=combined for record in (item,field)):
+        raise ValueError("Different simultaneous scores")
+    field["both"] = item["both"] = combined
     for window in qa["windows"][token]["Front"].values():
-        if window != front.quality.window_counts(data,v.valid,window["box"]):
-            raise ValueError("Changed region")
         a,b,c,d = window["box"]
-        window["both"] = bands(simultaneous(data[b:d,a:c]))
+        expected = front.quality.window_counts(data,v.valid,window["box"])
+        combined = bands(simultaneous(data[b:d,a:c]))
+        if "both" in window:
+            expected["both"] = combined
+        if window != expected:
+            raise ValueError("Changed region")
+        window["both"] = combined
     item["quality"] = audit.sealed(cache,qa)
     seen = v.valid & domain
     if len(levels)!=int(seen.sum()) or levels.size==0:

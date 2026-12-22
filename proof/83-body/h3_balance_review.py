@@ -85,11 +85,13 @@ def replay(study=None):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--check", action="store_true")
-    cli.add_argument("--study",choices=["balance","support"],default="balance")
+    cli.add_argument("--study",choices=["balance","support","digits"],default="balance")
     args = cli.parse_args()
     study = None
     if args.study=="support":
         import h3_supported_fit as study
+    elif args.study=="digits":
+        import h3_digit_fit as study
     name = args.study+"-fit.json"
     measured = replay(study)
     if args.check:
