@@ -9,6 +9,8 @@ Keep the approved, covered exposure fixed. Confirm its digest, native dimensions
 
 ## Compare alternatives
 
+Consult [the 47.58 MP controlled comparison](../../../proof/83-body/HIGH-RESOLUTION.md#one-fixed-photo) before buying another prediction. Compare common support and native triangles. Check whether seams move when window starts move, whether the additive prior lost precision and which observations the model actually saw. Preserve the unmodified return. A full-size output can start from a much smaller input. The best current full-frame control combines four registered Sapiens2 5B depth offsets and one normal. Verify detail against a wider reserved crop and report raw and rotated scores. A same-model check favours its own camera.
+
 Use [the direct front protocol](../../../proof/83-body/COVERS.md) for a new covered exposure. Inspect the mask against the full-colour source before trusting overlap. A white sclera passed as background in the first hollow despite exact agreement with that mask. Require measured coarse support, eye localisation and full enclosure. Keep finger and limb gaps open. Compare projected triangle directions from the reloaded GLB against the original observations, even after changing the fields used for fitting.
 
 

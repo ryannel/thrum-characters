@@ -1,0 +1,2324 @@
+{
+  "alignments": {
+    "foot0": [
+      -11.69537,
+      -5.08994,
+      -0.12143
+    ],
+    "foot1": [
+      -14.22655,
+      1.05431,
+      0.76226
+    ],
+    "hand0": [
+      -1.87076,
+      3.10787,
+      5.06353
+    ],
+    "hand1": [
+      -2.81547,
+      -11.39487,
+      -2.78662
+    ],
+    "head": [
+      9.50423,
+      -1.76113,
+      -0.22684
+    ]
+  },
+  "equal": {
+    "fields": {
+      "dense": {
+        "centred": {
+          "count": 117600,
+          "median": 9.7646,
+          "over10": 57487,
+          "p95": 28.0215,
+          "within5": 23809
+        },
+        "length": {
+          "away": 0,
+          "count": 117600,
+          "median": 0.99995,
+          "outside10": 17
+        },
+        "missing": 0,
+        "radius": 4,
+        "triangle": {
+          "count": 117600,
+          "median": 9.833,
+          "over10": 57792,
+          "p95": 29.0096,
+          "within5": 23337
+        },
+        "wider": {
+          "count": 117600,
+          "median": 9.3963,
+          "over10": 54976,
+          "p95": 24.9624,
+          "within5": 25135
+        }
+      },
+      "nano": {
+        "centred": {
+          "count": 117600,
+          "median": 15.8814,
+          "over10": 90192,
+          "p95": 33.503,
+          "within5": 7164
+        },
+        "length": {
+          "away": 4,
+          "count": 117600,
+          "median": 0.93968,
+          "outside10": 7795
+        },
+        "missing": 3465,
+        "radius": 4,
+        "triangle": {
+          "count": 117600,
+          "median": 18.1019,
+          "over10": 95700,
+          "p95": 39.3182,
+          "within5": 5792
+        },
+        "wider": {
+          "count": 117600,
+          "median": 12.7263,
+          "over10": 79290,
+          "p95": 25.6189,
+          "within5": 8898
+        }
+      },
+      "offset": {
+        "centred": {
+          "count": 117600,
+          "median": 2.7428,
+          "over10": 4223,
+          "p95": 8.7092,
+          "within5": 96063
+        },
+        "length": {
+          "away": 0,
+          "count": 117600,
+          "median": 0.99999,
+          "outside10": 15
+        },
+        "missing": 5368,
+        "radius": 4,
+        "triangle": {
+          "count": 117600,
+          "median": 2.8428,
+          "over10": 4471,
+          "p95": 8.9751,
+          "within5": 93951
+        },
+        "wider": {
+          "count": 117600,
+          "median": 2.7994,
+          "over10": 5132,
+          "p95": 9.4104,
+          "within5": 94699
+        }
+      },
+      "precision": {
+        "centred": {
+          "count": 117600,
+          "median": 9.7508,
+          "over10": 57458,
+          "p95": 28.0124,
+          "within5": 23975
+        },
+        "length": {
+          "away": 0,
+          "count": 117600,
+          "median": 0.99995,
+          "outside10": 17
+        },
+        "missing": 0,
+        "radius": 4,
+        "triangle": {
+          "count": 117600,
+          "median": 9.7837,
+          "over10": 57525,
+          "p95": 28.9998,
+          "within5": 23619
+        },
+        "wider": {
+          "count": 117600,
+          "median": 9.3963,
+          "over10": 54967,
+          "p95": 24.9569,
+          "within5": 25154
+        }
+      },
+      "prior": {
+        "centred": {
+          "count": 117600,
+          "median": 7.7209,
+          "over10": 42682,
+          "p95": 25.7418,
+          "within5": 33853
+        },
+        "length": {
+          "away": 0,
+          "count": 117600,
+          "median": 0.99984,
+          "outside10": 0
+        },
+        "missing": 0,
+        "radius": 4,
+        "triangle": {
+          "count": 117600,
+          "median": 7.6832,
+          "over10": 42062,
+          "p95": 25.5861,
+          "within5": 33465
+        },
+        "wider": {
+          "count": 117600,
+          "median": 7.4739,
+          "over10": 40501,
+          "p95": 25.3571,
+          "within5": 35832
+        }
+      },
+      "repeat": {
+        "centred": {
+          "count": 117600,
+          "median": 9.8452,
+          "over10": 57787,
+          "p95": 27.9701,
+          "within5": 22989
+        },
+        "length": {
+          "away": 0,
+          "count": 117600,
+          "median": 0.99995,
+          "outside10": 14
+        },
+        "missing": 0,
+        "radius": 4,
+        "triangle": {
+          "count": 117600,
+          "median": 10.0138,
+          "over10": 58888,
+          "p95": 29.0557,
+          "within5": 22136
+        },
+        "wider": {
+          "count": 117600,
+          "median": 9.5466,
+          "over10": 55739,
+          "p95": 25.0852,
+          "within5": 24251
+        }
+      },
+      "sapiens": {
+        "centred": {
+          "count": 117600,
+          "median": 24.5989,
+          "over10": 97372,
+          "p95": 56.2462,
+          "within5": 8806
+        },
+        "length": {
+          "away": 0,
+          "count": 117600,
+          "median": 1.0,
+          "outside10": 0
+        },
+        "missing": 4844,
+        "radius": 4,
+        "triangle": {
+          "count": 117600,
+          "median": 35.6922,
+          "over10": 115583,
+          "p95": 75.4556,
+          "within5": 477
+        },
+        "wider": {
+          "count": 117600,
+          "median": 3.2258,
+          "over10": 6214,
+          "p95": 10.2263,
+          "within5": 88634
+        }
+      },
+      "standard": {
+        "centred": {
+          "count": 117600,
+          "median": 10.8587,
+          "over10": 64112,
+          "p95": 29.0735,
+          "within5": 16905
+        },
+        "length": {
+          "away": 0,
+          "count": 117600,
+          "median": 0.99996,
+          "outside10": 9
+        },
+        "missing": 0,
+        "radius": 4,
+        "triangle": {
+          "count": 117600,
+          "median": 10.8877,
+          "over10": 64618,
+          "p95": 30.345,
+          "within5": 16512
+        },
+        "wider": {
+          "count": 117600,
+          "median": 11.0716,
+          "over10": 65816,
+          "p95": 25.4474,
+          "within5": 15926
+        }
+      }
+    },
+    "possible": 124453,
+    "shared": 117600
+  },
+  "image": "cab98380570fc4e2b96a481164346e77a50deb68ae6db98db2aec7c31c751e45",
+  "review": "c2097ea21ec3049af311aeebb36176b8d65bf655f4afb778aaabbe4e06aa95ce",
+  "samples": "497c94bef3140ba6d693b2f4d0e57ce38ee4c7223c55649cee0f4f8db356ae65",
+  "shift": {
+    "dense": {
+      "dense": {
+        "edge": {
+          "depth": {
+            "count": 67005,
+            "medianMm": 0.8581,
+            "p95Mm": 2.8087
+          },
+          "turn": {
+            "count": 67005,
+            "median": 1.5435,
+            "over10": 168,
+            "p95": 4.6454,
+            "within5": 64234
+          }
+        },
+        "nearby": {
+          "depth": {
+            "count": 67005,
+            "medianMm": 0.0218,
+            "p95Mm": 0.2537
+          },
+          "turn": {
+            "count": 67005,
+            "median": 0.1703,
+            "over10": 25,
+            "p95": 0.4516,
+            "within5": 66963
+          }
+        }
+      },
+      "repeat": {
+        "edge": {
+          "depth": {
+            "count": 67005,
+            "medianMm": 0.0198,
+            "p95Mm": 0.285
+          },
+          "turn": {
+            "count": 67005,
+            "median": 0.1705,
+            "over10": 32,
+            "p95": 0.548,
+            "within5": 66752
+          }
+        },
+        "nearby": {
+          "depth": {
+            "count": 67005,
+            "medianMm": 0.0222,
+            "p95Mm": 0.2559
+          },
+          "turn": {
+            "count": 67005,
+            "median": 0.1766,
+            "over10": 16,
+            "p95": 0.4586,
+            "within5": 66969
+          }
+        }
+      }
+    },
+    "overall": {
+      "depth": {
+        "count": 486768,
+        "medianMm": 0.6521,
+        "p95Mm": 2.2848
+      },
+      "turn": {
+        "count": 486768,
+        "median": 0.8129,
+        "over10": 727,
+        "p95": 2.9497,
+        "within5": 481120
+      }
+    },
+    "precision": {
+      "dense": {
+        "change": {
+          "count": 486768,
+          "medianMm": 0.0692,
+          "p95Mm": 0.1311
+        },
+        "tests": {
+          "original": {
+            "centred": {
+              "count": 486768,
+              "median": 16.7429,
+              "over10": 366940,
+              "p95": 38.4726,
+              "within5": 40505
+            },
+            "length": {
+              "away": 26,
+              "count": 486768,
+              "median": 1.0,
+              "outside10": 0
+            },
+            "radius": 37,
+            "triangle": {
+              "count": 486768,
+              "median": 23.857,
+              "over10": 401787,
+              "p95": 53.3383,
+              "within5": 29942
+            },
+            "wider": {
+              "count": 486768,
+              "median": 9.4138,
+              "over10": 228174,
+              "p95": 24.5087,
+              "within5": 105031
+            }
+          },
+          "restore": {
+            "centred": {
+              "count": 486768,
+              "median": 9.3781,
+              "over10": 227548,
+              "p95": 28.1086,
+              "within5": 102587
+            },
+            "length": {
+              "away": 26,
+              "count": 486768,
+              "median": 1.0,
+              "outside10": 0
+            },
+            "radius": 37,
+            "triangle": {
+              "count": 486768,
+              "median": 9.3596,
+              "over10": 226610,
+              "p95": 27.7602,
+              "within5": 100884
+            },
+            "wider": {
+              "count": 486768,
+              "median": 9.4094,
+              "over10": 227899,
+              "p95": 24.5039,
+              "within5": 105508
+            }
+          },
+          "reverse": {
+            "centred": {
+              "count": 486768,
+              "median": 26.5184,
+              "over10": 433159,
+              "p95": 55.1216,
+              "within5": 14476
+            },
+            "length": {
+              "away": 26,
+              "count": 486768,
+              "median": 1.0,
+              "outside10": 0
+            },
+            "radius": 37,
+            "triangle": {
+              "count": 486768,
+              "median": 40.094,
+              "over10": 454561,
+              "p95": 75.7409,
+              "within5": 9431
+            },
+            "wider": {
+              "count": 486768,
+              "median": 9.4365,
+              "over10": 228867,
+              "p95": 24.5569,
+              "within5": 104106
+            }
+          }
+        }
+      },
+      "repeat": {
+        "change": {
+          "count": 486768,
+          "medianMm": 0.0699,
+          "p95Mm": 0.1325
+        },
+        "tests": {
+          "original": {
+            "centred": {
+              "count": 486768,
+              "median": 16.9198,
+              "over10": 368557,
+              "p95": 38.6469,
+              "within5": 38636
+            },
+            "length": {
+              "away": 27,
+              "count": 486768,
+              "median": 1.0,
+              "outside10": 0
+            },
+            "radius": 37,
+            "triangle": {
+              "count": 486768,
+              "median": 24.1552,
+              "over10": 402336,
+              "p95": 53.4808,
+              "within5": 28090
+            },
+            "wider": {
+              "count": 486768,
+              "median": 9.5969,
+              "over10": 231818,
+              "p95": 24.6324,
+              "within5": 100095
+            }
+          },
+          "restore": {
+            "centred": {
+              "count": 486768,
+              "median": 9.6471,
+              "over10": 233771,
+              "p95": 27.9964,
+              "within5": 97185
+            },
+            "length": {
+              "away": 27,
+              "count": 486768,
+              "median": 1.0,
+              "outside10": 0
+            },
+            "radius": 37,
+            "triangle": {
+              "count": 486768,
+              "median": 9.6096,
+              "over10": 232400,
+              "p95": 27.6226,
+              "within5": 95776
+            },
+            "wider": {
+              "count": 486768,
+              "median": 9.5808,
+              "over10": 231528,
+              "p95": 24.6153,
+              "within5": 100551
+            }
+          },
+          "reverse": {
+            "centred": {
+              "count": 486768,
+              "median": 26.7584,
+              "over10": 434506,
+              "p95": 55.4204,
+              "within5": 13275
+            },
+            "length": {
+              "away": 27,
+              "count": 486768,
+              "median": 1.0,
+              "outside10": 0
+            },
+            "radius": 37,
+            "triangle": {
+              "count": 486768,
+              "median": 40.399,
+              "over10": 455801,
+              "p95": 75.7396,
+              "within5": 8337
+            },
+            "wider": {
+              "count": 486768,
+              "median": 9.6284,
+              "over10": 232651,
+              "p95": 24.6783,
+              "within5": 98835
+            }
+          }
+        }
+      }
+    },
+    "repeat": {
+      "dense": {
+        "edge": {
+          "depth": {
+            "count": 67414,
+            "medianMm": 0.0185,
+            "p95Mm": 0.2855
+          },
+          "turn": {
+            "count": 67414,
+            "median": 0.1631,
+            "over10": 42,
+            "p95": 0.5576,
+            "within5": 67155
+          }
+        },
+        "nearby": {
+          "depth": {
+            "count": 67414,
+            "medianMm": 0.0231,
+            "p95Mm": 0.258
+          },
+          "turn": {
+            "count": 67414,
+            "median": 0.1698,
+            "over10": 28,
+            "p95": 0.4753,
+            "within5": 67345
+          }
+        }
+      },
+      "repeat": {
+        "edge": {
+          "depth": {
+            "count": 67414,
+            "medianMm": 0.841,
+            "p95Mm": 2.8589
+          },
+          "turn": {
+            "count": 67414,
+            "median": 1.5529,
+            "over10": 163,
+            "p95": 4.6399,
+            "within5": 64702
+          }
+        },
+        "nearby": {
+          "depth": {
+            "count": 67414,
+            "medianMm": 0.0223,
+            "p95Mm": 0.2587
+          },
+          "turn": {
+            "count": 67414,
+            "median": 0.1718,
+            "over10": 20,
+            "p95": 0.4469,
+            "within5": 67352
+          }
+        }
+      }
+    }
+  },
+  "windows": {
+    "dense": {
+      "eyes": {
+        "left": {
+          "forehead": {
+            "centre": [
+              2675,
+              745
+            ],
+            "cosine": 0.25863,
+            "predicted": 1.1952,
+            "reference": 1.0377
+          },
+          "lower": {
+            "centre": [
+              2675,
+              870
+            ],
+            "cosine": -0.98351,
+            "predicted": 37.0683,
+            "reference": 29.3255
+          },
+          "upper": {
+            "centre": [
+              2675,
+              847
+            ],
+            "cosine": -0.1129,
+            "predicted": 6.9738,
+            "reference": 24.3552
+          }
+        },
+        "right": {
+          "forehead": {
+            "centre": [
+              2976,
+              743
+            ],
+            "cosine": -0.68868,
+            "predicted": 1.4282,
+            "reference": 1.4152
+          },
+          "lower": {
+            "centre": [
+              2976,
+              869
+            ],
+            "cosine": -0.94813,
+            "predicted": 6.6487,
+            "reference": 37.011
+          },
+          "upper": {
+            "centre": [
+              2976,
+              845
+            ],
+            "cosine": -0.95533,
+            "predicted": 21.0746,
+            "reference": 32.9359
+          }
+        }
+      },
+      "foot0": {
+        "aligned": {
+          "count": 64611,
+          "median": 10.3404,
+          "missing": 0,
+          "over10": 34730,
+          "p95": 52.3241,
+          "within5": 3832
+        },
+        "detail": {
+          "centres": 50699,
+          "long": {
+            "cosine": 0.70857,
+            "gain": 0.79688
+          },
+          "short": {
+            "cosine": 0.59158,
+            "gain": 0.91931
+          },
+          "usable": 50699
+        },
+        "raw": {
+          "count": 64611,
+          "median": 19.1004,
+          "missing": 0,
+          "over10": 61551,
+          "p95": 43.6621,
+          "within5": 681
+        }
+      },
+      "foot1": {
+        "aligned": {
+          "count": 68142,
+          "median": 12.2527,
+          "missing": 0,
+          "over10": 40265,
+          "p95": 57.562,
+          "within5": 3684
+        },
+        "detail": {
+          "centres": 53813,
+          "long": {
+            "cosine": 0.57502,
+            "gain": 0.66345
+          },
+          "short": {
+            "cosine": 0.30121,
+            "gain": 0.66147
+          },
+          "usable": 53813
+        },
+        "raw": {
+          "count": 68142,
+          "median": 21.1865,
+          "missing": 0,
+          "over10": 64049,
+          "p95": 44.558,
+          "within5": 325
+        }
+      },
+      "hand0": {
+        "aligned": {
+          "count": 50814,
+          "median": 33.5733,
+          "missing": 0,
+          "over10": 49983,
+          "p95": 48.1208,
+          "within5": 148
+        },
+        "detail": {
+          "centres": 38874,
+          "long": {
+            "cosine": 0.32897,
+            "gain": 0.45368
+          },
+          "short": {
+            "cosine": 0.04895,
+            "gain": 0.6141
+          },
+          "usable": 38874
+        },
+        "raw": {
+          "count": 50814,
+          "median": 30.5962,
+          "missing": 0,
+          "over10": 49517,
+          "p95": 48.466,
+          "within5": 392
+        }
+      },
+      "hand1": {
+        "aligned": {
+          "count": 52829,
+          "median": 37.6576,
+          "missing": 0,
+          "over10": 51891,
+          "p95": 52.7419,
+          "within5": 220
+        },
+        "detail": {
+          "centres": 40608,
+          "long": {
+            "cosine": 0.49441,
+            "gain": 0.47263
+          },
+          "short": {
+            "cosine": 0.37624,
+            "gain": 0.63479
+          },
+          "usable": 40608
+        },
+        "raw": {
+          "count": 52829,
+          "median": 31.8633,
+          "missing": 0,
+          "over10": 52447,
+          "p95": 42.2459,
+          "within5": 28
+        }
+      },
+      "head": {
+        "aligned": {
+          "count": 148309,
+          "median": 16.3082,
+          "missing": 0,
+          "over10": 116669,
+          "p95": 32.5063,
+          "within5": 7425
+        },
+        "detail": {
+          "centres": 114061,
+          "long": {
+            "cosine": 0.33373,
+            "gain": 0.4233
+          },
+          "short": {
+            "cosine": 0.25692,
+            "gain": 0.4811
+          },
+          "usable": 114061
+        },
+        "raw": {
+          "count": 148309,
+          "median": 20.8314,
+          "missing": 0,
+          "over10": 136140,
+          "p95": 36.3044,
+          "within5": 3464
+        }
+      }
+    },
+    "nano": {
+      "eyes": {
+        "left": {
+          "forehead": {
+            "centre": [
+              2675,
+              745
+            ],
+            "cosine": 0.7885,
+            "predicted": 1.0633,
+            "reference": 1.0377
+          },
+          "lower": {
+            "centre": [
+              2675,
+              870
+            ],
+            "cosine": -0.81788,
+            "predicted": 18.0143,
+            "reference": 29.3255
+          },
+          "upper": {
+            "centre": [
+              2675,
+              847
+            ],
+            "cosine": 0.91808,
+            "predicted": 47.2455,
+            "reference": 24.3552
+          }
+        },
+        "right": {
+          "forehead": {
+            "centre": [
+              2976,
+              743
+            ],
+            "cosine": 0.81991,
+            "predicted": 1.1152,
+            "reference": 1.4152
+          },
+          "lower": {
+            "centre": [
+              2976,
+              869
+            ],
+            "cosine": 0.71405,
+            "predicted": 8.3357,
+            "reference": 37.011
+          },
+          "upper": {
+            "centre": [
+              2976,
+              845
+            ],
+            "cosine": 0.86991,
+            "predicted": 64.1775,
+            "reference": 32.9359
+          }
+        }
+      },
+      "foot0": {
+        "aligned": {
+          "count": 64611,
+          "median": 6.3986,
+          "missing": 0,
+          "over10": 4912,
+          "p95": 10.762,
+          "within5": 20688
+        },
+        "detail": {
+          "centres": 50699,
+          "long": {
+            "cosine": 0.91312,
+            "gain": 1.12047
+          },
+          "short": {
+            "cosine": 0.7564,
+            "gain": 1.31987
+          },
+          "usable": 50699
+        },
+        "raw": {
+          "count": 64611,
+          "median": 14.4796,
+          "missing": 0,
+          "over10": 50885,
+          "p95": 20.2813,
+          "within5": 4626
+        }
+      },
+      "foot1": {
+        "aligned": {
+          "count": 68142,
+          "median": 8.1733,
+          "missing": 20,
+          "over10": 25421,
+          "p95": 14.6283,
+          "within5": 8325
+        },
+        "detail": {
+          "centres": 53813,
+          "long": {
+            "cosine": 0.87413,
+            "gain": 1.18214
+          },
+          "short": {
+            "cosine": 0.70301,
+            "gain": 1.38098
+          },
+          "usable": 53767
+        },
+        "raw": {
+          "count": 68142,
+          "median": 12.8611,
+          "missing": 20,
+          "over10": 48708,
+          "p95": 19.3951,
+          "within5": 2686
+        }
+      },
+      "hand0": {
+        "aligned": {
+          "count": 50814,
+          "median": 5.6545,
+          "missing": 0,
+          "over10": 10966,
+          "p95": 20.4044,
+          "within5": 21745
+        },
+        "detail": {
+          "centres": 38874,
+          "long": {
+            "cosine": 0.82841,
+            "gain": 1.00912
+          },
+          "short": {
+            "cosine": 0.61871,
+            "gain": 1.06643
+          },
+          "usable": 38874
+        },
+        "raw": {
+          "count": 50814,
+          "median": 8.2809,
+          "missing": 0,
+          "over10": 15233,
+          "p95": 19.2628,
+          "within5": 5269
+        }
+      },
+      "hand1": {
+        "aligned": {
+          "count": 52829,
+          "median": 5.6075,
+          "missing": 0,
+          "over10": 4534,
+          "p95": 11.8325,
+          "within5": 21979
+        },
+        "detail": {
+          "centres": 40608,
+          "long": {
+            "cosine": 0.90503,
+            "gain": 1.10264
+          },
+          "short": {
+            "cosine": 0.80875,
+            "gain": 1.15047
+          },
+          "usable": 40602
+        },
+        "raw": {
+          "count": 52829,
+          "median": 13.0766,
+          "missing": 0,
+          "over10": 37045,
+          "p95": 20.2955,
+          "within5": 2705
+        }
+      },
+      "head": {
+        "aligned": {
+          "count": 148309,
+          "median": 9.999,
+          "missing": 0,
+          "over10": 74141,
+          "p95": 16.1693,
+          "within5": 11038
+        },
+        "detail": {
+          "centres": 114061,
+          "long": {
+            "cosine": 0.82917,
+            "gain": 1.16875
+          },
+          "short": {
+            "cosine": 0.64234,
+            "gain": 1.36327
+          },
+          "usable": 114061
+        },
+        "raw": {
+          "count": 148309,
+          "median": 10.1986,
+          "missing": 0,
+          "over10": 77548,
+          "p95": 14.6932,
+          "within5": 14951
+        }
+      }
+    },
+    "offset": {
+      "eyes": {
+        "left": {
+          "forehead": {
+            "centre": [
+              2675,
+              745
+            ],
+            "cosine": 0.57887,
+            "predicted": 1.2602,
+            "reference": 1.0377
+          },
+          "lower": {
+            "centre": [
+              2675,
+              870
+            ],
+            "cosine": 0.88963,
+            "predicted": 1.8078,
+            "reference": 29.3255
+          },
+          "upper": {
+            "centre": [
+              2675,
+              847
+            ],
+            "cosine": 0.83141,
+            "predicted": 4.8085,
+            "reference": 24.3552
+          }
+        },
+        "right": {
+          "forehead": {
+            "centre": [
+              2976,
+              743
+            ],
+            "cosine": 0.99854,
+            "predicted": 0.5023,
+            "reference": 1.4152
+          },
+          "lower": {
+            "centre": [
+              2976,
+              869
+            ],
+            "cosine": 0.99287,
+            "predicted": 6.1734,
+            "reference": 37.011
+          },
+          "upper": {
+            "centre": [
+              2976,
+              845
+            ],
+            "cosine": 0.93698,
+            "predicted": 9.5529,
+            "reference": 32.9359
+          }
+        }
+      },
+      "foot0": {
+        "aligned": {
+          "count": 64611,
+          "median": 2.2775,
+          "missing": 56,
+          "over10": 793,
+          "p95": 5.6587,
+          "within5": 59859
+        },
+        "detail": {
+          "centres": 50699,
+          "long": {
+            "cosine": 0.92822,
+            "gain": 0.87053
+          },
+          "short": {
+            "cosine": 0.87395,
+            "gain": 0.81806
+          },
+          "usable": 50630
+        },
+        "raw": {
+          "count": 64611,
+          "median": 11.0916,
+          "missing": 56,
+          "over10": 44153,
+          "p95": 14.5068,
+          "within5": 404
+        }
+      },
+      "foot1": {
+        "aligned": {
+          "count": 68142,
+          "median": 1.7638,
+          "missing": 1005,
+          "over10": 2324,
+          "p95": 7.4513,
+          "within5": 62705
+        },
+        "detail": {
+          "centres": 53813,
+          "long": {
+            "cosine": 0.91092,
+            "gain": 0.91172
+          },
+          "short": {
+            "cosine": 0.73742,
+            "gain": 0.84062
+          },
+          "usable": 51758
+        },
+        "raw": {
+          "count": 68142,
+          "median": 13.4685,
+          "missing": 1005,
+          "over10": 63084,
+          "p95": 16.0415,
+          "within5": 11
+        }
+      },
+      "hand0": {
+        "aligned": {
+          "count": 50814,
+          "median": 3.1746,
+          "missing": 30,
+          "over10": 3140,
+          "p95": 10.6303,
+          "within5": 37028
+        },
+        "detail": {
+          "centres": 38874,
+          "long": {
+            "cosine": 0.78196,
+            "gain": 0.86267
+          },
+          "short": {
+            "cosine": 0.48504,
+            "gain": 0.74838
+          },
+          "usable": 38637
+        },
+        "raw": {
+          "count": 50814,
+          "median": 5.7602,
+          "missing": 30,
+          "over10": 4707,
+          "p95": 11.3575,
+          "within5": 22638
+        }
+      },
+      "hand1": {
+        "aligned": {
+          "count": 52829,
+          "median": 2.7887,
+          "missing": 99,
+          "over10": 3151,
+          "p95": 10.9977,
+          "within5": 43929
+        },
+        "detail": {
+          "centres": 40608,
+          "long": {
+            "cosine": 0.92426,
+            "gain": 0.92873
+          },
+          "short": {
+            "cosine": 0.78234,
+            "gain": 0.78767
+          },
+          "usable": 40470
+        },
+        "raw": {
+          "count": 52829,
+          "median": 9.9996,
+          "missing": 99,
+          "over10": 26411,
+          "p95": 15.6216,
+          "within5": 3593
+        }
+      },
+      "head": {
+        "aligned": {
+          "count": 148309,
+          "median": 2.1902,
+          "missing": 796,
+          "over10": 9738,
+          "p95": 12.0306,
+          "within5": 121098
+        },
+        "detail": {
+          "centres": 114061,
+          "long": {
+            "cosine": 0.85944,
+            "gain": 0.80983
+          },
+          "short": {
+            "cosine": 0.70146,
+            "gain": 0.64567
+          },
+          "usable": 112391
+        },
+        "raw": {
+          "count": 148309,
+          "median": 9.1034,
+          "missing": 796,
+          "over10": 52394,
+          "p95": 16.0724,
+          "within5": 19058
+        }
+      }
+    },
+    "precision": {
+      "eyes": {
+        "left": {
+          "forehead": {
+            "centre": [
+              2675,
+              745
+            ],
+            "cosine": 0.25863,
+            "predicted": 1.1952,
+            "reference": 1.0377
+          },
+          "lower": {
+            "centre": [
+              2675,
+              870
+            ],
+            "cosine": -0.98351,
+            "predicted": 37.0683,
+            "reference": 29.3255
+          },
+          "upper": {
+            "centre": [
+              2675,
+              847
+            ],
+            "cosine": -0.1129,
+            "predicted": 6.9738,
+            "reference": 24.3552
+          }
+        },
+        "right": {
+          "forehead": {
+            "centre": [
+              2976,
+              743
+            ],
+            "cosine": -0.68868,
+            "predicted": 1.4282,
+            "reference": 1.4152
+          },
+          "lower": {
+            "centre": [
+              2976,
+              869
+            ],
+            "cosine": -0.94813,
+            "predicted": 6.6487,
+            "reference": 37.011
+          },
+          "upper": {
+            "centre": [
+              2976,
+              845
+            ],
+            "cosine": -0.95533,
+            "predicted": 21.0746,
+            "reference": 32.9359
+          }
+        }
+      },
+      "foot0": {
+        "aligned": {
+          "count": 64611,
+          "median": 10.3404,
+          "missing": 0,
+          "over10": 34730,
+          "p95": 52.3241,
+          "within5": 3832
+        },
+        "detail": {
+          "centres": 50699,
+          "long": {
+            "cosine": 0.70857,
+            "gain": 0.79688
+          },
+          "short": {
+            "cosine": 0.59158,
+            "gain": 0.91931
+          },
+          "usable": 50699
+        },
+        "raw": {
+          "count": 64611,
+          "median": 19.1004,
+          "missing": 0,
+          "over10": 61551,
+          "p95": 43.6621,
+          "within5": 681
+        }
+      },
+      "foot1": {
+        "aligned": {
+          "count": 68142,
+          "median": 12.2527,
+          "missing": 0,
+          "over10": 40265,
+          "p95": 57.562,
+          "within5": 3684
+        },
+        "detail": {
+          "centres": 53813,
+          "long": {
+            "cosine": 0.57502,
+            "gain": 0.66345
+          },
+          "short": {
+            "cosine": 0.30121,
+            "gain": 0.66147
+          },
+          "usable": 53813
+        },
+        "raw": {
+          "count": 68142,
+          "median": 21.1865,
+          "missing": 0,
+          "over10": 64049,
+          "p95": 44.558,
+          "within5": 325
+        }
+      },
+      "hand0": {
+        "aligned": {
+          "count": 50814,
+          "median": 33.5733,
+          "missing": 0,
+          "over10": 49983,
+          "p95": 48.1208,
+          "within5": 148
+        },
+        "detail": {
+          "centres": 38874,
+          "long": {
+            "cosine": 0.32897,
+            "gain": 0.45368
+          },
+          "short": {
+            "cosine": 0.04895,
+            "gain": 0.6141
+          },
+          "usable": 38874
+        },
+        "raw": {
+          "count": 50814,
+          "median": 30.5962,
+          "missing": 0,
+          "over10": 49517,
+          "p95": 48.466,
+          "within5": 392
+        }
+      },
+      "hand1": {
+        "aligned": {
+          "count": 52829,
+          "median": 37.6576,
+          "missing": 0,
+          "over10": 51891,
+          "p95": 52.7419,
+          "within5": 220
+        },
+        "detail": {
+          "centres": 40608,
+          "long": {
+            "cosine": 0.49441,
+            "gain": 0.47263
+          },
+          "short": {
+            "cosine": 0.37624,
+            "gain": 0.63479
+          },
+          "usable": 40608
+        },
+        "raw": {
+          "count": 52829,
+          "median": 31.8633,
+          "missing": 0,
+          "over10": 52447,
+          "p95": 42.2459,
+          "within5": 28
+        }
+      },
+      "head": {
+        "aligned": {
+          "count": 148309,
+          "median": 16.3082,
+          "missing": 0,
+          "over10": 116669,
+          "p95": 32.5063,
+          "within5": 7425
+        },
+        "detail": {
+          "centres": 114061,
+          "long": {
+            "cosine": 0.33373,
+            "gain": 0.4233
+          },
+          "short": {
+            "cosine": 0.25692,
+            "gain": 0.4811
+          },
+          "usable": 114061
+        },
+        "raw": {
+          "count": 148309,
+          "median": 20.8314,
+          "missing": 0,
+          "over10": 136140,
+          "p95": 36.3044,
+          "within5": 3464
+        }
+      }
+    },
+    "prior": {
+      "eyes": {
+        "left": {
+          "forehead": {
+            "centre": [
+              2675,
+              745
+            ],
+            "cosine": -0.34099,
+            "predicted": 0.5799,
+            "reference": 1.0377
+          },
+          "lower": {
+            "centre": [
+              2675,
+              870
+            ],
+            "cosine": -0.4986,
+            "predicted": 0.3536,
+            "reference": 29.3255
+          },
+          "upper": {
+            "centre": [
+              2675,
+              847
+            ],
+            "cosine": -0.94988,
+            "predicted": 0.6143,
+            "reference": 24.3552
+          }
+        },
+        "right": {
+          "forehead": {
+            "centre": [
+              2976,
+              743
+            ],
+            "cosine": -0.34432,
+            "predicted": 0.6279,
+            "reference": 1.4152
+          },
+          "lower": {
+            "centre": [
+              2976,
+              869
+            ],
+            "cosine": -0.74347,
+            "predicted": 0.1911,
+            "reference": 37.011
+          },
+          "upper": {
+            "centre": [
+              2976,
+              845
+            ],
+            "cosine": -0.99522,
+            "predicted": 0.5003,
+            "reference": 32.9359
+          }
+        }
+      },
+      "foot0": {
+        "aligned": {
+          "count": 64611,
+          "median": 8.5834,
+          "missing": 0,
+          "over10": 25161,
+          "p95": 47.3991,
+          "within5": 6028
+        },
+        "detail": {
+          "centres": 50699,
+          "long": {
+            "cosine": 0.70065,
+            "gain": 0.72024
+          },
+          "short": {
+            "cosine": 0.6409,
+            "gain": 0.67378
+          },
+          "usable": 50699
+        },
+        "raw": {
+          "count": 64611,
+          "median": 18.4456,
+          "missing": 0,
+          "over10": 61073,
+          "p95": 38.7983,
+          "within5": 1016
+        }
+      },
+      "foot1": {
+        "aligned": {
+          "count": 68142,
+          "median": 12.4203,
+          "missing": 0,
+          "over10": 41409,
+          "p95": 52.6261,
+          "within5": 2357
+        },
+        "detail": {
+          "centres": 53813,
+          "long": {
+            "cosine": 0.55976,
+            "gain": 0.58195
+          },
+          "short": {
+            "cosine": 0.39459,
+            "gain": 0.41422
+          },
+          "usable": 53813
+        },
+        "raw": {
+          "count": 68142,
+          "median": 21.3365,
+          "missing": 0,
+          "over10": 61393,
+          "p95": 40.3942,
+          "within5": 464
+        }
+      },
+      "hand0": {
+        "aligned": {
+          "count": 50814,
+          "median": 34.1221,
+          "missing": 0,
+          "over10": 50283,
+          "p95": 51.5373,
+          "within5": 90
+        },
+        "detail": {
+          "centres": 38874,
+          "long": {
+            "cosine": 0.22055,
+            "gain": 0.359
+          },
+          "short": {
+            "cosine": 0.16217,
+            "gain": 0.27073
+          },
+          "usable": 38874
+        },
+        "raw": {
+          "count": 50814,
+          "median": 31.4018,
+          "missing": 0,
+          "over10": 49881,
+          "p95": 51.9011,
+          "within5": 278
+        }
+      },
+      "hand1": {
+        "aligned": {
+          "count": 52829,
+          "median": 40.4342,
+          "missing": 0,
+          "over10": 52417,
+          "p95": 54.0023,
+          "within5": 111
+        },
+        "detail": {
+          "centres": 40608,
+          "long": {
+            "cosine": 0.39798,
+            "gain": 0.33853
+          },
+          "short": {
+            "cosine": 0.27572,
+            "gain": 0.2412
+          },
+          "usable": 40608
+        },
+        "raw": {
+          "count": 52829,
+          "median": 36.1254,
+          "missing": 0,
+          "over10": 52699,
+          "p95": 45.6268,
+          "within5": 11
+        }
+      },
+      "head": {
+        "aligned": {
+          "count": 148309,
+          "median": 16.4919,
+          "missing": 0,
+          "over10": 120521,
+          "p95": 34.2409,
+          "within5": 7596
+        },
+        "detail": {
+          "centres": 114061,
+          "long": {
+            "cosine": 0.25974,
+            "gain": 0.30898
+          },
+          "short": {
+            "cosine": 0.17393,
+            "gain": 0.21364
+          },
+          "usable": 114061
+        },
+        "raw": {
+          "count": 148309,
+          "median": 21.1115,
+          "missing": 0,
+          "over10": 133707,
+          "p95": 36.5307,
+          "within5": 3403
+        }
+      }
+    },
+    "repeat": {
+      "eyes": {
+        "left": {
+          "forehead": {
+            "centre": [
+              2675,
+              745
+            ],
+            "cosine": 0.06902,
+            "predicted": 1.1312,
+            "reference": 1.0377
+          },
+          "lower": {
+            "centre": [
+              2675,
+              870
+            ],
+            "cosine": -0.98811,
+            "predicted": 29.6225,
+            "reference": 29.3255
+          },
+          "upper": {
+            "centre": [
+              2675,
+              847
+            ],
+            "cosine": -0.8879,
+            "predicted": 19.5337,
+            "reference": 24.3552
+          }
+        },
+        "right": {
+          "forehead": {
+            "centre": [
+              2976,
+              743
+            ],
+            "cosine": -0.78863,
+            "predicted": 1.415,
+            "reference": 1.4152
+          },
+          "lower": {
+            "centre": [
+              2976,
+              869
+            ],
+            "cosine": 0.55132,
+            "predicted": 3.2887,
+            "reference": 37.011
+          },
+          "upper": {
+            "centre": [
+              2976,
+              845
+            ],
+            "cosine": -0.93103,
+            "predicted": 22.9125,
+            "reference": 32.9359
+          }
+        }
+      },
+      "foot0": {
+        "aligned": {
+          "count": 64611,
+          "median": 10.3703,
+          "missing": 0,
+          "over10": 34650,
+          "p95": 53.5927,
+          "within5": 3356
+        },
+        "detail": {
+          "centres": 50699,
+          "long": {
+            "cosine": 0.69924,
+            "gain": 0.79711
+          },
+          "short": {
+            "cosine": 0.58666,
+            "gain": 0.91347
+          },
+          "usable": 50699
+        },
+        "raw": {
+          "count": 64611,
+          "median": 19.1038,
+          "missing": 0,
+          "over10": 61456,
+          "p95": 45.3738,
+          "within5": 634
+        }
+      },
+      "foot1": {
+        "aligned": {
+          "count": 68142,
+          "median": 12.1709,
+          "missing": 0,
+          "over10": 40346,
+          "p95": 57.5921,
+          "within5": 3462
+        },
+        "detail": {
+          "centres": 53813,
+          "long": {
+            "cosine": 0.57539,
+            "gain": 0.67207
+          },
+          "short": {
+            "cosine": 0.30688,
+            "gain": 0.68274
+          },
+          "usable": 53813
+        },
+        "raw": {
+          "count": 68142,
+          "median": 21.3165,
+          "missing": 0,
+          "over10": 63209,
+          "p95": 44.5654,
+          "within5": 672
+        }
+      },
+      "hand0": {
+        "aligned": {
+          "count": 50814,
+          "median": 33.8366,
+          "missing": 0,
+          "over10": 49902,
+          "p95": 48.0837,
+          "within5": 169
+        },
+        "detail": {
+          "centres": 38874,
+          "long": {
+            "cosine": 0.33394,
+            "gain": 0.45539
+          },
+          "short": {
+            "cosine": 0.04693,
+            "gain": 0.59457
+          },
+          "usable": 38874
+        },
+        "raw": {
+          "count": 50814,
+          "median": 30.673,
+          "missing": 0,
+          "over10": 49458,
+          "p95": 48.4825,
+          "within5": 441
+        }
+      },
+      "hand1": {
+        "aligned": {
+          "count": 52829,
+          "median": 38.1027,
+          "missing": 0,
+          "over10": 51805,
+          "p95": 52.3668,
+          "within5": 240
+        },
+        "detail": {
+          "centres": 40608,
+          "long": {
+            "cosine": 0.4736,
+            "gain": 0.47639
+          },
+          "short": {
+            "cosine": 0.35379,
+            "gain": 0.64184
+          },
+          "usable": 40608
+        },
+        "raw": {
+          "count": 52829,
+          "median": 32.1742,
+          "missing": 0,
+          "over10": 52431,
+          "p95": 41.6831,
+          "within5": 25
+        }
+      },
+      "head": {
+        "aligned": {
+          "count": 148309,
+          "median": 16.3087,
+          "missing": 0,
+          "over10": 116787,
+          "p95": 32.4731,
+          "within5": 6905
+        },
+        "detail": {
+          "centres": 114061,
+          "long": {
+            "cosine": 0.31144,
+            "gain": 0.42236
+          },
+          "short": {
+            "cosine": 0.21522,
+            "gain": 0.47422
+          },
+          "usable": 114061
+        },
+        "raw": {
+          "count": 148309,
+          "median": 20.8149,
+          "missing": 0,
+          "over10": 135613,
+          "p95": 36.2269,
+          "within5": 3349
+        }
+      }
+    },
+    "sapiens": {
+      "eyes": {
+        "left": {
+          "forehead": {
+            "centre": [
+              2675,
+              745
+            ],
+            "cosine": 0.58566,
+            "predicted": 1.255,
+            "reference": 1.0377
+          },
+          "lower": {
+            "centre": [
+              2675,
+              870
+            ],
+            "cosine": 0.59284,
+            "predicted": 0.9932,
+            "reference": 29.3255
+          },
+          "upper": {
+            "centre": [
+              2675,
+              847
+            ],
+            "cosine": 0.85124,
+            "predicted": 4.9769,
+            "reference": 24.3552
+          }
+        },
+        "right": {
+          "forehead": {
+            "centre": [
+              2976,
+              743
+            ],
+            "cosine": 0.9981,
+            "predicted": 0.493,
+            "reference": 1.4152
+          },
+          "lower": {
+            "centre": [
+              2976,
+              869
+            ],
+            "cosine": 0.9852,
+            "predicted": 4.287,
+            "reference": 37.011
+          },
+          "upper": {
+            "centre": [
+              2976,
+              845
+            ],
+            "cosine": 0.93249,
+            "predicted": 9.0791,
+            "reference": 32.9359
+          }
+        }
+      },
+      "foot0": {
+        "aligned": {
+          "count": 64611,
+          "median": 2.2788,
+          "missing": 60,
+          "over10": 798,
+          "p95": 5.665,
+          "within5": 59855
+        },
+        "detail": {
+          "centres": 50699,
+          "long": {
+            "cosine": 0.92796,
+            "gain": 0.86984
+          },
+          "short": {
+            "cosine": 0.87247,
+            "gain": 0.81877
+          },
+          "usable": 50631
+        },
+        "raw": {
+          "count": 64611,
+          "median": 11.094,
+          "missing": 60,
+          "over10": 44145,
+          "p95": 14.5058,
+          "within5": 404
+        }
+      },
+      "foot1": {
+        "aligned": {
+          "count": 68142,
+          "median": 1.7645,
+          "missing": 1015,
+          "over10": 2333,
+          "p95": 7.4669,
+          "within5": 62699
+        },
+        "detail": {
+          "centres": 53813,
+          "long": {
+            "cosine": 0.91151,
+            "gain": 0.91359
+          },
+          "short": {
+            "cosine": 0.74007,
+            "gain": 0.85079
+          },
+          "usable": 51741
+        },
+        "raw": {
+          "count": 68142,
+          "median": 13.4692,
+          "missing": 1015,
+          "over10": 63084,
+          "p95": 16.0589,
+          "within5": 11
+        }
+      },
+      "hand0": {
+        "aligned": {
+          "count": 50814,
+          "median": 3.1621,
+          "missing": 7,
+          "over10": 3175,
+          "p95": 10.6596,
+          "within5": 36933
+        },
+        "detail": {
+          "centres": 38874,
+          "long": {
+            "cosine": 0.79531,
+            "gain": 0.83371
+          },
+          "short": {
+            "cosine": 0.55052,
+            "gain": 0.68484
+          },
+          "usable": 38712
+        },
+        "raw": {
+          "count": 50814,
+          "median": 5.762,
+          "missing": 7,
+          "over10": 4752,
+          "p95": 11.426,
+          "within5": 22609
+        }
+      },
+      "hand1": {
+        "aligned": {
+          "count": 52829,
+          "median": 2.7893,
+          "missing": 72,
+          "over10": 3204,
+          "p95": 11.1047,
+          "within5": 43848
+        },
+        "detail": {
+          "centres": 40608,
+          "long": {
+            "cosine": 0.91557,
+            "gain": 0.90762
+          },
+          "short": {
+            "cosine": 0.76695,
+            "gain": 0.73577
+          },
+          "usable": 40513
+        },
+        "raw": {
+          "count": 52829,
+          "median": 9.9977,
+          "missing": 72,
+          "over10": 26402,
+          "p95": 15.66,
+          "within5": 3582
+        }
+      },
+      "head": {
+        "aligned": {
+          "count": 148309,
+          "median": 2.1929,
+          "missing": 786,
+          "over10": 9787,
+          "p95": 12.0546,
+          "within5": 121020
+        },
+        "detail": {
+          "centres": 114061,
+          "long": {
+            "cosine": 0.85556,
+            "gain": 0.80072
+          },
+          "short": {
+            "cosine": 0.69198,
+            "gain": 0.62992
+          },
+          "usable": 112394
+        },
+        "raw": {
+          "count": 148309,
+          "median": 9.1034,
+          "missing": 786,
+          "over10": 52402,
+          "p95": 16.0981,
+          "within5": 19028
+        }
+      }
+    },
+    "standard": {
+      "eyes": {
+        "left": {
+          "forehead": {
+            "centre": [
+              2675,
+              745
+            ],
+            "cosine": -0.47302,
+            "predicted": 1.6985,
+            "reference": 1.0377
+          },
+          "lower": {
+            "centre": [
+              2675,
+              870
+            ],
+            "cosine": -0.8272,
+            "predicted": 9.0225,
+            "reference": 29.3255
+          },
+          "upper": {
+            "centre": [
+              2675,
+              847
+            ],
+            "cosine": -0.86138,
+            "predicted": 14.4049,
+            "reference": 24.3552
+          }
+        },
+        "right": {
+          "forehead": {
+            "centre": [
+              2976,
+              743
+            ],
+            "cosine": 0.10483,
+            "predicted": 3.1798,
+            "reference": 1.4152
+          },
+          "lower": {
+            "centre": [
+              2976,
+              869
+            ],
+            "cosine": 0.76407,
+            "predicted": 3.6643,
+            "reference": 37.011
+          },
+          "upper": {
+            "centre": [
+              2976,
+              845
+            ],
+            "cosine": -0.86185,
+            "predicted": 10.2157,
+            "reference": 32.9359
+          }
+        }
+      },
+      "foot0": {
+        "aligned": {
+          "count": 64611,
+          "median": 13.3808,
+          "missing": 0,
+          "over10": 51883,
+          "p95": 44.6982,
+          "within5": 2193
+        },
+        "detail": {
+          "centres": 50699,
+          "long": {
+            "cosine": 0.70736,
+            "gain": 0.79395
+          },
+          "short": {
+            "cosine": 0.60091,
+            "gain": 0.85629
+          },
+          "usable": 50699
+        },
+        "raw": {
+          "count": 64611,
+          "median": 21.5088,
+          "missing": 0,
+          "over10": 62301,
+          "p95": 35.9677,
+          "within5": 15
+        }
+      },
+      "foot1": {
+        "aligned": {
+          "count": 68142,
+          "median": 13.5004,
+          "missing": 0,
+          "over10": 51633,
+          "p95": 49.5084,
+          "within5": 625
+        },
+        "detail": {
+          "centres": 53813,
+          "long": {
+            "cosine": 0.53529,
+            "gain": 0.68657
+          },
+          "short": {
+            "cosine": 0.27557,
+            "gain": 0.67182
+          },
+          "usable": 53813
+        },
+        "raw": {
+          "count": 68142,
+          "median": 22.5432,
+          "missing": 0,
+          "over10": 64506,
+          "p95": 37.9697,
+          "within5": 781
+        }
+      },
+      "hand0": {
+        "aligned": {
+          "count": 50814,
+          "median": 29.4799,
+          "missing": 0,
+          "over10": 48328,
+          "p95": 44.0057,
+          "within5": 424
+        },
+        "detail": {
+          "centres": 38874,
+          "long": {
+            "cosine": 0.2891,
+            "gain": 0.39108
+          },
+          "short": {
+            "cosine": 0.20557,
+            "gain": 0.41508
+          },
+          "usable": 38874
+        },
+        "raw": {
+          "count": 50814,
+          "median": 27.117,
+          "missing": 0,
+          "over10": 46911,
+          "p95": 43.0952,
+          "within5": 595
+        }
+      },
+      "hand1": {
+        "aligned": {
+          "count": 52829,
+          "median": 32.8948,
+          "missing": 0,
+          "over10": 50711,
+          "p95": 50.9657,
+          "within5": 670
+        },
+        "detail": {
+          "centres": 40608,
+          "long": {
+            "cosine": 0.5245,
+            "gain": 0.52769
+          },
+          "short": {
+            "cosine": 0.5756,
+            "gain": 0.75639
+          },
+          "usable": 40608
+        },
+        "raw": {
+          "count": 52829,
+          "median": 27.2218,
+          "missing": 0,
+          "over10": 51534,
+          "p95": 39.5506,
+          "within5": 368
+        }
+      },
+      "head": {
+        "aligned": {
+          "count": 148309,
+          "median": 15.6139,
+          "missing": 0,
+          "over10": 111139,
+          "p95": 33.6323,
+          "within5": 10100
+        },
+        "detail": {
+          "centres": 114061,
+          "long": {
+            "cosine": 0.34428,
+            "gain": 0.4371
+          },
+          "short": {
+            "cosine": 0.24438,
+            "gain": 0.42037
+          },
+          "usable": 114061
+        },
+        "raw": {
+          "count": 148309,
+          "median": 18.4508,
+          "missing": 0,
+          "over10": 131047,
+          "p95": 37.0559,
+          "within5": 4384
+        }
+      }
+    }
+  }
+}
