@@ -355,6 +355,12 @@ def publish(book, only=None):
         updates[role] = dict(title="H3 · " + group["title"], key=ident, views=data["views"], kind="body")
         print(key, ident)
     with bank.updating(bank.REVIEW / "catalog.json") as catalog:
+        # A historical gallery replay can leave a newer shape review in place
+        # only when the exact underlying photographs still match.
+        original="h3-orbitSelected"
+        prior=catalog["orla"].get(original,{})
+        if original in updates and prior.get("key")==updates[original]["key"] and prior.get("results"):
+            updates[original]["results"]=prior["results"]
         catalog["orla"].update(updates)
     return updates
 

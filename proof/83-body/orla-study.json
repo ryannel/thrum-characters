@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "subject": "orla-orbit.json",
+  "profile": "landmarks",
+  "order": [
+    "front",
+    "right",
+    "rear",
+    "left",
+    "right45",
+    "left45",
+    "left135",
+    "right135",
+    "high",
+    "low"
+  ],
+  "alternative": [
+    "front",
+    "left45",
+    "right45",
+    "rear",
+    "right",
+    "left",
+    "left135",
+    "right135",
+    "high",
+    "low"
+  ],
+  "checks": [
+    "capture48_left45",
+    "capture48_right45",
+    "capture48_left",
+    "shot_orla_left135_back"
+  ],
+  "selected": 6,
+  "coarse": {
+    "step": 0.006,
+    "paired": false,
+    "policy": "full"
+  },
+  "local": {
+    "step": 0.006,
+    "paired": false,
+    "policy": "full",
+    "hands": true,
+    "hand_grid": 6,
+    "wrist": 0.001,
+    "detail": 2
+  },
+  "native": [
+    "orbitSelected",
+    "orbitAudit",
+    "orbitSelectedDetail",
+    "orbitStandard"
+  ],
+  "spend": {
+    "hourlyUsd": 0.615,
+    "mostRecentRentalUsd": 1.491,
+    "totalUsd": 4.316,
+    "limitUsd": 10
+  }
+}

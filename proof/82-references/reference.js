@@ -52,6 +52,7 @@ function dataIndex(data){
   return editionIndex(archive[data.name]||{},isBriefs(data)?'briefs':null)
 }
 function fail(e){
+  $('orbit').hidden=true
   $('error').textContent=e.message+' · Inspection open. Restore the exact bank or return to /references/.'
   $('error').hidden=false
   $('batch').hidden=true
@@ -1623,6 +1624,8 @@ function orbitStudy(set){
   return ['orbitSelected','orbitReserve','orbitTen','orbitPitch','orbitPose','orbitGuides','orbitLevel','orbitStart'].map(k=>set?.['h3-'+k]).find(r=>r?.views.includes('L 45'))
 }
 function menu(current){
+  const study=catalog.orla?.['h3-orbitSelected']?.results
+  if(study)button($('people'),'Orla · View count',()=>navigate({orbit:study}),s.orbit===study)
   const h3=orbitStudy(catalog.orla)||catalog.orla?.['h3-final']||catalog.orla?.['h3-pilot']||catalog.orla?.['h3-mixed']||catalog.orla?.['h3-sweep']||catalog.orla?.['h3-active16']||
     catalog.orla?.['h3-primary']||catalog.orla?.['h3-photo16']
   if(h3)button($('people'),'H3 Image',()=>navigate(h3.views.includes('Left')||h3.views.includes('Right')?
@@ -1917,6 +1920,7 @@ async function start(){
     for(const [k,v] of Object.entries(values))if(!requested.has(k))s[k]=v
   }
   const current=Object.values(catalog).map(v=>v.contour?.review).filter(Boolean).join('.')
+  if(s.orbit)return showOrbit(current)
   if(!requested.size&&current.split('.').sort().join('.')===groups.approved.split('.').sort().join('.'))s.batch=groups.approved
   if(s.looks)return showLooks(current)
   if(s.batch)return showBatch(current)
@@ -2229,3 +2233,144 @@ async function start(){
   document.body.dataset.ready='true'
 }
 start().catch(fail)
+
+// A report ID fixes every photograph, camera, mesh and score on this page.
+// Following a comparison opens the existing native or sculpt inspector.
+async function showOrbit(current){
+  menu(current)
+  $('copy').onclick=copy
+  const report=await json('data/'+s.orbit+'.json')
+  if(report.schema!==1||report.subject!=='orla'||report.status!=='development')throw Error('Unknown view study')
+  const {studies,contract,cameras,order,alternative,aliases}=report
+  const [native,choices,checks]=await Promise.all(['orbitSelected','orbitSubset','orbitChecks']
+    .map(k=>json('data/'+studies[k]+'.json')))
+  const n=contract.selected,selected=order.detail[n],all=order.detail[10],source=choices.selection
+  if(cameras.length!==10||cameras.some((v,i)=>native.frames[v.name]?.job!==v.job||
+     source.names[i]!==v.name||order.locked[i]?.view!==v.name)||source.build!==selected.build)
+    throw Error('This review contains mismatched captures')
+  const root=$('orbit')
+  root.hidden=false
+  const put=(parent,tag,content,cls)=>{
+    const node=document.createElement(tag)
+    if(content!=null)node.textContent=content
+    if(cls)node.className=cls
+    parent.append(node)
+    return node
+  }
+  const link=(box,label,href)=>{
+    const a=put(box,'a',label)
+    a.href=href
+    return a
+  }
+  const sculpt=(a,b,v=0,more={})=>'/sculpt/?'+new URLSearchParams({a:a.build||a,b:b.build||b,v,...more})
+  const compare=(k,u,v=u,l='colour',r='colour',extra={})=>url({
+    person:'orla',a:studies[k],b:studies[k],u,v,l,r,free:u!==v?1:null,...extra
+  })
+  const num=q=>q.toLocaleString('en-US')
+  const rates=contract.spend
+  const minutes=items=>items.reduce((sum,c)=>sum+c.seconds[0]+c.seconds[1],0)/60
+  const span=items=>{const m=minutes(items);return m.toFixed(1)+' min · $'+(m*rates.hourlyUsd/60).toFixed(2)}
+  const subsets=(a,b)=>compare('orbitSubset','Front','Front','eligible','eligible',{keepA:a,keepB:b})
+  const header=put(root,'div',null,'orbit-title')
+  const intro=put(header,'div')
+  put(intro,'p','ORLA   /   H3 IMAGE   /   DEVELOPMENT STUDY','eyebrow')
+  put(intro,'h1','How many views does the body need?')
+  put(intro,'p','Use six for the first shape fit. Keep ten for visibility and colour checks. A closed fit still moves the front, and the wrist and toe shapes need work.')
+  const action=put(header,'nav')
+  link(action,'Open the sculpt ↗',sculpt(order.closed[n],selected))
+  link(action,'Original photos ↗',compare('orbitSelected','Front','L 45'))
+  const strip=put(root,'div',null,'orbit-strip')
+  const visit=step=>{s.step=step;save();updateStep()}
+  const buttons=cameras.map((c,i)=>{
+    const b=button(strip,'',()=>visit(i+1))
+    b.title='Step '+(i+1)+' · '+c.name+' · '+(c.warnings.join(' · ')||'Inspect original')
+    const img=put(b,'img')
+    img.alt=''
+    img.src='data/'+native.frames[c.name].thumb
+    put(b,'span',(i+1)+' '+c.name)
+    b.dataset.role=i<n?'fit':'extra'
+    return b
+  })
+  const overview=put(root,'div',null,'orbit-focus')
+  overview.setAttribute('aria-live','polite')
+  const parts=put(root,'div',null,'orbit-split')
+  const cost=put(parts,'div',null,'orbit-panel')
+  const picked=put(parts,'div',null,'orbit-panel')
+  const table=put(cost,'table')
+  put(table,'caption','Four unused photographs')
+  const heading=put(put(table,'thead'),'tr')
+  for(const name of ['Views','Outline','Depth','Normals','Fit'])put(heading,'th',name)
+  const rows=put(table,'tbody')
+  const best=[0,1,2].map(j=>Math.max(...Object.values(order.closed).map(c=>c.average[j])))
+  const selectors=[]
+  for(const [number,item] of Object.entries(order.closed)){
+    const row=put(rows,'tr')
+    const b=button(put(row,'td'),number,()=>visit(+number))
+    selectors.push([+number,b,row])
+    item.average.forEach((v,j)=>put(row,'td',pct(v),v===best[j]?'high':''))
+    const other=+number===n?10:n
+    link(put(row,'td'),'vs '+other+' ↗',sculpt(item,order.closed[other],10,{mode:'errors',source:'mask'}))
+  }
+  put(cost,'p','Each row closes the same 6 mm grid after the indicated step. Columns show mean silhouette overlap and agreement within 20 mm or 25°. All four checks share the generator and character. They cannot establish real-world accuracy.')
+  function updateStep(){
+    const step=s.step||n,i=step-1,c=cameras[i],item=order.locked[i]
+    buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))
+    for(const [value,b,row] of selectors){
+      b.setAttribute('aria-pressed',String(value===step))
+      row.classList.toggle('picked',value===step)
+    }
+    overview.replaceChildren()
+    const info=put(overview,'div')
+    put(info,'h2','Step '+step+' · '+c.name+'   /   '+(step<=n?'Shape fit':'Additional observation'))
+    const angle=p=>p.map(x=>+x.toFixed(1)+'°').join(' / ')
+    put(info,'p','Yaw and pitch   ·   requested '+angle(c.target)+'   ·   fitted '+angle(c.angle))
+    put(info,'p',c.warnings.join('  ·  ')||'Check the original at native resolution.','warn')
+    const stat=put(overview,'div')
+    put(stat,'h2',pct(item.incoming[0])+' incoming outline')
+    put(stat,'p',i?num(item.added)+' new hits · '+num(item.components)+' open pieces':
+      num(order.verified.occupied)+' samples · one hollow sheet')
+    put(stat,'p',i?'Earlier cameras unchanged at 1× and 2×':'Verified on reloaded geometry','high')
+    const menu=put(overview,'nav')
+    link(menu,'Depth & normals ↗',compare('orbitSelected',c.name,c.name,'nearDepth','nearNormal'))
+    if(i)link(menu,'Incoming view ↗',sculpt(order.locked[i-1],item,i))
+    const lock=Math.min(i,8)
+    link(menu,i===9?'Prior lock ↗':'Inspect lock ↗',sculpt(order.locked[lock],order.locked[9],lock,{mode:'errors',source:'mask'}))
+    link(menu,'Colour ↗',compare('orbitSelected','Front',c.name))
+    if(order.closed[step])link(menu,'Open vs closed ↗',sculpt(item,order.closed[step],i))
+  }
+  updateStep()
+  const group=(title,body,items)=>{
+    const part=put(picked,'section')
+    put(part,'h2',title)
+    put(part,'p',body)
+    const nav=put(part,'nav')
+    for(const [name,target] of items)link(nav,name+' ↗',target)
+  }
+  const metrics=item=>item.average.map(pct).join(' / ')
+  const v=order.verified
+  group('What stayed locked?',num(v.rays)+' rays were checked across ten exported stages. The hollow sequence preserves the first hit and every empty ray. Its final stage has '+num(order.locked[9].components)+' separate pieces. The detailed six-view closure loses '+num(selected.lost)+' front hits and shifts shared depths by a median '+selected.medianMm.toFixed(1)+' mm.',[
+    ['Hollow front',sculpt(order.locked[0],order.locked[9])],
+    ['L 45 second',sculpt(alternative.locked[0],alternative.locked[1],1)],
+    ['Conflicts',compare('orbitConflicts','Front','Front','conflict6','conflict10')]])
+  group('Does more detail help?','With local hands, face and feet, six views score '+metrics(selected)+' for outline, depth and normals. Ten score '+metrics(all)+'. The front controls finger separation. Back thickness and wrist joins are estimates.',[
+    ['6 vs 10',sculpt(selected,all,10,{mode:'errors',source:'mask'})],
+    ['Face',sculpt(order.closed[n],selected,0,{z:6,x:.003,y:-.393})],
+    ['Fingers',sculpt(order.closed[n],selected,0,{z:7,x:-.343,y:.039})],
+    ['Feet',sculpt(order.closed[n],selected,4,{z:4,x:.03,y:.4})],
+    ['Support',sculpt(selected,all,2,{mode:'support'})],
+    ['Order',sculpt(aliases['Obliques first'],aliases['Profiles first'])]])
+  const k=(1<<n)-1,coverage=source.area.Body,site=checks.views.includes('Waist')?'Waist':checks.views[0]
+  group('Which views contribute colour?','The first six cover up to '+pct(coverage[k][2])+' of this surface. All ten reach '+pct(coverage[1023][2])+' and repeat '+pct(coverage[1023][3])+' in multiple cameras. Blue areas are excluded across all views. Fine marks can move between photos.',[
+    ['First six vs ten',subsets(k,1023)],['Best six for colour',subsets(k,source.best[n].colour.mask)],
+    ['Skin on unused views',compare('orbitChecks',site,site,'fine','obliqueFine')],
+    ['Hand fields',compare('orbitSelectedDetail','Front other hand','Front other hand','normal','nearNormal')]])
+  const time=put(root,'div',null,'orbit-cost')
+  put(time,'strong','GPU time on saved successes')
+  put(time,'span','Six · '+span(cameras.slice(0,n)))
+  put(time,'span','Ten · '+span(cameras))
+  put(time,'span','All rentals · $'+rates.totalUsd.toFixed(2)+' of $'+rates.limitUsd)
+  put(time,'p','Estimates at $'+rates.hourlyUsd+'/hour cover generation and first map predictions for each selected photo. Setup, rejected views, review time and supplementary predictions are included only in the rental total. Offline replay makes zero AI calls.')
+  document.title='Orla · View count — Thrum'
+  document.body.dataset.ready='true'
+  save()
+}

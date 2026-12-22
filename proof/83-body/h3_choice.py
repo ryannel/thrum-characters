@@ -133,6 +133,7 @@ def publish(key,source,series,summary,images):
     with bank.updating(bank.REVIEW/"catalog.json") as catalog:
         catalog["orla"][report["role"]]=dict(title="H3 · Camera subsets",key=token,views=report["views"],kind="body")
     print(key,token)
+    return token
 
 
 if __name__=="__main__":

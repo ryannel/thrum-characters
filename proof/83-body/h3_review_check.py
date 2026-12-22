@@ -10,6 +10,36 @@ BASE = 'http://127.0.0.1:5204/'
 OUT = Path(__file__).resolve().parents[2]/'.cache/body83/sequence/review'
 
 
+def orbit(page,args,path):
+    """Exercise the saved camera, step navigation and compact layouts."""
+    page.wait_for_selector('#orbit .orbit-strip button')
+    controls=page.locator('#orbit .orbit-strip button')
+    if controls.count()!=10 or page.locator('#orbit tbody tr').count()!=7:
+        raise ValueError('Missing angles or closure scores')
+    expected=int(args.get('step',['6'])[0])
+    if controls.nth(expected-1).get_attribute('aria-pressed')!='true':
+        raise ValueError('Wrong restored camera')
+    if not page.locator('#orbit img').evaluate_all('(imgs)=>imgs.every(i=>i.complete&&i.naturalWidth)'):
+        raise ValueError('Missing camera thumbnail')
+    for width in (390,834,1380):
+        page.set_viewport_size(dict(width=width,height=945))
+        if page.evaluate('document.documentElement.scrollWidth>window.innerWidth'):
+            raise ValueError(f'Horizontal overflow at {width}')
+        if width<1380:
+            page.screenshot(path=path.with_stem(path.stem+'-'+str(width)),full_page=True)
+    test=2 if expected!=2 else 8
+    controls.nth(test-1).click()
+    href=parse_qs(urlsplit(page.url).query)
+    if href!={'step':[str(test)],'orbit':args['orbit']}:
+        raise ValueError('Step not shareable')
+    page.reload(wait_until='networkidle')
+    if controls.nth(test-1).get_attribute('aria-pressed')!='true':
+        raise ValueError('Step not restored after reload')
+    controls.nth(expected-1).click()
+    page.evaluate('window.scrollTo(0,0)')
+    print(page.locator('.orbit-focus').inner_text(),flush=True)
+
+
 def inspect(browser, url, path):
     parts = urlsplit(url)
     if not url.startswith(BASE) or parts.path not in ('/sculpt/','/references/'):
@@ -22,6 +52,7 @@ def inspect(browser, url, path):
     page.goto(url)
     page.wait_for_load_state('networkidle')
     args = parse_qs(parts.query)
+    path.parent.mkdir(parents=True,exist_ok=True)
     if page.locator('#error').is_visible():
         raise ValueError(page.locator('#error').inner_text())
     if parts.path=='/sculpt/':
@@ -37,6 +68,8 @@ def inspect(browser, url, path):
         if 'errors' in args.get('mode',[]):
             page.wait_for_function("()=>document.querySelectorAll('canvas.difference[data-ready]').length===2")
         print(page.locator('#statsA').inner_text(),page.locator('#statsB').inner_text())
+    elif 'orbit' in args:
+        orbit(page,args,path)
     else:
         have = parse_qs(urlsplit(page.url).query)
         for k in ('a','b','keepA','keepB','mx','my','cause','note'):
@@ -48,7 +81,6 @@ def inspect(browser, url, path):
                     raise ValueError(f'Wrong active control {k} in {page.url}')
     if errors:
         raise ValueError(errors)
-    path.parent.mkdir(parents=True,exist_ok=True)
     page.screenshot(path=path)
     print(path,flush=True)
     page.context.close()

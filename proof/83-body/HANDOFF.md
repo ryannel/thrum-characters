@@ -1,5 +1,7 @@
 # Orla • individual cameras after sign-off
 
+22 December 2026 · [Open the view-count study](http://127.0.0.1:5204/references/?orbit=9ec9fdc9eb374dbb2a025585870d3aa9a6149abfdac9e0cd9ad30eb023228b85). [Replay both orders and inspect the saved comparisons](ORBIT.md#the-camera-study-in-one-replay). Start with `THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_orbit_replay.py --check`. The unqualified command restores the study from the private bank. The open branch preserves each accepted camera. The closed estimates have a visible [forearm fault](http://127.0.0.1:5204/sculpt/?a=500b175398434c6397fe5646eebdf2b6dde3b9008bce8286f6d552cb3dc7d9ab&b=84d23e866ec720eff789b387b67f557b117e1cf886b1043d4b4c0eed01894dce&v=0&z=5&x=-.242&y=-.046). Six views make a useful shape comparison, ten give wider colour coverage. Do not approve a new character from these scores alone.
+
 22 December 2026 · [Local hands, head and feet](ORBIT.md#keep-the-body-grid-fixed). Try `--wrist .001 --detail 2` on a six-view prefix. Check the forearm, skull contour and toe regions separately before accepting the closed estimate.
 
 22 December 2026 · [Finger recovery](ORBIT.md#keep-the-finger-gaps) and [lens controls](ORBIT.md#estimate-the-lens-independently). Check both topology and tips. A correct tip count can coexist with extra bridges between fingers. `h3_verify.py` checks the exported prefixes without reading the work cache. `h3_replay.py --history` passed again in 1,020 s, including 78 jobs, 50 reports and six archives.

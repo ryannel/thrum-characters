@@ -287,3 +287,16 @@ test('wardrobe view pins a lineup and preserves comparison mode',()=>{
   assert.throws(()=>parse('?looks='+key+'&batch=development'))
   assert.throws(()=>parse('?looks='+key+'&tab=turn'))
 })
+
+test('pinned Orla results retain the active step separately from reference and sculpt comparisons',()=>{
+  const orbit='d'.repeat(64)
+  for(const step of [1,6,10]){
+    const query=parse('?orbit='+orbit+'&step='+step)
+    assert.equal(query.step,step)
+    assert.deepEqual(parse(url(query)),query)
+  }
+  for(const tail of ['&step=0','&step=1.5','&step=11','&batch=current','&u=Front','&study=selected','&a='+orbit+'&b='+orbit])
+    assert.throws(()=>parse('?orbit='+orbit+tail))
+  assert.throws(()=>parse('?orbit=unknown'))
+  assert.throws(()=>parse('?step=2'))
+})

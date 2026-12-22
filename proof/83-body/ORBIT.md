@@ -303,3 +303,63 @@ export THRUM_OFFLINE=1
 .venv/bin/python proof/83-body/h3_closure.py .cache/body83/sequence/cross4.json --counts 4 5 6
 .venv/bin/python proof/83-body/h3_closure.py .cache/body83/sequence/cross4.json --counts 6 --wrist .001 --detail 2 --out .cache/body83/sequence/cross4-head2.json
 ```
+
+## The camera study in one replay
+
+[Inspect all ten stages](http://127.0.0.1:5204/references/?orbit=9ec9fdc9eb374dbb2a025585870d3aa9a6149abfdac9e0cd9ad30eb023228b85) · [High camera](http://127.0.0.1:5204/references/?orbit=9ec9fdc9eb374dbb2a025585870d3aa9a6149abfdac9e0cd9ad30eb023228b85&step=9) · [First profile](http://127.0.0.1:5204/sculpt/?a=500b175398434c6397fe5646eebdf2b6dde3b9008bce8286f6d552cb3dc7d9ab&b=1c24feada6071eb043f50f373ec0e36e920b0be3cc6814bd40d2820558634915&v=1) · [Six open vs six closed](http://127.0.0.1:5204/sculpt/?a=9af747ace9bdd97a36f23f1f2b88ce5f8abf93753aab102a83e58786ebc25bcb&b=84d23e866ec720eff789b387b67f557b117e1cf886b1043d4b4c0eed01894dce&v=4) · [Detailed six vs ten](http://127.0.0.1:5204/sculpt/?a=84d23e866ec720eff789b387b67f557b117e1cf886b1043d4b4c0eed01894dce&b=ea1cc33659f40c362976bea87ab410fae6077a468b03d5e9bb76f8c57b4facbd&v=10&mode=errors&source=mask)
+
+Run these commands from the repository root with the private source bank in place. The proposal and replay run locally with no provider credentials, downloads or rendering requests. `--plan` works from the public tree. The first replay on this workstation took 329 s with previous solver stages cached.
+
+```sh
+export THRUM_OFFLINE=1
+.venv/bin/python proof/83-body/h3_orbit_replay.py --plan
+.venv/bin/python proof/83-body/h3_orbit_replay.py
+.venv/bin/python proof/83-body/h3_orbit_replay.py --check
+```
+
+[The contract](orla-study.json) specifies both orders, the four unused photographs, grid spacing, disputed features and GPU estimates. [The pin](orbit-report.json) identifies the report and inputs. `--candidate` writes a proposal under `.cache/body83/sequence/orbit/`. Inspect the proposed link and compare the measurements before replacing a tracked pin. The proposal rebuilds the working comparisons. The gallery link stays pinned until a matching replay. The approval of a coverage design does not approve any of the resulting shapes.
+
+Use the ten photos via the **Orla · View count** button. Click one to see its requested and calibrated camera. **Incoming view** compares the mesh before and after that observation. **Inspect lock** compares the committed result to the end of the sequence in the same camera. **Copy link** preserves the selected step. Use **Mark a spot** in the native or sculpt inspector to add coordinates and an observation.
+
+The ordered front uses the accepted mask at 1,364 × 2,046. Its single hollow sheet reaches all 653,464 foreground samples. Depth agrees within 20 mm on 99.3% of the valid raw samples, normals within 25° on 98.3%. The exact preservation test refers to the accepted sheet, which incorporates filtered range, local predictions and an estimated rim. The raw point map remains available separately. Each independently read sequence checks 296,294,955 rays across the ten prefixes at two scales. After the front, empty rays stay empty even when a later sensor wants to fill them. That policy protects the original camera but fragments the open mesh. In the profiles-first run the first profile introduces 60 separate pieces. There are 1,495 after ten.
+
+The second experiment closes each prefix with the head solver. Applying the same local refinement to six and ten views gives the following means on four additional model outputs excluded from the solve. These checks share appearance, provider and camera assumptions with the fit. They do not measure error against a real scan or replace the two cast holdouts.
+
+| Detailed fit | Unused outline | Depth within 20 mm | Normals within 25° | Lost front samples | Median front change |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Six | 89.56% | 55.65% | 86.09% | 11,727 | 4.1 mm |
+| Ten | 87.79% | 57.73% | 85.97% | 7,008 | 3.9 mm |
+
+[One forearm](http://127.0.0.1:5204/sculpt/?a=500b175398434c6397fe5646eebdf2b6dde3b9008bce8286f6d552cb3dc7d9ab&b=84d23e866ec720eff789b387b67f557b117e1cf886b1043d4b4c0eed01894dce&v=0&z=5&x=-.242&y=-.046) illustrates the cost of reconciling inconsistent observations. The broad first surface turns into a deep crease on the closed fit. Reject this as anatomical evidence. The first six comprise front, both profiles, rear and both front obliques. The rear obliques, high and low remain useful for diagnosis. The overview flags fitted yaw differing from the request by more than 5°, point-map pitch differing by more than 5°, inconsistent head and body spans, light warnings and boundary ratios over 1.25. These prompts for inspection do not certify shape or prove that paint caused a ridge.
+
+[Toggle colour sources](http://127.0.0.1:5204/references/?person=orla&a=9b0da748d10eeb9d987314af6655982f19bfc204d4f980a93aa75e030b169ea0&b=9b0da748d10eeb9d987314af6655982f19bfc204d4f980a93aa75e030b169ea0&u=Front&v=Front&l=eligible&r=eligible&keepA=63&keepB=1023). At fixed detailed geometry, a 1% border allowance and a common cross-camera pigment veto, the first six supply at most 74.6% colour with 35.0% repeated. All ten reach 87.7% and 68.9%. Of 1,024 masks, the best six containing the front for single observations use front, rear, right front oblique, left rear oblique, high and low. They reach 82.8% with 43.8% repeated. These are area-weighted upper bounds. The skin-colour test is tuned to Orla's light warm tones. Recheck it before cast transfer.
+
+[Inspect the native cheek pair](http://127.0.0.1:5204/references/?person=orla&a=61873832484a4604915f8fc1a3b0386db13f350c3699d3c959aea8ffb560fe61&b=61873832484a4604915f8fc1a3b0386db13f350c3699d3c959aea8ffb560fe61&u=Cheek&v=Cheek&l=fine&r=obliqueFine). Across 14 separate 64 × 64 patches on front and rear, median fine-band correlation at the projected location was −0.007 against selected obliques and 0.001 against unused obliques. The same-image round trips were 0.936 and 0.941. Registration, pose, illumination and invented marks remain confounded. No individual pore location is verified. Predicting extra fields on the same native photos with `--profile landmarkTiles` moves the detailed six-camera outline from 89.56% to 89.61% and normals from 86.09% to 86.03%. Front foot normal agreement drops from 47.1% and 66.1% to 43.6% and 63.3%. Keep the extra checks, omit them from the default shape fit.
+
+Worker timings for the six chosen outputs and their first predictions sum to 29.3 minutes, about $0.30 at $0.615/h. Ten total 49.9 minutes, about $0.51. These are lower bounds on a future successful run. They exclude loading, review, extra fields, accepted design creation and discarded images. Across all three recorded rentals the estimate is $4.316 of $10. All were terminated.
+
+## Can we drop one profile?
+
+[Four vs five on the same unused angle](http://127.0.0.1:5204/sculpt/?a=47df92e535678342aaf5ca96deac5eba1f78a2c6e1f259bc01cfbf691d49ea93&b=5fb1f781ef0808ce72b178ff163832b2d0eb3f7912018d57e668ccbeebd7114b&v=1) · [Five vs six](http://127.0.0.1:5204/sculpt/?a=5fb1f781ef0808ce72b178ff163832b2d0eb3f7912018d57e668ccbeebd7114b&b=7c126debd371323e0403e76e9cf4d5ea32c9413729f2486c8376804d31524349&v=1)
+
+Use the head solver’s field integration and exterior extraction at 12 mm for all 502 subsets of the ten source views which contain the front and at least two others. The cameras are fixed, including estimates that depended on earlier views. Use a common 341-row sample of the ten original sensors to compare all fits. Those ten scores screen alternatives. They are in-sample, and the extra four photographs stay out of this ranking. The first screen took 139 s. The separate [colour subset comparison](http://127.0.0.1:5204/references/?person=orla&a=9b0da748d10eeb9d987314af6655982f19bfc204d4f980a93aa75e030b169ea0&b=9b0da748d10eeb9d987314af6655982f19bfc204d4f980a93aa75e030b169ea0&u=Front&v=Front&l=eligible&r=eligible&keepA=63&keepB=1023) holds the shape fixed instead.
+
+The best outline scores for sizes three to seven form a nested sequence. Refit the cameras from scratch in that sequence at normal resolution, beginning with the user’s preferred front and left oblique. Use all four unused photographs to score these new builds. The checks are repeated engineering comparisons, with no claim of a blinded generalisation test.
+
+| Count | Add | Ten-image coarse screen | Unused outline | Depth | Normals |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 3 | Front, L 45, rear | 85.81% | 84.48% | 54.93% | 79.47% |
+| 4 | Left | 86.25% | 88.47% | 54.62% | 82.42% |
+| 5 | R 45 | 86.47% | 89.68% | 54.39% | 84.61% |
+| 6 | High | 86.59% | 89.53% | 54.36% | 84.67% |
+| 7 | Right | 86.35% | 89.61% | 54.32% | 84.76% |
+
+Three has Euler characteristic −6. Four through seven have one exterior with Euler characteristic 2. At the finer local settings, the five-view trial reaches 89.52% outline, 54.74% depth and 85.01% normals. Four reaches 88.69%, 54.32% and 82.84%. The five-view face window agrees with 94.5% of the front outline and 91.9% of front normals. The six-view control with both profiles and no elevated view scores 88.2% and 89.0% on that face window. This comparison varies camera order too. Five looks useful for a first estimate. Neither result passes the arm and foot review.
+
+```sh
+export THRUM_OFFLINE=1
+.venv/bin/python proof/83-body/h3_survey.py .cache/body83/sequence/orbit/order.json
+.venv/bin/python proof/83-body/h3_sequence.py --profile landmarks --order front left45 rear left right45 high right --held capture48_left45 capture48_right45 capture48_left shot_orla_left135_back --out .cache/body83/sequence/short.json
+.venv/bin/python proof/83-body/h3_closure.py .cache/body83/sequence/short.json --counts 3 4 5 6 7
+.venv/bin/python proof/83-body/h3_closure.py .cache/body83/sequence/short.json --counts 4 5 --wrist .001 --detail 2 --out .cache/body83/sequence/short-head2.json
+```
