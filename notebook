@@ -3,6 +3,7 @@
 import argparse
 from datetime import datetime
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -10,6 +11,8 @@ import socket
 import subprocess as sp
 import tempfile
 import time
+from urllib.parse import quote
+import webbrowser
 
 ROOT = Path(__file__).resolve().parent
 PROJECT = ROOT / ".venv/bin/python"
@@ -17,6 +20,8 @@ HOME = ROOT / ".cache/body83/jupyter"
 PYTHON = HOME / "venv/bin/python"
 WORK = HOME / "work"
 TEMPLATE = ROOT / "notebooks/Orla.ipynb"
+STUDIO = "Orla Studio.ipynb"
+LAB_PATH = "/lab/tree/" + quote(STUDIO)
 REQ = ROOT / "notebooks/requirements.txt"
 
 
@@ -59,18 +64,50 @@ def fresh_copy(path, env):
            env=dict(env, THRUM_OFFLINE="1"))
 
 
-def working_copy(env):
-    path = WORK / TEMPLATE.name
-    stamp = HOME / "template.sha256"
+def working_copy(env, *, running=False):
+    path = WORK / STUDIO
+    stamp = HOME / "studio-template.sha256"
     version = hashlib.sha256(TEMPLATE.read_bytes()).hexdigest()
-    if not path.exists() or not stamp.is_file() or stamp.read_text() != version:
-        if path.exists():
-            backup = WORK / ("Orla-" + datetime.now().strftime("%Y%m%d-%H%M%S-%f") + ".ipynb")
-            path.rename(backup)
-            print("Previous notebook preserved in", backup.name)
-        fresh_copy(path, env)
-        stamp.write_text(version)
+    if path.exists():
+        # A previous --preview-copy may already be open, with unsaved edits.
+        if running or not stamp.is_file() or stamp.read_text() == version:
+            return path
+        backup = WORK / ("Orla Studio-" + datetime.now().strftime("%Y%m%d-%H%M%S-%f") + ".ipynb")
+        path.rename(backup)
+        print("Previous notebook preserved in", backup.name)
+    fresh_copy(path, env)
+    stamp.write_text(version)
     return path
+
+
+def running_port():
+    """Only reuse this project's own running JupyterLab. Never print its login."""
+    for record in (HOME / "runtime").glob("jpserver-*.json"):
+        try:
+            if record.is_symlink() or record.stat().st_uid != os.getuid():
+                continue
+            info = json.loads(record.read_bytes())
+            pid, port = int(info["pid"]), int(info["port"])
+            if (pid <= 0 or record.name != f"jpserver-{pid}.json"
+                    or Path(info["root_dir"]).resolve() != WORK
+                    or info["url"] != f"http://127.0.0.1:{port}/"):
+                continue
+            os.kill(pid, 0)
+        except PermissionError:
+            raise SystemExit("Cannot verify the existing Jupyter session. No notebooks were changed.") from None
+        except (KeyError, TypeError, ValueError, OverflowError, OSError):
+            continue
+        return port
+    return None
+
+
+def reopen(env, port, no_browser):
+    working_copy(env, running=True)
+    address = f"http://127.0.0.1:{port}" + LAB_PATH
+    print("Orla Studio is already running. Settings and edits are unchanged.")
+    print("Use the browser where Jupyter opened:", address)
+    if not no_browser:
+        webbrowser.open(address)
 
 
 def viewer(env):
@@ -89,7 +126,7 @@ def viewer(env):
 def server(work, port):
     return [str(PYTHON), "-m", "jupyterlab", "--ServerApp.ip=127.0.0.1",
             "--ServerApp.root_dir=" + str(work), "--ServerApp.allow_remote_access=False",
-            "--ServerApp.port=" + str(port), "--LabApp.default_url=/lab/tree/" + TEMPLATE.name,
+            "--ServerApp.port=" + str(port), "--LabApp.default_url=" + LAB_PATH,
             "--KernelManager.transport_encryption=auto", "--LabApp.extension_manager=readonly",
             "--LabApp.news_url=None", "--ServerApp.port_retries=0"]
 
@@ -134,14 +171,21 @@ def main():
             return
     env = initialize()
     if args.preview_copy:
-        path = WORK / "Orla Studio.ipynb"
+        path = WORK / STUDIO
         if path.exists():
             path = WORK / ("Orla Studio-" + datetime.now().strftime("%Y%m%d-%H%M%S-%f") + ".ipynb")
-        fresh_copy(path, env)
+            fresh_copy(path, env)
+        else:
+            working_copy(env, running=True)
         print("Created private copy", path)
         return
     if args.check:
         raise SystemExit(run_checks(env, args))
+    if not args.browser_check:
+        active = running_port()
+        if active:
+            reopen(env, active, args.no_browser)
+            return
     helper = viewer(env)
     try:
         if args.browser_check:

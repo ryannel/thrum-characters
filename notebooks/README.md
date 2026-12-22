@@ -1,10 +1,19 @@
 # Orla studio
 
-From the project root, run `./notebook orla --install` once after creating the
-project `.venv`. Run `./notebook orla` to open a private JupyterLab on this
-computer, normally on port 8894. If the server is already open,
-`./notebook orla --preview-copy` adds a fresh **Orla Studio** notebook to its
-file browser. It leaves the open notebook untouched.
+**[Open Orla Studio](http://127.0.0.1:8894/lab/tree/Orla%20Studio.ipynb)** in
+the browser Jupyter opened. If another browser asks for a password or token,
+use that original window and double-click **Orla Studio.ipynb** in its file list.
+
+On a Mac, double-click **Open Orla Studio.command** in this folder in Finder.
+The terminal equivalent is `./notebook orla` from the project root. Both start
+a private JupyterLab or reopen the running one without moving your active
+notebook. Opening Studio is free. If you already have controls open, return
+to that tab to keep unsaved prompt changes.
+
+On a new machine create the project `.venv` and run `./notebook orla --install`
+once. For a separate copy use `./notebook orla --preview-copy`. When the
+main file already exists the new name includes a timestamp. Offline mode
+and custom ports take effect when the server starts.
 
 ## Get one photograph
 

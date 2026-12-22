@@ -184,7 +184,7 @@ def inspect(browser, redirect, origin):
         exercise(page, origin)
         step = "showing a busy geometry pod"
         exercise(page, origin, external=True)
-        page.goto(origin + "lab/tree/Orla.ipynb")
+        page.goto(origin + "lab/tree/Orla%20Studio.ipynb")
         page.locator(".jp-Notebook:visible").get_by_text("Open the controls", exact=False).first.wait_for()
         page.locator(".jp-Notebook:visible .jp-MarkdownCell").first.click()
         step = "running the template"
@@ -329,7 +329,7 @@ def run(command):
     OUT.mkdir(exist_ok=True, mode=0o700)
     with tempfile.TemporaryDirectory(dir=OUT.parent) as tmp:
         work = Path(tmp)
-        write(work / "Orla.ipynb")
+        write(work / "Orla Studio.ipynb")
         for filename, external in (("Demo.ipynb", False), ("Elsewhere.ipynb", True)):
             demo = json.loads((HERE / "Orla.ipynb").read_bytes())
             title = "Other job" if external else "Simulated rental"
