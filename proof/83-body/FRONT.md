@@ -10,6 +10,19 @@ Run from the root with the archived photo, original Sapiens2 fields and its same
 THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_front_observe.py --check
 ```
 
+## Does a dense crop turn colour into relief?
+
+Inspect the [same forehead pixels](http://127.0.0.1:5204/sculpt/?walk=d6fdb67ae79af9b9c3eeb45bb89d72105c820efa43d3423a22dae312e2cc6d35&run=balanced&page=inputs&sensor=tile&field=normal&region=head&x=0.0000000&y=-0.4337121&z=20). The [probe](h3_front_bias.py) selects 62 small warm dark centres **from RGB alone** on the head grid. It compares each with four sites ten pixels away. For the predicted normals, take the signed change along each image axis across six pixels, subtract half the change across twelve pixels, then halve their sum. Report the small-angle equivalent in degrees. Linear slope changes cancel. This is a local bend diagnostic, distinct from a measured normal error.
+
+The local estimate bends inwards at 59 of 62 centres. Median absolute response is 1.73° vs 0.26° nearby. The wider window also shows the effect. The 1,536-row full-frame estimate gives 0.017° vs 0.018°. In the four-pass local depth, subtract the surrounding four axial neighbours at radius 3, then subtract a quarter of that measure at radius 6 to remove the underlying quadratic curvature. The centre absolute median is 3.9 µm vs 4.8 µm nearby. There is no comparable evidence for small pits in this range. These are units of the model prediction at the design scale. No skin microgeometry is verified.
+
+## Does a pinhole model explain the disagreement?
+
+The [calibration check](front-bias.json) estimates two focal lengths and a principal point from camera-space XYZ on alternating blocks only. Fit a separate scale and offset on each axis for the parallel alternative. At 1,024 rows median held pixel residual goes from 2.51 px to 0.74 px. Differentiate the pinhole ray on the estimated tangent plane to predict depth derivatives. The angular difference from centred depth slopes at the feet drops from 10.37° to 3.09° on held blocks. Across all held blocks the medians are 4.01° and 4.01°. Focal lengths inferred at higher input resolutions disagree even when divided by image height. This is evidence for perspective inside the estimator. It does not establish a physical lens for the generated photograph. Preserve the published camera.
+
+```sh
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_front_bias.py --check
+```
 
 ## Did we use the open weights correctly?
 
