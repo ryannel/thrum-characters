@@ -105,6 +105,30 @@ def verify(browser):
     ready()
     assert query()["versus"]=="detail" and query()["run"]==pins[first]["choice"]
     copy_and_open()
+    if "confirmed-study" in pins:
+        p.locator("#area").click()
+        ready()
+        if first!="confirmed-study":
+            choose("confirmed-study")
+        p.locator("#inspectBody summary",has_text="Folds · which").click()
+        p.get_by_role("button",name="Compare lips",exact=True).click()
+        ready()
+        assert query()["run"]=="bends" and query()["versus"]=="midpoints"
+        copy_and_open()
+        p.locator("#area").click()
+        ready()
+        p.locator("#inspectBody .bands button").first.click()
+        ready()
+        p.locator("#inspectBody summary",has_text="Repeat depth").click()
+        p.get_by_role("button",name="Compare depth readings",exact=True).click()
+        ready()
+        assert query()["err"]=="pair" and query()["band"]=="0"
+        p.locator("#markHere").click()
+        p.locator("#referencePane figure").click()
+        p.locator("#observation").fill("Check this fold")
+        assert "Mean" in p.locator("#guideLine").inner_text()
+        copy_and_open()
+        assert "Mean" in p.locator("#guideLine").inner_text()
     if "jaw-study" in pins:
         p.locator("#area").click()
         ready()

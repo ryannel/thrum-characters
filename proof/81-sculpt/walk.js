@@ -91,6 +91,21 @@ function frontWorkflow(report,run){
   if(front.relief)checkRelief(front)
   if(front.edges)checkEdges(front)
   if(front.balance)checkBalance(front)
+  if(front.pairs){
+    const p=front.pairs,h=p.held?.all
+    const count=x=>Number.isSafeInteger(x)&&x>=0
+    if(!front.balance||!digest(p.report)||!count(h?.count)||!h.count||
+        ![h.pairs?.within1,h.single?.within1].every(x=>count(x)&&x<=h.count)||
+        JSON.stringify(p.grid)!==JSON.stringify(front.edges.grid)||!methods.midpoints||!methods.bends)
+      throw Error('Missing repeated depth checks')
+    for(const k of ['eyes','mouth','hand0','hand1']){
+      const r=p.steep?.[k]
+      if(!count(r?.n)||!r.n||['midpoints','bends'].some(id=>{
+        const deg=r.methods?.[id]?.aligned
+        return !Number.isFinite(deg)||deg<0||deg>180
+      }))throw Error('Missing turn comparison')
+    }
+  }
   if(front.jaw)checkJaw(front)
   const job=front.job??'blend48'
   if(typeof job!=='string'||!/^[a-z][a-z0-9_]{0,40}$/.test(job))throw Error('Missing front job')
@@ -124,7 +139,8 @@ function checkJaw({jaw,balance,choice,sensors}){
   }
 }
 
-function checkBalance({order,methods,balance,wider,relief,edges}){
+function checkBalance(front){
+  const {order,methods,balance,wider,relief,edges}=front
   if(!wider||!relief||!edges||Object.keys(balance).length!==order.length)
     throw Error('Missing range checks')
   for(const name of order){
@@ -132,6 +148,15 @@ function checkBalance({order,methods,balance,wider,relief,edges}){
     const bands=counts=>Array.isArray(counts)&&counts.length===3&&
       counts.every((n,i)=>Number.isSafeInteger(n)&&n>=0&&n<=r.valid&&(!i||n>=counts[i-1]))
     const joint=(a,b,c)=>bands(c)&&c.every((n,i)=>n<=Math.min(a[i],b[i])&&n>=a[i]+b[i]-r.valid)
+    if(front.pairs){
+      const p=front.pairs.methods?.[name]
+      const max=r.valid-r.measuredMissing
+      if(p?.build!==t.build||p.mesh!==r.mesh||p.valid!==r.valid||p.covered!==max||
+         !/^([a-f0-9]{64})\.png$/.test(p.image)||!joint(t.depth,r.offset,t.pair)||
+         !bands(p.conflicts?.slice().reverse())||JSON.stringify(p.pair)!==JSON.stringify(t.pair)||
+         p.pair.some((n,i)=>n+p.conflicts[i]>max||n<r.allThree[i]))
+        throw Error('Different results for the two depths')
+    }
     if(r?.build!==t.build||r.mesh!==wider[name].mesh||r.valid!==t.valid||
        (r.measuredMissing??0)!==h.missing||(r.outlineMissing??0)!==(t.first?.missing??0)||
        h.missing>(r.outlineMissing??0)||
@@ -375,6 +400,13 @@ export function qualityRecord(q,walk,flow,stage,row,view){
     throw Error('Missing matching quality audit')
   if(flow.front){
     const t=flow.front.methods[stage.method]
+    if(flow.front.pairs){
+      const p=flow.front.pairs.methods[stage.method]
+      if(r.pairImage!==p.image||JSON.stringify(r.pair)!==JSON.stringify(p.pair)||
+         JSON.stringify(r.repeat)!==JSON.stringify(flow.front.balance[stage.method].offset)||
+         JSON.stringify(r.conflicts)!==JSON.stringify(p.conflicts))
+        throw Error('Different depth pair in the audit')
+    }
     if(t.build!==stage.build||t.valid!==r.valid||JSON.stringify(q.first)!==JSON.stringify(t.first)||
        ['normal','depth',...(flow.front.balance?['both']:[])].some(k=>JSON.stringify(r[k])!==JSON.stringify(t[k])))
       throw Error('Disagreement between front table and original audit')
@@ -430,7 +462,7 @@ export function parseWalk(query,flow,checks){
      against&&(!peer||peer==='target')||
      peer&&(!sensor||peer!=='target'&&!left.includes(peer)))throw Error('Incompatible map comparison')
   const crop=choice(p,'crop',['0','1'],'0')==='1'
-  const err=choice(p,'err',flow.front?.balance?['','depth','normal','both']:['','depth','normal'],'')
+  const err=choice(p,'err',['','depth','normal',...(flow.front?.balance?['both']:[]),...(flow.front?.pairs?['pair']:[])],'')
   const band=Number(choice(p,'band',['0','1','2'],'2'))
   const panel=choice(p,'panel',['','quality','details'],'')
   const qa=p.get('qa')||''

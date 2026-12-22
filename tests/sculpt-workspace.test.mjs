@@ -314,6 +314,27 @@ test('diagnostic bytes preserve direction and count misses at every tolerance',(
     assert.throws(()=>inspect({...q,...damage}))
 })
 
+test('the two-depth map separates joint misses and contradictory observations',()=>{
+  const first=Uint8Array.of(4,5,4,21,2,3)
+  const repeated=Uint8Array.of(4,4,9,21,2,3)
+  const record={valid:5,depth:[2,4,4],normal:[4,4,4],repeat:[2,4,4],pair:[1,4,4],conflicts:[1,0,0]}
+  const frame={valid:5,covered:4,agreeing:4}
+  const score={depth:frame,angle:frame,missed:1,outside:0}
+  const check=(field=record,data=repeated)=>errorPixels(first,field,score,'pair',0,data)
+  const rgba=check()
+  const rgb=i=>Array.from(rgba.slice(4*i,4*i+3))
+  assert.deepEqual(rgb(0),[109,138,143])
+  assert.deepEqual(rgb(1),[255,197,72])
+  assert.deepEqual(rgb(2),[255,92,95])
+  assert.deepEqual(rgb(4),[67,198,255])
+  assert.match(probe(first,[1,6],.4,.5,repeated,0),/Mean 1–5 mm · Readings >2 mm apart/)
+  assert.doesNotMatch(probe(first,[1,6],.4,.5,repeated,1),/apart/)
+  for(const damage of [{pair:[2,4,4]},{repeat:[3,4,4]},{conflicts:[0,0,0]}])
+    assert.throws(()=>check({...record,...damage}))
+  for(const bad of [repeated.slice(1),repeated.with(4,3),repeated.with(0,8),repeated.with(2,95)])
+    assert.throws(()=>check(record,bad))
+})
+
 test('combined errors count both metrics on each ray, even when the totals agree',()=>{
   const pixels=Uint8Array.of(4,4+16+1,4+4,4+8+1,2,3)
   const record={valid:5,depth:[2,4,4],normal:[2,3,4],both:[1,3,4]}

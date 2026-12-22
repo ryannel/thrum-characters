@@ -280,6 +280,10 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     metricNames.both='Combined errors'
     limits.both=limits.depth.map((depth,i)=>depth+' / '+limits.normal[i])
   }
+  if(front?.pairs){
+    metricNames.pair='Two depths'
+    limits.pair=limits.depth
+  }
   const auditFrame=()=>qualityRecord(quality,s.walk,flow,stage(),current,s.v)
   const detailSample=()=>detailScore(quality,stages[s.v],s.region)
   function localScore(t=stage()){
@@ -484,11 +488,12 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       orbit()?'Free orbit · click Fit to match the photo again':
       inputs()||mode()==='errors'?'Drag to pan · scroll to zoom':s.before?'Drag to orbit · Shift-drag to pan · scroll to zoom':
       'Drag photo to pan · drag sculpt to orbit · scroll to zoom'
-    $('guideLine').textContent=s.err&&pinned()&&ready&&!marking?'Mark · '+probe(errors[1].codes,f.shape,s.mx,s.my):hint
+    $('guideLine').textContent=s.err&&pinned()&&ready&&!marking?'Mark · '+probe(errors[1].codes,f.shape,s.mx,s.my,errors[1].repeated,s.band):hint
     $('fieldLegend').textContent=s.conflict?'Gold >10° apart · Teal ≤10° · Dark unscored':
       sensor()&&sensors.residual?'Depth · red closer, violet farther    /    Angle · gold    /    Brighter means larger error':
       sensor()&&(s.field==='slope'||s.peer==='slope')?'Slopes from adjacent native depth samples':
       sensor()&&s.field==='normal'?'Camera normals · red faces left':
+      s.err==='pair'?'Red incompatible · Gold miss · Teal both pass · Blue missing':
       s.err==='both'?'Red depth · Gold normal · Purple both · Blue missing · Teal pass':
       s.err==='depth'?'Red closer · Purple farther · Blue missing · Orange outside':
       s.err==='normal'?'Gold outside tolerance · Blue missing · Orange outside outline':
@@ -980,7 +985,8 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       if(s.err){
         const compare=async (i,step,record)=>{
           const r=qualityRecord(front&&i===0?other:qa,s.walk,flow,step,record,s.v)
-          maps[i]=await diagnostic(data(r.image),f,r,record.stats.views[f.name],s.err,s.band)
+          maps[i]=await diagnostic(data(r.image),f,r,record.stats.views[f.name],s.err,s.band,
+            s.err==='pair'?data(r.pairImage):null)
         }
         jobs.push(compare(1,stage(),current))
         if(s.before)jobs.push(compare(0,baseline(),parent))
@@ -1099,7 +1105,10 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     }
     if(quality)for(const [k,v] of Object.entries(metricNames)){
       const b=option(root,v,()=>fieldMode('errors',k),s.err===k)
-      el(b,'small',k==='depth'?'Where the surface is too close or too far away':'Where triangle directions differ from the prediction')
+      el(b,'small',({depth:'Where the surface is too close or too far away',
+        normal:'Where triangle directions differ from the prediction',
+        both:'Depth and direction at the same point',
+        pair:'Where the original depth and repeated mean disagree'})[k])
     }
   }
   function lightingMenu(){
@@ -1198,6 +1207,25 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       '&run=folds&page=inputs&sensor=self&peer=depth&against=observed&field=depth&region=torso&x=0.1276634&y=-0.2076231&z=18')
     a.className='samplingLink'
   }
+  function turnEvidence(root){
+    const group=el(root,'details',null,'coverCheck')
+    const {steep}=front.pairs
+    el(group,'summary','Folds · which measurement agrees?')
+    el(group,'p','Some bends gain detail and move further from the full frame. These counts cover only pixels that first exceeded 25° in Shared turns. The values show median errors against the same wider crop after one fixed rotation.')
+    for(const [name,title] of [['eyes','Eyes'],['mouth','Mouth'],['hand0','Hand A'],['hand1','Hand B']]){
+      const r=steep[name]
+      const angle=id=>r.methods[id].aligned.toFixed(1)+'°'
+      info(group,title+' · '+number(r.n),angle('midpoints')+' → '+angle('bends'))
+    }
+    el(group,'p','Edge midpoints → Shared turns. Lower is closer. The crop supports the mouth more clearly than the hands. Both predictions share a photograph.')
+    const bar=el(group,'nav',null,'bands')
+    for(const [label,x,y,z] of [['Compare lips',.001,-.3585,22],['Compare lids',-.0250355,-.397017,23]]){
+      button(bar,label,()=>{
+        $('inspector').close()
+        chooseMethod('bends',{...probeView(front,'lid'),x,y,z,versus:'midpoints'})
+      })
+    }
+  }
   function jawEvidence(root){
     const j=front.jaw,{strip,follow}=j.methods
     const group=el(root,'details',null,'coverCheck')
@@ -1287,6 +1315,20 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     info(group,'Both depths and the normal',areaText(r.allThree[s.band]/r.valid))
     info(group,'Depth misses on the surface',number(r.valid-(r.measuredMissing||0)-r.depth[s.band]))
     info(group,'Normal misses on the surface',number(r.valid-(r.measuredMissing||0)-r.normal[s.band]))
+    if(front.pairs){
+      const p=front.pairs.methods[flow.run]
+      info(group,'Within both depth limits',areaText(p.pair[s.band]/p.valid))
+      info(group,'Readings over '+[2,10,40][s.band]+' mm apart',number(p.conflicts[s.band]))
+      el(group,'p','A red pixel cannot match both readings at this tolerance. Gold means the intervals overlap but this surface misses at least one. Mark a pixel to read its two errors.')
+      button(group,'Compare depth readings',()=>{
+        $('inspector').close()
+        fieldMode('errors','pair')
+      })
+      const h=front.pairs.held.all
+      el(group,'p','Two pairs of predictions agree within 1 mm at '+areaText(h.pairs.within1/h.count)+
+        ' of the held points. One reading against the other pair reaches '+areaText(h.single.within1/h.count)+
+        '. All four use the same photo and predictor.')
+    }
     if(r.worstMm>0){
       const [mx,my]=r.worstXY.map((v,i)=>(v+.5)/front.edges.grid[i])
       button(group,'Largest depth miss · '+r.worstMm.toFixed(1)+' mm ↗',()=>{
@@ -1388,6 +1430,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     }
     el(root,'h3',trial().label)
     el(root,'p',trial().note)
+    if(front.pairs)turnEvidence(root)
     if(front.jaw)jawEvidence(root)
     if(front.edges)coverChecks(root)
     if(front.relief)faceEvidence(root)
@@ -1476,7 +1519,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       const mark=panel('Mark · '+$('where').textContent)
       if(s.note)el(mark,'p',s.note)
       if(s.cause)el(mark,'p','Possible cause · '+s.cause)
-      if(s.err)el(mark,'p',probe(errors[1].codes,f.shape,s.mx,s.my)+' on the current export.')
+      if(s.err)el(mark,'p',probe(errors[1].codes,f.shape,s.mx,s.my,errors[1].repeated,s.band)+' on the current export.')
     }
     if(sensor()){
       const pair=s.against&&s.against!==s.sensor?[leftSensor(),sensor()]:[sensor()]

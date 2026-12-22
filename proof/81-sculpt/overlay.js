@@ -56,23 +56,38 @@ export function difference(foreground,projected){
 // One lossless byte per registered ray. The numeric audit is produced by
 // proof/83-body/h3_review_quality.py from a reopened GLB. Never estimate an
 // error by comparing two colourised previews or a filtered WebGL screenshot.
-export function errorPixels(codes,record,score,field,band){
-  if(!['depth','normal','both'].includes(field)||![0,1,2].includes(band))
+export function errorPixels(codes,record,score,field,band,repeated=null){
+  const pair=field==='pair'
+  if(!['depth','normal','both','pair'].includes(field)||![0,1,2].includes(band)||
+     pair&&repeated?.length!==codes.length)
     throw Error('Invalid comparison band')
   const colors=[[12,19,23],[255,144,74],[67,198,255],[49,59,64],
     [109,138,143],[255,92,95],[164,120,255],[255,197,72]]
   const rgba=new Uint8ClampedArray(codes.length*4)
-  let missed=0,outside=0,count=0,agree=0,inRange=0,inAngle=0
+  let missed=0,outside=0,count=0,agree=0,inRange=0,inAngle=0,inRepeat=0,conflicts=0
   for(let i=0;i<codes.length;i++){
     const value=codes[i],bits=value-4
     let c=value
+    if(pair&&(bits<0&&repeated[i]!==value||bits>=0&&(repeated[i]<4||repeated[i]>35)))
+      throw Error('Different support on the repeated depth map')
     if(bits>=0){
       if(bits>31)throw Error('Corrupt diagnostic pixel')
       count++
       const range=(bits&3)<=band,angle=((bits>>2)&3)<=band
       if(range)inRange++
       if(angle)inAngle++
-      if(field==='both'){
+      if(pair){
+        const bits4=repeated[i]-4
+        const repeat=(bits4&3)<=band,conflict=((bits4>>2)&3)>band
+        if(repeat)inRepeat++
+        if(conflict)conflicts++
+        if(range&&repeat){
+          if(conflict)throw Error('Conflicting depths cannot both pass')
+          agree++
+        }
+        // Keep the map simple. Red is impossible, amber can still improve.
+        c=conflict?5:range&&repeat?4:7
+      }else if(field==='both'){
         if(range&&angle)agree++
         c=range?(angle?4:7):(angle?5:6)
       }else{
@@ -92,6 +107,7 @@ export function errorPixels(codes,record,score,field,band){
     record[name][band]!==n||record[name][2]!==metric.agreeing
   if(field!=='normal'&&mismatch('depth',score.depth,inRange)||
      field!=='depth'&&mismatch('normal',score.angle,inAngle)||agree!==record[field]?.[band]||
+     pair&&(inRepeat!==record.repeat?.[band]||conflicts!==record.conflicts?.[band])||
      missed!==score.missed||outside!==score.outside)
     throw Error('Error map and measured counts disagree')
   return rgba
@@ -115,19 +131,28 @@ async function samples(src,shape,binary){
   return mask
 }
 
-export async function diagnostic(src,frame,record,score,field,band){
-  const codes=await samples(src,frame.shape,false)
-  const rgba=errorPixels(codes,record,score,field,band)
-  return {rgba,codes,id:record.image+'/'+field+'/'+band}
+export async function diagnostic(src,frame,record,score,field,band,second=null){
+  const [codes,repeated]=await Promise.all([
+    samples(src,frame.shape,false),field==='pair'?samples(second,frame.shape,false):null
+  ])
+  const rgba=errorPixels(codes,record,score,field,band,repeated)
+  return {rgba,codes,repeated,id:record.image+'/'+(repeated?record.pairImage+'/':'')+field+'/'+band}
 }
 
-export function probe(codes,[h,w],u,v){
+export function probe(codes,[h,w],u,v,repeated=null,band=0){
   if(codes.length!==w*h)throw Error('Diagnostic dimensions changed')
   if(!(u>=0&&u<1&&v>=0&&v<1))return 'Outside the image'
   const value=codes[Math.floor(v*h)*w+Math.floor(u*w)]
   if(value<4)return ['Background','Outside the silhouette','Missing surface','No valid target'][value]
   const bits=value-4
-  const distance=['≤1 mm','1–5 mm','5–20 mm','>20 mm'][bits&3]
+  const bins=['≤1 mm','1–5 mm','5–20 mm','>20 mm']
+  const distance=bins[bits&3]
+  if(repeated){
+    if(repeated.length!==codes.length)throw Error('Different repeat depth dimensions')
+    const second=repeated[Math.floor(v*h)*w+Math.floor(u*w)]-4
+    return 'Original '+distance+' · Mean '+bins[second&3]+
+      (((second>>2)&3)>band?' · Readings >'+[2,10,40][band]+' mm apart':'')
+  }
   const angle=['≤5°','5–10°','10–25°','>25°'][(bits>>2)&3]
   // The first bin includes zero, which has no direction.
   return 'Depth '+distance+((bits&3)===0?'':bits&16?' farther':' closer')+' · Normal '+angle
