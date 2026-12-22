@@ -1,6 +1,20 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {restore, serialize, viewport, matched, defaultPair, choices, historyLabel,sequenceSteps,pairedGain,fixedLimit} from '../proof/81-sculpt/state.js'
+import {restore, serialize, viewport, matched, defaultPair, choices, historyLabel,sequenceSteps,pairedGain,fixedLimit,cameraUse,cameraRole} from '../proof/81-sculpt/state.js'
+
+test('a later guide is already part of the shape, only the checks stay withheld',()=>{
+  const frames=[{name:'Front',job:'one',used:true},{name:'Left',job:'two',used:false},{name:'Other',job:'three',used:false}]
+  const first={frames,sequence:{control:['Other']}}
+  const guide={...first,settings:{trial:{inputs:['one','two']}}}
+  const offset={...first,settings:{trial:{recipe:{calibrate:[1]}}}}
+  assert.equal(cameraRole(guide,0),'Locked')
+  assert.equal(cameraRole(guide,1),'Shape guide')
+  assert.equal(cameraRole(first,1),'Later step')
+  assert.equal(cameraUse([first,guide],2),'Withheld')
+  assert.equal(cameraUse([offset,guide],1),'A landmarks · B shape guide')
+  assert.equal(cameraRole({...guide,sequence:null},1),'Withheld')
+  assert.equal(cameraRole({frames},0),'Fit')
+})
 import {projectMask, difference} from '../proof/81-sculpt/overlay.js'
 import {comparisons} from '../proof/81-sculpt/guide.js'
 const catalog=['new','old'].map(key=>({key,subject:'sample',calibration:'fixed'}))

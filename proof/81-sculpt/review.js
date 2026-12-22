@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {modes,matched,clamp,restore,serialize,viewport,defaultPair,historyLabel,choices,sequenceSteps,pairedGain,fixedLimit} from './state.js'
+import {modes,matched,clamp,restore,serialize,viewport,defaultPair,historyLabel,choices,sequenceSteps,pairedGain,fixedLimit,cameraRole,cameraUse} from './state.js'
 import {outline} from './overlay.js'
 import {fillGuide} from './guide.js'
 const $=id=>document.getElementById(id)
@@ -200,10 +200,9 @@ function display(){
   document.body.dataset.source=s.source
   if(!f.images[s.source])throw Error('Missing requested field '+s.source)
   $('image').src=link(f.images[s.source])
-  $('sourceTitle').textContent=f.name+(f.used?'':' *')
+  $('sourceTitle').textContent=f.name+(cameraRole(current,s.v)==='Withheld'?' *':'')
   $('source').value=s.source
-  const membership=records[0].frames[s.v].used===f.used?(f.used?'Fit':'Withheld'):
-    (f.used?'A withheld · B fit':'A fit · B withheld')
+  const membership=cameraUse(records,s.v)
   $('camera').textContent=membership+' · '+f.shape[1]+' × '+f.shape[0]+' px · '+current.scale
   $('legend').textContent=legends[s.mode]
   $('light').disabled=!['clay','facets','support'].includes(s.mode)
@@ -228,7 +227,8 @@ function display(){
   $('detail').textContent=current.closure?
     current.decision+' '+f.name+pose+'. The selected view shows the original field. Scores use the same camera as the ordered fit.':
     current.sequence?
-    'Frame '+f.name+pose+'. The left panel shows the original field. Scores use all valid samples, including misses, within '+mm(current.stats.views[f.name].depth.tolerance)+' and 25°. The depth origin is estimated. A lock preserves the first triangle, range and empty rays at 1× and 2×. It does not certify agreement with the photograph.':
+    (current.settings?.trial?.preflight?current.settings.trial.preflight+' ':'')+
+    'Frame '+f.name+pose+'. Asterisks mark withheld views. Scores use all valid samples, including misses, within '+mm(current.stats.views[f.name].depth.tolerance)+' and 25°. The depth origin is estimated. A lock preserves the first triangle, range and empty rays at 1× and 2×. It does not certify agreement with the photograph.':
     current.trial?
     f.name+pose+'. These two fits use identical check cameras. The silhouettes come from the original photos. Predicted depth and normals depend on model assumptions.':
     current.subject.startsWith('orla-h3-')&&!f.used?
@@ -388,7 +388,8 @@ async function start(){
     b.hidden=current.outlineOnly&&['depth','normal'].includes(mode)
   }
   current.frames.forEach((f,i)=>{
-    const b=button('angles',f.name+(!f.used||!records[0].frames[i].used?' *':''),()=>snap(i))
+    const b=button('angles',f.name+(records.some(r=>cameraRole(r,i)==='Withheld')?' *':''),()=>snap(i))
+    b.title=f.name+' · '+cameraUse(records,i)
     const img=new Image()
     img.onerror=()=>fail(Error('Missing or changed source '+f.name))
     img.src=link(f.images.source)

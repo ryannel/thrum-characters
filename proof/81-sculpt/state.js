@@ -2,6 +2,25 @@ export const modes = {clay:'Clay',facets:'Triangles',mask:'Mask',depth:'Depth',n
 export const clamp = (v,lo,hi) => Math.min(hi,Math.max(lo,v))
 export const initial = {v:0,z:1,x:0,y:0,yaw:0,pitch:0,light:35,mode:'clay',source:'source'}
 
+// A step can use a photograph for shape or landmarks before its rays
+// have been locked. Only the remaining photographs can be called withheld.
+export function cameraRole(record,i){
+  const frame=record.frames[i]
+  if(frame.used)return record.sequence?'Locked':'Fit'
+  if(record.sequence){
+    const trial=record.settings?.trial
+    if(frame.job&&trial?.inputs?.includes(frame.job))return 'Shape guide'
+    if(trial?.recipe?.calibrate?.includes(i))return 'Landmarks'
+    if(record.sequence.control&&!record.sequence.control.includes(frame.name))return 'Later step'
+  }
+  return 'Withheld'
+}
+
+export function cameraUse(records,i){
+  const [a,b]=records.map(record=>cameraRole(record,i))
+  return a===b?a:'A '+a.toLowerCase()+' · B '+b.toLowerCase()
+}
+
 // Keep the full trials as the entry point even after running a diagnostic.
 // Picking a history keeps both stages in the same camera set.
 export function defaultPair(rows) {
