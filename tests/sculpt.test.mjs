@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {restore, serialize, viewport, matched, defaultPair, choices, historyLabel,sequenceSteps,pairedGain} from '../proof/81-sculpt/state.js'
+import {restore, serialize, viewport, matched, defaultPair, choices, historyLabel,sequenceSteps,pairedGain,fixedLimit} from '../proof/81-sculpt/state.js'
 import {projectMask, difference} from '../proof/81-sculpt/overlay.js'
 import {comparisons} from '../proof/81-sculpt/guide.js'
 const catalog=['new','old'].map(key=>({key,subject:'sample',calibration:'fixed'}))
@@ -26,6 +26,18 @@ test('a rear update can improve depth without changing the boundary',()=>{
   assert.equal(pairedGain(a,b,'a'),'Rear · overlap 91.0% → 91.0% · depth 34.0% → 74.0% · normals 59.0% → 74.0%')
   assert.equal(pairedGain(a,b,'other'),null)
   assert.equal(pairedGain(a,{...b,parent:null},'a'),null)
+})
+test('adding a locked sheet leaves the earlier outside rays visible',()=>{
+  const stage={view:'Left',before:{inside:9200,outside:800}}
+  const shape={diagnostic:{sheet:true,stage}}
+  assert.equal(fixedLimit(shape).label,'Overlap limit 92.0%')
+  assert.match(fixedLimit(shape).reason,/800 pixels.*Left/)
+  assert.equal(fixedLimit({diagnostic:{stage}}),null)
+  assert.equal(fixedLimit({diagnostic:{sheet:true,stage:{}}}),null)
+  const stats={views:{Left:{iou:.82,depth:{within:.67},angle:{within:.78}}}}
+  const b={...shape,parent:'a',stats,sequence:{index:2}}
+  assert.match(pairedGain({stats},b,'a'),/overlap 82.0%.*depth 67.0%.*normals 78.0%/)
+  assert.equal(pairedGain({stats},b,'c'),null)
 })
 test('review location pins both builds, camera, mark, light and separate conjecture',()=>{
   const s=restore('?a=old&b=new&v=2&light=0&pitch=-6.2&x=.3&z=4&mode=normal&source=depth&mx=0&my=.2&note=hole&cause=A%26B',catalog)

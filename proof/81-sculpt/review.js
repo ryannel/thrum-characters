@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {modes,matched,clamp,restore,serialize,viewport,defaultPair,historyLabel,choices,sequenceSteps,pairedGain} from './state.js'
+import {modes,matched,clamp,restore,serialize,viewport,defaultPair,historyLabel,choices,sequenceSteps,pairedGain,fixedLimit} from './state.js'
 import {outline} from './overlay.js'
 import {fillGuide} from './guide.js'
 const $=id=>document.getElementById(id)
@@ -158,6 +158,12 @@ function draw(){
 }
 function progress(f){
   const record=current.sequence||current.closure
+  const limit=fixedLimit(current),explanation=$('limit')
+  explanation.hidden=!limit
+  if(limit){
+    explanation.querySelector('summary').textContent=limit.label
+    explanation.querySelector('span').textContent=limit.reason
+  }
   if(record){
     const native=$('native')
     native.hidden=!record.reference||record.control.includes(f.name)

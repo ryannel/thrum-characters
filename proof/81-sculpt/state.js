@@ -47,13 +47,27 @@ export function historyLabel(rows,active) {
 // A rear pass can replace depth on an entire surface while gaining no
 // outline pixels. Report field agreement when A is the actual parent.
 export function pairedGain(before,after,key){
-  if(!after.sequence||!after.parent||after.parent!==key||!after.diagnostic?.chart)return null
+  if(!after.sequence||!after.parent||after.parent!==key||
+      !(after.diagnostic?.chart||after.diagnostic?.sheet))return null
   const name=after.diagnostic.stage.view
   const a=before.stats.views[name],b=after.stats.views[name]
   const pct=v=>(100*v).toFixed(1)+'%'
   const change=(x,y)=>pct(x)+' → '+pct(y)
   return name+' · overlap '+change(a.iou,b.iou)+' · depth '+change(a.depth.within,b.depth.within)+
     ' · normals '+change(a.angle.within,b.angle.within)
+}
+
+// A sheet can add observations, but it cannot erase the earlier triangles
+// visible outside this silhouette. This is an upper bound, not a forecast.
+export function fixedLimit(record){
+  if(!record.diagnostic?.sheet)return null
+  const {before,view}=record.diagnostic.stage
+  if(!before||!(before.inside>0)||!(before.outside>=0))return null
+  return {
+    label:'Overlap limit '+(100*before.inside/(before.inside+before.outside)).toFixed(1)+'%',
+    reason:before.outside.toLocaleString('en')+' pixels of the prior surface fall outside '+view+
+      '. Keeping every prior triangle fixes those pixels. This limit assumes all missing pixels can be filled.'
+  }
 }
 
 export function sequenceSteps(record,key,catalog){

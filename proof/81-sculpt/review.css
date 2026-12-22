@@ -64,6 +64,9 @@ dialog form{float:right}dialog h2{margin:0;font-size:20px;font-weight:550}
 #lock{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;font-size:13px;margin-top:8px;color:var(--soft);font-variant-numeric:tabular-nums}
 #lockState{color:var(--mint)}
 #lockState.warn{color:var(--gold)}
+#limit summary{color:var(--mint);cursor:pointer}
+#limit[open]{flex-basis:100%}
+#limit span{display:block;max-width:84ch;line-height:1.55;padding:4px 0}
 #native{margin-left:auto}
 .ordered .tools{margin:9px 0}
 .ordered #history{max-width:210px}
