@@ -1,0 +1,54 @@
+# Which pose gives us a usable turn?
+
+**Start with Open hands.** Use the unshaped MakeHuman HM08 body at its default stance with the original shoulder, elbow and wrist positions. Its upper arms are 39.6° from down and its elbows bend 46.9°. Rotate each forearm about its long axis by 55° in the direction in [this drawing](http://127.0.0.1:5204/references/?person=orla&poses=586b4e7987ce9303afcaeed3203004e6c3cd28ede38d655123906b8eefbf5877&a=77d443d7679a3d17ea6128bbbc4861439e7cf0ca9e061722783da7ed474d6077&b=8eeed542ee853a01126731e391836924c4212f9d3055545f5d17fb32b84f09bb&region=Fit&u=Front&v=Front&l=guide&r=guide). Fan the fingers up to 12° at the knuckles, preserving the original flexion. Use a single pose throughout. Moving an elbow to rescue one side view changes the surface we are trying to lock.
+
+The [profile test](http://127.0.0.1:5204/references/?person=orla&poses=586b4e7987ce9303afcaeed3203004e6c3cd28ede38d655123906b8eefbf5877&a=fe5ca2f0af2beb748d9652171cbe4f233138673f53c178347aaf4da5ed44fc22&b=77d443d7679a3d17ea6128bbbc4861439e7cf0ca9e061722783da7ed474d6077&region=Fit&u=Left&v=Left) rules out my initial straighter pose. The forearm hides much of the waist. The stock bend makes room. [Opening the fingers](http://127.0.0.1:5204/references/?person=orla&poses=586b4e7987ce9303afcaeed3203004e6c3cd28ede38d655123906b8eefbf5877&a=77d443d7679a3d17ea6128bbbc4861439e7cf0ca9e061722783da7ed474d6077&b=8eeed542ee853a01126731e391836924c4212f9d3055545f5d17fb32b84f09bb&region=Hand&u=Front&v=Front) gives a useful front without losing that clearance. The [raised A](http://127.0.0.1:5204/references/?person=orla&poses=586b4e7987ce9303afcaeed3203004e6c3cd28ede38d655123906b8eefbf5877&a=8eeed542ee853a01126731e391836924c4212f9d3055545f5d17fb32b84f09bb&b=156db005cdd21f8ac4b36216e2d80a3680e9cfeb5042f5d0061d6f33ef716583&region=Torso&u=Left&v=Left) clears more of the abdomen, but moves the crossing up near the lower chest and decreases the front image scale. The [T pose](http://127.0.0.1:5204/references/?person=orla&poses=586b4e7987ce9303afcaeed3203004e6c3cd28ede38d655123906b8eefbf5877&a=8eeed542ee853a01126731e391836924c4212f9d3055545f5d17fb32b84f09bb&b=4594d953dd7b0a0d19e7c4ae62d146198c98b23f740191fc417eb094b092f670&region=Fit&u=Front&v=Front) gives the clearest profile and costs almost a third of the front’s linear samples in the current frame. The rig here has a generic build. Recheck all distances and occlusions on the generated adult figure.
+
+## Where the guidance agrees
+
+- [MakeHuman](https://static.makehumancommunity.org/assets/creatingassets/makeclothes/introduction.html) documents its standard A-pose for making clothes. That establishes the default. Its suitability for these views is a separate measurement.
+- [Triplegangers](https://triplegangers.com/blog/technology/full-body-scan-library-pt1-bacs) uses roughly 45° arms, some bend and open fingers in its character base pose. [Epic](https://dev.epicgames.com/documentation/metahuman/metahuman-stylized-character-character-geometry-and-rig-creation) favours relaxed shoulders with palms toward the legs for the MetaHuman reference pose. Our forearm turn is a deliberate capture compromise. Check for muscle activation and retain a separate rigging decision.
+- [Artec](https://www.artec3d.com/learning-center/3d-body-scanner) calls out fingers, elbows and underarms and recommends extra angles in the recesses. A [published scanning protocol](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0262296) used separated feet and about 90° arm abduction for maximum visibility under the arms. Fixed image area changes that tradeoff. [Chiu and colleagues](https://shura.shu.ac.uk/16994/1/Chiu%20Effect%20of%20different%20standing%20poses%20on%20whole%20body%20volume%20acquisition.pdf) also found that measured volume depends on posture. None of these sources establishes the best H3 camera plan.
+
+## What the camera actually sees
+
+| Pose | Hidden torso at 90° | Waist | Hip | Front height at map size | Front gaps |
+|---|---:|---:|---:|---:|---:|
+| Straight arms | 24.81% | 29.47% | 10.11% | 946 px | 8/8 |
+| Stock A | 17.19% | 10.33% | 0% | 946 px | 4/8 |
+| Open hands | 17.15% | 10.54% | 0% | 946 px | 8/8 |
+| Raised A | 14.62% | 0% | 0% | 882 px | 8/8 |
+| T pose | 0.31% | 0% | 0% | 661 px | 2/8 |
+
+The overlay measures where the first surface changes from trunk to arm on **identical rays** at 682 × 1,023. Orange includes other body occlusions outside the scored trunk. Triangle groups come from majority arm and hand weights. Height bands are approximate fractions down the rest body. The trunk spans 22–55%, waist 33.5–43.5% and hip 43.5–55%. The other hand can disappear entirely behind the nearer one in profile. A finger gap needs two visible distal bones and at least three contiguous background pixels along the projected chord between their midpoints. The narrowest front gap on Open hands is about five pixels. A centre gap says nothing about the webbing near the finger roots.
+
+At 5,632 × 8,448 the front uses 5,112 × 7,814 px. A perfectly fit frame of the same area could improve linear sampling by less than 1% in front or from the four proposed tilted positions. A level 45° camera could theoretically gain 18% around a 0.48 width-to-height ratio. In profile the upper bound is 69% at 0.23. Such a narrow frame is fragile to yaw, arm changes and model limits. Keep 2∶3 for the first front. Test a narrower portrait frame on a profile only after verifying the actual figure. Framing gains are theoretical and cannot restore detail lost inside a predictor.
+
+## Which cameras earn their cost?
+
+[Compare the chin](http://127.0.0.1:5204/references/?person=orla&poses=586b4e7987ce9303afcaeed3203004e6c3cd28ede38d655123906b8eefbf5877&a=8eeed542ee853a01126731e391836924c4212f9d3055545f5d17fb32b84f09bb&b=8eeed542ee853a01126731e391836924c4212f9d3055545f5d17fb32b84f09bb&region=Cheek&u=Low+L&v=Low+L&l=baseTen&r=tiltTwelve) · [Crown](http://127.0.0.1:5204/references/?person=orla&poses=586b4e7987ce9303afcaeed3203004e6c3cd28ede38d655123906b8eefbf5877&a=8eeed542ee853a01126731e391836924c4212f9d3055545f5d17fb32b84f09bb&b=8eeed542ee853a01126731e391836924c4212f9d3055545f5d17fb32b84f09bb&region=Face&u=Top+L&v=Top+L&l=baseTen&r=tiltTwelve) · [Soles](http://127.0.0.1:5204/references/?person=orla&poses=586b4e7987ce9303afcaeed3203004e6c3cd28ede38d655123906b8eefbf5877&a=8eeed542ee853a01126731e391836924c4212f9d3055545f5d17fb32b84f09bb&b=8eeed542ee853a01126731e391836924c4212f9d3055545f5d17fb32b84f09bb&region=Feet&u=Low+L&v=Low+L&l=baseTen&r=tiltTwelve) · [Hands](http://127.0.0.1:5204/references/?person=orla&poses=586b4e7987ce9303afcaeed3203004e6c3cd28ede38d655123906b8eefbf5877&a=8eeed542ee853a01126731e391836924c4212f9d3055545f5d17fb32b84f09bb&b=8eeed542ee853a01126731e391836924c4212f9d3055545f5d17fb32b84f09bb&region=Hand&u=Front&v=Front&l=tiltTen&r=tiltTwelve)
+
+**Test twelve before ordering more.** Keep the eight level cameras at 45° yaw intervals. Add the front diagonals at yaw ±45°, elevation −55° and rear diagonals at ±135°, elevation +55°. This is a geometric proposal for one fixed pose. The **Original 10** has just one high front and one low rear at 35° elevation magnitude. **Tilted 10** spends four images on steep shots and drops the two level rear diagonals. The thumbnails include the union of the plans so that a camera can inspect a surface that the selected plan misses. A coloured overlay is never a generation input.
+
+| Plan | Less visible hand | Under chin | Crown | Soles | Underarm band |
+|---|---:|---:|---:|---:|---:|
+| Original 10 | 97 / 82 | 58 / 54 | 75 / 49 | 73 / 13 | 95 / 81 |
+| Tilted 10 | 99 / 64 | 100 / 99 | 100 / 95 | 100 / 86 | 93 / 65 |
+| Eight level + two low at ±25° yaw + one high rear | 99 / 85 | 100 / 100 | 100 / 50 | 100 / 93 | 100 / 93 |
+| Tilted 12 | 100 / 92 | 100 / 99 | 100 / 95 | 100 / 90 | 96 / 89 |
+
+Values are percentages of template area with **one / two** useful cameras, rounded. Pink marks zero observations, gold one and teal at least two. The [camera screen](h3_pose_plan.py) tests 191 combinations at 8–12 views, keeping the four cardinal directions fixed. Each triangle centre must be visible by a continuous, orthographic ray through the posed surface and face within 60° of the camera. We sum the corresponding rest areas to avoid rewarding stretch. The chin, crown, underarm and soles are anatomical windows on HM08. Inspect the mask as well as the numbers. A 100 here can hide small gaps, triangle discretisation and invisible surfaces outside the window. Two views do not prove stereo correspondence or independent detail.
+
+Perturbing all four inclined cameras by common yaw and elevation errors of −6°, 0° and +6° leaves the twelve-view plan with at least 88% of each hand, 87% under the chin and 85% of the crown seen twice. Separately, a stricter 50° incidence limit on the nominal cameras reduces those figures to 53%, 65% and 62%. That is a substantial limitation for texture. The 25° low-yaw variant improves underarm coverage but loses some hand coverage. Eight level views alone poorly cover the soles. Additional low or high shots should close a measured gap on the generated body. Before freezing a count, test the actual angles, effects of foreshortening, camera fit and whether a withheld view improves the sculpt.
+
+## Replay
+
+Run from the root with the viewer on port 5204. The first two commands use only the CC0 template and local code. The last checks the local signed sheet against the planned monochrome guide. None rents a GPU or calls an image model.
+
+```sh
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_pose_plan.py
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_pose_review.py
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_source_lease.py plan --rig
+```
+
+[Review checks](h3_pose_browser.py) exercise the local links, marks, pose changes and six viewport sizes. Use **Mark a spot**, leave a note and choose **Copy link**. Share the URL with a reviewer who has the same local bank. The grey guide suppresses facial features. The [signed clothed four-view sheet](REALISM.md) alone supplies likeness. Keep coverage and photographic lighting in the prompt. Recheck the face, shoulder roll, fingertip gaps, legs, colour and both fields on the returned picture. This study makes no change to the hollow mesh or any lock.

@@ -25,7 +25,8 @@ NATIVE = CACHE.parent / "front-native"
 RESPONSE = CACHE.parent / "front-response"
 SOURCE_STUDY = CACHE.parent / "front-source"
 PLAIN_STUDY = CACHE.parent / "front-plain"
-MEASUREMENTS = (FRONT, NATIVE, RESPONSE, SOURCE_STUDY, PLAIN_STUDY)
+RIG_STUDY = CACHE.parent / "front-rig"
+MEASUREMENTS = (FRONT, NATIVE, RESPONSE, SOURCE_STUDY, PLAIN_STUDY, RIG_STUDY)
 ART = CACHE.parent / "turn"
 GPU, DC = "NVIDIA A40", "CA-MTL-1"
 DISK, LIMIT, HOURS = 180, .59, 2
@@ -116,7 +117,7 @@ def create():
     start = now()
     prefix={ORBIT: "orla-orbit-", FRONT: "orla-front-", NATIVE: "orla-native-",
             RESPONSE: "orla-response-", SOURCE_STUDY: "orla-source-",
-            PLAIN_STUDY: "orla-plain-"}.get(ROOT, "orla-turn-")
+            PLAIN_STUDY: "orla-plain-", RIG_STUDY: "orla-rig-"}.get(ROOT, "orla-turn-")
     req = dict(name=prefix + secrets.token_hex(6), requested=start.isoformat(),
                rate=price, stopAt=lease(start, start).isoformat())
     if ROOT==ORBIT:
@@ -263,7 +264,7 @@ def install_return(dest, take, action, name, received):
 
 
 def connect(action, items, after=None):
-    if ROOT in (SOURCE_STUDY, PLAIN_STUDY):
+    if ROOT in (SOURCE_STUDY, PLAIN_STUDY, RIG_STUDY):
         if action!="renew" or items or after:
             raise ValueError("Use the pinned single-call source controller")
         verify(active=True,renew=True)
@@ -650,6 +651,7 @@ if __name__ == "__main__":
     job.add_argument("--response",action="store_true",help="Same-photo sampling and colour sensitivity inside the Orla budget")
     job.add_argument("--source",action="store_true",help="Placement and shutdown for the separate source comparison")
     job.add_argument("--plain",action="store_true",help="Placement and shutdown for the last wording control")
+    job.add_argument("--rig",action="store_true",help="Placement and shutdown for the signed-sheet and rig comparison")
     cli.add_argument("--after", help="Require FINISHED in the named pod log before a planned batch")
     args = cli.parse_args()
     if args.orbit:
@@ -664,6 +666,8 @@ if __name__ == "__main__":
         ROOT=SOURCE_STUDY
     if args.plain:
         ROOT=PLAIN_STUDY
+    if args.rig:
+        ROOT=RIG_STUDY
     if args.action == "terminate":
         terminate(ROOT)
     elif args.action in {"create", "recover", "quote", "status"}:

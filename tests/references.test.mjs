@@ -1,6 +1,17 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+test('capture diagrams restore anatomical hands, camera membership and pose selections',()=>{
+  const a='1'.repeat(64),b='2'.repeat(64),poses='3'.repeat(64)
+  const state={a,b,poses,person:'orla',region:'Hand',u:'Low L',v:'Top R',free:'1',l:'tiltTen',r:'tiltTwelve'}
+  const copy=parse(url(state))
+  for(const [k,v] of Object.entries(state))assert.equal(copy[k],v)
+  const hand=[5,12,23],other=[100,80,40],box=[0,0,100,120]
+  assert.deepEqual(focus({box,poseTargets:{Hand:hand,'Other hand':other}},'Hand','body'),hand)
+  assert.deepEqual(focus({box,poseTargets:{Hand:hand,'Other hand':other}},'Other hand','body'),other)
+  for(const change of [{a:undefined},{person:'arun'},{set:a},{poses:'not a key'}])
+    assert.throws(()=>parse(url({...state,...change})))
+})
 import {nativeSampleQuery,comparePrompts,rearComparison,paintBodySources,jointWindow,regionChannel,footStudy,lockStep} from '../proof/82-references/state.js'
 test('a saved lock position belongs to one complete sequence and reopens exactly',()=>{
   const orbit='a'.repeat(64)

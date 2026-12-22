@@ -19,14 +19,16 @@ def plan(worker):
     files=job.WORKERS[worker][1]
     return dict(job=worker.NAME,graph=worker.GRAPH,calls=1,retries=0,
                 files={f:job.digest(job.HERE/f) for f in files if f!="h3_setup.py"},
-                study=dict(anchor=job.first.SOURCE,guides=list(job.first.GUIDES)))
+                inputs=job.rig.INPUTS if worker is job.rig else {},
+                study=dict(anchor=job.rig.h3.DESIGN if worker is job.rig else job.first.SOURCE,
+                           guides=list(worker.GUIDES)))
 
 
 class SourceLease(unittest.TestCase):
     def test_scoped_roots_and_nonadditive_clock(self):
         roots=[row[0] for row in job.WORKERS.values()]
-        self.assertEqual(len(set(roots)),3)
-        self.assertEqual(roots,[control.RESPONSE,control.SOURCE_STUDY,control.PLAIN_STUDY])
+        self.assertEqual(len(set(roots)),4)
+        self.assertEqual(roots,[control.RESPONSE,control.SOURCE_STUDY,control.PLAIN_STUDY,control.RIG_STUDY])
         for root in roots[1:]:
             self.assertIn(root.name,costs.SENSORS)
             with patch.object(control,"ROOT",root),patch.object(control,"verify") as verify:
@@ -65,6 +67,8 @@ class SourceLease(unittest.TestCase):
 
     def test_one_upload_of_the_covered_front_and_no_replacement(self):
         for worker,(root,files) in job.WORKERS.items():
+            if worker is job.rig:
+                continue
             with (tempfile.TemporaryDirectory() as tmp,patch.object(worker,"HOME",Path(tmp)),
                   patch.dict(os.environ,{"THRUM_OFFLINE":""}),patch.object(control,"ROOT",root),
                   patch.object(control,"verify") as verify,patch.object(job.sp,"run") as call,
@@ -84,3 +88,27 @@ class SourceLease(unittest.TestCase):
                 verify.assert_called_once()
                 job.run("logs",worker)
                 verify.assert_called_with(active=False)
+
+    def test_rig_uses_only_the_pose_and_signed_sheet(self):
+        worker=job.rig
+        files=[Path("private")/k for k in ("pose.png","signed.png")]
+        hashes={**worker.INPUTS,**{f:job.digest(job.HERE/f) for f in job.WORKERS[worker][1]}}
+        with (tempfile.TemporaryDirectory() as tmp,patch.object(worker,"HOME",Path(tmp)),
+              patch.dict(os.environ,{"THRUM_OFFLINE":""}),patch.object(control,"ROOT",control.RIG_STUDY),
+              patch.object(control,"verify") as verify,patch.object(job.sp,"run") as call,
+              patch.object(worker,"inputs",return_value=files),
+              patch.object(job,"digest",side_effect=lambda f:hashes[f.name]),
+              patch.object(worker,"plan",side_effect=lambda:plan(worker)),
+              patch.object(job,"transport",return_value=(["ssh"],["scp"],"host"))):
+            job.run("submit",worker)
+            verify.assert_called_once_with(active=True)
+            commands=[c.args[0] for c in call.call_args_list]
+            self.assertEqual([c[1:-1] for c in commands if c[0]=="scp"],[files])
+            self.assertNotIn(job.first.SOURCE,commands[-1][-1])
+            for value in worker.INPUTS.values():
+                self.assertIn(value,commands[-1][-1])
+            hashes['signed.png']='changed'
+            call.reset_mock()
+            with self.assertRaises(ValueError):
+                job.run("submit",worker)
+            self.assertFalse(any(c.args[0][0]=="scp" for c in call.call_args_list))

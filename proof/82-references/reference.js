@@ -2,11 +2,13 @@ import {editionIndex,edgeQuery,bodySampleQuery,patchQuery,groups,chapters,paired
 import {nativeSampleQuery,comparePrompts,rearComparison,paintBodySources,jointWindow,regionChannel,footStudy,lockCounts,lockStep} from './state.js'
 const nativeReports=new Map()
 let bodyReview
+let poseChoices
 const $=id=>document.getElementById(id)
 const names=['a','b'],angles=['u','v'],channels=['l','r']
 const pct=n=>(100*n).toFixed(1)+'%'
 const title=s=>s[0].toUpperCase()+s.slice(1)
 const coverageMap=r=>r.survey||r.combinations||r.tolerance||r.cut
+const regionName=r=>rows.every(row=>row.scanPose)?({Cheek:'Under chin',Hand:'Right hand','Other hand':'Left hand'})[r]||r:r
 const panelLabel=i=>rows.some(r=>r.h3)&&!rows.some(r=>r.h3Study)?({guide:'Guide',description:'A',portrait:'B'}[rows[i].h3]||'Source'):names[i].toUpperCase()
 let s,catalog,archive,rows,panels,report,wrapper,mark=false,revision=0
 const isBriefs=data=>data.version==='swimmer-v2'
@@ -258,7 +260,11 @@ function draw(){
   const extremity=['Hand','Other hand','Feet'].includes(s.region)
   $('follow').hidden=!extremity||!rows.some((r,i)=>r.kind==='body'&&frame(i)?.joints?.length===63)
   $('follow').setAttribute('aria-pressed',String(!!s.follow))
-  for(const b of $('regions').children)b.setAttribute('aria-pressed',String(b.textContent===s.region))
+  for(const b of $('regions').children)b.setAttribute('aria-pressed',String(b.textContent===regionName(s.region)))
+  if(poseChoices){
+    const region=$('regions'),active=region.querySelector('[aria-pressed=true]')
+    if(active)region.scrollLeft=active.offsetLeft-region.firstChild.offsetLeft-(region.clientWidth-active.offsetWidth)/2
+  }
   for(const [i,p] of panels.entries()){
     if(!p.image)continue
     const f=frame(i),c=p.canvas,ratio=devicePixelRatio
@@ -269,7 +275,7 @@ function draw(){
     const overview=i===0&&s.a===s.b&&rows[i].role==='signed-design'
     const v=p.v=viewport(overview?{...s,region:'Fit',native:null}:s,i,f,rows[i].kind,w,h,ratio)
     const ctx=c.getContext('2d')
-    ctx.fillStyle=coverageMap(rows[i])?'#0e1518':['colour','before','skin'].includes(s[channels[i]])?'white':'black'
+    ctx.fillStyle=rows[i].scanPose?'#f5f5f5':coverageMap(rows[i])?'#0e1518':['colour','before','skin'].includes(s[channels[i]])?'white':'black'
     ctx.fillRect(0,0,c.width,c.height)
     ctx.imageSmoothingEnabled=v.scale*ratio<1
     ctx.imageSmoothingQuality='high'
@@ -290,7 +296,8 @@ function draw(){
     if(rows[i].h3Study){
       const box=f.placement?.[s[channels[i]]]||[0,0,...f.size]
       label[1]=(ratio*v.scale*box[2]/p.image.width).toFixed(2)+'×'
-      if(f.form)label.push(f.angle.join('° / ')+'° · '+(s[channels[i]]==='design'?'Signed sheet':'Prescribed camera'))
+      if(f.occlusion)label.push(f.angle.join('° / ')+'° · '+f.occlusion.blocked.trunk.toFixed(1)+'% torso hidden')
+      else if(f.form)label.push(f.angle.join('° / ')+'° · '+(s[channels[i]]==='design'?'Signed sheet':'Prescribed camera'))
       else if(s.follow&&extremity&&f.joints?.length===63)label.push(jointWindow(f,s.region)?
         ({Hand:'Right hand','Other hand':'Left hand',Feet:'Feet'})[s.region]+' · estimated position, check occlusion':'Low confidence · fixed window')
       else if(f.sample)label.push(f.sample.views[+s[channels[i]].startsWith('oblique')]+' · native window')
@@ -360,7 +367,7 @@ function draw(){
   bodyEvidence()
   rankEvidence()
   edgeLegend()
-  $('status').textContent=s.on?panelLabel(names.indexOf(s.on))+' · pixel '+s.mx+', '+s.my:s.native?'Source pixels · display zoom':'Linked framing · '+s.region
+  $('status').textContent=s.on?panelLabel(names.indexOf(s.on))+' · pixel '+s.mx+', '+s.my:s.native?'Source pixels · display zoom':'Linked framing · '+regionName(s.region)
   save()
 }
 function setup(i){
@@ -383,8 +390,14 @@ function setup(i){
     (k===sourceRole(k)||d.key!==lookup[sourceRole(k)]?.key))
   const active=entries.find(([,d])=>d.key===s[names[i]])?.[0]
   const choices=entries.map(([role,d])=>[role,d.title])
-  if(!active)choices.unshift(['history',title(rows[i].role)+' · saved'])
-  options(get('.pick'),choices,active||'history',k=>choose(i,k))
+  if(!active)choices.unshift(['history',rows[i].scanPose?rows[i].h3Study:title(rows[i].role)+' · saved'])
+  if(poseChoices){
+    options(get('.pick'),Object.entries(poseChoices),s[names[i]],key=>{
+      clear()
+      reset(s.region)
+      navigate({...s,[names[i]]:key})
+    })
+  }else options(get('.pick'),choices,active||'history',k=>choose(i,k))
   let drag
   canvas.onpointerdown=e=>{
     if(mark){
@@ -517,9 +530,48 @@ function showPrompts(tabs){
   }
   display()
 }
+function showScanPose(tabs){
+  document.body.classList.add('pose-study')
+  $('prompts').hidden=true
+  const support=rows.some((r,i)=>['baseTen','tiltTen','tiltTwelve'].includes(s[channels[i]]))
+  $('budget').textContent=support?'Pink = unseen　 Gold = once　 Teal = twice or more':'Orange shows where the arm hides the body.'
+  $('topic').textContent=support?'Camera coverage on the standard MakeHuman body':'Arm overlap on the standard MakeHuman body'
+  $('reason').textContent=[...new Set(rows.map(r=>r.finding))].join(' ')+(support?
+    ' Turning the rig changes the viewing angle. The colours count cameras over the selected set.':
+    ' Each pose stays fixed as the camera moves. Left and right follow the figure.')
+  for(const [text,u,v=u,region='Fit'] of [['Profile','Left'],['Front','Front'],['Both low views','Low L','Low R'],['Under chin','Low','Low R','Cheek']]){
+    const link=document.createElement('a')
+    link.href=url({person:s.person,poses:s.poses,a:s.a,b:s.b,u,v,region,...(u===v?{}:{free:1})})
+    link.textContent=text
+    tabs.append(link)
+  }
+  if(poseChoices){
+    const show=document.createElement('a')
+    show.href=url({person:s.person,poses:s.poses,a:s.b,b:s.b,u:'Low L',v:'Low L',
+      l:'baseTen',r:'tiltTwelve',region:'Cheek'})
+    show.textContent='10 vs 12'
+    tabs.append(show)
+  }
+  $('links').replaceChildren()
+  $('edgeTable').hidden=$('angleTable').hidden=false
+  $('edgeNumbers').replaceChildren()
+  $('angleNumbers').replaceChildren()
+  const percent=n=>n.toFixed(1)+'%'
+  const keys=['upper','waist','hip']
+  table('edgeNumbers','Hidden by arms in this projection. Test the same rays with the arms removed. Gaps count visible adjacent fingertips separated by at least three background pixels at 682 × 1,023.',
+    ['Pose','View','Upper torso','Waist','Hips','Finger gaps','Front height'],rows.map((r,j)=>{
+      const m=frame(j).occlusion,n=Object.values(m.gaps).flat().filter(x=>x>=3).length
+      return [r.h3Study,s[angles[j]],...keys.map(k=>percent(m.blocked[k])),n+' / 8',r.frames.Front.occlusion.figure+' px']
+    }))
+  const recipe=rows[0].stats['Tilted 12']?'Original 10 adds High and Low to the eight level cameras. Tilted 12 adds Low L, Low R, Top L and Top R to the level eight. Tilted 10 omits both level rear diagonals.':'Low pair replaces High and Low with Low L and Low R. All 12 keeps both pairs.'
+  table('angleNumbers','Area seen at least once / twice on this rig. Triangle centres must be visible within 60° of facing the camera. '+recipe,
+    ['Pose','Camera set','Left hand','Right hand','Under chin','Crown','Feet underneath'],
+    rows.flatMap((r,j)=>j&&s.a===s.b?[]:r.scanPose.order.map(k=>[r.h3Study,k,...['Left','Right','chin','crown','soles'].map(id=>r.stats[k][id].map(percent).join(' / '))])))
+}
 function showH3(){
   const set=catalog.orla,tabs=$('tabs')
   tabs.replaceChildren()
+  if(rows.every(r=>r.scanPose))return showScanPose(tabs)
   if(bodyReview){
     const {report,native,steps}=bodyReview
     const side=names.findIndex(key=>s[key]===native)
@@ -1093,6 +1145,7 @@ async function update(){
       Object.assign(channelLabels,{skinFour:'Colour sources · 4',skinSix:'Colour sources · 6',skinLevel:'Colour sources · 8',skinTen:'Colour sources · 10',skinStable:'Colour sources · both poses'})
     }
     if(row.h3Study)Object.assign(channelLabels,{guide:'3D camera guide',nearNormal:'Torso normals',nearDepth:'Torso depth',nearBend:'Torso change',normal:'Normals',depth:'Relative depth',control:'Normal change · spot',controlZ:'Depth change · spot',spot:'Test input',excluded:'Fit exclusions',deviation:'Guide mismatch',candidate:'Interior colour'})
+    if(row.scanPose)Object.assign(channelLabels,{colour:'Arm overlap',guide:'Grey guide',baseTen:'Original 10',tiltTen:'Tilted 10',tiltTwelve:'Tilted 12'})
     if(f.rearRead)channelLabels.textureMargin='Texture margin'
     if(f.probe)Object.assign(channelLabels,{before:'First input',colour:'Second input',control:'Normal change',controlZ:'Depth change'})
     if(f.window)Object.assign(channelLabels,{normal:'Full frame · normals',depth:'Full frame · depth',nearNormal:'Crop · normals',nearDepth:'Crop · depth',fullContext:'Full with backdrop',cropContext:'Crop with backdrop'})
@@ -1114,6 +1167,7 @@ async function update(){
     const film=p.get('.film')
     film.replaceChildren()
     film.style.setProperty('--count',row.views.length)
+    film.classList.toggle('poses',!!row.scanPose)
     for(const k of row.views){
       const b=button(film,display(k),()=>useView(i,k),k===s[angles[i]])
       const image=new Image()
@@ -1121,6 +1175,10 @@ async function update(){
       if(row.frames[k].reflected)image.style.transform='scaleX(-1)'
       image.alt=''
       b.prepend(image)
+    }
+    if(row.scanPose){
+      const active=film.querySelector('[aria-pressed=true]')
+      film.scrollLeft=active.offsetLeft-film.firstChild.offsetLeft-(film.clientWidth-active.offsetWidth)/2
     }
     const image=new Image()
     image.src='data/'+f.images[s[channels[i]]]
@@ -2052,6 +2110,12 @@ async function start(){
     }
   }
   rows=await Promise.all(names.map(k=>json('data/'+s[k]+'.json')))
+  if(s.poses){
+    const index=await json('data/'+s.poses+'.json')
+    if(!index.poses||!Object.entries(index.poses).every(([k,label])=>/^[a-f0-9]{64}$/.test(k)&&typeof label==='string')||
+      !rows.every((r,i)=>r.scanPose&&r.h3Study===index.poses[s[names[i]]]))throw Error('Pose comparison does not match these guides')
+    poseChoices=index.poses
+  }
   const sources=new Set(rows.flatMap(r=>Object.values(r.frames).map(f=>f.sample?.display).filter(Boolean)))
   for(const key of sources){
     if(!/^[a-f0-9]{64}$/.test(key))throw Error('Invalid photograph reference')
@@ -2089,7 +2153,7 @@ async function start(){
     $('pixels').title='One RGB pixel per display pixel. Maps stay registered to the photograph.'
     $('set').hidden=false
     $('set').dataset.approved='false'
-    $('verdict').textContent=rows.some(r=>r.form)?'Orla · shape study':'Orla · H3 Image study'
+    $('verdict').textContent=rows.every(r=>r.scanPose)?'MakeHuman · capture pose':rows.some(r=>r.form)?'Orla · shape study':'Orla · H3 Image study'
     for(let i=0;i<2;i++)if(!requested.has(angles[i]))s[angles[i]]=rows[i].views[0]
   }else if(rows.some(row=>row.h3)){
     $('set').hidden=false
@@ -2166,7 +2230,7 @@ async function start(){
     $('sync').setAttribute('aria-pressed',String(!s.free))
     save()
   }
-  for(const r of regions)button($('regions'),r,()=>{
+  for(const r of regions)button($('regions'),regionName(r),()=>{
     reset(r)
     if(rows.some(row=>row.h3Study)){
       const active=channels.map((ch,i)=>regionChannel(frame(i),s.region,s[ch]))
@@ -2181,6 +2245,11 @@ async function start(){
   })
   for(const row of rows){
     const p=document.createElement('p'),t=row.stats
+    if(row.scanPose){
+      p.textContent=row.h3Study+' · '+row.finding+' Standard HM08. Each camera fits independently at 92.5% height or 92% width. The diagram is for composition alone.'
+      $('metrics').append(p)
+      continue
+    }
     if(row.form){
       p.textContent=row.h3Study+' · '+row.finding+' '
       const link=document.createElement('a')

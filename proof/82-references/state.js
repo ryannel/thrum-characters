@@ -97,6 +97,9 @@ export function parse(query){
     }else if(k==='follow'){
       if(v!=='1')throw Error('Invalid joint tracking')
       s.follow=1
+    }else if(k==='poses'){
+      if(!/^[a-f0-9]{64}$/.test(v))throw Error('Invalid pose set')
+      s.poses=v
     }else if(k==='orbit'){
       if(!/^[a-f0-9]{64}$/.test(v))throw Error('Invalid orbit report')
       s.orbit=v
@@ -138,6 +141,7 @@ export function parse(query){
   if(!regions.includes(s.region)||[s.a,s.b,s.set].some(k=>k!==undefined&&!/^[a-f0-9]{64}$/.test(k))||
     (s.a===undefined)!==(s.b===undefined))throw Error('Invalid reference key or region')
   if((s.mx!=null)!=(s.my!=null)||(s.mx!=null&&!['a','b'].includes(s.on)))throw Error('Incomplete mark')
+  if(s.poses&&(!s.a||s.set||s.study||s.orbit||s.looks||s.batch||s.person!=='orla'))throw Error('Choose a pair of capture poses')
   if((s.step||s.fitCount||s.window||s.lock||s.shot)&&!s.orbit)throw Error('Choose an orbit report')
   if(s.shot&&(!s.lock||s.shot>lockCounts[s.lock]))throw Error('Missing capture in sequence')
   if(s.orbit&&[...q.keys()].some(k=>!['orbit','step','fitCount','window','lock','shot'].includes(k)))throw Error('Conflicting orbit views')
@@ -214,6 +218,7 @@ export function jointWindow(frame,region){
 }
 export function focus(frame,region,kind,follow=false){
   const [x,y,w,h]=frame.box,mid=x+w/2
+  if(kind==='body'&&frame.poseTargets?.[region])return frame.poseTargets[region]
   if(follow&&kind==='body'){
     const box=jointWindow(frame,region)
     if(box)return box
