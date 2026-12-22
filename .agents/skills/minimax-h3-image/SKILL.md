@@ -40,6 +40,8 @@ For a human capture keep the adult figure opaque and covered. A colour instructi
 
 ## When faces look synthetic
 
+[Check the joint drawing](../../../proof/83-body/POSE.md#signed-sheet-and-joint-drawing) against the full approved character at signed scale. Our 301 px between pupils allowed open lids and a plausible mouth while losing the smile, cheek colour and fine variation. Preserve expression and complexion through the appearance binding. Verify the neck light and lower coverage separately.
+
 First compare the face against the signed design at equal pupil spacing, then at native resolution. Recheck the jaw, lid shape, mouth, expression and distribution of marks. A faithful edit can preserve a drifted face. [All four earlier Orla fronts failed this check](../../../proof/83-body/REALISM.md). Her signed clothed four-view sheet is now the sole appearance source. Keep earlier generated frames, portraits and crops out of the input list.
 
 In a photographic edit, describe the surface sparingly and preserve age and expression. Lists of fine lines exaggerated age here. Asking for equally fine texture on the neck and hands produced a band of parallel ridges. Deleting that one sentence at fixed seed removed them. Inspect **Low**, **Lines**, **Soft** and **Plain**, including the unmentioned regions, the shadow under the chin and the background at 1∶1. The same seed can reproduce fine background noise as convincingly as skin variation. Require a stronger correspondence check before interpreting an apparent pore as recovered detail.

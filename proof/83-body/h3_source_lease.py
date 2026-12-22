@@ -18,11 +18,15 @@ import h3_realism as first
 import h3_realism_subtle as subtle
 import h3_realism_plain as plain
 import h3_rig_front as rig
-from h3_framed import TAKES
+from h3_framed import TAKES as FRAMED
+from h3_exposure import TAKES as EXPOSURES
+
+TAKES={**FRAMED,**EXPOSURES}
 
 FILES=("h3.py","h3-models.json","h3-turn-models.json","h3_setup.py","h3_realism.py")
 RETURN=("receipt.json","graph.json","image.png","face.png","preview.png")
 LOCKS={"h3_setup.py":"dab15e674ac6be5c3bbbf58b23944b9f5258d7dcf37315ae56a0ca24926c4d2e",
+       "h3_exposure.py":"3fc6ab77e7899cbea3617172298e588aada485495c8991552fd2410832ccd5f2",
        "h3_framed.py":"36e7c55454fd9412de19c5095cb565ef71e5b93a14866856ed631aba5ce32225",
        "h3_rig_front.py":"45f1ba900c91fc450ee654b9312d1ddfe97ae9eec1956669f2bd64d04baa310d",
        "h3_realism.py":"dbda551318514339776ad17ae7a3d51f140b47072dc451fd45b43d8b5af9c609",
@@ -32,7 +36,9 @@ WORKERS={first:(control.RESPONSE,FILES),
          subtle:(control.SOURCE_STUDY,(*FILES,"h3_realism_subtle.py")),
          plain:(control.PLAIN_STUDY,(*FILES,"h3_realism_subtle.py","h3_realism_plain.py")),
          rig:(control.RIG_STUDY,(*FILES,"h3_rig_front.py")),
-         **{worker:(control.TAKES[name],(*FILES,"h3_framed.py")) for name,worker in TAKES.items()}}
+         **{worker:(control.TAKES[name],(*FILES,"h3_framed.py")) for name,worker in FRAMED.items()},
+         **{worker:(control.TAKES[name],(*FILES,"h3_framed.py","h3_exposure.py"))
+            for name,worker in EXPOSURES.items()}}
 SIGNED=(rig,*TAKES.values())
 
 

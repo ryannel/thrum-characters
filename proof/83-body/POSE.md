@@ -91,3 +91,31 @@ THRUM_OFFLINE=1 .venv/bin/python -m unittest tests/test_body_pose.py tests/test_
 ```
 
 These checks make no requests. The [controller skill](../../.agents/skills/thrum-runpod/SKILL.md) explains how to identify a live lease. Require confirmed rate, region, cap and stop before sending anything. Keep the approved sheet and the exact submitted graph in the private bank.
+
+
+### Signed sheet and joint drawing
+
+22 December 2026. **Keep the joint drawing as a pose candidate. Reject the skin.** [Signed face](http://127.0.0.1:5204/references/?person=orla&a=e1500060353774322cdf16159c74497290ba22641c4b762b8ea0773cd5b08303&b=d366f8355c49d5b2903439314da97edee30fca0de5e3092c457355616cad9074&u=Front&v=Front&region=Face) · [At the signed pixel scale](http://127.0.0.1:5204/references/?person=orla&a=e1500060353774322cdf16159c74497290ba22641c4b762b8ea0773cd5b08303&b=d366f8355c49d5b2903439314da97edee30fca0de5e3092c457355616cad9074&u=Front&v=Front&region=Face&native=1&Z=0.16571429) · [Both recipes](http://127.0.0.1:5204/references/?person=orla&a=ff75d332a56021fda3231f743bc0528892f73e28a878a6f4a11b3909d3ee2e27&b=d366f8355c49d5b2903439314da97edee30fca0de5e3092c457355616cad9074&u=Front&v=Front&region=Fit) · [Actual inputs and prompt](http://127.0.0.1:5204/references/?person=orla&a=d366f8355c49d5b2903439314da97edee30fca0de5e3092c457355616cad9074&b=d366f8355c49d5b2903439314da97edee30fca0de5e3092c457355616cad9074&u=Front&v=Front&region=Fit&l=guide&r=colour&prompts=1) · [Fingertips](http://127.0.0.1:5204/references/?person=orla&a=d366f8355c49d5b2903439314da97edee30fca0de5e3092c457355616cad9074&b=d366f8355c49d5b2903439314da97edee30fca0de5e3092c457355616cad9074&u=Front&v=Front&region=Hand&l=guide&r=colour) · [Stock outline](http://127.0.0.1:5204/references/?person=orla&a=d366f8355c49d5b2903439314da97edee30fca0de5e3092c457355616cad9074&b=d366f8355c49d5b2903439314da97edee30fca0de5e3092c457355616cad9074&u=Front&v=Front&region=Fit&l=colour&r=deviation).
+
+| Check | Shaded body first | Signed sheet first, joints second |
+| --- | ---: | ---: |
+| Eyes | Both closed | Both open, 301 px between pupils |
+| Unfitted overlap with stock body | 98.28% | 85.21% |
+| Width at 31.5% and 35% down the body | 14.92%, 14.55% | 16.08%, 15.29% |
+| Distal gaps at least three pixels wide | 7 of 8 | 7 of 8 |
+| Narrowest distal gap | 2.95 px | 2.95 px |
+| Narrowest leg gap after the initial opening | 50 px | 28 px |
+| Cheek and temple differences | 0.56, 1.94 stops | 0.56, 1.64 stops |
+| Darkest neck below cheek level | 1.01 stops | 1.54 stops |
+
+The guide fixes the projected hands well enough that every projected distal finger midpoint still hits. Both hands show nails. The blue pelvic patch climbs to the navel and grows from 37,867 to 50,564 colour samples on the 1,364 × 2,046 check. The earlier central widths moved toward those of the approved clothed sheet. Hair, pose, clothing, height and shadow all confound a comparison of widths. The legs, shoulders and eye region diverge from HM08. No drawing or generic body enters the sculpt as evidence.
+
+The signed smile and cheek colour have weakened. The eyelids are open and the mouth is nearly level. There is little convincing variation on the cheeks or brow. On the [earlier colour test](REALISM.md), less than 0.04% of samples on each cheek and chin meet the local warm-mark test, and 0.60% on the nose. These values describe contrast only. The signed sheet has insufficient resolution for this 200 px spacing test. Its own [light screen](h3_metrics.py), centred on the rounded 387, 170, 50 px ruler, reports differences of 0.40 and 0.69 stops across cheeks and temples, in the same direction. Both generated images exaggerate that bias. The unchanged sheet and returned PNGs stay private. No field predictions for either rejected image.
+
+```sh
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_framed.py bones --check
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_rig_review.py --check
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_framed_review.py --check
+```
+
+[Evidence](bones-evidence.json) and [publisher](h3_framed_review.py). Replay the shaded control first to restore the earlier comparison record. One 279.648 s still, no retries, $0.114 estimated for 11.2 min on the Montréal A40 including setup and download. Provider deletion confirmed. Total $6.071 of $10 after ten rentals. The [next wording test](h3_exposure.py) keeps this graph, order, pose, seed and both images fixed. It changes the photographic brief, the instruction to preserve complexion and the lower patch placement together.

@@ -44,13 +44,14 @@ def foreground(image):
     return mask,areas,box
 
 
-def preview():
-    r=capture.check(SHOT)
-    with Image.open(SHOT/"image.png") as original:
+def preview(job=capture):
+    shot=HOME/job.NAME
+    r=job.check(shot)
+    with Image.open(shot/"image.png") as original:
         small,regions=mask_check(original)
         print(r["sha256"],r["seconds"],"Blue islands at 1364 × 2046",regions[:8])
         # Review the face and the colour mask separately before publication.
-        original.crop((2216,0,3416,1670)).save(SHOT/"head-check.png")
+        original.crop((2216,0,3416,1670)).save(shot/"head-check.png")
         print("Dark components in native eye band")
         rgb=np.asarray(original.crop((2200,430,3450,1400)))
         for threshold in (24,36,48):
@@ -58,7 +59,7 @@ def preview():
             good=(stats[:,4]>=45)&(stats[:,4]<900)&(stats[:,2:4].min(1)>=5)&(stats[:,2:4].max(1)<40)
             print(threshold,np.round(mid[good]+[2200,430],1)[:12].tolist())
         Image.fromarray(pigment(small).astype("uint8")*255).resize(
-            (400,600),Image.Resampling.NEAREST).save(SHOT/"pigment-check.png")
+            (400,600),Image.Resampling.NEAREST).save(shot/"pigment-check.png")
 
 
 def anatomy(mask):
@@ -109,21 +110,22 @@ def check_pose(original):
     return stats,shade
 
 
-def publish(r,metrics,deviation,note):
-    label="Signed sheet + pose"
+def publish(r,metrics,deviation,note,*,job=capture,label="Signed sheet + pose",context=None):
     cache=bank.Cache(bank.BANK,False)
-    pixels=earlier.publish(cache,SHOT,label,metrics,note)
+    pixels=earlier.publish(cache,HOME/job.NAME,label,metrics,note)
     row=portrait.record(pixels)
     f=row["frames"]["Front"]
-    if f["source"]!=r["sha256"] or f["guides"]!=capture.INPUTS:
+    if f["source"]!=r["sha256"] or f["guides"]!=job.INPUTS:
         raise ValueError("Check rig provenance")
-    diagram,source=capture.inputs()
+    diagram,=[p for p in job.inputs() if p.name=="pose.png"]
     guide=cache.blob(diagram.read_bytes(),"png")
-    if guide!=capture.POSE+".png":
+    if guide!=job.POSE+".png":
         raise ValueError("Incorrect pose path")
     f["images"].update(guide=guide,deviation=bank.image(cache,deviation))
     f.update(neck=metrics["neck"],poseTargets=metrics["targets"])
-    meta=dict(signed=portrait.SIGNED,pose=capture.POSE,shot=r["sha256"])
+    meta=dict(signed=portrait.SIGNED,pose=job.POSE,shot=r["sha256"])
+    if context is not None:
+        meta["comparison"]=context
     row.update(role="rig-front",scanFront=meta)
     return cache.blob(bank.encode(row),"json").split(".")[0]
 

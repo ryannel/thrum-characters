@@ -393,7 +393,15 @@ function setup(i){
   if(!active)choices.unshift(['history',rows[i].scanPose?rows[i].h3Study:title(rows[i].role)+' · saved'])
   const front=rows.findIndex(r=>r.scanFront)
   if(front>=0&&rows.every((r,j)=>r.scanFront||s[names[j]]===rows[front].scanFront.signed)){
-    const menu=[[rows[front].scanFront.signed,'Approved sheet'],[s[names[front]],'New front']]
+    const menu=[[rows[front].scanFront.signed,'Approved sheet']]
+    const candidates=new Map()
+    rows.forEach((row,j)=>{
+      if(!row.scanFront)return
+      const comparison=row.scanFront.comparison
+      candidates.set(s[names[j]],comparison?.label||'Shaded guide')
+      if(comparison)for(const entry of comparison.others)candidates.set(entry.key,entry.label)
+    })
+    menu.push(...candidates)
     options(get('.pick'),menu,s[names[i]],key=>{
       clear()
       reset(s.region)
@@ -577,14 +585,18 @@ function showScanPose(tabs){
     rows.flatMap((r,j)=>j&&s.a===s.b?[]:r.scanPose.order.map(k=>[r.h3Study,k,...['Left','Right','chin','crown','soles'].map(id=>r.stats[k][id].map(percent).join(' / '))])))
 }
 function showCaptureFront(tabs){
-  const i=rows.findIndex(r=>r.scanFront),r=rows[i],b=s[names[i]],a=r.scanFront.signed
+  const best=rows.findLastIndex(r=>r.scanFront?.comparison)
+  const i=best>=0?best:rows.findIndex(r=>r.scanFront),r=rows[i],b=s[names[i]],a=r.scanFront.signed
+  const comparison=r.scanFront.comparison
+  const paired=rows.every(r=>r.scanFront)&&s.a!==s.b
   const head=s.region==='Face',roll=r.stats.ruler[2]
-  $('budget').textContent='Approved sheet · one capture proposal'
+  $('budget').textContent=paired?'Two capture trials':'Approved sheet · one capture proposal'
   const links=[
     ['Design',a,b,'Fit'],['Face',a,b,'Face'],
     [r.stats.approximate?'Approximate scale':'At signed scale',a,b,'Face',{native:1,Z:r.stats.signedSpan/roll}],
     ['Pose guide',b,b,'Fit',{l:'guide'}],['Outline',b,b,'Fit',{r:'deviation'}],
     ['Prompt',b,b,'Fit',{l:'guide',prompts:1}]]
+  if(comparison)links.push(['Previous',comparison.others[0].key,b,s.region])
   for(const [text,x,y,region,extra] of links){
     const link=document.createElement('a')
     link.href=url({person:'orla',a:x,b:y,region,...extra})
@@ -598,18 +610,23 @@ function showCaptureFront(tabs){
     brief.textContent=r.frames.Front.study.prompt
     $('prompts').append(brief)
   }
-  $('topic').textContent=r.stats.eyesOpen===false?'Rejected · eyes closed':'Signed character · new scan proposal'
+  $('topic').textContent=paired?'Shaded body and joint drawing':comparison?.verdict||
+    (r.stats.eyesOpen===false?'Rejected · eyes closed':'Signed character · new scan proposal')
   const delta=[s.l,s.r].includes('deviation')
-  $('reason').textContent=delta?'Orange extends beyond the pose guide. Blue is missing. Outline overlap '+pct(r.stats.pose.overlap)+' with the generic body, without alignment.':head&&r.stats.approximate?
+  $('reason').textContent=delta?'Orange extends beyond the stock body. Blue is missing. Outline overlap '+pct(r.stats.pose.overlap)+' without alignment. '+(comparison?'The stock body is a check. Only the joint drawing was supplied for pose.':''):
+    paired?'Compare the physique, gaze and hand position. The pose drawing, input order and wording changed together. Closed lids use approximate eye centres.':head&&r.stats.approximate?
     'No visible pupils. The face windows use estimated lid centres. Compare the mouth, jaw and shadow across the face. The signed sheet has '+r.stats.signedSpan.toFixed(1)+' pixels between pupils.':head?
     'Compare the eyes, mouth and jaw. The signed sheet has '+r.stats.signedSpan.toFixed(1)+' pixels between pupils. The proposed face has '+roll+'. Fine pigment in the larger face remains unverified.':r.finding
   $('links').replaceChildren()
   $('angleTable').hidden=$('edgeTable').hidden=true
   $('lightTable').hidden=false
   $('lightNumbers').replaceChildren()
-  const g=r.stats.light
-  table('lightNumbers',(r.stats.approximate?'Approximate lid positions. ':'')+'Stops between paired skin samples and between the cheeks and darkest neck patch. Shape and pigmentation also affect these readings.',
-    ['Forehead','Temples','Cheeks','Neck','Clipped'],[[g.pairs.forehead,g.pairs.temple,g.pairs.cheek,r.stats.neck.stop,pct(g.clipped)]])
+  const measured=paired?rows:[r]
+  table('lightNumbers',(measured.some(x=>x.stats.approximate)?'Closed lids use approximate centres. ':'')+'Differences in stops between paired skin samples and between cheeks and the darkest neck patch. Shape and pigmentation can affect these readings.',
+    ['Pose input','Forehead','Temples','Cheeks','Neck','Clipped'],measured.map(({stats,scanFront})=>{
+      const {pairs,clipped}=stats.light
+      return [scanFront.comparison?.label||'Shaded guide',pairs.forehead,pairs.temple,pairs.cheek,stats.neck.stop,pct(clipped)]
+    }))
 }
 function showH3(){
   const set=catalog.orla,tabs=$('tabs')
@@ -1190,6 +1207,7 @@ async function update(){
     }
     if(row.h3Study)Object.assign(channelLabels,{guide:'3D camera guide',nearNormal:'Torso normals',nearDepth:'Torso depth',nearBend:'Torso change',normal:'Normals',depth:'Relative depth',control:'Normal change · spot',controlZ:'Depth change · spot',spot:'Test input',excluded:'Fit exclusions',deviation:'Guide mismatch',candidate:'Interior colour'})
     if(row.scanPose)Object.assign(channelLabels,{colour:'Arm overlap',guide:'Grey guide',baseTen:'Original 10',tiltTen:'Tilted 10',tiltTwelve:'Tilted 12'})
+    if(row.scanFront)Object.assign(channelLabels,{guide:'Pose input',deviation:'Stock body difference'})
     if(f.rearRead)channelLabels.textureMargin='Texture margin'
     if(f.probe)Object.assign(channelLabels,{before:'First input',colour:'Second input',control:'Normal change',controlZ:'Depth change'})
     if(f.window)Object.assign(channelLabels,{normal:'Full frame · normals',depth:'Full frame · depth',nearNormal:'Crop · normals',nearDepth:'Crop · depth',fullContext:'Full with backdrop',cropContext:'Crop with backdrop'})

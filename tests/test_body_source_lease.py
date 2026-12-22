@@ -25,6 +25,17 @@ def plan(worker):
 
 
 class SourceLease(unittest.TestCase):
+    def test_exposure_takes_keep_all_conditions_except_prompt(self):
+        baseline=job.TAKES['bones']
+        for worker in job.EXPOSURES.values():
+            spec=worker.specification()
+            self.assertNotEqual(spec['prompt'],baseline.PROMPT)
+            self.assertEqual(dict(spec,prompt=baseline.PROMPT),baseline.specification())
+            self.assertIn('opaque',worker.PROMPT)
+            self.assertEqual(worker.INPUTS,baseline.INPUTS)
+            self.assertNotEqual(worker.GRAPH,baseline.GRAPH)
+            self.assertEqual(job.WORKERS[worker][1][-1],'h3_exposure.py')
+
     def test_only_confirmed_capacity_refusal_can_free_the_request_slot(self):
         req={"name":"orla-rig-0123456789ab"}
         reply=dict(status=400,detail="There are no longer any instances available with the requested specifications. Please refresh and try again.")

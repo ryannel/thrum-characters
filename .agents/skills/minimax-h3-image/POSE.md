@@ -38,3 +38,10 @@ Check which model the example uses. [H3 Fun ControlNet](https://github.com/Comfy
 Read the saved API graph. Follow links into `MiniMaxH3ImageConditioning`. Confirm picture counts and order, VAE connection, final prompt and actual dimensions. User interface labels can start at zero and show unused sockets. Follow every incoming link before trusting any widget value. Use the lossless output and receipt for replay. Shape or lighting leaked from a guide can look plausible in isolation.
 
 For Orla run the [offline inspection](../../../proof/83-body/POSE.md#separating-pose-from-appearance) before asking for another capture. Record the observed result there. Never infer that a prompt or a high pixel count certifies camera, identity, pigment or geometric accuracy.
+
+
+### Measured on Orla
+
+[One direct comparison](../../../proof/83-body/POSE.md#signed-sheet-and-joint-drawing) supports using a sparse drawing for the next front. Ten fingertip probes still land while the body follows the stock outline less closely. Both eyes opened. The narrowest gap is only 2.95 px on the predictor grid. Reject this image for texture. Its cheek difference is 0.56 stops, the temple difference 1.64 and the lower patch reaches the navel. The change to a drawing coincided with reversing the image order and restoring open eyes. Do not assign success to any one change.
+
+Inspect the input lighting before editing. Orla’s signed sheet already favours image left. Explicitly light both cheeks and the front of the neck. Compare side bias, under-chin shadow, clipped spots and native cheek texture separately. A clean face at 301 px between pupils can lose visible colouring present at 50 px in the source.
