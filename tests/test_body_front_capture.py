@@ -17,9 +17,29 @@ with study_imports():
     import h3_cover_review as cover
     import h3_capture_samples as samples
     import h3_sample_job as detail
+    import h3_warm as warm
+    import h3_capture_review as hollow
 
 
 class CaptureInputs(unittest.TestCase):
+    def test_rejected_face_cannot_reach_the_sculpt(self):
+        with patch.object(hollow,"bundle") as bundle, self.assertRaisesRegex(ValueError,"open eyes"):
+            hollow.pack("panel")
+        bundle.assert_not_called()
+
+    def test_face_change_keeps_approved_body_and_pose_in_order(self):
+        job = warm.TAKES["flush"]
+        base = panel.TAKES["panel"]
+        self.assertEqual(list(job.INPUTS.items())[:2],list(base.INPUTS.items())[:2])
+        self.assertEqual(job.GUIDES,("panel.png","pose.png","head.png"))
+        self.assertNotIn(job.INPUTS["head.png"],base.INPUTS.values())
+        self.assertEqual(job.specification()["faceBox"],[0,0,1530,2624])
+        self.assertEqual(warm.OWNERS["flush"],"panel")
+        self.assertIn("Both eyes are open",job.PROMPT)
+        self.assertIn("opaque blue covers",job.PROMPT)
+        for path,pin in warm.HEAD_FILES.items():
+            self.assertEqual(lease.digest(lease.HERE/path),pin)
+
     def test_native_parent_and_crop_are_bound(self):
         image = panel.TAKES["panel"]
         self.assertEqual(image.INPUTS,dict(zip(("panel.png","pose.png","detail.png"),

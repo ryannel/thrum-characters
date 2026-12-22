@@ -32,13 +32,22 @@ An [earlier exact silhouette match](http://127.0.0.1:5204/sculpt/?walk=3c4f38d70
 
 On the revised source, forcing the original point map through every measured ray matches 100% within 1 mm and only 6.16% of triangle directions within 5°. Screened integration gives 65.44% and 89.52%. Inspect the streaks near the temples and the soft eyelids. A perfect replay of fitted heights can coexist with poor observations or a poor fit. **Do not lock either.**
 
+## Panel and dedicated head
+
+[Inspect the proposed head against the signed front](http://127.0.0.1:5204/references/?person=orla&a=e1500060353774322cdf16159c74497290ba22641c4b762b8ea0773cd5b08303&b=e4f67dbe4bf13046afe32a90eddd5dde2896df8e3d406fa01ed77ddacec72e48&u=Front&v=Front&region=Face) and [check its transfer](http://127.0.0.1:5204/references/?person=orla&a=e4f67dbe4bf13046afe32a90eddd5dde2896df8e3d406fa01ed77ddacec72e48&b=a56e00f081d234e21e4cb0db162323adb5835f9d7e63fd34ad78e504ba71afd9&u=Front&v=Front&region=Face). Panel used the native first view and a 256 px crop. The eyes disappeared. Flush restored the open-eye instruction and used the proposed 1,530 × 2,624 face panel. It recovered open eyes and repeated the hair, brows and lashes. Freckles weakened. Two changes mean this comparison cannot isolate the effect of resolution. Neither image qualifies for the hollow.
+
+[Check the lower border in the near normals](http://127.0.0.1:5204/references/?person=orla&a=8ebf13e13d3a86b5be6fef1c222792b6ad9ec3997e7b3f51af75c4e9dd1f8d22&b=381deef3d3aa27aa1b4199e7ae5f22858e892d60944324e2244040186312e0cf&u=Front&v=Front&region=Waist&l=nearNormal&r=nearNormal). The median turn increased from 0.49° on Revised to 21.74° on Flush. The diffuse upper border also makes edge placement uncertain. Keep colour and surface review separate.
+
+Panel took 290.217 s and Flush took 318.763 s. Each had seven predictions. Another 21 measurements used the existing Revised front. No automatic retries. Verified deletion of the Montréal A40 brings the RunPod estimate to $6.894 of $10, including $0.318 for this session. The proposed face sheet was a separate Nano call.
+
+
 ## Offline replay
 
 Start with the exact private capture folders under `.cache/body83/realism`, their `observations`, the earlier comparison banks and the current viewer. The scripts reject changed inputs. No private art is in Git. For a fresh draft use a text file and `h3_revision.py NAME --draft PATH`. The untracked `h3_studio.py` is a local scratch copy. The script reads only its literal `STUDIO` text. [Submitted Studio](h3_studio_sent.py), [Revised](orla-feather.json) and [Panel](orla-panel.json) stay separate.
 
 ```sh
 export THRUM_OFFLINE=1
-for take in studio feather
+for take in studio feather panel flush
 do
   .venv/bin/python proof/83-body/h3_framed_review.py --take "$take" --check
   .venv/bin/python proof/83-body/h3_source_fields.py check --take "$take"
@@ -46,6 +55,7 @@ done
 .venv/bin/python proof/83-body/h3_face_fidelity.py --check
 .venv/bin/python proof/83-body/h3_cover_review.py --check
 .venv/bin/python proof/83-body/h3_capture_review.py --take feather --check
+.venv/bin/python proof/83-body/h3_sample_job.py check
 ```
 
 Studio took 303.787 s and Revised took 318.68 s. Each had seven geometry predictions and no retries. The single Montréal A40 for both was deleted after 27.1 minutes, about $0.278 with disk. [RunPod accounting](../../.agents/skills/thrum-runpod/SKILL.md) includes setup, transfers and idle time.

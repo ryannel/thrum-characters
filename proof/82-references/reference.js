@@ -412,9 +412,9 @@ function setup(i){
   if(!active)choices.unshift(['history',rows[i].scanPose?rows[i].h3Study:title(rows[i].role)+' · saved'])
   const front=rows.findIndex(r=>r.scanFront)
   if(rows.some(r=>r.faceSheet)){
-    const {index,original,signed,key}=headComparison()
-    const items=[[key,'Head proposal']]
-    if(index!==i||rows[1-i].faceSheet)items.unshift([original,'Original portrait'],[signed,'Approved body sheet'])
+    const {index,original,signed,key,capture}=headComparison()
+    const items=capture&&i!==index?[[s[names[i]],'H3 · dedicated head']]:[[key,'Head proposal']]
+    if(!capture&&(index!==i||rows[1-i].faceSheet))items.unshift([original,'Original portrait'],[signed,'Approved body sheet'])
     options(get('.pick'),items,s[names[i]],choice=>{
       clear()
       reset('Face')
@@ -1321,11 +1321,14 @@ function headComparison(){
   const index=rows.findIndex(r=>r.faceSheet)
   const r=rows[index],key=s[names[index]]
   const {original,signed}=r.faceSheet
-  if(![original,signed,key].includes(s[names[1-index]]))throw Error('Choose the portrait or approved sheet for this proposal')
-  return {r,index,original,signed,key}
+  const other=rows[1-index],f=other.frames.Front
+  const capture=other.scanFront?.signed===signed&&f?.study?.faceSheet===r.inputs.files.colour&&
+    f.guides?.['head.png']+'.png'===r.frames.Front.images.colour?other:null
+  if(!capture&&![original,signed,key].includes(s[names[1-index]]))throw Error('Choose the portrait or approved sheet for this proposal')
+  return {r,index,original,signed,key,capture}
 }
 function showFaceSheet(){
-  const {r,original,signed,key}=headComparison(),tabs=$('tabs'),prompts=$('prompts')
+  const {r,index,original,signed,key,capture}=headComparison(),tabs=$('tabs'),prompts=$('prompts')
   const [portrait,body,proposal]=r.stats.pixels
   tabs.replaceChildren()
   $('links').replaceChildren()
@@ -1344,6 +1347,22 @@ function showFaceSheet(){
   sheet.rel='noopener'
   sheet.textContent='Full sheet ↗'
   tabs.append(sheet)
+  if(capture){
+    const f=capture.frames.Front,link=document.createElement('a')
+    link.href=url({person:r.name,a:signed,b:s[names[1-index]],region:'Face'})
+    link.textContent='Body comparison'
+    tabs.append(link)
+    const article=document.createElement('article'),prompt=document.createElement('p')
+    prompt.textContent=f.study.prompt
+    copyPrompt(article,f.study.prompt)
+    article.append('H3 Image · seed '+f.study.seed,prompt)
+    prompts.replaceChildren(guideStrip(f),article)
+    promptButton(tabs,'Prompt & inputs')
+    $('budget').textContent='Head input and full-length result'
+    $('topic').textContent=capture.scanFront.comparison.verdict
+    $('reason').textContent='Front eye spacing · '+Math.round(proposal)+' px in the head input · '+capture.stats.ruler[2]+' px in the result. '+capture.finding
+    return
+  }
   const desc=document.createElement('article'),brief=document.createElement('p'),meta=document.createElement('strong')
   brief.textContent=r.faceSheet.prompt
   meta.textContent=r.inputs.model+' · seed '+r.inputs.seed+' · '+r.size.join(' × ')

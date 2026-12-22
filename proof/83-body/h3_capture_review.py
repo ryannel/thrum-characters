@@ -54,11 +54,15 @@ def classify(cache, token, photo, archive, method):
                 triangles=row["stats"]["topology"]["triangles"])
 
 
-def build(cache,photo,frame,pins,evidence,method,archive):
-    label,note = DEFAULTS[method]
+def build(cache,photo,frame,pins,evidence,method,archive,*,solver=solve,trial=None):
+    label,note = DEFAULTS[method] if trial is None else trial["description"]
     args = dict(method=method,inputs=pins,frame=frame,code=code(),
                 adapter=digest(HERE/"h3_capture_front.py"),export=digest(HERE/"h3_front_branch.py"))
-    folder,row = cache.stage("Hollow "+method,args,lambda path:export(path,photo,frame,method,solve))
+    if trial is not None:
+        args["additional"] = trial["dependencies"]
+    elif solver is not solve:
+        raise ValueError("A new fit requires its own inputs and solver signature")
+    folder,row = cache.stage("Hollow "+method,args,lambda path:export(path,photo,frame,method,solver))
     glb = cache.blob(cache.read(folder/"surface.glb"),"glb")
     record = dict(schema=1,subject="orla-front",title="Orla · Front",task="3.1",
                   stage="first-"+method+"-"+folder.name[:16],label=label,note=note,parent=None,
@@ -77,6 +81,7 @@ def build(cache,photo,frame,pins,evidence,method,archive):
 
 
 def pack(name,check=False):
+    require_front(name)
     spec,pins,evidence = bundle(name)
     photo = read_front(spec)
     cache = Cache(HOME,False)
@@ -103,6 +108,17 @@ def pack(name,check=False):
                 raise ValueError("Changed surface or projection")
     atomic(DEST/(name+"-shell.json"),encode(pin))
     print("http://127.0.0.1:5204/sculpt/?walk="+ident+"&run="+choice)
+
+
+def require_front(name):
+    """Keep the diagnostic edge experiment out of all hollow fits."""
+    from h3_framed_review import EXPOSURES, pin
+    if name not in ("feather","studio") or name not in EXPOSURES:
+        raise ValueError("A covered hairless front with verified open eyes is required for a fit")
+    record = read(pin(name))
+    if (record["photo"]!=EXPOSURES[name][0] or record["metrics"].get("eyesOpen") is not True
+            or record["metrics"].get("approximate") is not False):
+        raise ValueError("Only measured eye locations are eligible")
 
 
 if __name__=="__main__":

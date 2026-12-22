@@ -17,6 +17,8 @@ A [Global Volume](https://docs.runpod.io/storage/globalvolume/overview) is an op
 
 ## Find the session
 
+The closed `panel` lease owns both Panel and Flush plus the extra 21 measurements on Revised. [Recheck them offline](../../../proof/83-body/COVERS.md#offline-replay). Never submit new work to a deleted rental.
+
 For the [direct covered fronts](../../../proof/83-body/COVERS.md), `--take studio` owns Studio and the subsequent wording edit `feather` on that same lease. The separate `--take panel` uses only the signed front panel, joint drawing and face from that panel. Verify the ordered digest list before transfer. Check procedural replay with `h3_source_fields.py check --take NAME`. A submitted capture, observation set and offset study have different receipts. Check each return before spending more. Never replace a failed field check with a fresh photograph automatically.
 
 

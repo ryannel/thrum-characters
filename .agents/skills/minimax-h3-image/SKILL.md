@@ -11,6 +11,8 @@ For a character turn, check the [pose against the proposed cameras](../../../pro
 
 ## Choosing the pose input
 
+Inspect every new head input for copied hair, brows and lashes even with an explicit hairless instruction. Check the eyes, full figure and predicted geometry on the exact returned photo. [Two rejected transfers](../../../proof/83-body/COVERS.md#panel-and-dedicated-head) show why a higher-resolution face alone is insufficient.
+
 MiniMax defines pose and composition as properties transferable in an edit. The base still model takes an ordered list of pictures. A skeleton occupies an ordinary picture slot and can affect appearance. Read [Pose, likeness and image order](POSE.md) before wiring the graph.
 
 | Task | First picture | Second picture |

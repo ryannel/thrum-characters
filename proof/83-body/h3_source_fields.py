@@ -8,7 +8,7 @@ import tempfile
 import h3_session as control
 from h3 import digest, HERE
 from h3_source_lease import TAKES as COLD, verify
-from h3_warm import TAKES as WARM, verified
+from h3_warm import TAKES as WARM, OWNERS, verified
 from h3_pod import transport
 from h3_field_return import verify_return, PACKAGES
 
@@ -52,7 +52,7 @@ def run(action, name, inspected=None):
         raise ValueError("Supply the inspected covered photograph digest")
     if action != "logs" and dest.exists():
         raise FileExistsError("Use the existing maps")
-    control.ROOT = control.TAKES["studio" if name in WARM else name]
+    control.ROOT = control.TAKES[OWNERS.get(name,name)]
     log, runlog = (name+"-maps.log",name+".log") if name in WARM else ("maps.log","run.log")
     endpoint = control.verify(active=action=="submit")
     ssh, scp, host = transport(endpoint, control.ROOT)

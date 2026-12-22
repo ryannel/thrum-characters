@@ -14,7 +14,9 @@ from h3_colour import pigment
 
 PIN=Path(__file__).with_name("cover-evidence.json")
 SOURCES={"studio":"ca59e72e905d551c8f10cd44085df2d60c623e01214f38cc842008aabde64e1d",
-         "feather":"993a0eb47b9a842abaaf2da899cca0e4e82dcb8b5ab97954b1d6ce6f5f8b8dbd"}
+         "feather":"993a0eb47b9a842abaaf2da899cca0e4e82dcb8b5ab97954b1d6ce6f5f8b8dbd",
+         "panel":"55214ce2894438c06cefb47bd93408869d19c1764bb2e6331d2e569371fe8972",
+         "flush":"c479e87a7669bfc1d9bac6ab7eae73ba87cb125e8f29c858f69cce02f6e9b71d"}
 
 
 def regions(blue):
