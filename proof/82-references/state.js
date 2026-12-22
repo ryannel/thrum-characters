@@ -97,6 +97,9 @@ export function parse(query){
     }else if(k==='follow'){
       if(v!=='1')throw Error('Invalid joint tracking')
       s.follow=1
+    }else if(k==='geometry'){
+      if(!/^[a-f0-9]{64}$/.test(v))throw Error('Invalid geometry index')
+      s.geometry=v
     }else if(k==='poses'){
       if(!/^[a-f0-9]{64}$/.test(v))throw Error('Invalid pose set')
       s.poses=v
@@ -145,6 +148,7 @@ export function parse(query){
     (s.a===undefined)!==(s.b===undefined))throw Error('Invalid reference key or region')
   if((s.mx!=null)!=(s.my!=null)||(s.mx!=null&&!['a','b'].includes(s.on)))throw Error('Incomplete mark')
   if(s.poses&&(!s.a||s.set||s.study||s.orbit||s.looks||s.batch||s.person!=='orla'))throw Error('Choose a pair of capture poses')
+  if(s.geometry&&(!s.a||s.set||s.study||s.orbit||s.faces||s.poses||s.looks||s.batch||s.person!=='orla'))throw Error('Choose geometry from the same photograph')
   if(s.faces&&(!s.a||s.set||s.study||s.poses||s.orbit||s.looks||s.batch||s.person!=='orla'))throw Error('Choose two matching face records')
   if((s.step||s.fitCount||s.window||s.lock||s.shot)&&!s.orbit)throw Error('Choose an orbit report')
   if(s.shot&&(!s.lock||s.shot>lockCounts[s.lock]))throw Error('Missing capture in sequence')
@@ -158,6 +162,14 @@ export function parse(query){
     if([s.drop,s.dropB].some(n=>n!=null&&(n<p.min||n>p.max)))throw Error('Opening outside the measurement range')
   }else if(s.drop!=null||s.dropB!=null)throw Error('Choose an opening')
   return s
+}
+export function geometryKeys(index,source,a,b){
+  if(!index)return [...new Set([a,b])]
+  const keys=index.methods
+  if(index.schema!==1||!source||index.source!==source||!Array.isArray(keys)||keys.length>8||
+    !keys.includes(a)||!keys.includes(b)||keys.length!==new Set(keys).size||
+    !keys.every(key=>typeof key==='string'&&/^[a-f0-9]{64}$/.test(key)))throw Error('Invalid geometry comparison')
+  return keys
 }
 export function paintBodySources(out,packed,mask){
   if(packed.length!==out.length||out.length%4||!Number.isInteger(mask)||mask<0||mask>1023)

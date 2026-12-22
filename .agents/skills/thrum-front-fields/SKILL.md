@@ -23,6 +23,8 @@ Use [Orla · Front study](../../../proof/83-body/FRONT.md#compare-the-five-front
 
 ## Challenge the inference path
 
+A joint RGB map sheet can agree on the silhouette and fail on surface direction. Split panels exactly, check decoded unit lengths before normalizing, then compare centred and adjacent-triangle slopes on native and common grids. Check visible markings against adjacent strips. See the [one-call Nano control and replay](../../../proof/83-body/NANO-PAIR.md).
+
 At a large depth residual along an overlap, [test the sensor grid](../../../proof/83-body/FRONT.md#how-much-error-comes-from-sampling-an-edge). Sample the reloaded GLB through the lower-resolution camera and apply the original registration. Compare this with the direct triangles. Vary subpixel coverage, count missing rays separately, and check signed coincidences with the real residuals. Use this to locate ambiguity. Keep the original acceptance score.
 
 For a [visible overlap](../../../proof/83-body/FRONT.md#where-do-two-visible-surfaces-meet), trace the position in colour, depth and normals independently. The darkest shadow can miss the edge. Compare a continuous local solve with a cut using the same measurements, and check both against a separate crop. Keep the entire registered domain. Record order at each pair, exact native silhouette, open edges and intersections after export. An edge that looks correct from the front can leave a gap when rotated. No measured underside exists there.

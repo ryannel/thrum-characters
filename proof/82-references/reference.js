@@ -2,8 +2,8 @@ import {editionIndex,edgeQuery,bodySampleQuery,patchQuery,groups,chapters,paired
 import {nativeSampleQuery,comparePrompts,rearComparison,paintBodySources,jointWindow,regionChannel,footStudy,lockCounts,lockStep} from './state.js'
 const nativeReports=new Map()
 let bodyReview
-import {faceComparison} from './state.js'
-let poseChoices,faceStudy
+import {faceComparison,geometryKeys} from './state.js'
+let poseChoices,faceStudy,geometryChoices
 const $=id=>document.getElementById(id)
 const names=['a','b'],angles=['u','v'],channels=['l','r']
 const pct=n=>(100*n).toFixed(1)+'%'
@@ -411,7 +411,25 @@ function setup(i){
   const choices=entries.map(([role,d])=>[role,d.title])
   if(!active)choices.unshift(['history',rows[i].scanPose?rows[i].h3Study:title(rows[i].role)+' · saved'])
   const front=rows.findIndex(r=>r.scanFront)
-  if(rows.some(r=>r.faceSheet)){
+  if(geometryChoices){
+    options(get('.pick'),Object.entries(geometryChoices),s[names[i]],key=>{
+      clear()
+      const state={...s,[names[i]]:key,prompts:null}
+      if(s[channels[i]]==='patch')state[channels[i]]='normal'
+      navigate(state)
+    })
+  }else if(rows.some(r=>r.drive)){
+    const side=rows.findIndex(r=>r.drive)
+    const item=rows[side]
+    const input=s[names[side]]
+    const menu=[[item.drive.signed,'Approved sheet'],[input,item.h3Study]]
+    options(get('.pick'),menu,s[names[i]],key=>{
+      clear()
+      reset(s.region)
+      const chosen=key===input?s[angles[side]]:signedAngle(s[angles[side]])
+      navigate({...s,[names[i]]:key,[angles[i]]:chosen,[channels[i]]:'colour',prompts:null})
+    })
+  }else if(rows.some(r=>r.faceSheet)){
     const {index,original,signed,key,capture}=headComparison()
     const items=capture&&i!==index?[[s[names[i]],'H3 · dedicated head']]:[[key,'Head proposal']]
     if(!capture&&(index!==i||rows[1-i].faceSheet))items.unshift([original,'Original portrait'],[signed,'Approved body sheet'])
@@ -542,7 +560,7 @@ function bitGrid(original){
   return {image,packed,buffer:ctx.createImageData(image.width,image.height),windows:null}
 }
 function guideStrip(item){
-  const labels={'signed.png':'Approved sheet','pose.png':'Joint drawing','detail.png':'Face crop',
+  const labels={'signed.png':'Approved sheet','pose.png':'Pose guide','detail.png':'Face crop','local.png':'Local Orla face',
     'panel.png':'Approved front','front.png':'Captured front','head.png':'Head proposal','concept.png':'Original portrait'}
   const strip=document.createElement('div')
   strip.className='pictureInputs'
@@ -780,9 +798,73 @@ function showCaptureFront(tabs){
     $('lightTable').hidden=true
   }
 }
+function signedAngle(view){
+  return ['Front','L 45','Left','Rear'].includes(view)?view:'Front'
+}
+function showDrive(tabs){
+  const i=rows[1].drive?1:0, row=rows[i], f=frame(i), id=s[names[i]], v=s[angles[i]]
+  const a=row.drive.signed, map=f.images.nearNormal&&f.images.nearDepth
+  $('budget').textContent='Orla · '+row.views.length+' '+(row.views.length===1?'view':'views')+' · '+(map?'Sapiens2 5B':'Colour only')
+  $('topic').textContent=row.h3Study+' · '+v
+  $('reason').textContent='Requested yaw '+f.study.angle[0]+'°, elevation '+f.study.angle[1]+'°. '+(f.warning||row.finding)
+  const links=[
+    ['Design',a,signedAngle(v),'Fit'],['Face',a,signedAngle(v),'Face'],['Pose',id,v,'Fit','guide'],
+    ...(map?[['Fields',id,v,'Fit','depth','normal'],['Upper edge',id,v,'Torso','colour','nearNormal'],
+      ['Waist',id,v,'Waist','nearDepth','nearNormal']]:[])]
+  for(const [text,first,u,region,l='colour',r='colour'] of links){
+    const el=document.createElement('a')
+    el.textContent=text
+    el.href=url({person:'orla',a:first,b:id,u,v,region,l,r})
+    if(first===s.a&&s.b===id&&s.u===u&&s.l===l&&s.r===r&&s.region===region)el.setAttribute('aria-current','page')
+    tabs.append(el)
+  }
+  const box=$('prompts')
+  box.replaceChildren()
+  for(const [j,r] of rows.entries()){
+    if(!r.drive||j&&s.a===s.b&&s.u===s.v)continue
+    const t=frame(j), p=document.createElement('article')
+    const title=document.createElement('strong')
+    title.textContent=s[angles[j]]+' · H3 Image · '+t.study.sampler.toUpperCase()+' · seed '+t.study.seed
+    copyPrompt(p,t.study.prompt)
+    p.append(title,guideStrip(t),document.createTextNode(t.study.prompt))
+    box.append(p)
+  }
+  promptButton(tabs,'Inputs + prompt')
+}
+function showGeometry(tabs){
+  $('budget').textContent='Orla · same front · predicted geometry'
+  const views=[['Colour', 'colour','normal'],['Normals','normal','normal'],['Depth','depth','depth'],
+    ['Depth vs normals','depth','normal'],['Slopes','slope','normal'],['Across covers','normal','normal','Torso']]
+  for(const [text,l,r,region] of views){
+    if(!frame(0).images[l]||!frame(1).images[r])continue
+    button(tabs,text,()=>{
+      clear()
+      if(region)reset(region)
+      Object.assign(s,{l,r})
+      update().catch(fail)
+    },s.l===l&&s.r===r&&(region?s.region===region:!(l==='normal'&&r==='normal'&&s.region==='Torso')))
+  }
+  const box=$('prompts')
+  box.replaceChildren()
+  for(const [i,row] of rows.entries()){
+    if(i&&s.a===s.b)continue
+    const f=frame(i), p=document.createElement('article')
+    const title=document.createElement('strong')
+    title.textContent=row.geometryStudy.method
+    const desc=document.createElement('p')
+    desc.textContent=f.study.prompt
+    p.append(title,desc)
+    box.append(p)
+  }
+  promptButton(tabs,'Method')
+  $('topic').textContent=s.a===s.b?rows[0].h3Study:rows.map(r=>r.h3Study).join(' vs ')
+  $('reason').textContent=[...new Set(rows.map((r,i)=>frame(i).note||r.finding))].join(' ')
+}
 function showH3(){
   const set=catalog.orla,tabs=$('tabs')
   tabs.replaceChildren()
+  if(geometryChoices)return showGeometry(tabs)
+  if(rows.some(r=>r.drive))return showDrive(tabs)
   if(rows.every(r=>r.scanPose))return showScanPose(tabs)
   if(rows.some(r=>r.scanFront))return showCaptureFront(tabs)
   if(bodyReview){
@@ -1420,6 +1502,14 @@ async function update(){
     if(row.h3Study)Object.assign(channelLabels,{guide:'3D camera guide',nearNormal:'Torso normals',nearDepth:'Torso depth',nearBend:'Torso change',normal:'Normals',depth:'Relative depth',control:'Normal change · spot',controlZ:'Depth change · spot',spot:'Test input',excluded:'Fit exclusions',deviation:'Guide mismatch',candidate:'Interior colour'})
     if(row.scanPose)Object.assign(channelLabels,{colour:'Arm overlap',guide:'Grey guide',baseTen:'Original 10',tiltTen:'Tilted 10',tiltTwelve:'Tilted 12'})
     if(row.scanFront)Object.assign(channelLabels,{guide:'Pose input',deviation:'Stock body difference'})
+    if(row.geometryStudy)Object.assign(channelLabels,{slope:'Depth slopes',normal:'Normals',depth:'Relative depth',patch:'Patch boundaries'})
+    if(row.drive){
+      channelLabels.guide='Pose guide'
+      for(const [key,label] of Object.entries({head:'Head',hand:'Hand',other:'Other hand',footA:'Foot A',footB:'Foot B'})){
+        channelLabels[key+'Normal']=label+' · normals'
+        channelLabels[key+'Depth']=label+' · depth'
+      }
+    }
     if(f.coverChecks)Object.assign(channelLabels,{slope:'Depth slopes',nearSlope:'Torso depth slopes',bend:'Normal change',nearBend:'Torso normal change'})
     if(f.rearRead)channelLabels.textureMargin='Texture margin'
     if(f.probe)Object.assign(channelLabels,{before:'First input',colour:'Second input',control:'Normal change',controlZ:'Depth change'})
@@ -2385,6 +2475,18 @@ async function start(){
     }
   }
   rows=await Promise.all(names.map(k=>json('data/'+s[k]+'.json')))
+  if(rows.some(r=>r.geometryStudy)||s.geometry){
+    geometryChoices={}
+    const source=rows[0].geometryStudy?.colour
+    const index=s.geometry?await json('data/'+s.geometry+'.json'):null
+    const keys=geometryKeys(index,source,s.a,s.b)
+    for(const id of keys){
+      const r=id===s.a?rows[0]:id===s.b?rows[1]:await json('data/'+id+'.json')
+      if(!source||r.geometryStudy?.colour!==source||r.name!=='orla'||r.frames.Front?.source!==source)
+        throw Error('Geometry comparison requires the same Orla front')
+      geometryChoices[id]=r.h3Study
+    }
+  }
   if(s.faces)faceStudy=faceComparison(await json('data/'+s.faces+'.json'),rows,[s.a,s.b])
   if(s.poses){
     const index=await json('data/'+s.poses+'.json')
@@ -2440,7 +2542,7 @@ async function start(){
     $('pixels').title='One RGB pixel per display pixel. Maps stay registered to the photograph.'
     $('set').hidden=false
     $('set').dataset.approved='false'
-    $('verdict').textContent=rows.every(r=>r.scanPose)?'MakeHuman · capture pose':rows.some(r=>r.form)?'Orla · shape study':'Orla · H3 Image study'
+    $('verdict').textContent=geometryChoices?'Orla · Depth and normals':rows.every(r=>r.scanPose)?'MakeHuman · capture pose':rows.some(r=>r.form)?'Orla · shape study':'Orla · H3 Image study'
     for(let i=0;i<2;i++)if(!requested.has(angles[i]))s[angles[i]]=rows[i].views[0]
   }else if(rows.some(row=>row.h3)){
     $('set').hidden=false
@@ -2551,6 +2653,17 @@ async function start(){
     if(row.h3Detail){
       p.textContent=row.h3Study+' · '+row.finding+' Windows without full support are omitted. Available widths in pixels · '+Object.entries(row.capacity).map(([k,n])=>k+' '+n).join(' · ')
       $('metrics').append(p)
+      continue
+    }
+    if(row.geometryStudy){
+      const f=row.frames.Front, common=row.stats.common, score=common.clear.centred
+      const detail=document.createElement('details'), summary=document.createElement('summary')
+      summary.textContent=row.h3Study+' · '+(100*score.within5/score.count).toFixed(1)+'% within 5° at '+common.size.join(' × ')
+      p.textContent=score.within5.toLocaleString()+' of '+score.count.toLocaleString()+' clear interior directions agree with depth slopes. These are predictions from one photograph.'
+      const fields=document.createElement('p')
+      fields.textContent=f.study.prompt+' Source '+f.source+' · Maps '+f.maps
+      detail.append(summary,p,fields)
+      $('metrics').append(detail)
       continue
     }
     if(row.h3Study){

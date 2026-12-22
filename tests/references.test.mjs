@@ -1,7 +1,21 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {faceComparison} from '../proof/82-references/state.js'
+import {faceComparison,geometryKeys} from '../proof/82-references/state.js'
+test('one photograph can switch geometry methods without losing the comparison or mark',()=>{
+  const a='1'.repeat(64),b='2'.repeat(64),source='3'.repeat(64),geometry='4'.repeat(64)
+  const row={a,b,geometry,person:'orla',region:'Face',l:'slope',r:'normal',on:'a',mx:2675,my:847}
+  for(const [key,value] of Object.entries(row))assert.equal(parse(url(row))[key],value)
+  const index={source,schema:1,methods:[a,b]}
+  assert.deepEqual(geometryKeys(index,source,a,b),[a,b])
+  assert.deepEqual(geometryKeys(null,source,a,a),[a])
+  for(const bad of [{source:b},{methods:[a,a,b]},{methods:[a,b,'../x']},{methods:[b]},{schema:2}]){
+    assert.throws(()=>geometryKeys({...index,...bad},source,a,b))
+  }
+  for(const bad of [{person:'other'},{poses:geometry},{geometry:'bad'},{a:null,b:null}]){
+    assert.throws(()=>parse(url({...row,...bad})))
+  }
+})
 test('face windows follow both original photographs and reject a different build',()=>{
   const a='1'.repeat(64),b='2'.repeat(64),faces='3'.repeat(64)
   const state={a,b,faces,person:'orla',region:'Face',areas:'1',prompts:'1'}
