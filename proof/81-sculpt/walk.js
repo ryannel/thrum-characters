@@ -200,8 +200,14 @@ export function parseWalk(query,flow,checks){
   const page=choice(p,'page',pages,'sculpt')
   const held=page==='checks'
   const step=whole(p,'step',count,held?count:1)
-  const pin=choice(p,'pin',['0','1'],'0')==='1'
+  // Early front marks also set the multi-camera pin. Recover those links
+  // while keeping the single-camera review fixed at view zero.
+  const legacyMark=flow.front&&state.mx!=null&&page==='sculpt'
+  const pin=choice(p,'pin',['0','1'],'0')==='1'&&!legacyMark
   const before=choice(p,'before',['0','1'],'0')==='1'
+  const versus=choice(p,'versus',['',...flow.front?.order||[]],'')
+  if(versus&&(!before||!flow.front||versus===run||page!=='sculpt'))
+    throw Error('Choose a different front trial on the left')
   const changes=choice(p,'changes',['0','1'],'0')==='1'
   const sensor=choice(p,'sensor',['',...flow.front?.sensors?.order||[]],'')
   const peer=choice(p,'peer',['','depth','normal','slope','target'],'')
@@ -235,12 +241,13 @@ export function parseWalk(query,flow,checks){
     (step===1&&(before&&(!flow.front||run==='previous')||changes))||
     (changes&&state.mode!=='clay'))throw Error('Invalid step, camera or display combination')
   return {...state,v,step,walk,run,page,pin,before,changes,field,raw,region,crop,err,band,panel,qa,conflict,
-    ...(sensor?{sensor}:{}),...(peer?{peer}:{}),...(against?{against}:{})}
+    ...(sensor?{sensor}:{}),...(peer?{peer}:{}),...(against?{against}:{}),...(versus?{versus}:{})}
 }
 
 export function walkURL(s){
   const {page,run,pin,before,changes,field,raw,region,crop,err,band,panel,qa,conflict,...params}=s
   if(page!=='sculpt')params.page=page
+  if(!before||page!=='sculpt')delete params.versus
   if(run!=='ten')params.run=run
   if(field!=='depth')params.field=field
   if(region)params.region=region

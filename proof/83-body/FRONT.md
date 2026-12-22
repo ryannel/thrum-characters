@@ -2,6 +2,35 @@
 
 22 December 2026 · [Inspect the original front error](http://127.0.0.1:5204/sculpt/?band=0&err=normal&mode=errors&qa=4cf070b3facf242d130a928593ab746a45d2d254f20907d7e6347638b649308b&region=head&source=normal&step=1&walk=671e4ff62d69d1a5abb0262bd4e5f750d411faf85c4ac40661173f048c3a4825&x=0.002652727272727362&y=-0.3939539393939394&z=4.3). This study uses one photograph, `blend48`, and the [existing first-step test](ORBIT.md#check-the-incoming-view-before-advancing). Keep the original witnesses fixed. No later camera or holdout enters the fit. Depth in millimetres assumes the design height of 1.71 m.
 
+## What survives on the dense mesh?
+
+[Photo and clay](http://127.0.0.1:5204/sculpt/?walk=f8e3940d856b2ad473c5f98f33e930ed1cedb171aeb3f61d7a4b7f929029c68e&run=select&region=head&x=0.0024858&y=-0.3925&z=6.6&mode=clay) · [Full frame compared with selective crops](http://127.0.0.1:5204/sculpt/?walk=f8e3940d856b2ad473c5f98f33e930ed1cedb171aeb3f61d7a4b7f929029c68e&run=select&before=1&versus=frame&region=head&x=0.0024858&y=-0.3925&z=6.6&mode=clay) · [Eyelid](http://127.0.0.1:5204/sculpt/?walk=f8e3940d856b2ad473c5f98f33e930ed1cedb171aeb3f61d7a4b7f929029c68e&run=select&before=1&versus=frame&region=head&x=-0.0248580&y=-0.4029356&z=20&mode=clay) · [Fingers](http://127.0.0.1:5204/sculpt/?walk=f8e3940d856b2ad473c5f98f33e930ed1cedb171aeb3f61d7a4b7f929029c68e&run=select&before=1&versus=frame&region=hand0&x=-0.3535156&y=0.0409564&z=10&mode=clay) · [Original 5° errors](http://127.0.0.1:5204/sculpt/?walk=f8e3940d856b2ad473c5f98f33e930ed1cedb171aeb3f61d7a4b7f929029c68e&run=select&before=1&versus=frame&region=head&x=0.002652727272727362&y=-0.3939539393939394&z=4.3&mode=errors&err=normal&band=0&qa=d44e1df39bddca235681f96bc8b5d697fc92925d344c1c31ad2a2ce99144f669) · [Chin before and after](http://127.0.0.1:5204/sculpt/?walk=f8e3940d856b2ad473c5f98f33e930ed1cedb171aeb3f61d7a4b7f929029c68e&run=select&before=1&versus=previous&region=head&x=0.0024858&y=-0.348&z=12&mode=clay). **Compare** puts a second sculpt in the left pane. Use the selector under it to change the left-hand trial. **Mark** and **Copy link** keep both builds and the camera.
+
+The [fit](h3_front_transfer.py) integrates the full-frame four-pass range with the original directions on the foreground grid. Range gets additional weight near jumps. Continue the final edge slope to the half-pixel outline on the [existing head stamp](../../pipeline/sculpt/sequence.py). The denser trials use the [same conforming split](h3_refine.py), 2,070,132 faces, and the same camera. Change heights alone. Reproject the sealed GLBs at 1× and 2× and check triangle directions, shading, topology, intersections and the entire background. All four new sheets pass these integrity checks. Each preserves every fitted height and all 653,464 foreground samples at the registered resolution.
+
+The **full frame** uses the paired 1,536-row normal field to refine three areas. **Three crops** replaces those directions with 768 × 1,024 predictions on original pixels in those regions, correcting a single apparent tilt per crop. **Selective** uses the same hand directions but only admits the head crop where the whole-frame field also changes rapidly. In all three cases use a 12 mm integration length anchored to the common surface and limit local changes to 3 mm. Taper displacements at unsupported margins. Never splice in a new range origin, a new exposure or a generated replacement texture.
+
+| Export | Original depth ≤1 mm | Four-pass depth ≤1 mm | Original normals ≤5° | Wide head ≤5° | Wide hand on left ≤5° | Wide hand on right ≤5° |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Previous | 60.08% | 60.82% | 66.31% | 53.23% | 50.67% | 53.47% |
+| Balanced | 66.92% | 68.67% | 82.10% | 51.11% | 59.02% | 66.08% |
+| Four passes | 58.68% | 83.46% | 79.77% | 48.21% | 59.32% | 66.48% |
+| Full frame | 58.54% | 81.92% | 78.57% | 52.34% | 65.50% | 75.67% |
+| Three crops | 58.38% | 81.88% | 78.09% | 57.80% | 78.86% | 88.21% |
+| Selective | 58.43% | 82.09% | 78.19% | 55.52% | 78.86% | 88.21% |
+
+Use the [separate consistency audit](h3_transfer_audit.py) and [full records](front-details.json). The original measurements include all valid rays. The four-pass column is **fit agreement** with the cleaner depth used by the new trials. The wider window has 25% more context and never enters a surface fit. Align its directions to the full-frame normals using a single rotation on even blocks. Evaluate odd interior blocks in the original window and count missing rays as failures. The same transform and test pixels apply to every GLB. Before tilt calibration the median head error is 6.98° on the full frame and 7.00° on selective. After calibration it is 4.82° and 4.58°. Reflections and the wider windows helped compare methods. Both come from the same observation. Neither is an anatomical measurement or a blind character test.
+
+Three crops gives the highest aligned head agreement, but introduces an inward displacement at 60 of 62 dark forehead spots. Median signed centre response after removing quadratic curvature is −18.1 µm. Selective brings it to +0.06 µm while keeping the lid turn at 19.8° vs 8.5° with full-frame detail alone. The visible gains at lids, lip edges and fingers justify testing registered windows. The unobserved chin, stepped contour, jaw ridge, small hand edge creases and overlapping torso remain unresolved. Selective still fails the original 20 mm and 25° bands on 41 and 1,784 samples. Do not advance to the next view.
+
+Run the earlier original-front and phase-map replays first. The [publisher](h3_transfer_review.py) takes about 83 s on an uncached solve and the independent GLB check about 71 s. The separate detail report is derived from those exports. All three are offline.
+
+```sh
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_transfer_review.py
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_transfer_review.py --check
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_transfer_audit.py --check
+```
+
 ## Can one sheet reproduce both fields?
 
 Run from the root with the archived photo, original Sapiens2 fields and its same-image windows.

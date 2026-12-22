@@ -266,19 +266,20 @@ export async function workspace(query,fail,qualityPin){
   const auditFrame=()=>qualityRecord(quality,s.walk,flow,stage(),current,s.v)
   const detailSample=()=>detailScore(quality,stages[s.v],s.region)
   function localScore(t=stage()){
-    const table=front&&t===flow.baseline?priorQuality:quality
+    const table=front&&s.before&&t.method===(s.versus||'previous')?priorQuality:quality
     const r=table?.windows?.[t.build]?.[frame().name]?.[s.region]
     return r?.valid?r:null
   }
   const tag=view=>view===1?'Hollow front':view===count?'Closed shell':'Open surface'
   const usage=()=>front?'Trial':({Locked:'Locked',Withheld:'Check photo','Later step':'Later step',Landmarks:'Landmarks','Shape guide':'Shape guide'})[cameraRole(current,s.v)]
-  const baseline=()=>front?flow.baseline:stages[s.step-2]
-  const baselineLabel=()=>front?'Previous':'Step '+(s.step-1)
+  const baseline=()=>!front?stages[s.step-2]:s.versus?workflow(report,s.versus).stages[0]:flow.baseline
+  const baselineLabel=()=>front?front.methods[s.versus||'previous'].label:'Step '+(s.step-1)
   function save(push=false){
     const href=walkURL(s)
     if(href!==location.search)history[push?'pushState':'replaceState'](null,'',href)
   }
   function change(out,push=true,track=true){
+    if(!out.before||out.page!=='sculpt'||out.versus===out.run)delete out.versus
     if(out.page!=='inputs'||out.raw||out.crop||out.field==='mask'||!out.sensor){
       delete out.sensor
       delete out.peer
@@ -318,6 +319,7 @@ export async function workspace(query,fail,qualityPin){
     const out={...s,run,...extra}
     out.qa=out.err||out.panel||out.conflict?packageKey:''
     if(run==='previous')out.before=false
+    else if(out.before&&out.versus===run)out.versus=s.run
     change(out)
   }
   function step(index){
@@ -410,7 +412,7 @@ export async function workspace(query,fail,qualityPin){
       !inputs()&&mapVisible()&&!checking()?name:
       pendingPhoto?'Loading full photo…':unavailable?'Original unavailable · preview only':
       name+' · '+(native?'Original':inputs()?'Photo':role)
-    $('imageInfo').title=s.before?'Previous export':(!inputs()&&windowMap?field.naturalWidth+' × '+field.naturalHeight:dim)+' px · '+role
+    $('imageInfo').title=s.before?baselineLabel()+' export':(!inputs()&&windowMap?field.naturalWidth+' × '+field.naturalHeight:dim)+' px · '+role
     $('actual').title='One image pixel per screen pixel · '+(srcType()==='source'?'original photo':'left map')
     if(comparing()){
       $('imageInfo').textContent=number(ref.naturalWidth)+' × '+number(ref.naturalHeight)+' px'
@@ -554,7 +556,7 @@ export async function workspace(query,fail,qualityPin){
         const mx=clamp((e.clientX-b.left-r.left)/r.width,-20,20)
         const my=clamp((e.clientY-b.top-r.top)/r.height,-20,20)
         mark(false)
-        commit({mx,my,pin:s.page==='sculpt'||s.pin})
+        commit({mx,my,pin:!front&&(s.page==='sculpt'||s.pin)})
         $('observation').focus({preventScroll:true})
         return
       }
@@ -579,7 +581,7 @@ export async function workspace(query,fail,qualityPin){
 
 
   const leftChoices={source:'Photo',depth:'Depth',normal:'Normals',
-    ...(sensors?{slope:'Slopes',target:'Target'}:{}),before:'Before'}
+    ...(sensors?{slope:'Slopes',target:'Target'}:{}),before:front?'Compare':'Before'}
   const rightChoices={clay:'Clay',depth:'Depth',normal:'Normals',...(sensors?{slope:'Slopes'}:{}),mask:'Mask'}
   const modes={support:'Support',facets:'Triangles',mask:'Mask',errors:'Outline errors'}
   function controls(){
@@ -594,7 +596,7 @@ export async function workspace(query,fail,qualityPin){
       const b=button($('leftModes'),v,()=>sensor()?commit({peer:k==='source'?'':k}):
         commit(k==='before'?{before:true,crop:false}:{source:k,before:false}))
       b.dataset.kind=k
-      if(k==='before')b.title='Compare the previous sculpt with this step'
+      if(k==='before')b.title=front?'Compare two sculpts in this camera':'Compare the previous sculpt with this step'
     }
     for(const [k,v] of Object.entries(rightChoices)){
       const b=button($('rightModes'),v,()=>fieldMode(k))
@@ -604,6 +606,11 @@ export async function workspace(query,fail,qualityPin){
     $('zoomIn').onclick=()=>centre(s.z*1.5)
     $('zoomOut').onclick=()=>centre(s.z/1.5)
     $('actual').onclick=actualSize
+    if(front){
+      const chooser=$('leftTrial')
+      for(const name of front.order)chooser.add(new Option(front.methods[name].label,name))
+      chooser.onchange=()=>commit({versus:chooser.value})
+    }
     if(sensors){
       const chooser=$('leftMap')
       chooser.add(new Option('Photo',''))
@@ -820,9 +827,9 @@ export async function workspace(query,fail,qualityPin){
     caption($('focusPicker'),focus?focus.label.split(' on ')[0]:'Focus')
     $('focusPicker').title=focus?'Following '+focus.label.toLowerCase()+' across views':'Zoom to a region'
     active($('focusPicker'),!!focus)
-    $('labelLeft').textContent=sensor()?(comparing()?s.peer==='target'?'Original':leftSensor().label:'Reference'):s.before?'Previous':inputs()?'Original photo':s.crop&&mapVisible()?'Crop':'Reference'
+    $('labelLeft').textContent=sensor()?(comparing()?s.peer==='target'?'Original':leftSensor().label:'Reference'):s.before?(front?baselineLabel():'Previous'):inputs()?'Original photo':s.crop&&mapVisible()?'Crop':'Reference'
     $('labelRight').textContent=sensor()?.label||(s.conflict?'Conflict':inputs()?(raw()?s.crop?'Crop':'Full frame':'Target'):s.err?metricNames[s.err]:
-      s.mode==='errors'?'Outline errors':s.before?'Current':'Sculpt')
+      s.mode==='errors'?'Outline errors':s.before?(front?trial().label:'Current'):'Sculpt')
     const mapStage=$('mapStage')
     mapStage.hidden=!mapVisible()||checking()||!digest(detailBank)
     if(inputs())$('resultInfo').after(mapStage)
@@ -882,13 +889,19 @@ export async function workspace(query,fail,qualityPin){
     $('added').hidden=inputs()||s.step===1||!!s.err
     active($('added'),s.changes)
     $('actual').hidden=s.before
+    $('leftTrial').hidden=!front||!s.before
+    if(front&&s.before){
+      const selector=$('leftTrial')
+      selector.value=s.versus||'previous'
+      for(const option of selector.options)option.disabled=option.value===flow.run
+    }
     $('lighting').hidden=inputs()||!['clay','facets','support'].includes(s.mode)
     $('markerTools').hidden=!pinned()
     $('observation').title=$('observation').value=s.note||''
     $('hypothesis').title=$('hypothesis').value=s.cause||''
     $('stepInfo').textContent=s.conflict?'Full frame vs crop':checking()?'Excluded from every step':inputs()?(s.crop&&mapVisible()?'Crop from this same image':'One full-body image per angle'):
       (s.pin?'Viewing '+view+' · ':'')+(s.step===1?'Hollow front':s.step===count?'Closed shell':(s.step-1)+' earlier '+(s.step===2?'view':'views')+' locked')
-    if(front)$('stepInfo').textContent=inputs()?'Same original in each trial':s.before?'Previous vs '+trial().label:'Same photo · same camera'
+    if(front)$('stepInfo').textContent=inputs()?'Same original in each trial':s.before?baselineLabel()+' vs '+trial().label:'Same photo · same camera'
     if(sensor())$('stepInfo').textContent=sensor().note
     left.hidden=!s.before
     right.hidden=inputs()
@@ -897,7 +910,7 @@ export async function workspace(query,fail,qualityPin){
     if(field.parentElement!==mapPanel)mapPanel.append(field,modelDisplay)
     field.hidden=(!inputs()&&!raw())||matchNormals()
     modelDisplay.hidden=!matchNormals()
-    figures[0].setAttribute('aria-label',s.before?'Previous sculpt':'Reference image')
+    figures[0].setAttribute('aria-label',s.before?baselineLabel()+' sculpt':'Reference image')
     figures[1].setAttribute('aria-label',inputs()?'Predicted field':'Current sculpt')
     for(const [i,fig] of figures.entries())fig.dataset.layer=i===0&&!s.before?srcType():mode()
     strip()
@@ -930,12 +943,12 @@ export async function workspace(query,fail,qualityPin){
     try{
       const k=s.step
       const pin=s.qa||packageKey
-      const against=front&&s.before?front.methods.previous:null
+      const against=front&&s.before?front.methods[s.versus||'previous']:null
       const [row,parent,qa,other]=await Promise.all([get(k),against?manifest(data(against.build+'.json')):k>1?get(k-1):null,
         digest(pin)?manifest(data(pin+'.json')):null,against?manifest(data(against.quality+'.json')):null])
       if(ticket!==serial)return
       current=checkRecord(flow,k,row,first)
-      previous=parent&&(front?checkRecord(workflow(report,'previous'),1,parent,first):checkRecord(flow,k-1,parent,first))
+      previous=parent&&(front?checkRecord(workflow(report,s.versus||'previous'),1,parent,first):checkRecord(flow,k-1,parent,first))
       quality=qa
       priorQuality=other
       if(other)qualityRecord(other,s.walk,flow,baseline(),parent,s.v)

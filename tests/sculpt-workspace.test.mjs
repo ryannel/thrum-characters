@@ -326,6 +326,24 @@ test('front alternatives share one measured camera and never masquerade as conse
   assert.throws(()=>parseWalk(url.replace('clean','previous').replace(hash(5),hash(3)),workflow(alternatives,'previous'),0))
 })
 
+test('named sides of the front comparison round trip with camera, mark and error location',()=>{
+  const project=structuredClone(alternatives)
+  project.front.methods.dense=firstTrial(hash(6),hash(7))
+  project.front.order.push('dense')
+  const flow=workflow(project,'dense')
+  const url='?walk='+hash(9)+'&run=dense&before=1&versus=clean&mode=errors&err=normal&qa='+hash(7)+
+    '&region=head&band=0&mx=.45&my=.2&note=eyelid&z=9'
+  const state=parseWalk(url,flow,0)
+  assert.equal(state.versus,'clean')
+  assert.deepEqual(parseWalk(url+'&pin=1',flow,0),state)
+  assert.throws(()=>parseWalk(url.split('&mx=')[0]+'&pin=1',flow,0))
+  assert.deepEqual(parseWalk(walkURL(state),flow,0),state)
+  for(const bad of [url.replace('clean','dense'),url.replace('clean','nope'),url.replace('&before=1',''),
+                    url+'&page=inputs',url.replace(hash(7),hash(5))])
+    assert.throws(()=>parseWalk(bad,flow,0))
+  assert.ok(!walkURL({...state,before:false}).includes('versus'))
+})
+
 test('the front table, overlay and incoming first-hit score must all agree',()=>{
   const flow=workflow(alternatives,'clean')
   const r=alternatives.front.methods.clean

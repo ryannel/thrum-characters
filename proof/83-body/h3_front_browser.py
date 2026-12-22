@@ -26,7 +26,11 @@ def verify(browser):
         return page
 
     def ready(page):
-        page.locator("#desk[aria-busy=false]").wait_for(timeout=15000)
+        try:
+            page.locator("#desk[aria-busy=false]").wait_for(timeout=30000)
+        except Exception:
+            print(page.url,errors,page.locator("body").inner_text()[:250],flush=True)
+            raise
         if errors or page.locator("#error").is_visible():
             raise ValueError([errors,page.locator("#error").inner_text()])
 
@@ -126,6 +130,52 @@ def verify(browser):
     a.locator("#picks").get_by_role("button",name="Whole body",exact=True).click()
     ready(a)
     assert "sensor=" not in a.url and "against=" not in a.url
+    for tab in (a,b,p,q):
+        tab.close()
+    trial=json.loads(path.with_name("front-transfer.json").read_bytes())
+    entry=BASE+"sculpt/?walk="+trial["report"]+"&run=select&before=1&region=head&z=6.6&y=-.3925"
+    first=open_page(entry)
+    first.locator("#leftTrial").select_option("frame")
+    ready(first)
+    assert first.locator("#labelLeft").inner_text()=="Full frame"
+    assert first.locator("#labelRight").inner_text()=="Selective"
+    first.locator("#markHere").click()
+    first.locator("#resultPane figure").click()
+    first.locator("#observation").fill("Compare the eyelid")
+    first.locator("#copy").click()
+    link=first.evaluate("navigator.clipboard.readText()")
+    assert first.url==link and "versus=frame" in link
+    second=open_page(link)
+    assert second.locator("#leftTrial").input_value()=="frame"
+    assert second.locator("#observation").input_value()=="Compare the eyelid"
+    def assets(page):
+        return sorted(page.evaluate("""()=>performance.getEntriesByType('resource')
+                      .map(e=>e.name).filter(s=>s.endsWith('.glb'))"""))
+    assert assets(first)[-1:] and len(assets(second))==2
+    assert set(assets(second)).issubset(assets(first))
+    second.locator("#removeNote").click()
+    second.locator("#film [data-run=frame]").click()
+    ready(second)
+    assert second.locator("#leftTrial").input_value()=="select"
+    assert second.locator("#labelRight").inner_text()=="Full frame"
+    second.locator("#leftTrial").select_option("windows")
+    ready(second)
+    for width in (320,390,680,820,995,1380):
+        second.set_viewport_size(dict(width=width,height=915))
+        second.evaluate("()=>new Promise(requestAnimationFrame)")
+        fits=second.evaluate("""()=>['body','#referencePane .paneTitle','#referencePane .footline',
+          '#leftModes','#resultPane .paneTitle'].filter(q=>{
+            const e=document.querySelector(q)
+            return e.scrollWidth>e.clientWidth+1
+          })""")
+        if fits:
+            raise ValueError((width,fits))
+        if width in (320,820,1380):
+            second.screenshot(path=OUT/f"transfer-{width}.png")
+    second.locator("#destinations [data-page=inputs]").click()
+    ready(second)
+    assert not second.locator("#leftTrial").is_visible()
+    assert "versus" not in second.url
     assert not errors,errors
     ctx.close()
     print("Verified",saved)
