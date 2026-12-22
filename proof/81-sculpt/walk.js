@@ -96,11 +96,12 @@ function frontWorkflow(report,run){
     const count=x=>Number.isSafeInteger(x)&&x>=0
     if(!front.balance||!digest(p.report)||!count(h?.count)||!h.count||
         ![h.pairs?.within1,h.single?.within1].every(x=>count(x)&&x<=h.count)||
-        JSON.stringify(p.grid)!==JSON.stringify(front.edges.grid)||!methods.midpoints||!methods.bends)
+        JSON.stringify(p.grid)!==JSON.stringify(front.edges.grid)||!!p.steep===!!p.folds)
       throw Error('Missing repeated depth checks')
-    for(const k of ['eyes','mouth','hand0','hand1']){
+    if(p.folds)checkFolds(front,count)
+    else for(const k of ['eyes','mouth','hand0','hand1']){
       const r=p.steep?.[k]
-      if(!count(r?.n)||!r.n||['midpoints','bends'].some(id=>{
+      if(!methods.midpoints||!methods.bends||!count(r?.n)||!r.n||['midpoints','bends'].some(id=>{
         const deg=r.methods?.[id]?.aligned
         return !Number.isFinite(deg)||deg<0||deg>180
       }))throw Error('Missing turn comparison')
@@ -116,6 +117,26 @@ function frontWorkflow(report,run){
   }
   return {count:1,stages:[stage(run)],run,subject:report.subject,native:studies.orbitSelected,
     front,baseline:stage('previous')}
+}
+
+function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
+  const base=p.geometry?.follow
+  const valid=a=>Array.isArray(a)&&a.length===4&&a.every(Number.isFinite)
+  if(choice!=='split'||p.nativePixels!==w*h||!count(base?.boundaryVertices)||!base.boundaryVertices||
+     !count(base.vertices)||base.vertices<=base.boundaryVertices||p.probes?.length!==4||
+     !p.probes.every(a=>valid(a)&&a[0]>=0&&a[0]<a[1]&&a[1]<=w&&a[2]>=0&&a[2]<h))
+    throw Error('Missing fold locations')
+  for(const name of ['follow','fixed','local','split']){
+    const v=p.geometry[name]
+    if(!order.includes(name)||v?.moved!==0||v.nativeChanges!==0||!count(v.added)||
+       v.boundaryVertices!==base.boundaryVertices||v.vertices!==base.vertices+v.added||
+       (v.added>0)!==(name==='split')||!(Number.isFinite(v.minimumJawMm)&&v.minimumJawMm>0))
+      throw Error('Changed open boundary')
+  }
+  for(const name of ['whole','tight','wide','aligned',...order]){
+    if(!['short','long','nearby'].every(k=>valid(p.folds[name]?.[k])))
+      throw Error('Missing fold comparison')
+  }
 }
 
 function checkJaw({jaw,balance,choice,sensors}){

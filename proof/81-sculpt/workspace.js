@@ -1226,6 +1226,31 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       })
     }
   }
+  function foldEvidence(root){
+    const group=el(root,'details',null,'coverCheck')
+    const {folds,geometry,probes}=front.pairs
+    const [w,h]=front.sensors.size
+    const [a,b,y]=probes[0]
+    const view={...probeView(front,'lid'),region:'hand0',x:(a+b)/(2*w)-.5,y:(y+.5)/h-.5,z:38}
+    el(group,'summary','Knuckle folds · is more geometry useful?')
+    el(group,'p','The first two lines on this finger were picked in colour. Compare the signed bend across each at four source pixels. The values express a change of the vertical normal component in small-angle degrees.')
+    for(const [key,label] of [['whole','Full frame'],['tight','Tight crop'],['wide','Wider crop'],
+                              ['fixed','Fixed outline'],['local','Local planes'],['split','Finer folds']]){
+      info(group,label,folds[key].short.slice(0,2).map(n=>n.toFixed(2)+'°').join('  ·  '))
+    }
+    const v=geometry.split
+    el(group,'p',number(v.added)+' extra vertices over five regions. All '+number(v.boundaryVertices)+
+      ' open edge vertices stay fixed. No outline pixels changed. The two crops share one photograph. Agreement here cannot establish the true depth of the creases.')
+    const bar=el(group,'nav',null,'bands')
+    button(bar,'Compare knuckle',()=>{
+      $('inspector').close()
+      chooseMethod('split',{...view,versus:'local'})
+    })
+    button(bar,'Check hand map',()=>{
+      $('inspector').close()
+      chooseMethod('split',{...view,mode:'normal',source:'normal',before:false,versus:'',crop:true})
+    })
+  }
   function jawEvidence(root){
     const j=front.jaw,{strip,follow}=j.methods
     const group=el(root,'details',null,'coverCheck')
@@ -1430,7 +1455,8 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     }
     el(root,'h3',trial().label)
     el(root,'p',trial().note)
-    if(front.pairs)turnEvidence(root)
+    if(front.pairs?.steep)turnEvidence(root)
+    if(front.pairs?.folds)foldEvidence(root)
     if(front.jaw)jawEvidence(root)
     if(front.edges)coverChecks(root)
     if(front.relief)faceEvidence(root)

@@ -105,6 +105,24 @@ def verify(browser):
     ready()
     assert query()["versus"]=="detail" and query()["run"]==pins[first]["choice"]
     copy_and_open()
+    if "edge-study" in pins:
+        p.locator("#area").click()
+        ready()
+        if first!="edge-study":
+            choose("edge-study")
+        for label in ("Compare knuckle","Check hand map"):
+            p.locator("#inspectBody summary",has_text="Knuckle folds").click()
+            p.get_by_role("button",name=label,exact=True).click()
+            ready()
+            assert query()["run"]=="split" and query()["region"]=="hand0" and query()["z"]=="38"
+            if label=="Compare knuckle":
+                assert query()["versus"]=="local"
+            else:
+                assert query()["crop"]=="1" and query()["source"]=="normal" and query()["mode"]=="normal"
+            copy_and_open()
+            if label=="Compare knuckle":
+                p.locator("#area").click()
+                ready()
     if "confirmed-study" in pins:
         p.locator("#area").click()
         ready()
