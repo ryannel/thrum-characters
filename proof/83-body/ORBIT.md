@@ -410,3 +410,16 @@ export THRUM_OFFLINE=1
 .venv/bin/python proof/83-body/h3_clearance.py .cache/body83/sequence/short.json 5c781a648d6a621ed8de9b262edbb592dde2b310e85c75623289884631ef99ac
 .venv/bin/python proof/83-body/h3_intersections.py 5c781a648d6a621ed8de9b262edbb592dde2b310e85c75623289884631ef99ac 1f3a93e8bcd3d979d3f5c9af0f8b66ad2ad9b9462596da41cfc5de1c0e5cd3c3
 ```
+
+## Review the shortlist
+
+[Open all four candidates](http://127.0.0.1:5204/references/?orbit=1c72c41fa0a535d7910ac94c2ee53552279254d2fc24dd00c4f0fbc261fb092e). Choose a row and region, inspect the source photographs and follow a **vs** link to align both sculpts on an unused view. **Copy link** preserves the row, region and original rotation step. The newer study keeps the original ten-stage report intact. Its [pin](orbit-shortlist.json) refers to the same parent and a second seven-stage audit of 170,813,748 rays. Both reports and all original bytes are private. The gallery requires the local bank.
+
+```sh
+export THRUM_OFFLINE=1
+.venv/bin/python proof/83-body/h3_shortlist.py --plan
+.venv/bin/python proof/83-body/h3_shortlist.py
+.venv/bin/python proof/83-body/h3_shortlist.py --check
+```
+
+The first candidate took 260 s and a second replay with saved inputs and a populated solver cache took 239.5 s. Both produced the same report. A cold restoration can take substantially longer. There are no new AI calls. Five successful photographs and their initial map predictions represent about 24.7 minutes of an A40 ($0.25). Six use 29.3 minutes ($0.30). These sums exclude setup, rejects and the extra crop predictions. The three closed rentals used an estimated $4.316 including earlier experiments. Treat the agreement scores as development checks. Repeated comparisons on those same four photos can influence choices. They remain distinct from the final two cast holdouts.

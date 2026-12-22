@@ -70,6 +70,12 @@ export function parse(query){
     }else if(k==='step'){
       if(!/^(?:[1-9]|10)$/.test(v))throw Error('Invalid orbit step')
       s.step=Number(v)
+    }else if(k==='fitCount'){
+      if(!['4','5','6','10'].includes(v))throw Error('Unknown camera count')
+      s.fitCount=Number(v)
+    }else if(k==='window'){
+      if(!['body','face','hands','feet'].includes(v))throw Error('Unknown score region')
+      s.window=v
     }else if(k==='looks'){
       if(!/^[a-f0-9]{64}$/.test(v))throw Error('Invalid wardrobe key')
       s.looks=v
@@ -93,8 +99,8 @@ export function parse(query){
   if(!regions.includes(s.region)||[s.a,s.b,s.set].some(k=>k!==undefined&&!/^[a-f0-9]{64}$/.test(k))||
     (s.a===undefined)!==(s.b===undefined))throw Error('Invalid reference key or region')
   if((s.mx!=null)!=(s.my!=null)||(s.mx!=null&&!['a','b'].includes(s.on)))throw Error('Incomplete mark')
-  if(s.step&&!s.orbit)throw Error('Choose an orbit report')
-  if(s.orbit&&[...q.keys()].some(k=>!['orbit','step'].includes(k)))throw Error('Conflicting orbit views')
+  if((s.step||s.fitCount||s.window)&&!s.orbit)throw Error('Choose an orbit report')
+  if(s.orbit&&[...q.keys()].some(k=>!['orbit','step','fitCount','window'].includes(k)))throw Error('Conflicting orbit views')
   if(s.looks&&(s.batch||s.set||s.a||s.study||s.on||s.tab&&!['faces','fit','changes','neck'].includes(s.tab)))throw Error('Invalid wardrobe view')
   if(s.batch&&(s.set||s.a||s.study||s.on))throw Error('Conflicting review modes')
   if(s.maps&&(!s.batch||!['surface','shift'].includes(s.tab)))throw Error('Coverage maps need a matching gallery')

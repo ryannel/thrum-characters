@@ -63,6 +63,8 @@ Check **Coverage gaps** or **Open seams** for gaps between pixel centres, **Join
 
 ## Decide whether to advance
 
+For a closed body, compare [the camera trials](http://127.0.0.1:5204/references/?orbit=1c72c41fa0a535d7910ac94c2ee53552279254d2fc24dd00c4f0fbc261fb092e&window=feet) on the same unused photos. Audit the exported geometry with `THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_intersections.py BUILD`. Check the counts of crossing pairs, affected triangles and visible reverse faces. A closed mesh can still intersect itself. The test excludes coplanar contact and shared edges.
+
 Call a view unresolved if there is an unexplained extra contour, open join, lost relief or wrong outline. One bad angle blocks a clean result even when other views improve. Preserve the raw step and record the smallest failing comparison. Repeat on a contrasting head and at the preceding step before attributing a flaw to a specific merge. The same script must work without named anatomy fixes, individual thresholds or a warped reference.
 
 For a new candidate check the earlier cameras again with unchanged calibration. A locked step promises unchanged earlier hits. A joined surface can move them, so report both gains and losses. Check the original sheet for pose or expression changes where the maps disagree. On a low view, a closed eyelid does not describe the open eye in the front. Keep the whole capture in the comparison and identify which data the fit withheld. Leave likeness, unresolved gaps and the limits of the evidence explicit.

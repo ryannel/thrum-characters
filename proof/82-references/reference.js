@@ -2294,10 +2294,99 @@ async function showOrbit(current){
   const intro=put(header,'div')
   put(intro,'p','ORLA   /   H3 IMAGE   /   DEVELOPMENT STUDY','eyebrow')
   put(intro,'h1','How many views does the body need?')
-  put(intro,'p','Use six for the first shape fit. Keep ten for visibility and colour checks. A closed fit still moves the front, and the wrist and toe shapes need work.')
+  const shortlist=report.shortlist
+  if(!shortlist&&(s.window||s.fitCount))throw Error('Choose a study with regional scores')
+  put(intro,'p',shortlist?
+    'Five is the smallest promising rough fit. Six improves normal agreement. All ten help assess colour. Feet and hidden surfaces remain uncertain.':
+    'Use six for the first shape fit. Keep ten for visibility and colour checks. A closed fit still moves the front, and the wrist and toe shapes need work.')
   const action=put(header,'nav')
-  link(action,'Open the sculpt ↗',sculpt(order.closed[n],selected))
+  const openSculpt=link(action,'Open the sculpt ↗',sculpt(order.closed[n],selected))
   link(action,'Original photos ↗',compare('orbitSelected','Front','L 45'))
+  if(shortlist){
+    const {trials,held,focus}=shortlist
+    const options=[4,5,6,10]
+    const windows={body:'Whole body',face:'Face',hands:'Hands',feet:'Feet'}
+    const alias=count=>shortlist.aliases[count+' views · Guarded']
+    if(options.some(count=>!trials[count]?.fits?.head||!held[count]?.regions||!alias(count)))
+      throw Error('Incomplete camera comparison')
+    const experiment=put(root,'div',null,'orbit-split shortlist')
+    const panel=put(experiment,'div',null,'orbit-panel')
+    const heading=put(panel,'div',null,'orbit-switch')
+    const scoreTable=put(panel,'table')
+    const caption=put(scoreTable,'caption')
+    const columns=put(put(scoreTable,'thead'),'tr')
+    for(const name of ['Views','Outline','Depth','Normals','Check'])put(columns,'th',name)
+    const body=put(scoreTable,'tbody')
+    const description=put(panel,'p')
+    const inspect=put(experiment,'div',null,'orbit-panel')
+    inspect.setAttribute('aria-live','polite')
+    const section=(title,body)=>{
+      const box=put(inspect,'section')
+      put(box,'h2',title)
+      put(box,'p',body)
+      return put(box,'nav')
+    }
+    const explain={
+      body:'All four extra photos were left out of fitting. Scores show silhouette overlap, then agreement within 20 mm and 25°. These are predictions on the same fictional person.',
+      face:'The central face uses the front photo at a finer scale. A clearer eyelid in front can still disagree with another plane of the face.',
+      hands:'The front controls finger gaps. Reverse normals come from a registered crop. Hands can overlap the thigh. Thickness and the wrist join are estimated.',
+      feet:'Each window covers the ankle, heel and toes. One foot can hide the other. The toes and the underside have the weakest support.'
+    }
+    const controls=[]
+    for(const [key,name] of Object.entries(windows)){
+      const b=button(heading,name,()=>{s.window=key;save();drawFinalists()})
+      controls.push([key,b])
+    }
+    function drawFinalists(){
+      const count=s.fitCount||focus,region=s.window||'body'
+      const {fits,health}=trials[count]
+      const branch=count<6?shortlist.short:order
+      const names=branch.locked.slice(0,count).map(o=>o.view)
+      const active=names.map(name=>cameras.find(v=>v.name===name))
+      const mask=names.reduce((acc,name)=>acc|(1<<source.names.indexOf(name)),0)
+      const near={face:{z:6,x:.003,y:-.393},hands:{z:6,x:.33,y:.03},feet:{z:4,y:.374},body:{}}
+      const v=region==='hands'?2:0
+      openSculpt.href=sculpt(fits.guarded,fits.head,v,near[region])
+      openSculpt.textContent='Inspect '+count+' views ↗'
+      for(const [k,b] of controls)b.setAttribute('aria-pressed',String(region===k))
+      caption.textContent=windows[region]+' on four unused photographs'
+      const values=options.map(k=>region==='body'?trials[k].fits.head.average:held[k].regions[region].average)
+      const best=[0,1,2].map(j=>Math.max(...values.map(r=>r[j])))
+      body.replaceChildren()
+      options.forEach((value,i)=>{
+        const row=put(body,'tr',null,value===count?'picked':'')
+        const b=button(put(row,'td'),value,()=>{s.fitCount=value;save();drawFinalists()},value===count)
+        b.title='Inspect '+value+' views'
+        values[i].forEach((q,j)=>put(row,'td',pct(q),q===best[j]?'high':''))
+        const other=value===count?(count===5?6:5):count
+        const zoom={body:{},hands:{z:3,x:.2,y:.04},feet:{z:4,y:.38},face:{z:5,y:-.393}}
+        link(put(row,'td'),'vs '+other+' ↗',sculpt(alias(value),alias(other),0,zoom[region]))
+      })
+      description.textContent=explain[region]
+      inspect.replaceChildren()
+      const pick=section(count+' views  ·  '+span(active)+' on successful captures',names.join(' → '))
+      link(pick,'Hollow vs closed ↗',sculpt(branch.locked[count-1],fits.head,v,near[region]))
+      link(pick,'Compare colour coverage ↗',subsets(mask,1023))
+      link(pick,'Support ↗',sculpt(fits.guarded,fits.head,v,{...near[region],mode:'support'}))
+      const reverse=Object.values(health.head.reverse).reduce((a,b)=>a+b,0)
+      const warnings=reverse?' Review '+num(reverse)+' reverse-facing pixels.':''
+      const fixes=section('What changed during fitting?',
+        'Intersecting triangle pairs fell from '+num(health.standard.pairs)+' to '+num(health.head.pairs)+'.'+warnings+
+        ' Closing the surface loses '+num(fits.head.lost)+' front pixels. Median depth change is '+fits.head.medianMm.toFixed(1)+' mm.')
+      link(fixes,'Intersections ↗',sculpt(fits.standard,fits.guarded,0,{z:4,y:.374}))
+      link(fixes,'Rear hand ↗',sculpt(fits.guarded,fits.hand,2,near.hands))
+      link(fixes,'Eyelids ↗',sculpt(fits.hand,fits.head,0,near.face))
+      if(fits.smooth)link(fixes,'Smoothing alone ↗',sculpt(fits.smooth,fits.hand,2,near.hands))
+      const choice=section('Why these cameras?',
+        'We screened '+num(shortlist.survey.count)+' combinations on a 12 mm grid. The three-view mesh had extra holes. A second front oblique helped the feet. Five drops the right profile. Six and ten use the original order.')
+      link(choice,'3 vs 5 ↗',sculpt(shortlist.short.closed[3],shortlist.short.closed[5],1))
+      link(choice,'First two steps ↗',sculpt(shortlist.short.locked[0],shortlist.short.locked[1],1))
+      link(choice,'Original study ↗',url({orbit:shortlist.parent}))
+    }
+    drawFinalists()
+    put(root,'h2','Original ten-step sequence')
+    put(root,'p','Select a camera to inspect its contribution and verify the earlier views. These steps precede the local corrections above.')
+  }
   const strip=put(root,'div',null,'orbit-strip')
   const visit=step=>{s.step=step;save();updateStep()}
   const buttons=cameras.map((c,i)=>{
@@ -2315,7 +2404,7 @@ async function showOrbit(current){
   const parts=put(root,'div',null,'orbit-split')
   const cost=put(parts,'div',null,'orbit-panel')
   const picked=put(parts,'div',null,'orbit-panel')
-  const table=put(cost,'table')
+  const table=put(cost,'table',null,'original-scores')
   put(table,'caption','Four unused photographs')
   const heading=put(put(table,'thead'),'tr')
   for(const name of ['Views','Outline','Depth','Normals','Fit'])put(heading,'th',name)

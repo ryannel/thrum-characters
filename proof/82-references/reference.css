@@ -230,6 +230,18 @@ article:first-child .cut{color:var(--gold)}
 #orbit tr.picked{background:#1b3333}
 #orbit .orbit-cost{background:var(--panel);padding:14px 18px;border-radius:8px}
 #orbit .orbit-cost p{max-width:none;flex-basis:100%}
+#orbit .orbit-switch{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+#orbit .shortlist .orbit-panel{background:var(--panel)}
+#orbit .shortlist .orbit-panel:first-child{background:#121f22}
+#orbit .shortlist button[aria-pressed=true]{color:var(--mint);border-color:#5a9c8d;background:#213e3a}
+#orbit .shortlist .orbit-switch button{font-size:13px;padding:6px 9px}
+#orbit .shortlist td{padding-top:6px;padding-bottom:6px}
+#orbit .shortlist nav{row-gap:7px}
+@media(min-width:701px){
+  body:has(#orbit:not([hidden])) header{gap:11px}
+  body:has(#orbit:not([hidden])) #people{flex:1;min-width:0;gap:6px;flex-wrap:nowrap;overflow-x:auto}
+  body:has(#orbit:not([hidden])) #people a{margin:0;white-space:nowrap;flex-shrink:0;padding:7px}
+}
 @media(max-width:980px){
   #orbit .orbit-strip{grid-template-columns:repeat(5,minmax(0,1fr))}
   #orbit .orbit-focus,#orbit .orbit-split{grid-template-columns:1fr}

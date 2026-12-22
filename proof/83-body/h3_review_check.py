@@ -14,8 +14,27 @@ def orbit(page,args,path):
     """Exercise the saved camera, step navigation and compact layouts."""
     page.wait_for_selector('#orbit .orbit-strip button')
     controls=page.locator('#orbit .orbit-strip button')
-    if controls.count()!=10 or page.locator('#orbit tbody tr').count()!=7:
+    if controls.count()!=10 or page.locator('#orbit .original-scores tbody tr').count()!=7:
         raise ValueError('Missing angles or closure scores')
+    if page.locator('#orbit .shortlist').count():
+        if page.locator('#orbit .shortlist tbody tr').count()!=4:
+            raise ValueError("Missing camera finalists")
+        selected=page.locator('#orbit .shortlist tr.picked button')
+        if selected.inner_text()!=args.get('fitCount',['5'])[0]:
+            raise ValueError("Missing selected trial")
+        if 'window' in args and args['window'][0]!='body':
+            if not page.locator('#orbit .shortlist caption').inner_text().lower().startswith(args['window'][0]):
+                raise ValueError("Wrong scores")
+        original=page.url
+        page.locator('.orbit-switch button').nth(2).click()
+        page.locator('#orbit .shortlist tbody tr button').nth(2).click()
+        state=parse_qs(urlsplit(page.url).query)
+        if state['fitCount']!=['6'] or state['window']!=['hands']:
+            raise ValueError("Unshareable selection")
+        page.reload(wait_until='networkidle')
+        if selected.inner_text()!='6' or 'Hands' not in page.locator('#orbit .shortlist caption').inner_text():
+            raise ValueError("Lost selection on reload")
+        page.goto(original,wait_until='networkidle')
     expected=int(args.get('step',['6'])[0])
     if controls.nth(expected-1).get_attribute('aria-pressed')!='true':
         raise ValueError('Wrong restored camera')
@@ -30,7 +49,7 @@ def orbit(page,args,path):
     test=2 if expected!=2 else 8
     controls.nth(test-1).click()
     href=parse_qs(urlsplit(page.url).query)
-    if href!={'step':[str(test)],'orbit':args['orbit']}:
+    if href!=dict(args,step=[str(test)]):
         raise ValueError('Step not shareable')
     page.reload(wait_until='networkidle')
     if controls.nth(test-1).get_attribute('aria-pressed')!='true':

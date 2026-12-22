@@ -286,12 +286,24 @@ def main():
     if not args.candidate:
         if read(PIN)!=dict(schema=1,report=token,source=signature):
             raise ValueError("Wrong orbit signature")
+        # A reviewed extension can be the gallery entry while this original
+        # experiment remains separately shareable and replayable.
+        extension=HERE/'orbit-shortlist.json'
+        accepted={token}
+        if extension.exists() and read(extension).get('parent')==token:
+            candidate=read(extension)['report']
+            if (bank.REVIEW/(candidate+'.json')).is_file():
+                extra=read(h3_replay.verify_blob(bank.REVIEW,candidate+'.json'))
+                if extra.pop('shortlist',{}).get('parent')==token and extra==report:
+                    accepted.add(candidate)
         if args.check:
-            if read(bank.REVIEW/'catalog.json')['orla']['h3-'+STUDY].get('results')!=token:
+            if read(bank.REVIEW/'catalog.json')['orla']['h3-'+STUDY].get('results') not in accepted:
                 raise ValueError("Run the offline replay to restore the gallery link")
         else:
             with bank.updating(bank.REVIEW/'catalog.json') as catalog:
-                catalog['orla']['h3-'+STUDY]['results']=token
+                entry=catalog['orla']['h3-'+STUDY]
+                if entry.get('results') not in accepted:
+                    entry['results']=token
     print(URL+token,flush=True)
     print("Verified in",round(time.perf_counter()-start,1),"seconds",flush=True)
 

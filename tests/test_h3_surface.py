@@ -19,6 +19,7 @@ with patch.object(sys,'path',[str(FOLDER),str(FOLDER.parents[1]/'pipeline'),*sys
     import h3_palm as palm
     import h3_check_regions as local_scores
     import h3_clearance as clearance
+    import h3_shortlist as shortlist
     from h3_cameras import Camera, orbit
     from depth.shell import surface
 
@@ -226,6 +227,21 @@ class Lens(unittest.TestCase):
 
 
 class IndependentAudit(unittest.TestCase):
+    def test_select_nested_winners_and_reject_a_different_family(self):
+        order=shortlist.read(shortlist.CONTRACT)['order']
+        rank={str(i):dict(outline=[k]) for i,k in enumerate([37,45,61,317,319],3)}
+        self.assertEqual(shortlist.shorter(order,rank),
+                         ['front','left45','rear','left','right45','high','right'])
+        rank['5']['outline']=[55]
+        with self.assertRaises(ValueError):
+            shortlist.shorter(order,rank)
+
+    def test_shortlist_pin_resolves_the_same_parent_as_the_full_sequence(self):
+        study=shortlist.read(shortlist.RESULT)
+        self.assertEqual(study['parent'],shortlist.read(shortlist.PIN)['report'])
+        self.assertRegex(study['report'],'^[a-f0-9]{64}$')
+        self.assertNotEqual(study['report'],study['parent'])
+
     def test_first_triangle_depth_and_empty_counts_are_separate(self):
         k="a@2"
         frame=dict(count=1,empty=4,first="id",depth="z")
