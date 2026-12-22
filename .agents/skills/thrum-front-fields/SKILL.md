@@ -9,6 +9,10 @@ Keep the approved, covered exposure fixed. Confirm its digest, native dimensions
 
 ## Compare alternatives
 
+Use [the camera controls](../../../proof/83-body/LENS.md) when depth slopes and normals diverge towards the feet. Preserve the reference plane. Carry the prior heights into each proposed camera unchanged before resolving the surface. Keep separate first-hit tests for each projection. A focal length inferred from predicted XYZ describes the model’s own camera. Check a reserved part of the frame and count grazing rays before trusting it.
+
+In **Quality → Both**, count success on the same rays at 1 mm and 5°. Keep original directions and both depth readings. The original prediction contributes to the four-offset mean. [A periodic error](../../../proof/83-body/BALANCE.md) can survive even when every height reloads exactly. Compare the lower lid in clay and a [finger contact](../../../proof/83-body/DIGITS.md) in free orbit. The best whole-front percentage can flatten a crease. Count dropped measurements even when an apparent toe turns out to be floor shadow.
+
 For a [Studio front](../../../proof/83-body/REVISED-FRONT.md#studio-replay), compare one and four offsets at the same camera. Check the original depth and normal scores and the withheld regions separately. Reopen **Save set → Build first hollow** from the kept Detail capture after collecting all arrays. A restored photo or a matching silhouette alone cannot validate a surface. Measure new landmarks on each new take. Keep the archived colour probes specific to their original photo.
 
 For [the revised first hollow](../../../proof/83-body/REVISED-FRONT.md), start at **Orla · Front study → Compare → Quality**. Check **Compare forehead** and **Compare eyelid**. The first pair tests colour bias, the second tests loss of a visible fold. Select spots from colour alone before loading the mesh. Keep a dense whole-frame prediction as a second check on fine local directions. Reserve wider windows until after export. Check depth against the original and the four-offset estimate separately. A bound on incident pixel edges applies only to the original grid.

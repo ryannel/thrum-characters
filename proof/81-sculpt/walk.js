@@ -87,6 +87,7 @@ function frontWorkflow(report,run){
     if(ref&&(!order.includes(ref.method)||methods[ref.method].build!==ref.build))
       throw Error('Different mesh in sampling control')
   }
+  if(front.optics)checkOptics(front)
   if(front.relief)checkRelief(front)
   if(front.edges)checkEdges(front)
   if(front.balance)checkBalance(front)
@@ -152,11 +153,35 @@ export function coverView(front,part){
     changes:false,err:'',crop:false,conflict:false,raw:false,panel:'',pin:false}
 }
 
-function checkRelief({order,methods,wider,relief,sensors,choice,contradictions,balance}){
+function checkOptics({order,optics:o,methods,relief,balance}){
+  const c=o.camera
+  if(![.5,1].includes(o.factor)||!digest(o.parallelReport)||o.parallelMethod!=='fingers'||
+     !methods.body||!methods.narrow||!methods.detail||!balance||!relief||
+     !(o.focal>0)||!Number.isFinite(o.focal)||!Number.isFinite(c?.scale)||!(c.scale>0)||
+     !Number.isFinite(c.inverse_distance)||Math.abs(o.factor*c.scale/o.focal-c.inverse_distance)>1e-7||
+     c.center?.length!==2||!c.center.every(Number.isFinite)||
+     ![o.parallelPx,o.pinholePx].every(x=>x?.length===2&&x.every(y=>Number.isFinite(y)&&y>=0))||
+     !Number.isSafeInteger(o.held)||o.held<1||Object.keys(o.charts??{}).length!==order.length)
+    throw Error('Invalid alternative front camera')
+  for(const part of ['all','toes']){
+    const q=o.slopes?.[part]
+    if(!Number.isSafeInteger(q?.count)||q.count<1||q.count>o.held||
+       ![q.parallel,q.candidate].every(a=>Number.isFinite(a)&&a>=0&&a<=180))
+      throw Error('Missing camera slope check')
+  }
+  for(const name of order){
+    const a=o.charts[name],r=balance[name]
+    if(!a||!r||!digest(a.fitted)||!digest(a.intended)||a.valid!==methods[name].valid-r.measuredMissing||
+       !Number.isFinite(a.maxUm)||a.maxUm<0||a.maxUm>2||!Number.isSafeInteger(a.changed)||
+       a.changed<0||a.changed>a.front)throw Error('Missing projection check')
+  }
+}
+
+function checkRelief({order,methods,wider,relief,sensors,choice,contradictions,balance,optics}){
   const count=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max
   const n=relief.selectedXY?.length
   if(!wider||!n||!count(n,relief.proposed)||relief.image!==sensors.source||
-     !digest(relief.report)||!methods.confirm||(!balance&&choice!=='confirm')||!methods.locally||!methods.joint||
+     !digest(relief.report)||(!optics&&(!methods.confirm||(!balance&&choice!=='confirm')||!methods.locally||!methods.joint))||
      Object.keys(relief.methods??{}).length!==order.length||
      sensors.size?.length!==2||!sensors.size.every(x=>Number.isSafeInteger(x)&&x>0))
     throw Error('Invalid front probe source')
@@ -190,11 +215,11 @@ export function probeView(front,part){
     x=a+mean(0)*(c-a)/768
     y=b+mean(1)*(d-b)/1024
     z=19
-    versus='locally'
+    versus=front.optics?'detail':'locally'
   }else if(part==='lid'){
     ;[x,y]=relief.lids.leftLower
     z=23
-    versus='joint'
+    versus=front.optics?'body':'joint'
   }else throw Error('Missing probe')
   return {run:front.choice,page:'sculpt',before:true,versus,mode:'clay',source:'source',light:35,
     region:'head',x:x/w-.5,y:y/h-.5,z,yaw:0,pitch:0,mx:null,my:null,cause:'',note:'',
@@ -256,6 +281,10 @@ export function checkRecord(flow,index,row,anchor){
      row.diagnostic.stage.view!==step.name||!digest(s.family)||!Array.isArray(s.control)||
      row.frames.length!==count+s.control.length||!row.glb?.match(/^[0-9a-f]{64}\.glb$/))
     throw Error('This export does not belong to the requested step')
+  const optics=flow.front?.optics
+  if(optics&&(JSON.stringify(optics.camera)!==JSON.stringify(row.frames[0].camera)||
+      JSON.stringify(optics.charts[flow.run])!==JSON.stringify(row.diagnostic.chart)))
+    throw Error('The saved projection or camera changed')
   const wider=flow.front?.wider??flow.front?.consistency
   if(wider&&wider[flow.run].mesh!==row.glb)
     throw Error('Window checks use a different mesh')

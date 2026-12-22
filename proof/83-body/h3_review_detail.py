@@ -11,6 +11,7 @@ from PIL import Image
 from h3_body import Camera, HERE, RAW, read
 from h3_local_relief import extra
 from depth.rays import face_geometry
+from depth.section import Portrait, raster_camera
 from raster import raster
 
 REGIONS = dict(head=("_head", "head"), hand0=("_hand", "hand"),
@@ -28,7 +29,8 @@ def crop_camera(frame, size, box, shape):
             cw*fh != ch*fw or (r-x)*h != (b-y)*w):
         raise ValueError("Incompatible crop and registered camera")
     zoom = w/(r-x)
-    return Camera(**frame["camera"]).resample(cw/fw*zoom, (x*zoom, y*zoom))
+    model = Portrait if "inverse_distance" in frame["camera"] else Camera
+    return model(**frame["camera"]).resample(cw/fw*zoom, (x*zoom, y*zoom))
 
 
 def directions(points):

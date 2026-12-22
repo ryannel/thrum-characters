@@ -57,7 +57,10 @@ def score(cache,item,tests,photo,check,*,projection=None):
     frame=row["frames"][0]
     if frame["job"]!=photo.meta["job"] or any(frame[k]!=x for k,x in photo.view.record().items()):
         raise ValueError("Check original sensor and fitted camera")
-    if check:
+    if check and hasattr(photo.view.camera,"inverse_distance"):
+        from h3_sensor_file import check as verify_sensor
+        verify_sensor(photo.view,item,projection)
+    elif check:
         target=np.load(HOME/"work"/row["solver"]/"field.npy",allow_pickle=False)
         view = photo.view
         if projection is not None:
@@ -71,7 +74,7 @@ def score(cache,item,tests,photo,check,*,projection=None):
     result,windows={},{}
     for part,t in tests.items():
         camera=detail.crop_camera(frame,SIZE,t.box,t.mask.shape)
-        hit,_,_=detail.raster(camera.project(mesh.xyz),mesh.faces,*t.mask.shape[::-1])
+        hit,_,_=detail.raster_camera(camera,camera.project(mesh.xyz),mesh.faces,*t.mask.shape[::-1])
         stats,labels=detail.inspect(t.mask,t.whole[0],t.local[0],hit,normals)
         colors=np.array([[12,19,23],[105,154,151],[255,193,81]],np.uint8)
         ok,png=cv2.imencode(".png",colors[labels][:,:,::-1])

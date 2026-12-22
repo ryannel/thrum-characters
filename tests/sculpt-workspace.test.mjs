@@ -385,7 +385,7 @@ test('one exposure compares both hands and both feet against the same wider sens
   assert.throws(()=>workflow(report,'clean'))
 })
 
-test('face comparisons reopen at the measured pixels and reject reassigned probes',()=>{
+function measuredFront(order=['previous','joint','locally','confirm'],choice='confirm'){
   const project=structuredClone(alternatives),front=project.front
   const images={depth:hash(4)+'.png',normal:hash(5)+'.png',slope:hash(6)+'.png'}
   const sensors={source:hash(1),order:['four'],size:[4000,6000],
@@ -395,7 +395,7 @@ test('face comparisons reopen at the measured pixels and reject reassigned probe
   const relief={report:hash(1),image:sensors.source,methods:{},offsetChecks:[{},constraint],
     proposed:3,selectedXY:[[4,5],[6,7]],box:[1000,0,2536,2048],lids:{leftLower:[1800,800]}}
   project.studies.orbitSelectedDetail=hash(6)
-  Object.assign(front,{order:['previous','joint','locally','confirm'],choice:'confirm',methods:{},
+  Object.assign(front,{order,choice,methods:{},
     sensors,relief,samples:hash(7),wider:{},contradictions:[{},constraint]})
   for(const [i,name] of front.order.entries()){
     const build=hash(i+1),mesh=hash(4-i)+'.glb'
@@ -404,16 +404,6 @@ test('face comparisons reopen at the measured pixels and reject reassigned probe
       ['head','hand0','hand1','foot0','foot1'].map(id=>[id,win]))}
     relief.methods[name]={build,mesh,spots:{centre:{n:2,median:.2,negative:1}},
       height:{valid:12,missing:0,original:{within1:1},offset:{within1:8}},eyes:{leftLower:{degrees:17}}}
-  }
-  const flow=workflow(project,'confirm')
-  const source=parseWalk('?walk='+hash(9)+'&run=confirm&mode=clay',flow,0)
-  for(const [id,vs,px,py] of [['forehead','locally',1011,13],['lid','joint',1800,800]]){
-    const next={...source,...probeView(front,id)}
-    const state=parseWalk(walkURL(next),flow,0)
-    assert.equal(state.versus,vs)
-    assert.equal(state.before,true)
-    assert.ok(Math.abs((state.x+.5)*4000-px)<.01)
-    assert.ok(Math.abs((state.y+.5)*6000-py)<.01)
   }
   const reading={Upper:null,Waist:null,Lower:null}
   const views=Object.fromEntries(Object.keys(reading).map(k=>[k,{x:0,y:0,z:5}]))
@@ -424,6 +414,53 @@ test('face comparisons reopen at the measured pixels and reject reassigned probe
     t.both=[1,5,10]
     front.edges.models[name]={build:t.build,mesh,readings:reading}
     front.balance[name]={...t,mesh,offset:[8,10,12],allThree:[1,4,10],worstXY:[8,77],worstMm:12}
+  }
+  return project
+}
+
+test('camera comparisons check projection, held slopes and exported depths together',()=>{
+  const project=measuredFront(['previous','body','detail','narrow'],'narrow'),front=project.front
+  const camera={scale:1024,inverse_distance:.25,center:[30,42]}
+  const slope={count:50,parallel:8,candidate:2}
+  const charts={}
+  front.optics={camera,charts,factor:.5,focal:2048,parallelReport:hash(1),parallelMethod:'fingers',
+    held:70,slopes:{toes:slope,all:slope},parallelPx:[4,7],pinholePx:[1,3]}
+  for(const k of front.order){
+    front.balance[k].measuredMissing=0
+    charts[k]={valid:12,fitted:hash(7),intended:hash(8),maxUm:.62,changed:5,front:14}
+  }
+  const flow=workflow(project,'narrow'),r=sheet('narrow')
+  r.frames[0].camera=camera
+  r.diagnostic.chart=charts.narrow
+  checkRecord(flow,1,r)
+  for(const key of ['lid','forehead']){
+    const spot=probeView(front,key)
+    assert.equal(spot.versus,key==='lid'?'body':'detail')
+  }
+  for(const mutate of [o=>o.camera.inverse_distance=.2,o=>o.factor=.3,o=>o.slopes.toes.count=80,
+    o=>o.charts.narrow.maxUm=2.1,o=>o.charts.body.valid=9,o=>delete o.charts.previous]){
+    const bad=structuredClone(project)
+    mutate(bad.front.optics)
+    assert.throws(()=>workflow(bad,'narrow'))
+  }
+  for(const mutate of [q=>q.frames[0].camera.center[0]=29,q=>q.diagnostic.chart.maxUm=.33]){
+    const bad=structuredClone(r)
+    mutate(bad)
+    assert.throws(()=>checkRecord(flow,1,bad))
+  }
+})
+
+test('face comparisons reopen at the measured pixels and reject reassigned probes',()=>{
+  const project=measuredFront(),front=project.front
+  const flow=workflow(project,'confirm')
+  const source=parseWalk('?walk='+hash(9)+'&run=confirm&mode=clay',flow,0)
+  for(const [id,vs,px,py] of [['forehead','locally',1011,13],['lid','joint',1800,800]]){
+    const next={...source,...probeView(front,id)}
+    const state=parseWalk(walkURL(next),flow,0)
+    assert.equal(state.versus,vs)
+    assert.equal(state.before,true)
+    assert.ok(Math.abs((state.x+.5)*4000-px)<.01)
+    assert.ok(Math.abs((state.y+.5)*6000-py)<.01)
   }
   const combined=workflow(project,'confirm')
   const url='?walk='+hash(9)+'&run=confirm&mode=errors&err=both&qa='+front.methods.confirm.quality+'&band=1'

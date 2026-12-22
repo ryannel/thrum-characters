@@ -16,7 +16,7 @@ from h3_front_resolution import summary
 from h3_native_audit import at_pixels
 from h3_window_audit import core_pixels
 from h3_capture_fit import resize
-from h3_review_detail import crop_camera,raster,Camera
+from h3_review_detail import crop_camera,raster_camera
 from depth.rays import face_geometry
 
 PIN=HERE/"feather-relief.json"
@@ -76,8 +76,8 @@ def examine(item,photo,other,test,selection):
     if any(frame[k]!=x for k,x in photo.view.record().items()):
         raise ValueError("Check the locked front camera")
     cam=crop_camera(frame,SIZE,test.box,test.mask.shape)
-    hit,_,z=raster(cam.project(mesh.xyz),mesh.faces,*test.mask.shape[::-1])
-    normals=face_geometry(mesh.xyz,mesh.faces)[0] @ Camera(**frame["camera"]).R.T
+    hit,_,z=raster_camera(cam,cam.project(mesh.xyz),mesh.faces,*test.mask.shape[::-1])
+    normals=face_geometry(mesh.xyz,mesh.faces)[0] @ photo.view.camera.R.T
     valid=hit>=0
     if not core_pixels(valid,16)[selection].all():
         raise ValueError("Missing spot control")

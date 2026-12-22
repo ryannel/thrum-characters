@@ -42,7 +42,12 @@ def replay(study=None):
     if candidates.keys() & methods.keys() or not projections.keys()<=candidates.keys():
         raise ValueError("Check prior methods and proposed outlines")
     methods.update(candidates)
+    return compare(cache,photo,solver,plan,pins,book,base,relief,methods,wider,projections,
+                   candidates,choice,previous["report"],include_choice=study is not None)
 
+
+def compare(cache, photo, solver, plan, pins, book, base, relief, methods, wider, projections,
+            candidates, choice, baseline, *, include_choice=True):
     # Admit wider checks only after all of the new files have been exported.
     with np.load(solver.folder/"samples/samples.npz",allow_pickle=False) as data:
         tests = {k:audit.controls.prepare(solver.folder,data,plan,k) for k in audit.detail.REGIONS}
@@ -75,9 +80,9 @@ def replay(study=None):
         r["spots"] = m["spots"]["centre"]
         r["eyes"] = {p:v["degrees"] for p,v in m["eyes"].items()}
         r["edges"] = table["edges"]["models"][k]["readings"]
-    out = dict(schema=1,source=previous["input"],samples=token,baseline=previous["report"],
+    out = dict(schema=1,source=plan["image"],samples=base["samples"],baseline=baseline,
                report=report,methods=results)
-    if study is not None:
+    if include_choice:
         out.update(choice=choice)
     return out
 

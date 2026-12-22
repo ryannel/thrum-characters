@@ -329,7 +329,7 @@ export async function workspace(query,fail,qualityPin){
     stages=flow.stages
     packageKey=trial().quality
     lastRay=null
-    const out={...s,run,...extra}
+    const out={...s,...extra,run}
     out.qa=out.err||out.panel||out.conflict?packageKey:''
     if(run==='previous')out.before=false
     else if(out.before&&out.versus===run)out.versus=s.run
@@ -1196,10 +1196,15 @@ export async function workspace(query,fail,qualityPin){
   }
   function faceEvidence(root){
     const r=front.relief,{locally,confirm,joint}=r.methods
-    const local=locally.spots.centre,kept=confirm.spots.centre
+    const local=(front.optics?r.methods.detail:locally).spots.centre
+    const kept=(front.optics?r.methods.narrow:confirm).spots.centre
     const lid=row=>row.eyes.leftLower.degrees.toFixed(1)+'°'
     el(root,'h3',front.balance?'How much facial detail survives?':'Why keep Supported turns?')
-    el(root,'p','Local directions put a small dent under '+local.negative+' of '+local.n+
+    if(front.optics){
+      el(root,'p','At '+local.n+' dark forehead spots, Long reach gives '+local.negative+
+        ' small dents and Short reach gives '+kept.negative+'. Across the same 12 pixels of the lower lid, the surface turns '+
+        lid(r.methods.body)+' with Body only and '+lid(r.methods.narrow)+' with Short reach.')
+    }else el(root,'p','Local directions put a small dent under '+local.negative+' of '+local.n+
       ' dark spots on the forehead. Requiring a turn in the full frame cuts that to '+kept.negative+
       '. The lower lid still bends '+lid(confirm)+' across 12 pixels, up from '+lid(joint)+' in the first combined fit.')
     if(front.balance){
@@ -1212,7 +1217,7 @@ export async function workspace(query,fail,qualityPin){
       button(bar,title,()=>{
         $('inspector').close()
         const out=probeView(front,id)
-        chooseMethod(front.balance&&flow.run!==out.versus?flow.run:front.choice,out)
+        chooseMethod(front.balance&&flow.run!=='previous'&&flow.run!==out.versus?flow.run:front.choice,out)
       })
     }
     el(root,'p','These are checks for colour leaking into shape. The photograph cannot verify individual pores.')
@@ -1264,10 +1269,30 @@ export async function workspace(query,fail,qualityPin){
       })
     }
   }
+  function lensChecks(root){
+    const o=front.optics,chart=o.charts[flow.run]
+    const group=el(root,'details',null,'coverCheck')
+    el(group,'summary','Camera · '+(o.factor===1?'full':'half')+' estimated perspective')
+    el(group,'p','The predicted 3D points fit a pinhole camera better than parallel rays. On '+
+      number(o.held)+' points outside the fit, the median projection error fell from '+
+      o.parallelPx[0].toFixed(2)+' to '+o.pinholePx[0].toFixed(2)+' px at the full estimate. The real lens is unknown.')
+    el(group,'p','These trials use '+(o.factor===1?'the full estimate':'half the estimated perspective')+
+      '. Parallel heights keeps the earlier depths in this camera. The other trials solve the surface again.')
+    for(const [id,title] of [['all','Whole front'],['toes','Toes']]){
+      const q=o.slopes[id]
+      info(group,title+' · slope mismatch',q.parallel.toFixed(1)+'° → '+q.candidate.toFixed(1)+'°')
+    }
+    el(group,'p','Median disagreement between repeated depth slopes and predicted normals on the reserved points, from parallel rays to this camera. The export shifts depth by at most '+
+      chart.maxUm.toFixed(3)+' µm on the fitted grid.')
+    const next={...s,walk:o.parallelReport,run:o.parallelMethod,mode:'clay',page:'sculpt',panel:'',
+      before:false,changes:false,pin:false,err:'',conflict:false,qa:'',mx:null,my:null,cause:'',note:''}
+    link(group,'Open this crop in the original parallel camera ↗',walkURL(next)).className='samplingLink'
+  }
   function frontQuality(){
     const root=drawer('Front quality')
     el(root,'h3','Front remains open','warning')
-    el(root,'p','Each trial uses the same camera. Scores include every valid sample, even when a triangle misses. Select a score to inspect its errors.')
+    const setting=front.optics?(front.optics.factor===1?'full estimated perspective':'half the estimated perspective'):'the same camera'
+    el(root,'p','Each trial uses '+setting+'. Scores include every valid sample, even when a triangle misses. Select a score to inspect its errors.')
     const controls=el(root,'nav',null,'bands')
     for(const [i,d] of limits.depth.entries()){
       const b=button(controls,d+' / '+limits.normal[i],()=>commit({band:i}))
@@ -1306,6 +1331,7 @@ export async function workspace(query,fail,qualityPin){
           'All measured points remain on the surface.'))
       }
       depthChecks(root)
+      if(front.optics)lensChecks(root)
     }else{
       el(root,'p','Whole front · '+number(trial().valid)+' valid rays. The outline includes unsupported edges. Normals come from the first visible triangle.')
     }
