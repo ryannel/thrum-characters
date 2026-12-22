@@ -243,6 +243,9 @@ def selections():
 
 
 def prepare(**params):
+    if params.get("source") == "image":
+        import h3_drive_images
+        return h3_drive_images.plan(**params)
     locks()
     args = options(**params)
     view = args["view"]
@@ -289,6 +292,9 @@ def signed_plan(name):
     plan = read(path / "plan.json")
     if plan.get("schema") != SCHEMA:
         raise ValueError("Older preview. Prepare the inputs again.")
+    if name.startswith("drive_image_"):
+        import h3_drive_images
+        return h3_drive_images.plan(saved=name,**plan["options"])
     spec = plan["study"]
     args = options(**plan["options"])
     view = args["view"]
@@ -332,7 +338,8 @@ def verified(name, *, maps=False, received=None):
     plan = signed_plan(name)
     path = received or folder(name)
     record = read(path / "receipt.json")
-    if (record["variant"] != name or record["design"] != h3.DESIGN or record["study"] != plan["study"]
+    design = None if plan["study"]["view"]=="image" else h3.DESIGN
+    if (record["variant"] != name or record["design"] != design or record["study"] != plan["study"]
             or record["inputs"] != plan["inputs"] or record["size"] != plan["study"]["size"]
             or record["seed"] != plan["study"]["seed"] or record["modelLock"] != plan["files"]["h3-models.json"]
             or record["extensions"] != plan["files"]["h3-turn-models.json"]

@@ -22,7 +22,7 @@ OFFERS = {
     "A100": ("NVIDIA A100 80GB PCIe","CA-MTL-3",2.09),
 }
 REMOTE = control.REMOTE
-ONLINE = {"quote", "start", "status", "renew", "install", "recover", "delete",
+ONLINE = {"offers", "rent", "quote", "start", "status", "renew", "install", "recover", "delete",
           "render", "measure", "collect", "progress", "interrupt", "dismiss"}
 
 
@@ -62,7 +62,7 @@ def snapshot(*, live=False):
         req = d.read(session / "requested.json")
         result.update(name=req["name"], state="Recover", session=session.name, active=pending(session),
                       cap=req.get("allocationUSD",control.FRONT_CAP),gpu=req.get("gpu","NVIDIA A40"),
-                      site=req.get("site","CA-MTL-1"))
+                      site=req.get("site","CA-MTL-1"),manualMinutes=req.get("manualMinutes"))
         if (session / "pod.json").exists():
             result.update(state="Verify", pod=d.read(session / "pod.json")["id"])
         if (session / "billing.json").is_file():
@@ -75,7 +75,7 @@ def snapshot(*, live=False):
     try:
         result["ledger"] = h3_active.snapshot(base=d.HOME.parent, live=live)
         prior=pod_spend.estimate(d.HOME.parent)
-        result["eligible"] = eligible(prior)
+        result["eligible"] = not session and not result["ledger"].get("open")
         if not session:
             result["cap"]=allowance(prior)
     except (ValueError, KeyError) as err:
@@ -90,17 +90,21 @@ def registered(session):
     if (session/"requested.json").exists():
         req=d.read(session/"requested.json")
         if (req.get("gpu")!=offer["gpu"] or req.get("site")!=offer["site"] or
-                req.get("allocationUSD")!=offer["cap"] or not 0<req["rate"]<=offer["rate"]):
+                req.get("manualMinutes")!=offer.get("manualMinutes") or
+                req.get("allocationUSD")!=offer.get("cap") or not 0<req["rate"]<=offer["rate"]):
             raise ValueError("Check accepted pod, rate and budget")
     previous = control.ROOT, control.TAKES, control.MEASUREMENTS
     settings=control.GPU,control.DC,control.LIMIT,control.FRONT_CAP
+    old_minutes = control.MANUAL_MINUTES
+    control.MANUAL_MINUTES = offer.get("manualMinutes")
     control.ROOT = session
-    control.GPU,control.DC,control.LIMIT,control.FRONT_CAP=offer["gpu"],offer["site"],offer["rate"],offer["cap"]
+    control.GPU,control.DC,control.LIMIT,control.FRONT_CAP=offer["gpu"],offer["site"],offer["rate"],offer.get("cap",control.FRONT_CAP)
     control.TAKES = {**control.TAKES, "drive": session}
     control.MEASUREMENTS = (*control.MEASUREMENTS, session)
     try:
         yield
     finally:
+        control.MANUAL_MINUTES = old_minutes
         control.ROOT, control.TAKES, control.MEASUREMENTS = previous
         control.GPU,control.DC,control.LIMIT,control.FRONT_CAP=settings
 
@@ -111,7 +115,23 @@ def allowance(prior):
     return max(0,min(pod_spend.FRONT_CAP, math.floor(100*prior["remainingUSD"])/100))
 
 
+def gpu_label(gpu):
+    name = gpu.removeprefix("NVIDIA ").removeprefix("GeForce ")
+    if name.startswith("RTX "):
+        return " ".join(name.split()[:3 if name.startswith("RTX PRO ") else 2])
+    return name.split()[0].split("-")[0]
+
+
 def validate_offer(offer):
+    if "manualMinutes" in offer:
+        minutes = offer["manualMinutes"]
+        if (type(minutes) is not int or minutes != offer["minutes"] or not 15 <= minutes <= 120
+                or not offer["gpu"].startswith("NVIDIA ") or not re.fullmatch(r"[A-Z0-9-]+", offer["site"])
+                or not 0 < offer["rate"] < math.inf or "cap" in offer
+                or offer["confirm"] != "Rent " + gpu_label(offer["gpu"])
+                or offer["hourly"] != offer["rate"] + control.DISK * pod_spend.MONTHLY / 720):
+            raise ValueError("Check GPU, price and timed stop")
+        return
     label=offer.get("label")
     if label not in OFFERS:
         raise ValueError("Refresh the quote")
@@ -156,6 +176,51 @@ def balance():
     if not eligible(prior):
         raise ValueError("Restore the closed Orla ledger and check the remaining allocation before renting")
     return prior
+
+
+def manual(action, minutes, ticket, confirm):
+    """Interactive rentals have their own receipts. A quote never reserves stock."""
+    from h3_locations import offers
+    if current():
+        raise ValueError("Use the existing Studio pod or end that rental first.")
+    if type(minutes) is not int or not 15 <= minutes <= 120:
+        raise ValueError("Choose an automatic stop between 15 and 120 minutes.")
+    file = d.HOME / "manual-offers.json"
+    if action == "offers":
+        choices = []
+        for row in offers(*control.catalog(), minimum=24):
+            if row["diskGBMonthUSD"] > pod_spend.MONTHLY:
+                continue
+            gpu = row["gpu"]
+            rate = row["gpuUSD"]
+            label = gpu_label(gpu)
+            choices.append(dict(gpu=gpu, site=row["site"], label=label, stock=row["stock"],
+                                vram=row["vramGB"], rate=rate, hourly=rate + control.DISK * pod_spend.MONTHLY/720,
+                                minutes=minutes, manualMinutes=minutes, confirm="Rent " + label,
+                                code=secrets.token_hex(16), time=control.now().isoformat()))
+        choices.sort(key=lambda o:(o["vram"]<48,o["hourly"]))
+        d.put(file, d.encode(choices), replace=True)
+        if not choices:
+            raise ValueError("No Secure NVIDIA GPUs with 24 GB or more and supported disk pricing are available. Refresh stock later.")
+        return dict(offers=choices)
+    choices = d.read(file) if file.is_file() else []
+    selected = next((o for o in choices if o["code"] == ticket), None)
+    if not selected or not 0 <= (control.now()-datetime.fromisoformat(selected["time"])).total_seconds() < 300:
+        raise ValueError("Refresh GPU availability and check the new price.")
+    validate_offer(selected)
+    if confirm != selected["confirm"] or selected["minutes"] != minutes:
+        raise ValueError("Confirm the chosen machine and stop time.")
+    # Recheck hardware, location, stock and price before consuming the ticket.
+    if not any(r["gpu"] == selected["gpu"] and r["site"] == selected["site"]
+               and r["gpuUSD"] == selected["rate"] and r["diskGBMonthUSD"] <= pod_spend.MONTHLY
+               for r in offers(*control.catalog(), minimum=24)):
+        raise ValueError("Stock or price changed. Refresh the GPU list and choose again. No pod rented.")
+    session = d.HOME / "pods" / secrets.token_hex(8)
+    d.put(session/"accepted.json", d.encode(selected))
+    file.rename(session/"quotes.json")
+    with registered(session):
+        control.create(max_rate=selected["rate"])
+    return dict(message="Rental verified. Check startup to connect to your GPU.")
 
 
 def placement(action, ticket, confirm):
@@ -294,6 +359,8 @@ def check_task(session, phase, job, inspected, confirm):
     receipt = path / (phase + ".json")
     if receipt.exists() or (path / ("fields.json" if phase == "measure" else "receipt.json")).exists():
         raise ValueError("Already requested. Check progress or review the saved result.")
+    if phase == "measure" and plan["study"]["view"] == "image":
+        raise ValueError("Use a full body capture for maps")
     if phase == "render":
         if confirm != plan["graph"]:
             raise ValueError("Confirm the exact preview before sending these pictures")
@@ -323,7 +390,8 @@ def start_task(link, session, phase, plan, detail=False, offsets=False):
         hashes.update(extra)
     if phase == "render":
         link.call("test ! -e " + job)
-        link.send([path / "inputs" / k for k in plan["study"]["guides"]], "ComfyUI/input/")
+        if plan["study"]["guides"]:
+            link.send([path / "inputs" / k for k in plan["study"]["guides"]], "ComfyUI/input/")
         hashes.update({"ComfyUI/input/" + k: v for k, v in plan["inputs"].items()})
     else:
         # A previous pod may have shut down between colour and geometry.
@@ -420,11 +488,13 @@ def dismiss(link, session, confirm):
     return "Failed attempt retained. Prepare a different take or delete the pod."
 
 
-def run(action, *, session=None, ticket="", confirm="", job=None, inspected=None, discard=False, detail=False, offsets=False):
+def run(action, *, minutes=120, session=None, ticket="", confirm="", job=None, inspected=None, discard=False, detail=False, offsets=False):
     if os.getenv("THRUM_OFFLINE") or action not in ONLINE:
         raise ValueError("Online pod actions are disabled")
     if type(offsets) is not bool or offsets and (action != "measure" or detail is not True):
         raise ValueError("Choose extra windows to include the four depth offsets")
+    if action in ("offers", "rent"):
+        return manual(action, minutes, ticket, confirm)
     if action in ("quote", "start"):
         return placement(action, ticket, confirm)
     path = current()

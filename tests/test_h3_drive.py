@@ -51,7 +51,7 @@ class Provider:
     def request(self, method, path, body=None):
         self.calls.append((method, path))
         if (method, path) == ("GET", "catalog/gpus"):
-            return dict(gpus=[dict(id=controller.GPU, secure=True, price=dict(secure=.59))])
+            return dict(gpus=[dict(id=controller.GPU, secure=True, manufacturer="NVIDIA", memory=48, price=dict(secure=.59))])
         if method == "GET" and path.startswith("catalog/datacenters"):
             return dict(dataCenters=[dict(id=controller.DC, podDiskPrice=dict(containerDiskPerGbMonth=.10),
                         gpuAvailability=[dict(id=controller.GPU, availability="MEDIUM")])])
@@ -108,7 +108,8 @@ class Transport:
             else:
                 (local / "image.png").write_bytes(png(tuple(plan["study"]["size"])))
             record = dict(variant=name, study=plan["study"], inputs=plan["inputs"], seed=plan["study"]["seed"],
-                          design=d.h3.DESIGN, sha256=d.h3.digest(local / "image.png"), seconds=1.5,
+                          design=None if plan["study"]["view"]=="image" else d.h3.DESIGN,
+                          sha256=d.h3.digest(local / "image.png"), seconds=1.5,
                           graph=d.h3.digest(local / "graph.json"), size=plan["study"]["size"],
                           modelLock=plan["files"]["h3-models.json"], extensions=plan["files"]["h3-turn-models.json"])
             (local / "receipt.json").write_bytes(d.encode(record))
@@ -253,6 +254,8 @@ class Notebook(unittest.TestCase):
         with self.assertRaises(ValueError):
             d.reference("face", "../outside")
         face = d.add_reference("face", data, True)
+        drive.local("add",dict(role="face",orla=True,content=data,filename="private/studio head.png"))
+        self.assertEqual(drive.state()["referenceNames"][face],"studio head.png")
         self.assertNotIn(b"remove me", d.reference("face", face).read_bytes())
         with self.assertRaises(FileNotFoundError):
             d.reference("pose", face)
@@ -290,6 +293,65 @@ class Notebook(unittest.TestCase):
             self.launch(plan)
         self.assertEqual(self.provider.calls, calls)
         self.assertEqual(len(self.link.sent), 1)
+
+    def test_manual_rental_is_separate_from_agent_spend(self):
+        # Even with an exhausted research allowance, the owner can choose a rental.
+        past = self.base / "orbit"
+        obj = d.read(past/"billing.json")
+        (past/"billing.json").write_bytes(d.encode(dict(obj,cost=20)))
+        old = pod_spend.estimate(self.base)
+        self.assertLess(old["remainingUSD"],0)
+        choice, = self.online("offers",minutes=45)["offers"]
+        self.assertFalse(any(m=="POST" for m,_ in self.provider.calls))
+        self.assertEqual(choice["gpu"],controller.GPU)
+        args = dict(ticket=choice["code"],confirm=choice["confirm"])
+        with self.assertRaises(ValueError):
+            self.online("rent",minutes=120,**args)
+        with self.assertRaises(ValueError):
+            self.online("rent",minutes=45,ticket="old",confirm=choice["confirm"])
+        with self.assertRaises(ValueError):
+            self.online("rent",minutes=45,ticket=choice["code"],confirm="Rent H100")
+        self.online("rent",minutes=45,**args)
+        folder = pods.current()
+        req = d.read(folder/"requested.json")
+        self.assertEqual(req["manualMinutes"],45)
+        self.assertEqual(datetime.fromisoformat(req["stopAt"])-datetime.fromisoformat(req["requested"]),
+                         timedelta(minutes=45))
+        self.assertIsNone(controller.MANUAL_MINUTES)
+        with self.assertRaises(ValueError):
+            self.online("rent",minutes=45,**args)
+        self.online("status",session=folder.name)
+        self.assertEqual(self.provider.pod["stopAt"],req["stopAt"])
+        self.assertEqual(sum(m=="POST" for m,_ in self.provider.calls),1)
+        self.online("delete",session=folder.name,confirm=req["name"])
+        after = pod_spend.estimate(self.base)
+        self.assertTrue(after["verifiedClosed"])
+        self.assertEqual(old["remainingUSD"],after["remainingUSD"])
+
+    def test_image_preview_collection_and_reuse_as_front_face(self):
+        options = dict(kind="head", prompt="Clothed adult portrait", source="image", refs=[],
+                       seed=12345, resolution="draft", shape="Square")
+        plan = d.prepare(**options)
+        self.assertEqual(plan["study"]["guides"],[])
+        self.assertFalse(self.provider.calls)
+        self.rent()
+        self.launch(plan)
+        self.online("collect",session=self.session)
+        job = plan["job"]
+        self.assertEqual(drive.review(job)["review"]["view"],"image")
+        with self.assertRaisesRegex(ValueError,"body capture"):
+            self.online("measure",session=self.session,job=job)
+        digest = drive.local("as_face",dict(key=job))["reference"]
+        new = d.prepare(source="local",face_ref=digest)
+        self.assertEqual(new["inputs"]["local.png"],d.h3.digest(d.folder(job)/"image.png"))
+        more = d.prepare(**dict(options,refs=[job,digest],shape="Wide",kind="sheet"))
+        self.assertEqual(more["inputs"],dict.fromkeys(["ref1.png","ref2.png"],digest))
+        self.assertEqual(d.signed_plan(more["job"]),more)
+        with self.assertRaisesRegex(ValueError,"picture number"):
+            d.prepare(**dict(options,prompt="Use <Picture 1>"))
+        (d.folder(more["job"])/"inputs/ref2.png").write_bytes(png())
+        with self.assertRaisesRegex(ValueError,"Changed image plan"):
+            d.signed_plan(more["job"])
 
     def test_quote_recovery_status_and_confirmed_delete(self):
         offer = self.online("quote")["quote"]

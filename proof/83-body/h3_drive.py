@@ -14,8 +14,9 @@ from PIL import Image
 
 import h3_drive_plan as d
 import h3_drive_pod as pods
+import h3_drive_images as art
 
-LOCAL = {"open", "guide", "prepare", "review", "select", "export", "replay", "restore", "add", "hollow"}
+LOCAL = {"recipe", "as_face", "pictures", "open", "guide", "prepare", "review", "select", "export", "replay", "restore", "add", "hollow"}
 LABELS = {"signed.png": "Approved sheet", "panel.png": "Approved front", "detail.png": "Native crop",
           "pose.png": "Pose + camera", "front.png": "Selected covered front",
           "local.png": "Local Orla face"}
@@ -37,19 +38,20 @@ def list_takes():
         if not d.JOB.fullmatch(name):
             continue
         entry = d.read(path)
-        if entry.get("schema") != d.SCHEMA or entry.get("options", {}).get("source") not in d.SOURCES:
+        if entry.get("schema") != d.SCHEMA or entry.get("options", {}).get("source") not in (*d.SOURCES, "image"):
             continue
         view = entry["study"]["view"]
         fields = ["fields.json", "measure.json", "receipt.json", "render.json", "plan.json"]
         step = next(i for i, f in enumerate(fields) if (path.parent / f).exists())
-        shots.append(dict(job=name, view=view, label=d.LABEL[view], resolution=entry["options"]["resolution"], step=step))
+        shots.append(dict(job=name, view=view, label=art.KINDS[entry["options"]["kind"]] if view=="image" else d.LABEL[view], resolution=entry["options"]["resolution"], step=step))
     return shots
 
 
 def state(*, live=False):
     local_refs = {role: sorted(p.stem for p in (d.HOME / "references" / role).glob("*.png")
                                if d.KEY.fullmatch(p.stem)) for role in ("face", "pose")}
-    return dict(pod=pods.snapshot(live=live), takes=list_takes(), kept={k: v["job"] for k, v in d.selections().items()},
+    names = d.HOME / "references/names.json"
+    return dict(referenceNames=d.read(names) if names.exists() else {},pod=pods.snapshot(live=live), takes=list_takes(), kept={k: v["job"] for k, v in d.selections().items()},
                 references=local_refs,
                 sets=[p.stem for p in sorted((d.HOME / "sets").glob("*.json"), key=lambda p:p.stat().st_mtime, reverse=True)])
 
@@ -58,7 +60,8 @@ def opening():
     from h3_drive_review import EXAMPLES
     poses = [dict(id=k, label=d.LABEL[k], angle=list(a), optional=k not in d.VIEWS) for k, a in d.CAMERAS.items()]
     saved = {k:v for k,v in EXAMPLES.items() if (d.HOME.parent / "realism" / k / "receipt.json").is_file()}
-    return dict(views=poses, sources=d.SOURCES, sizes=d.SIZES, defaults=d.options(), examples=saved,
+    last = d.HOME/"previews.json"
+    return dict(last=d.read(last) if last.is_file() else {}, views=poses, sources=d.SOURCES, imageSizes=art.SIZES, originals=art.NAMES, sizes=d.SIZES, defaults=d.options(), examples=saved,
                 models={k:v["repo"] for k,v in d.read(d.h3.HERE/"h3-turn-models.json").items()
                         if k in {"normal","pose","pointmap"}})
 
@@ -70,7 +73,13 @@ def preview(plan):
     pics = []
     for i, key in enumerate(plan["study"]["guides"], 1):
         path = root / "inputs" / key
-        picture = thumb(path, f"{i} · " + LABELS[key], 850, 440)
+        label = LABELS.get(key,"Reference")
+        if plan["study"]["view"]=="image":
+            ref = plan["options"]["refs"][i-1]
+            label = art.NAMES.get(ref, "Local · "+ref[-8:])
+        if key == "local.png":
+            label = {art.HEAD:"Dedicated head", art.PORTRAIT:"Original portrait"}.get(plan["inputs"][key],label)
+        picture = thumb(path, f"{i} · " + label, 850, 440)
         name = cache.blob(path.read_bytes(), "png")
         if name != plan["inputs"][key] + ".png":
             raise ValueError("Reference changed while preparing the preview")
@@ -79,7 +88,19 @@ def preview(plan):
     return dict(plan=plan, images=pics)
 
 
+def picture(path, caption):
+    from h3_drive_review import bank
+    key = bank.Cache(bank.BANK,False).blob(path.read_bytes(),"png")
+    return dict(thumb(path,caption,850,440),url="http://127.0.0.1:5204/references/data/"+key)
+
+
 def review(job):
+    if job.startswith("drive_image_"):
+        plan = d.verified(job)
+        path = d.folder(job)/"image.png"
+        info = dict(job=job, view="image", example=False, mapped=False, warning=None,
+                    prompt=plan["study"]["prompt"],size=plan["study"]["size"],links={})
+        return dict(review=info, images=[picture(path, art.KINDS[plan["options"]["kind"]])])
     import h3_drive_review as inspector
     report = inspector.publish([job])
     if not report["example"]:
@@ -91,11 +112,33 @@ def review(job):
     return dict(review=report, images=images)
 
 
+def remember_name(digest, label):
+    # Only display a local basename. No client-supplied path is ever opened.
+    if not isinstance(label,str) or not label.strip():
+        return
+    clean = Path(label.replace(chr(92), "/")).name
+    path = d.HOME/"references/names.json"
+    saved = d.read(path) if path.exists() else {}
+    saved[digest] = "".join(c for c in clean if c.isprintable())[:72]
+    d.put(path,d.encode(saved),replace=True)
+
+
 def local(action, params):
     if action == "open":
         return opening()
+    if action == "recipe":
+        key = params["key"]
+        return dict(recipe=art.recipe(key), images=[picture(art.original(k),art.NAMES[k]) for k in ("portrait",key)])
+    if action == "as_face":
+        digest = art.as_face(params["key"])
+        remember_name(digest,art.NAMES.get(params["key"],"Saved image "+params["key"][-8:]))
+        return dict(reference=digest,role="face",message="Updated picture 3 locally. The approved sheet is unchanged.")
+    if action == "pictures":
+        return dict(images=[picture(art.original(k),f"{i} · "+art.NAMES.get(k,"Reference"))
+                            for i,k in enumerate(params["refs"],1)])
     if action == "add":
-        digest = d.add_reference(**params)
+        digest = d.add_reference(**{k:v for k,v in params.items() if k!="filename"})
+        remember_name(digest,params.get("filename"))
         role = params["role"]
         return dict(role=role, reference=digest, images=[thumb(d.reference(role, digest), "Local Orla " + role)],
                     message="Saved only on this computer. Prepare inputs to review the new picture in place.")
@@ -103,10 +146,15 @@ def local(action, params):
         view = params["view"]
         return dict(images=[thumb(d.pose(view, params.get("pose_ref", "")), d.LABEL[view])],
                     angle=d.CAMERAS[view], description=d.ANGLES[view])
-    if action == "prepare":
-        return preview(d.prepare(**params))
-    if action == "restore":
-        return preview(d.signed_plan(params["job"]))
+    if action in ("prepare","restore"):
+        plan = d.prepare(**params) if action=="prepare" else d.signed_plan(params["job"])
+        result = preview(plan)
+        last = d.HOME/"previews.json"
+        recent = d.read(last) if last.is_file() else {}
+        role = "images" if plan["study"]["view"]=="image" else "camera"
+        recent[role] = plan["job"]
+        d.put(last,d.encode(recent),replace=True)
+        return result
     if action == "review":
         return review(params["job"])
     if action == "hollow":

@@ -101,10 +101,7 @@ def snapshot(base=costs.BASE, live=False):
             # Keep closure and admission tied to the original receipts.
             latest_rows = {r["session"]:r for r in rows}
             pods = [latest_rows.get(r["session"],r) for r in ledger["pods"]]
-            total = sum(r["estimate"] for r in pods)
-            ledger.update(pods=pods,active=sum(r["state"]=="RUNNING" for r in rows),
-                          estimateUSD=round(total,4),remainingUSD=round(ledger["capUSD"]-total,4),
-                          throughStopsUSD=round(sum(r["untilStop"] for r in pods),4))
+            ledger.update(costs.totals(pods,ledger["capUSD"],closed=False))
         return dict(ledger,open=rows,latest=latest)
     except (OSError, KeyError, TypeError) as err:
         raise ValueError("Check local RunPod receipts before starting another job.") from err

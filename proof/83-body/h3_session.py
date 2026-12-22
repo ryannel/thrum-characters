@@ -33,6 +33,7 @@ MEASUREMENTS = (FRONT, NATIVE, RESPONSE, *ISOLATED, URGT)
 ART = CACHE.parent / "turn"
 GPU, DC = "NVIDIA A40", "CA-MTL-1"
 DISK, LIMIT, HOURS = 180, .59, 2
+MANUAL_MINUTES = None  # Only inside a confirmed Studio placement.
 MAX_MINUTES = 235   # includes the requested matched rear comparison
 RESERVE = .14       # leave more than 13 minutes of stop/transfer contingency at $0.615/h
 REMOTE = "/root/orla"
@@ -61,6 +62,8 @@ def read(path):
 
 def lease(start, current):
     if ROOT == TAKES.get("drive"):
+        if MANUAL_MINUTES is not None:
+            return current + timedelta(minutes=MANUAL_MINUTES)
         # Use the same price and remaining-allocation limits quoted in Studio.
         return min(current + timedelta(hours=HOURS), start + timedelta(minutes=drive_limit(FRONT_CAP,LIMIT)))
     if ROOT == URGT and GPU == "NVIDIA H100 80GB HBM3":
@@ -78,6 +81,8 @@ def drive_limit(allowance, max_rate):
 
 def remaining_deadline(start, cost):
     """Keep earlier session charges and storage inside the same permission."""
+    if ROOT == TAKES.get("drive") and MANUAL_MINUTES is not None:
+        return lease(start, now())
     if ROOT == ORBIT or ROOT in MEASUREMENTS:
         allowance = FRONT_CAP if ROOT in MEASUREMENTS else ORBIT_CAP
         seconds = int(3600 * (allowance - RESERVE) / (float(cost) + DISK * MONTHLY / 720))
@@ -129,7 +134,11 @@ def create(*, max_rate=LIMIT):
     ROOT.mkdir(mode=0o700, parents=True, exist_ok=True)
     if (ROOT / "requested.json").exists():
         raise FileExistsError("One request only. Use recover for a lost response.")
-    if ROOT in MEASUREMENTS:
+    manual = ROOT == TAKES.get("drive") and MANUAL_MINUTES is not None
+    if manual:
+        if type(MANUAL_MINUTES) is not int or not 15 <= MANUAL_MINUTES <= 120:
+            raise ValueError("Choose a stop between 15 and 120 minutes")
+    elif ROOT in MEASUREMENTS:
         prior=estimate()
         if (not prior["verifiedClosed"] or prior["capUSD"]!=CAP+ORBIT_CAP
                 or prior["remainingUSD"]<FRONT_CAP):
@@ -156,7 +165,9 @@ def create(*, max_rate=LIMIT):
         req["site"] = DC
     if ROOT==ORBIT:
         req["allocationUSD"]=ORBIT_CAP
-    if ROOT in MEASUREMENTS:
+    if manual:
+        req["manualMinutes"] = MANUAL_MINUTES
+    elif ROOT in MEASUREMENTS:
         req["allocationUSD"]=FRONT_CAP
     if lease(start,start)>remaining_deadline(start,price):
         raise RuntimeError("Insufficient funds for the initial lease")
@@ -226,7 +237,10 @@ def _verify(active=False, renew=False, *, fit=False, single=None):
     p = read(ROOT / "pod.json")
     if ROOT==ORBIT and p.get("allocationUSD")!=ORBIT_CAP:
         raise ValueError("Check study allocation")
-    if ROOT in MEASUREMENTS and p.get("allocationUSD")!=FRONT_CAP:
+    if ROOT == TAKES.get("drive") and MANUAL_MINUTES is not None:
+        if p.get("manualMinutes") != MANUAL_MINUTES:
+            raise ValueError("Check Studio rental duration")
+    elif ROOT in MEASUREMENTS and p.get("allocationUSD")!=FRONT_CAP:
         raise ValueError("Check front allocation")
     path = "pods/" + p["id"]
     data = api("GET", path)

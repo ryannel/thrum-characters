@@ -75,10 +75,16 @@ def estimate(base=BASE):
             computeHourly=float(b["cost"]),diskGB=gb,diskHourly=round(rate-float(b["cost"]),6),
             hourly=round(rate,6),estimate=round(charges,5),stopAt=b["stopAt"] if running else None,
             timerMinutes=round(remaining/60,1),untilStop=round(charges+rate*remaining/3600,5)))
-    total=sum(x["estimate"] for x in items)
+
     cap=CAP
     for row in items:
-        if row["session"]=="orbit":
+        if row["session"].startswith("drive/pods/") and "manualMinutes" in (receipt:=load(base/row["session"]/"pod.json")):
+            minutes=receipt["manualMinutes"]
+            if (type(minutes) is not int or not 15<=minutes<=120 or
+                    load(base/row["session"]/"requested.json").get("manualMinutes")!=minutes):
+                raise ValueError("Check manual Studio receipt")
+            row["manualMinutes"]=minutes
+        elif row["session"]=="orbit":
             cap+=ORBIT_CAP
             row.update(allocationUSD=ORBIT_CAP, availableUSD=round(ORBIT_CAP-row["estimate"],4))
         elif row["session"] in SENSORS or row["session"].startswith("drive/pods/"):
@@ -88,10 +94,16 @@ def estimate(base=BASE):
                 if not 0<allowance<=FRONT_CAP:
                     raise ValueError("Check notebook rental allocation")
             row.update(allocationUSD=allowance, availableUSD=round(allowance-row["estimate"],4))
-    return dict(pods=items,active=sum(x["state"]=="RUNNING" for x in items),capUSD=cap,
+    return totals(items,cap,closed=bool(items) and all(x["state"]=="DELETED" for x in items))
+
+
+def totals(items,cap,*,closed):
+    agent=[x for x in items if "manualMinutes" not in x]
+    total=sum(x["estimate"] for x in agent)
+    return dict(pods=items,manualUSD=round(sum(x["estimate"] for x in items if "manualMinutes" in x),4),
+                active=sum(x["state"]=="RUNNING" for x in items),capUSD=cap,
                 estimateUSD=round(total,4),remainingUSD=round(cap-total,4),
-                throughStopsUSD=round(sum(x["untilStop"] for x in items),4),
-                verifiedClosed=bool(items) and all(x["state"]=="DELETED" for x in items))
+                throughStopsUSD=round(sum(x["untilStop"] for x in agent),4), verifiedClosed=closed)
 
 
 def display(data):
@@ -102,6 +114,8 @@ def display(data):
               f'× ${p["hourly"]:.4f}/h including disk · ${p["estimate"]:.3f} · {stamp}')
         if p.get("allocationUSD"):
             print(f'  Session limit · ${p["availableUSD"]:.3f} left of ${p["allocationUSD"]:.2f}')
+    if data.get("manualUSD"):
+        print(f'Manual Studio rentals · ${data["manualUSD"]:.3f} outside the agent allowance')
     print(f'${data["estimateUSD"]:.3f} of ${data["capUSD"]:.2f} · ${data["remainingUSD"]:.3f} left · '
           f'${data["throughStopsUSD"]:.3f} projected at current stops')
     if not data["verifiedClosed"]:

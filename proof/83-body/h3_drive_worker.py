@@ -55,9 +55,19 @@ def execute(name, phase):
             from comfy_script.runtime.node import nodes
             graph = check_graph(name, plan, nodes)
             from PIL import Image
-            with Image.open(Path("ComfyUI/input") / spec["guides"][0]) as body:
-                h3.CROP = (0, 0, *body.size)
+            if spec["guides"]:
+                with Image.open(Path("ComfyUI/input") / spec["guides"][0]) as body:
+                    h3.CROP = (0, 0, *body.size)
+            else:
+                h3.CROP = None
             h3.render(name, graph, spec)
+            if spec["view"] == "image":
+                # The pinned character renderer writes Orla's sheet digest by default.
+                # Independent stills must only claim the inputs actually supplied.
+                receipt = dest / "receipt.json"
+                record = json.loads(receipt.read_bytes())
+                record["design"] = None
+                h3.write(receipt,record)
     print("DRIVE_FINISHED", flush=True)
 
 

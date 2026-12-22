@@ -30,10 +30,10 @@ def rate(value):
     return value if math.isfinite(value) and value >= 0 else None
 
 
-def offers(gpus, sites):
+def offers(gpus, sites, *, minimum=MIN_VRAM):
     """Include alternatives for comparison. Missing data is never free capacity."""
     secure = {g["id"]: g for g in gpus if g.get("secure") is True
-              and (rate(g.get("memory")) or 0) >= MIN_VRAM
+              and (rate(g.get("memory")) or 0) >= minimum
               and g.get("manufacturer") == "NVIDIA"}
     rows = []
     for site in sites:
