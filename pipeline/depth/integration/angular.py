@@ -12,7 +12,7 @@ from scipy.sparse.linalg import spsolve
 from .screened import integrate
 
 
-def direction(gx, gy, axes, *, full=True, knee=.002, gain=18., regularisation=.04):
+def direction(gx, gy, axes, *, full=True, knee=.002, gain=18., regularisation=.04, grazing=0.):
     """Return potential and, optionally, gradient and positive GN curvature.
 
     axes are the target in the two signed slope coordinates and towards
@@ -28,7 +28,7 @@ def direction(gx, gy, axes, *, full=True, knee=.002, gain=18., regularisation=.0
     e = 1 - dot
     a = e/knee
     weight = 1 + gain*a*a/(1 + a*a)
-    r = regularisation*tz**2
+    r = regularisation*tz**2 + grazing*(1-tz)**2
     ex, ey = gx - tx/np.maximum(tz, .1), gy - ty/np.maximum(tz, .1)
     value = e + gain*(e - knee*np.arctan(a)) + .5*r*(ex*ex + ey*ey)
     if not full:
@@ -52,18 +52,29 @@ def cells(domain):
     return ids, np.r_[b,d], np.r_[c,a], np.r_[a,c]
 
 
-def fit(z, n, domain, measured, scale, *, length=.005, passes=6):
+def excess(delta, allowance, unit):
+    """Fourth-power distance outside a depth interval and two derivatives."""
+    over = np.maximum(0.,np.abs(delta)-allowance)
+    r = (over/unit)**2
+    return .25*r*over**2, r*over*np.sign(delta), 3.*r
+
+
+def fit(z, n, domain, measured, scale, *, length=.005, passes=6, original=None, gain=18.):
     """Return signed heights and a monotone solve trace.
 
     z and n include provisional support in the foreground fringe. No new
     support is admitted to measured. The linear screen is just a starting
     point. Its independent edge weights cannot describe coupled slopes.
+    An optional original depth constrains large departures from an individual
+    reading without forcing the surface through its small oscillations.
     """
     if (z.ndim != 2 or domain.shape != z.shape or measured.shape != z.shape or
             domain.dtype != bool or measured.dtype != bool or np.any(measured & ~domain) or
             not measured.any() or n.shape != z.shape+(3,) or not isinstance(passes, int) or
-            passes < 1 or not np.isfinite([length,scale]).all() or min(length,scale) <= 0):
+            passes < 1 or not np.isfinite([length,scale,gain]).all() or gain<0 or min(length,scale) <= 0):
         raise ValueError("Check foreground, range support, directions and pixel pitch")
+    if original is not None and (original.shape!=z.shape or not np.isfinite(original[measured]).all()):
+        raise ValueError("Check original range on measured rays")
     initial = integrate(z, n, domain, scale, .014, step=.05, power=2.,
                         confidence=np.where(measured, 1., .001))
     ids, i, j, k = cells(domain)
@@ -77,7 +88,14 @@ def fit(z, n, domain, measured, scale, *, length=.005, passes=6):
     # First half goes right/up from the triangle corner, second left/down.
     desired[:len(i)//2,:2] *= -1
     area = .5*np.where(seen[i] & seen[j] & seen[k], 1., .25)
-    screen = np.where(seen, .1 + .9*np.sqrt(axes[:,2]), .001)/(scale*length)**2
+    incidence = axes[:,2]
+    guarded = original is not None
+    screen = np.where(seen, .1 + .9*(incidence if guarded else np.sqrt(incidence)),
+                      .001)/(scale*length)**2
+    wall = .25 if guarded else .5
+    if guarded:
+        single = np.where(seen,original[domain],0.).astype(float)*scale
+        guard = 2.5*screen*seen
     rows = np.concatenate([ids,i,i,j,j,k,k])
     cols = np.concatenate([ids,j,k,i,k,i,j])
 
@@ -91,14 +109,23 @@ def fit(z, n, domain, measured, scale, *, length=.005, passes=6):
         delta = current - target
         s, t = scale*.00125, scale*.005
         root = np.sqrt(1 + (delta/s)**2)
-        value = (screen*(s*s*(root-1) + .125*delta**4/(t*t))).sum()
-        terms = direction(current[j]-current[i], current[k]-current[i], desired.T, full=full)
+        value = (screen*(s*s*(root-1) + .25*wall*delta**4/(t*t))).sum()
+        if guarded:
+            cost,gradient,curvature = excess(current-single,scale*.004,t)
+            value += (guard*cost).sum()
+        terms = direction(current[j]-current[i],current[k]-current[i],desired.T,
+                          full=full,gain=gain,grazing=.04 if guarded else 0.)
         if not full:
             return value + (area*terms).sum()
         cost, dx, dy, xx, yy, xy = (area*u for u in terms)
-        g = screen*(1/root + .5*(delta/t)**2)
-        rhs = scatter(g*delta, -dx-dy, dx, dy)
-        diagonal = scatter(g + screen*(delta/t)**2, xx+yy+2*xy, xx, yy)
+        g = screen*(1/root + wall*(delta/t)**2)
+        residual = g*delta
+        diag = g + 2*wall*screen*(delta/t)**2
+        if guarded:
+            residual += guard*gradient
+            diag += guard*curvature
+        rhs = scatter(residual, -dx-dy, dx, dy)
+        diagonal = scatter(diag, xx+yy+2*xy, xx, yy)
         values = np.concatenate([diagonal,-xx-xy,-yy-xy,-xx-xy,xy,-yy-xy,xy])
         hessian = sparse.coo_matrix((values, (rows, cols)), shape=(len(ids),)*2).tocsr()
         return value + cost.sum(), rhs, hessian

@@ -30,7 +30,7 @@ def target(part):
                 z=round(float(np.clip(.55/extent, 1., 10.)), 2))
 
 
-def measure(photo, table, source):
+def measure(photo, table, source, *, projections=None):
     v = photo.view
     blue = pigment(photo.rgb)
     if blue.shape != v.valid.shape or v.valid.dtype != bool:
@@ -48,10 +48,11 @@ def measure(photo, table, source):
                 or item["valid"] != int(v.valid.sum())):
             raise ValueError("Different capture or fit grid")
         hit, _, z = v.render(mesh.xyz, mesh.faces)
-        if not np.array_equal(hit >= 0, v.foreground):
+        expected = (projections or {}).get(key,v.foreground)
+        if not np.array_equal(hit >= 0, expected) or (expected&~v.foreground).any():
             raise ValueError("The projection changed")
         directions = face_geometry(mesh.xyz, mesh.faces)[0] @ v.camera.R.T
-        readings = chords(directions[hit], z, blue, v.valid, parts=parts)
+        readings = chords(directions[hit], z, blue, v.valid & expected, parts=parts)
         for label, obs in observed.items():
             if (readings[label] or {}).get("count") != (obs or {}).get("count"):
                 raise ValueError("Different sampling along an edge")

@@ -110,9 +110,12 @@ function checkBalance({order,methods,balance,wider,relief,edges}){
       counts.every((n,i)=>Number.isSafeInteger(n)&&n>=0&&n<=r.valid&&(!i||n>=counts[i-1]))
     const joint=(a,b,c)=>bands(c)&&c.every((n,i)=>n<=Math.min(a[i],b[i])&&n>=a[i]+b[i]-r.valid)
     if(r?.build!==t.build||r.mesh!==wider[name].mesh||r.valid!==t.valid||
+       (r.measuredMissing??0)!==h.missing||(r.outlineMissing??0)!==(t.first?.missing??0)||
+       h.missing>(r.outlineMissing??0)||
        ['depth','normal','both'].some(k=>JSON.stringify(r[k])!==JSON.stringify(t[k]))||
        !joint(t.depth,t.normal,t.both)||!bands(r.offset)||!joint(t.both,r.offset,r.allThree)||
-       r.offset[0]!==h.offset.within1||!Number.isFinite(r.worstMm)||r.worstMm<0||
+       r.offset[0]!==h.offset.within1||[r.offset,r.normal,r.depth].some(a=>a[2]>r.valid-h.missing)||
+       !Number.isFinite(r.worstMm)||r.worstMm<0||
        r.worstXY?.length!==2||!r.worstXY.every((v,i)=>Number.isSafeInteger(v)&&v>=0&&v<edges.grid[i]))
       throw Error('Invalid simultaneous agreement')
   }

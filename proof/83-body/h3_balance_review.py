@@ -11,10 +11,8 @@ from h3_range_balance import repeated_depth
 from h3_sample_review import (start, front, read_build, read_front, read, HERE, HOME, BANK,
                               Cache, HEIGHT, frames_for, atomic, encode)
 
-FILE = "balance-fit.json"
 
-
-def replay():
+def replay(study=None):
     previous = read(HERE/"feather-samples.json")
     book = read_build(BANK,previous["report"])
     base = book["front"]
@@ -33,8 +31,17 @@ def replay():
         raise ValueError("Mismatched surface controls")
     relief.pop("review")
     relief["methods"] = {k:relief["methods"][k] for k in methods}
-    for key in fit.METHODS:
-        methods[key] = fit.build(cache,photo,solver,frame,pins,evidence,token,key)
+    choice = base["choice"]
+    if study is None:
+        candidates = {key:fit.build(cache,photo,solver,frame,pins,evidence,token,key)
+                      for key in fit.METHODS}
+        projections = {}
+    else:
+        candidates,projections = study.candidates(cache,photo,solver,frame,pins,evidence,token,plan)
+        choice = study.CHOICE
+    if candidates.keys() & methods.keys() or not projections.keys()<=candidates.keys():
+        raise ValueError("Check prior methods and proposed outlines")
+    methods.update(candidates)
 
     # Admit wider checks only after all of the new files have been exported.
     with np.load(solver.folder/"samples/samples.npz",allow_pickle=False) as data:
@@ -46,19 +53,20 @@ def replay():
     other = repeated_depth(solver,photo.view)
     results = {}
     for key,item in methods.items():
-        if key in fit.METHODS:
-            wider[key] = audit.score(cache,item,tests,photo,True)
+        domain = projections.get(key)
+        if key in candidates:
+            wider[key] = audit.score(cache,item,tests,photo,True,projection=domain)
             relief["methods"][key] = probe.examine(item,photo,other,test,selected)
-        r = results[key] = checks.score(cache,photo.view,item,other)
+        r = results[key] = checks.score(cache,photo.view,item,other,projection=domain)
         height = relief["methods"][key]["height"]
         if (height["original"]["within1"]!=r["depth"][0] or height["offset"]["within1"]!=r["offset"][0]
-                or height["missing"] or wider[key]["mesh"]!=r["mesh"]):
+                or height["missing"]!=r.get("measuredMissing",0) or wider[key]["mesh"]!=r["mesh"]):
             raise ValueError("Different hit or detail check")
         print(key,*(round(100*r[k][0]/r["valid"],3) for k in
                     ("depth","normal","both","offset","allThree")),r["worstMm"],flush=True)
 
-    table = dict(base,methods=methods,order=list(methods),wider=wider,relief=relief,balance=results)
-    table["edges"] = edges.measure(photo,table,pins["image.png"])
+    table = dict(base,choice=choice,methods=methods,order=list(methods),wider=wider,relief=relief,balance=results)
+    table["edges"] = edges.measure(photo,table,pins["image.png"],projections=projections)
     report = audit.sealed(Cache(BANK,False),dict(book,front=table))
     for k,r in results.items():
         m = relief["methods"][k]
@@ -67,18 +75,26 @@ def replay():
         r["spots"] = m["spots"]["centre"]
         r["eyes"] = {p:v["degrees"] for p,v in m["eyes"].items()}
         r["edges"] = table["edges"]["models"][k]["readings"]
-    return dict(schema=1,source=previous["input"],samples=token,baseline=previous["report"],
-                report=report,methods=results)
+    out = dict(schema=1,source=previous["input"],samples=token,baseline=previous["report"],
+               report=report,methods=results)
+    if study is not None:
+        out.update(choice=choice)
+    return out
 
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--check", action="store_true")
+    cli.add_argument("--study",choices=["balance","support"],default="balance")
     args = cli.parse_args()
-    measured = replay()
+    study = None
+    if args.study=="support":
+        import h3_supported_fit as study
+    name = args.study+"-fit.json"
+    measured = replay(study)
     if args.check:
-        if measured != read(HERE/FILE):
+        if measured != read(HERE/name):
             raise ValueError("Changed fit or controls")
     else:
-        atomic(front.DEST/FILE,encode(measured))
-    print("http://127.0.0.1:5204/sculpt/?walk="+measured["report"]+"&run=balance&before=1&versus=confirm")
+        atomic(front.DEST/name,encode(measured))
+    print("http://127.0.0.1:5204/sculpt/?walk="+measured["report"]+"&run="+measured.get("choice","balance")+"&before=1&versus=confirm")

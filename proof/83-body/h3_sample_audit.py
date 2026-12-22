@@ -51,7 +51,7 @@ def observations(cache,solver,ranges,source):
                 explanation="Triangle slopes use adjacent samples to the right and below. Colour, camera and the whole-frame normal prediction remain fixed. Scores on exported geometry still use the original single-pass fields.")
 
 
-def score(cache,item,tests,photo,check):
+def score(cache,item,tests,photo,check,*,projection=None):
     token=item["build"]
     row,mesh,_=review.front.restore(item)
     frame=row["frames"][0]
@@ -59,7 +59,12 @@ def score(cache,item,tests,photo,check):
         raise ValueError("Check original sensor and fitted camera")
     if check:
         target=np.load(HOME/"work"/row["solver"]/"field.npy",allow_pickle=False)
-        topology,chart=review.front.verify_geometry(photo.view,mesh,target)
+        view = photo.view
+        if projection is not None:
+            view = review.front.geometry(view,projection,row["diagnostic"]["excluded"])
+            if row["diagnostic"].get("projection")!=view.record()["foreground"]:
+                raise ValueError("Wrong boundary in wider checks")
+        topology,chart=review.front.verify_geometry(view,mesh,target)
         if topology!=row["stats"]["topology"] or chart!=row["diagnostic"]["chart"]:
             raise ValueError("Different GLB or surface projection")
     normals=face_geometry(mesh.xyz,mesh.faces)[0] @ photo.view.camera.R.T

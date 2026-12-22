@@ -60,10 +60,11 @@ def jumps(z, mask, valid):
     return maxima
 
 
-def score(cache, v, item, other):
+def score(cache, v, item, other, *, projection=None):
     row,mesh,_ = front.restore(item)
     hit,_,z = v.render(mesh.xyz,mesh.faces)
-    if not np.array_equal(hit>=0,v.foreground):
+    domain = v.foreground if projection is None else projection
+    if not np.array_equal(hit>=0,domain) or (domain&~v.foreground).any():
         raise ValueError("Changed original foreground")
     normal = face_geometry(mesh.xyz,mesh.faces)[0]
     data,counts = front.quality.classify(v,hit,z,normal,row["stats"]["views"]["Front"])
@@ -80,11 +81,16 @@ def score(cache, v, item, other):
         a,b,c,d = window["box"]
         window["both"] = bands(simultaneous(data[b:d,a:c]))
     item["quality"] = audit.sealed(cache,qa)
-    repeated,offset = front.quality.bins(z[v.valid]-other[v.valid],front.quality.DEPTH)
-    delta = np.abs(z[v.valid]-v.z[v.valid])
-    y,x = np.nonzero(v.valid)
+    seen = v.valid & domain
+    if len(levels)!=int(seen.sum()) or levels.size==0:
+        raise ValueError("Wrong number of scored rays")
+    repeated,offset = front.quality.bins(z[seen]-other[seen],front.quality.DEPTH)
+    delta = np.abs(z[seen]-v.z[seen])
+    y,x = np.nonzero(seen)
     worst = delta.argmax()
-    return dict(build=token,mesh=row["glb"],**counts,both=item["both"],offset=offset,
-                allThree=bands(np.maximum(levels,repeated)),ripple=ripple(z,v.valid),
-                steps=jumps(z,v.foreground,v.valid),bendMetres=round(row["stats"]["bends"]["metres"],5),
+    removed = {} if projection is None else dict(outlineMissing=int((v.foreground&~domain).sum()),
+                                                  measuredMissing=int((v.valid&~domain).sum()))
+    return dict(build=token,mesh=row["glb"],**counts,**removed,both=item["both"],offset=offset,
+                allThree=bands(np.maximum(levels,repeated)),ripple=ripple(z,seen),
+                steps=jumps(z,domain,seen),bendMetres=round(row["stats"]["bends"]["metres"],5),
                 worstMm=round(1000*float(delta[worst]),4),worstXY=[int(x[worst]),int(y[worst])])

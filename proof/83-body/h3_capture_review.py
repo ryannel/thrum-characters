@@ -54,7 +54,16 @@ def classify(cache, token, photo, archive, method):
                 triangles=row["stats"]["topology"]["triangles"])
 
 
-def build(cache,photo,frame,pins,evidence,method,archive,*,solver=solve,trial=None):
+def geometry(view, projection, excluded=0):
+    """Describe only the fit. Scoring always uses the untouched input view."""
+    from dataclasses import replace
+    if (projection.shape!=view.z.shape or projection.dtype!=bool or
+            (projection&~view.foreground).any() or int((view.valid&~projection).sum())!=excluded):
+        raise ValueError("Check original projection and declared exclusions")
+    return replace(view,foreground=projection,valid=view.valid&projection)
+
+
+def build(cache,photo,frame,pins,evidence,method,archive,*,solver=solve,trial=None,projection=None,excluded=0):
     label,note = DEFAULTS[method] if trial is None else trial["description"]
     args = dict(method=method,inputs=pins,frame=frame,code=code(),
                 adapter=digest(HERE/"h3_capture_front.py"),export=digest(HERE/"h3_front_branch.py"))
@@ -62,7 +71,28 @@ def build(cache,photo,frame,pins,evidence,method,archive,*,solver=solve,trial=No
         args["additional"] = trial["dependencies"]
     elif solver is not solve:
         raise ValueError("A new fit requires its own inputs and solver signature")
-    folder,row = cache.stage("Hollow "+method,args,lambda path:export(path,photo,frame,method,solver))
+    if projection is not None:
+        # Keep the original camera, frame, measurement domain and test silhouette.
+        # A proposed outline must declare any measured misses in advance.
+        v = photo.view
+        from dataclasses import replace
+        from h3_front_branch import Surface, compare
+        proposed = replace(photo,view=geometry(v,projection,excluded))
+        args.update(projection=proposed.view.record()["foreground"],scoring=digest(HERE/"h3_capture_review.py"))
+
+    def write(path):
+        if projection is None:
+            return export(path,photo,frame,method,solver)
+        record = export(path,proposed,frame,method,solver)
+        model,_ = Surface.reload(path/"surface.glb")
+        record["stats"]["views"] = quality.checks.measure(model,[v],quality.DEPTH[-1],quality.NORMAL[-1])
+        diagnostic = record["diagnostic"]
+        diagnostic["projection"] = args["projection"]
+        diagnostic["excluded"] = excluded
+        diagnostic["stage"]["after"] = compare(v,model)
+        return record
+
+    folder,row = cache.stage("Hollow "+method,args,write)
     glb = cache.blob(cache.read(folder/"surface.glb"),"glb")
     record = dict(schema=1,subject="orla-front",title="Orla · Front",task="3.1",
                   stage="first-"+method+"-"+folder.name[:16],label=label,note=note,parent=None,

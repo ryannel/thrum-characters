@@ -66,6 +66,40 @@ class AngularIntegration(unittest.TestCase):
                 return angular.direction(*(slopes+t*u[:,None]),axes,full=False)
             np.testing.assert_allclose(derivative,(cost(1.e-6)-cost(-1.e-6))/2.e-6,atol=5.e-9)
 
+    def test_gradients_at_grazing_incidence_and_outside_the_range_interval(self):
+        x = np.array([-12.,-4.,-1.,0.,4.,5.,12.])
+        value,grad,curvature = angular.excess(x,4.,5.)
+        self.assertTrue((curvature>=0).all())
+        self.assertTrue((value[1:5]==0).all())
+        step = 1.e-5
+        plus = angular.excess(x+step,4.,5.)
+        minus = angular.excess(x-step,4.,5.)
+        for k,expected in enumerate([grad,curvature]):
+            np.testing.assert_allclose((plus[k]-minus[k])/(2*step),expected,atol=1.e-9)
+        axes = np.array([[.99,0.],[0.,-.99],[.14,.14]])
+        axes /= np.linalg.norm(axes,axis=0)
+        gx,gy = np.array([4.,1.]),np.array([.25,-3.])
+        def cost(t):
+            return angular.direction(gx+t,gy,axes,full=False,grazing=.04)
+        dx = angular.direction(gx,gy,axes,grazing=.04)[1]
+        np.testing.assert_allclose((cost(step)-cost(-step))/(2*step),dx,atol=1.e-8)
+
+    def test_range_guard_ignores_unsupported_values(self):
+        y,x = np.indices((19,21))
+        z = np.zeros_like(y,dtype=float)
+        m = np.ones_like(y,bool)
+        measured = x>3
+        n = np.broadcast_to([0.,0.,1.],(*z.shape,3))
+        original = np.where(measured,.002,np.nan)
+        q,_ = angular.fit(z,n,m,measured,1100.,original=original)
+        np.testing.assert_array_equal(q,z)
+        original[measured] = .014
+        q,trace = angular.fit(z,n,m,measured,1100.,original=original)
+        self.assertTrue(np.all(np.diff(trace)<0))
+        self.assertTrue(np.all((q[measured]>0)&(q[measured]<.014)))
+        with self.assertRaises(ValueError):
+            angular.fit(z,n,m,m,1100.,original=original)
+
     def test_two_slopes_and_independent_components(self):
         y,x = np.indices((41,50))
         z = (.375*x-.125*y)/1024

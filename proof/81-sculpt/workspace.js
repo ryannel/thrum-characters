@@ -485,7 +485,7 @@ export async function workspace(query,fail,qualityPin){
       sensor()&&sensors.residual?'Depth · red closer, violet farther    /    Angle · gold    /    Brighter means larger error':
       sensor()&&(s.field==='slope'||s.peer==='slope')?'Slopes from adjacent native depth samples':
       sensor()&&s.field==='normal'?'Camera normals · red faces left':
-      s.err==='both'?'Red depth · Gold normal · Purple both miss · Teal both pass':
+      s.err==='both'?'Red depth · Gold normal · Purple both · Blue missing · Teal pass':
       s.err==='depth'?'Red closer · Purple farther · Blue missing · Orange outside':
       s.err==='normal'?'Gold outside tolerance · Blue missing · Orange outside outline':
       windowMap&&channel()==='depth'?'Crop depth · relative range':
@@ -1252,6 +1252,8 @@ export async function workspace(query,fail,qualityPin){
     el(group,'p','We also measured depth four times with the same photo shifted across the model’s grid. Each result was shifted back. The original prediction contributes to the mean.')
     info(group,'Within '+limits.depth[s.band]+' of that mean',areaText(r.offset[s.band]/r.valid))
     info(group,'Both depths and the normal',areaText(r.allThree[s.band]/r.valid))
+    info(group,'Depth misses on the surface',number(r.valid-(r.measuredMissing||0)-r.depth[s.band]))
+    info(group,'Normal misses on the surface',number(r.valid-(r.measuredMissing||0)-r.normal[s.band]))
     if(r.worstMm>0){
       const [mx,my]=r.worstXY.map((v,i)=>(v+.5)/front.edges.grid[i])
       button(group,'Largest depth miss · '+r.worstMm.toFixed(1)+' mm ↗',()=>{
@@ -1295,8 +1297,14 @@ export async function workspace(query,fail,qualityPin){
       }
     }
     if(front.balance){
-      el(root,'p','Both counts points that match depth and direction at once. The entire front has '+
-        number(trial().valid)+' measured points. The outline matches '+areaText(trial().outline)+' of the mask.')
+      const r=front.balance[flow.run]
+      el(root,'p','“Both” means the depth and direction agree at the same point. Scores cover all '+
+        number(r.valid)+' measured points. Outline overlap is '+areaText(trial().outline)+'.')
+      if(r.outlineMissing){
+        el(root,'p','The new outline excludes '+number(r.outlineMissing)+' mask pixels near the floor. '+
+          (r.measuredMissing?number(r.measuredMissing)+' had predictions and count as misses in every column.':
+          'All measured points remain on the surface.'))
+      }
       depthChecks(root)
     }else{
       el(root,'p','Whole front · '+number(trial().valid)+' valid rays. The outline includes unsupported edges. Normals come from the first visible triangle.')
