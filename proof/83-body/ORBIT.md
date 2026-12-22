@@ -219,3 +219,29 @@ export THRUM_OFFLINE=1
 .venv/bin/python proof/83-body/h3_conflict.py .cache/body83/sequence/pairedAxis.json
 .venv/bin/python proof/83-body/h3_closure.py .cache/body83/sequence/pairedAxis.json --counts 6 10 --policy core --out .cache/body83/sequence/pairedAxis-core.json
 ```
+
+## Keep the front and measure the back
+
+[Compare the closures](http://127.0.0.1:5204/sculpt/?a=e350de05901476fe57e93686cdea4421f62a0ea53ff3f6494277053921bf85b0&b=fe0ae8a69c8a4c6b981f397f6e63de1744b92ee57e04f77253c87f5f6d8cdc43&v=4&z=4&x=.04&y=-.39) on the same first six selected observations. The local thickness limit shortened the crown roughly 6 cm relative to the closed shell and left a bump at the back. A thickness estimated from outline width cannot bound body depth. The revised method only uses that estimate where support runs out.
+
+The rear camera looks precisely along the opposite axis in this registration. Reproject its original working range onto each front ray. Fit one depth origin and a small slope against the closed form, reserving every fifth point to test the change. The median difference on 6,139 reserved samples fell from 10.74 to 3.77 mm. This measures agreement with an estimate that uses the rear. It does not measure error against a scan. The rear and shell overlap on 583,271 rays. Both miss 23,923. Treat those, the joined rim and the hand openings as inferred.
+
+| Two-layer surface | Four unused outlines | Within 20 mm | Within 25° | Unsupported vertices |
+| --- | ---: | ---: | ---: | ---: |
+| Local thickness limit | 86.78% | 54.27% | 76.90% | 261,082 |
+| Registered rear | 87.20% | 54.65% | 79.17% | 228,122 |
+
+[The new head at 5×](http://127.0.0.1:5204/sculpt/?a=46702e08c907cd5fd1dc0f75901ec4e6df43f395a0e14e7be3910b3e9543dbfa&b=fe0ae8a69c8a4c6b981f397f6e63de1744b92ee57e04f77253c87f5f6d8cdc43&v=4&z=5&x=0&y=-.378) loses the spike. The ear and temple show why the result remains a diagnostic. Two layers along a front ray cannot separate the ear from the skull. The side has visible ridges. The single-piece 62.7 L GLB keeps 653,464 first hits plus all misses at 1× and 2,623,240 hits plus all misses at 2×, with identical first triangle IDs and depths. **Only the front is locked in these two closed versions.** Use the open sequence to inspect locks on every accepted observation.
+
+```sh
+export THRUM_OFFLINE=1
+.venv/bin/python proof/83-body/h3_sequence.py --profile detail --order front left45 right45 rear right left left135 right135 high low --held capture48_left45 capture48_right45 capture48_left shot_orla_left135_back --out .cache/body83/sequence/round.json
+.venv/bin/python proof/83-body/h3_closure.py .cache/body83/sequence/round.json --counts 6 --paired
+.venv/bin/python proof/83-body/h3_closure.py .cache/body83/sequence/round.json --counts 6 --registered
+```
+
+### Holding camera estimates fixed
+
+Use `--profile framed` on the same sequence to derive each pose using the original front detail run, then use the 50 extractions of the same colour frames with those exact poses. Comparable sensor positions prevent a change in camera from passing for a change in shape. At 6 mm the six-camera closed fit moves from 88.10 to 88.12% unused overlap. Ten move from 86.27 to 86.38%. Overall outline is a weak reason to predict extra maps. Review each small feature separately.
+
+The registration code converts sampled joint radii to double precision before division. Without that step, the scale of a saved camera changed scalar promotion and could shift a depth origin by a few nanometres. A check photo must differ by file digest from every fitted photo and every other check.

@@ -102,6 +102,14 @@ def one(cache, series, accepted, raw, exposures, count, settings, environment):
         raise ValueError("Check count")
     inputs = exposures[:count]
     keep = settings.get('paired',False)
+    if keep not in (False,True,'registered'):
+        raise ValueError("Unknown front retention setting")
+    rear = None
+    if keep=='registered':
+        rear = next((e for e in inputs if np.allclose(
+            e.camera.R[2],-inputs[0].camera.R[2],atol=1.e-7,rtol=0.)),None)
+        if rear is None:
+            raise ValueError("This prefix has no opposite camera")
     if keep and not series['options'].get('rim'):
         raise ValueError("Use the rim profile to retain the observed front")
     front = read_mesh(cache.home,read_build(cache.home,series['builds'][raw[0].name])) if keep else None
@@ -110,7 +118,7 @@ def one(cache, series, accepted, raw, exposures, count, settings, environment):
         model = close(inputs,**{k:v for k,v in settings.items() if k!='paired'})
         extra = {}
         if keep:
-            model,extra = paired.close(front,front_view.camera,front_view.foreground,model)
+            model,extra = paired.close(front,front_view.camera,front_view.foreground,model,rear=rear)
         support = fit.support(model,raw[:count],LIMIT)
         # Mark every unsupported vertex of a closed estimate as inferred.
         model = replace(model,prior=(support==0).astype('f'))
@@ -155,6 +163,12 @@ def one(cache, series, accepted, raw, exposures, count, settings, environment):
             decision="Front lock only. The opposite side comes from the head solver’s closed fit. "
                      f"{result['missingRear']:,} front rays had no compatible opposite hit. "
                      "This two-layer estimate merges overlapping forms. Check the sides, wrists and toes.")
+        if rear is not None:
+            record.update(stage=f"registered-{count:02d}-{settings['step']}",
+                label=f"{count:02d} · Front + rear range · {1000*settings['step']:g} mm",
+                decision="Only the front is locked. The opposite map supplies relief over the closed fit. "
+                         f"{result['missingRear']:,} rays lacked both samples. "
+                         "The rim is inferred. Inspect narrow limbs and overlapping forms.")
     k = cache.blob(encode(record),'json').split('.')[0]
     entry = dict({name:record[name] for name in ('subject','title','task','stage','label','registration','calibration')},key=k)
     atomic(cache.home/'review/catalog'/(k+'.json'),encode(entry))
@@ -186,10 +200,13 @@ if __name__=='__main__':
     cli.add_argument('history',type=Path)
     cli.add_argument('--counts',nargs='+',type=int,required=True)
     cli.add_argument('--step',type=float,default=.006)
-    cli.add_argument('--paired',action='store_true',help="Keep a rim stamp and estimate its far side")
+    group = cli.add_mutually_exclusive_group()
+    group.add_argument('--paired',action='store_true',help="Keep a rim stamp and estimate its far side")
+    group.add_argument('--registered',action='store_true',help="Retain the front and incorporate the opposing range")
     cli.add_argument('--policy',choices=['full','level','core','axes'],default='full')
     cli.add_argument('--out',type=Path)
     args = cli.parse_args()
-    output = build(read(args.history),args.counts,dict(step=args.step,paired=args.paired,policy=args.policy))
-    suffix = '-paired' if args.paired else '-closed'
+    keep = 'registered' if args.registered else args.paired
+    output = build(read(args.history),args.counts,dict(step=args.step,paired=keep,policy=args.policy))
+    suffix = '-registered' if args.registered else '-paired' if args.paired else '-closed'
     atomic(args.out or OUTPUT/(args.history.stem+suffix+'.json'),encode(output))

@@ -1,5 +1,7 @@
 # Orla • individual cameras after sign-off
 
+22 December 2026 · [Compare closed surfaces with the original front locked](ORBIT.md#keep-the-front-and-measure-the-back). Use `--registered` only with an exact opposite camera. Other views change during closure. The separate open sequence still preserves all earlier views.
+
 Start with [the selected ten photographs, supplementary maps and calibration comparisons](ORBIT.md#selected-inputs-and-remaining-contradictions). All three GPU rentals are closed. No more AI calls are necessary for the recorded trials. Check the original file hashes with `THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_sensors.py --check`. The current selection is a development fit. The user asked for a solid Orla result before involving the rest of the cast.
 
 Start with the [ordered capture and sculpt](ORBIT.md#a-locked-surface-from-one-view-at-a-time). Use the control manifest for reproduction and the working manifest for the current plan. The exact [first stamp](ORBIT.md#first-stamp) and [closed fits](ORBIT.md#closing-the-surface-separately) answer different questions. Never swap in a closed fit for a locked stage. Keep earlier records, cameras and source bytes intact. The newest experiments are restricted to Orla. Both holdouts remain reserved.

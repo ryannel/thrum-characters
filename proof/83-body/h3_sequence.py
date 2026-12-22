@@ -45,6 +45,8 @@ PROFILES["opposingPairs"] = dict(PROFILES["opposite"],pairs=True)
 PROFILES["regional"] = dict(PROFILES["oppositeTiles"],pairs=True)
 PROFILES["balanced"] = dict(PROFILES["opposingPairs"],origin=True)
 PROFILES["balancedTiles"] = dict(PROFILES["regional"],origin=True)
+PROFILES["framed"] = dict(PROFILES["supplement"],poses="detail")
+PROFILES["framedPairs"] = dict(PROFILES["regional"],poses="opposingPairs")
 
 
 def fingerprint():
@@ -123,7 +125,7 @@ def save_stage(directory, seq, accepted):
 
 
 def restore_stage(folder, data, sequence, photo, options):
-    raw = replace(photo,meta=data['meta'],view=replace(photo.view,camera=Camera(**data['camera'])))
+    raw = replace(photo,meta=data['meta'],view=replace(photo.view,camera=decoded_camera(data['camera'])))
     incoming = working_view(raw,options['length'],mute=options['mute'])
     with np.load(folder/'stamp.npz',allow_pickle=False) as arrays:
         mesh = tuple(arrays[k] for k in ('q','faces','code'))
@@ -148,15 +150,34 @@ def restore_stage(folder, data, sequence, photo, options):
     return raw,sequence
 
 
-def solve(cache, rows, photos, options, environment):
+def decoded_camera(record):
+    """Keep scalar promotion identical to freshly measured camera scales."""
+    return Camera(**dict(record,scale=np.float64(record["scale"])))
+
+
+def same_pose(photo,template,options):
+    """Keep calibration independent of supplementary gradients and later views."""
+    meta=template["meta"]
+    if any(meta.get(k)!=photo.meta.get(k) for k in ("angle","job","span","sampleFactor","inside","usable")):
+        raise ValueError("Different source or sample grid in camera pass")
+    camera=decoded_camera(template["camera"])
+    updated=replace(photo,view=replace(photo.view,camera=camera),
+                    meta=dict(meta,local=options.get('local',False),tiles=photo.meta.get('tiles'),
+                              calibrationPass=template["source"]))
+    return updated,working_view(updated,options['length'],mute=options['mute'])
+
+
+def solve(cache, rows, photos, options, environment, poses=None):
     sequence = None
     accepted, history = [], []
     parent = None
     for row,photo in zip(rows, photos,strict=True):
         name = photo.view.name
+        pose = None if poses is None else poses[len(accepted)]
         def build(folder):
             nonlocal sequence
-            raw,incoming = prepare(photo, accepted[0] if accepted else None, sequence, options)
+            raw,incoming = (same_pose(photo,pose,options) if pose else
+                            prepare(photo, accepted[0] if accepted else None, sequence, options))
             if sequence is None:
                 sequence = Sequence(incoming,raw.meta['span'],rim=options.get('rim',False))
             else:
@@ -166,6 +187,8 @@ def solve(cache, rows, photos, options, environment):
 
         deps = dict(parent=parent,photo=photo.view.record(),meta=photo.meta,job=row['job'],
                     image=row['image'],fields=row['fields'],options=options,environment=environment)
+        if pose is not None:
+            deps['pose']=pose
         folder,data = cache.stage("Commit "+name,deps,build)
         if cache.trace[-1]['state']=='reuse':
             raw,sequence = restore_stage(folder,data,sequence,photo,options)
@@ -247,10 +270,11 @@ def run(cast, pins, profile, *, order=None, held=(), dry=False, reference=None, 
     rows = inputs(cast,pins,order)
     options = PROFILES[profile]
     span = cast['heightMetres']
-    if set(held)&{r['job'] for r in rows} or len(set(held))!=len(held):
-        raise ValueError("A check photo cannot also enter the fit or repeat")
     if any(h not in pins for h in held):
         raise ValueError("Pin all comparison captures first")
+    images = [r['image'] for r in rows]+[pins[h]["image.png"] for h in held]
+    if len(set(images))!=len(images):
+        raise ValueError("A check photo cannot also enter the fit or repeat")
     report = dict(subject=cast['id'],profile=profile,calls=0,retries=0,usd=0,options=options,
                   order=[r['job'] for r in rows],held=list(held))
     if dry:
@@ -259,10 +283,19 @@ def run(cast, pins, profile, *, order=None, held=(), dry=False, reference=None, 
     cache = Cache(home,False)
     photos = [read_photo(r["job"],pins,span,factor=options.get('factor',1) if i==0 else 1)
               for i,r in enumerate(rows)]
+    env = fingerprint()
+    poses = None
+    if options.get("poses"):
+        base = PROFILES[options['poses']]
+        if base.get("tiles") or base.get("factor",1)!=options.get("factor",1):
+            raise ValueError("Use a non-supplemented camera pass with the same grid")
+        calibration,_ = solve(cache,rows,photos,base,env)
+        poses = [dict(source=p.name,camera=d['camera'],meta=d['meta']) for p,d in calibration]
+        report['poses'] = [p['source'] for p in poses]
     if options.get('tiles'):
         from h3_local_relief import bind
         photos = [bind(p) for p in photos]
-    history,accepted = solve(cache,rows,photos,options,fingerprint())
+    history,accepted = solve(cache,rows,photos,options,env,poses)
     controls = []
     for i,h in enumerate(held,1):
         photo = read_photo(h,pins,span)

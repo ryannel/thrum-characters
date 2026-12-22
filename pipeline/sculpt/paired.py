@@ -57,6 +57,101 @@ def estimate(camera, mask, front, model):
     return far,valid
 
 
+def opposite_depth(camera, mask, rear):
+    """Sample an exactly opposing parallel exposure on front sensor rays.
+
+    The roll, image scale, two image origins and depth gauges may all differ.
+    Reject partial interpolation footprints rather than mix ground with skin.
+    """
+    other = rear.camera
+    if (not np.allclose(camera.R[2],-other.R[2],atol=1.e-7,rtol=0.)
+            or any(getattr(c,"inverse_distance",0.) for c in (camera,other))):
+        raise ValueError("Require antipodal parallel cameras")
+    y,x = np.where(mask)
+    points = camera.unproject(np.c_[x,y,np.zeros(len(y))])
+    p = other.project(points)
+    def sample(field):
+        return ndi.map_coordinates(field,p[:,[1,0]].T,order=1,mode="constant",cval=0.)
+    ok = np.zeros_like(mask)
+    z = np.zeros(mask.shape)
+    ok[mask] = sample(rear.valid.astype('f'))>=.999999
+    z[mask] = p[:,2]-sample(np.where(rear.valid,rear.z,0.))
+    return ok,z
+
+
+def register_range(camera, region, outer, rear):
+    """Remove only a low-order gauge difference on overlapping far samples."""
+    y,x = np.where(region)
+    if len(x)<32:
+        raise ValueError("Insufficient supported rear overlap")
+    # Subsample uniformly in row-major order. Explicitly hold out every fifth
+    # sample, leaving the check photographs entirely separate.
+    step = max(1,len(x)//30000)
+    x,y = x[::step],y[::step]
+    d = (outer-rear)[y,x]
+    xy = (np.c_[x,y]-camera.offset[:2])/camera.scale
+    design = np.c_[np.ones(len(x)),xy]
+    check = np.arange(len(x))%5==0
+    a,b = design[~check],d[~check]
+    initial = float(np.median(b))
+    c = np.array([initial,0.,0.])
+    for _ in range(5):
+        w = 1./np.sqrt(1.+((a@c-b)/.012)**2)
+        c = np.linalg.lstsq(a*w[:,None],b*w,rcond=None)[0]
+        c[1:] = np.clip(c[1:],-.08,.08)
+    def residual(coeff):
+        return float(np.median(np.abs(d[check]-design[check]@coeff)))
+    measure = residual(np.zeros(3))
+    after = residual(c)
+    accepted = bool(after<measure and abs(c[0])<.08)
+    if not accepted:
+        c = np.zeros(3)
+    v,u = np.ogrid[:region.shape[0],:region.shape[1]]
+    field = c[0]+((u-camera.offset[0])*c[1]+(v-camera.offset[1])*c[2])/camera.scale
+    return rear+field,dict(samples=len(x),check=int(check.sum()),before=measure,
+                           after=after,used=accepted,plane=c.tolist())
+
+
+def registered(camera, mask, front, model, rear):
+    """Preserve broad multi-view shape and use the opposing map for relief.
+
+    A local radius is a fallback for unsupported rays. Using it as a hard
+    upper bound on observed thickness flattens the crown and extrudes ears.
+    """
+    has,outer = far_depth(camera,model,mask.shape)
+    pitch = 1./camera.scale
+    valid = has & mask & (outer<front-pitch)
+    ok,z = opposite_depth(camera,mask,rear)
+    inset = ndi.distance_transform_edt(mask)
+    region = valid & ok & (inset*pitch>.008)
+    z,info = register_range(camera,region,outer,z)
+    ok &= z<front-pitch
+    # Prefer the independent shell when a different pose projects the arm
+    # onto a different body part. Do not copy a discontinuity into the back.
+    w = np.where(ok, .75/(1.+((z-outer)/.024)**2),0.)
+    measured = np.where(valid,outer+w*(z-outer),z)
+    support = valid|ok
+    if not support.any():
+        raise ValueError("No compatible rear support")
+    distance,near = ndi.distance_transform_edt(~support,return_indices=True)
+    projected = measured[tuple(near)]
+    radius = limits(mask,camera.scale)
+    fallback = front-.83*radius
+    fraction = np.exp(-.5*(distance*pitch/.006)**2)
+    far = fallback+fraction*(projected-fallback)
+    # Taper the width to meet the exact shared boundary. Keep observed
+    # interior samples free of the local thickness heuristic.
+    taper = np.sqrt(np.clip((inset-.5)*pitch/.008,0.,1.))
+    far = front-(front-far)*taper
+    sigma = max(1.,.0016*camera.scale)
+    smooth = ndi.gaussian_filter(np.where(mask,far,0.),sigma)
+    weight = ndi.gaussian_filter(mask.astype(float),sigma)
+    far = np.minimum(smooth/np.maximum(weight,.001),front-pitch)
+    stats = dict(registration=info,shell=int(valid.sum()),opposite=int(ok.sum()),
+                 common=int((valid&ok).sum()),fallback=int((mask&~support).sum()))
+    return far,support,stats
+
+
 def join(front, camera, mask, far):
     """The measured samples come first. The added rim is shared by both sides."""
     n = int(mask.sum())
@@ -87,10 +182,15 @@ def compare_front(front, after, camera, shape):
     return results
 
 
-def close(front, camera, mask, model):
+def close(front, camera, mask, model, *, rear=None):
     hit,z = on_grid(camera,front,mask.shape)
     if not np.array_equal(hit>=0,mask):
         raise ValueError("Front silhouette changed")
-    far,valid = estimate(camera,mask,z,model)
+    extra = {}
+    if rear is None:
+        far,valid = estimate(camera,mask,z,model)
+    else:
+        far,valid,extra['back'] = registered(camera,mask,z,model,rear)
     mesh = join(front,camera,mask,far)
-    return mesh,dict(missingRear=int((mask&~valid).sum()),rays=compare_front(front,mesh,camera,mask.shape))
+    return mesh,dict(missingRear=int((mask&~valid).sum()),
+                     rays=compare_front(front,mesh,camera,mask.shape),**extra)

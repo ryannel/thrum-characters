@@ -58,7 +58,9 @@ def centres(first):
     xy = first.joints[PAIRS,:2]
     x,y = np.rint(xy).astype(int).T
     dist = cv2.distanceTransform(v.foreground.astype('uint8'),cv2.DIST_L2,5)
-    radius = np.minimum(dist[y,x]/v.camera.scale,.065*first.meta["span"])
+    # A cached camera has a Python float scale. Fresh registration can
+    # supply a NumPy scalar. Do not let weak promotion change the radius.
+    radius = np.minimum(dist[y,x].astype(np.float64)/v.camera.scale,.065*first.meta["span"])
     return v.camera.unproject(np.c_[xy,z[y,x]-radius])
 
 

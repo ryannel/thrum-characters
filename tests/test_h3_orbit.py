@@ -22,6 +22,24 @@ class Cameras(unittest.TestCase):
     def setUp(self):
         self.cast=json.loads((HERE/"orla-orbit.json").read_bytes())
 
+    def test_landmark_origin_survives_json_scale_conversion(self):
+        from dataclasses import replace
+        with patch.object(sys,"path",[str(HERE),*sys.path]):
+            from h3_cameras import Camera, Reading, View, centres
+        y,x = np.mgrid[-18:19,-18:19]
+        mask = x*x+y*y<225
+        z = np.where(mask,.12,0.).astype('f')
+        normal = np.zeros((*mask.shape,3),'f')
+        normal[mask,2] = 1.
+        original = Camera(np.eye(3),np.float64(473.217),[18,18,0])
+        view = View('Front',original,z,mask,normal,foreground=mask)
+        joints = np.tile([21.25,17.1,1.],(70,1))
+        photo = Reading(view,None,joints,dict(span=1.71))
+        restored = Camera(**json.loads(json.dumps(original.record())))
+        self.assertIs(type(restored.scale),float)
+        np.testing.assert_array_equal(centres(photo),centres(
+            replace(photo,view=replace(view,camera=restored))))
+
     def test_check_cameras_exclude_aliases_of_fitted_photographs(self):
         with patch.object(sys,"path",[str(HERE),*sys.path]):
             from h3_hold import common

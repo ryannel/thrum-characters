@@ -24,6 +24,46 @@ def ball(yaw=0, pitch=0):
 
 
 class SequenceTest(unittest.TestCase):
+    def test_registered_back_has_its_own_scale_and_depth_origin(self):
+        from sculpt import paired
+        from depth.shell.surface import topology
+        v = front_camera(ball())
+        front = Sequence(v,1.18,rim=True).surface
+        mask = v.foreground
+        z = v.z
+        model = paired.join(front,v.camera,mask,-np.maximum(z,.001))
+        rear = ball(180)
+        rear = replace(rear,camera=replace(rear.camera,offset=[36,36,.042]),z=rear.z+.042)
+        good,opposite = paired.opposite_depth(v.camera,mask,rear)
+        self.assertAlmostEqual(opposite[36,36],-z[36,36],places=6)
+        self.assertTrue(good[36,36])
+        with self.assertRaises(ValueError):
+            paired.opposite_depth(v.camera,mask,ball(165))
+        complete,trial = paired.close(front,v.camera,mask,model,rear=rear)
+        self.assertTrue(topology(complete.xyz,complete.faces)['closed'])
+        self.assertEqual(trial['rays']['2']['changed'],0)
+        self.assertGreater(trial['back']['common'],.9*mask.sum())
+        self.assertGreater(trial['back']['registration']['check'],100)
+        with self.assertRaisesRegex(ValueError,'overlap'):
+            sparse = np.zeros_like(mask)
+            sparse[35:38,35:38] = True
+            paired.close(front,v.camera,mask,model,rear=replace(rear,valid=sparse))
+
+    def test_registered_back_removes_only_supported_range_drift(self):
+        from sculpt.paired import register_range
+        from sculpt.evidence import Camera
+        c = Camera(np.eye(3),512,[40,35,0])
+        y,x = np.mgrid[:70,:80]
+        z = x*.0001+y*.00003
+        dz = .012+.041*(y-35)/512
+        noisy = z+dz
+        noisy[::17,::5] += .1
+        corrected,info = register_range(c,np.ones_like(z,dtype=bool),z,noisy)
+        self.assertTrue(info["used"])
+        self.assertLess(np.median(np.abs(corrected-z)),.0001)
+        _,info = register_range(c,np.ones_like(z,dtype=bool),z,z+.15)
+        self.assertFalse(info["used"])
+
     def test_antipode_recovers_shared_outline_without_fitting_its_depth(self):
         from sculpt.opposite import antipode
         front,back=ball(),ball(180)
