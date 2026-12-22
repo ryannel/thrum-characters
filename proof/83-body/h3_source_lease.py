@@ -21,12 +21,18 @@ import h3_rig_front as rig
 from h3_framed import TAKES as FRAMED
 from h3_exposure import TAKES as EXPOSURES
 from h3_focus import TAKES as FOCUSED
+from h3_studio_sent import TAKES as PHRASES
+from h3_panel import TAKES as PANELS
 
-TAKES={**FRAMED,**EXPOSURES,**FOCUSED}
+THREE={**FOCUSED,**PHRASES,**PANELS}
+TAKES={**FRAMED,**EXPOSURES,**THREE}
 
 FILES=("h3.py","h3-models.json","h3-turn-models.json","h3_setup.py","h3_realism.py")
 RETURN=("receipt.json","graph.json","image.png","face.png","preview.png")
 LOCKS={"h3_setup.py":"dab15e674ac6be5c3bbbf58b23944b9f5258d7dcf37315ae56a0ca24926c4d2e",
+       "h3_studio.py":"afc0572015e1abbafb5476a89b9f0f43405d58d065cff4fb79084c838647912e",
+       "h3_panel.py":"ed50ade5343d717f59abe653e4b94a6f635bec5f36e3f2b614210414cec882cb",
+       "orla-panel.json":"32454dd773500d75007a491c0830535055693b863ba141a941c64d9be49c2831",
        "h3_focus.py":"0a64e308fe422c9598141432f26521ae9dbd1c5f4743d2ccb906bfe64b3d4894",
        "h3_exposure.py":"3fc6ab77e7899cbea3617172298e588aada485495c8991552fd2410832ccd5f2",
        "h3_framed.py":"36e7c55454fd9412de19c5095cb565ef71e5b93a14866856ed631aba5ce32225",
@@ -42,8 +48,18 @@ WORKERS={first:(control.RESPONSE,FILES),
          **{worker:(control.TAKES[name],(*FILES,"h3_framed.py","h3_exposure.py"))
             for name,worker in EXPOSURES.items()},
          **{worker:(control.TAKES[name],(*FILES,"h3_framed.py","h3_exposure.py","h3_focus.py"))
-            for name,worker in FOCUSED.items()}}
+            for name,worker in FOCUSED.items()},
+         **{worker:(control.TAKES[name],(*FILES,"h3_framed.py","h3_exposure.py","h3_focus.py","h3_studio.py"))
+            for name,worker in PHRASES.items()},
+         **{worker:(control.TAKES[name],(*FILES,"h3_framed.py","h3_exposure.py","h3_focus.py",
+                                         "orla-panel.json","h3_panel.py"))
+            for name,worker in PANELS.items()}}
 SIGNED=(rig,*TAKES.values())
+
+
+def worker_file(k):
+    # Keep a byte-identical archive while the user edits a working draft.
+    return HERE/("h3_studio_sent.py" if k=="h3_studio.py" else k)
 
 
 def verify(job):
@@ -58,7 +74,8 @@ def verify(job):
             receipt["study"]["anchor"]!=source or receipt["study"]["guides"]!=list(job.GUIDES)
             or job in SIGNED and receipt.get("inputs")!=job.INPUTS
             or set(receipt["files"])!=set(files)
-            or any(receipt["files"][k]!=LOCKS.get(k,first.LOCKS.get(k)) for k in files)):
+            or any(receipt["files"][k]!=LOCKS.get(k,first.LOCKS.get(k)) or
+                   digest(worker_file(k))!=receipt["files"][k] for k in files)):
         raise ValueError("Check planned source graph")
     return receipt
 
@@ -95,7 +112,10 @@ def run(action,job):
         call("df -h . && test $(df -Pk . | tail -1 | awk '{print $4}') -gt 66560000 && "
              "test ! -f setup.log && test ! -f run.log"+
              (" && "+photo("/root/response/image.png") if original else ""))
-        sp.run([*scp,*[HERE/f for f in files],host+":"+str(job.REMOTE)+"/"],check=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            for f in files:
+                (Path(tmp)/f).write_bytes(worker_file(f).read_bytes())
+            sp.run([*scp,*[Path(tmp)/f for f in files],host+":"+str(job.REMOTE)+"/"],check=True)
         call(guard+" && test ! -f setup.log && python -m venv --system-site-packages --without-pip env && "
              "(nohup env/bin/python -u h3_setup.py turn >setup.log 2>&1 </dev/null &)")
     elif action=="logs":
@@ -112,7 +132,7 @@ def run(action,job):
             targets=job.inputs()
             if ([k.name for k in targets]!=list(job.GUIDES)
                     or {k.name:digest(k) for k in targets}!=job.INPUTS
-                    or len(targets)!=(3 if job in FOCUSED.values() else 2)):
+                    or len(targets)!=(3 if job in THREE.values() else 2)):
                 raise ValueError("Check rig and signed reference")
             sp.run([*scp,*targets,host+":"+str(job.REMOTE/"ComfyUI/input")+"/"],check=True)
             pins=" && ".join(f'test "$(sha256sum ComfyUI/input/{k} | cut -c1-64)" = {v}'

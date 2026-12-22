@@ -86,6 +86,9 @@ test('body region shortcuts use fields that contain the requested region',()=>{
   assert.equal(regionChannel(f,'Hand','nearDepth'),'depth')
   assert.equal(regionChannel(f,'Face','nearNormal'),'normal')
   assert.equal(regionChannel(f,'Hips','nearNormal'),'nearNormal')
+  const slope={...f,images:{slope:'whole',nearSlope:'torso'}}
+  assert.equal(regionChannel(slope,'Hips','nearSlope'),'nearSlope')
+  assert.equal(regionChannel(slope,'Face','nearSlope'),'slope')
   assert.equal(regionChannel({...f,window:{}},'Fit','nearNormal'),'nearNormal')
   assert.equal(regionChannel(f,'Other hand','colour'),'colour')
 })

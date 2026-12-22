@@ -51,3 +51,8 @@ Inspect the input lighting before editing. Orla’s signed sheet already favours
 
 
 [A third slot for the face](../../../proof/83-body/POSE.md#does-a-face-crop-help) gave the same 50 px of evidence about 200 px between pupils before encoding. The iris colour improved. Freckles and smile did not. The area of the face in conditioning matters, but additional output pixels and an enlarged input do not recover an unseen pattern. Use **Prompt & inputs** to inspect the exact order. For an A/B test click **Compare prompts** and **Copy prompt**. Keep the approved source unchanged. Read any new facial texture as proposed until it is approved and consistent across independent views.
+
+
+### When a colour request changes the maps
+
+Inspect the [same-camera controls](../../../proof/83-body/COVERS.md#inspect-cover-edges). Changing the opaque covers across two direct trials reduced the median turn across the top of the lower cover from 22.67° to 0.49° in the torso crop. A normal ring persisted above. A colour-only spot shifted estimated directions by 3.77° at its edge. Check each region independently. Preserve covered geometry as uncertain until another view supports it. Do not equate smooth lighting, precise prompt wording or a matched silhouette with a clean surface.

@@ -24,6 +24,9 @@ These are starting points for different workflows. Inspect the final conditionin
 
 ## Writing the prompt
 
+When a user supplies wording, preview the exact submitted text and pictures in order. Separate the editable draft from the text and graph used for each completed capture. See [the front comparisons](../../../proof/83-body/COVERS.md). Use one signed source of appearance. A native crop gives it more influence but contributes no additional evidence. Keep the joint drawing separate. Request opaque fitted covers and test their edges in raw depth and normals before approving a surface. A softer colour transition may still produce a ridge.
+
+
 **From words** describe the finished photograph in natural sentences. Establish the count, framing and main subject first. Specify the physical relationships that will show the requested difference. For a character sheet give rows, columns, reading order, constant pose, equal scale, floor line and outer margins. Say when the frame has no lettering. Leave pixel dimensions and seed to the graph.
 
 **From pictures** inspect every guide. Put the object being edited first unless the selected workflow requires another order. Send only evidence useful to this view. For a single figure from a sheet, specify one photograph and identify the same person across panels. A matching panel alone is a separate control where the brief permits. A crop can give a face more conditioning area, but it contains no extra observation.

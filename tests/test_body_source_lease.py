@@ -18,13 +18,27 @@ control=job.control
 def plan(worker):
     files=job.WORKERS[worker][1]
     return dict(job=worker.NAME,graph=worker.GRAPH,calls=1,retries=0,
-                files={f:job.digest(job.HERE/f) for f in files if f!="h3_setup.py"},
+                files={f:job.digest(job.worker_file(f)) for f in files if f!="h3_setup.py"},
                 inputs=worker.INPUTS if worker in job.SIGNED else {},
                 study=dict(anchor=job.rig.h3.DESIGN if worker in job.SIGNED else job.first.SOURCE,
                            guides=list(worker.GUIDES)))
 
 
 class SourceLease(unittest.TestCase):
+    def test_prompt_comparison_cannot_change_likeness_source_or_pose(self):
+        baseline=job.TAKES["focus"]
+        for take in job.PHRASES.values():
+            spec=take.specification()
+            self.assertEqual(take.INPUTS,baseline.INPUTS)
+            self.assertEqual(dict(spec,prompt=baseline.PROMPT),baseline.specification())
+            self.assertNotEqual(take.GRAPH,baseline.GRAPH)
+            self.assertNotEqual(spec["prompt"],baseline.PROMPT)
+            self.assertEqual(job.WORKERS[take][1][-1],"h3_studio.py")
+            self.assertIn("opaque",spec["prompt"])
+        text=job.TAKES["studio"].PROMPT
+        self.assertIn("natural complexion, freckles and body proportions",text)
+        self.assertIn("Flat, even and soft neutral lighting eliminates all shadows.",text)
+
     def test_extra_face_belongs_to_the_sheet_and_adds_one_slot(self):
         baseline=job.TAKES["axis"]
         trial=job.TAKES["focus"]
@@ -149,7 +163,8 @@ class SourceLease(unittest.TestCase):
     def check_signed(self,worker):
         files=[Path("private")/k for k in worker.GUIDES]
         owner=type(worker) if worker in job.TAKES.values() else worker
-        hashes={**worker.INPUTS,**{f:job.digest(job.HERE/f) for f in job.WORKERS[worker][1]}}
+        hashes={**worker.INPUTS,**{job.worker_file(f).name:job.digest(job.worker_file(f))
+                                   for f in job.WORKERS[worker][1]}}
         with (tempfile.TemporaryDirectory() as tmp,patch.object(owner,"HOME",Path(tmp)),
               patch.dict(os.environ,{"THRUM_OFFLINE":""}),patch.object(control,"ROOT",job.WORKERS[worker][0]),
               patch.object(control,"verify") as verify,patch.object(job.sp,"run") as call,

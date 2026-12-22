@@ -82,9 +82,11 @@ function frontWorkflow(report,run){
     if(ref&&(!order.includes(ref.method)||methods[ref.method].build!==ref.build))
       throw Error('Different mesh in sampling control')
   }
+  const job=front.job??'blend48'
+  if(typeof job!=='string'||!/^[a-z][a-z0-9_]{0,40}$/.test(job))throw Error('Missing front job')
   const stage=name=>{
     const t=methods[name]
-    return {index:1,name:'Front',job:'blend48',build:t.build,parent:null,previous:0,method:name,
+    return {index:1,name:'Front',job,build:t.build,parent:null,previous:0,method:name,
       here:{triangles:t.triangles,components:1,incoming:[t.outline,t.depth[2]/t.valid,t.normal[2]/t.valid]}}
   }
   return {count:1,stages:[stage(run)],run,subject:report.subject,native:studies.orbitSelected,

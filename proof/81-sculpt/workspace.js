@@ -206,7 +206,7 @@ export async function workspace(query,fail,qualityPin){
   const key=query.get('walk')
   if(!digest(key))throw Error('Missing published review')
   const report=await manifest(originals(key+'.json'))
-  let flow=workflow(report,query.get('run')||'ten')
+  let flow=workflow(report,query.get('run')||report.front?.choice||'ten')
   const front=flow.front
   const trial=()=>front?.methods[flow.run]
   let packageKey=front?trial().quality:qualityPin?.report===key&&qualityPin?.run===flow.run?qualityPin.quality:''
@@ -1419,7 +1419,8 @@ export async function workspace(query,fail,qualityPin){
       const params=new URLSearchParams({a:front?baseline().build:t.parent||t.build,b:t.build,v:s.v,mode:s.mode,source:s.source})
       for(const k of ['x','y','yaw','pitch','z','light','mx','my','cause','note'])if(s[k]!=null)params.set(k,s[k])
       link(nav,'Compare side by side','?'+params)
-      if(front)link(nav,'Ten-step study','?walk='+front.archive+'&step=1')
+      if(front?.job)link(nav,'Source and inputs','/references/?'+new URLSearchParams({person:flow.subject,a:flow.native,b:flow.native,u:f.name,v:f.name,region:'Fit'}))
+      else if(front)link(nav,'Ten-step study','?walk='+front.archive+'&step=1')
       else link(nav,'Study report','/references/?'+new URLSearchParams({orbit:s.walk,lock:flow.run,shot:s.step}))
       link(nav,'Record '+t.build.slice(0,10)+' ↗',data(t.build+'.json')).target='_blank'
     }

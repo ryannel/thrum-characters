@@ -44,7 +44,7 @@ def verify(browser,trial):
     assert query()["faces"]==doc["report"]
     p.get_by_role("button",name="Prompt & inputs").click()
     key=query()["b"]
-    expected=[[3061,1312],[1024,1536]]
+    expected=[[765 if trial=="panel" else 3061,1312],[1024,1536]]
     if trial not in ("axis","bones"):
         expected.append([256,256])
     assert sources()==expected

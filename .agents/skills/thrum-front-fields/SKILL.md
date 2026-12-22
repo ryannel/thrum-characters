@@ -9,6 +9,9 @@ Keep the approved, covered exposure fixed. Confirm its digest, native dimensions
 
 ## Compare alternatives
 
+Use [the direct front protocol](../../../proof/83-body/COVERS.md) for a new covered exposure. Inspect the mask against the full-colour source before trusting overlap. A white sclera passed as background in the first hollow despite exact agreement with that mask. Require measured coarse support, eye localisation and full enclosure. Keep finger and limb gaps open. Compare projected triangle directions from the reloaded GLB against the original observations, even after changing the fields used for fitting.
+
+
 Use [Orla · Front study](../../../proof/83-body/FRONT.md#compare-the-five-front-trials) for a short view of the same photograph through five exports. Start with **First hollow** on the left. At **Quality → Wider crop**, choose a region, compare raw and aligned percentages, and select the trial to inspect its visible normals. Verify the copied link after changing hands. Never select by the aligned score alone. A ranking that changes under a single tilt leaves the absolute direction unresolved.
 
 

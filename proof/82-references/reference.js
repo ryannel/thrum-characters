@@ -532,7 +532,8 @@ function bitGrid(original){
   return {image,packed,buffer:ctx.createImageData(image.width,image.height),windows:null}
 }
 function guideStrip(item){
-  const labels={'signed.png':'Approved sheet','pose.png':'Joint drawing','detail.png':'Face crop'}
+  const labels={'signed.png':'Approved sheet','pose.png':'Joint drawing','detail.png':'Face crop',
+    'panel.png':'Approved front','front.png':'Captured front'}
   const strip=document.createElement('div')
   strip.className='pictureInputs'
   for(const [i,k] of item.study.guides.entries()){
@@ -645,6 +646,48 @@ function showScanPose(tabs){
     ['Pose','Camera set','Left hand','Right hand','Under chin','Crown','Feet underneath'],
     rows.flatMap((r,j)=>j&&s.a===s.b?[]:r.scanPose.order.map(k=>[r.h3Study,k,...['Left','Right','chin','crown','soles'].map(id=>r.stats[k][id].map(percent).join(' / '))])))
 }
+function showCoverChecks(tabs,measured){
+  const mapped=measured.filter(item=>item.frames.Front.coverChecks)
+  if(!mapped.length)return
+  const paired=mapped.length===2,latest=mapped.at(-1),key=s[names[rows.indexOf(latest)]]
+  const torso=['Torso','Waist','Neckline','Hips'].includes(s.region)?s.region:'Torso'
+  tabs.replaceChildren()
+  const add=(text,a,b,region,l='colour',r='colour')=>{
+    const link=document.createElement('a')
+    link.href=url({person:s.person,a,b,region,l,r,u:'Front',v:'Front'})
+    link.textContent=text
+    tabs.append(link)
+  }
+  add('Face',latest.scanFront.signed,key,'Face')
+  add(paired?'Colour':'Full body',paired?s.a:key,key,'Fit','colour',paired?'colour':'normal')
+  for(const [text,channel] of [['Depth','nearDepth'],['Normals','nearNormal'],['Slopes','nearSlope']])
+    add(text,paired?s.a:key,key,torso,paired?channel:'colour',channel)
+  add('Full vs crop',key,key,torso,'normal','nearNormal')
+  add('Test spot',key,key,'Waist','controlZ','control')
+  if(paired)showPrompts(tabs)
+  $('budget').textContent=paired?'Two fronts · matched settings':'One front · two map sizes'
+  $('topic').textContent=paired?'Cover edges · two captures':'Cover edges · '+latest.scanFront.comparison.label
+  const spot=[s.l,s.r].some(c=>['spot','control','controlZ'].includes(c))
+  const example=latest.frames.Front.control
+  $('reason').textContent=spot&&example?
+    'A flat test spot on the same photo changed the predicted normal by '+example.median.toFixed(2)+'° at the rim and '+example.outer.toFixed(2)+'° farther away. Depth changes are relative to the torso range.':
+    'Compare the turn across each blue edge with the turn just inside and outside it. A large excess can flag a seam. A nearby anatomical fold can also change the normal. Slopes come from adjacent depth samples.'
+  $('edgeTable').hidden=false
+  $('edgeNumbers').replaceChildren()
+  const lines=[]
+  for(const row of mapped){
+    const values=row.frames.Front.coverChecks
+    for(const [grid,label] of [['_crop','Torso'],['full','Full']]){
+      for(const [area,part] of [['Left','Left patch'],['Right','Right patch'],['Waist','Lower cover · top'],['Lower','Lower cover · rest']]){
+        const t=values[grid][area],angle=n=>n.toFixed(2)+'°'
+        const data=t?[t.count,angle(t.turn.edge),angle(t.turn.nearby),angle(t.turn.excess),t.depth.ratio.toFixed(2)+'×']:['—','—','—','—','—']
+        lines.push([row.scanFront.comparison.label,label,part,...data])
+      }
+    }
+  }
+  table('edgeNumbers','Left and right follow the image. Compare four-pixel spans across each boundary with parallel spans eight pixels away. Excess is the median paired difference. Depth ratio compares median absolute steps. The torso crop samples a smaller area per pixel.',
+    ['Front','Map','Area','Spans','Edge','Nearby','Excess','Depth ratio'],lines)
+}
 function showCaptureFront(tabs){
   const rank=r=>r.scanFront?r.scanFront.comparison?.others.length||0:-1
   const i=rank(rows[0])>rank(rows[1])?0:1,r=rows[i],b=s[names[i]],a=r.scanFront.signed
@@ -658,7 +701,7 @@ function showCaptureFront(tabs){
     [r.stats.approximate?'Approximate scale':'At signed scale',a,b,'Face',{native:1,Z:r.stats.signedSpan/roll}],
     ['Pose guide',b,b,'Fit',{l:'guide'}],['Outline',b,b,'Fit',{r:'deviation'}]]
   if(!paired&&!faceStudy)links.push(['Prompt',b,b,'Fit',{l:'guide',prompts:1}])
-  if(comparison&&(!faceStudy||faceStudy.order.includes(comparison.others[0].key)))
+  if(comparison?.others.length&&(!faceStudy||faceStudy.order.includes(comparison.others[0].key)))
     links.push(['Previous',comparison.others[0].key,b,s.region])
   for(const [text,x,y,region,extra] of links){
     const link=document.createElement('a')
@@ -668,8 +711,9 @@ function showCaptureFront(tabs){
   }
   $('prompts').replaceChildren()
   $('prompts').hidden=!s.prompts
-  if(paired)showPrompts(tabs)
-  else if(faceStudy){
+  if(paired){
+    if(!rows.every(row=>row.frames.Front.coverChecks))showPrompts(tabs)
+  }else if(faceStudy){
     const f=r.frames.Front
     const desc=document.createElement('article'),brief=document.createElement('p'),meta=document.createElement('strong')
     brief.textContent=f.study.prompt
@@ -714,6 +758,7 @@ function showCaptureFront(tabs){
       const {pairs,clipped}=stats.light
       return [scanFront.comparison?.label||'Shaded guide',pairs.forehead,pairs.temple,pairs.cheek,stats.neck.stop,pct(clipped)]
     }))
+  showCoverChecks(tabs,measured)
 }
 function showH3(){
   const set=catalog.orla,tabs=$('tabs')
@@ -1295,6 +1340,7 @@ async function update(){
     if(row.h3Study)Object.assign(channelLabels,{guide:'3D camera guide',nearNormal:'Torso normals',nearDepth:'Torso depth',nearBend:'Torso change',normal:'Normals',depth:'Relative depth',control:'Normal change · spot',controlZ:'Depth change · spot',spot:'Test input',excluded:'Fit exclusions',deviation:'Guide mismatch',candidate:'Interior colour'})
     if(row.scanPose)Object.assign(channelLabels,{colour:'Arm overlap',guide:'Grey guide',baseTen:'Original 10',tiltTen:'Tilted 10',tiltTwelve:'Tilted 12'})
     if(row.scanFront)Object.assign(channelLabels,{guide:'Pose input',deviation:'Stock body difference'})
+    if(f.coverChecks)Object.assign(channelLabels,{slope:'Depth slopes',nearSlope:'Torso depth slopes',bend:'Normal change',nearBend:'Torso normal change'})
     if(f.rearRead)channelLabels.textureMargin='Texture margin'
     if(f.probe)Object.assign(channelLabels,{before:'First input',colour:'Second input',control:'Normal change',controlZ:'Depth change'})
     if(f.window)Object.assign(channelLabels,{normal:'Full frame · normals',depth:'Full frame · depth',nearNormal:'Crop · normals',nearDepth:'Crop · depth',fullContext:'Full with backdrop',cropContext:'Crop with backdrop'})

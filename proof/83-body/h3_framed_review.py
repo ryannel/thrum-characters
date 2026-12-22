@@ -10,7 +10,7 @@ from urllib.parse import urlencode
 import numpy as np
 from PIL import Image
 
-from h3_source_lease import TAKES
+from h3_source_fields import TAKES
 import h3_rig_review as rig
 from h3_rig_review import HOME, bank, portrait, earlier, atomic, encode, URL
 
@@ -53,6 +53,16 @@ EXPOSURES={
              [2821,866,300],"Face crop","Face crop · reject for likeness and texture",
              "The irises are closer to the signed colour. The crop does not restore the freckles "
              "or the lifted mouth corners. The cheeks remain smooth and the light is uneven."),
+    "studio":("ee5be2f4f6f0e660abc378b63be57c4d1ac0125b7c8c11fad36866d317987bb6",
+              [2828,849,296],"Studio brief","Studio brief · face candidate only",
+              "The new brief restores visible freckles and warmer cheeks. Their locations are "
+              "unverified. Check the fine upper lashes, neutral mouth and shadow beside the nose. "
+              "The opaque swim covers and waistband make this a separate coverage test."),
+    "feather":("cab98380570fc4e2b96a481164346e77a50deb68ae6db98db2aec7c31c751e45",
+               [2826,888,302],"Revised covers","Revised covers · check lids and edges",
+               "The waist is clear and the lower cover has a soft edge. Both upper boundaries "
+               "look sharp. Fine upper lashes remain. The nose still casts a side shadow and "
+               "the mouth is more neutral than on the signed sheet. No individual spot is verified."),
 }
 
 

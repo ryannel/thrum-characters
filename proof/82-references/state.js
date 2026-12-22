@@ -224,7 +224,7 @@ export function rearComparison(a,b){
 // on an individual full-body photo only measures a torso rectangle.
 export function regionChannel(frame,region,channel){
   if(frame.window||!frame.joints||['Torso','Neckline','Waist','Hips'].includes(region))return channel
-  const full={nearDepth:'depth',nearNormal:'normal',nearBend:'bend'}[channel]
+  const full={nearDepth:'depth',nearNormal:'normal',nearBend:'bend',nearSlope:'slope'}[channel]
   return full&&frame.images[full]?full:channel
 }
 export function jointWindow(frame,region){

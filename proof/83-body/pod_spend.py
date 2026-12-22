@@ -14,7 +14,7 @@ CAP=3.
 ORBIT_CAP=7.  # $10 total, preserving the original $3 allocation separately
 FRONT_CAP=1.70  # A sublimit inside the remaining $10. Never add to the total.
 # Ephemeral container GB and the rate ceiling used at placement.
-CAPTURES=("bones","axis","focus")
+CAPTURES=("bones","axis","focus","studio","panel")
 SENSORS=("front-fields","front-native","front-response","front-source","front-plain","front-rig",
          *("front-"+name for name in CAPTURES))
 SESSIONS={"h3":("A100 80 GB",160),"turn":("A40 48 GB",180),"orbit":("A40 48 GB",180),

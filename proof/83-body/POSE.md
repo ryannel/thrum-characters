@@ -182,3 +182,8 @@ THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_face_browser.py --trial focus 
 ```
 
 [Exposure receipt](focus-evidence.json) · [Measured records](face-colour.json) · [Browser check](h3_face_browser.py). These checks reproduce the UI from private saved captures with no fresh AI calls.
+
+
+## Does softer coverage solve the map edges?
+
+[Open the direct tests, mask checks and first hollow](COVERS.md). The revised waist looks better. Upper edges still register in the torso normal prediction. A clearly visible change in the normal map at a colour boundary can occur without any physical change. Verify the camera, report both direction and depth, and use the exact same pixels as a colour control before trusting the relief.

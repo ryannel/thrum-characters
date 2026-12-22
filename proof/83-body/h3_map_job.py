@@ -2,13 +2,12 @@
 import argparse
 import hashlib
 import json
-import math
 import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from zipfile import ZipFile, ZipInfo
 
-import numpy as np
+from h3_field_return import PACKAGES, REGIONS, verify_return as check_maps
 
 from h3_publish import bank, checked, h3, INDEX, ROOT
 from h3_profile import ALL_BACK
@@ -16,10 +15,10 @@ from h3_profile import ALL_BACK
 # Public worker dependencies. h3.py provides digest, write and the model manifest
 # imported by h3_setup. Only its "fields" bootstrap is needed. No ComfyUI server.
 CODE = ("h3.py", "h3_setup.py", "h3_fields.py", "h3_colour.py", "h3-models.json", "h3-turn-models.json")
-PACKAGES = ("numpy==2.5.5", "pillow==13.0.0", "requests==2.34.2", "safetensors==0.8.0",
-            "scipy==1.18.1", "torch==2.16.0", "torchvision==0.29.2", "transformers==5.27.1")
-REGIONS = {"full": dict(box=[0, 0, 5632, 8448], input=[1364, 2046], size=[682, 1023]),
-           "_crop": dict(box=[1295, 1140, 4337, 5196], input=[1152, 1536], size=[768, 1024])}
+
+
+def verify_return(receipt, folder):
+    return check_maps(receipt, folder, REGIONS)
 
 
 def source(name):
@@ -58,31 +57,6 @@ def stage(receipt, home):
             if target.is_symlink() or h3.digest(target) != token:
                 raise ValueError("Conflicting private packet")
     return target
-
-
-def verify_return(receipt, folder):
-    """Validate registration before a separate, explicit review and pinning step."""
-    meta = bank.read(folder / "fields.json")
-    path = folder / "fields.npz"
-    if (meta["image"] != receipt["sha256"] or meta["models"] != receipt["extensions"]
-            or meta["view"] != receipt["study"]["view"] or meta["regions"] != REGIONS
-            or set(meta["seconds"]) != {"pose", "normal", "pointmap"}
-            or any(not math.isfinite(t) or t < 0 for t in meta["seconds"].values())
-            or meta["sha256"] != h3.digest(path)):
-        raise ValueError("Wrong photograph, predictors, grids or field receipt")
-    expected = {"pose": (63, 3)}
-    for key, region in REGIONS.items():
-        suffix = "" if key == "full" else key
-        for task in ("normal", "pointmap"):
-            expected[task + suffix] = (*region["size"][::-1], 3)
-    with np.load(path, allow_pickle=False) as arrays:
-        if sorted(arrays.files) != sorted(expected):
-            raise ValueError("Missing or unexpected observation")
-        for key, shape in expected.items():
-            a = arrays[key]
-            if a.shape != shape or a.dtype != np.float32 or not np.isfinite(a).all():
-                raise ValueError("Invalid prediction " + key)
-    return meta["sha256"]
 
 
 if __name__ == "__main__":
