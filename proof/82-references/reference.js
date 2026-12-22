@@ -391,7 +391,15 @@ function setup(i){
   const active=entries.find(([,d])=>d.key===s[names[i]])?.[0]
   const choices=entries.map(([role,d])=>[role,d.title])
   if(!active)choices.unshift(['history',rows[i].scanPose?rows[i].h3Study:title(rows[i].role)+' · saved'])
-  if(poseChoices){
+  const front=rows.findIndex(r=>r.scanFront)
+  if(front>=0&&rows.every((r,j)=>r.scanFront||s[names[j]]===rows[front].scanFront.signed)){
+    const menu=[[rows[front].scanFront.signed,'Approved sheet'],[s[names[front]],'New front']]
+    options(get('.pick'),menu,s[names[i]],key=>{
+      clear()
+      reset(s.region)
+      navigate({...s,[names[i]]:key,[angles[i]]:'Front',[channels[i]]:'colour',prompts:null})
+    })
+  }else if(poseChoices){
     options(get('.pick'),Object.entries(poseChoices),s[names[i]],key=>{
       clear()
       reset(s.region)
@@ -568,10 +576,46 @@ function showScanPose(tabs){
     ['Pose','Camera set','Left hand','Right hand','Under chin','Crown','Feet underneath'],
     rows.flatMap((r,j)=>j&&s.a===s.b?[]:r.scanPose.order.map(k=>[r.h3Study,k,...['Left','Right','chin','crown','soles'].map(id=>r.stats[k][id].map(percent).join(' / '))])))
 }
+function showCaptureFront(tabs){
+  const i=rows.findIndex(r=>r.scanFront),r=rows[i],b=s[names[i]],a=r.scanFront.signed
+  const head=s.region==='Face',roll=r.stats.ruler[2]
+  $('budget').textContent='Approved sheet · one capture proposal'
+  const links=[
+    ['Design',a,b,'Fit'],['Face',a,b,'Face'],
+    [r.stats.approximate?'Approximate scale':'At signed scale',a,b,'Face',{native:1,Z:r.stats.signedSpan/roll}],
+    ['Pose guide',b,b,'Fit',{l:'guide'}],['Outline',b,b,'Fit',{r:'deviation'}],
+    ['Prompt',b,b,'Fit',{l:'guide',prompts:1}]]
+  for(const [text,x,y,region,extra] of links){
+    const link=document.createElement('a')
+    link.href=url({person:'orla',a:x,b:y,region,...extra})
+    link.textContent=text
+    tabs.append(link)
+  }
+  $('prompts').replaceChildren()
+  $('prompts').hidden=!s.prompts
+  if(s.prompts){
+    const brief=document.createElement('p')
+    brief.textContent=r.frames.Front.study.prompt
+    $('prompts').append(brief)
+  }
+  $('topic').textContent=r.stats.eyesOpen===false?'Rejected · eyes closed':'Signed character · new scan proposal'
+  const delta=[s.l,s.r].includes('deviation')
+  $('reason').textContent=delta?'Orange extends beyond the pose guide. Blue is missing. Outline overlap '+pct(r.stats.pose.overlap)+' with the generic body, without alignment.':head&&r.stats.approximate?
+    'No visible pupils. The face windows use estimated lid centres. Compare the mouth, jaw and shadow across the face. The signed sheet has '+r.stats.signedSpan.toFixed(1)+' pixels between pupils.':head?
+    'Compare the eyes, mouth and jaw. The signed sheet has '+r.stats.signedSpan.toFixed(1)+' pixels between pupils. The proposed face has '+roll+'. Fine pigment in the larger face remains unverified.':r.finding
+  $('links').replaceChildren()
+  $('angleTable').hidden=$('edgeTable').hidden=true
+  $('lightTable').hidden=false
+  $('lightNumbers').replaceChildren()
+  const g=r.stats.light
+  table('lightNumbers',(r.stats.approximate?'Approximate lid positions. ':'')+'Stops between paired skin samples and between the cheeks and darkest neck patch. Shape and pigmentation also affect these readings.',
+    ['Forehead','Temples','Cheeks','Neck','Clipped'],[[g.pairs.forehead,g.pairs.temple,g.pairs.cheek,r.stats.neck.stop,pct(g.clipped)]])
+}
 function showH3(){
   const set=catalog.orla,tabs=$('tabs')
   tabs.replaceChildren()
   if(rows.every(r=>r.scanPose))return showScanPose(tabs)
+  if(rows.some(r=>r.scanFront))return showCaptureFront(tabs)
   if(bodyReview){
     const {report,native,steps}=bodyReview
     const side=names.findIndex(key=>s[key]===native)
