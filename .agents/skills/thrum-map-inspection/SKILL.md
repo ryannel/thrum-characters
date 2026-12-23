@@ -1,0 +1,30 @@
+---
+name: thrum-map-inspection
+description: Inspect Thrum photographs, silhouettes, depth, normals and first-hit sculpts before accepting any reference or geometry change. Use when an edge is clipped, a mask reveals background, black dots or holes appear, or processing may remove or invent surface detail.
+---
+
+# Trace a photo point into the mesh
+
+Start at the exact shared viewer link, including the build, camera and mark. Save that URL before touching a control. For a new capture, pin the exposure, raw arrays, model revision, camera, grids and crop origins. Work offline. Keep the approved images unchanged.
+
+## Before the fit
+
+For a returned H3 bundle run this from the repository root, substituting the folder that contains `fields.json`, `fields.npz` and `image.png`.
+
+```sh
+THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_inspect_capture.py .cache/body83/turn/feather48 --strict
+```
+
+Read the findings even on exit 2. That means review is needed. A checksum, shape or finite-value failure blocks the bundle. Default colour segmentation assumes the study backdrop. Supply `--outline` with a registered binary silhouette for other setups. Inspect both sides of any alternate mask. Avoid guessing a matte from the model's background normals.
+
+- Compare raw gaps with the simulated steep-angle rejection. Find each interior component in photo coordinates. Count invalid vectors, missing depths, unexplained borders and additions. A grazing direction can be valid data.
+- Compare signed outline errors against clear RGB crossings. Count uncertain crossings separately. Examine the crown, ears, jaw against neck, arm against torso, cover transitions, finger webs, thigh gap and toes against the floor. Check a quiet control on nearby skin. A shadow line and a true silhouette can differ.
+- Check scale, handedness and pixel-centre registration at both the model grid and the original photo. A denser resampled grid supplies no new observations. Preserve raw values and reason codes even when a score excludes them.
+
+## Before sharing
+
+Use [the front replay and viewer](../../../proof/83-body/MAPS.md) for the frozen case. Look through **Model output**, **Preview** and **Sculpt input** at the same mark. Check every additional body or local input that contributes to the area. Inspect sample coverage. Identify any rotation, registration, range extension and inferred support. Verify numerical values using **Inspect**. A preview mask may only hide pixels. A painted RGB change on a surviving pixel needs a separate operation and label.
+
+Switch the right side between clay and normals. Inspect sections along both axes, then examine the meshed edge in free orbit. Repeat on the exported mesh with the original camera and every measured ray. Compare a second prediction, wider window or reserved observation. Record which evidence is independent, which was fitted and which came from interpolation. Inferred points and holes cannot earn measured credit.
+
+Run the browser checks in the replay. Reopen copied links in a fresh page, including a failure. Report the first stage that diverges, location, magnitude, count, consequence for the lock and what remains uncertain. Include the problem link and the same camera on the alternative. Keep the next angle out until the present one is accepted.

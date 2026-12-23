@@ -71,6 +71,8 @@
 <template id="workspace">
 <section id="desk" aria-label="Character review">
   <div id="rail">
+    <nav id="regionLinks" aria-label="Zoom to body area" hidden></nav>
+    <select id="regionChoice" aria-label="Zoom to body area" hidden></select>
     <div id="pager">
       <button id="backStep" aria-label="Previous step" title="Previous step (←)" class="icon" data-icon="left"></button>
       <div id="stageTitle"><small id="stageCount"></small><strong id="stageName"></strong></div>
@@ -90,6 +92,7 @@
   <div id="pair">
     <section class="pane" id="referencePane" aria-label="Reference">
       <div class="paneTitle"><strong id="labelLeft">Reference</strong>
+        <select id="mapChoice" aria-label="Map to inspect" hidden></select>
         <nav id="leftModes" aria-label="Reference display"></nav>
       </div>
       <figure aria-label="Reference image" tabindex="0">
@@ -97,6 +100,12 @@
         <canvas aria-label="Previous sculpt" hidden></canvas><i></i>
       </figure>
       <div class="footline"><span id="imageInfo"></span>
+        <nav id="processing" aria-label="Processing stage" hidden>
+          <button data-layer="model" title="All values returned by the model">Model output</button>
+          <button data-layer="preview" title="Mask for display only">Preview</button>
+          <button data-layer="fit" title="Arrays used by the fitter">Sculpt input</button>
+        </nav>
+        <button id="clearLayer" hidden></button>
         <select id="leftMap" aria-label="Compare with a different sensor on the left" hidden></select>
         <select id="leftTrial" aria-label="Compare with a different sculpt on the left" hidden></select>
         <button id="actual" title="Zoom to original pixels" aria-label="Show original at one to one" data-icon="expand">1∶1</button>
@@ -122,6 +131,13 @@
           <button id="conflict" title="Where the two predicted normals differ by more than ten degrees" hidden>Conflict</button>
           <button id="fitInput" title="Registered map used to score this view">Target</button>
           <button id="maskMap" hidden title="Show the earlier filtered map. This leaves the sculpt and scoring unchanged.">Mask</button>
+          <select id="displayMask" aria-label="Prediction visibility" hidden>
+            <option value="photo">Photo mask</option>
+            <option value="score">Scored only</option>
+            <option value="all">Unmasked</option>
+            <option value="margin" disabled hidden>Edge check</option>
+            <option value="legacy" disabled hidden>Old preview</option>
+          </select>
         </nav>
         <nav id="threshold" aria-label="Error tolerance" hidden></nav>
         <button id="added" title="Highlight the triangles added at this step (A)" data-icon="changes">New area</button>
@@ -130,6 +146,7 @@
     </section>
     <div id="loadState" role="status" hidden></div>
   </div>
+  <div id="mapLine" hidden><span id="mapSize"></span><span id="mapNote"></span></div>
   <div id="markerTools" hidden>
     <strong id="where"></strong>
     <button id="trace" hidden></button>
@@ -140,6 +157,12 @@
   <div id="stripHead">
     <strong id="stripLabel">Build steps</strong>
     <button id="mapHelp" hidden aria-haspopup="dialog" title="Understand the maps and compare the same points">Read maps</button>
+    <button id="edgeCheck" hidden title="Trace the outline on the photo or prediction">Edge check</button>
+    <select id="edgeChoice" aria-label="Trace outline from" hidden>
+      <option value="photo">Photo edge</option>
+      <option value="previous">Old mask</option>
+      <option value="sculpt">Sculpt edge</option>
+    </select>
     <span id="stepInfo"></span>
     <button id="area" title="Inspect view quality and lock order" aria-haspopup="dialog"><span></span><strong></strong><b>Quality</b></button>
     <button id="help" class="icon" title="Controls and shortcuts" aria-label="Controls and shortcuts" data-icon="help" aria-haspopup="dialog"></button>
@@ -160,6 +183,7 @@
     <button id="drawerCopy" data-icon="link" aria-label="Copy link to this panel">Copy link</button>
     <button class="icon" aria-label="Close details" data-icon="close"></button>
   </div>
+  <nav id="inspectTabs" aria-label="Inspect front" hidden></nav>
   <div id="inspectBody"></div>
 </dialog>
 </template>

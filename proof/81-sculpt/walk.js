@@ -330,10 +330,100 @@ function checkContour(p,count,crown){
   return trials
 }
 
+// These are arrays from the fit, not the display or the scoring image.
+export function inputLayer(maps,view){
+  const p=maps?.inputs
+  if(!p||!view.feed||view.page!=='sculpt'||view.before||!['normal','depth'].includes(view.source))return null
+  const local=view.feed==='rotation'||view.feed==='localchart'
+  if(local&&(view.source!=='normal'||!view.crop))return null
+  if(!local&&view.crop)return null
+  if(view.feed==='coverage')return p.coverage||null
+  const group=local?p.local[view.region]:p[view.source]
+  return group&&Object.hasOwn(group,view.feed)?group[view.feed]:null
+}
+
+export function checkInputs(m,mesh){
+  const f=m.inputs
+  if(f.schema!==1||f.mesh!==mesh||f.photo!==m.photo||f.samples!==m.samples||
+    f.block!==m.block||f.states?.length!==5||f.states.some(v=>typeof v!=='string')||
+    f.heights?.length!==3||!f.heights.every(digest))throw Error('Different solver inputs')
+  function verify(group,names,channels,box){
+    if(!group||Object.keys(group).length!==names.length)throw Error('Missing solver stages')
+    for(const name of names){
+      const g=group[name]
+      if(!g||g.channels!==channels||![4,8].includes(g.width)||!digest(g.data)||!digest(g.flags)||
+         !/^[a-f0-9]{64}\.png$/.test(g.image)||!g.tiles||!Object.values(g.tiles).every(digest)||
+         g.size?.length!==2||!g.size.every(n=>Number.isSafeInteger(n)&&n>0)||
+         g.box?.length!==4||!g.box.every((v,i)=>v===box[i])||
+         g.counts?.length!==f.states.length||!g.counts.every(n=>Number.isSafeInteger(n)&&n>=0)||
+         g.counts.reduce((a,b)=>a+b,0)!==g.size[0]*g.size[1]||!g.counts[1])throw Error('Invalid input grid · '+name)
+    }
+  }
+  const box=m.items.frame.box
+  verify(f.depth,['body','repeat','chart','bias','support','integrated','paired','bounded',
+                  'rim','secondrim','offset0','offset1','offset2','offset3'],1,box)
+  verify(f.normal,['body','chart','support','fingers','normal1024','normal1536','detail'],3,box)
+  if(f.coverage){
+    const c=f.coverage
+    const [_,measured,inferred,cut]=c.counts
+    if(!digest(c.data)||!/^[a-f0-9]{64}\.png$/.test(c.image)||
+      c.counts.length!==4||!c.counts.every(n=>Number.isSafeInteger(n)&&n>=0)||
+      measured!==f.depth.rim.counts[1]||inferred!==f.depth.rim.counts[2]||
+      cut!==f.depth.body.counts[1]-measured||c.counts.reduce((a,b)=>a+b,0)!==c.size[0]*c.size[1]||
+      c.size.length!==2||c.size.some((n,i)=>n!==f.depth.body.size[i]))throw Error('Different coverage grid')
+  }
+  if(f.normal.body.flags!==f.depth.body.flags||f.depth.repeat.flags!==f.depth.body.flags||
+    f.depth.rim.flags!==f.depth.secondrim.flags)throw Error('Different body sample selection')
+  for(const [name,item] of Object.entries(m.items)){
+    if(!item.aligned)continue
+    const group=f.local?.[name]
+    verify(group,['rotation','localchart'],3,item.box)
+    if(group.rotation.image!==item.aligned||Object.values(group).some(g=>g.size.some((v,i)=>v!==item.size[i])))
+      throw Error('Different close-up inputs')
+  }
+}
+
 function checkNativeMaps(front,count){
   const m=front.nativeMaps,frames=front.pairs.fans[front.choice].crops
   if(m.photo!==front.sensors.source||m.samples!==front.samples||m.block!==96||
      m.reasons?.length!==8||m.reasons.some(v=>typeof v!=='string'))throw Error('Different native observations')
+  if(m.inputs)checkInputs(m,front.sections?.mesh)
+  if(m.inspection||m.outline){
+    const t=m.inspection
+    if(!t||!digest(t.paths)||!(/^[a-f0-9]{64}\.glb$/).test(t.mesh)||
+       ![m.outline,t.margin,t.previous].every(k=>/^[a-f0-9]{64}\.png$/.test(k))||
+       new Set([m.outline,t.margin,t.previous]).size!==3)
+      throw Error('Invalid photo outline or exported mesh')
+    for(const key of ['frame','torso',...Object.keys(frames),'face','crown','earLeft','earRight','chin','floor']){
+      const row=t.regions?.[key],sample=t.health?.[key],item=m.items?.[key]
+      if(!row||!count(row.scans)||!count(row.clear)||!row.clear||row.clear>row.scans||
+         !count(row.common)||!row.common||row.common>row.clear||
+         ![row.restored,row.hidden,row.uncertainPx].every(n=>count(n))||
+         item&&(!item.box.every((v,i)=>v===row.box?.[i])||!count(sample?.inside)||!sample.inside||
+           sample.total!==item.size[0]*item.size[1]||sample.inside>sample.total||sample.bad!==0))
+        throw Error('Different outline inspection window')
+      for(const name of ['photo','previous','sculpt']){
+        const q=row.errors?.[name],c=row.commonErrors?.[name]
+        if(!q||!c||![q.inward,q.outward,q.unclear].every(n=>count(n))||
+           q.inward+q.outward+q.unclear>row.clear||!Number.isFinite(c.meanPx)||c.meanPx<0)
+          throw Error('Invalid edge measurements')
+      }
+    }
+    if(t.previews){
+      for(const key of ['frame',...Object.keys(frames)]){
+        const v=t.previews[key],row=m.items[key]
+        if(!v||!(/^[a-f0-9]{64}\.png$/).test(row.scoreMask)||row.scoreMask===m.outline||
+           ![v.photo,v.scored,v.both,v.lost,v.outside].every(n=>count(n))||
+           v.scored!==row.counts.Included||v.both+v.lost!==v.photo||v.both+v.outside!==v.scored||
+           v.photo!==t.health[key].inside)
+          throw Error('Invalid scoring mask')
+      }
+    }
+    const crown=t.turns?.crown
+    if(!crown||!count(crown.measured)||!crown.measured||crown.measured>t.regions.crown.clear||
+      crown.turnPx?.length!==3||!crown.turnPx.every((n,i)=>Number.isFinite(n)&&(!i||n>=crown.turnPx[i-1])))
+      throw Error('Invalid crown measurements')
+  }
   for(const name of ['frame','torso',...Object.keys(frames)]){
     const row=m.items?.[name],item=frames[name]
     if(row?.size?.length!==2||row.size.some(v=>!count(v)||!v)||row.box?.length!==4||
@@ -956,7 +1046,12 @@ export function shownStop(stops,state){
   if(state.z<9)return stops.find(t=>t.id==='head')
   const near=stops.filter(t=>t.view.region===state.region)
   const distance=t=>Math.hypot(t.view.x-state.x,t.view.y-state.y)
-  return near.sort((a,b)=>distance(a)-distance(b))[0]||stops[0]
+  const target=near.sort((a,b)=>distance(a)-distance(b))[0]
+  // The head crop also contains ears and the full crown. Only identify
+  // a specific probe if the view is near its actual saved location.
+  if(target&&state.region==='head'&&(distance(target)>.023||target.id==='error'&&!state.err))
+    return stops.find(t=>t.id==='head')
+  return target||stops[0]
 }
 
 export function probeView(front,part){
@@ -1179,8 +1274,21 @@ export function parseWalk(query,flow,checks){
   const aligned=choice(p,'aligned',['0','1'],'0')==='1'
   if(aligned&&(!crop||before||page!=='sculpt'||state.source!=='normal'||!flow.front?.pairs?.fans?.[run]?.crops?.[region]))
     throw Error('A rotated normal needs a matching sculpt and crop')
+  const feed=p.get('feed')
   const masked=choice(p,'masked',['0','1'],'0')==='1'
   const backdrop=choice(p,'backdrop',['0','1'],'0')==='1'
+  const edge=choice(p,'edge',['','photo','previous','sculpt'],'')
+  const scored=choice(p,'scored',['0','1'],'0')==='1'
+  const independent=!!flow.front?.nativeMaps?.inputs
+  if(feed&&(masked||backdrop||edge&&!independent||scored||aligned||run!==flow.front?.choice||
+     !inputLayer(flow.front?.nativeMaps,{feed,crop,page,before,region,source:state.source})))
+    throw Error('Choose a matching sculpt input and camera')
+  if(scored&&(masked||backdrop||edge&&!independent||!flow.front?.nativeMaps?.items?.[crop?region:'frame']?.scoreMask||
+     flow.front.choice!==run||page!=='sculpt'||before||!['normal','depth'].includes(state.source)))
+    throw Error('Scored samples need the matching prediction')
+  if(edge&&(!flow.front?.nativeMaps?.inspection||flow.front.choice!==run||page!=='sculpt'||before||
+     !['source','normal','depth'].includes(state.source)||!independent&&(masked||backdrop)))
+    throw Error('Edge check needs the matching photo or prediction')
   if(masked&&backdrop)throw Error('Choose a single map preview')
   if((masked||backdrop)&&(!flow.front?.nativeMaps||flow.front.choice!==run||page!=='sculpt'||before||!['normal','depth'].includes(state.source)))
     throw Error('A source mask needs the matching front prediction')
@@ -1208,13 +1316,14 @@ export function parseWalk(query,flow,checks){
     (step===1&&(before&&(!flow.front||run==='previous')||changes))||
     (changes&&state.mode!=='clay'))throw Error('Invalid step, camera or display combination')
   return {...state,v,step,walk,run,page,pin,before,changes,field,raw,region,crop,err,band,panel,qa,conflict,
-    ...(cut?{cut}:{}),...(masked?{masked}:{}),...(backdrop?{backdrop}:{}),...(aligned?{aligned}:{}),...(sensor?{sensor}:{}),...(peer?{peer}:{}),...(against?{against}:{}),...(versus?{versus}:{})}
+    ...(feed?{feed}:{}),...(cut?{cut}:{}),...(edge?{edge}:{}),...(scored?{scored}:{}),...(masked?{masked}:{}),...(backdrop?{backdrop}:{}),...(aligned?{aligned}:{}),...(sensor?{sensor}:{}),...(peer?{peer}:{}),...(against?{against}:{}),...(versus?{versus}:{})}
 }
 
 export function walkURL(s){
   const {page,run,pin,before,changes,field,raw,region,crop,err,band,panel,qa,conflict,...params}=s
   if(params.mx==null&&params.my==null)for(const k of ['mx','my','cause','note'])delete params[k]
   if(page!=='sculpt')params.page=page
+  if(!s.feed||page!=='sculpt'||before||!['normal','depth'].includes(s.source))delete params.feed
   if(page==='inputs'||!(s.yaw||s.pitch))delete params.pivot
   if(s.aligned&&page==='sculpt'&&!before&&crop&&s.source==='normal')params.aligned=1
   else delete params.aligned
@@ -1223,6 +1332,9 @@ export function walkURL(s){
   else delete params.masked
   if(s.backdrop&&!s.masked&&page==='sculpt'&&!before&&['normal','depth'].includes(s.source))params.backdrop=1
   else delete params.backdrop
+  if(s.scored&&!s.masked&&!s.backdrop&&page==='sculpt'&&!before&&['normal','depth'].includes(s.source))params.scored=1
+  else delete params.scored
+  if(!s.edge||page!=='sculpt'||before||!['source','normal','depth'].includes(s.source))delete params.edge
   if(run!=='ten')params.run=run
   if(field!=='depth')params.field=field
   if(region)params.region=region
@@ -1243,7 +1355,7 @@ export function studyView(s,option){
   if(!digest(option?.report)||!digest(option?.quality)||option.run===option.compare||
       ![option.run,option.compare].every(k=>typeof k==='string'&&/^[a-z][a-z0-9-]*$/.test(k)))
     throw Error('Invalid study comparison')
-  const {against,sensor,peer,pivot,...rest}=s
+  const {against,sensor,peer,pivot,feed,...rest}=s
   const out={...rest,page:'sculpt',walk:option.report,run:option.run,versus:option.compare,
     step:1,v:0,qa:option.quality,mode:'clay',source:'source',field:'depth',panel:'quality',
     err:'',yaw:0,pitch:0,before:true,pin:false,changes:false,crop:false,raw:false,conflict:false}
@@ -1382,4 +1494,28 @@ export function followRegion(s,region,photo){
   const t=focusTargets(photo).find(r=>r.id===region)
   if(!t)return fitView(s)
   return {...s,region,x:t.x,y:t.y,z:t.z}
+}
+
+// A location only frames the subject. Changing either pane is a separate action.
+export function frontRegions(photo){
+  const areas=focusTargets(photo).filter(r=>r.id!=='feet')
+  return [{id:'',label:'Full body'},...areas.map(r=>({...r,
+    label:r.label.replace(/(\w+) on (left|right)/,(_,part,side)=>
+      (side==='left'?'Left ':'Right ')+part.toLowerCase()),
+    title:r.label.includes(' on ')?r.label+' of image':r.label,
+    z:r.id==='head'?5.8:r.z
+  }))]
+}
+
+export function frameRegion(s,area){
+  const out=fitView(s)
+  if(area?.id){
+    const {id:region,x,y,z}=area
+    // When leaving the whole frame use the available native crop. Respect an
+    // explicit full-frame prediction while moving between individual regions.
+    const crop=!s.before&&(!s.region||s.crop)&&Object.hasOwn(crops,region)
+    Object.assign(out,{region,x,y,z,crop,raw:false})
+  }
+  if(!out.crop)delete out.aligned
+  return out
 }

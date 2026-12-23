@@ -287,6 +287,35 @@ export function sectionLocation(section,grid,point){
 
 // A map preview may be masked or rounded for display. A probe always
 // addresses the original model grid and reads the saved float32 samples.
+// The value comes directly from a lossless tile, never by decoding the
+// display colour. An absent tile denotes a completely excluded rectangle.
+export async function inputPoint(maps,grid,point,get){
+  const {block,states}=maps.inputs
+  const size=maps.items.frame.box.slice(2)
+  const pixel=sectionLocation({size},{shape:grid.size.slice().reverse(),box:grid.box},point)
+  if(!pixel)return null
+  const [u,v]=pixel,i=Math.floor(u/block),j=Math.floor(v/block)
+  const token=grid.tiles[i+'-'+j]
+  if(!token)return {pixel,reason:states[0]}
+  const {x,y,w,h,values}=await get(token)
+  const {channels,width}=grid
+  const total=w*h*(1+channels*width)
+  if(x!==i*block||y!==j*block||w!==Math.min(block,grid.size[0]-x)||h!==Math.min(block,grid.size[1]-y)||
+     typeof values!=='string'||values.length!==4*Math.ceil(total/3)||![4,8].includes(width)||
+     ![1,3].includes(channels))throw Error('Different sculpt data at the mark')
+  const bytes=Uint8Array.from(atob(values),s=>s.charCodeAt(0))
+  const index=(v-y)*w+u-x,view=new DataView(bytes.buffer)
+  const flag=bytes[index],reason=states[flag]
+  if(bytes.length!==total||!reason)throw Error('Unrecognised input sample')
+  if(!flag)return {pixel,reason}
+  const numbers=Array.from({length:channels},(_,k)=>{
+    const at=w*h+(index*channels+k)*width
+    return width===4?view.getFloat32(at,true):view.getFloat64(at,true)
+  })
+  if(!numbers.every(Number.isFinite))throw Error('Non-finite sculpt value')
+  return {pixel,reason,numbers,units:grid.units}
+}
+
 export async function nativePoint(maps,key,point,get){
   const grid=maps.items[key],block=maps.block
   const size=maps.items.frame.box.slice(2)

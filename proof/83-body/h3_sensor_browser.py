@@ -124,67 +124,93 @@ def verify(browser):
     p.locator("#project").click()
     row = p.locator("#projects section",has_text="Orla · Front study")
     first = next(iter(pins))
+    def simple():
+        return bool(p.locator("#desk.cleanFront").count())
+
+    def open_panel(name):
+        if simple():
+            p.locator("#detailsOpen").click()
+            ready()
+            p.locator('#inspectTabs button[data-panel="'+name+'"]').click()
+        else:
+            p.locator("#sectionOpen" if name=="section" else "#area").click()
+
     select = row.get_by_role("link",name="Compare",exact=True)
     assert pins[first]["report"] in select.get_attribute("href")
     select.click()
     p.wait_for_url("**/*versus="+pins[first]["compare"]+"*")
     ready()
-    p.locator("#area").click()
+    open_panel("quality")
     ready()
     current = p.locator("#inspectBody table.accuracy:has(td button)").first.locator('tr[aria-current="step"]')
     current.locator("td").last.locator("button").click()
     ready()
     assert query()["err"]=="both" and query()["run"]==pins[first]["choice"]
-    p.locator("#area").click()
+    open_panel("quality")
     ready()
     p.get_by_role("button",name="Compare forehead",exact=True).click()
     ready()
     assert query()["versus"]=="detail" and query()["run"]==pins[first]["choice"]
     copy_and_open()
-    if first in ("shift-study","profile-study","source-study","offset-study"):
+    if first in ("shift-study","profile-study","source-study","inputs-study","offset-study"):
         for key in ("whole","head","lid","jaw","hand","foot","edge","error"):
-            p.locator('#film button[data-stop="'+key+'"]').click()
+            if simple():
+                p.locator("#detailsOpen").click()
+                ready()
+                p.get_by_label("Saved check",exact=True).select_option(key)
+            else:
+                p.locator('#film button[data-stop="'+key+'"]').click()
             ready()
             assert p.locator('#film button[aria-pressed=true]').get_attribute("data-stop")==key,query()
-            if key=="hand" and first in ("source-study","offset-study"):
+            if key=="hand" and first in ("source-study","inputs-study","offset-study"):
                 p.locator('#leftModes [data-kind="normal"]').click()
                 ready()
+                p.locator("#mapChoice").select_option("crop-rotated")
+                ready()
                 assert query()["aligned"]=="1" and "rotation" in p.locator("#stepInfo").inner_text()
-                p.locator("#fitInput").click()
+                p.locator("#mapChoice").select_option("frame")
                 ready()
-                assert p.locator("#modelDisplay").evaluate("n => n.style.maskImage!=='none' && n.style.maskMode==='luminance'")
-                p.locator("#mapHelp").click()
-                ready()
-                p.get_by_role("button",name="Include background predictions").click()
+                assert p.locator("#referencePane .excluded:visible").count()==1
+                p.locator('#processing [data-layer="model"]').click()
                 ready()
                 assert query()["backdrop"]=="1"
                 copy_and_open()
-                assert p.locator("#modelDisplay").evaluate("n=>n.style.maskImage==='none'")
+                assert not p.locator("#referencePane .excluded:visible").count()
                 assert "crop" not in query() and p.locator("#modelDisplay").evaluate("c=>c.width===682 && c.height===1023")
-                p.locator("#maskMap").click()
+                p.locator("#detailsOpen").click()
+                ready()
+                p.get_by_text("Outline checks",exact=True).click()
+                p.get_by_role("button",name="Open earlier filtered preview",exact=True).click()
                 ready()
                 assert query()["masked"]=="1" and "backdrop" not in query() and p.locator("#photo").evaluate("c=>c.naturalWidth===1364")
                 copy_and_open()
-                p.locator("#maskMap").click()
+                p.locator("#mapChoice").select_option("frame")
                 ready()
-                p.locator("#mapHelp").click()
+                p.locator("#detailsOpen").click()
                 ready()
-                assert p.locator(".mapGuide").is_visible()
-                assert "Original pixel" in p.locator(".mapGuide").inner_text()
+                assert "Original body pixel" in p.locator("#inspectBody").inner_text()
                 copy_and_open()
                 for w in (320,390,1220):
                     p.set_viewport_size(dict(width=w,height=925))
                     assert p.locator("#inspector").evaluate("e => e.scrollWidth <= e.clientWidth+1"),w
-                p.get_by_role("button",name="Check photo and clay here").click()
+                p.keyboard.press("Escape")
+                p.wait_for_function("() => !location.search.includes('panel=')")
+                p.locator('#leftModes [data-kind="source"]').click()
                 ready()
                 assert not any(k in query() for k in ("panel","masked","crop","aligned","qa"))
             if key=="lid":
                 assert query()["crop"]=="1" and query()["source"]==query()["mode"]=="normal"
                 assert query()["aligned"]=="1"
                 copy_and_open()
-                assert "Rotated" in p.locator("#resultInfo").inner_text()
+                if simple():
+                    assert p.locator("#mapChoice").input_value()=="crop-rotated"
+                else:
+                    assert "Rotated" in p.locator("#resultInfo").inner_text()
                 for control,aligned in (("localMap",False),("alignedMap",True)):
-                    p.locator("#"+control).click()
+                    if simple():
+                        p.locator("#mapChoice").select_option("crop-rotated" if aligned else "crop")
+                    else:
+                        p.locator("#"+control).click()
                     ready()
                     assert ("aligned" in query())==aligned
                     assert p.locator("#modelDisplay").evaluate("""e => {
@@ -194,8 +220,8 @@ def verify(browser):
                     assert p.locator("#"+control).get_attribute("aria-pressed")=="true"
                 for w in (320,390,1220):
                     p.set_viewport_size(dict(width=w,height=925))
-                    assert p.locator("#mapStage").evaluate("e => e.scrollWidth <= e.clientWidth+1"),w
-                p.locator("#sectionOpen").click()
+                    assert p.locator("#processing" if simple() else "#mapStage").evaluate("e => e.scrollWidth <= e.clientWidth+1"),w
+                open_panel("section")
                 ready()
                 chart = p.locator("#inspectBody .sectionChart svg")
                 assert query()["panel"]=="section" and chart.is_visible()
@@ -233,7 +259,7 @@ def verify(browser):
         ready()
         copy_and_open()
         assert query()["note"]=="Check this depth" and "Mean" in p.locator("#guideLine").inner_text()
-        p.locator("#sectionOpen").click()
+        open_panel("section")
         ready()
         p.locator("#inspectBody").get_by_role("button",name="Body depths",exact=True).click()
         ready()
@@ -243,19 +269,19 @@ def verify(browser):
         p.keyboard.press("Escape")
         p.wait_for_function("() => !location.search.includes('panel=')")
         assert query()["note"]=="Check this depth" and "cut" not in query()
-        p.locator("#area").click()
+        open_panel("quality")
         ready()
         p.locator("#inspectBody summary",has_text="Regional checks").click()
         for width in (320,390,1220):
             p.set_viewport_size(dict(width=width,height=925))
             assert p.locator("#inspector").evaluate("e => e.scrollWidth <= e.clientWidth+1"),width
-        p.get_by_role("button",name="Right hand",exact=True).click()
+        p.locator("#inspectBody").get_by_role("button",name="Right hand",exact=True).click()
         ready()
         assert query()["region"]=="hand1" and query()["err"]=="pair"
         assert "mx" not in query()
-        p.locator("#area").click()
+        open_panel("quality")
         ready()
-        if first in ("profile-study","source-study","offset-study"):
+        if first in ("profile-study","source-study","inputs-study","offset-study"):
             p.get_by_role("button",name="All three",exact=True).click()
             ready()
             assert query()["err"]=="allThree" and query()["region"]=="hand1"
@@ -267,7 +293,7 @@ def verify(browser):
                 p.locator("#threshold button").nth(index).click()
                 ready()
                 assert int(query().get("band",2))==index
-            p.locator("#area").click()
+            open_panel("quality")
             ready()
             assert "Unexpected bumps" in p.locator("#inspectBody").inner_text()
             p.get_by_role("button",name="Finger section",exact=True).click()
@@ -287,7 +313,7 @@ def verify(browser):
                 assert label in view.inner_text(),view.inner_text()
             p.keyboard.press("Escape")
             p.wait_for_function("() => !location.search.includes('panel=')")
-            p.locator("#area").click()
+            open_panel("quality")
             ready()
             view.locator("summary",has_text="How much fine relief").click()
             for width in (320,390,1220):
@@ -299,7 +325,7 @@ def verify(browser):
             assert query()["run"]=="safespan" and "+0.012 mm" in view.inner_text()
             p.keyboard.press("Escape")
             p.wait_for_function("() => !location.search.includes('panel=')")
-            p.locator("#area").click()
+            open_panel("quality")
             ready()
             choose("shift-study")
         p.get_by_role("button",name="Direct pull",exact=True).click()

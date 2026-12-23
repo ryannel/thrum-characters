@@ -25,6 +25,10 @@ It links the [shared viewer](http://127.0.0.1:5204/sculpt/), public reel,
 private experiments and [surface review procedure](proof/80-surface/thrum-merge-review/SKILL.md).
 The older head handoff describes a separate baseline.
 
+For silhouettes, depth, normals or a first hollow, use
+[map inspection](.agents/skills/thrum-map-inspection/SKILL.md) before sharing
+the result. Compare the raw values, display masks, actual fitting inputs and export.
+
 For Phase 2, open the [reference handoff](proof/82-references/HANDOFF.md) and
 [reference viewer](http://127.0.0.1:5204/references/). A missing approved input
 needs its exact archived bytes. Replay never submits a generation request.

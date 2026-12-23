@@ -2,9 +2,23 @@
 
 [Open the shared viewer](http://127.0.0.1:5204/sculpt/) · [Start the local server](../proof/81-sculpt/HANDOFF.md#inspect-saved-work-first) · [Current quality findings](../proof/83-body/ORBIT.md#check-the-incoming-view-before-advancing)
 
+## First hollow
+
+[User camera](http://127.0.0.1:5204/sculpt/?walk=2b6848fa8da740e1eff5876870e39a0c6b05a66f1903004f078e025ed5f795cc&crop=1&light=45&region=head&run=hinges&step=1&x=0.06557926600820273&y=-0.4032862927986656&z=8.225769062416125) · [Sensor](http://127.0.0.1:5204/sculpt/?walk=2b6848fa8da740e1eff5876870e39a0c6b05a66f1903004f078e025ed5f795cc&crop=1&light=45&region=head&run=hinges&source=normal&step=1&x=0.001776&y=-0.394886&z=5.8&backdrop=1) · [Head input](http://127.0.0.1:5204/sculpt/?walk=2b6848fa8da740e1eff5876870e39a0c6b05a66f1903004f078e025ed5f795cc&crop=1&light=45&region=head&run=hinges&source=normal&step=1&x=0.001776&y=-0.394886&z=5.8&feed=rotation) · [Coverage](http://127.0.0.1:5204/sculpt/?walk=2b6848fa8da740e1eff5876870e39a0c6b05a66f1903004f078e025ed5f795cc&light=45&region=head&run=hinges&source=normal&step=1&x=0.0021994134897361&y=-0.33137829912023462&z=15&mx=0.5021994134897361&my=0.16862170087976538&feed=coverage) · [Marked value](http://127.0.0.1:5204/sculpt/?walk=2b6848fa8da740e1eff5876870e39a0c6b05a66f1903004f078e025ed5f795cc&light=45&region=head&run=hinges&source=normal&step=1&x=0.0021994134897361&y=-0.33137829912023462&z=15&mx=0.5021994134897361&my=0.16862170087976538&feed=support&panel=details&qa=50e5717efb2830c78ce90aec2cbb4afed290c8380035f0f104b85379146bdc81)
+
+| Question | Route |
+| --- | --- |
+| Did the model return a value? | **Sculpt → Normals** or **Depth → Model output**. Choose the body or a close-up above the image. |
+| Did we hide or replace a sample? | **Preview → Photo mask** or **Scored only**, then **Sculpt input → Sample coverage**. Use **Mark → Inspect** to compare raw and working numbers. |
+| How did a change reach the mesh? | Choose a body or local field above the left pane. Switch the right pane between clay, depth and normals. **Inspect → Section** shows both depths or the local directions. |
+| Where are earlier comparisons? | **Inspect → View → Saved check** opens a specific experiment. **Compare with** changes the left sculpt. **Inspect → Quality** has the metrics and alternatives. |
+| How do I return? | The top row only frames a body area. **Full body** or **F** returns to the front. Browser Back reverses choices. Escape closes the panel. **Copy link** saves the active stage and mark. |
+
+The [inspection walk](../proof/83-body/h3_inspection_browser.py) and [sensor walk](../proof/83-body/h3_sensor_browser.py) exercise the local dark viewer, marks, copied links, earlier trials, history, widths from 320 to 1,420 and camera alignment. Inspect historical builds in their own camera. Only the working front has the full solver arrays. No remote inference is needed.
+
 ## Start with the question
 
-In **Orla · Front study → Quality → Same photo**, switch between comparisons on the same saved exposure. The viewer carries over the crop, zoom, threshold and photo mark. It loads the measurements for the chosen surface. Orbit marks belong to the old geometry and clear on a change of study. **Copy link** pins the specific comparison even when the default later changes.
+In **Orla · Front study → Inspect → Quality → Same photo**, switch between comparisons on the same saved exposure. The viewer carries over the crop, zoom, threshold and photo mark. It loads the measurements for the chosen surface. Orbit marks belong to the old geometry and clear on a change of study. **Copy link** pins the specific comparison even when the default later changes.
 
 | Question | Where to go | What stays fixed |
 | --- | --- | --- |

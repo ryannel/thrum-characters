@@ -11,6 +11,10 @@ The front remains open.
 
 ## How to read the viewer
 
+For the working build use [the processing stages and coverage map](MAPS.md).
+These older links retain their original source data. The labels below refer
+to the archived display.
+
 In Sculpt, choose **Normals** on the left. The colours encode which way
 the surface faces. The right pane can show the same camera on the clay,
 the directions rendered from the mesh or errors. Switching predictions
@@ -21,8 +25,8 @@ leaves that mesh alone. The quality checks use the visible triangle planes.
 | Body | Prediction from the entire photo at 682 × 1,023. The default preview clips to the photo outline. |
 | Close-up | Separate 768 × 1,024 prediction from this region of the original 5,632 × 8,448 exposure. No second colour image. |
 | Rotated | Same close-up after one rotation of every normal to match the body camera. Relative angles and pixel locations stay fixed. |
-| Mask | Earlier display. On Body, black includes points excluded from the score. On the crop, it shows the earlier preview mask. |
-| Read maps | Inspect the mark or centre, include the background to see all values, or switch to photo and clay at this position. |
+| Earlier filtered preview | Earlier display. On Body, black includes points excluded from the score. On the crop, it shows the earlier preview mask. |
+| Inspect | Read the mark or centre. Choose **Model output** below the image for background samples. |
 
 The old labels Target, Raw crop and Aligned correspond to the masked body,
 close-up and rotated close-up. The numerical readout uses the original

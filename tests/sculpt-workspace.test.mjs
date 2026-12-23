@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {checkRecord,workflow,nativeFrame,parseWalk,walkURL,pickStep,pickCamera,
   fitView,changePage,focusTargets,followRegion,prediction,displayPrediction,zoomAt,firstStep,traceCamera,
-  cropRecord,cropPlacement,qualityRecord,detailScore,selectedMap,probeView,coverView,studyView,frontStops,shownStop} from '../proof/81-sculpt/walk.js'
-import {errorPixels,jointWindow,probe,nativePoint,sectionSamples,sectionGrid,sectionLocation,sectionRelief,traceNormals}
+  cropRecord,cropPlacement,qualityRecord,detailScore,selectedMap,probeView,coverView,studyView,frontStops,shownStop,frameRegion,frontRegions,inputLayer} from '../proof/81-sculpt/walk.js'
+import {errorPixels,jointWindow,probe,nativePoint,inputPoint,sectionSamples,sectionGrid,sectionLocation,sectionRelief,traceNormals}
   from '../proof/81-sculpt/overlay.js'
 import {viewport} from '../proof/81-sculpt/state.js'
 
@@ -904,4 +904,61 @@ test('masked and full sensor links remain separate and never leak into a clay co
     assert.doesNotMatch(walkURL({...v,before:true}),/masked|backdrop/)
   }
   assert.throws(()=>parseWalk(link+'&masked=1&backdrop=1',g,0))
+})
+
+test('one click frames the requested side without changing either panel',()=>{
+  const joints=Array.from({length:63},(_,i)=>[i<21?45:i<42?81:13,20,.96])
+  const regions=frontRegions({joints,size:[100,200]})
+  assert.deepEqual(regions.map(r=>r.id),['','head','torso','hand1','hand0','foot0','foot1'])
+  assert.equal(regions[3].label,'Left hand')
+  const s={source:'normal',mode:'depth',v:0,z:15,x:.3,y:.1,region:'',yaw:0,pitch:0,mx:.4,my:.15,note:'finger',scored:true}
+  const out=frameRegion(s,regions[3])
+  assert.equal(out.region,'hand1')
+  assert.equal(out.crop,true)
+  for(const k of ['mode','source','mx','my','note','scored'])assert.equal(out[k],s[k])
+  assert.equal(frameRegion({...out,crop:false},regions[4]).crop,false)
+  assert.equal(frameRegion({...out,before:true},regions[4]).before,true)
+  assert.equal(frameRegion(out,regions[0]).z,1)
+  assert.equal(frameRegion(out,regions[0]).region,'')
+})
+
+test('links keep the actual input separate from masks and comparisons',()=>{
+  const plain=workflow(alternatives,'clean')
+  const inputs={normal:{body:{}},local:{head:{rotation:{}}},depth:{rim:{}}}
+  const maps={inputs,inspection:{},items:{head:{scoreMask:'test'}}}
+  const f={...plain,front:{...plain.front,nativeMaps:maps,choice:'clean'}}
+  const base='?walk='+hash(9)+'&run=clean&source=normal&region=head'
+  const view=parseWalk(base+'&feed=rotation&crop=1&edge=photo',f,0)
+  assert.deepEqual(parseWalk(walkURL(view),f,0),view)
+  assert.equal(inputLayer(maps,view),inputs.local.head.rotation)
+  for(const bad of ['&feed=rotation','&feed=body&crop=1','&feed=absent','&feed=toString',
+    '&feed=body&backdrop=1','&feed=body&masked=1','&feed=rim','&feed=body&before=1','&feed=body&page=inputs']){
+    assert.throws(()=>parseWalk(base+bad,f,0))
+  }
+  assert.throws(()=>parseWalk(base+'&feed=body',plain,0))
+  const scored=parseWalk(base+'&crop=1&scored=1&edge=sculpt',f,0)
+  assert.deepEqual(parseWalk(walkURL(scored),f,0),scored)
+  assert.throws(()=>parseWalk(base+'&scored=1&crop=1&backdrop=1',f,0))
+  assert.doesNotMatch(walkURL({...view,source:'source'}),/feed=/)
+})
+
+test('input tiles preserve inferred samples, units, lossless precision and empty grid cells',async()=>{
+  for(const width of [4,8]){
+    const bytes=Buffer.alloc(2+width*2)
+    bytes[1]=2
+    const n=width===4?-.125:Math.PI
+    if(width===4)bytes.writeFloatLE(n,2+width)
+    else bytes.writeDoubleLE(n,2+width)
+    const grid={channels:1,width,units:'metres',size:[2,1],tiles:{'0-0':hash(4)},box:[2,1,6,3]}
+    const maps={items:{frame:{box:[0,0,8,4]}},inputs:{block:96,states:['Excluded','Input','Inferred support']}}
+    const get=()=>({x:0,y:0,w:2,h:1,values:bytes.toString('base64')})
+    assert.deepEqual(await inputPoint(maps,grid,[.5,.5],get),
+      {pixel:[1,0],reason:'Inferred support',numbers:[n],units:'metres'})
+    assert.deepEqual(await inputPoint(maps,grid,[.375,.5],get),{pixel:[0,0],reason:'Excluded'})
+    assert.deepEqual(await inputPoint(maps,{...grid,tiles:{}},[.375,.5],get),{pixel:[0,0],reason:'Excluded'})
+    assert.equal(await inputPoint(maps,grid,[.75,.5],get),null)
+    await assert.rejects(inputPoint(maps,grid,[.5,.5],()=>({...get(),w:1})),/Different sculpt/)
+    bytes[1]=20
+    await assert.rejects(inputPoint(maps,grid,[.5,.5],get),/Unrecognised/)
+  }
 })

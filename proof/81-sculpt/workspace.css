@@ -67,13 +67,25 @@ button.icon{padding:0;width:32px;height:32px;flex-shrink:0}
 #desk :is(#leftMap,#leftTrial){font:inherit;min-width:0;max-width:42%;padding:4px 7px;border:1px solid #395454;border-radius:6px;color:#dcf4ef;background:#18292c}
 #mapStage{flex-wrap:nowrap;gap:2px}
 #mapStage button{white-space:nowrap;padding-inline:5px}
+#desk #displayMask{border-radius:5px;color:#dcf4ef;border:1px solid #395454;background:#18292c;font:inherit;max-width:112px;min-width:0;padding:4px}
+#desk #displayMask:is([data-selection=legacy],[data-selection=margin]){border-color:#967744;color:#ffda8b}
 #added svg{color:var(--gold)}
 #added[aria-pressed=true]{background:#493629;border-color:#7d5c34;color:#ffdc9a}
 #stripHead{gap:12px;min-height:38px;margin-top:3px}
 #stripHead strong{font-size:13px}
 #stepInfo,#legendLine{font-size:12px;color:var(--quiet)}
 #desk #mapHelp{white-space:nowrap;color:#a7e8d8;padding:5px 8px;font-size:12px;border-color:#41645e}
+#desk #edgeCheck,#desk #edgeChoice{font-size:12px;border:1px solid #41645e;white-space:nowrap;padding:5px 8px;border-radius:6px;background:#142124;color:#a7e8d8}
+#desk #edgeCheck[aria-pressed=true],#desk #edgeChoice{color:#ffda8b;border-color:#967744}
+#desk .excluded{position:absolute;background:black;pointer-events:none;z-index:1}
+#desk #edgeTrace:not([hidden]){display:block;position:absolute;inset:0;pointer-events:none;z-index:1;background:transparent}
 #mapStage[aria-label="Prediction source"] #fitInput{order:-1}
+@media(max-width:760px){
+  #desk #stripHead:has(#edgeChoice:not([hidden])){flex-wrap:wrap;padding-block:4px}
+  #desk #stripHead:has(#edgeChoice:not([hidden])) #stepInfo{display:block;order:5;flex-basis:100%}
+  #desk #stripHead:has(#edgeCheck:not([hidden])){gap:4px}
+  #desk #edgeCheck,#desk #edgeChoice{font-size:11px;padding:4px}
+}
 .mapGuide p{margin-block:6px 12px}
 #inspectBody .mapGuide nav button{width:100%;margin-block:4px;padding-block:8px}
 #inspectBody .mapGuide .measure{padding-block:3px}
@@ -327,3 +339,83 @@ body.compare #history{max-width:215px}
 #inspectBody .sectionKey span.dashed::before{border-top-style:dashed}
 #inspectBody .sectionStats strong{font-variant-numeric:tabular-nums}
 @media (max-width:560px){#desk #sectionOpen{padding:3px 6px}}
+
+/* One camera and two displays for the first hollow. History stays in Inspect. */
+#desk.cleanFront :is(#pager,#viewTools,#film,#stripHead,#legendLine,#mapStage,#sectionOpen,#leftModes [data-kind=before]){display:none}
+#desk.cleanFront #rail{min-height:56px;padding:8px 0;gap:8px;flex-wrap:nowrap}
+#desk.cleanFront #zoomTools{margin-left:auto}
+#regionLinks{display:flex;align-items:center;flex-wrap:nowrap;gap:3px}
+#desk #regionLinks button,#inspectTabs button{background:transparent;color:var(--quiet);border:1px solid transparent;white-space:nowrap;padding:6px 11px}
+#desk #regionLinks button:hover,#inspectTabs button:not(:disabled):hover{background:#1d2e30;color:white}
+#desk #regionLinks [aria-pressed=true],#inspectTabs [aria-pressed=true]{background:#203d39;border-color:#335853;color:#a6f2de}
+#desk #regionChoice{display:none}
+#desk #clearLayer{color:#ffda8b;font-size:12px;white-space:nowrap;border-color:#826838;background:#372d1d}
+#inspectTabs{display:flex;gap:4px;padding-block:12px;border-bottom:1px solid #354245}
+#inspectTabs button{flex:1}
+#inspectBody .frontOption{display:grid;grid-template-columns:30% minmax(0,1fr);margin:12px 0;gap:8px}
+#inspectBody .frontFold{background:none;border:none;padding:13px 0;border-top:1px solid var(--line);margin:0}
+#inspectBody .frontFold summary{color:#bee9df;font-size:13px;cursor:pointer}
+#inspectBody .frontHint{color:var(--quiet);margin:12px 0 18px;font-size:13px}
+#inspectBody .frontNote{margin:18px 0 14px}
+#inspectBody .frontNote strong{color:#d9ebe7}
+#inspectBody .frontNote p{margin:5px 0;color:var(--quiet)}
+@media(max-width:930px){
+  #desk #regionLinks button{padding-inline:7px;font-size:12px}
+}
+@media(max-width:800px){
+  #desk #regionLinks{display:none}
+  #desk #regionChoice{display:block;min-width:0;width:150px;padding:7px 8px;font-size:13px}
+}
+@media(max-width:580px){
+  #desk.cleanFront #regionChoice{width:auto;flex:1}
+  #desk.cleanFront #rail{gap:5px}
+  #desk.cleanFront #fit{width:44px}
+  #desk.cleanFront .footline{min-height:57px}
+  #desk.cleanFront #clearLayer{font-size:10px;padding:4px}
+  #desk.cleanFront .paneTitle nav{flex-wrap:nowrap;gap:0}
+  #desk.cleanFront .paneTitle nav button{min-width:0}
+}
+body:has(#inspector[open] .sectionControls) #desk.cleanFront #regionLinks{display:none}
+body:has(#inspector[open] .sectionControls) #desk.cleanFront #regionChoice{display:block;max-width:125px;min-width:0}
+
+/* A short, visible chain for the left pane. No drawer is needed to change stages. */
+#desk #processing{display:flex;gap:3px;flex-wrap:nowrap;margin-right:auto}
+#processing button{white-space:nowrap}
+#desk #processing [aria-pressed=true]{color:#a7eddc;background:#284440;border-color:#39645d}
+#desk #mapChoice{min-width:0;max-width:48%;margin-right:auto;padding:5px 8px;background:#132123;border:1px solid #44605c;border-radius:6px;color:#d5eee8;font:inherit;font-size:13px}
+#mapLine{padding:9px 3px 1px;display:flex;gap:16px;align-items:baseline;color:var(--quiet);font-size:12px;line-height:1.55}
+#mapSize{color:var(--accent);white-space:nowrap}
+@media(max-width:980px){
+  #desk #processing button{font-size:11px;padding:4px 5px}
+  #desk #mapChoice{font-size:12px}
+}
+@media(max-width:800px){
+  #desk #processing{gap:1px}
+  #desk #processing button{padding-inline:3px}
+  #desk.cleanFront:has(#processing:not([hidden])) #actual svg{display:none}
+}
+@media(max-width:710px){
+  #desk.cleanFront #mapChoice{max-width:100%;width:100%;padding-block:3px}
+  #desk.cleanFront #processing{width:100%;justify-content:space-evenly}
+  #desk.cleanFront #processing button{flex:1;white-space:normal;line-height:1.2}
+  #mapLine{align-items:flex-start;font-size:11px;gap:8px}
+  #desk.cleanFront .footline{flex-wrap:wrap}
+}
+
+/* Even a wrapping mobile label must never offset the two cameras. */
+@supports (grid-template-rows:subgrid){
+  #desk.cleanFront #pair{grid-template-rows:auto minmax(0,1fr) auto;row-gap:0}
+  #desk.cleanFront .pane{grid-row:1/4;grid-template-rows:subgrid}
+}
+#desk.cleanFront #mapLine{min-height:29px}
+@media(max-width:980px){
+  #desk.cleanFront #mapLine{min-height:47px}
+  #desk.cleanFront #detailsOpen{font-size:13px;width:auto;gap:6px;padding:6px 9px}
+}
+@media(max-width:680px){
+  #desk.cleanFront #mapLine{min-height:60px}
+}
+@media(max-width:420px){
+  #desk.cleanFront #mapLine{min-height:78px}
+  #desk.cleanFront #detailsOpen svg{display:none}
+}
