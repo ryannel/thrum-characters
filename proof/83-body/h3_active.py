@@ -12,6 +12,7 @@ JOBS = {
     "turn":"H3 turn studies",
     "orbit":"H3 rotation",
     "front-urgt":"Depth and normals · URGT",
+    "front-mosaic":"Full-body maps · overlapping windows",
     "front-fields":"Depth and normals",
     "front-native":"Full-frame maps",
     "front-response":"Geometry checks",

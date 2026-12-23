@@ -7,6 +7,8 @@ description: Operate a bounded RunPod session for Thrum captures and surface che
 
 Start with the elapsed cost of the whole job. A successful image can be cheap while preparation, waiting and downloads are expensive. Read the [rental evidence](../../../proof/83-body/H3-TURN.md#rental-and-provenance) and the user's current limits on location, spend and transfers. Record the estimate, number of planned attempts and retry limit before a batch. For stills use [H3 Image](../minimax-h3-image/SKILL.md).
 
+For the [single-photo map study](../../../proof/83-body/PHOTO-BATCH.md), `h3_tile_audit.py --check` reuses both verified returns offline. A new measurement session needs no diffusion model. Count each phase and reflection, then price model setup, transfer and review. For a live run check for `VERIFIED normal` before collecting the first return while depth proceeds. The session name in the ledger is `front-mosaic`.
+
 ## Check capacity before placing a job
 
 Use the [read-only survey](../../../proof/83-body/h3_locations.py) when the usual site is busy. `THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_locations.py` sizes the pinned H3 weights. With network access, `.venv/bin/python proof/83-body/h3_locations.py --live --save .cache/body83/front/rates.json` reads worldwide Secure stock, current catalogue prices and the count of visible global volumes. Choose a fresh file in an existing private directory. `--replay .cache/body83/front/rates.json --all` compares NVIDIA cards with at least 48 GB using that snapshot. The table includes ephemeral disk through a two-hour stop. An asterisk marks a match to the current session controller. Never present an old quote as reserved capacity.

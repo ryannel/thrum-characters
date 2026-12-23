@@ -1,0 +1,35 @@
+{
+  "commonInputs": 33,
+  "fields": "993a0eb47b9a842abaaf2da899cca0e4e82dcb8b5ab97954b1d6ce6f5f8b8dbd",
+  "image": "cab98380570fc4e2b96a481164346e77a50deb68ae6db98db2aec7c31c751e45",
+  "reserved": [
+    "testArm0",
+    "testArm1",
+    "testLeg0",
+    "testLeg1",
+    "testTorso"
+  ],
+  "runs": {
+    "normal": {
+      "count": 50,
+      "model": "facebook/sapiens2-normal-5b",
+      "predictions": 50,
+      "receipt": "9b18e2987167beb664de05d5ca73657f48817de54d0634a1052ee58e11da68c2",
+      "revision": "898f7c3a0273d3132028789d242257a0aa87314e",
+      "seconds": 164.64379
+    },
+    "pointmap": {
+      "count": 192,
+      "model": "facebook/sapiens2-pointmap-5b",
+      "predictions": 33,
+      "receipt": "e29c48a27cf23cd49689412e6c2cecfcc4ae426862e8b1cfd20c3fe40a18f647",
+      "revision": "75ccdf5a89f5d7e75c498dfd08c4b333a56a11ec",
+      "seconds": 687.43819
+    }
+  },
+  "schema": 1,
+  "workers": {
+    "h3_tile_plan.py": "66a723f85aba153c394fc178dfcf18b9002860108bea7f9e62aebd0c6ad6a0e5",
+    "h3_tile_worker.py": "3d6d784647fab9cb74db7a4013e625875347fb6ee74dbd38031426131ececd51"
+  }
+}

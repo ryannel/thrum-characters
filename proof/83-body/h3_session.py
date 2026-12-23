@@ -24,12 +24,13 @@ FRONT = CACHE.parent / "front-fields"
 NATIVE = CACHE.parent / "front-native"
 RESPONSE = CACHE.parent / "front-response"
 URGT = CACHE.parent / "front-urgt"
+MOSAIC = CACHE.parent / "front-mosaic"
 SOURCE_STUDY = CACHE.parent / "front-source"
 PLAIN_STUDY = CACHE.parent / "front-plain"
 RIG_STUDY = CACHE.parent / "front-rig"
 TAKES={name:CACHE.parent/("front-"+name) for name in CAPTURES}
 ISOLATED=(SOURCE_STUDY,PLAIN_STUDY,RIG_STUDY,*TAKES.values())
-MEASUREMENTS = (FRONT, NATIVE, RESPONSE, *ISOLATED, URGT)
+MEASUREMENTS = (FRONT, NATIVE, RESPONSE, *ISOLATED, URGT, MOSAIC)
 ART = CACHE.parent / "turn"
 GPU, DC = "NVIDIA A40", "CA-MTL-1"
 DISK, LIMIT, HOURS = 180, .59, 2
@@ -156,7 +157,7 @@ def create(*, max_rate=LIMIT):
     start = now()
     prefix={ORBIT: "orla-orbit-", FRONT: "orla-front-", NATIVE: "orla-native-",
             RESPONSE: "orla-response-", SOURCE_STUDY: "orla-source-",
-            PLAIN_STUDY: "orla-plain-", RIG_STUDY: "orla-rig-", URGT: "orla-urgt-",
+            PLAIN_STUDY: "orla-plain-", RIG_STUDY: "orla-rig-", URGT: "orla-urgt-", MOSAIC: "orla-mosaic-",
             **{folder:"orla-"+name+"-" for name,folder in TAKES.items()}}.get(ROOT, "orla-turn-")
     req = dict(name=prefix + secrets.token_hex(6), requested=start.isoformat(),
                rate=price, stopAt=lease(start, start).isoformat())
