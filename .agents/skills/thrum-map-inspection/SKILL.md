@@ -15,6 +15,8 @@ Measure the whole silhouette after checking components. On the neutral Orla phot
 
 At a coloured edge, run the [paired controls](../../../proof/83-body/PHOTO-EDGES.md) on the same exposure. Compare several widths along exactly the same complete crossings. Track errors in the whole patch and on unmarked skin. A zero count at one width can hide a wider ring. A fit without both flanks, or one that changes the surrounding shape, cannot establish the hidden surface. Label inferred trials separately.
 
+At a marked composite pixel, use **Check slopes** at the same stage on both sides. Read the direction calculated from adjacent float depths and the difference in degrees. Use `h3_photo_trace.py --link` with the copied URL as one quoted argument to replay the crop weights, optical rotations and height corrections. It does not navigate to the link. Inspect a neighbouring pixel on each side before attributing a jump to blending.
+
 ## Before the fit
 
 For a returned H3 bundle run this from the repository root, substituting the folder that contains `fields.json`, `fields.npz` and `image.png`.

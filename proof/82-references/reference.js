@@ -2,7 +2,7 @@ import {editionIndex,edgeQuery,bodySampleQuery,patchQuery,groups,chapters,paired
 import {nativeSampleQuery,comparePrompts,rearComparison,paintBodySources,jointWindow,regionChannel,footStudy,lockCounts,lockStep} from './state.js'
 const nativeReports=new Map()
 let bodyReview
-import {faceComparison,geometryKeys,photoQuery,decodeSamples} from './state.js'
+import {faceComparison,geometryKeys,photoQuery,decodeSamples,decodeSlopes} from './state.js'
 let poseChoices,faceStudy,geometryChoices
 const $=id=>document.getElementById(id)
 const names=['a','b'],angles=['u','v'],channels=['l','r']
@@ -837,6 +837,26 @@ function showDrive(tabs){
 }
 const photoMenu='3575c3b8f9025fef220c37d7fb327f3711b697f887001ca3314d2a6b26222690'
 const photoSamples=new Map()
+const slopeIndex='23619bb8b35d25a3f496ed578963ac0540bcf6af27bf5ea4bf91b50ba5f8032b'
+let slopeData
+function cachedTile(tile,decode) {
+  if(!/^[a-f0-9]{64}\.json$/.test(tile))throw Error('Missing numerical tile')
+  if(!photoSamples.has(tile)){
+    if(photoSamples.size>=8)photoSamples.delete(photoSamples.keys().next().value)
+    photoSamples.set(tile,json('data/'+tile).then(decode).catch(error=>{
+      photoSamples.delete(tile)
+      throw error
+    }))
+  }
+  return photoSamples.get(tile)
+}
+async function slopeReading(stage,id,x,y,step) {
+  slopeData??=json('data/'+slopeIndex+'.json').catch(error=>{slopeData=null;throw error})
+  const table=await slopeData
+  if(table.schema!==1||table.menu!==photoMenu||table.step!==step)throw Error('Wrong slope stage')
+  const read=await cachedTile(table.stages[stage][id],decodeSlopes)
+  return read(x%step,y%step)
+}
 const fields={colour:'Photo',normal:'Normals',depth:'Depth',slope:'Slopes of depth',
   agreement:'Angular difference',outline:'Outline changes'}
 const fieldNotes={
@@ -872,35 +892,41 @@ function mapDownload(i) {
 function mapReading(i) {
   const p=panels[i],d=rows[i].geometryStudy.delivery,box=p.get('.windows')
   const {step,tiles,windows}=d.pixels
-  const x=s.mx, y=s.my
+  const x=s.mx, y=s.my, ch=s[channels[i]], stage=s[names[i]]
   box.hidden=!s.on
   if(!s.on){p.mapMark=null;return}
-  const mark=x+','+y
+  const mark=[x,y,ch,stage].join(',')
   if(p.mapMark===mark)return
   p.mapMark=mark
-  const tile=tiles[Math.floor(x/step)+','+Math.floor(y/step)]
+  box.title=''
+  const id=Math.floor(x/step)+','+Math.floor(y/step)
+  const tile=tiles[id]
   const empty='Outside the silhouette'
   if(!tile){box.textContent=empty;return}
-  if(!/^[a-f0-9]{64}\.json$/.test(tile))throw Error('Missing numerical tile')
-  box.textContent='Reading 16-bit maps…'
-  if(!photoSamples.has(tile)){
-    if(photoSamples.size>=8)photoSamples.delete(photoSamples.keys().next().value)
-    photoSamples.set(tile,json('data/'+tile).then(decodeSamples))
-  }
-  photoSamples.get(tile).then(read=>{
-    if(p.mapMark!==mark)return
-    const v=read(x%step,y%step)
-    if(!v){box.textContent=empty;return}
-    const n=v.normal.map(t=>t.toFixed(3)).join(', ')
-    const src=windows[v.leading]
-    const window=src?.replace(/([a-z])([0-9])$/,'$1 $2').replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase()
-    const origin=window?' · Main crop '+window:''
-    box.textContent='Normal ('+n+') · Depth '+v.mm.toFixed(3)+' mm'+origin
-    box.title='Decoded from the 16-bit files. Positive height is closer.'+(src?' The last label is the most heavily weighted normal window.':'')
-  }).catch(()=>{
-    if(p.mapMark===mark)box.textContent='Pixel unavailable. Open the 16-bit file to check this sample.'
-    photoSamples.delete(tile)
-  })
+  const showSlope=s.geometry===photoMenu&&['slope','agreement'].includes(ch)
+  box.textContent='Reading map values…'
+  const format=v=>v.map(t=>t.toFixed(3)).join(', ')
+  Promise.all([cachedTile(tile,decodeSamples),showSlope?slopeReading(stage,id,x,y,step):null])
+    .then(([read,result])=>{
+      if(p.mapMark!==mark)return
+      const v=read(x%step,y%step)
+      if(!v){box.textContent=empty;return}
+      if(showSlope){
+        if(!result)throw Error('Different slope support')
+        box.title='Derived from adjacent float depths. The angle compares this direction to the predicted normal at the same pixel.'
+        box.textContent=result.slope?'From depth ('+format(result.slope)+') · '+result.degrees.toFixed(2)+'° from prediction':
+          'Missing neighbour · Direction unavailable here'
+        return
+      }
+      const src=windows[v.leading]
+      const crop=src?.replace(/([a-z])([0-9])$/,'$1 $2').replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase()
+      const origin=crop?' · Main crop '+crop:''
+      box.textContent='Predicted normal ('+format(v.normal)+') · Depth '+v.mm.toFixed(3)+' mm'+origin
+      box.title='Decoded from the 16-bit files. Positive height is closer.'+(src?' The last label is the most heavily weighted normal window.':'')
+    }).catch(()=>{
+      if(p.mapMark===mark)box.textContent=showSlope?'Slope reading unavailable. See Method to check the stage.':
+        'Pixel unavailable. Open the 16-bit file to check this sample.'
+    })
 }
 function showPhotoMaps(tabs){
   document.body.classList.add('photoMaps')

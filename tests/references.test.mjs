@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {photoQuery,decodeSamples,photoValue} from '../proof/82-references/state.js'
+import {photoQuery,decodeSamples,photoValue,decodeSlopes} from '../proof/82-references/state.js'
 import {deflateSync} from 'node:zlib'
 test('a map shortcut expands to a complete comparison before a pixel is shared',()=>{
   const geometry='1'.repeat(64), a='2'.repeat(64), source='3'.repeat(64)
@@ -39,6 +39,33 @@ test('numeric samples reproduce signed 16-bit directions and height, with a dist
   assert.throws(()=>photoValue(bytes,9))
   for(const width of [1,4,0,-1,257])await assert.rejects(decodeSamples({...packed,width}))
 })
+test('the public viewer pointers refer to the current pair and its numerical readings',()=>{
+  const read=file=>readFileSync(new URL('../proof/'+file,import.meta.url),'utf8')
+  const pair=JSON.parse(read('83-body/photo-front.json'))
+  const inspect=JSON.parse(read('83-body/photo-inspector.json'))
+  const viewer=read('82-references/reference.js')
+  assert.equal(pair.menu,inspect.menu)
+  assert.ok(viewer.includes("const photoMenu='"+pair.menu+"'"))
+  assert.ok(viewer.includes("const slopeIndex='"+inspect.index+"'"))
+  assert.deepEqual(Object.keys(inspect.counts).sort(),Object.keys(pair.keys).sort())
+  assert.equal(inspect.counts.maps.reduce((a,b)=>a+b),10808531)
+})
+
+test('a slope reading distinguishes a missing neighbour, the background and a real 0° angle',async()=>{
+  const values=Buffer.alloc(32)
+  for(const [index,n] of [32768,32768,65535,0,65535,32768,32768,1834,0,0,0,65535].entries())
+    values.writeUInt16LE(n,index*2)
+  const load=()=>decodeSlopes({width:4,height:1,bytes:deflateSync(values).toString('base64')})
+  const read=await load()
+  assert.deepEqual(read(0,0),{slope:[0,0,1],degrees:0})
+  assert.deepEqual(read(1,0),{slope:[1,0,0],degrees:18.34})
+  assert.deepEqual(read(2,0),{slope:null,degrees:null})
+  assert.equal(read(3,0),null)
+  values.writeUInt16LE(18001,14)
+  const invalid=await load()
+  assert.throws(()=>invalid(1,0))
+})
+
 import {faceComparison,geometryKeys} from '../proof/82-references/state.js'
 test('one photograph can switch geometry methods without losing the comparison or mark',()=>{
   const a='1'.repeat(64),b='2'.repeat(64),source='3'.repeat(64),geometry='4'.repeat(64)

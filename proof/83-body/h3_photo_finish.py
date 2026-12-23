@@ -24,6 +24,7 @@ def rebuild(*,archive=False):
     run("accuracy","--check")
     run("contact","--check")
     run("release","--check")
+    run("probe","--rebuild","--check")
 
 
 def file_at(directory,filename,digest):
@@ -117,6 +118,8 @@ def main():
     dest,data = check_bundle(proof)
     if args.check or args.rebuild:
         check_viewer(proof,dest,data)
+        if not args.rebuild:
+            run("probe","--check")
     print("Verified",dest)
     print("http://127.0.0.1:5204/references/?fields="+proof["menu"])
 

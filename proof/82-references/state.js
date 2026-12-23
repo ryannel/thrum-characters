@@ -202,13 +202,32 @@ export function photoValue(bytes,offset=0){
   return {normal:v.map(x=>x/d),mm:(z-32768)*250/32767,leading:view.getUint8(8)}
 }
 
-export async function decodeSamples(tile) {
+export function decodeSamples(tile) {
+  return unpackTile(tile,9,photoValue)
+}
+
+export function decodeSlopes(tile) {
+  return unpackTile(tile,8,(bytes,offset)=>{
+    const view=new DataView(bytes.buffer,bytes.byteOffset+offset,8)
+    const rgb=[0,2,4].map(k=>view.getUint16(k,true))
+    const angle=view.getUint16(6,true)
+    if(rgb.every(t=>t===0)){
+      if(angle===0)return null
+      if(angle===65535)return {slope:null,degrees:null}
+    }
+    const v=rgb.map(t=>t-32768),d=Math.hypot(...v)
+    if(angle>18000||rgb.some(t=>t===0)||Math.abs(d-32767)>1)throw Error('Invalid depth slope')
+    return {slope:v.map(t=>t/d),degrees:angle/100}
+  })
+}
+
+async function unpackTile(tile,stride,decode) {
   const {width:w,height:h,bytes}=tile
   if(![w,h].every(n=>Number.isInteger(n)&&n>=1&&n<=256)||typeof bytes!=='string'||bytes.length>810000)
     throw Error('Invalid numerical tile')
   const blob=new Blob([Uint8Array.from(atob(bytes),c=>c.charCodeAt(0))])
   const data=blob.stream().pipeThrough(new DecompressionStream('deflate')).getReader()
-  const out=new Uint8Array(w*h*9)
+  const out=new Uint8Array(w*h*stride)
   let written=0
   try{
     while(true){
@@ -223,7 +242,7 @@ export async function decodeSamples(tile) {
   return (x,y)=>{
     if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||x>=w||y<0||y>=h)
       throw Error('Choose a pixel in the loaded tile')
-    return photoValue(out,9*(y*w+x))
+    return decode(out,stride*(y*w+x))
   }
 }
 

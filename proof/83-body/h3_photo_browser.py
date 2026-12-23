@@ -81,6 +81,8 @@ def check(browser):
         p.locator("#note").fill("Check this finger")
         p.locator("#cause").fill("Possible contact")
         click("Check slopes")
+        p.wait_for_function("document.querySelectorAll('#cards .windows')[1].textContent.includes('° from prediction')")
+        angle = p.locator("#cards .windows").nth(1).inner_text()
         click("Copy link")
         url = p.evaluate("window.pendingCopy")
         if url!=p.url or "fields=" in url:
@@ -89,6 +91,7 @@ def check(browser):
         p.reload()
         loaded(p)
         p.wait_for_function("text=>document.querySelector('#cards .windows').textContent===text",arg=reading)
+        p.wait_for_function("text=>document.querySelectorAll('#cards .windows')[1].textContent===text",arg=angle)
         if (p.locator("#note").input_value()!="Check this finger" or
                 p.locator("#cause").input_value()!="Possible contact"):
             raise ValueError("Lost annotation")
@@ -107,6 +110,31 @@ def check(browser):
         if not p.locator("#prompts").is_visible() or state(p).get("r")!="agreement":
             raise ValueError("Missing processing information")
         print("Verified",width,"px",flush=True)
+    # A stable diagnostic link, with the same marked crossing the user can inspect.
+    p.goto(start+"&native=1&x=0.28624467&X=0.28624467&y=-0.09671385&Y=-0.09671385"
+           "&z=2.1&Z=2.1&mx=5240&my=3460&on=b&l=normal&r=slope")
+    loaded(p)
+    p.wait_for_function("document.querySelectorAll('#cards .windows')[1].textContent.includes('18.34°')")
+    p.wait_for_function("document.querySelectorAll('#cards .windows')[0].textContent.includes('130.726 mm')")
+    p.screenshot(path=HOME/"finger.png",full_page=True)
+    click("Both maps")
+    p.wait_for_function("document.querySelectorAll('#cards .windows')[1].textContent.includes('130.726 mm')")
+    click("Differences")
+    p.wait_for_function("document.querySelectorAll('#cards .windows')[1].textContent.includes('18.34°')")
+    for stage in ("fixed","prior","joined","body"):
+        with p.expect_navigation():
+            p.locator("select.pick").nth(1).select_option(home["keys"][stage])
+        loaded(p)
+        p.wait_for_function("document.querySelectorAll('#cards .windows')[1].textContent.includes('° from prediction')")
+    # Foreground with only one derivative axis and a true gap are distinct.
+    p.goto(start+"&region=Face&mx=2801&my=359&on=a&l=normal&r=agreement")
+    loaded(p)
+    p.wait_for_function("document.querySelectorAll('#cards .windows')[0].textContent.includes(' mm')")
+    p.wait_for_function("document.querySelectorAll('#cards .windows')[1].textContent.includes('Missing neighbour')")
+    p.goto(start+"&region=Hand&mx=491&my=3485&on=a&l=normal&r=slope")
+    loaded(p)
+    p.wait_for_function("""[...document.querySelectorAll('#cards .windows')].every(
+        t=>!t.hidden && t.textContent==='Outside the silhouette')""")
     if failures:
         raise ValueError(failures)
     print("Verified both downloads, library, three widths, pixel, note, link, reload, stages and method")

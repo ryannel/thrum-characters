@@ -9,6 +9,8 @@ from tests.body_imports import study_imports
 with study_imports():
     import h3_photo_release as release
     import h3_photo_finish as finish
+    import h3_photo_probe as probe
+    import h3_photo_trace as trace
     from depth.photo_fields import perimeter, period
 
 
@@ -106,6 +108,35 @@ class LocalPattern(unittest.TestCase):
             finish.check_pixels(release.pack(n,z,crop*0),n,z)
         with self.assertRaises(ValueError):
             finish.check_pixels(tile,n[:,:1],z[:,:1])
+
+    def test_marked_link_is_parsed_locally_and_only_for_this_pair(self):
+        proof = release.read(release.HERE/release.PIN)
+        q = "http://127.0.0.1:5204/references/?mx=5240&my=3460&on=b&"
+        short = q+"fields="+proof["menu"]
+        expanded = q+"geometry="+proof["menu"]+"&b="+proof["keys"]["maps"]
+        for url in (short,expanded+"&note=Look+closer"):
+            self.assertEqual(trace.linked(url,proof),(5240,3460))
+        for url in (short+"&mx=30",short+"&a=bad",short.replace("5240","-1"),
+                    short.replace("3460","8448"),expanded.replace(proof["keys"]["maps"],proof["keys"]["body"]),
+                    short.replace("on=b","on=c"),short.replace("references","sculpt")):
+            with self.assertRaises(ValueError):
+                trace.linked(url,proof)
+
+    def test_slope_strip_separates_unobserved_and_zero_angle(self):
+        mask = np.array([[True,True,True,False]])
+        vec = np.array([[0,0,1],[1,0,0],[0,0,0]],"f")
+        deg = np.array([0.,18.3443,180.])
+        ok = np.array([True,True,False])
+        tile = probe.pack(vec,deg,ok,mask)
+        samples = np.frombuffer(zlib.decompress(base64.b64decode(tile["bytes"])),dtype="<u2").reshape(-1,4)
+        np.testing.assert_array_equal(samples,[[32768,32768,65535,0],[65535,32768,32768,1834],
+                                               [0,0,0,65535],[0,0,0,0]])
+        with self.assertRaises(ValueError):
+            probe.pack(vec,deg,~ok,mask)
+        with self.assertRaises(ValueError):
+            probe.pack(vec,deg,np.array([1.,1.,0.]),mask)
+        with self.assertRaises(ValueError):
+            probe.pack(vec,deg+180,ok,mask)
 
     def test_pins_match_exports_and_both_contact_crops(self):
         report = release.read(release.HERE/"photo-perimeter.json")
