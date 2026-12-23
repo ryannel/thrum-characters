@@ -141,7 +141,7 @@ def verify(browser):
     ready()
     assert query()["versus"]=="detail" and query()["run"]==pins[first]["choice"]
     copy_and_open()
-    if first=="shift-study":
+    if first in ("shift-study","profile-study"):
         for key in ("whole","head","lid","jaw","hand","foot","edge","error"):
             p.locator('#film button[data-stop="'+key+'"]').click()
             ready()
@@ -223,6 +223,30 @@ def verify(browser):
         assert "mx" not in query()
         p.locator("#area").click()
         ready()
+        if first=="profile-study":
+            p.get_by_role("button",name="Finger section",exact=True).click()
+            ready()
+            assert query()["cut"]=="crop-x-fine" and query()["region"]=="hand0"
+            assert query()["aligned"]=="1" and query()["run"]=="safespan"
+            copy_and_open()
+            view = p.locator("#inspectBody")
+            assert "Prior sculpt" in view.locator(".sectionKey").inner_text()
+            for width in (920,1150,1440,1220):
+                p.set_viewport_size(dict(width=width,height=925))
+                panel = p.locator("#inspector").bounding_box()
+                for mark in p.locator(".sectionGuide:visible").all():
+                    b = mark.bounding_box()
+                    assert b["x"]+b["width"]<=panel["x"],(width,b,panel)
+            assert "+0.012 mm" in view.inner_text() and "+0.213 mm" in view.inner_text()
+            p.keyboard.press("Escape")
+            p.wait_for_function("() => !location.search.includes('panel=')")
+            p.locator("#area").click()
+            ready()
+            view.locator("summary",has_text="How much fine relief").click()
+            for width in (320,390,1220):
+                p.set_viewport_size(dict(width=width,height=925))
+                assert p.locator("#inspector").evaluate("e => e.scrollWidth <= e.clientWidth+1"),width
+            choose("shift-study")
         p.get_by_role("button",name="Direct pull",exact=True).click()
         ready()
         assert query()["run"]=="directpull"

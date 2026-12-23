@@ -2,8 +2,8 @@
 
 [Front](http://127.0.0.1:5204/sculpt/?walk=ebb09294b779d6dc93bded3cd7f8f23e06fa635e47f9b07b0f8bd6d7aa4939f4&run=guardedshift&mode=clay) · [Face](http://127.0.0.1:5204/sculpt/?walk=ebb09294b779d6dc93bded3cd7f8f23e06fa635e47f9b07b0f8bd6d7aa4939f4&run=guardedshift&region=head&x=0.001776&y=-0.394886&z=6.5&mode=clay&light=10&before=1&versus=body) · [Raw crop](http://127.0.0.1:5204/sculpt/?walk=ebb09294b779d6dc93bded3cd7f8f23e06fa635e47f9b07b0f8bd6d7aa4939f4&run=guardedshift&region=head&x=-0.0250355&y=-0.397017&z=23&source=normal&mode=normal&crop=1) · [Aligned crop](http://127.0.0.1:5204/sculpt/?walk=ebb09294b779d6dc93bded3cd7f8f23e06fa635e47f9b07b0f8bd6d7aa4939f4&run=guardedshift&region=head&x=-0.0250355&y=-0.397017&z=23&source=normal&mode=normal&crop=1&aligned=1) · [Fit quality](http://127.0.0.1:5204/sculpt/?walk=ebb09294b779d6dc93bded3cd7f8f23e06fa635e47f9b07b0f8bd6d7aa4939f4&run=guardedshift&qa=e47f627615adf249abb64016d7dbf4315550607aa2e7926215e4276218ee482a&region=head&x=0.001776&y=-0.394886&z=6.5&mode=clay&panel=quality&band=0) · [Worst depth](http://127.0.0.1:5204/sculpt/?walk=ebb09294b779d6dc93bded3cd7f8f23e06fa635e47f9b07b0f8bd6d7aa4939f4&run=guardedshift&qa=e47f627615adf249abb64016d7dbf4315550607aa2e7926215e4276218ee482a&region=head&x=.0423&y=-.448&z=22&mode=errors&err=pair&band=0&source=depth)
 
-Use **Body and crops** as the provisional front for Revised Orla. Stay on
-the front. The relief at the lids and lips is substantially clearer than
+**Body and crops** is the reference for the [next test on the hands
+and feet](PROFILES.md). Stay on the front. The relief at the lids and lips is substantially clearer than
 in **Body only**, but neither the 99.63% silhouette overlap nor a sharp
 eye is sufficient to lock the view.
 
@@ -266,13 +266,14 @@ contacts or the hidden side.
 
 The empty-cache build took 219 seconds on the development Mac. Use the
 local saved inputs. No new model calls, pod or paid compute are needed.
-Use `--through scalp` for the preceding 18 stages.
+Use `--through scalp` for the preceding 18 stages. The default continues
+through the hand and foot fit.
 
 ```sh
 export THRUM_OFFLINE=1 OPENBLAS_NUM_THREADS=1
-.venv/bin/python proof/83-body/h3_hollow.py --plan
-.venv/bin/python proof/83-body/h3_hollow.py --fresh
-.venv/bin/python proof/83-body/h3_hollow.py --check
+.venv/bin/python proof/83-body/h3_hollow.py --plan --through guardedshift
+.venv/bin/python proof/83-body/h3_hollow.py --fresh --through guardedshift
+.venv/bin/python proof/83-body/h3_hollow.py --check --through guardedshift
 ```
 
 The full comparisons additionally need the historical private study

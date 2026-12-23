@@ -815,6 +815,20 @@ test('local relief retains a fine feature through independent range shifts and t
   assert.throws(()=>sectionRelief(src,6))
 })
 
+test('compare the prior mesh on the same uninterrupted section with its own offset and tilt',()=>{
+  const rows=Array.from({length:5},()=>({z:1}))
+  const src={rows,radius:2,positions:rows,centre:[3,9],pitch:.3,vertical:true,
+    curves:{surface:[20,21,22.2,23,24]}}
+  const prior={...src,rows:rows.map(r=>({...r})),curves:{surface:[10,8,6.1,4,2]}}
+  const q=sectionRelief(src,2,prior)
+  assert.ok(Math.abs(q.curves.surface[2]-.2)<1e-8)
+  assert.ok(Math.abs(q.curves.prior[2]-.1)<1e-8)
+  assert.throws(()=>sectionRelief(src,2,{...prior,centre:[4,9]}),/locations/)
+  assert.throws(()=>sectionRelief(src,2,{...prior,vertical:false}),/locations/)
+  prior.rows[1].edge=true
+  assert.deepEqual(sectionRelief(src,2,prior).curves,{surface:q.curves.surface})
+})
+
 test('a profile link reopens on the measured front and retains its exact mark and cut',()=>{
   const plain=workflow(alternatives,'clean')
   const f={...plain,front:{...plain.front,sections:{}}}

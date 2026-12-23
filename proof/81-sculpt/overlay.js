@@ -323,7 +323,7 @@ export async function sectionSamples(section,part,point,vertical,get,radius=24){
 
 // Compare the local fold independently of a tilt or height offset.
 // Every curve needs both endpoints and an uninterrupted run of samples.
-export function sectionRelief(trace,radius=4){
+export function sectionRelief(trace,radius=4,previous=null){
   if(!Number.isInteger(radius)||radius<1||radius>trace.radius)throw Error('Invalid span')
   const extract=arr=>arr.slice(trace.radius-radius,trace.radius+radius+1)
   const rows=extract(trace.rows),curves={}
@@ -332,6 +332,13 @@ export function sectionRelief(trace,radius=4){
     const values=extract(source),a=values[0],b=values.at(-1)
     if(open||!values.every(Number.isFinite))continue
     curves[key]=values.map((z,i)=>z-(a+(b-a)*i/(2*radius)))
+  }
+  if(previous&&curves.surface){
+    if(previous.radius!==trace.radius||previous.pitch!==trace.pitch||
+       previous.vertical!==trace.vertical||previous.local!==trace.local||
+       !previous.centre.every((v,i)=>v===trace.centre[i]))throw Error('Different section locations')
+    const old=sectionRelief(previous,radius).curves.surface
+    if(old)curves.prior=old
   }
   return {...trace,radius,rows,positions:extract(trace.positions),curves,relief:true}
 }

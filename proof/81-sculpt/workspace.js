@@ -264,7 +264,9 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   const stops=front?.pairs?.fans?.scalp?.shift?frontStops(front):null
   const inspect=()=>stops&&!inputs()&&flow.run===front.choice
   let allTrials=false
-  const focused=stops?['scalp','directpull','framepull','firmer','guardedshift']:front?.overlap?['protect','continuous','separate']:
+  const priorFit=front?.sections?.prior?.choice
+  const focused=priorFit?[priorFit,'shortspan','allspan','multispan','headguard',front.choice]:
+    stops?['scalp','directpull','framepull','firmer','guardedshift']:front?.overlap?['protect','continuous','separate']:
     front?.pairs?.fans?.opening?.scalp?['opening','capplanes','captaut','capturn','scalp']:
     front?.pairs?.fans?.headrange?.opening?['headrange','rimfree','rimtight','rimdepth','rimforce','opening']:
     front?.pairs?.fans?.arcs?.patch?['arcs','heights','frameguard','windows','headrange']:
@@ -1337,9 +1339,10 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       size.onchange=()=>rerun(local?'crop':'frame',axis,size.value)
     }
     const note=el(root,'p','Reading the saved profile…')
-    const trace=await sectionSamples(t,part,point,vertical,token=>manifest(data(token+'.json')))
+    const read=g=>sectionSamples(g,part,point,vertical,token=>manifest(data(token+'.json')))
+    const [trace,old]=await Promise.all([read(t),fold&&t.prior&&part!=='head'?read(t.prior):null])
     if(ticket!==serial||s.panel!=='section')return
-    sectionLine=fold&&trace?sectionRelief(trace,widths[style]):trace
+    sectionLine=fold&&trace?sectionRelief(trace,widths[style],old):trace
     paint()
     const mid=trace?.mid
     const location=pinned()?'Mark':'View centre'
@@ -1353,7 +1356,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         if(sectionLine.curves.surface){
           const {curves,radius}=sectionLine
           sectionPlot(stats,sectionLine)
-          const labels={surface:'Sculpt',normal:local?'Close crop':'From normals',
+          const labels={surface:'Sculpt',prior:'Prior sculpt',normal:local?'Close crop':'From normals',
             wide:'Wider crop',first:'First depth',mean:'Mean depth'}
           for(const [k,q] of Object.entries(curves))info(stats,labels[k],format(q[radius]))
         }else el(stats,'p','No continuous section here. Choose Height or mark a point farther from the edge.','warning')
@@ -1393,7 +1396,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
 
   function sectionPlot(root,trace){
     const {curves,radius}=trace
-    const style={surface:['Sculpt','#a4ffe2'],normal:[trace.local?'Close crop':'From normals','#f5ae5d'],
+    const style={surface:['Sculpt','#a4ffe2'],prior:['Prior sculpt','#ff867a'],normal:[trace.local?'Close crop':'From normals','#f5ae5d'],
       wide:['Wider crop','#d6aeff'],first:['First depth','#78bcff'],mean:['Mean depth','#ed9bd6']}
     const card=el(root,'div',null,'sectionChart')
     const draw=(name,attrs,parent=card)=>{
@@ -1419,7 +1422,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     }
     text(x(radius),228,trace.vertical?'Grid steps down':'Grid steps right')
     const key=el(card,'div',null,'sectionKey')
-    for(const id of ['first','mean','normal','wide','surface']){
+    for(const id of ['first','mean','normal','wide','prior','surface']){
       const values=curves[id]
       if(!values?.some(Number.isFinite))continue
       const [label,color]=style[id]
@@ -2369,17 +2372,18 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     const t=front.sections,{eyes,regions}=t.profiles
     const box=el(root,'details',null,'coverCheck')
     el(box,'summary','How much fine relief survives?')
-    el(box,'p','Compare Body only with Body and crops on the same short cross sections. Each accepted fold must bend the same way as the wider prediction and measure between half and twice its height.')
+    el(box,'p','Each counted fold bends the same way as the wider prediction and measures between half and twice its height. Sides refer to the photo.')
+    if(priorFit)el(box,'p','Prior is the Body and crops fit. Now adds detail on the hands and feet. The face stays fixed.')
     const grid=el(box,'table',null,'accuracy')
     const row=el(el(grid,'thead'),'tr')
-    for(const text of ['Area','Span','Body only','With crops'])el(row,'th',text)
+    for(const text of ['Area','Span',...(priorFit?['Body','Prior','Now']:['Body only','With crops'])])el(row,'th',text)
     for(const [key,name] of Object.entries({head:'Face',hand0:'Left hand',hand1:'Right hand',foot1:'Left foot',foot0:'Right foot'})){
       const r=regions[key]
       for(const size of [4,8]){
         const line=el(grid,'tr'),v=r.spans[size]
         el(line,'th',size===4?name:'')
         el(line,'td',(size*r.pitchMm).toFixed(2)+' mm')
-        for(const k of ['body',front.choice]){
+        for(const k of priorFit?['body',priorFit,front.choice]:['body',front.choice]){
           const n=v.methods[k].similar
           const td=el(line,'td',v.repeated?areaText(n/v.repeated):'—')
           td.title=number(n)+' / '+number(v.repeated)+' repeated features'
@@ -2404,7 +2408,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
 
   function frontSummary(root){
     const shift=k=>front.pairs.fans[k].shift
-    const base=shift('scalp'),pick=shift(front.choice)
+    const base=shift(priorFit||'scalp'),pick=shift(front.choice)
     const result=shift(flow.run),a=result?.parts.all
     const chosen=front.methods[front.choice].label
     const jump=(run,extra={})=>{
@@ -2439,7 +2443,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       const row=front.methods[run]
       const line=el(table,'tr')
       if(run===flow.run)line.setAttribute('aria-current','step')
-      const b=button(el(line,'th'),run==='scalp'?'Prior surface':row.label,()=>jump(run))
+      const b=button(el(line,'th'),run===(priorFit||'scalp')?'Prior surface':row.label,()=>jump(run))
       b.title=row.note
       for(const field of ['depth','normal','both']){
         const label=areaText(row[field][s.band]/row.valid)
@@ -2449,15 +2453,32 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       }
     }
     el(root,'h3','Why keep '+chosen+'?')
-    el(root,'p','The fit changes broad depth while limiting changes to the normals in the face, hands and feet. Every close-up comes from the same photograph.')
+    el(root,'p',priorFit?'The three spans restore some small bends on the hands and feet. The face and open edges stay fixed. All estimates use the same photograph.':
+      'The fit changes broad depth while limiting changes to the normals in the face, hands and feet. Every close-up comes from the same photograph.')
     const face=t=>t.wide.head.aligned.within
     const pair=(x,y)=>number(x)+' → '+number(y)
     info(root,'Both depths and normals',pair(base.parts.all.success,pick.parts.all.success))
     info(root,'Withheld depth and normal',pair(base.held.both,pick.held.both))
-    info(root,'Wider face · aligned',pair(face(base),face(pick)))
-    info(root,'Wider face · raw',pair(base.wide.head.raw.within,pick.wide.head.raw.within))
-    el(root,'p','Direct pull favours the repeated depth and loses matches to the original. Body guard scores well on the whole frame but loses more directions in the aligned face check. The four depth readings share model and image biases.')
+    if(priorFit){
+      const fans=front.pairs.fans
+      const angular=key=>front.balance[key].normal[1]
+      info(root,'Normals within 10°',pair(angular(priorFit),angular(front.choice)))
+      info(root,'Extra misses over 25°',number(fans[front.choice].profiles.newSevere))
+      const bent=k=>front.relief.methods[k].spots.centre.negative
+      info(root,'Dents if we include the face',pair(bent(priorFit),bent('headguard')))
+      el(root,'p','Three spans alone creates '+number(fans.multispan.profiles.newSevere)+
+        ' new severe misses. Keeping triangles fixed at disputed normals prevents these misses but still loses some matches at 10°. Including the face adds dents at dark spots.')
+    }else{
+      info(root,'Wider face · aligned',pair(face(base),face(pick)))
+      info(root,'Wider face · raw',pair(base.wide.head.raw.within,pick.wide.head.raw.within))
+      el(root,'p','Direct pull favours the repeated depth and loses matches to the original. Body guard scores well on the whole frame but loses more directions in the aligned face check. The four depth readings share model and image biases.')
+    }
     const bar=el(root,'nav',null,'bands')
+    if(priorFit){
+      const mx=.08962180,my=.39763849
+      button(bar,'Finger section',()=>jump(front.choice,{panel:'section',cut:'crop-x-fine',mx,my,
+        note:'',cause:'',x:mx-.5,y:my-.5,z:22,region:'hand0',source:'normal',mode:'normal',crop:true,aligned:true}))
+    }
     button(bar,'Face',()=>jump(front.choice,stops.find(t=>t.id==='head').view))
     button(bar,'Compare eyelid',()=>jump(front.choice,probeView(front,'lid')))
     button(bar,'Compare forehead',()=>jump(front.choice,probeView(front,'forehead')))

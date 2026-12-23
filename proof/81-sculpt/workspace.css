@@ -295,7 +295,16 @@ body.compare #history{max-width:215px}
 #desk #sectionOpen{border:1px solid #3c6563;color:#b1ecdd;padding:5px 9px}
 #desk .sectionGuide{position:absolute;background:#fff2b6;box-shadow:0 0 2px 1px #13262cbb;pointer-events:none;z-index:2}
 #desk .sectionGuide::before{content:'';position:absolute;inset:50% auto auto 50%;background:#102329;border:2px solid #fff2b6;border-radius:50%;width:7px;height:7px;transform:translate(-50%,-50%)}
-#inspector:has(.sectionChart)::backdrop{background:#030b0e33}
+#inspector:has(.sectionChart)::backdrop{background:#030b0e22}
+/* Keep the same marked point visible on both sides of the comparison. */
+@media(min-width:860px){
+  body:has(#inspector[open] .sectionControls){--profile-width:min(470px,40vw)}
+  #inspector:has(.sectionControls){width:var(--profile-width)}
+  body:has(#inspector[open] .sectionControls) #desk{margin-right:var(--profile-width)}
+  body:has(#inspector[open] .sectionControls) #desk :is(.paneTitle,.footline) :is(button:not([aria-pressed=true]),select){display:none}
+  body:has(#inspector[open] .sectionControls) #desk :is(#viewTools,#stepInfo,#trace){display:none}
+  body:has(#inspector[open] .sectionControls) #desk .paneTitle strong{overflow:hidden;text-overflow:ellipsis}
+}
 #inspectBody .sectionControls{display:flex;flex-wrap:wrap;gap:6px;margin-block:8px}
 #inspectBody .sectionControls button{flex:1;padding:7px;font-size:12px}
 #inspectBody .sectionControls select{font-size:12px;background:#102224;color:#d0f9f0;border:1px solid #456661;border-radius:6px;padding:3px 5px}

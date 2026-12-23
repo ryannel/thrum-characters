@@ -333,6 +333,9 @@ function checkContour(p,count,crown){
 function checkShift(front,count){
   const p=front.pairs,base=p.fans.scalp.shift
   const trials=['scalp','directpull','framepull','firmer','guardedshift']
+  const extra=['shortspan','allspan','multispan','headguard','safespan']
+  const spans=!!p.fans.safespan?.profiles
+  if(spans)trials.push(...extra)
   const range=(n,k)=>count(n)&&n<=k
   const ordered=(x,n)=>x?.length===n&&x.every((v,i)=>Number.isFinite(v)&&v>=0&&(!i||x[i-1]<=v))
   for(const name of trials){
@@ -345,6 +348,15 @@ function checkShift(front,count){
        !ordered(h.absoluteMm,3)||full?.valid!==m.valid||full.success!==m.allThree[0]||
        full.first!==m.both[0]||full.repeat!==row.repeat[0]||full.missing!==m.measuredMissing||
        full.conflict!==p.methods[name].conflicts[0])throw Error('Different range adjustment')
+    if(spans&&extra.includes(name)){
+      const q=row.profiles,b=front.balance.guardedshift,seen=m.valid-m.measuredMissing
+      if(q?.parent!=='guardedshift'||!range(q.severe,seen)||q.severe!==seen-m.normal[2]||
+         !range(q.newSevere,q.severe)||!range(q.resolved,seen-b.normal[2])||
+         q.severe-q.newSevere+q.resolved!==seen-b.normal[2]||
+         !(q.meanDeg>=0&&q.meanDeg<=q.largestDeg&&q.largestDeg<=180)||
+         (name==='safespan'&&(q.newSevere||q.resolved)))
+        throw Error('Different severe normal misses')
+    }
     for(const k of ['all','torso','head','hand0','hand1','foot0','foot1']){
       const r=a.parts[k],ref=base.parts[k]
       const parts=['missing','conflict','depthOnly','normalOnly','combined','success']
@@ -365,8 +377,14 @@ function checkShift(front,count){
     if(t.schema!==1||t.block!==96||t.mesh!==front.balance[front.choice].mesh||
        t.photo!==front.sensors.source||t.size?.length!==2||t.size.some((v,i)=>v!==front.sensors.size[i])||
        t.inverse!==front.optics.camera.inverse_distance)throw Error('Cross sections belong to a different camera')
+    if(spans){
+      const b=t.prior
+      if(!t.profiles||b?.choice!=='guardedshift'||b.mesh!==front.balance[b.choice].mesh||
+         b.block!==t.block||b.inverse!==t.inverse||b.photo!==t.photo||
+         b.size?.length!==2||b.size.some((v,i)=>v!==t.size[i]))throw Error('Different prior section camera')
+    }else if(t.prior)throw Error('No prior surface for this comparison')
     if(t.profiles){
-      const a=t.profiles,keys=['body','scalp',front.choice]
+      const a=t.profiles,keys=['body','scalp',...(spans?['guardedshift',...extra]:[front.choice])]
       if(a.schema!==1||a.source!==t.photo||a.samples!==front.samples||
          keys.some(k=>a.meshes?.[k]!==front.balance[k]?.mesh))throw Error('Different profile controls')
       for(const side of ['left','right']){
@@ -400,6 +418,12 @@ function checkShift(front,count){
          !range(grid.missing,grid.count)||!(grid.pitchMm>0&&Number.isFinite(grid.pitchMm))||
          !Object.keys(grid.tiles||{}).length||!Object.values(grid.tiles).every(digest))
         throw Error('Missing cross-section measurements')
+      if(spans){
+        const prev=t.prior.grids?.[name]
+        if(!prev||['shape','box','count','pitchMm'].some(k=>JSON.stringify(prev[k])!==JSON.stringify(grid[k]))||
+           !range(prev.missing,prev.count)||!Object.keys(prev.tiles||{}).length||
+           !Object.values(prev.tiles).every(digest))throw Error('Different prior section grid')
+      }
     }
   }
   if(p.fans.guardedshift.crops){
