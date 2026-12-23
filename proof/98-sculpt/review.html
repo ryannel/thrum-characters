@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orla E · Thrum sculpt study</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/review.css">
+<script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/addons/"}}</script>
+</head>
+<body>
+<header><div class="brand">THRUM <i></i> SCULPT STUDY</div>
+<h1>Orla <span>/ E</span></h1>
+<nav><a href="/target/turnaround.png" target="_blank" rel="noopener">Turnaround ↗</a><a href="/Orla-E.glb" download>Exported GLB ↓</a></nav></header>
+<main>
+<section id="stage">
+  <figure id="ref" hidden><span>Target normals</span><img src="/target/front.png" alt="Shaded target directions"></figure>
+  <div id="view"><div id="status">Loading the exported mesh…</div>
+  <div id="tag">Exported geometry</div>
+  <div id="legend">Drag to orbit · Scroll to zoom · Shift-drag to pan</div></div>
+</section>
+<aside>
+ <div><h2>Inspect</h2>
+  <div class="row"><button id="whole" aria-pressed="true" data-part>Body</button><button id="bust" data-part>Face</button><button id="palm" data-part>Hand</button><button id="legs" data-part>Legs</button></div>
+ </div>
+ <div><h2>Angle</h2>
+  <select id="angle" aria-label="View direction">
+   <option value="free">Studio orbit</option>
+   <option value="front">Front</option><option value="left45">Front left</option><option value="left">Left</option><option value="left135">Back left · check</option><option value="rear">Back</option><option value="right135">Back right · check</option><option value="right">Right</option><option value="right45">Front right</option><option value="high">Above · check</option><option value="low">Below · check</option>
+  </select>
+  <div class="row"><button id="side" aria-pressed="false">Reference</button><button id="orbit" aria-pressed="false">Rotate</button></div>
+ </div>
+ <div><h2>Studio light</h2>
+  <input type="range" min="-160" max="160" value="-38" id="light" aria-label="Key light angle">
+  <div class="row"><button id="sweep" aria-pressed="false">Sweep light</button><button id="wire" aria-pressed="false">Wireframe</button></div>
+ </div>
+ <div><h2>Motion</h2>
+  <div class="row"><button id="bind">Rest</button><button id="lift">Reach</button><button id="bend">Bend</button></div>
+  <div class="row"><button id="play" aria-pressed="false">▶ Play</button><output id="time">0.00 s</output></div>
+  <input id="frame" aria-label="Time in seconds" type="range" value="0" max="6" step="0.001" min="0">
+ </div>
+ <div id="facts"></div>
+</aside>
+</main><script type="module" src="/review.mjs"></script>
+</body></html>
