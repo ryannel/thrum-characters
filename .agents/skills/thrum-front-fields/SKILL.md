@@ -9,6 +9,8 @@ Keep the approved, covered exposure fixed. Confirm its digest, native dimensions
 
 ## Compare alternatives
 
+For [one high-resolution photo](../../../proof/83-body/PHOTO-MAPS.md), run `h3_photo_replay.py --check` first. Use `--rebuild --check` for a fresh offline composite. Compare signed heights and independently measured directions. Keep a wider crop out of each fit. Try repeated translations before diagnosing a periodic diagonal as anatomy. Evaluate local depth change on disjoint offsets, measure held chord gain as well as cosine, and check the whole 25-pixel boundary band. A tighter fit to the body can improve window agreement while making that band worse. Do not equate JPEG or PNG dimensions with sensor resolution.
+
 To isolate an input error, compare [separate depth and normal fits](../../../proof/83-body/TRACKS.md) on the same rays. Inspect the raw depth, four-offset depth, directions alone, closer directions and the existing combined result. Reopen the exported triangles. Check whether a shared depth collapses a cut, whether relative heights drift after removing a single offset and whether the same fine turn returns in a wider window. Neither metric nor a first-view match establishes agreement through a rotation.
 
 Use [the camera controls](../../../proof/83-body/LENS.md) when depth slopes and normals diverge towards the feet. Preserve the reference plane. Carry the prior heights into each proposed camera unchanged before resolving the surface. Keep separate first-hit tests for each projection. A focal length inferred from predicted XYZ describes the model’s own camera. Check a reserved part of the frame and count grazing rays before trusting it.

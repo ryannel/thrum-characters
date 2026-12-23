@@ -2671,6 +2671,22 @@ async function start(){
       $('metrics').append(p)
       continue
     }
+    if(row.geometryStudy?.maps){
+      const f=row.frames.Front
+      const detail=document.createElement('details'), summary=document.createElement('summary')
+      summary.textContent=row.h3Study+' · '+f.size.join(' × ')+' photo grid'
+      detail.append(summary)
+      for(const [key,r] of Object.entries(row.stats)){
+        const line=document.createElement('p')
+        line.textContent=(key==='normal'?'Normals':'Depth')+' · '+r.visible.toLocaleString()+
+          ' visible pixels · '+r.extended.toLocaleString()+' need extension at the boundary.'
+        detail.append(line)
+      }
+      p.textContent=f.study.prompt
+      detail.append(p)
+      $('metrics').append(detail)
+      continue
+    }
     if(row.geometryStudy){
       const f=row.frames.Front, grid=row.geometryStudy.triangleGrid
       const score=grid?row.stats.triangle:row.stats.common.clear.centred
