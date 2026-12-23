@@ -261,6 +261,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   const deck=()=>inputs()&&sensors
   let allTrials=false
   const focused=front?.overlap?['protect','continuous','separate']:
+    front?.pairs?.fans?.adaptive?.chin?['adaptive','divided','unsplit','chin','inset']:
     front?.pairs?.fans?.protect?.neck?['protect','loose','firm','neck','adaptive']:
     front?.pairs?.fans?.tangent?.underarms?['tangent','shared','planes','grazing','protect']:
     front?.pairs?.fans?.tangent?.rim?['tangent','chord','radial']:
@@ -792,6 +793,18 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         const i=s.err?s.band:0
         b.lastChild.textContent=areaText(r[m][i]/r.valid)+' ≤ '+limits[m][i]
         b.lastChild.title='Whole front · '+m+' agreement'
+        // A whole-body percentage can be identical to two decimals while
+        // a small feature changes substantially. Use the local test in the
+        // focused clay view. The quality panel keeps the full scores.
+        if(!allTrials&&!s.err&&s.mode==='clay'&&focused?.includes(name)){
+          const sample=front.pairs?.fans?.[name]
+          const jaw=sample?.chin?.held,folds=sample?.neck?.repeated
+          if(jaw||folds){
+            const r=jaw??folds
+            b.lastChild.textContent=number(jaw?r.within:r.within2)+' / '+number(r.count)+(jaw?' normals':' bends')
+            b.lastChild.title=jaw?'Directions near the jaw within 5° of the wider crop':'Repeated bends below the jaw within 2°'
+          }
+        }
         active(b,name===flow.run)
       }
       const item=film.querySelector('[aria-pressed=true]')
@@ -1431,6 +1444,42 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         versus:fans.corner?'cycle':'lines',mode:'errors',err:'fan',band:b})
     })
   }
+  function chinComparison(root){
+    const fans=front.pairs.fans
+    const group=el(root,'details',null,'coverCheck chinDetail')
+    group.open=true
+    el(group,'summary','Under the chin · check the stepped edge')
+    const bar=el(group,'nav',null,'bands')
+    function jump(versus,mode='clay',angle=false){
+      $('inspector').close()
+      chooseMethod(front.choice,{...probeView(front,'lid'),before:!!versus,versus:versus||'adaptive',
+        // Account for the rotation about the body origin. Keep the centre
+        // of the jaw (front ray 685,345 at 34 mm) inside both panes.
+        x:angle?-.010829:.003,y:angle?-.284536:-.33,z:angle?19:25,light:10,mode,source:mode==='normal'?'normal':'source',
+        crop:mode==='normal'&&!versus,pitch:angle?25:0,yaw:angle?25:0})
+    }
+    button(bar,'Photo',()=>jump(''))
+    button(bar,'Crop normals',()=>jump('','normal'))
+    button(bar,'Before',()=>jump('adaptive'))
+    button(bar,'Triangle normals',()=>jump('adaptive','normal'))
+    button(bar,'Look up',()=>jump('adaptive','clay',true))
+    button(bar,'More triangles alone',()=>jump('divided'))
+    const ref=fans.adaptive.chin
+    el(group,'p','Check the two visible sides. The narrow strip joining them is inferred. A front photograph cannot verify the underside.')
+    const table=el(group,'table',null,'accuracy'),head=el(el(table,'thead'),'tr')
+    for(const text of ['Trial','Crop','Steps','Clay'])el(head,'th',text)
+    for(const name of ['adaptive','divided','unsplit','chin',...(fans.inset?['inset']:[])]){
+      const n=fans[name].chin,tr=el(table,'tr')
+      if(name===flow.run)tr.setAttribute('aria-current','step')
+      el(tr,'th',front.methods[name].label)
+      for(const value of [n.held.within,n.planes.large,n.clay.large])el(tr,'td',number(value))
+    }
+    el(group,'p','Crop counts matches within 5° of '+number(ref.held.count)+' directions in the wider head crop. Higher is better.')
+    el(group,'p','Steps counts turns over 5° sharper than both predictions along eight paths parallel to the jaw. Clay repeats this check with the shaded normals. Lower is better for both.')
+    const score=(fans[flow.run]?.chin||fans[front.choice].chin).rays
+    el(group,'p',front.methods[fans[flow.run]?.chin?flow.run:front.choice].label+' · '+number(score.both)+
+      ' of '+number(score.count)+' nearby rays match both the original depth and normal. '+number(score.common)+' also match repeated depth.')
+  }
   function neckComparison(root){
     const fans=front.pairs.fans
     const group=el(root,'details',null,'coverCheck neckDetail')
@@ -1740,6 +1789,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         location.assign(walkURL(studyView(s,option)))
       }
     }
+    if(front.pairs?.fans?.adaptive?.chin)chinComparison(root)
     if(front.pairs?.fans?.protect?.neck)neckComparison(root)
     if(front.overlap)overlapComparison(root)
     const offerArms=front.pairs?.fans?.tangent?.underarms

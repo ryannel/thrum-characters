@@ -154,7 +154,13 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
   if(blend){
     additions=['cycle','corner','linear','tangent']
     const neck=!!p.fans?.protect?.neck
-    if([rim,arms,neck].filter(Boolean).length>1)throw Error('Ambiguous front comparison')
+    const chin=!!p.fans?.adaptive?.chin
+    if([rim,arms,neck,chin].filter(Boolean).length>1)throw Error('Ambiguous front comparison')
+    if(chin){
+      checkChin(p,count)
+      additions.push('adaptive','divided','unsplit','chin')
+      if(p.fans.inset)additions.push('inset')
+    }
     if(neck){
       checkNeck(p,count)
       additions.push('protect','loose','firm','neck')
@@ -241,6 +247,28 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
            field==='repeated'&&!Number.isFinite(r.projection))
           throw Error('Missing comparison of local changes')
       }
+    }
+  }
+}
+
+function checkChin(p,count){
+  const fans=p.fans,base=fans.adaptive.chin
+  for(const name of ['adaptive','divided','unsplit','chin',...(fans.inset?['inset']:[])]){
+    const row=fans[name]?.chin,r=row?.rays,held=row?.held
+    if(!count(r?.count)||!r.count||r.count!==base.rays?.count||
+        !count(row.added)||row.added!==p.geometry[name]?.vertices-p.geometry.adaptive?.vertices||
+        !['depth','repeat','normal','both','common'].every(k=>count(r[k])&&r[k]<=r.count)||
+        r.both>Math.min(r.depth,r.normal)||r.common>Math.min(r.repeat,r.both)||
+        !count(held?.count)||!held.count||held.count!==base.held?.count||
+        !count(held.within)||held.within>held.count||
+        !Number.isFinite(held.median)||held.median<0||!Number.isFinite(held.p95)||held.p95<held.median)
+      throw Error('Invalid jaw comparison')
+    for(const k of ['planes','clay']){
+      const trace=row[k]
+      if(!count(trace?.count)||trace.count!==base.planes?.count||!count(trace.within)||
+          trace.within>trace.count||!count(trace.pairs)||trace.pairs!==trace.count-8||
+          !count(trace.large)||trace.large>trace.pairs||!Number.isFinite(trace.p95))
+        throw Error('Different traces along the jaw')
     }
   }
 }

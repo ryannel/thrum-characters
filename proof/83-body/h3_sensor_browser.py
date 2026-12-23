@@ -215,6 +215,30 @@ def verify(browser):
             if label!="Before":
                 p.locator("#area").click()
                 ready()
+    if "chin-study" in pins:
+        p.locator("#area").click()
+        ready()
+        choose("chin-study")
+        for label in ("Crop normals","Triangle normals","Look up","More triangles alone","Before"):
+            panel = p.locator("#inspectBody .chinDetail")
+            assert panel.locator("table tr").count()==6
+            panel.get_by_role("button",name=label,exact=True).click()
+            ready()
+            assert query()["run"]=="inset" and query()["region"]=="head",query()
+            if label=="Before":
+                score = p.locator('#film button[data-run="inset"] .scoreLine').text_content()
+                assert "normals" in score and " / " in score,score
+            assert p.locator("#film button[data-run]").count()==5
+            if label=="Crop normals":
+                assert query()["crop"]=="1" and query()["source"]=="normal"
+            if label=="Look up":
+                assert query()["yaw"]=="25" and query()["pitch"]=="25"
+                copy_and_open()
+            if label=="More triangles alone":
+                assert query()["versus"]=="divided"
+            if label!="Before":
+                p.locator("#area").click()
+                ready()
     if "diagonal-study" in pins:
         p.locator("#area").click()
         ready()
