@@ -9,15 +9,15 @@ globalThis.self=globalThis
 globalThis.createImageBitmap=async()=>({width:1,height:1})
 for(const person of process.argv.slice(2)){
  const dir='.cache/take84/'+person+'/'
- const study={85:'shape85',87:'light87',88:'eyes88',90:'relief90',92:'speech92'}[process.env.STUDY]
- const source=study?'.cache/'+study+'/'+person+'/':dir
+ const study={85:'shape85',87:'light87',88:'eyes88',90:'relief90',92:'speech92',93:'groom93'}[process.env.STUDY]
+ const source=study?'.cache/'+study+'/'+person+'/'+(process.env.VARIANT?process.env.VARIANT+'/':''):dir
  const bytes=fs.readFileSync(source+(source===dir?'take.glb':'roundtrip.glb'))
  const {issues}=await validator.validateBytes(bytes)
- assert.equal(issues.numErrors+issues.numWarnings,0,JSON.stringify(issues.messages.slice(0,4)))
+ assert.equal(issues.numErrors+issues.numWarnings,0,JSON.stringify(issues.messages.filter(i=>i.severity<2).slice(0,4)))
  const {scene,animations}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),'')
  const get=k=>scene.getObjectByName(k), boots=get('Boots'),suit=get('Suit')
  const result={}
- const speech=study==='speech92'
+ const hair=study==='groom93',speech=study==='speech92'||hair
  const extra=process.env.THIRD==='1'
  const expected=['Approach','ReachControl',...(speech?['Reply']:[]),...(extra?['Pickup']:[])]
  assert.deepEqual(animations.map(c=>c.name).sort(),expected.sort())
@@ -26,7 +26,15 @@ for(const person of process.argv.slice(2)){
  for(const clip of animations){
   if(speech){
    const parts=clip.tracks.filter(t=>t.name.endsWith('.morphTargetInfluences'))
-   assert.deepEqual(parts.map(t=>t.name.split('.')[0]).sort(),['Body','Enamel','Globe0','Globe1','TongueBody'])
+   assert.deepEqual(parts.map(t=>t.name.split('.')[0]).sort(),['Body','Enamel','Globe0','Globe1',...(hair?['Locks']:[]),'TongueBody'])
+   if(hair){
+    const locks=get('Locks'),roots=get('Roots')
+    assert.ok(roots.isSkinnedMesh&&locks.isSkinnedMesh,'Detached groom')
+    assert.ok(locks.material.alphaTest>0&&roots.material.transparent,'Root or lock opacity lost')
+    const curve=parts.find(t=>t.name.startsWith('Locks.'))
+    assert.equal(curve.getValueSize(),4)
+    assert.ok(curve.values.some(x=>x>.3),'Missing hair response')
+   }
    if(clip.name!=='ReachControl'){
     const blade=get('TongueBody'), tip=blade.morphTargetDictionary.tongueTip
     const path=parts.find(t=>t.name.startsWith('TongueBody.'))

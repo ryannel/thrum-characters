@@ -64,7 +64,7 @@ if(query.has('room')){
  scene.environment=map
  scene.environmentIntensity=.78
 }
-const study={eyes:88,packed:88,skin:87,hero:87,layer:85,relief:90,speech:92}[query.get('asset')]
+const study={eyes:88,packed:88,skin:87,hero:87,layer:85,relief:90,speech:92,groom:93,swap:93,v1:93,v2:93,edited:93}[query.get('asset')]
 if(study)$('nav strong').textContent='THRUM  /  '+study
 const meta=await fetch(name+'/take.json').then(r=>r.json())
 const gltf=await new GLTFLoader().loadAsync(name+'/'+(query.get('asset')||'take')+'.glb')
@@ -74,17 +74,22 @@ gltf.scene.traverse(o=>{if(o.isMesh){mats.set(o,o.material);o.frustumCulled=fals
 const mixer=new T.AnimationMixer(gltf.scene)
 const audio=new Audio()
 audio.loop=true
-let sound=false
-const voice=study===92
+let sound=false,audioSerial=0
+const voice=study>=92
 const clipSelect=$('#clip')
 clipSelect.replaceChildren(...gltf.animations.map(a=>new Option(a.name,a.name)))
 clipSelect.value=query.get('clip')||'Approach'
 if(!clipSelect.value&&clipSelect.options.length)clipSelect.selectedIndex=0
 clipSelect.hidden=clipSelect.options.length<2
 function syncAudio(){
+ const ticket=++audioSerial
  if(!voice||!sound||!running){audio.pause();return}
  audio.currentTime=t
- audio.play().catch(()=>{sound=false;$('#audio').textContent='Play audio'})
+ audio.play().catch(()=>{
+  // A pause, scrub or clip change supersedes the earlier play promise.
+  if(ticket!==audioSerial)return
+  sound=false;$('#audio').textContent='Play audio'
+ })
 }
 function choose(){
  mixer.stopAllAction()
@@ -119,6 +124,31 @@ $('#clay').checked=query.has('clay')
 const profile=body.morphTargetDictionary?.Profile
 $('#layer').hidden=profile===undefined
 const head=gltf.scene.getObjectByName('Head')
+const locks=gltf.scene.getObjectByName('Locks')
+const coat=gltf.scene.getObjectByName('Roots')
+let wind=0
+if(locks){
+ const tool=document.createElement('label')
+ tool.innerHTML='<input id="hair" type="checkbox" checked>Hair'
+ document.querySelector('nav').insertBefore(tool,$('#audio'))
+ $('#hair').onchange=()=>{locks.visible=$('#hair').checked;if(coat)coat.visible=locks.visible}
+ const style=document.createElement('select')
+ style.title='Groom comparison'
+ style.append(new Option('Fitted','groom'),new Option('Swap','swap'),new Option('Edited','edited'))
+ style.value=query.get('asset')
+ style.onchange=()=>{
+  query.set('asset',style.value)
+  query.set('clip',clipSelect.value)
+  location.search=query.toString()
+ }
+ if(style.value)tool.before(style)
+ const air=document.createElement('input')
+ air.type='range';air.min='-1';air.max='1';air.step='.02';air.value='0';air.title='Signed crosswind'
+ air.id='wind';air.style.maxWidth='90px'
+ air.oninput=()=>{wind=Number(air.value)}
+ tool.after(air)
+ window.wind=value=>{wind=value}
+}
 let mouth
 if(query.has('mouth')){
  const teeth=gltf.scene.getObjectByName('Enamel'),g=teeth.geometry
@@ -136,7 +166,12 @@ function draw(t,yaw,pitch=0,dist,level,light,clay=false){
  gltf.scene.updateMatrixWorld(true)
  const h=head.getWorldPosition(new T.Vector3())
  if(profile!==undefined)body.morphTargetInfluences[profile]=Number($("#fit").checked)
- for(const [o,m] of mats)o.material=clay?(o===body&&$('#detail').checked?texturedClay:plain):m
+ const restore=locks&&wind ? locks.morphTargetInfluences.slice() : null
+ if(restore){
+  const src=locks.morphTargetInfluences,idx=locks.morphTargetDictionary
+  src[idx.SwayA]=Math.max(0,wind);src[idx.SwayB]=Math.max(0,-wind)
+ }
+ for(const [o,m] of mats)o.material=clay&&o!==locks&&o!==coat?(o===body&&$('#detail').checked?texturedClay:plain):m
  key.position.set(4*Math.sin(light),4.6,4*Math.cos(light))
  if(yaw!==null){
  const target=mouth?mouth.clone().applyMatrix4(head.matrixWorld):new T.Vector3(0,level,h.z)
@@ -144,6 +179,7 @@ function draw(t,yaw,pitch=0,dist,level,light,clay=false){
  camera.lookAt(target);orbit.target.copy(target)
  }
  renderer.render(scene,camera)
+ if(restore)restore.forEach((v,i)=>locks.morphTargetInfluences[i]=v)
  return h
 }
 let running=!query.has('still'),t=0,then=performance.now()

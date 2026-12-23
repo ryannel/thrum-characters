@@ -102,7 +102,10 @@ def render(browser, args, name, file):
         index = cmd.index("-") + 1
         cmd[index:index] = [
             "-i",
-            str(file.parent / (args.clip + ".wav")),
+            str(
+                ((args.audio_root / name) if args.audio_root else file.parent)
+                / (args.clip + ".wav")
+            ),
             "-c:a",
             "aac",
             "-b:a",
@@ -130,7 +133,13 @@ def main():
     parser.add_argument("--port", type=int, default=5290)
     parser.add_argument("--asset", default="relief")
     parser.add_argument("--root", type=Path, default=Path(".cache/relief90"))
+    parser.add_argument("--audio-root", type=Path, help="Reuse a previous voice take")
     parser.add_argument("--check", action="store_true")
+    parser.add_argument(
+        "--gpu",
+        action="store_true",
+        help="Enable native hardware rendering on a trusted local machine",
+    )
     parser.add_argument("--rate", type=int, choices=[24, 30, 60], default=24)
     parser.add_argument("--clip", choices=["Approach", "Reply", "Pickup"])
     args = parser.parse_args()
@@ -145,7 +154,7 @@ def main():
             if args.check
             else pw.chromium.launch(
                 executable_path=str(versions[-1]) if versions else None,
-                args=["--enable-unsafe-swiftshader"],
+                args=["--enable-gpu"] if args.gpu else ["--enable-unsafe-swiftshader"],
             )
         )
         for name in args.people:
