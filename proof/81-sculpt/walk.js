@@ -107,6 +107,7 @@ function frontWorkflow(report,run){
       }))throw Error('Missing turn comparison')
     }
   }
+  if(front.overlap)checkOverlap(front)
   if(front.jaw)checkJaw(front)
   const job=front.job??'blend48'
   if(typeof job!=='string'||!/^[a-z][a-z0-9_]{0,40}$/.test(job))throw Error('Missing front job')
@@ -117,6 +118,30 @@ function frontWorkflow(report,run){
   }
   return {count:1,stages:[stage(run)],run,subject:report.subject,native:studies.orbitSelected,
     front,baseline:stage('previous')}
+}
+
+function checkOverlap({overlap:data,methods,choice}){
+  const count=n=>Number.isSafeInteger(n)&&n>=0
+  if(choice!=='protect'||!data.protect||!data.separate?.added)throw Error('Missing arm control')
+  for(const name of ['protect','continuous','separate']){
+    const entry=data[name]
+    if(!methods[name]||!count(entry?.added)||!count(entry.moved)||entry.nativeChanges!==0||
+       !!entry.added!==(name==='separate')||!!entry.moved!==(name!=='protect'))
+      throw Error('Changed arm outline or source')
+    for(const side of ['left','right']){
+      const r=entry[side],ref=data.protect[side]
+      if(!count(r?.count)||!r.count||!count(r.rows)||!count(r.paired)||r.paired>r.rows||
+         r.paired<.75*r.rows||r.rows!==ref?.rows||r.count!==ref?.count||!count(r.both)||
+         ![r.original,r.repeat,r.source,r.crop].every(q=>q&&count(q.within)&&q.within<=r.count&&
+           Number.isFinite(q.median)&&q.median>=0&&Number.isFinite(q.p95)&&q.p95>=q.median)||
+         r.both>Math.min(r.original.within,r.source.within))throw Error('Invalid arm observations')
+      if(name==='separate'){
+        const gap=entry.solve?.[side]?.gapMm
+        if(gap?.length!==3||!gap.every((v,i)=>Number.isFinite(v)&&v>0&&(!i||v>=gap[i-1])))
+          throw Error('Reversed arm overlap')
+      }
+    }
+  }
 }
 
 function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){

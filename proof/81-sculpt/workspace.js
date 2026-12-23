@@ -260,7 +260,8 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   const comparing=()=>sensor()&&s.peer
   const deck=()=>inputs()&&sensors
   let allTrials=false
-  const focused=front?.pairs?.fans?.tangent?.underarms?['tangent','shared','planes','grazing','protect']:
+  const focused=front?.overlap?['protect','continuous','separate']:
+    front?.pairs?.fans?.tangent?.underarms?['tangent','shared','planes','grazing','protect']:
     front?.pairs?.fans?.tangent?.rim?['tangent','chord','radial']:
     front?.pairs?.fans?.tangent?.blend?['body','corner','linear','tangent']:null
   function frontKeys(){
@@ -1429,6 +1430,35 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         versus:fans.corner?'cycle':'lines',mode:'errors',err:'fan',band:b})
     })
   }
+  function overlapComparison(root){
+    const group=el(root,'details',null,'coverCheck overlapDetail')
+    const right=s.region==='torso'&&s.x>.08,side=right?'right':'left'
+    group.open=true
+    el(group,'summary','Arm overlap · why the split stays out')
+    const bar=el(group,'nav',null,'bands')
+    function jump(r,run='separate',angle=true){
+      $('inspector').close()
+      chooseMethod(run,{...probeView(front,'lid'),region:'torso',before:true,versus:'protect',
+        x:r ? .131 : -.126,y:-.228,z:20,light:r?-60:60,yaw:angle?(r?45:-45):0,mode:'clay'})
+    }
+    button(bar,'Rotate left side',()=>jump(false))
+    button(bar,'Rotate right side',()=>jump(true))
+    button(bar,'From the front',()=>jump(right,'separate',false))
+    button(bar,'Keep joined',()=>jump(right,'continuous'))
+    const ref=front.overlap.protect[side],gap=front.overlap.separate.solve[side].gapMm
+    el(group,'p','Screen '+side+' · Colour and depth change together on '+ref.paired+' of '+ref.rows+
+      ' rows. Compare the '+ref.count+' measurements nearest this curve.')
+    const table=el(group,'table',null,'accuracy'),head=el(el(table,'thead'),'tr')
+    for(const text of ['Trial','Depth','Torso','Both'])el(head,'th',text)
+    for(const name of ['protect','continuous','separate']){
+      const r=front.overlap[name][side],tr=el(table,'tr')
+      if(name===flow.run)tr.setAttribute('aria-current','step')
+      el(tr,'th',front.methods[name].label)
+      for(const value of [r.original.within,r.crop.within,r.both])el(tr,'td',number(value))
+    }
+    el(group,'p','Depth counts original heights within 1 mm. Torso uses a separate crop within 5°. “Both” counts matches to the original height and normal together.')
+    el(group,'p','The split leaves a median gap of '+gap[1].toFixed(1)+' mm when rotated. The front photo cannot verify the hidden surface. Ridges remain behind the edge and the split loses matches across the full front.')
+  }
   function armComparison(root){
     const fans=front.pairs.fans
     const group=el(root,'details',null,'coverCheck armDetail')
@@ -1678,6 +1708,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         location.assign(walkURL(studyView(s,option)))
       }
     }
+    if(front.overlap)overlapComparison(root)
     const offerArms=front.pairs?.fans?.tangent?.underarms
     if(offerArms&&s.region==='torso')armComparison(root)
     const offerRim=front.pairs?.fans?.tangent?.rim

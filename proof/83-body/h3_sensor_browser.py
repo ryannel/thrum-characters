@@ -176,6 +176,23 @@ def verify(browser):
                     for width in (320,390,1220):
                         p.set_viewport_size(dict(width=width,height=925))
                         assert p.locator("#inspector").evaluate("e => e.scrollWidth <= e.clientWidth+1"),width
+    if "arm-fit" in pins:
+        p.locator("#area").click()
+        ready()
+        choose("arm-fit")
+        for label,yaw in (("Rotate left side",-45),("Rotate right side",45),("From the front",0)):
+            panel = p.locator("#inspectBody .overlapDetail")
+            assert panel.locator("table tr").count()==4
+            panel.get_by_role("button",name=label,exact=True).click()
+            ready()
+            assert query()["run"]=="separate" and query()["versus"]=="protect",query()
+            assert float(query().get("yaw",0))==yaw
+            assert p.locator("#film button[data-run]").count()==3
+            if yaw==45:
+                copy_and_open()
+            if yaw:
+                p.locator("#area").click()
+                ready()
     if "diagonal-study" in pins:
         p.locator("#area").click()
         ready()
