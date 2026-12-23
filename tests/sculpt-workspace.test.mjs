@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {checkRecord,contourCuts,workflow,nativeFrame,parseWalk,walkURL,pickStep,pickCamera,
   fitView,changePage,focusTargets,followRegion,prediction,displayPrediction,zoomAt,firstStep,traceCamera,
   cropRecord,cropPlacement,qualityRecord,detailScore,selectedMap,probeView,coverView,studyView,frontStops,shownStop,frameRegion,frontRegions,inputLayer} from '../proof/81-sculpt/walk.js'
-import {errorPixels,jointWindow,probe,sampleIndex,nativePoint,inputPoint,bodyOrigin,sectionSamples,sectionGrid,sectionLocation,sectionRelief,traceNormals}
+import {originalMap,sampleCentre,pairedReading,errorPixels,jointWindow,probe,sampleIndex,nativePoint,inputPoint,bodyOrigin,sectionSamples,sectionGrid,sectionLocation,sectionRelief,traceNormals}
   from '../proof/81-sculpt/overlay.js'
 import {viewport} from '../proof/81-sculpt/state.js'
 
@@ -1071,4 +1071,44 @@ test('a contact can only change the photo mask at the documented hand pixels',()
   const changed={...c,lost:1,cells:[{...a,scored:1}]}
   assert.throws(()=>cuts(changed))
   assert.deepEqual(cuts({...changed,choice:'colour'}),[2014,2113])
+})
+
+test('the map comparison always names the original grid and keeps its position across reload',()=>{
+  const plain=workflow(alternatives,'clean')
+  const base='?walk='+hash(9)+'&run=clean&source=normal&region=head'
+  const maps={items:{frame:{normal:'body',depth:'depth',size:[6,9]},head:{normal:'crop',size:[12,16]}},
+    inputs:{comparison:{},normal:{body:{},detail:{},normal1536:{image:'high',size:[12,18]}},local:{head:{rotation:{}}}}}
+  const f={...plain,front:{...plain.front,choice:'clean',nativeMaps:maps}}
+  for(const [suffix,src] of [['','body'],['&feed=body','body'],['&feed=rotation&crop=1','crop'],['&feed=detail','high']]){
+    for(const n of [0,42,100]){
+      const view=parseWalk(base+suffix+'&split='+n,f,0)
+      assert.equal(view.split,n)
+      assert.equal(originalMap(maps,view).image,src)
+      assert.deepEqual(parseWalk(walkURL(view),f,0),view)
+      assert.doesNotMatch(walkURL({...view,source:'source'}),/split=/)
+      assert.doesNotMatch(walkURL({...view,backdrop:true}),/split=/)
+    }
+  }
+  for(const value of ['','01','101','2.3','-1','50&backdrop=1','50&masked=1'])
+    assert.throws(()=>parseWalk(base+'&split='+value,f,0))
+  assert.throws(()=>parseWalk(base+'&split=40',plain,0))
+})
+
+test('compare heights in common units and distinguish sample centres and direction bases',()=>{
+  const grid={box:[0,0,200,300],size:[100,150]}
+  const p={trace:{zero:2,scale:1.5},camera:{inverse_distance:.5},calibration:[-1,2.1]}
+  const maps={items:{frame:{...grid,size:[50,75]}},inputs:p}
+  const model={pixel:[2,5],normal:[1,0,0],depth:1.9}
+  const picked={pixel:[5,10],units:'log metres',numbers:[-Math.log1p(-.05)/.5]}
+  const compare=extra=>pairedReading(maps,'frame',model,grid,{...picked,...extra})
+  assert.deepEqual(sampleCentre(grid,picked.pixel),[10.5,20.5])
+  const h=compare()
+  assert.equal(h.separation,Math.SQRT2)
+  assert.ok(Math.abs(h.original-.15)<1e-10)
+  assert.ok(Math.abs(h.selected-.1)<1e-10)
+  assert.ok(Math.abs(compare({units:'model',numbers:[2]}).selected-.1)<1e-10)
+  assert.equal(compare({units:'direction',numbers:[0,1,0]}).angle,90)
+  assert.equal(compare({units:'chart',numbers:[0,1,0]}).angle,undefined)
+  assert.equal(compare({numbers:null}).selected,undefined)
+  assert.equal(pairedReading(maps,'frame',null,grid,picked),null)
 })

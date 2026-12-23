@@ -9,7 +9,7 @@ import numpy as np
 from h3_review_check import BASE,OUT,sync_playwright
 
 
-def verify(browser):
+def verify(browser,*,compare_only=False):
     context=browser.new_context(viewport=dict(width=1150,height=830))
     context.route("**/*",lambda r:r.continue_() if r.request.url.startswith(BASE) else r.abort())
     context.add_init_script("""Object.defineProperty(navigator,'clipboard',
@@ -107,13 +107,105 @@ def verify(browser):
         assert change[0]>0
         return change
 
+    mark="&region=head&light=45&x=.0021994134897361&y=-.33137829912023462&z=15"
+    def compare_maps():
+        bar=p.get_by_role("slider",name="Original map visible")
+        def native(layer):
+            # Hash every RGBA pixel before the browser scales to screen.
+            # Moving a clipping layer can change a display rounding tie.
+            return p.locator(layer).evaluate("""async node=>{
+                const target=document.createElement('canvas')
+                target.width=node.naturalWidth||node.width
+                target.height=node.naturalHeight||node.height
+                const ctx=target.getContext('2d')
+                ctx.drawImage(node,0,0)
+                const rgba=ctx.getImageData(0,0,target.width,target.height).data
+                return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',rgba)))
+            }""")
+        def rendered(a,b):
+            difference=np.abs(a-b)
+            assert difference.max()<=1 and np.count_nonzero(difference)<a.size/10000,(
+                difference.max(),np.count_nonzero(difference),a.shape)
+            return int(np.count_nonzero(difference))
+        for kind,crop,selection in (("normal",False,"body"),("normal",True,"rotation"),
+                                    ("depth",False,"rim"),("depth",True,None)):
+            x="&crop=1" if crop else ""
+            p.goto(address+mark+"&source="+kind+x+"&backdrop=1")
+            ready()
+            start=camera()
+            shown="#modelDisplay" if kind=="normal" else "#otherImage"
+            original=native(shown)
+            before=pixels()
+            stage("fit" if selection else "preview")
+            if selection:
+                choose(selection)
+            after=pixels()
+            processed=native(shown)
+            assert camera()==start
+            go("#compareMap")
+            assert state()["split"]=="50" and camera()==start
+            assert bar.get_attribute("aria-valuenow")=="50"
+            both=pixels()
+            assert before.shape==after.shape==both.shape,(before.shape,after.shape,both.shape)
+            half=before.shape[1]//2
+            # Exclude only the divider and its two labels.
+            assert native(".mapOriginal "+("canvas" if kind=="normal" else "img"))==original
+            assert native(shown)==processed
+            ties=rendered(before[43:,:half-21],both[43:,:half-21])+rendered(after[43:,half+21:],both[43:,half+21:])
+            assert (before!=after).any()
+            bar.press("ArrowRight")
+            assert state()["split"]=="51" and camera()==start
+            bar.press("End")
+            assert state()["split"]=="100"
+            bar.press("Home")
+            assert state()["split"]=="0"
+            b=figure.bounding_box()
+            y=b["y"]+.75*b["height"]
+            p.mouse.move(b["x"]+2,y)
+            p.mouse.down()
+            p.mouse.move(b["x"]+.38*b["width"],y,steps=6)
+            p.mouse.up()
+            assert state()["split"]=="38" and camera()==start,state()
+            copy()
+            assert state()["split"]=="38" and camera()==start
+            go("#compareMap")
+            np.testing.assert_array_equal(pixels(),after)
+            assert "split" not in state()
+            print(kind,selection or "preview","exact RGBA, one-level screen differences",ties,"drag, keyboard and link passed",flush=True)
+        p.goto(address+mark+"&source=depth&feed=support&split=44&panel=details&mx=.5021994134897361&my=.16862170087976538")
+        ready()
+        for term in ("Original height","Selected height","Sample centres","685, 343"):
+            assert term in p.locator("#inspectBody").inner_text(),term
+        copy()
+        go('#leftModes [data-kind="normal"]')
+        assert state()["split"]=="44" and state()["feed"]=="support"
+        choose("detail")
+        assert "1,536 prediction pixel" in p.locator("#inspectBody").inner_text()
+        close()
+        choose("rotation")
+        for width in (320,390,540,640,768,820,960,1100,1420):
+            p.set_viewport_size(dict(width=width,height=890))
+            ready()
+            overflow=p.evaluate("""()=>[...document.querySelectorAll('#rail,.paneTitle,.footline,#processing,#mapLine,header')].
+              filter(e=>e.clientWidth && e.scrollWidth>e.clientWidth+1).map(e=>[e.id||e.className,e.scrollWidth,e.clientWidth])""")
+            assert not overflow,(width,overflow)
+            assert bar.is_visible() and p.locator("#compareMap").is_visible()
+            if width in (390,820,1100):
+                save("split-"+str(width))
+        go('#leftModes [data-kind="source"]')
+        assert bar.is_hidden() and "split" not in state()
+        print("Verified comparison readings, small displays and return to photo",flush=True)
+
     try:
+        if compare_only:
+            compare_maps()
+            return
         p.goto(address+head)
         ready()
         assert figure.bounding_box()["height"]>570
         original_box=figure.bounding_box()
         go('#leftModes [data-kind="normal"]')
-        assert figure.bounding_box()==original_box
+        assert figure.bounding_box()==original_box,(original_box,figure.bounding_box())
         assert select.input_value()=="crop"
         mask_test()
         copy()
@@ -165,7 +257,6 @@ def verify(browser):
             choose("crop")
             mask_test()
         print("Verified prediction, mask and sculpt input cameras",flush=True)
-        mark="&region=head&light=45&x=.0021994134897361&y=-.33137829912023462&z=15"
         p.goto(address+mark+"&source=normal&feed=body")
         ready()
         go("#markHere")
@@ -231,7 +322,7 @@ def verify(browser):
             go("#detailsOpen")
         go('#inspectTabs button[data-panel="section"]')
         assert p.locator(".sectionChart").is_visible()
-        if menu["file"] in ("offset-study","native-study","gap-study"):
+        if menu["file"] in ("offset-study","native-study","gap-study","map-review"):
             p.get_by_role("button",name="Check passes",exact=True).click()
             ready()
             assert state()["cut"].startswith("pairs-")
@@ -317,7 +408,7 @@ def verify(browser):
             go('button:text-is("Check trial edge on photo")')
             assert state()["edge"]=="contour" and "before" not in state()
             print("Matched the offline GLB rasteriser, reopened the trial and verified reversible changed pixels",flush=True)
-        if menu["file"]=="gap-study":
+        if menu["file"] in ("gap-study","map-review"):
             a,b=5260,3476
             u,v=(a+.5)/5632,(b+.5)/8448
             camera_view=f"&region=hand1&z=40&x={u-.5}&y={v-.5}"
@@ -347,6 +438,8 @@ def verify(browser):
                 copy()
                 assert "Pinched finger gaps" in p.locator("#inspectBody").inner_text()
             print("Marked a gap, checked both GLB comparisons and removed the overlay without changing the image",flush=True)
+        if "display" in pin:
+            compare_maps()
     finally:
         if errors:
             print(errors)
@@ -356,9 +449,11 @@ def verify(browser):
 if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--browser",required=True)
+    cli.add_argument("--compare-only",action="store_true")
+    args=cli.parse_args()
     with sync_playwright() as runner:
-        browser=runner.chromium.launch(executable_path=cli.parse_args().browser,headless=True)
+        browser=runner.chromium.launch(executable_path=args.browser,headless=True)
         try:
-            verify(browser)
+            verify(browser,compare_only=args.compare_only)
         finally:
             browser.close()

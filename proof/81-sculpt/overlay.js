@@ -1,3 +1,5 @@
+import {displayPrediction} from './walk.js'
+
 // Integer pixel centres and edge tolerance follow pipeline/raster.cpp. No
 // WebGL multisampling or device pixel ratio enters the source-sized mask.
 export function projectMask({camera,shape},positions,indices) {
@@ -487,4 +489,145 @@ export function sectionRelief(trace,radius=4,previous=null){
     if(old)curves.prior=old
   }
   return {...trace,radius,rows,positions:extract(trace.positions),curves,relief:true}
+}
+
+// The original and the processed map share a photo camera. Render the
+// unfiltered field above the preview masks, in the same display convention.
+
+export function originalMap(maps,s){
+  if(!maps?.inputs?.comparison||s.before||s.page!=='sculpt'||!['depth','normal'].includes(s.source)||
+     s.edge||s.masked||s.backdrop)return null
+  if(s.feed==='detail'){
+    const raw=maps.inputs.normal.normal1536
+    return {image:raw.image,size:raw.size,label:'1,536 prediction'}
+  }
+  const q=maps.items[s.crop?s.region:'frame']
+  return {image:q[s.source],size:q.size,label:s.crop?'Original crop':'Original body'}
+}
+
+export function paintNormal(canvas,image){
+  if(canvas.dataset.src===image.src)return
+  const w=image.naturalWidth,h=image.naturalHeight
+  canvas.width=w
+  canvas.height=h
+  const ctx=canvas.getContext('2d')
+  ctx.drawImage(image,0,0)
+  const pixels=ctx.getImageData(0,0,w,h)
+  displayPrediction(pixels.data)
+  ctx.putImageData(pixels,0,0)
+  canvas.dataset.src=image.src
+}
+
+export function comparison(fig,onPosition){
+  function add(tag,css,parent=fig){
+    const node=document.createElement(tag)
+    node.className=css
+    parent.append(node)
+    return node
+  }
+  const layer=add('div','mapOriginal')
+  const image=add('img','',layer)
+  const canvas=add('canvas','',layer)
+  const bar=add('div','mapDivider')
+  const left=add('span','originalName')
+  const right=add('span','processedName')
+  const controls=[layer,bar,left,right]
+  const thumb=add('span','mapGrip',bar)
+  thumb.textContent='↔'
+  bar.tabIndex=0
+  bar.setAttribute('role','slider')
+  bar.setAttribute('aria-valuemin','0')
+  bar.setAttribute('aria-valuemax','100')
+  bar.setAttribute('aria-label','Original map visible')
+  bar.title='Drag to compare. Arrow keys move the divider. Double-click to centre.'
+  let position=50
+  function move(value){
+    position=Math.min(100,Math.max(0,Math.round(value)))
+    layer.style.width=position+'%'
+    bar.style.left=position+'%'
+    bar.setAttribute('aria-valuenow',position)
+    bar.setAttribute('aria-valuetext',position+'% original')
+    left.hidden=position<24
+    right.hidden=position>76
+  }
+  function change(value){
+    move(value)
+    onPosition(position)
+  }
+  function drag(e){
+    const b=fig.getBoundingClientRect()
+    change(100*(e.clientX-b.left)/b.width)
+  }
+  bar.onpointerdown=e=>{
+    if(e.button!==0)return
+    e.stopPropagation()
+    bar.setPointerCapture(e.pointerId)
+    drag(e)
+  }
+  bar.onpointermove=e=>{if(bar.hasPointerCapture(e.pointerId))drag(e)}
+  bar.ondblclick=e=>{e.stopPropagation();change(50)}
+  bar.onkeydown=e=>{
+    const jump=e.shiftKey?10:1
+    const keys={ArrowLeft:position-jump,ArrowRight:position+jump,Home:0,End:100}
+    if(!Object.hasOwn(keys,e.key))return
+    e.stopPropagation()
+    e.preventDefault()
+    change(keys[e.key])
+  }
+  function hide(){
+    for(const node of controls)node.hidden=true
+  }
+  hide()
+  function show(entry,split,title,normal){
+    if(!entry||split==null){hide();return}
+    if(image.naturalWidth!==entry.size[0]||image.naturalHeight!==entry.size[1])
+      throw Error('Different original prediction size')
+    if(normal)paintNormal(canvas,image)
+    canvas.hidden=!normal
+    image.hidden=normal
+    layer.hidden=bar.hidden=false
+    left.textContent=entry.label
+    right.textContent=title
+    move(split)
+  }
+  function place(style,marking){
+    if(layer.hidden)return
+    Object.assign((canvas.hidden?image:canvas).style,style)
+    bar.style.pointerEvents=marking?'none':''
+  }
+  return {image,show,place}
+}
+
+// The cursor is continuous. A model pixel and an input cell under it can
+// have different centres even when they share the same camera.
+export function sampleCentre(grid,pixel){
+  const [x,y,r,b]=grid.box
+  return [x+(pixel[0]+.5)*(r-x)/grid.size[0]-.5,y+(pixel[1]+.5)*(b-y)/grid.size[1]-.5]
+}
+
+export function pairedReading(maps,key,raw,grid,selected){
+  if(!raw||!selected||!grid)return null
+  const p=maps.inputs
+  const [a,b]=sampleCentre(maps.items[key],raw.pixel),[x,y]=sampleCentre(grid,selected.pixel)
+  const result={separation:Math.hypot(a-x,b-y)}
+  if(!selected.numbers)return result
+  const n=selected.numbers
+  if(selected.units==='direction'){
+    const v=raw.normal,length=Math.hypot(...v)*Math.hypot(...n)
+    if(length>0){
+      const cosine=(v[0]*n[0]+v[1]*n[1]+v[2]*n[2])/length
+      result.angle=180*Math.acos(Math.max(-1,Math.min(1,cosine)))/Math.PI
+    }
+    return result
+  }
+  // Directions for the height solver use a different camera basis.
+  // Never report an angle against these as a change in surface direction.
+  if(selected.units==='chart'||key!=='frame')return result
+  const k=p.camera.inverse_distance
+  const z=selected.units==='model'?p.calibration[0]*n[0]+p.calibration[1]:
+    selected.units==='log metres'&&k?-Math.expm1(-k*n[0])/k:n[0]
+  result.original=(p.trace.zero-raw.depth)*p.trace.scale
+  result.selected=z
+  if(![z,result.original].every(Number.isFinite))throw Error('Different depth calibration')
+  return result
 }

@@ -451,3 +451,27 @@ body:has(#inspector.reading[open]) #desk{margin-right:clamp(345px,31vw,420px)}
   body:has(#inspector.reading[open]) #desk #processing{gap:0}
   body:has(#inspector.reading[open]) #desk #processing button{font-size:11px;padding-inline:4px}
 }
+
+/* A reversible original/processed comparison in the existing map pane. */
+#desk #compareMap{align-self:center;margin:-5px 0 -5px auto;font-size:12px;padding:4px 9px;white-space:nowrap;flex-shrink:0}
+#desk #compareMap[aria-pressed=true]{background:#284440;border-color:#45796f;color:var(--accent)}
+#desk .mapOriginal{position:absolute;inset:0 auto 0 0;overflow:hidden;pointer-events:none;z-index:1;background:black}
+#desk .mapOriginal canvas:not([hidden]){display:block}
+#desk .mapDivider{position:absolute;width:18px;top:0;bottom:0;transform:translateX(-50%);z-index:3;cursor:ew-resize;touch-action:none}
+#desk .mapDivider:before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 3px #152833c0}
+#desk .mapGrip{position:absolute;top:75%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;
+  height:31px;width:31px;border:2px solid white;color:white;background:#143438eb;border-radius:50%;font-size:19px;box-shadow:0 0 0 1px #11232f99}
+#desk .mapDivider:focus-visible{outline:none}
+#desk .mapDivider:focus-visible .mapGrip{outline:2px solid #ffc96e;outline-offset:2px}
+body.marking #desk .mapDivider{pointer-events:none}
+#desk .originalName,#desk .processedName{position:absolute;top:10px;display:block;padding:5px 8px;cursor:default;
+  max-width:44%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:12px;font-weight:600;
+  color:#fafefa;background:#0e2025d9;border-radius:4px;pointer-events:none;z-index:2}
+#desk .originalName{left:10px}
+#desk .processedName{right:10px}
+@media(max-width:710px){
+  #desk #mapLine:has(#compareMap:not([hidden])){display:grid;align-items:center;grid-template-columns:1fr auto;row-gap:5px}
+  #desk #compareMap{grid-row:1;grid-column:2;margin:0;font-size:11px}
+  #desk #mapNote{grid-column:1/-1}
+  #desk :is(.processedName,.originalName){font-size:10px;padding:3px}
+}

@@ -372,6 +372,13 @@ export function checkInputs(m,mesh){
       cut!==f.depth.body.counts[1]-measured||c.counts.reduce((a,b)=>a+b,0)!==c.size[0]*c.size[1]||
       c.size.length!==2||c.size.some((n,i)=>n!==f.depth.body.size[i]))throw Error('Different coverage grid')
   }
+  if(f.comparison){
+    const c=f.comparison
+    if(!f.trace||!digest(c.data)||c.image!==m.items.frame.depth||!(/^[a-f0-9]{64}\.png$/).test(c.previous)||
+       c.curve?.length!==2||c.curve.some((n,i)=>n!==f.curve[i])||
+       ![c.maximum,c.changed].every(n=>Number.isSafeInteger(n)&&n>=0)||c.maximum>255||
+       c.changed>m.items.frame.size[0]*m.items.frame.size[1])throw Error('Different depth scale for the original')
+  }
   if(f.trace){
     const t=f.trace
     if(!f.coverage||![t.zero,t.scale,t.maxDistancePx].every(Number.isFinite)||!(t.scale>0)||
@@ -1371,6 +1378,10 @@ export function parseWalk(query,flow,checks){
   if(masked&&backdrop)throw Error('Choose a single map preview')
   if((masked||backdrop)&&(!flow.front?.nativeMaps||flow.front.choice!==run||page!=='sculpt'||before||!['normal','depth'].includes(state.source)))
     throw Error('A source mask needs the matching front prediction')
+  const split=p.has('split')?Number(p.get('split')):null
+  if(split!==null&&(!Number.isInteger(split)||String(split)!==p.get('split')||split<0||split>100||
+     !flow.front?.nativeMaps?.inputs?.comparison||flow.front.choice!==run||page!=='sculpt'||before||
+     backdrop||edge||masked||!['normal','depth'].includes(state.source)))throw Error('Compare a processed map to its original')
   const err=choice(p,'err',['','depth','normal',...(flow.front?.balance?['both']:[]),...(flow.front?.pairs?['pair','allThree']:[]),...(flow.front?.pairs?.fans?['fan']:[])],'')
   const band=Number(choice(p,'band',['0','1','2'],'2'))
   const panel=choice(p,'panel',['','quality','details','section'],'')
@@ -1403,13 +1414,14 @@ export function parseWalk(query,flow,checks){
     (step===1&&(before&&(!flow.front||run==='previous')||changes))||
     (changes&&state.mode!=='clay'))throw Error('Invalid step, camera or display combination')
   return {...state,v,step,walk,run,page,pin,before,changes,field,raw,region,crop,err,band,panel,qa,conflict,
-    ...(surface?{surface}:{}),...(weights?{weights}:{}),...(feed?{feed}:{}),...(cut?{cut}:{}),...(edge?{edge}:{}),...(scored?{scored}:{}),...(masked?{masked}:{}),...(backdrop?{backdrop}:{}),...(aligned?{aligned}:{}),...(sensor?{sensor}:{}),...(peer?{peer}:{}),...(against?{against}:{}),...(versus?{versus}:{})}
+    ...(split===null?{}:{split}),...(surface?{surface}:{}),...(weights?{weights}:{}),...(feed?{feed}:{}),...(cut?{cut}:{}),...(edge?{edge}:{}),...(scored?{scored}:{}),...(masked?{masked}:{}),...(backdrop?{backdrop}:{}),...(aligned?{aligned}:{}),...(sensor?{sensor}:{}),...(peer?{peer}:{}),...(against?{against}:{}),...(versus?{versus}:{})}
 }
 
 export function walkURL(s){
   const {page,run,pin,before,changes,field,raw,region,crop,err,band,panel,qa,conflict,...params}=s
   if(params.mx==null&&params.my==null)for(const k of ['mx','my','cause','note'])delete params[k]
   if(page!=='sculpt')params.page=page
+  if(s.split==null||s.masked||s.backdrop||s.edge||before||page!=='sculpt'||!['normal','depth'].includes(s.source))delete params.split
   if(!s.feed||page!=='sculpt'||before||!['normal','depth'].includes(s.source))delete params.feed
   if(page==='inputs'||!(s.yaw||s.pitch))delete params.pivot
   if(s.aligned&&page==='sculpt'&&!before&&crop&&s.source==='normal')params.aligned=1
