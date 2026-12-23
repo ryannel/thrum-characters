@@ -152,7 +152,7 @@ def verify(browser):
     ready()
     assert query()["versus"]=="detail" and query()["run"]==pins[first]["choice"]
     copy_and_open()
-    if first in ("shift-study","profile-study","source-study","inputs-study","offset-study","native-study","gap-study","map-review","joint-study","banks-study","bends-study"):
+    if first in ("shift-study","profile-study","source-study","inputs-study","offset-study","native-study","gap-study","map-review","joint-study","banks-study","bends-study","seams-study"):
         for key in ("whole","head","lid","jaw","hand","foot","edge","error"):
             if simple():
                 p.locator("#detailsOpen").click()
@@ -162,7 +162,7 @@ def verify(browser):
                 p.locator('#film button[data-stop="'+key+'"]').click()
             ready()
             assert p.locator('#film button[aria-pressed=true]').get_attribute("data-stop")==key,query()
-            if key=="hand" and first in ("source-study","inputs-study","offset-study","native-study","gap-study","map-review","joint-study","banks-study","bends-study"):
+            if key=="hand" and first in ("source-study","inputs-study","offset-study","native-study","gap-study","map-review","joint-study","banks-study","bends-study","seams-study"):
                 p.locator('#leftModes [data-kind="normal"]').click()
                 ready()
                 p.locator("#mapChoice").select_option("crop-rotated")
@@ -232,7 +232,7 @@ def verify(browser):
                 assert query()["cut"]=="crop-y-fold"
                 copy_and_open()
                 view = p.locator("#inspectBody").inner_text()
-                if first in ("banks-study","bends-study"):
+                if first in ("banks-study","bends-study","seams-study"):
                     assert view.count("-0.690 mm")==2 and "-0.628 mm" in view and "-0.530 mm" in view,view
                 else:
                     assert "-0.691 mm" in view,view
@@ -285,13 +285,13 @@ def verify(browser):
         assert "mx" not in query()
         open_panel("quality")
         ready()
-        if first in ("profile-study","source-study","inputs-study","offset-study","native-study","gap-study","map-review","joint-study","banks-study","bends-study"):
+        if first in ("profile-study","source-study","inputs-study","offset-study","native-study","gap-study","map-review","joint-study","banks-study","bends-study","seams-study"):
             p.get_by_role("button",name="All three",exact=True).click()
             ready()
             assert query()["err"]=="allThree" and query()["region"]=="hand1"
             copy_and_open()
             checks = {"joint-study":"joint-checks.json","banks-study":"banks-checks.json",
-                      "bends-study":"bends-checks.json"}.get(first,"profile-checks.json")
+                      "bends-study":"bends-checks.json","seams-study":"seams-checks.json"}.get(first,"profile-checks.json")
             quality = json.loads(Path(__file__).with_name(checks).read_bytes())
             part = quality["fans"][pins[first]["choice"]]["shift"]["parts"]["hand1"]
             assert f'{part["success"]:,} of {part["valid"]:,}' in p.locator("#resultInfo").get_attribute("title")
@@ -301,7 +301,7 @@ def verify(browser):
                 assert int(query().get("band",2))==index
             open_panel("quality")
             ready()
-            expected="Withheld pair and normal" if first in ("joint-study","banks-study","bends-study") else "Unexpected bumps"
+            expected="Withheld pair and normal" if first in ("joint-study","banks-study","bends-study","seams-study") else "Unexpected bumps"
             assert expected in p.locator("#inspectBody").inner_text()
             p.get_by_role("button",name="Finger section",exact=True).click()
             ready()
@@ -318,7 +318,9 @@ def verify(browser):
                     assert b["x"]+b["width"]<=panel["x"],(width,b,panel)
             prior="+0.131 mm" if first=="joint-study" else "+0.063 mm"
             readings=view.inner_text()
-            if first=="bends-study":
+            if first=="seams-study":
+                assert readings.count("+0.156 mm")==2,readings
+            elif first=="bends-study":
                 assert "+0.131 mm" in readings and "+0.156 mm" in readings,readings
             elif first=="banks-study":
                 assert readings.count("+0.131 mm")==2,readings

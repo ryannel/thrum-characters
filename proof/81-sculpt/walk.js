@@ -217,6 +217,7 @@ function checkFolds(front,count){
     const moved=outline&&['border','direct','resist','perimeter'].includes(name)?p.fans[name].outline.edge:
       arcs&&['perimeter','capped','shortarc','twoway','arcs'].includes(name)?p.fans.perimeter.arcs.inherited:
       shift&&['localbend','bends'].includes(name)?p.geometry.banks?.moved:
+      shift&&['looseseams','seams','longsides','sides'].includes(name)?p.geometry.bends.moved+p.fans[name].shift.rimChange:
       shift&&p.fans[name]?.shift?p.fans.scalp.shift.inherited+(p.fans[name].shift.rimChange||0):
       crown&&p.fans[name]?.scalp?p.fans.opening.scalp.inherited+p.fans[name].scalp.edge:
       openings&&p.fans[name]?.opening?p.fans.headrange.opening.inherited+p.fans[name].opening.edge:
@@ -335,7 +336,7 @@ function checkContour(p,count,crown){
 export function inputLayer(maps,view){
   const p=maps?.inputs
   if(!p||!view.feed||view.page!=='sculpt'||view.before||!['normal','depth'].includes(view.source))return null
-  const local=view.feed==='rotation'||view.feed==='localchart'
+  const local=view.feed==='rotation'||view.feed==='localchart'||view.feed==='contacts'
   if(local&&(view.source!=='normal'||!view.crop))return null
   if(!local&&view.crop)return null
   if(view.feed==='coverage')return p.coverage||null
@@ -396,8 +397,18 @@ export function checkInputs(m,mesh){
   for(const [name,item] of Object.entries(m.items)){
     if(!item.aligned)continue
     const group=f.local?.[name]
-    verify(group,['rotation','localchart'],3,item.box)
-    if(group.rotation.image!==item.aligned||Object.values(group).some(g=>g.size.some((v,i)=>v!==item.size[i])))
+    const q=group?.contacts
+    verify(group,q?['rotation','localchart','contacts']:['rotation','localchart'],3,item.box)
+    if(q){
+      const r=q.readings,[x,y,u,v]=q.box
+      if(!['hand0','hand1'].includes(name)||q.size[0]!==u-x||q.size[1]!==v-y||q.units!=='direction'||
+        q.states?.length!==5||!q.states.every(s=>typeof s==='string'&&s)||!q.counts[2]||
+        r?.block!==f.block||r.count!==q.size[0]*q.size[1]-q.counts[0]||r.shape?.[0]!==q.size[1]||
+        r.shape?.[1]!==q.size[0]||r.box?.length!==4||r.box.some((v,i)=>v!==q.box[i])||
+        !Object.keys(r.tiles||{}).length||!Object.values(r.tiles).every(digest))
+        throw Error('Different finger input samples')
+    }
+    if(group.rotation.image!==item.aligned||[group.rotation,group.localchart].some(g=>g.size.some((v,i)=>v!==item.size[i])))
       throw Error('Different close-up inputs')
   }
 }
@@ -514,7 +525,8 @@ function checkShift(front,count){
   const p=front.pairs,base=p.fans.scalp.shift
   const trials=['scalp','directpull','framepull','firmer','guardedshift']
   const extra=['shortspan','allspan','multispan','headguard','safespan']
-  const refined=front.choice==='bends'
+  const split=front.choice==='sides',refined=split||front.choice==='bends'
+  const contactKeys=['bends','looseseams','seams',...(p.fans.longsides?['longsides']:[]),'sides']
   const banks=refined||front.choice==='banks',coupled=!!p.fans.hinges?.profiles,joint=banks||front.choice==='joint'
   if(coupled)extra.push('firmspan','hinges')
   if(joint){
@@ -522,6 +534,7 @@ function checkShift(front,count){
     extra.push('loose','fine','joint')
     if(banks)extra.push('boundedbanks','banks')
     if(refined)extra.push('localbend','bends')
+    if(split)extra.push(...contactKeys.slice(1))
   }
   const spans=!!p.fans.safespan?.profiles
   if((coupled&&(!spans||!joint&&front.choice!=='hinges'))||(!coupled&&front.choice==='hinges'))
@@ -545,6 +558,12 @@ function checkShift(front,count){
     }else if(refined&&['localbend','bends'].includes(name)){
       if(a.rimChange!==0||p.geometry[name].minimumJawMm!==p.geometry.banks.minimumJawMm)
         throw Error('Hand or foot changed the outline or jaw')
+    }else if(split&&name!=='bends'&&contactKeys.includes(name)){
+      const sample=p.geometry[name],prior=p.geometry.bends
+      if(!a.rimChange||!range(a.rimChange,sample.boundaryVertices)||
+         sample.moved!==prior.moved+a.rimChange||
+         sample.minimumJawMm!==prior.minimumJawMm)
+        throw Error('Different finger opening')
     }else if(a.rimChange!==undefined)throw Error('Unexpected change to the open boundary')
     if(spans&&extra.includes(name)){
       const q=row.profiles,b=front.balance.guardedshift,seen=m.valid-m.measuredMissing
@@ -607,7 +626,28 @@ function checkShift(front,count){
           !Object.keys(f.tiles||{}).length)throw Error('Different measured displacement')
       if(refined){
         if(f.active+f.protected!==f.count)throw Error('Missing change at a body point')
-        for(const key of ['hand0','hand1','foot0','foot1']){
+        if(split){
+          if(!f.contacts||f.turns)throw Error('Missing contact review')
+          for(const hand of ['hand0','hand1']){
+            const t=f.contacts[hand],layer=front.nativeMaps?.inputs?.local?.[hand].contacts
+            if(!layer||!t?.queries||!count(t.queries)||!count(t.visible)||t.visible!==layer.counts[2]||
+               t.probe?.length!==2||!t.probe.every((v,i)=>count(v)&&v>=layer.box[i]&&v<layer.box[i+2])||
+               !(t.angle>=0&&t.angle<=180))throw Error('Different contact inputs')
+            for(const k of contactKeys){
+              const r=t.methods?.[k],initial=t.methods?.bends
+              if(!r?.gaps||r.gaps.length!==2||!r.gaps.every((g,i)=>g.count===initial.gaps[i].count&&
+                 count(g.count)&&g.count>0&&ordered(g.gapMm,3)&&g.gapMm[0]>0)||
+                 !ordered(r.movementMm,3)||!range(r.body?.new,r.body?.large)||!range(r.body.disputed,r.body.new)||
+                 !range(r.body.resolved,initial.body.large)||r.body.large-r.body.new+r.body.resolved!==initial.body.large)
+                throw Error('Inconsistent finger depth order')
+              for(const label of ['adjacent','held','raw','wide','body']){
+                const item=r[label]
+                if(!item?.n||!count(item.n)||item.n!==initial[label].n||!range(item.large,item.n))
+                  throw Error('Different finger score')
+              }
+            }
+          }
+        }else for(const key of ['hand0','hand1','foot0','foot1']){
           const part=f.turns?.[key]
           for(const method of ['banks','localbend','bends']){
             for(const test of key==='hand0'?['tight','wider','crease']:['tight','wider']){
@@ -620,7 +660,7 @@ function checkShift(front,count){
       }else if(f.parameters?.spacing!==6||!(f.parameters?.stop_degrees>0&&f.parameters.stop_degrees<90))
         throw Error('Different joint displacement')
       for(const key of ['head','hand0','hand1','foot0','foot1']){
-        const rows=refined?['banks','localbend','bends']:['hinges','joint']
+        const rows=split?contactKeys:refined?['banks','localbend','bends']:['hinges','joint']
         for(const method of rows){
           const a=f.reserve?.[method]?.[key]
           if(!a||!count(a.count)||!a.count||a.count!==f.reserve[rows[0]][key].count||!range(a.both,a.count))
@@ -633,7 +673,7 @@ function checkShift(front,count){
        t.inverse!==front.optics.camera.inverse_distance)throw Error('Cross sections belong to a different camera')
     if(spans){
       const b=t.prior
-      if(!t.profiles||b?.choice!==(refined?'banks':banks?'joint':joint?'hinges':coupled?'safespan':'guardedshift')||b.mesh!==front.balance[b.choice].mesh||
+      if(!t.profiles||b?.choice!==(split?'bends':refined?'banks':banks?'joint':joint?'hinges':coupled?'safespan':'guardedshift')||b.mesh!==front.balance[b.choice].mesh||
          b.block!==t.block||b.inverse!==t.inverse||b.photo!==t.photo||
          b.size?.length!==2||b.size.some((v,i)=>v!==t.size[i]))throw Error('Different prior section camera')
     }else if(t.prior)throw Error('No prior surface for this comparison')
@@ -1436,6 +1476,12 @@ export function parseWalk(query,flow,checks){
   const edge=choice(p,'edge',['','photo','previous','sculpt',...trial?['contour']:[],...additions?['difference']:[]],'')
   const scored=choice(p,'scored',['0','1'],'0')==='1'
   const independent=!!flow.front?.nativeMaps?.inputs
+  // Older References links showed registered scores or a historical preview.
+  // Never reinterpret those pixels when installing the native map browser.
+  const ref=choice(p,'ref',['','photo','original'],'')
+  if(ref&&(page!=='inputs'||!independent||!flow.front.nativeMaps.outline||flow.front.choice!==run||
+      !flow.front.nativeMaps.items[crop?region:'frame']||raw||sensor||p.get('conflict')==='1'||
+      field==='mask'&&ref!=='photo'))throw Error('Choose a native reference and matching photo')
   if(feed&&(masked||backdrop||edge&&!independent||scored||aligned||run!==flow.front?.choice||
      !inputLayer(flow.front?.nativeMaps,{feed,crop,page,before,region,source:state.source})))
     throw Error('Choose a matching sculpt input and camera')
@@ -1484,13 +1530,14 @@ export function parseWalk(query,flow,checks){
     (step===1&&(before&&(!flow.front||run==='previous')||changes))||
     (changes&&state.mode!=='clay'))throw Error('Invalid step, camera or display combination')
   return {...state,v,step,walk,run,page,pin,before,changes,field,raw,region,crop,err,band,panel,qa,conflict,
-    ...(split===null?{}:{split}),...(surface?{surface}:{}),...(weights?{weights}:{}),...(feed?{feed}:{}),...(cut?{cut}:{}),...(edge?{edge}:{}),...(scored?{scored}:{}),...(masked?{masked}:{}),...(backdrop?{backdrop}:{}),...(aligned?{aligned}:{}),...(sensor?{sensor}:{}),...(peer?{peer}:{}),...(against?{against}:{}),...(versus?{versus}:{})}
+    ...(ref?{ref}:{}),...(split===null?{}:{split}),...(surface?{surface}:{}),...(weights?{weights}:{}),...(feed?{feed}:{}),...(cut?{cut}:{}),...(edge?{edge}:{}),...(scored?{scored}:{}),...(masked?{masked}:{}),...(backdrop?{backdrop}:{}),...(aligned?{aligned}:{}),...(sensor?{sensor}:{}),...(peer?{peer}:{}),...(against?{against}:{}),...(versus?{versus}:{})}
 }
 
 export function walkURL(s){
   const {page,run,pin,before,changes,field,raw,region,crop,err,band,panel,qa,conflict,...params}=s
   if(params.mx==null&&params.my==null)for(const k of ['mx','my','cause','note'])delete params[k]
   if(page!=='sculpt')params.page=page
+  if(page!=='inputs'||!s.ref||s.sensor||s.raw||s.conflict)delete params.ref
   if(s.split==null||s.masked||s.backdrop||s.edge||before||page!=='sculpt'||!['normal','depth'].includes(s.source))delete params.split
   if(!s.feed||page!=='sculpt'||before||!['normal','depth'].includes(s.source))delete params.feed
   if(page==='inputs'||!(s.yaw||s.pitch))delete params.pivot
@@ -1617,6 +1664,7 @@ export function changePage(s,page,count){
   if(page===s.page)return {...s}
   let out={...s,page}
   if(page!=='inputs'){
+    delete out.ref
     delete out.sensor
     delete out.peer
     delete out.against
@@ -1690,5 +1738,20 @@ export function frameRegion(s,area){
     Object.assign(out,{region,x,y,z,crop,raw:false})
   }
   if(!out.crop)delete out.aligned
+  return out
+}
+
+// Both pages use the same camera. A named close-up means the prediction
+// made from that part of the photograph, never a zoom of the score image.
+export function referenceView(s,items,field=null,scope='auto'){
+  const local=!!s.region&&Object.hasOwn(items,s.region)
+  if(scope==='local'&&!local)throw Error('Choose a region with a prediction')
+  const crop=local&&(scope==='local'||scope==='auto')
+  const out=changePage(s,'inputs',1)
+  Object.assign(out,{field:field??(['depth','normal'].includes(s.source)?s.source:'normal'),
+    crop,raw:false,conflict:false,panel:'',qa:'',ref:s.ref==='original'&&field!=='mask'?'original':'photo'})
+  for(const key of ['sensor','peer','against','edge','split','feed','aligned','masked','backdrop','scored','cut','weights','surface'])delete out[key]
+  // An orbit has no matching photographic ray. Re-centre at the front.
+  if(!out.region)out.crop=false
   return out
 }

@@ -49,32 +49,37 @@ def audit(pin, sections, reserve):
     return result,prior.publish(paper,sections,read(HERE/parent.MENU))
 
 
-if __name__=="__main__":
-    cli = argparse.ArgumentParser(description=__doc__)
+def run(cli_description,entry,methods,main,pin_file,signed_file,reserve_file,checks_file,menu_file):
+    cli = argparse.ArgumentParser(description=cli_description)
     cli.add_argument("--check",action="store_true")
     mode = cli.add_mutually_exclusive_group()
     mode.add_argument("--sections-only",action="store_true")
     mode.add_argument("--resume",action="store_true")
     args = cli.parse_args()
     base = HERE if args.check else front.DEST
-    pin = read(base/PIN)
-    if pin["choice"]!=fit.MAIN or (args.check and args.resume):
+    pin = read(base/pin_file)
+    if pin["choice"]!=main or (args.check and args.resume):
         cli.error("Use the bend selection and recompute sections when checking")
-    methods = (*SURFACES,*parent.parent.profile.LABELS,*parent.parent.LABELS,*parent.LABELS,*LABELS)
-    sections = read(base/SIGNED) if args.resume else measure(pin,methods)
+    sections = read(base/signed_file) if args.resume else measure(pin,methods)
     if sections["meshes"]!={k:pin["methods"][k]["mesh"] for k in methods}:
         raise ValueError("Different signed relief comparisons")
     if args.check:
-        if sections!=read(HERE/SIGNED):
+        if sections!=read(HERE/signed_file):
             raise ValueError("Different measured profiles")
     else:
-        atomic(base/SIGNED,encode(sections))
+        atomic(base/signed_file,encode(sections))
     if not args.sections_only:
-        result,paper = audit(pin,sections,read(base/RESERVED))
+        result,paper = entry(pin,sections,read(base/reserve_file))
         if args.check:
-            if result!=read(HERE/FILE) or paper!=read(HERE/MENU):
+            if result!=read(HERE/checks_file) or paper!=read(HERE/menu_file):
                 raise ValueError("Different whole-body audit")
         else:
-            atomic(base/FILE,encode(result))
-            atomic(base/MENU,encode(paper))
+            atomic(base/checks_file,encode(result))
+            atomic(base/menu_file,encode(paper))
         print("Front sections",paper["report"])
+
+
+PROFILES = (*SURFACES,*parent.parent.profile.LABELS,*parent.parent.LABELS,*parent.LABELS,*LABELS)
+
+if __name__=="__main__":
+    run(__doc__,audit,PROFILES,fit.MAIN,PIN,SIGNED,RESERVED,FILE,MENU)

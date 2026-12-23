@@ -298,7 +298,8 @@ export function sectionLocation(section,grid,point){
 // The value comes directly from a lossless tile, never by decoding the
 // display colour. An absent tile denotes a completely excluded rectangle.
 export async function inputPoint(maps,grid,point,get){
-  const {block,states}=maps.inputs
+  const {block}=maps.inputs
+  const states=grid.states||maps.inputs.states
   const size=maps.items.frame.box.slice(2)
   const pixel=sectionLocation({size},{shape:grid.size.slice().reverse(),box:grid.box},point)
   if(!pixel)return null
@@ -634,6 +635,24 @@ export function pairedReading(maps,key,raw,grid,selected){
 
 // The last increment is sampled on the original body grid. An inferred
 // surface has no observation at this address and must never read as zero.
+export async function fingerSample(grid,pixel,get){
+  const t=grid?.readings
+  if(!t||!pixel)return null
+  const [x,y]=pixel,[w,h]=grid.size,b=t.block
+  const i=Math.floor(x/b),j=Math.floor(y/b)
+  const id=t.tiles[i+'-'+j]
+  if(!Number.isSafeInteger(x)||!Number.isSafeInteger(y)||x<0||y<0||x>=w||y>=h||!/^[a-f0-9]{64}$/.test(id))
+    throw Error('Missing finger sample')
+  const tile=await get(id)
+  if(tile.x!==i*b||tile.y!==j*b||tile.w!==Math.min(b,w-tile.x)||tile.h!==Math.min(b,h-tile.y)||
+     !Array.isArray(tile.values)||tile.values.length!==tile.index?.length)throw Error('Different finger input grid')
+  const row=tile.values[tile.index.indexOf((y-tile.y)*tile.w+x-tile.x)]
+  if(row?.length!==5||!row.every(Number.isSafeInteger)||row[4]<0||row[4]>10000)
+    throw Error('Invalid finger coordinates')
+  const [u,v,p,q,prior]=row.map(v=>v/10000)
+  return {centre:[u,v],sample:[p,q],prior}
+}
+
 export async function changeAt(fit,body,rim,get){
   if(!fit||!body?.numbers||!rim?.numbers)return null
   const [x,y]=body.pixel,[h,w]=fit.shape,b=fit.block

@@ -87,7 +87,7 @@ def publish(pin,profile=None,prior=None):
     study = book["front"]
     choice = pin["choice"]
     solver,pins,_,token,plan = start("feather")
-    if (choice not in ("guardedshift","safespan","hinges","joint","banks","bends") or study["choice"]!=choice or
+    if (choice not in ("guardedshift","safespan","hinges","joint","banks","bends","sides") or study["choice"]!=choice or
             pin["samples"]!=token or study["samples"]!=token or
             study["sensors"]["source"]!=pins["image.png"] or pin["source"]!=pins["image.png"]):
         raise ValueError("A different photo or candidate")

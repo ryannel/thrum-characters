@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {checkRecord,contourCuts,workflow,nativeFrame,parseWalk,walkURL,pickStep,pickCamera,
   fitView,changePage,focusTargets,followRegion,prediction,displayPrediction,zoomAt,firstStep,traceCamera,
-  cropRecord,cropPlacement,qualityRecord,detailScore,selectedMap,probeView,coverView,studyView,frontStops,shownStop,frameRegion,frontRegions,inputLayer} from '../proof/81-sculpt/walk.js'
-import {originalMap,sampleCentre,pairedReading,errorPixels,jointWindow,probe,sampleIndex,nativePoint,inputPoint,bodyOrigin,changeAt,bankAt,sectionSamples,sectionGrid,sectionLocation,sectionRelief,traceNormals}
+  cropRecord,cropPlacement,qualityRecord,detailScore,selectedMap,probeView,coverView,studyView,frontStops,shownStop,frameRegion,frontRegions,inputLayer,referenceView} from '../proof/81-sculpt/walk.js'
+import {originalMap,sampleCentre,pairedReading,errorPixels,jointWindow,probe,sampleIndex,nativePoint,inputPoint,bodyOrigin,changeAt,fingerSample,bankAt,sectionSamples,sectionGrid,sectionLocation,sectionRelief,traceNormals}
   from '../proof/81-sculpt/overlay.js'
 import {viewport} from '../proof/81-sculpt/state.js'
 
@@ -1116,6 +1116,17 @@ test('compare heights in common units and distinguish sample centres and directi
   assert.equal(pairedReading(maps,'frame',null,grid,picked),null)
 })
 
+test('a contact mark follows the triangle sample in the registered close-up',async()=>{
+  const id='5'.repeat(64),row={x:4,y:0,w:2,h:4,index:[5],values:[[46000,16000,32300,5178,2500]]}
+  const grid={size:[6,5],readings:{block:4,tiles:{'1-0':id}}}
+  const get=async k=>{assert.equal(k,id);return row}
+  assert.deepEqual(await fingerSample(grid,[5,2],get),{centre:[4.6,1.6],sample:[3.23,.5178],prior:.25})
+  assert.equal(await fingerSample(grid,null,get),null)
+  await assert.rejects(fingerSample(grid,[5,3],get),/Invalid finger/)
+  await assert.rejects(fingerSample(grid,[1,2],get),/Missing finger/)
+  await assert.rejects(fingerSample(grid,[5,2],async()=>({...row,w:1})),/Different finger/)
+})
+
 test('joint displacement uses a signed difference on a visible body grid only',async()=>{
   const fit={shape:[3,7],block:4,tiles:{'1-0':hash(1)},movementUm:[100,515,1207]}
   const p={numbers:[0,0,1],pixel:[6,2]}
@@ -1160,4 +1171,29 @@ test('jaw inspector distinguishes a fixed location from a missing head predictio
   assert.equal((await bankAt(fit,p,p,get)).head,null)
   t.values[0][2]=17101
   await assert.rejects(bankAt(fit,p,p,get),/Invalid jaw/)
+})
+
+test('native references keep the saved mark and distinguish the scoring view from the hand',()=>{
+  const plain=workflow(alternatives,'clean')
+  const items={hand1:{size:[768,1024]},frame:{size:[682,1023]}}
+  const nativeMaps={inputs:{},outline:'alpha',items}
+  const f={...plain,front:{...plain.front,choice:'clean',nativeMaps}}
+  const old='?walk='+hash(9)+'&run=clean&region=hand1&z=10&x=.4&mx=.91&my=.42&page=inputs&field=normal'
+  const original=parseWalk(old,f,0)
+  assert.equal(original.ref,undefined)
+  const next=referenceView(original,items,'normal')
+  assert.equal(next.ref,'photo')
+  assert.equal(next.crop,true)
+  for(const field of ['depth','normal','mask']){
+    const entry=referenceView(next,items,field)
+    assert.deepEqual(parseWalk(walkURL(entry),f,0),entry)
+    for(const k of ['mx','my','z','x','region'])assert.equal(entry[k],original[k])
+    assert.equal(changePage(entry,'sculpt',1).ref,undefined)
+  }
+  const whole=referenceView(next,items,'depth','frame')
+  assert.equal(whole.crop,false)
+  assert.equal(whole.region,'hand1')
+  for(const bad of ['&ref=bad','&ref=original&raw=1','&ref=photo&crop=1&conflict=1'])
+    assert.throws(()=>parseWalk(old+bad,f,0))
+  assert.throws(()=>parseWalk(old+'&ref=photo',plain,0))
 })

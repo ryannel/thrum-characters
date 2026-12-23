@@ -113,6 +113,7 @@
     </section>
     <section class="pane" id="resultPane" aria-label="Review result">
       <div class="paneTitle"><strong id="labelRight">Sculpt</strong>
+        <select id="refMap" aria-label="Reference prediction" hidden></select>
         <nav id="rightModes" aria-label="Sculpt display"></nav>
         <button id="otherModes" aria-haspopup="dialog" class="icon" aria-label="More sculpt views" title="More sculpt views" data-icon="more"></button>
       </div>
@@ -123,6 +124,11 @@
       </figure>
       <div class="footline">
         <span id="resultInfo"></span>
+        <nav id="refControls" aria-label="Reference display" hidden>
+          <button id="refPhoto" title="Clip the display to the full-resolution photo">Photo mask</button>
+          <button id="refOriginal" title="Include all predicted pixels, including the background">Unmasked</button>
+          <button id="refActual" title="One prediction pixel per screen pixel">1∶1</button>
+        </nav>
         <button id="sectionOpen" aria-haspopup="dialog" title="Depth profile through your mark or the centre of this view" hidden>Section</button>
         <nav id="mapStage" aria-label="Map stage" hidden>
           <button id="prediction" title="Prediction from the whole image">Full<span> frame</span></button>

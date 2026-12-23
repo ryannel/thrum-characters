@@ -7,7 +7,7 @@ from urllib.parse import parse_qs,urlsplit
 from h3_review_check import BASE,OUT,sync_playwright
 
 
-def verify(browser,*,banks=False,bends=False):
+def verify(browser,*,banks=False,bends=False,sides=False):
     context=browser.new_context(viewport=dict(width=1150,height=830))
     context.route("**/*",lambda r:r.continue_() if r.request.url.startswith(BASE) else r.abort())
     context.add_init_script("""Object.defineProperty(navigator,'clipboard',
@@ -18,7 +18,7 @@ def verify(browser,*,banks=False,bends=False):
     p.on("pageerror",lambda e:errors.append(str(e)))
     p.on("console",lambda msg:errors.append(msg.text) if msg.type=="error" else None)
     root=Path(__file__).parent
-    pin=json.loads((root/("bends-study.json" if bends else "banks-study.json" if banks else "joint-study.json")).read_bytes())
+    pin=json.loads((root/("seams-study.json" if sides else "bends-study.json" if bends else "banks-study.json" if banks else "joint-study.json")).read_bytes())
     address=BASE+"sculpt/?walk="+pin["report"]+"&run="+pin["choice"]+"&step=1"
     OUT.mkdir(exist_ok=True,parents=True)
 
@@ -56,6 +56,40 @@ def verify(browser,*,banks=False,bends=False):
 
     panel=p.locator("#inspectBody")
     try:
+        if sides:
+            assert "Unchanged" in watch(2941,881)
+            copy()
+            trial=json.loads((root/"seams-fit.json").read_bytes())
+            readings=json.loads((root/"seams-contacts.json").read_bytes())["hands"]
+            score=f'{trial["methods"][pin["choice"]]["allThree"][0]:,}'
+            for hand,part in (("Left","hand0"),("Right","hand1")):
+                photo=", ".join(map(str,readings[part]["probe"]))
+                go('#inspectTabs button[data-panel="quality"]')
+                assert all(t in panel.inner_text() for t in ("Front remains open",score,"Withheld pair and normal"))
+                panel.locator("summary",has_text=hand+" hand · fit").click()
+                for width in (320,390,1150):
+                    p.set_viewport_size(dict(width=width,height=830))
+                    assert p.locator("#inspector").evaluate("e => e.scrollWidth <= e.clientWidth+1"),width
+                go('button:text-is("'+hand+' input")')
+                for _ in range(2):
+                    p.get_by_text("Read normal at",exact=True).wait_for()
+                    q=state()
+                    assert q["feed"]=="contacts" and q["region"]==part and q["crop"]=="1",q
+                    assert photo in panel.inner_text() and "From the same side" in panel.inner_text()
+                    assert "From triangle centre" in panel.inner_text() and "Sample centres" not in panel.inner_text()
+                    assert "1,152 × 1,536" in p.locator("#mapSize").inner_text()
+                    if not _:
+                        copy()
+                p.screenshot(path=OUT/("sides-"+part+".png"))
+                go('#inspectTabs button[data-panel="quality"]')
+                go('#inspectBody button:text-is("Compare '+hand.lower()+'")')
+                assert state()["versus"]=="bends" and state()["before"]=="1",state()
+                copy()
+                p.screenshot(path=OUT/("sides-"+part+"-prior.png"))
+                go("#detailsOpen")
+            assert not errors,errors
+            print("Checked finger changes, visible samples and links on both hands",flush=True)
+            return
         if bends:
             assert "Unchanged" in watch(2941,881)
             copy()
@@ -149,9 +183,10 @@ if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--browser",required=True)
     mode=cli.add_mutually_exclusive_group()
+    mode.add_argument("--sides",action="store_true",help="Review the split finger targets")
     mode.add_argument("--bends",action="store_true",help="Review the hands, feet and finger crease")
     mode.add_argument("--banks",action="store_true",help="Review the later two-sided jaw fit")
     opt=cli.parse_args()
     with sync_playwright() as runtime:
         with runtime.chromium.launch(executable_path=opt.browser,headless=True) as browser:
-            verify(browser,banks=opt.banks,bends=opt.bends)
+            verify(browser,banks=opt.banks,bends=opt.bends,sides=opt.sides)

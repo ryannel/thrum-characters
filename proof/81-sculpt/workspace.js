@@ -1,8 +1,8 @@
 import {cameraRole,clamp,viewport} from './state.js'
 import {scene,legends} from './scene.js'
-import {diagnostic,originalMap,comparison,paintNormal,pairedReading,jointWindow,probe,sampleIndex,nativePoint,inputPoint,bodyOrigin,changeAt,bankAt,sectionGrid,sectionSamples,sectionRelief} from './overlay.js'
+import {diagnostic,originalMap,comparison,paintNormal,pairedReading,jointWindow,probe,sampleIndex,nativePoint,inputPoint,bodyOrigin,changeAt,fingerSample,bankAt,sectionGrid,sectionSamples,sectionRelief} from './overlay.js'
 import {pages,pageLabel,digest,workflow,checkRecord,contourCuts,nativeFrame,qualityRecord,detailScore,parseWalk,walkURL,prediction,crops,cropRecord,cropPlacement,
-  fitView,pickStep,pickCamera,changePage,zoomAt,focusTargets,followRegion,frontRegions,frameRegion,inputLayer,firstStep,traceCamera,selectedMap,probeView,coverView,studyView,frontStops,shownStop} from './walk.js'
+  fitView,pickStep,pickCamera,changePage,zoomAt,focusTargets,followRegion,frontRegions,frameRegion,referenceView,inputLayer,firstStep,traceCamera,selectedMap,probeView,coverView,studyView,frontStops,shownStop} from './walk.js'
 
 const $=id=>document.getElementById(id)
 const data=file=>'data/'+file
@@ -268,8 +268,9 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   const coupled=front?.choice==='hinges'
   const joint=front?.choice==='joint'
   const banks=front?.choice==='banks'&&!!front.banks
-  const refined=front?.choice==='bends'&&!!front.refinement
-  const focused=refined?[priorFit,'localbend',front.choice]:banks?[priorFit,'boundedbanks',front.choice]:joint?[priorFit,'loose','fine',front.choice]:coupled?['guardedshift',priorFit,'firmspan',front.choice]:priorFit?[priorFit,'shortspan','allspan','multispan','headguard',front.choice]:
+  const contacts=front?.choice==='sides'&&!!front.refinement?.contacts
+  const refined=contacts||front?.choice==='bends'&&!!front.refinement
+  const focused=contacts?[priorFit,front.methods.longsides?'longsides':'seams',front.choice]:refined?[priorFit,'localbend',front.choice]:banks?[priorFit,'boundedbanks',front.choice]:joint?[priorFit,'loose','fine',front.choice]:coupled?['guardedshift',priorFit,'firmspan',front.choice]:priorFit?[priorFit,'shortspan','allspan','multispan','headguard',front.choice]:
     stops?['scalp','directpull','framepull','firmer','guardedshift']:front?.overlap?['protect','continuous','separate']:
     front?.pairs?.fans?.opening?.scalp?['opening','capplanes','captaut','capturn','scalp']:
     front?.pairs?.fans?.headrange?.opening?['headrange','rimfree','rimtight','rimdepth','rimforce','opening']:
@@ -297,7 +298,10 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   const views={source:'Photo',depth:'Depth',normal:'Normals',slope:'Slopes',target:'Target'}
   const channel=()=>inputs()?s.field:s.before?'':s.source
   const mapVisible=()=>['depth','normal','slope'].includes(channel())
-  const originalsAvailable=()=>front?.nativeMaps&&inspect()&&mapVisible()
+  const sourceBrowser=()=>!!sourceStages&&!!front.nativeMaps.outline&&flow.run===front.choice
+  const references=()=>inputs()&&sourceBrowser()&&!sensor()
+  const originalsAvailable=()=>front?.nativeMaps&&(inspect()||!!s.ref)&&mapVisible()
+  const unmasked=()=>s.backdrop||s.ref==='original'
   const outline=new Image(),scoreImage=new Image()
   const blockers=[0,1].map(()=>{
     const layer=el(figures[0],'div',null,'excluded')
@@ -379,6 +383,8 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     if(out.mx==null)delete out.surface
     if(out.panel!=='section')delete out.cut
     else if(!out.err)Object.assign(out,{qa:'',band:2})
+    if(out.page!=='inputs'||out.raw||out.sensor||out.conflict||out.run!==front?.choice)delete out.ref
+    if(out.ref&&out.field==='mask')out.ref='photo'
     if(out.page!=='inputs'||out.raw||out.crop||out.field==='mask'||!out.sensor){
       delete out.sensor
       delete out.peer
@@ -452,7 +458,12 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   function fieldMode(k,err=''){
     if(inputs()){
       if(sensor()&&!sensor().images[k])return
-      commit({field:k});return
+      if(references()){
+        if(k===s.field&&s.ref)return
+        const scope=s.ref&&!s.crop?'frame':'auto'
+        change(referenceView(s,front.nativeMaps.items,k,scope))
+      }else commit({field:k})
+      return
     }
     const updates={mode:k,changes:false,err,qa:err?s.qa||packageKey:'',panel:docked()?'details':''}
     if(k==='errors')Object.assign(updates,{yaw:0,pitch:0})
@@ -466,6 +477,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   }
   function target(x,local=s.crop){
     const out=fitView(s)
+    if(references()&&!x){change(referenceView(out,front.nativeMaps.items,s.field));return}
     if(!x&&windows(s).length){
       change(followRegion(out,s.region,source()))
       return
@@ -621,10 +633,11 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       s.changes?'Amber marks added surface':mode()==='clay'?
       (s.before?'Same camera and light':s.pin?'Camera pinned to '+name:s.step===1?'Orbit to look inside':tag(s.step)):legends[mode()]
     if(simple())frameCaptions(hint)
+    if(references())referenceCaptions(native)
     const inside=s.mx>=0&&s.my>=0&&s.mx<1&&s.my<1
     const pixel=(w,h)=>sampleIndex(s.mx,w)+', '+sampleIndex(s.my,h)
     const registered=name+' · '+pixel(f.shape[1],f.shape[0])
-    const photo=simple()&&source().size?'Photo · '+pixel(...source().size):''
+    const photo=(simple()||references())&&source().size?'Photo · '+pixel(...source().size):''
     $('where').textContent=pinned()?(orbit()?'Orbit view':inside?photo||registered:'Outside image'):''
     $('where').title=pinned()&&!orbit()&&inside?'Registered map pixel · '+registered+
       (source().size?' · Original pixel '+pixel(...source().size):''):''
@@ -693,7 +706,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       }else if(i===0&&!s.before){
         // Beyond 2× native size a smoothed photo hides individual gap pixels.
         // Keep this independent of the outline and inspector state.
-        ref.style.imageRendering=simple()&&srcType()==='source'&&r.width>=2*source().size[0]?'pixelated':''
+        ref.style.imageRendering=(simple()||references())&&srcType()==='source'&&r.width>=2*source().size[0]?'pixelated':''
         Object.assign(ref.style,style)
         if(srcType()==='source'&&r.width>1.02*f.shape[1])fullPhoto()
       }else if(inputs())Object.assign(field.style,style)
@@ -781,7 +794,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   const sourceStages=front?.nativeMaps?.inputs
   const feed=()=>inputLayer(front?.nativeMaps,s)
   const processing=()=>s.feed?'fit':s.backdrop?'model':'preview'
-  const closeInput=key=>key==='rotation'||key==='localchart'
+  const closeInput=key=>key==='rotation'||key==='localchart'||key==='contacts'
   const defaultInput=view=>view.source==='normal'&&view.crop&&sourceStages?.local[view.region]?'rotation':'body'
   const stageDescriptions={
     body:['Body measurements','Valid body samples on the 2× grid. Black marks excluded points. See Sample coverage to locate infill.'],
@@ -800,6 +813,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     normal1536:['Body · 1,536 high','Separate full-body estimate used to check fine facial bends. Background is present in the field.'],
     detail:['Detail directions','The larger body prediction converted for the initial perspective solve.'],
     rotation:['Close-up rotation','One rotation brings the close-up into the body camera. The fitter samples this field locally.'],
+    contacts:['Finger contacts','Only the final contact fit is shown. Dark areas keep the previous shape. Mark a pixel to trace the normal to its source.'],
     localchart:['Close-up slopes','The rotated directions converted for the height solve. Steep angles are limited here.']
   }
   for(let i=0;i<4;i++)stageDescriptions['offset'+i]=['Depth pass '+(i+1),
@@ -862,7 +876,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       }
       if(sourceStages.coverage)add(select,'coverage','Sample coverage')
       if(normal){
-        if(sourceStages.local[s.region])list('Close-up',['rotation','localchart'])
+        if(sourceStages.local[s.region])list('Close-up',sourceStages.local[s.region].contacts?['rotation','contacts','localchart']:['rotation','localchart'])
         list('Body',['body','chart','support','fingers'])
         list('Additional predictions',['normal1024','normal1536','detail'])
       }else{
@@ -910,16 +924,99 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         (sameGrid?'':' ('+source.size.map(number).join(' × ')+')')+' · '+select.selectedOptions[0].textContent+' on the right.'+basis
     }
   }
+  function focusRegion(area){
+    const framed=frameRegion(s,area)
+    change(references()?referenceView(framed,front.nativeMaps.items,s.field):framed)
+  }
+  function switchPage(page,fit=false){
+    if(page===s.page)return
+    if(sourceBrowser()&&page==='inputs')return change(referenceView(s,front.nativeMaps.items))
+    const out=changePage(s,page,count)
+    if(references()){
+      out.panel=''
+      out.qa=''
+      out.raw=false
+      out.source=s.field==='mask'?'source':s.field
+      out.mode=s.field==='mask'?'mask':fit?'clay':s.field
+      if(fit){
+        if(s.field==='mask')out.edge='photo'
+        else{
+          out.feed=defaultInput(out)
+          out.crop=closeInput(out.feed)
+        }
+      }else if(s.ref==='original')out.backdrop=true
+    }
+    change(out)
+  }
+  function chooseReference(key){
+    if(key.startsWith('sensor-'))return chooseMap(key.slice(7))
+    if(key==='score')return commit({ref:'',raw:false,crop:false,conflict:false,panel:'',qa:''})
+    if(key==='conflict')return showConflict()
+    if(key==='legacy')return
+    change(referenceView(s,front.nativeMaps.items,s.field,key))
+  }
+  function referenceLabels(){
+    const select=$('refMap'),tools=$('refControls')
+    select.hidden=!references()
+    $('labelRight').hidden=references()
+    tools.hidden=!s.ref||!mapVisible()
+    if(!references())return
+    const local=front.nativeMaps.items[s.region]
+    const name=frontRegions(source()).find(t=>t.id===s.region)?.label
+    const mask=s.field==='mask'
+    const choices=[]
+    if(mask)choices.push(['auto','Photo outline'])
+    else{
+      if(local)choices.push(['local',name+' close-up'])
+      choices.push(['frame','Full body'])
+    }
+    choices.push(['score',mask?'Scoring outline':'Body scoring grid'])
+    if(!s.ref&&!s.conflict&&(s.raw||s.crop))choices.push(['legacy',s.crop?'Earlier crop preview':'Earlier body preview'])
+    if(!mask&&s.field==='normal'&&local&&sourceStages.local[s.region])choices.push(['conflict','Normal differences'])
+    for(const key of sensors?.order||[])choices.push(['sensor-'+key,sensors.items[key].label])
+    select.replaceChildren(...choices.map(([v,label])=>new Option(label,v)))
+    select.value=s.ref?mask?'auto':s.crop?'local':'frame':s.conflict?'conflict':s.raw||s.crop?'legacy':'score'
+    if(!select.value)select.add(new Option('Saved measurement','saved',true,true))
+    active($('refPhoto'),s.ref==='photo')
+    active($('refOriginal'),s.ref==='original')
+    $('mapLine').hidden=false
+    $('mapSize').hidden=true
+    const action=$('compareMap')
+    action.hidden=false
+    const shortcut=local&&(!s.ref||!s.crop)&&!mask
+    action.textContent=shortcut?'Show '+name.toLowerCase()+' close-up':!s.ref?'Show photo '+(mask?'outline':'prediction'):'View sculpt input'
+    action.title=shortcut?'Same photo, predicted separately at higher detail':s.ref?'Keep this camera and see the values used in the fit':'Inspect native data'
+    action.onclick=()=>s.ref&&!shortcut?switchPage('sculpt',true):chooseReference('auto')
+    $('mapNote').textContent=s.conflict?'Gold marks directions that differ by more than 10°.':
+      !s.ref?s.raw||s.crop?'Earlier filtered display. Open the saved prediction to check its edges.':
+        'This grid scores the whole body. It loses close-up detail.':
+      mask?'White follows the original photo. The fitter uses a separate grid.':
+      (s.crop?'Predicted from this part of the photo. ':'Predicted from the whole photo. ')+
+      (s.ref==='photo'?'The photo outline hides the background.':'Includes background estimates.')+
+      (s.field==='depth'?' Bright is near. Depth is relative.':'')
+    document.title=subject+' · '+(name||'Front')+' · '+(views[s.field]||'Mask')+' · Thrum'
+  }
+  function referenceCaptions(native){
+    if(native)$('imageInfo').textContent='Photo · '+source().size.map(number).join(' × ')
+    if(!s.ref)return
+    const r=$('resultInfo')
+    r.textContent=[field.naturalWidth,field.naturalHeight].map(number).join(' × ')+' px'
+    r.title=s.field==='mask'?'Original photo outline':s.crop?'Close-up prediction':'Full body prediction'
+  }
   function frameControls(){
     const links=$('regionLinks'),select=$('regionChoice')
     const areas=frontRegions(source())
     for(const area of areas){
-      const b=button(links,area.label,()=>change(frameRegion(s,area)))
+      const b=button(links,area.label,()=>focusRegion(area))
       b.dataset.region=area.id
       b.title=area.title||'Fit the whole front'
       select.add(new Option(area.label,area.id))
     }
-    select.onchange=()=>change(frameRegion(s,areas[select.selectedIndex]))
+    select.onchange=()=>focusRegion(areas[select.selectedIndex])
+    $('refMap').onchange=()=>chooseReference($('refMap').value)
+    $('refOriginal').onclick=()=>commit({ref:'original'})
+    $('refPhoto').onclick=()=>commit({ref:'photo'})
+    $('refActual').onclick=()=>centre(fullWidth(field,windowMap)/pixelScale())
     $('clearLayer').onclick=()=>commit({edge:''})
     for(const [label,panel,control] of [['View','details','detailsOpen'],['Section','section','sectionOpen'],['Quality','quality','area']]){
       const b=button($('inspectTabs'),label,()=>$(control).click())
@@ -927,8 +1024,9 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     }
   }
   function frameLabels(){
-    const on=simple()
+    const on=simple()||references()
     $('desk').classList.toggle('cleanFront',on)
+    $('desk').classList.toggle('references',references())
     $('regionLinks').hidden=$('regionChoice').hidden=!on
     const inspectButton=$('detailsOpen')
     caption(inspectButton,on?'Inspect':'Details')
@@ -938,6 +1036,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     if(!on)return
     for(const b of $('regionLinks').children)active(b,b.dataset.region===s.region)
     $('regionChoice').value=s.region
+    if(references())return
     $('labelLeft').textContent=comparingContour()?'Trial':s.before?'Earlier sculpt':'Reference'
     if(!s.err&&mode()!=='errors')$('labelRight').textContent='Sculpt'
     const tag=s.edge?({photo:'Photo edge',sculpt:'Sculpt edge',previous:'Old edge',contour:'Trial edge',difference:'Changes'})[s.edge]:''
@@ -983,7 +1082,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     $('destinations').replaceChildren()
     for(const page of pages){
       if(front&&page==='checks')continue
-      const b=button($('destinations'),pageLabel[page],()=>change(changePage(s,page,count)))
+      const b=button($('destinations'),pageLabel[page],()=>switchPage(page))
       b.disabled=page==='checks'&&!checks
       b.dataset.page=page
     }
@@ -1098,10 +1197,10 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
         const d=e.key==='ArrowRight'?1:-1
         e.preventDefault()
-        if(simple()){
+        if(simple()||references()){
           const areas=frontRegions(source())
           const next=areas[areas.findIndex(r=>r.id===s.region)+d]
-          if(next)change(frameRegion(s,next))
+          if(next)focusRegion(next)
         }else if(front)advance(neighbour(d))
         else if(e.shiftKey&&checking()){
           const next=s.v+d
@@ -1456,6 +1555,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     if(s.edge)$('stepInfo').textContent=edgeHint()
     frameLabels()
     stageLabels()
+    referenceLabels()
   }
   function edgeHint(){
     if(s.edge==='difference')return check.trial?.contact?
@@ -1550,7 +1650,8 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     // Leave the actual preview untouched. Two black overlays can only
     // subtract light. Neither changing clip resamples the prediction.
     for(const [i,layer] of blockers.entries()){
-      layer.hidden=!check||!item||s.backdrop||i>0&&!s.scored
+      layer.hidden=!check||!item||unmasked()||i>0&&!s.scored
+      if(!layer.hidden&&layer.parentElement!==figures[Number(inputs())])figures[Number(inputs())].append(layer)
       if(layer.hidden)continue
       layer.dataset.local=i===1&&scoreImage.naturalWidth===item.size[0]?'yes':'no'
       layer.style.maskImage='linear-gradient(white,white),url("'+(i?scoreImage:outline).src+'")'
@@ -1560,7 +1661,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     }
     for(const node of [field,modelDisplay]){
       node.style.maskImage='none'
-      if(check||!item||s.backdrop||node.hidden)continue
+      if(check||!item||unmasked()||node.hidden)continue
       const [x,y,r,b]=item.box,[w,h]=source().size
       const layer=node.style
       layer.maskImage='url("'+outline.src+'")'
@@ -1654,11 +1755,11 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       }
       if(inputs()||raw()){
         const item=nativeMap()
-        if(item&&!s.backdrop)jobs.push(picture(outline,data(s.edge&&!sourceStages?check.margin:front.nativeMaps.outline||f.images.mask),'Photo outline'))
+        if(item&&!unmasked())jobs.push(picture(outline,data(s.edge&&!sourceStages?check.margin:front.nativeMaps.outline||f.images.mask),'Photo outline'))
         if(item&&s.scored)jobs.push(picture(scoreImage,data(item.scoreMask),'Scoring sample'))
         if(item&&windowMap&&windowMap.box.some((v,i)=>v!==item.box[i]-(i>1?item.box[i-2]:0)))
           throw Error('Different native crop placement')
-        const src=feed()?originals(feed().image):item?originals(item[s.aligned?'aligned':channel()]):sensor()?originals(sensor().images[s.field]):
+        const src=s.ref&&s.field==='mask'?data(front.nativeMaps.outline):feed()?originals(feed().image):item?originals(item[s.aligned?'aligned':channel()]):sensor()?originals(sensor().images[s.field]):
           s.conflict?data(detailSample().image):raw()?originals(windowMap?.key||prediction(photo,channel())):data(f.images[s.field])
         jobs.push(picture(field,src,f.name+' · '+channel()))
       }
@@ -1681,7 +1782,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
          windowMap?(field.naturalWidth*windowMap.box[3]!==field.naturalHeight*windowMap.box[2]):
          inputs()&&field.naturalWidth*f.shape[0]!==field.naturalHeight*f.shape[1])
         throw Error('This map does not match the reference crop')
-      if(nativeMap()&&!s.backdrop&&check&&wrongImage(outline,{width:source().size[0],height:source().size[1]}))
+      if(nativeMap()&&!unmasked()&&check&&wrongImage(outline,{width:source().size[0],height:source().size[1]}))
         throw Error('The photo mask has a different resolution')
       if(matchNormals())paintNormal(modelDisplay,field)
       reveal.show(rawSide,s.split,s.feed?stageDescriptions[s.feed][0]:s.scored?'Scored only':s.aligned?'Rotated':'Photo mask',channel()==='normal')
@@ -2886,7 +2987,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     const box=el(root,'details',null,'coverCheck')
     el(box,'summary','How much fine relief survives?')
     el(box,'p','Each counted fold bends the same way as the wider prediction and measures between half and twice its height. Sides refer to the photo.')
-    if(priorFit)el(box,'p',refined?'Prior uses Separate slopes. Only the hands and feet change.':banks?'Prior uses Joint fit. Only the jaw and upper neck change.':joint?
+    if(priorFit)el(box,'p',contacts?'Prior uses Hands and feet. Only the four finger contacts change.':refined?'Prior uses Separate slopes. Only the hands and feet change.':banks?'Prior uses Joint fit. Only the jaw and upper neck change.':joint?
       'Prior uses Shared edges. Now uses Joint fit on the same triangles. Only their positions along the camera rays can change.':coupled?
       'Prior uses Guarded folds. Now compares the slopes of neighbouring triangles on both hands and feet. The face stays fixed.':
       'Prior is the Body and crops fit. Now adds detail on the hands and feet. The face stays fixed.')
@@ -2969,8 +3070,8 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         score.setAttribute('aria-label',row.label+' · '+field+' · '+label)
       }
     }
-    el(root,'h3',refined?'What changed on hands and feet?':banks?'What changed at the jaw?':joint?'What changed in Joint fit?':'Why keep '+chosen+'?')
-    el(root,'p',refined?'Local slopes sharpened small bends but left jagged creases. The new fit also checks how neighbouring triangles turn. Head, torso, outline and input maps stay fixed.':banks?'The jaw and neck now follow their own slopes. The original maps, outline and the rest of the sculpt stay fixed.':joint?'Both depth estimates and all incident triangles influence one adjustment. Steep folds and open edges stay fixed. The original source maps are unchanged.':coupled?'The shared edges fit retains more short bends than the guarded fit. Firmer normals improve the body score but add more bumps on nearly flat areas. The face and open edges stay fixed.':
+    el(root,'h3',contacts?'What changed between the fingers?':refined?'What changed on hands and feet?':banks?'What changed at the jaw?':joint?'What changed in Joint fit?':'Why keep '+chosen+'?')
+    el(root,'p',contacts?'At four contacts the two sides now follow their own normals. Inside one grid step the fitter reads farther into the same finger. This removes a bright ridge but increases disagreement with the body map. No other region changes.':refined?'Local slopes sharpened small bends but left jagged creases. The new fit also checks how neighbouring triangles turn. Head, torso, outline and input maps stay fixed.':banks?'The jaw and neck now follow their own slopes. The original maps, outline and the rest of the sculpt stay fixed.':joint?'Both depth estimates and all incident triangles influence one adjustment. Steep folds and open edges stay fixed. The original source maps are unchanged.':coupled?'The shared edges fit retains more short bends than the guarded fit. Firmer normals improve the body score but add more bumps on nearly flat areas. The face and open edges stay fixed.':
       priorFit?'The three spans restore some small bends on the hands and feet. The face and open edges stay fixed. All estimates use the same photograph.':
       'The fit changes broad depth while limiting changes to the normals in the face, hands and feet. Every close-up comes from the same photograph.')
     const face=t=>t.wide.head.aligned.within
@@ -2979,7 +3080,39 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       info(root,'Both depths and normals',pair(base.parts.all.success,pick.parts.all.success))
       info(root,'Withheld depth and normal',pair(base.held.both,pick.held.both))
     }
-    if(refined){
+    if(contacts){
+      const f=front.refinement
+      info(root,'All three · prior to now',pair(base.parts.all.success,pick.parts.all.success))
+      info(root,'Withheld pair and normal',pair(base.held.both,pick.held.both))
+      const nav=el(root,'nav',null,'bands')
+      for(const [key,name] of [['hand0','Left'],['hand1','Right']]){
+        const left=key==='hand0',g=f.contacts[key],m=g.methods
+        const camera={region:key,z:21,x:left?-.423:.419,y:-.095,light:left?-65:65,mx:null,my:null,
+                      note:'',cause:'',source:'source'}
+        button(nav,'Compare '+name.toLowerCase(),()=>jump(front.choice,{...camera,before:true,versus:priorFit}))
+        const [u,v]=g.probe,mx=(u+.5)/front.sensors.size[0],my=(v+.5)/front.sensors.size[1]
+        button(nav,name+' input',()=>jump(front.choice,{...camera,x:mx-.5,y:my-.5,mx,my,z:32,
+          source:'normal',mode:'normal',crop:true,feed:'contacts',aligned:false,split:40,panel:'details'}))
+        const group=el(root,'details',null,'coverCheck')
+        el(group,'summary',name+' hand · fit and direction changes')
+        el(group,'p','The table counts differences above 25°. Body tests the original rays. Wider checks the reserved close-up samples. Turns counts sharp edges on a single finger.')
+        const table=el(group,'table',null,'accuracy'),th=el(el(table,'thead'),'tr')
+        for(const col of ['Fit','Body','Wider','Turns'])el(th,'th',col)
+        for(const run of Object.keys(m).sort((a,b)=>front.order.indexOf(a)-front.order.indexOf(b))){
+          const line=el(table,'tr')
+          button(el(line,'th'),front.methods[run].label,()=>jump(run,camera))
+          for(const [cat,title] of [['body','body rays'],['held','triangles in reserved blocks'],['adjacent','shared edges']]){
+            const q=m[run][cat],cell=el(line,'td',number(q.large))
+            cell.title=number(q.large)+' of '+number(q.n)+' '+title
+          }
+        }
+        const now=m[front.choice]
+        info(group,'Same-side queries',number(g.queries))
+        info(group,'Largest movement',now.movementMm[2].toFixed(2)+' mm')
+        info(group,'Withheld depth matches',pair(f.reserve[priorFit][key].both,f.reserve[front.choice][key].both))
+        el(group,'p','Both close-ups disagree with the body at '+number(now.body.disputed)+' of '+number(now.body.new)+' new misses. These predictions all use the same photo. The hidden gap is uncertain.')
+      }
+    }else if(refined){
       const f=front.refinement
       info(root,'All three · prior to now',pair(base.parts.all.success,pick.parts.all.success))
       info(root,'Withheld pair and normal',pair(base.held.both,pick.held.both))
@@ -3467,9 +3600,10 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     const collect=g=>g?.tiles?inputPoint(maps,g,point,get):null
     const [raw,chosen,body,rim]=await Promise.all([
       nativePoint(maps,key,point,get),collect(grid),collect(sourceStages?.normal.body),collect(sourceStages?.depth.rim)])
-    const [origin,delta]=await Promise.all([
+    const [origin,delta,sample]=await Promise.all([
       sourceStages?.trace?bodyOrigin(maps,body,rim,get):null,
-      banks?bankAt(front.banks,body,rim,get):changeAt(front.refinement||front.joint,body,rim,get)])
+      banks?bankAt(front.banks,body,rim,get):changeAt(front.refinement||front.joint,body,rim,get),
+      chosen?.numbers&&s.feed==='contacts'?fingerSample(grid,chosen.pixel,get):null])
     if(ticket!==serial||request!==readId||s.panel!=='details')return
     const img=source().size.map((v,i)=>sampleIndex(point[i],v))
     const heading=pinned()?'Marked point':'View centre'
@@ -3512,14 +3646,26 @@ export async function workspace(query,fail,qualityPin,projects=[]){
           info(root,'Selected height',mm(change.selected))
         }
         if(change.angle!=null)info(root,'Direction difference',change.angle.toFixed(2)+'°')
-        if(change.separation>.005)info(root,'Sample centres',change.separation.toFixed(2)+' photo px apart')
+        if(!sample&&change.separation>.005)info(root,'Sample centres',change.separation.toFixed(2)+' photo px apart')
       }
     }
     if(grid&&s.feed!=='coverage'){
       const name=$('mapChoice').selectedOptions[0].textContent
       info(root,name,chosen?chosen.reason:'Outside map')
       if(chosen){
-        info(root,'Input pixel',chosen.pixel.join(', '))
+        info(root,s.feed==='contacts'?'Contact map pixel':'Input pixel',chosen.pixel.join(', '))
+        if(sample){
+          const xy=a=>a.map(v=>v.toFixed(2)).join(', ')
+          info(root,'Triangle centre in close-up',xy(sample.centre))
+          if(sample.prior!=null&&chosen.reason!=='Kept prior plane'){
+            info(root,'Read normal at',xy(sample.sample))
+            const item=maps.items[key]
+            const shift=sample.sample.map((v,i)=>(v-sample.centre[i])*(item.box[i+2]-item.box[i])/item.size[i])
+            info(root,'From triangle centre',Math.hypot(...shift).toFixed(2)+' photo px')
+            if(sample.prior)info(root,'Prior plane weight',(100*sample.prior).toFixed(2)+'%')
+          }
+          el(root,'p','Colour shows the direction requested from the fitter. Black leaves the earlier shape alone. The comparison uses the original pixel under the mark.')
+        }
         if(chosen.numbers){
           const value=chosen.numbers.map(v=>v.toFixed(6)).join(', ')
           const label={metres:'Height in metres','log metres':'Log height in metres',model:'Model depth',

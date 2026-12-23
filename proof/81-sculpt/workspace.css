@@ -475,3 +475,20 @@ body.marking #desk .mapDivider{pointer-events:none}
   #desk #mapNote{grid-column:1/-1}
   #desk :is(.processedName,.originalName){font-size:10px;padding:3px}
 }
+
+#desk #refMap{font:inherit;font-size:13px;border-radius:6px;min-width:0;max-width:51%;margin-right:auto;background:#132123;border:1px solid #44605c;color:#d5eee8;padding:5px 8px}
+#desk #refControls{display:flex;flex-wrap:nowrap;gap:3px}
+#desk #refControls button{white-space:nowrap}
+#desk #refControls button[aria-pressed=true]{color:#a7eddc;background:#284440;border-color:#39645d}
+@media(max-width:940px){
+  #desk #refMap{max-width:47%;font-size:12px}
+  #desk #refControls button{font-size:11px;padding:4px}
+}
+@media(max-width:790px){
+  #desk.references #resultPane .paneTitle{flex-wrap:wrap}
+  #desk.references #rightModes{justify-content:space-evenly;flex:1}
+  #desk.references #refMap{width:100%;max-width:100%}
+  #desk.references .footline{flex-wrap:wrap}
+  #desk.references #refControls{width:100%;justify-content:space-evenly}
+  #desk.references #refControls button{white-space:normal;line-height:1.2}
+}
