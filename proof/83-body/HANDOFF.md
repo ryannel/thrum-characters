@@ -179,6 +179,16 @@ For the H3 branch start with the [settings controls](DIRECT.md#checking-high-res
 
 **Reject for sculpt input.** Keep as an example to catch early. Before spending on a full turn, compare front and profile against the approved sheet, check the back for contradictory coverage, and inspect a registered colour, relative depth and normal crop across each suspect edge. Mark the seam and the nearest unmarked skin for comparison. Look for an unexpected ridge or abrupt change in direction. Surface folds can coincide with a colour edge. Use a held-out angle and an independent estimator to investigate. Never interpolate a missing camera and count it as observed.
 
+## Local mesh storage
+
+[Check duplicates](h3_mesh_storage.py) with `.venv/bin/python proof/83-body/h3_mesh_storage.py`.
+The default only verifies receipts and file bytes. On a Mac with APFS, add
+`--clone` to replace verified duplicate Orla work files with independent
+copy-on-write copies of the identical review blobs. Published files and
+their names stay in place. A second check confirmed 81 work files with
+5.61 GiB of logical content on 23 December. Existing sharing and concurrent
+jobs affect actual space recovered. Leave room for a temporary rebuild.
+
 ## Receipts
 
 [Attempts](attempts.json) contains request hashes, durations, return status, output hashes and estimated usage for 15 submissions. Each has zero automatic retries. The front variants count separately. The forecasts sum to $3.90. The eight returned 3,328 × 4,992 views cost an estimated $1.481514. An unused 8K front in a different outfit adds $0.3658305. Six failures have unknown charges, five `image_other` and one `image_safety`. No usable set, so there is no measured price per accepted set. Do not retry the archived requests.
