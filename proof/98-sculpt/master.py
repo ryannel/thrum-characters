@@ -66,6 +66,22 @@ def reshape(o, vertices, rot, transport=None):
     o.data.update()
 
 
+def set_deltas(obj, base, bank, prefix=""):
+    keys = obj.data.shape_keys.key_blocks
+    expected = {prefix + k.name for k in keys[1:]}
+    available = {
+        k for k in bank.files if k.startswith(prefix) and not k.endswith("__base")
+    }
+    if expected != available:
+        raise ValueError(f"{obj.name} control mismatch {expected ^ available}")
+    for key in keys[1:]:
+        data = bank[prefix + key.name]
+        if data.shape != base.shape or not np.isfinite(data).all():
+            raise ValueError("Invalid shape " + key.name)
+        write_coords(key.data, axes(base + data))
+    obj.data.update()
+
+
 def adjust_bones(rig, bones, rotations):
     select(rig)
     bpy.ops.object.mode_set(mode="EDIT")
@@ -106,6 +122,21 @@ def eyes(body, v, bones, custom=None):
             center, radius = custom[side]
         bones[key] = np.stack([center, center + [0, 0, radius[2]]])
         eye.location = axes(center)
+        if custom is not None:
+            from harness.optics import shell
+
+            vertices, triangles, materials = shell(radius)
+            mesh = bpy.data.meshes.new("Globe" + side)
+            mesh.from_pydata(axes(vertices).tolist(), [], triangles.tolist())
+            mesh.update()
+            for mat in (bpy.data.materials["Globe"], outer, pupil):
+                mesh.materials.append(mat)
+            mesh.polygons.foreach_set("material_index", materials.astype("i"))
+            mesh.polygons.foreach_set("use_smooth", np.ones(len(triangles), bool))
+            eye.data = mesh
+            group = eye.vertex_groups.get(key) or eye.vertex_groups.new(name=key)
+            group.add(list(range(len(vertices))), 1.0, "REPLACE")
+            continue
         unit = array(eye.data)
         unit = unit / np.linalg.norm(unit, axis=1, keepdims=True)
         eye.data.materials.append(outer)
@@ -263,14 +294,31 @@ def build(label="block", levels=2, source=None, sigma=0.0, dual=False, correctiv
     material(bpy.data.materials["Teeth"], (0.66, 0.62, 0.56))
     material(bpy.data.materials["Tongue"], (0.34, 0.31, 0.29))
     reshape(body, v, rot)
+    if (folder / "face.npz").is_file():
+        with np.load(folder / "face.npz") as bank:
+            set_deltas(body, v, bank)
     weights = reskin(body, fit.space, v, q, sigma)
     body.modifiers["Deformation"].use_deform_preserve_volume = dual
     rest = st.space.geometry(st.mix[0, 2:])
-    for name, key in (("Teeth", "teeth/teeth_base"), ("Tongue", "tongue/tongue01")):
-        verts = (attached(key, rest * 10) * 0.1) @ rot.T + t + shift
-        reshape(bpy.data.objects[name], verts, rot)
-    eyes(body, v, bones)
+    has_jaw = (folder / "oral.npz").is_file()
+    if not has_jaw:
+        for name, key in (("Teeth", "teeth/teeth_base"), ("Tongue", "tongue/tongue01")):
+            verts = (attached(key, rest * 10) * 0.1) @ rot.T + t + shift
+            reshape(bpy.data.objects[name], verts, rot)
+    custom = None
+    if (folder / "blink.npz").is_file():
+        with np.load(folder / "blink.npz") as optics:
+            custom = {
+                side: (optics[side][0] + shift, optics[side][1])
+                for side in ("Left", "Right")
+            }
+    eyes(body, v, bones, custom)
     adjust_bones(rig, bones, {k: z[0] for k, z in transforms.items()})
+    if has_jaw:
+        from oral import install
+
+        with np.load(folder / "oral.npz") as oral:
+            install(rig, body, oral, shift)
     result = attach(body, v, q, layers, axes)
     if correctives:
         correct(body, rig, v, q, bones, fit.space, weights, correctives)
@@ -284,7 +332,7 @@ def build(label="block", levels=2, source=None, sigma=0.0, dual=False, correctiv
     if (
         len(body.data.vertices) != BODY
         or len(body.data.shape_keys.key_blocks) < 53
-        or len(rig.data.bones) != 54
+        or len(rig.data.bones) != 54 + int(has_jaw)
     ):
         raise ValueError("Rig lost on reload")
     mesh = get_mesh(body)

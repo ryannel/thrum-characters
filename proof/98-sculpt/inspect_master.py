@@ -12,7 +12,7 @@ import bpy
 from master import AXES
 from multires import array
 from reach import FPS, END
-from studio import image, buffer, surface_normals, board, save
+from studio import image, buffer, surface_normals, board, save, mat
 
 
 def open_file(folder):
@@ -39,6 +39,7 @@ def evaluated(frame, topology=True):
         "Pupil relief": 3,
         "Teeth": 4,
         "Tongue": 5,
+        "Gingiva": 6,
     }
     for key in ("Master", "EyeLeft", "EyeRight", "Tongue", "Teeth"):
         obj = bpy.data.objects[key].evaluated_get(graph)
@@ -87,6 +88,7 @@ def render(
             [0.045, 0.047, 0.05],
             [0.91, 0.89, 0.83],
             [0.48, 0.43, 0.42],
+            [0.53, 0.49, 0.45],
         ],
         "f",
     )
@@ -158,10 +160,12 @@ def gallery(out):
     )
 
 
-def movie(out):
+def movie(out, level=2):
     body, rig = open_file(out)
+    mod = body.modifiers["Sculpt detail"]
+    mod.levels = min(level, mod.total_levels)
     v, f, r = evaluated(1)
-    w, h = 720, 976
+    w, h = 940, 976
     timeline = []
     dest = out / "motion.mp4"
     proc = subprocess.Popen(
@@ -218,6 +222,12 @@ def movie(out):
             if prev is None
             else float(np.max(np.linalg.norm(pts - prev, axis=1))),
         )
+        angle = -18 - 360 * p
+        tilt = 9 * np.sin(p * 2 * np.pi)
+        xy = (pts - [0, 857, 38]) @ mat(angle, tilt)[:2].T
+        info["border_px"] = float(
+            (np.array([w, h]) * 0.5 - abs(xy).max(0) * h / 1930).min()
+        )
         timeline.append(info)
         prev = pts
         img = render(
@@ -231,7 +241,7 @@ def movie(out):
             span=1930,
         )
         if frame % 6 == 1 and frame != END:
-            contact.append(img.resize((165, 224), Image.Resampling.LANCZOS))
+            contact.append(img.resize((215, 224), Image.Resampling.LANCZOS))
         proc.stdin.write(img.tobytes())
         if frame % 24 == 1:
             print(frame, info, flush=True)
@@ -244,7 +254,12 @@ def movie(out):
     )
     write(
         out / "motion.json",
-        dict(frames=timeline, sha256=digest(dest), source=digest(out / "Orla-E.blend")),
+        dict(
+            frames=timeline,
+            level=mod.levels,
+            sha256=digest(dest),
+            source=digest(out / "Orla-E.blend"),
+        ),
     )
 
 
@@ -252,7 +267,11 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser()
     cli.add_argument("--label", default="block")
     cli.add_argument("--movie", action="store_true")
+    cli.add_argument("--level", type=int, default=2)
     args = cli.parse_args()
     t = time.monotonic()
-    (movie if args.movie else gallery)(HOME / args.label)
+    if args.movie:
+        movie(HOME / args.label, args.level)
+    else:
+        gallery(HOME / args.label)
     print("elapsed", round(time.monotonic() - t, 2))

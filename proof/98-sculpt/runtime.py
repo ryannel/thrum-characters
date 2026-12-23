@@ -155,13 +155,38 @@ def union_take(path):
     )
 
 
+def bake_jaw(rig):
+    """Portable jaw channels from the master controls. Preserve the editable file."""
+    jaw = rig.pose.bones.get("Jaw")
+    if not jaw:
+        return
+    pose = []
+    for frame in range(1, END + 1):
+        bpy.context.scene.frame_set(frame)
+        pose.append((jaw.location.copy(), jaw.rotation_euler.copy()))
+    for i in range(3):
+        jaw.driver_remove("location", i)
+    jaw.driver_remove("rotation_euler", 0)
+    for frame, (p, r) in enumerate(pose, 1):
+        jaw.location = p
+        jaw.rotation_euler = r
+        jaw.keyframe_insert("location", frame=frame, group="Jaw")
+        jaw.keyframe_insert("rotation_euler", frame=frame, group="Jaw")
+    bpy.context.scene.frame_set(1)
+
+
 def convert(folder, level):
     t = time.monotonic()
     body, rig = open_file(folder)
     body.modifiers["Sculpt detail"].levels = level
     objects = [body, bpy.data.objects["Tongue"], bpy.data.objects["Teeth"]]
+    fixed = [o for o in objects if o.data.shape_keys is None]
+    objects = [o for o in objects if o.data.shape_keys is not None]
+    bake_jaw(rig)
     values = capture(objects)
     doc = {o.name: freeze(o, values[o.name]) for o in objects}
+    for o in fixed:
+        doc[o.name] = dict(vertices=len(o.data.vertices), morphs=[], active={})
     bpy.context.scene.frame_set(1)
     for side in ("Left", "Right"):
         # Three.js and several engines deduplicate names globally, including joints.
@@ -203,7 +228,7 @@ def convert(folder, level):
     ):
         raise ValueError("Incomplete animation")
     count = max(len(s["joints"]) for s in doc2["skins"])
-    if count < 54:
+    if count < 54 + int("Jaw" in rig.pose.bones):
         raise ValueError(f"Only {count} bones")
     report = dict(
         meshes=doc,

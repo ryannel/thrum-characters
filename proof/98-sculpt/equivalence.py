@@ -23,18 +23,14 @@ def compare(folder):
         frame = int(k)
         state = frames[k]
         v = evaluated(frame, False)
+        samples = state["vertices"]
+        ordered = [samples["Master"]] + [
+            samples[n] for n in sorted(samples) if n != "Master"
+        ]
+        cloud = np.concatenate(ordered) * 1000
         if frame == 1:
             tree = cKDTree(v)
-            _, mapping = tree.query(
-                np.concatenate(
-                    [points for _, points in sorted(state["vertices"].items())]
-                )
-                * 1000
-            )
-        cloud = (
-            np.concatenate([points for _, points in sorted(state["vertices"].items())])
-            * 1000
-        )
+            _, mapping = tree.query(cloud)
         residual = np.linalg.norm(v[mapping] - cloud, axis=1)
         joint = {
             name: np.linalg.norm(

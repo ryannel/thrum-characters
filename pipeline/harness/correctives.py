@@ -66,7 +66,7 @@ class Frames:
         pin = (h / radius) ** 2 + 0.012
         self.solve = splu((self.P @ self.D + sparse.diags(pin)).tocsc()).solve
 
-    def target(self, pivot, weights, rotation):
+    def target(self, pivot, weights, rotation, rigid=None):
         """Integrate continuously varying local frames before unposing the residual."""
         v = self.v
         d = Rotation.from_rotvec(rotation).as_matrix() - np.eye(3)
@@ -77,19 +77,28 @@ class Frames:
         R = Rotation.from_rotvec(frac[:, None] * rotation).as_matrix()
         goal = np.einsum("nji,ni->nj", R, self.edges)
         target = posed + self.solve(self.P @ (goal - self.D @ posed))
-        target, log = relax(target, self.q, limit=5)
+        # Diffusion across the shoulder must not move thin features inside
+        # the head. Preserve rigid tissue before as well as after contacts.
+        if rigid is not None:
+            target[rigid] = posed[rigid]
+        target, log = relax(target, self.q, limit=5, protected=rigid)
+        if rigid is not None:
+            target[rigid] = posed[rigid]
         back = np.linalg.solve(skin, (target - posed)[:, :, None])[:, :, 0]
         return back, log
 
 
 def generate(v, q, segments, space, weights, radius=0.061):
     system = Frames(v, q, radius)
+    rigid = weights[:, list(space.bones[:-2]).index("Head")] > 0.99
     for name, motions in basis():
         fraction = descendant_weights(space.bones[:-2], space.parents, weights, name)
         rotations = Rotation.from_rotvec(np.deg2rad([v for _, v in motions]))
         dual = np.linalg.pinv(rotations.as_quat()[:, :3]).T
         for (kind, _), rotation, axis in zip(motions, rotations, dual):
-            d, log = system.target(segments[name][0], fraction, rotation.as_rotvec())
+            d, log = system.target(
+                segments[name][0], fraction, rotation.as_rotvec(), rigid
+            )
             d[np.linalg.norm(d, axis=1) < 0.000015] = 0.0
             yield Corrective(
                 name,
