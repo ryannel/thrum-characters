@@ -9,7 +9,7 @@ globalThis.self=globalThis
 globalThis.createImageBitmap=async()=>({width:1,height:1})
 for(const person of process.argv.slice(2)){
  const dir='.cache/take84/'+person+'/'
- const study={85:'shape85',87:'light87',88:'eyes88',90:'relief90',92:'speech92',93:'groom93'}[process.env.STUDY]
+ const study={85:'shape85',87:'light87',88:'eyes88',90:'relief90',92:'speech92',93:'groom93',94:'diff94'}[process.env.STUDY]
  const source=study?'.cache/'+study+'/'+person+'/'+(process.env.VARIANT?process.env.VARIANT+'/':''):dir
  const bytes=fs.readFileSync(source+(source===dir?'take.glb':'roundtrip.glb'))
  const {issues}=await validator.validateBytes(bytes)
@@ -17,7 +17,7 @@ for(const person of process.argv.slice(2)){
  const {scene,animations}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),'')
  const get=k=>scene.getObjectByName(k), boots=get('Boots'),suit=get('Suit')
  const result={}
- const hair=study==='groom93',speech=study==='speech92'||hair
+ const hair=['groom93','diff94'].includes(study),speech=study==='speech92'||hair
  const extra=process.env.THIRD==='1'
  const expected=['Approach','ReachControl',...(speech?['Reply']:[]),...(extra?['Pickup']:[])]
  assert.deepEqual(animations.map(c=>c.name).sort(),expected.sort())
@@ -51,6 +51,7 @@ for(const person of process.argv.slice(2)){
    scene.updateMatrixWorld(true)
    jaw=Math.max(jaw,body.morphTargetInfluences[body.morphTargetDictionary.jawOpen])
    if(source!==dir)assert.equal(body.morphTargetInfluences[body.morphTargetDictionary.Profile],1)
+   if(study==='diff94')assert.equal(body.morphTargetInfluences[body.morphTargetDictionary.Sculpt],1)
    const pos=new Vector3()
    for(let j=0;j<2;j++){
     const ankle=get(['LeftFoot','RightFoot'][j]).getWorldPosition(pos)

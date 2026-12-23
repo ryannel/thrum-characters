@@ -64,7 +64,7 @@ if(query.has('room')){
  scene.environment=map
  scene.environmentIntensity=.78
 }
-const study={eyes:88,packed:88,skin:87,hero:87,layer:85,relief:90,speech:92,groom:93,swap:93,v1:93,v2:93,edited:93}[query.get('asset')]
+const study={eyes:88,packed:88,skin:87,hero:87,layer:85,relief:90,speech:92,groom:93,swap:93,v1:93,v2:93,edited:93,sculpt:94,combined:94}[query.get('asset')]
 if(study)$('nav strong').textContent='THRUM  /  '+study
 const meta=await fetch(name+'/take.json').then(r=>r.json())
 const gltf=await new GLTFLoader().loadAsync(name+'/'+(query.get('asset')||'take')+'.glb')
@@ -122,6 +122,12 @@ $('#surface').hidden=!texturedClay.normalMap
 $('#detail').checked=query.has('detail')
 $('#clay').checked=query.has('clay')
 const profile=body.morphTargetDictionary?.Profile
+const sculpt=body.morphTargetDictionary?.Sculpt
+if(sculpt!==undefined){
+ const tool=document.createElement('label')
+ tool.innerHTML='<input id="sculpt" type="checkbox" checked>Sculpt'
+ $('#layer').after(tool)
+}
 $('#layer').hidden=profile===undefined
 const head=gltf.scene.getObjectByName('Head')
 const locks=gltf.scene.getObjectByName('Locks')
@@ -166,6 +172,7 @@ function draw(t,yaw,pitch=0,dist,level,light,clay=false){
  gltf.scene.updateMatrixWorld(true)
  const h=head.getWorldPosition(new T.Vector3())
  if(profile!==undefined)body.morphTargetInfluences[profile]=Number($("#fit").checked)
+ if(sculpt!==undefined)body.morphTargetInfluences[sculpt]=Number($("#sculpt").checked)
  const restore=locks&&wind ? locks.morphTargetInfluences.slice() : null
  if(restore){
   const src=locks.morphTargetInfluences,idx=locks.morphTargetDictionary

@@ -92,8 +92,10 @@ def publish(folder, *, subdivide=False):
     # Blender clears unkeyed morphs when switching actions. Preserve
     # artist-authored rest layers in every clip, only on the export copy.
     keys = body.data.shape_keys
-    if "Profile" in keys.key_blocks:
-        profile = keys.key_blocks["Profile"]
+    for channel in ("Profile", "Sculpt"):
+        if channel not in keys.key_blocks:
+            continue
+        profile = keys.key_blocks[channel]
         slot_id = keys.animation_data.action_slot.identifier
         for action in bpy.data.actions:
             slot = action.slots.get(slot_id)

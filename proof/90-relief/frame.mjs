@@ -10,13 +10,16 @@ const {scene}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOff
 scene.updateMatrixWorld(true)
 const body=scene.getObjectByName('Body'),g=body.geometry
 const profile=body.morphTargetDictionary.Profile
+const sculpt=body.morphTargetDictionary.Sculpt
 assert.equal(body.morphTargetInfluences[profile],1)
+if(sculpt!==undefined)assert.equal(body.morphTargetInfluences[sculpt],1)
 assert.ok(g.morphTargetsRelative)
 const p=new Vector3(),q=new Vector3()
 const a=new Float32Array(12*g.attributes.position.count)
 for(let i=0;i<g.attributes.position.count;i++){
  for(const [name,off] of [['position',0],['normal',3]]){
   p.fromBufferAttribute(g.attributes[name],i).add(q.fromBufferAttribute(g.morphAttributes[name][profile],i))
+  if(sculpt!==undefined)p.add(q.fromBufferAttribute(g.morphAttributes[name][sculpt],i))
   if(name==='normal')p.normalize()
   p.toArray(a,12*i+off)
  }

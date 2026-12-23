@@ -32,12 +32,13 @@ def frame(n, source, out):
     return xyz, nrm, tan, uv, tri
 
 
-def bake(n):
+def bake(n, *, sculpt=None):
+    """Recompute the discrepancy against a sculpted mesh when one is supplied."""
     start = time.monotonic()
-    out = CACHE / n
+    out = CACHE / n if sculpt is None else sculpt
     source = ROOT / ".cache/light87" / n
     size = 3072
-    xyz, nrm, tan, uv, tri = frame(n, source, out)
+    xyz, nrm, tan, uv, tri = frame(n, source if sculpt is None else out / "combined", out)
     tri = tri[(uv[tri, 0].max(1) < 0.659) & (xyz[tri, 2].max(1) > -76)]
     base = read(source / "slope.png").astype("f") / 127.5 - 1
     # Gate projections with the actual depth buffer to avoid painting the ear
@@ -47,9 +48,12 @@ def bake(n):
     )
     hit, b, _ = raster(np.c_[uv * size - 0.5, np.zeros(len(uv))], tri, size)
     m = hit >= 0
-    data = np.load(out / "trial.npz")
-    ctrl = data["control"]
-    target = data["direction"]
+    data = np.load(CACHE / n / "trial.npz")
+    if sculpt is None:
+        discrepancy = data["direction"] - data["control"]
+    else:
+        observed = np.load(CACHE / n / "relief.npz")["normal"]
+        confidence = data["weight"]
     rows, cols = np.nonzero(m)
     stats = []
     for i in range(0, len(rows), 150000):
@@ -69,7 +73,12 @@ def bake(n):
             tangent[:, :3] - normal * (tangent[:, :3] * normal).sum(1, keepdims=True)
         )
         bit = np.cross(normal, t) * np.sign(tangent[:, 3:])
-        diff = sample(target - ctrl, screen) * on_surface[:, None]
+        if sculpt is None:
+            diff = sample(discrepancy, screen) * on_surface[:, None]
+        else:
+            delta = unit(sample(observed, screen)) - normal
+            gain = 0.72 * sample(confidence, screen) * on_surface
+            diff = delta * gain[:, None]
         desired = unit(normal + diff)
         right = (desired * t).sum(1)
         up = (desired * bit).sum(1)
@@ -81,7 +90,8 @@ def bake(n):
         active = np.linalg.norm(diff, axis=1) > 0.01
         if active.any():
             stats.append(np.degrees(np.arccos(np.clip(forward[active], -1, 1))))
-    save(out / "relief.png", (base + 1) * 127.5 + 0.5)
+    filename = "relief.png" if sculpt is None else "residual.png"
+    save(out / filename, (base + 1) * 127.5 + 0.5)
     shifts = np.concatenate(stats)
     meta = dict(
         pixels=len(shifts),
