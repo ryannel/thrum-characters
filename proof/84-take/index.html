@@ -1,0 +1,112 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Thrum • Approach</title>
+<style>
+body{margin:0;background:#21272e;color:#f8eedb;font:14px system-ui}
+nav{display:flex;align-items:center;gap:12px;position:fixed;bottom:0;background:#10181eee;width:100%;padding:16px;box-sizing:border-box}
+input[type=range]{accent-color:#e4b575;flex:1}
+button,select{background:#33404a;color:inherit;padding:7px;border-radius:4px;border:none}
+img{position:absolute;top:15px;left:15px;width:19%;border-radius:3px}
+</style>
+<script type="importmap">{"imports":{"three":"/three.js"}}</script>
+<nav><strong>THRUM &nbsp; / &nbsp; 84</strong>
+<select id="person"></select><button id="play">Pause</button><input id="time" type="range" min="0" max="7" step=".001" value="0">
+<output></output><select id="view"><option>Take</option><option>Orbit</option><option>Portrait</option></select>
+<select id="clip"><option>Approach</option><option>ReachControl</option></select>
+<label><input type="checkbox" id="clay">Clay</label><label><input type="checkbox" id="ref">Front</label></nav>
+<img hidden alt="Front">
+<script type="module">
+import * as T from 'three'
+import {GLTFLoader} from '/loaders/GLTFLoader.js'
+import {OrbitControls} from '/controls/OrbitControls.js'
+const $=s=>document.querySelector(s), query=new URLSearchParams(location.search)
+const name=query.get('person')||'mara'
+for(const n of 'mara ivar orla arun ren sanaa lev'.split(' ')) $('#person').add(new Option(n,n,false,n===name))
+$('#person').onchange=e=>location.search='?person='+e.target.value
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(33,1,.01,40)
+const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
+renderer.shadowMap.enabled=true
+renderer.shadowMap.type=T.PCFShadowMap
+document.body.append(renderer.domElement)
+function resize(){
+ renderer.setSize(innerWidth,innerHeight)
+ camera.aspect=innerWidth/innerHeight
+ camera.updateProjectionMatrix()
+}
+resize()
+window.onresize=resize
+const orbit=new OrbitControls(camera,renderer.domElement)
+scene.background=new T.Color(0x424e56)
+scene.add(new T.HemisphereLight(0xfff9f2,0xb6bacb,1.35))
+const key=new T.DirectionalLight(0xffeee0,2.4),rim=new T.DirectionalLight(0xc9dfff,2)
+rim.position.set(-2,3,-4)
+key.castShadow=true
+key.shadow.mapSize.set(1536,1536)
+Object.assign(key.shadow.camera,{left:-1.9,right:1.9,top:2.35,bottom:-2.35,near:.1,far:12})
+key.shadow.normalBias=.0025
+key.shadow.bias=-.00015
+key.target.position.set(0,.84,.35)
+scene.add(key,rim,key.target)
+const meta=await fetch(name+'/take.json').then(r=>r.json())
+const gltf=await new GLTFLoader().loadAsync(name+'/'+(query.get('asset')||'take')+'.glb')
+scene.add(gltf.scene)
+const mats=new Map(),plain=new T.MeshStandardMaterial({color:0xb8a897,roughness:.72,side:T.DoubleSide})
+gltf.scene.traverse(o=>{if(o.isMesh){mats.set(o,o.material);o.frustumCulled=false;o.castShadow=o.receiveShadow=true}})
+const mixer=new T.AnimationMixer(gltf.scene)
+function choose(){
+ mixer.stopAllAction()
+ const clip=gltf.animations.find(a=>a.name===$('#clip').value)||gltf.animations[0]
+ if(clip)mixer.clipAction(clip).setLoop(T.LoopOnce,1).play().clampWhenFinished=true
+}
+choose()
+$('#clip').onchange=choose
+const [,height,z]=meta.seat
+function box(w,h,d,x,y,z,color){
+ const o=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color}))
+ o.receiveShadow=true;o.castShadow=true;o.position.set(x,y,z);scene.add(o)
+}
+box(20,.04,20,0,-.02,0,0x535e65)
+box(.53,.055,.46,0,height-.0275,z,0x885940)
+for(const x of [-.22,.22])for(const dz of [-.18,.18])box(.035,height,.035,x,height/2,z+dz,0x272d32)
+box(.5,.4,.04,0,height+.24,z-.21,0x885940)
+const head=gltf.scene.getObjectByName('Head')
+function draw(t,yaw,pitch=0,dist,level,light,clay=false){
+ mixer.setTime(t)
+ gltf.scene.updateMatrixWorld(true)
+ const h=head.getWorldPosition(new T.Vector3())
+ for(const [o,m] of mats)o.material=clay?plain:m
+ key.position.set(4*Math.sin(light),4.6,4*Math.cos(light))
+ if(yaw!==null){
+ const target=new T.Vector3(0,level,h.z)
+ camera.position.setFromSphericalCoords(dist,Math.PI/2-pitch,yaw).add(target)
+ camera.lookAt(target);orbit.target.copy(target)
+ }
+ renderer.render(scene,camera)
+ return h
+}
+let running=!query.has('still'),t=0,then=performance.now()
+if(!running)$('nav').hidden=true
+if(!running)$('nav').style.display='none'
+window.shot=(...args)=>draw(...args).toArray()
+$('#ref').onchange=e=>{$('img').src=name+'/front.png';$('img').hidden=!e.target.checked}
+function toggle(){running=!running;$('#play').textContent=running?'Pause':'Play'}
+$('#play').onclick=toggle
+$('#time').oninput=e=>{if(running)toggle();t=+e.target.value;show()}
+function show(){
+ const mode=$('#view').value
+ mixer.setTime(t)
+ gltf.scene.updateMatrixWorld(true)
+ const y=head.getWorldPosition(new T.Vector3()).y+.07
+ const a=mode==='Portrait'?1:T.MathUtils.smoothstep(t,3.3,5.9)
+ orbit.enabled=mode==='Orbit'
+ draw(t,orbit.enabled?null:.98*(1-a)-.24,.06, T.MathUtils.lerp(Math.max(3.9,2.3/camera.aspect),.66,a),T.MathUtils.lerp(.88,y,a),1.14*Math.sin(t*1.18),$('#clay').checked)
+ $('#time').value=t;$('output').value=t.toFixed(2)+' s'
+}
+function tick(now){
+ if(running)t=(t+(now-then)/1000)%7
+ then=now
+ show()
+ requestAnimationFrame(tick)
+}
+if(running)tick(then)
+</script>
