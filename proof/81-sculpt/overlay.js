@@ -232,3 +232,106 @@ export function outline(canvas,geometry,entry,fail){
   }
   return draw
 }
+
+// The depth charts are independent of zoom, WebGL shading and antialiasing.
+// Tile rows use micrometres for height, nanometres for its log derivative
+// per grid interval, centidegrees for the angle, and a final flag mask.
+export function sectionLocation(section,grid,point){
+  const [h,w]=grid.shape,[x,y,r,b]=grid.box
+  const u=(point[0]*section.size[0]-x)/(r-x)
+  const v=(point[1]*section.size[1]-y)/(b-y)
+  // Pixel boundaries belong to the next cell. The URL stores offsets
+  // from .5, so a centre such as 870/8448 can lose one ulp on replay.
+  const index=(f,n)=>Math.floor(f*n+8*Number.EPSILON*n)
+  const col=index(u,w),row=index(v,h)
+  return col>=0&&col<w&&row>=0&&row<h?[col,row]:null
+}
+
+export function sectionGrid(section,point,region){
+  const names=Object.keys(section.grids).filter(k=>k!=='frame'&&sectionLocation(section,section.grids[k],point))
+  return names.includes(region)?region:names[0]
+}
+
+export function traceNormals(rows,centre,inverse,get){
+  // Start all normal integrations at the same measured GLB height.
+  // Stop at the first missing, grazing or open edge in each direction.
+  const values=rows.map(()=>null)
+  const mid=rows[centre]
+  if(mid?.z==null||get(mid)==null||mid.edge)return values
+  const k=inverse/1000
+  values[centre]=0
+  for(const d of [-1,1]){
+    let height=0
+    for(let i=centre+d;i>=0&&i<rows.length;i+=d){
+      const row=rows[i]
+      if(row?.z==null||row.edge||get(row)==null)break
+      height+=d*.5*(get(row)+get(rows[i-d]))
+      values[i]=k?-(1-k*mid.z)*Math.expm1(-k*height)/k:height
+    }
+  }
+  return values
+}
+
+function sectionReading(row,local){
+  if(!Array.isArray(row)||row.length!==(local?8:7)||!row.every(Number.isSafeInteger)||
+     row.at(-1)<0||row.at(-1)>15)throw Error('Invalid cross-section sample')
+  const [z,x,y,angle,a,b,c]=row,flags=row.at(-1)
+  const item={z:flags&8?null:z/1000,edge:!!(flags&1),angle:flags&8?null:angle/100,
+    u:flags&2?null:x/1e6,v:flags&2?null:y/1e6}
+  return local?{...item,wu:flags&4?null:a/1e6,wv:flags&4?null:b/1e6,wide:flags&8?null:c/100}:
+    {...item,first:a/1000,mean:b/1000}
+}
+
+export async function sectionSamples(section,part,point,vertical,get,radius=24){
+  const grid=section.grids[part],block=section.block
+  const centre=sectionLocation(section,grid,point)
+  if(!centre)return null
+  const [h,w]=grid.shape,local=part!=='frame'
+  const [ox,oy,r,b]=grid.box
+  const uv=(x,y)=>[(ox+(x+.5)*(r-ox)/w)/section.size[0],(oy+(y+.5)*(b-oy)/h)/section.size[1]]
+  const tiles=new Map(),positions=[]
+  for(let n=-radius;n<=radius;n++){
+    const x=centre[0]+(vertical?0:n),y=centre[1]+(vertical?n:0)
+    const col=Math.floor(x/block),line=Math.floor(y/block)
+    const token=grid.tiles[col+'-'+line]
+    positions.push({x,y,token,point:uv(x,y)})
+    if(x<0||y<0||x>=w||y>=h||!token||tiles.has(token))continue
+    tiles.set(token,(async()=>{
+      const tile=await get(token)
+      if(tile.x!==col*block||tile.y!==line*block||tile.w!==Math.min(w-tile.x,block)||
+         tile.h!==Math.min(h-tile.y,block)||tile.values?.length!==tile.index?.length||
+         !tile.index.every((v,i)=>Number.isInteger(v)&&v>=0&&v<tile.w*tile.h&&(!i||v>tile.index[i-1])))
+        throw Error('Cross-section tile does not match the photo grid')
+      return {x:tile.x,y:tile.y,w:tile.w,rows:new Map(tile.index.map((v,i)=>[v,tile.values[i]]))}
+    })())
+  }
+  const rows=await Promise.all(positions.map(async({x,y,token})=>{
+    if(x<0||y<0||x>=w||y>=h||!token)return null
+    const t=await tiles.get(token)
+    const row=t.rows.get((y-t.y)*t.w+x-t.x)
+    return row?sectionReading(row,local):null
+  }))
+  const mid=rows[radius],axis=vertical?'v':'u'
+  const curves={surface:rows.map(row=>row?.z==null||mid?.z==null?null:row.z-mid.z)}
+  if(!local){
+    for(const k of ['first','mean'])curves[k]=rows.map(t=>t&&mid?.z!=null?t[k]-mid.z:null)
+  }
+  curves.normal=traceNormals(rows,radius,section.inverse,t=>t[axis])
+  if(local)curves.wide=traceNormals(rows,radius,section.inverse,t=>t['w'+axis])
+  return {rows,mid,curves,positions,centre,radius,local,pitch:grid.pitchMm,vertical}
+}
+
+// Compare the local fold independently of a tilt or height offset.
+// Every curve needs both endpoints and an uninterrupted run of samples.
+export function sectionRelief(trace,radius=4){
+  if(!Number.isInteger(radius)||radius<1||radius>trace.radius)throw Error('Invalid span')
+  const extract=arr=>arr.slice(trace.radius-radius,trace.radius+radius+1)
+  const rows=extract(trace.rows),curves={}
+  const open=rows.some(t=>t?.z==null||t.edge)
+  for(const [key,source] of Object.entries(trace.curves)){
+    const values=extract(source),a=values[0],b=values.at(-1)
+    if(open||!values.every(Number.isFinite))continue
+    curves[key]=values.map((z,i)=>z-(a+(b-a)*i/(2*radius)))
+  }
+  return {...trace,radius,rows,positions:extract(trace.positions),curves,relief:true}
+}

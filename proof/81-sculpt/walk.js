@@ -360,6 +360,48 @@ function checkShift(front,count){
            range(w[key]?.within2,w[key]?.seen)))throw Error('Missing second-grid checks')
     }
   }
+  if(front.sections){
+    const t=front.sections
+    if(t.schema!==1||t.block!==96||t.mesh!==front.balance[front.choice].mesh||
+       t.photo!==front.sensors.source||t.size?.length!==2||t.size.some((v,i)=>v!==front.sensors.size[i])||
+       t.inverse!==front.optics.camera.inverse_distance)throw Error('Cross sections belong to a different camera')
+    if(t.profiles){
+      const a=t.profiles,keys=['body','scalp',front.choice]
+      if(a.schema!==1||a.source!==t.photo||a.samples!==front.samples||
+         keys.some(k=>a.meshes?.[k]!==front.balance[k]?.mesh))throw Error('Different profile controls')
+      for(const side of ['left','right']){
+        let last=0
+        for(const name of ['Crease','Upper','Lower']){
+          const item=a.eyes?.[side+name]
+          if(item?.photo?.length!==2||item.photo[1]<=last||
+             item.photo.some((x,i)=>!range(x,t.size[i]-1))||
+             [...keys,'wider','close'].some(k=>!(item.turnDeg?.[k]>=0&&item.turnDeg[k]<=180)))
+            throw Error('Invalid eyelid measurement')
+          last=item.photo[1]
+        }
+      }
+      for(const part of ['head','hand0','hand1','foot0','foot1']){
+        const r=a.regions?.[part]
+        if(!r||!(Math.abs(r.pitchMm-t.grids?.[part]?.pitchMm)<1e-6))throw Error('Invalid section spacing')
+        for(const width of [4,8,12]){
+          const v=r.spans?.[width]
+          if(!v||!range(v.valid,2*t.grids[part].count)||!range(v.repeated,v.valid)||!range(v.quiet,v.valid-v.repeated)||
+             keys.some(k=>!range(v.methods?.[k]?.same,v.repeated)||!range(v.methods[k].similar,v.methods[k].same)||
+               !range(v.methods[k].strongOnQuiet,v.quiet)))throw Error('Invalid local relief comparison')
+        }
+      }
+    }
+    for(const name of ['frame','head','hand0','hand1','foot0','foot1']){
+      const grid=t.grids?.[name],full=name==='frame',reference=p.fans[front.choice]?.crops?.[name]
+      const box=full?[0,0,...t.size]:reference.box
+      if(!grid||grid.box?.length!==4||!grid.box.every((v,i)=>v===box[i])||
+         grid.shape?.length!==2||!grid.shape.every(v=>Number.isSafeInteger(v)&&v>0)||
+         grid.count!==(full?front.methods[front.choice].valid:reference.count)||
+         !range(grid.missing,grid.count)||!(grid.pitchMm>0&&Number.isFinite(grid.pitchMm))||
+         !Object.keys(grid.tiles||{}).length||!Object.values(grid.tiles).every(digest))
+        throw Error('Missing cross-section measurements')
+    }
+  }
   if(p.fans.guardedshift.crops){
     const base=p.fans.guardedshift.crops
     for(const run of front.order){
@@ -1092,7 +1134,11 @@ export function parseWalk(query,flow,checks){
     throw Error('A rotated normal needs a matching sculpt and crop')
   const err=choice(p,'err',['','depth','normal',...(flow.front?.balance?['both']:[]),...(flow.front?.pairs?['pair']:[]),...(flow.front?.pairs?.fans?['fan']:[])],'')
   const band=Number(choice(p,'band',['0','1','2'],'2'))
-  const panel=choice(p,'panel',['','quality','details'],'')
+  const panel=choice(p,'panel',['','quality','details','section'],'')
+  const cuts=['frame-x','frame-y','crop-x','crop-y']
+  const cut=choice(p,'cut',['',...cuts.flatMap(k=>[k,k+'-fine',k+'-fold',k+'-broad'])],'')
+  if(panel==='section'&&(!flow.front?.sections||flow.front.choice!==run||page!=='sculpt'||state.yaw||state.pitch)||
+     cut&&panel!=='section')throw Error('Cross sections require the measured front camera')
   const qa=p.get('qa')||''
   if(flow.front&&(pin||qa&&qa!==flow.front.methods[run].quality))
     throw Error('Wrong camera or measurements for this front')
@@ -1110,7 +1156,7 @@ export function parseWalk(query,flow,checks){
     (step===1&&(before&&(!flow.front||run==='previous')||changes))||
     (changes&&state.mode!=='clay'))throw Error('Invalid step, camera or display combination')
   return {...state,v,step,walk,run,page,pin,before,changes,field,raw,region,crop,err,band,panel,qa,conflict,
-    ...(aligned?{aligned}:{}),...(sensor?{sensor}:{}),...(peer?{peer}:{}),...(against?{against}:{}),...(versus?{versus}:{})}
+    ...(cut?{cut}:{}),...(aligned?{aligned}:{}),...(sensor?{sensor}:{}),...(peer?{peer}:{}),...(against?{against}:{}),...(versus?{versus}:{})}
 }
 
 export function walkURL(s){
@@ -1125,6 +1171,7 @@ export function walkURL(s){
   if(field!=='depth')params.field=field
   if(region)params.region=region
   if(panel)params.panel=panel
+  if(panel!=='section'||!s.cut)delete params.cut
   if(err)params.err=err
   if(conflict)params.conflict=1
   if((panel||err||conflict)&&qa)params.qa=qa

@@ -13,6 +13,7 @@ from h3_front_observe import angle
 from h3_patch_controls import fixture, disagreement
 from h3_web_audit import wider
 from h3_front_crops import review
+from h3_front_sections import publish
 from h3_sample_review import Cache, BANK
 
 FILE = "shift-checks.json"
@@ -107,6 +108,7 @@ if __name__=="__main__":
             raise ValueError("Changed native silhouette or open banks")
     result["controls"] = dict(plane=reference(*fixture(0.)),portrait=reference(*fixture()),
                               falsePeak=reference(*disagreement()))
+    paper = publish(paper)
     if args.check:
         if result!=read(HERE/FILE) or paper!=read(HERE/MENU):
             raise ValueError("Different broad displacement audit")

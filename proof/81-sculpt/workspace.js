@@ -1,6 +1,6 @@
 import {cameraRole,clamp,viewport} from './state.js'
 import {scene,legends} from './scene.js'
-import {diagnostic,probe} from './overlay.js'
+import {diagnostic,probe,sectionGrid,sectionSamples,sectionRelief} from './overlay.js'
 import {pages,pageLabel,digest,workflow,checkRecord,nativeFrame,qualityRecord,detailScore,parseWalk,walkURL,prediction,displayPrediction,crops,cropRecord,cropPlacement,
   fitView,pickStep,pickCamera,changePage,zoomAt,focusTargets,followRegion,firstStep,traceCamera,selectedMap,probeView,coverView,studyView,frontStops,shownStop} from './walk.js'
 
@@ -246,7 +246,9 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   const ref=$('photo'),field=$('otherImage')
   const modelDisplay=$('modelDisplay')
   const [left,right]=figures.map(f=>f.querySelector('canvas'))
-  let now,prior,windowMap,quality,priorQuality,errors=[]
+  let now,prior,windowMap,quality,priorQuality,sectionLine,errors=[]
+  const guides=figures.map(fig=>el(fig,'div',null,'sectionGuide'))
+  for(const g of guides)g.hidden=true
   const frame=()=>first.frames[s.v]
   const source=(view=s.v)=>nativeFrame(turn,first,view,audit)
   const stage=()=>stages[s.step-1]
@@ -329,6 +331,8 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   function change(out,push=true,track=true){
     if(out.v!==s.v||out.page==='inputs'||!(out.yaw||out.pitch)||out.yaw!==s.yaw||out.pitch!==s.pitch)delete out.pivot
     if(!out.before||out.page!=='sculpt'||out.versus===out.run)delete out.versus
+    if(out.panel!=='section')delete out.cut
+    else if(!out.err)Object.assign(out,{qa:'',band:2})
     if(out.page!=='inputs'||out.raw||out.crop||out.field==='mask'||!out.sensor){
       delete out.sensor
       delete out.peer
@@ -515,6 +519,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         $('imageInfo').textContent=baselineLabel()+' · '+scope+' · '+areaText(p[s.err][s.band]/p.valid)
       }
     }
+    $('sectionOpen').hidden=!front?.sections||flow.run!==front.choice||inputs()||!!orbit()
     $('fit').textContent=s.z===1&&!orbit()?'Fit':s.z.toFixed(s.z<10?1:0)+'×'
     $('zoomIn').disabled=s.z>=40
     $('zoomOut').disabled=s.z<=.25
@@ -597,6 +602,13 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         if(srcType()==='source'&&r.width>1.02*f.shape[1])fullPhoto()
       }else if(inputs())Object.assign(field.style,style)
       else (i?now:prior).draw(s,f,w,h,r,style,i?from:null,errors[i])
+      const bar=guides[i]
+      bar.hidden=!sectionLine||s.panel!=='section'
+      if(!bar.hidden){
+        const {positions,vertical}=sectionLine,a=positions[0].point,b=positions.at(-1).point
+        Object.assign(bar.style,{left:(r.left+r.width*a[0]-.75)+'px',top:(r.top+r.height*a[1]-.75)+'px',
+          width:(vertical?1.5:r.width*(b[0]-a[0])+1.5)+'px',height:(vertical?r.height*(b[1]-a[1])+1.5:1.5)+'px'})
+      }
       const pin=fig.querySelector('i')
       Object.assign(pin.style,{display:pinned()?'block':'none',
         left:r.left+r.width*s.mx+'px',top:r.top+r.height*s.my+'px'})
@@ -734,11 +746,15 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     $('lighting').onclick=lightingMenu
     $('help').onclick=shortcuts
     clipboard($('drawerCopy'))
+    $('sectionOpen').onclick=()=>commit({panel:'section'})
     $('detailsOpen').onclick=()=>commit({panel:'details',qa:s.qa||(detailSample()?packageKey:'')})
     $('area').onclick=()=>commit({panel:'quality',qa:s.qa||packageKey,band:s.err||!quality?s.band:0})
     $('inspector').addEventListener('close',()=>{
       if(s.panel&&!$('inspector').open){
         s.panel=''
+        delete s.cut
+        sectionLine=null
+        for(const bar of guides)bar.hidden=true
         if(!s.err&&!s.conflict)Object.assign(s,{qa:'',band:2})
         save()
       }
@@ -1186,10 +1202,12 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       errors=maps
       ready=true
       $('loadState').hidden=true
-      $('desk').setAttribute('aria-busy','false')
       paint()
       if(s.panel==='quality')growth()
       if(s.panel==='details')details()
+      if(s.panel==='section')await crossSection(ticket)
+      if(ticket!==serial)return
+      $('desk').setAttribute('aria-busy','false')
       save()
     }catch(e){
       if(ticket===serial)throw e
@@ -1284,6 +1302,142 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     el(row,'strong',value)
     return row
   }
+  async function crossSection(ticket){
+    const t=front.sections,point=pinned()?[s.mx,s.my]:[s.x+.5,s.y+.5]
+    const nearby=sectionGrid(t,point,s.region)
+    const cut=s.cut||(nearby?'crop-y':'frame-x')
+    const [scope,axis,style]=cut.split('-')
+    const part=scope==='crop'&&nearby||'frame',vertical=axis==='y',fold=!!style
+    const widths={fine:2,fold:4,broad:6}
+    sectionLine=null
+    for(const bar of guides)bar.hidden=true
+    const root=drawer('Cross section')
+    const local=part!=='frame'
+    const names={head:'Head',hand0:'Left hand',hand1:'Right hand',foot0:'Right foot',foot1:'Left foot'}
+    const rerun=(which,along,span=style)=>commit({cut:which+'-'+along+(span?'-'+span:'')})
+    const bar=el(root,'nav',null,'sectionControls')
+    active(button(bar,'Body depths',()=>rerun('frame',vertical?'y':'x')),!local)
+    if(nearby)active(button(bar,names[nearby]+' normals',()=>rerun('crop',vertical?'y':'x')),local)
+    const dir=el(root,'nav',null,'sectionControls')
+    for(const [k,label] of [['x','Horizontal'],['y','Vertical']]){
+      active(button(dir,label,()=>rerun(local?'crop':'frame',k)),vertical===(k==='y'))
+    }
+    const measure=el(root,'nav',null,'sectionControls')
+    for(const [short,label] of [[false,'Height'],[true,'Local relief']]){
+      active(button(measure,label,()=>rerun(local?'crop':'frame',axis,short?style||'fold':'')),fold===short)
+    }
+    if(fold){
+      const size=el(measure,'select')
+      size.setAttribute('aria-label','Relief span')
+      for(const [key,radius] of Object.entries(widths)){
+        const mm=(2*radius*t.grids[part].pitchMm).toFixed(2)
+        el(size,'option',mm+' mm').value=key
+      }
+      size.value=style
+      size.onchange=()=>rerun(local?'crop':'frame',axis,size.value)
+    }
+    const note=el(root,'p','Reading the saved profile…')
+    const trace=await sectionSamples(t,part,point,vertical,token=>manifest(data(token+'.json')))
+    if(ticket!==serial||s.panel!=='section')return
+    sectionLine=fold&&trace?sectionRelief(trace,widths[style]):trace
+    paint()
+    const mid=trace?.mid
+    const location=pinned()?'Mark':'View centre'
+    note.textContent=trace?location+' · '+(local?names[part]+' crop':'Body grid')+' · Pixel '+trace.centre.join(', '):
+      'The selected point is outside the saved photo.'
+    if(mid?.z!=null){
+      const format=x=>x==null?'No hit':(x>0?'+':'')+x.toFixed(3)+' mm'
+      const angle=x=>x.toFixed(2)+'°'
+      const stats=el(root,'div',null,'sectionStats')
+      if(fold){
+        if(sectionLine.curves.surface){
+          const {curves,radius}=sectionLine
+          sectionPlot(stats,sectionLine)
+          const labels={surface:'Sculpt',normal:local?'Close crop':'From normals',
+            wide:'Wider crop',first:'First depth',mean:'Mean depth'}
+          for(const [k,q] of Object.entries(curves))info(stats,labels[k],format(q[radius]))
+        }else el(stats,'p','No continuous section here. Choose Height or mark a point farther from the edge.','warning')
+      }else sectionPlot(stats,trace)
+      if(!local&&!fold){
+        info(stats,'Surface minus first depth',format(mid.z-mid.first))
+        info(stats,'Surface minus four-offset mean',format(mid.z-mid.mean))
+        const gap=Math.abs(mid.first-mid.mean)
+        info(stats,'Depths apart',gap.toFixed(3)+' mm')
+        if(gap>2.001)el(stats,'h3','No depth can be within 1 mm of both readings here.','warning')
+      }
+      info(stats,'Triangle vs '+(local?'aligned crop':'body normal'),angle(mid.angle))
+      if(local)info(stats,'Triangle vs aligned wider crop',angle(mid.wide))
+      if(mid.edge)el(stats,'p','This point is close to an open edge. Start a few samples farther in to integrate a direction.')
+      if(fold)el(root,'p','Each curve measures the centre against the line joining its own ends. '+
+        'Positive means a ridge toward the camera. Negative means a dip. The span is '+
+        (2*sectionLine.radius*trace.pitch).toFixed(2)+' mm at the reference plane. '+
+        'A missing value or an open edge rules out that curve.')
+      else el(root,'p','Higher means closer to the camera. Zero is the surface at the centre tick. '+
+        (vertical?'Read from top to bottom.':'Read from left to right.')+
+        ' Each grid step spans '+trace.pitch.toFixed(3)+' mm at the reference plane.')
+      if(!fold)el(root,'p',local?
+        'Both normal predictions start at the same surface height. Their slopes test the shape of the fold. The wider prediction was held out of the fit. Both use the same photo.':
+        'Normal slopes start on the mesh at the centre. The two depth estimates retain their own heights. The first is also one of the four readings in the mean.')
+      el(root,'p','Gaps mark missing samples or open edges. A grazing normal stops its trace. These plotted values are rounded. Quality uses the original precision.')
+    }else{
+      el(root,'h3',mid?'No triangle here':'Outside the measured samples','warning')
+      el(root,'p',local?'Try Body depths or mark a point inside the measured crop. The local comparison excludes the edge of the colour mask.':
+        'Mark a point on the visible surface to see depth and direction at that point.')
+    }
+    const choose=el(root,'nav',null,'sectionControls')
+    button(choose,pinned()?'Move mark':'Mark another spot',()=>{
+      $('inspector').close()
+      mark(true)
+    })
+  }
+
+  function sectionPlot(root,trace){
+    const {curves,radius}=trace
+    const style={surface:['Sculpt','#a4ffe2'],normal:[trace.local?'Close crop':'From normals','#f5ae5d'],
+      wide:['Wider crop','#d6aeff'],first:['First depth','#78bcff'],mean:['Mean depth','#ed9bd6']}
+    const card=el(root,'div',null,'sectionChart')
+    const draw=(name,attrs,parent=card)=>{
+      const node=document.createElementNS('http://www.w3.org/2000/svg',name)
+      for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v)
+      parent.append(node)
+      return node
+    }
+    const svg=draw('svg',{viewBox:'0 0 392 232',role:'img','aria-label':trace.relief?'Relief in millimetres relative to each chord':'Height in millimetres relative to the centre of the sculpt'})
+    const all=Object.values(curves).flat().filter(Number.isFinite)
+    const low=Math.min(-.05,...all),high=Math.max(.05,...all),span=high-low
+    const x=i=>60+320*i/(2*radius),y=v=>15+174*(high-v)/span
+    const line=(x1,y1,x2,y2,stroke)=>draw('line',{x1,y1,x2,y2,stroke},svg)
+    const text=(x,y,label,anchor='middle')=>{draw('text',{x,y,'text-anchor':anchor},svg).textContent=label}
+    for(const v of [low,0,high]){
+      line(x(0),y(v),x(2*radius),y(v),v?'#2a4145':'#547070')
+      if(!v||Math.abs(y(v)-y(0))>14)text(52,y(v)+4,v?v.toFixed(span<2?2:1):'0','end')
+    }
+    text(18,103,'mm')
+    for(const i of [0,radius,2*radius]){
+      line(x(i),12,x(i),193,i===radius?'#d7e3dd':'#2a4145')
+      text(x(i),209,i===radius?'Centre':String(i-radius),!i?'start':i===radius?'middle':'end')
+    }
+    text(x(radius),228,trace.vertical?'Grid steps down':'Grid steps right')
+    const key=el(card,'div',null,'sectionKey')
+    for(const id of ['first','mean','normal','wide','surface']){
+      const values=curves[id]
+      if(!values?.some(Number.isFinite))continue
+      const [label,color]=style[id]
+      const path=values.map((v,i)=>{
+        if(v==null)return ''
+        const continuous=i&&values[i-1]!=null&&!trace.rows[i].edge&&!trace.rows[i-1].edge
+        if(!continuous)draw('circle',{cx:x(i),cy:y(v),r:1.55,fill:color},svg)
+        return (continuous?'L':'M')+x(i)+','+y(v)
+      }).join('')
+      draw('path',{d:path,stroke:color,fill:'none','stroke-width':id==='surface'?2.4:1.65,
+        'stroke-dasharray':id==='normal'?'5 3':id==='wide'?'2 3':'none'},svg)
+      if(values[radius]!=null)draw('circle',{cx:x(radius),cy:y(values[radius]),r:3.3,fill:color,stroke:'#111b1c'},svg)
+      const title=el(key,'span',label)
+      title.style.color=color
+      if(id==='wide'||id==='normal')title.className='dashed'
+    }
+  }
+
   function shortcuts(){
     const root=drawer('Review controls')
     for(const [title,action] of [
@@ -1291,6 +1445,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       ['Matched depth / normals','D / N'],['Photo and clay / outline errors','C / E'],
       ['Mark a spot','M'],['Fit and reset angle','F'],['Zoom','Scroll or + / −'],
       ['Pan both panels','Drag photo or Shift-drag'],['Orbit the sculpt','Drag sculpt'],
+      ['Return to the same close-up','Double-click sculpt'],
       ['Show controls','?'],['Close or cancel','Esc']])info(root,title,action)
     el(root,'p','A mark records a screen position. Select “Added in step” to revisit the first export with the triangle under that point on the current sculpt. Orbiting changes the triangle under the mark.')
     el(root,'p','Add a description, then copy the link to share this view. The link includes your notes.')
@@ -1467,15 +1622,15 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     el(root,'h3',front.balance?'How much facial detail survives?':'Why keep Supported turns?')
     if(front.optics){
       el(root,'p','At '+local.n+' dark forehead spots, Long reach gives '+local.negative+
-        ' small dents and Short reach gives '+kept.negative+'. Across the same 12 pixels of the lower lid, the surface turns '+
+        ' small dents and Short reach gives '+kept.negative+'. Across the same 12 pixels at the upper lid margin, the surface turns '+
         lid(r.methods.body)+' with Body only and '+lid(r.methods.narrow)+' with Short reach.')
     }else el(root,'p','Local directions put a small dent under '+local.negative+' of '+local.n+
       ' dark spots on the forehead. Requiring a turn in the full frame cuts that to '+kept.negative+
-      '. The lower lid still bends '+lid(confirm)+' across 12 pixels, up from '+lid(joint)+' in the first combined fit.')
+      '. The upper lid margin still bends '+lid(confirm)+' across 12 pixels, up from '+lid(joint)+' in the first combined fit.')
     if(front.balance){
       const current=r.methods[flow.run]
       el(root,'p',trial().label+' has '+current.spots.centre.negative+' of '+local.n+
-        ' negative spots and a '+lid(current)+' lower lid turn.')
+        ' negative spots and a '+lid(current)+' turn at the upper lid margin.')
     }
     const bar=el(root,'nav',null,'bands')
     for(const [id,title] of [['forehead','Compare forehead'],['lid','Compare eyelid']]){
@@ -2210,13 +2365,50 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       before:false,changes:false,pin:false,err:'',conflict:false,qa:'',mx:null,my:null,cause:'',note:''}
     link(group,'Open this crop in the original parallel camera ↗',walkURL(next)).className='samplingLink'
   }
+  function profileScores(root,jump){
+    const t=front.sections,{eyes,regions}=t.profiles
+    const box=el(root,'details',null,'coverCheck')
+    el(box,'summary','How much fine relief survives?')
+    el(box,'p','Compare Body only with Body and crops on the same short cross sections. Each accepted fold must bend the same way as the wider prediction and measure between half and twice its height.')
+    const grid=el(box,'table',null,'accuracy')
+    const row=el(el(grid,'thead'),'tr')
+    for(const text of ['Area','Span','Body only','With crops'])el(row,'th',text)
+    for(const [key,name] of Object.entries({head:'Face',hand0:'Left hand',hand1:'Right hand',foot1:'Left foot',foot0:'Right foot'})){
+      const r=regions[key]
+      for(const size of [4,8]){
+        const line=el(grid,'tr'),v=r.spans[size]
+        el(line,'th',size===4?name:'')
+        el(line,'td',(size*r.pitchMm).toFixed(2)+' mm')
+        for(const k of ['body',front.choice]){
+          const n=v.methods[k].similar
+          const td=el(line,'td',v.repeated?areaText(n/v.repeated):'—')
+          td.title=number(n)+' / '+number(v.repeated)+' repeated features'
+        }
+      }
+    }
+    el(box,'p','Two crop predictions must agree in sign and within a factor of two, each at least 0.1 mm. Only continuous spans on reserved blocks count. Nearby sections overlap. All use one photo.')
+    el(box,'h3','Look across each eyelid')
+    el(box,'p','Compare the 12-pixel turn on the two meshes. Sides refer to the photo. Open a row to inspect the height of that fold against both predictions.')
+    const lids=el(box,'table',null,'accuracy')
+    const header=el(el(lids,'thead'),'tr')
+    for(const label of ['Spot','Body only','With crops','Wider'])el(header,'th',label)
+    for(const [key,site] of Object.entries(eyes)){
+      const [u,v]=site.photo,mx=(u+.5)/t.size[0],my=(v+.5)/t.size[1]
+      const line=el(lids,'tr'),label=key.replace(/^(left|right)(.+)$/,(all,s,k)=>
+        (s==='left'?'Left':'Right')+' '+k.toLowerCase())
+      button(el(line,'th'),label,()=>jump(front.choice,{panel:'section',cut:'crop-y-fold',mx,my,
+        note:'',cause:'',x:mx-.5,y:my-.5,z:23,region:'head',source:'source'}))
+      for(const k of ['body',front.choice,'wider'])el(line,'td',site.turnDeg[k].toFixed(1)+'°')
+    }
+  }
+
   function frontSummary(root){
     const shift=k=>front.pairs.fans[k].shift
     const base=shift('scalp'),pick=shift(front.choice)
     const result=shift(flow.run),a=result?.parts.all
     const chosen=front.methods[front.choice].label
     const jump=(run,extra={})=>{
-      $('inspector').close()
+      if(!extra.panel)$('inspector').close()
       chooseMethod(run,{panel:'',mode:'clay',err:'',before:false,crop:false,raw:false,
         yaw:0,pitch:0,...(orbit()?{mx:null,my:null,note:'',cause:''}:{}),...extra})
     }
@@ -2295,6 +2487,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       info(check,'Dark spots with dents',front.relief.methods[flow.run].spots.centre.negative+' / '+front.relief.methods[flow.run].spots.centre.n)
       el(check,'p','A bend counts if two predictions support it and the clay geometry agrees within 2° equivalent. A dark spot can be pigment alone.')
     }
+    if(front.sections?.profiles)profileScores(root,jump)
     const more=el(root,'details',null,'coverCheck')
     el(more,'summary','All depth and normal checks')
     blendChecks(more)

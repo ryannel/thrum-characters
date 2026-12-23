@@ -74,6 +74,18 @@ def verify(browser):
         p.mouse.dblclick(x,y)
         ready()
         assert query()["z"]=="22" and query()["region"]=="head" and not set(query())&{"pivot","yaw","pitch"}
+        p.locator("#area").click()
+        ready()
+        p.locator("#inspectBody summary",has_text="How much fine relief").click()
+        for w in (320,390,1220):
+            p.set_viewport_size(dict(width=w,height=925))
+            assert p.locator("#inspector").evaluate("e => e.scrollWidth <= e.clientWidth+1"),w
+        p.get_by_role("button",name="Left lower",exact=True).click()
+        ready()
+        assert query()["cut"]=="crop-y-fold" and "band" not in query()
+        assert "-0.463 mm" in p.locator("#inspectBody").inner_text()
+        copy_and_open()
+        assert "Mark · Head crop · Pixel 308, 459" in p.locator("#inspectBody").inner_text()
     pin = pins["contact-fit"]
     p.goto(BASE+"sculpt/?walk="+pin["report"]+"&run=contact&region=foot0&x=.2195&y=.4564&z=23")
     ready()
@@ -151,6 +163,35 @@ def verify(browser):
                 for w in (320,390,1220):
                     p.set_viewport_size(dict(width=w,height=925))
                     assert p.locator("#mapStage").evaluate("e => e.scrollWidth <= e.clientWidth+1"),w
+                p.locator("#sectionOpen").click()
+                ready()
+                chart = p.locator("#inspectBody .sectionChart svg")
+                assert query()["panel"]=="section" and chart.is_visible()
+                assert p.locator(".sectionGuide:visible").count()==2
+                controls = p.locator("#inspectBody .sectionControls")
+                controls.get_by_role("button",name="Local relief",exact=True).click()
+                ready()
+                assert query()["cut"]=="crop-y-fold"
+                copy_and_open()
+                assert "-0.691 mm" in p.locator("#inspectBody").inner_text()
+                for w in (320,390,1220):
+                    p.set_viewport_size(dict(width=w,height=925))
+                    assert p.locator("#inspector").evaluate("e => e.scrollWidth <= e.clientWidth+1"),w
+                    assert chart.is_visible()
+                for span in ("fine","broad"):
+                    p.get_by_label("Relief span").select_option(value=span)
+                    ready()
+                    assert query()["cut"]=="crop-y-"+span and chart.is_visible()
+                copy_and_open()
+                assert p.get_by_label("Relief span").input_value()=="broad"
+                for label in ("Height","Horizontal","Body depths"):
+                    controls.get_by_role("button",name=label,exact=True).click()
+                    ready()
+                assert query()["cut"]=="frame-x" and "First depth" in p.locator("#inspectBody").inner_text()
+                copy_and_open()
+                p.keyboard.press("Escape")
+                p.wait_for_function("() => !location.search.includes('panel=')")
+                assert "cut" not in query() and not p.locator(".sectionGuide:visible").count()
             if key=="head":
                 assert query()["versus"]=="body"
         assert query()["err"]=="pair" and query()["band"]=="0"
@@ -160,6 +201,16 @@ def verify(browser):
         ready()
         copy_and_open()
         assert query()["note"]=="Check this depth" and "Mean" in p.locator("#guideLine").inner_text()
+        p.locator("#sectionOpen").click()
+        ready()
+        p.locator("#inspectBody").get_by_role("button",name="Body depths",exact=True).click()
+        ready()
+        copy_and_open()
+        assert query()["note"]=="Check this depth" and query()["err"]=="pair"
+        assert "Mark · Body grid" in p.locator("#inspectBody").inner_text()
+        p.keyboard.press("Escape")
+        p.wait_for_function("() => !location.search.includes('panel=')")
+        assert query()["note"]=="Check this depth" and "cut" not in query()
         p.locator("#area").click()
         ready()
         p.locator("#inspectBody summary",has_text="Regional checks").click()

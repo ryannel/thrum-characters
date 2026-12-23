@@ -27,6 +27,8 @@ Use [Orla · Front study](../../../proof/83-body/FRONT.md#compare-the-five-front
 
 For the [fitted camera and triangle solve](../../../proof/83-body/PLANES.md), compare Closer range with Short reach on the same camera. Read Both at the tightest band, then check the lid turn and the reserved wider direction before and after the fixed tilt correction. A gain in depth agreement can conceal a loss of local form. Orbit below the chin to expose a stretched bridge.
 
+Use **Section** on the registered mesh to [inspect a photo mark](../../../proof/83-body/SHIFT.md#cross-sections). Compare **Height** on each depth with **Local relief** along both axes. Keep cuts, grazing points and failed hits out of integrated slopes. Check the original photograph before naming a probe. Revised’s historical lower keys mark upper lid margins. Compare repeated folds and quiet controls in reserved blocks. The wider field shares the photo and model.
+
 Use [First hollow review](../../../proof/83-body/SHIFT.md) for the current front. Compare **Face** and **Eyelid**. Switch between **Raw crop** and **Aligned** with the same zoom. The aligned crop is an input. Check the wider prediction, signed turns on a second grid and a depth replay that excludes two offsets before judging detail. Isolate colour-mask exclusions in the preview from any change in measured support. The solver can move broad depth along fixed rays without replacing the original folds.
 
 Use [Depth compatibility](../../../proof/83-body/LIMITS.md) to separate incompatible inputs from a bad fit. Test real mesh edges only, distinguish first hits from all incident planes and report disjoint failures at stated tolerances. Repeated predictions share one image. Keep the original depth and angular scores.

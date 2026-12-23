@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import {checkRecord,workflow,nativeFrame,parseWalk,walkURL,pickStep,pickCamera,
   fitView,changePage,focusTargets,followRegion,prediction,displayPrediction,zoomAt,firstStep,traceCamera,
   cropRecord,cropPlacement,qualityRecord,detailScore,selectedMap,probeView,coverView,studyView,frontStops,shownStop} from '../proof/81-sculpt/walk.js'
-import {errorPixels,probe} from '../proof/81-sculpt/overlay.js'
+import {errorPixels,probe,sectionSamples,sectionGrid,sectionLocation,sectionRelief,traceNormals}
+  from '../proof/81-sculpt/overlay.js'
 import {viewport} from '../proof/81-sculpt/state.js'
 
 const hash=i=>String(i).repeat(64)
@@ -742,4 +743,90 @@ test('front inspection locations are ordinary recoverable views',()=>{
   assert.equal(Math.floor((stop('error').x+.5)*1364),739)
   assert.equal(shownStop(stops,{region:'foot1',z:6}).id,'foot')
   assert.equal(shownStop(stops,{region:'hand0',z:12}).id,'hand')
+})
+
+test('normal sections integrate outward in both directions in the fitted camera, stopping at gaps',()=>{
+  const rows=Array.from({length:9},()=>({z:150,slope:2}))
+  const solve=k=>traceNormals(rows,4,k,t=>t.slope)
+  assert.deepEqual(solve(0),[-8,-6,-4,-2,0,2,4,6,8])
+  const p=solve(.8)
+  for(let i=0;i<9;i++){
+    const expected=1250-(1250-150)*Math.exp(-2*(i-4)/1250)-150
+    assert.ok(Math.abs(p[i]-expected)<1e-10)
+  }
+  rows[2].edge=true
+  rows[6].slope=null
+  assert.deepEqual(solve(0),[null,null,null,-2,0,2,null,null,null])
+  rows[5]=null
+  assert.equal(solve(.8)[5],null)
+  rows[4].z=null
+  assert.ok(solve(.8).every(v=>v==null))
+})
+
+test('cross sections use actual pixel centres and decode separate slope, angular and height units',async()=>{
+  const frame={shape:[3,5],box:[0,0,100,60],tiles:{'0-0':'a','1-0':'b','2-0':'c'}}
+  const head={...frame,box:[20,15,80,45]}
+  const t={size:[100,60],block:2,grids:{frame,head},inverse:0}
+  const tiles={
+    a:{x:0,y:0,w:2,h:2,index:[2,3],values:[[1000,1e6,-2e6,623,1100,2100,1],[2000,1e6,-2e6,623,2100,3100,0]]},
+    b:{x:2,y:0,w:2,h:2,index:[2,3],values:[[3000,1e6,-2e6,623,3100,4100,0],[4000,1e6,-2e6,623,4100,5100,2]]},
+    c:{x:4,y:0,w:1,h:2,index:[1],values:[[0,1e6,-2e6,623,5100,6100,8]]}
+  }
+  const pixel=870/8448-.5
+  assert.deepEqual(sectionLocation({size:[5632,8448]},{shape:[1024,768],box:[2058,0,3594,2048]},
+    [2675/5632,pixel+.5]),[308,435])
+  assert.equal(sectionGrid(t,[.199,.5],'head'),undefined)
+  assert.equal(sectionGrid(t,[.2,.25],'hand0'),'head')
+  assert.equal(sectionLocation(t,head,[.8,.5]),null)
+  let calls=0
+  const get=k=>{calls++;return tiles[k]}
+  const a=await sectionSamples(t,'frame',[.5,.5],false,get,2)
+  assert.equal(calls,3)
+  assert.deepEqual(a.centre,[2,1])
+  assert.deepEqual(a.positions[0].point,[.1,.5])
+  assert.deepEqual(a.curves.surface,[-2,-1,0,1,null])
+  assert.deepEqual(a.curves.normal,[null,-1,0,null,null])
+  assert.equal(a.mid.angle,6.23)
+  assert.equal(a.mid.v,-2)
+  assert.equal(a.mid.mean,4.1)
+  assert.equal(a.mid.first,3.1)
+  assert.equal(a.rows.at(-1).angle,null)
+  assert.deepEqual(sectionRelief(a,2).curves,{})
+  for(const tile of Object.values(tiles))tile.values=tile.values.map(v=>[...v.slice(0,4),2e6,-3e6,1915,v.at(-1)])
+  const b=await sectionSamples(t,'head',[.5,.5],false,get,2)
+  assert.equal(b.mid.wide,19.15)
+  assert.equal(b.mid.wv,-3)
+  assert.deepEqual(b.curves.wide,[null,-2,0,2,null])
+  assert.deepEqual(sectionRelief(b,1).curves,{surface:[0,0,0],wide:[0,0,0]})
+  tiles.b.x=1
+  await assert.rejects(sectionSamples(t,'head',[.5,.5],true,get,1),/does not match/)
+})
+
+test('local relief retains a fine feature through independent range shifts and tilts',()=>{
+  const rows=Array.from({length:9},()=>({z:1}))
+  const curves={surface:rows.map((_,i)=>2*i-(i===4?.5:0)),normal:rows.map((_,i)=>39-4*i-(i===4?.5:0))}
+  const src={rows,radius:4,positions:rows,curves}
+  const q=sectionRelief(src)
+  assert.deepEqual(q.curves.surface,q.curves.normal)
+  assert.equal(q.curves.surface[4],-.5)
+  assert.equal(curves.surface[4],7.5)
+  rows[6].edge=true
+  assert.deepEqual(sectionRelief(src).curves,{})
+  assert.throws(()=>sectionRelief(src,6))
+})
+
+test('a profile link reopens on the measured front and retains its exact mark and cut',()=>{
+  const plain=workflow(alternatives,'clean')
+  const f={...plain,front:{...plain.front,sections:{}}}
+  const base='?walk='+hash(9)+'&run=clean&mx=.5&my=.2&note=Upper+lid'
+  const url=base+'&panel=section&cut=crop-y-fold'
+  const v=parseWalk(url,f,0)
+  assert.equal(v.cut,'crop-y-fold')
+  assert.deepEqual(parseWalk(walkURL(v),f,0),v)
+  assert.throws(()=>parseWalk(url,plain,0))
+  assert.throws(()=>parseWalk(url+'&yaw=20',f,0))
+  assert.throws(()=>parseWalk(url+'&page=inputs',f,0))
+  assert.throws(()=>parseWalk(base+'&cut=frame-y',f,0))
+  assert.throws(()=>parseWalk(url.replace('crop-y-fold','crop-x-raw'),f,0))
+  assert.doesNotMatch(walkURL({...v,panel:''}),/cut=/)
 })

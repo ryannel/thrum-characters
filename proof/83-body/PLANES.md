@@ -23,7 +23,7 @@ After this solve, reuse the 3 mm correction from the five same-photo windows, th
 
 The denominator stays at 624,446 for every column except the lid. Both counts the same ray within 1 mm of the original depth and 5° of its direction. All three adds 1 mm against the mean over four registered offsets. This mean includes the original. The 555 measurements excluded at the floor remain misses.
 
-| Trial | Original depth | Normal | Both | Repeat depth | All three | Left lower lid turn |
+| Trial | Original depth | Normal | Both | Repeat depth | All three | Left upper lid margin turn |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Carried depths | 65.01% | 94.05% | 62.84% | 83.08% | 56.48% | 21.81° |
 | Body only | 65.18% | 94.85% | 63.30% | 84.00% | 57.19% | 0.75° |

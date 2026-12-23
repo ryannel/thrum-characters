@@ -291,3 +291,20 @@ body.compare #history{max-width:215px}
   .singleFront #film strong {font-size:12px}
   .singleFront #stepInfo {display:none}
 }
+
+#desk #sectionOpen{border:1px solid #3c6563;color:#b1ecdd;padding:5px 9px}
+#desk .sectionGuide{position:absolute;background:#fff2b6;box-shadow:0 0 2px 1px #13262cbb;pointer-events:none;z-index:2}
+#desk .sectionGuide::before{content:'';position:absolute;inset:50% auto auto 50%;background:#102329;border:2px solid #fff2b6;border-radius:50%;width:7px;height:7px;transform:translate(-50%,-50%)}
+#inspector:has(.sectionChart)::backdrop{background:#030b0e33}
+#inspectBody .sectionControls{display:flex;flex-wrap:wrap;gap:6px;margin-block:8px}
+#inspectBody .sectionControls button{flex:1;padding:7px;font-size:12px}
+#inspectBody .sectionControls select{font-size:12px;background:#102224;color:#d0f9f0;border:1px solid #456661;border-radius:6px;padding:3px 5px}
+#inspectBody .sectionControls button[aria-pressed=true]{background:#25453f;border-color:#79d4bb;color:#bdffec}
+#inspectBody .sectionChart{background:#0d171a;border:1px solid #294041;border-radius:9px;padding:8px 7px;margin:12px 0}
+#inspectBody .sectionChart svg{display:block;width:100%;height:auto;overflow:visible}
+#inspectBody .sectionChart text{font:12px system-ui;fill:#bdcfd0;font-variant-numeric:tabular-nums}
+#inspectBody .sectionKey{display:flex;gap:6px 12px;flex-wrap:wrap;justify-content:center;margin-block:3px;font-size:12px}
+#inspectBody .sectionKey span::before{display:inline-block;content:'';border-top:2px solid currentColor;width:14px;vertical-align:middle;margin-right:5px}
+#inspectBody .sectionKey span.dashed::before{border-top-style:dashed}
+#inspectBody .sectionStats strong{font-variant-numeric:tabular-nums}
+@media (max-width:560px){#desk #sectionOpen{padding:3px 6px}}

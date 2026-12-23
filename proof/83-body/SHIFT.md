@@ -1,6 +1,6 @@
 # One correction for both depths and the local folds
 
-[Front](http://127.0.0.1:5204/sculpt/?walk=dc842c20d732abc996d79925afd874b12477125e8b9b13cd73b3c436a7e7ad83&run=guardedshift&mode=clay) · [Face](http://127.0.0.1:5204/sculpt/?walk=dc842c20d732abc996d79925afd874b12477125e8b9b13cd73b3c436a7e7ad83&run=guardedshift&region=head&x=0.001776&y=-0.394886&z=6.5&mode=clay&light=10&before=1&versus=body) · [Raw crop](http://127.0.0.1:5204/sculpt/?walk=dc842c20d732abc996d79925afd874b12477125e8b9b13cd73b3c436a7e7ad83&run=guardedshift&region=head&x=-0.0250355&y=-0.397017&z=23&source=normal&mode=normal&crop=1) · [Aligned crop](http://127.0.0.1:5204/sculpt/?walk=dc842c20d732abc996d79925afd874b12477125e8b9b13cd73b3c436a7e7ad83&run=guardedshift&region=head&x=-0.0250355&y=-0.397017&z=23&source=normal&mode=normal&crop=1&aligned=1) · [Fit quality](http://127.0.0.1:5204/sculpt/?walk=dc842c20d732abc996d79925afd874b12477125e8b9b13cd73b3c436a7e7ad83&run=guardedshift&qa=e47f627615adf249abb64016d7dbf4315550607aa2e7926215e4276218ee482a&region=head&x=0.001776&y=-0.394886&z=6.5&mode=clay&panel=quality&band=0) · [Worst depth](http://127.0.0.1:5204/sculpt/?walk=dc842c20d732abc996d79925afd874b12477125e8b9b13cd73b3c436a7e7ad83&run=guardedshift&qa=e47f627615adf249abb64016d7dbf4315550607aa2e7926215e4276218ee482a&region=head&x=.0423&y=-.448&z=22&mode=errors&err=pair&band=0&source=depth)
+[Front](http://127.0.0.1:5204/sculpt/?walk=ebb09294b779d6dc93bded3cd7f8f23e06fa635e47f9b07b0f8bd6d7aa4939f4&run=guardedshift&mode=clay) · [Face](http://127.0.0.1:5204/sculpt/?walk=ebb09294b779d6dc93bded3cd7f8f23e06fa635e47f9b07b0f8bd6d7aa4939f4&run=guardedshift&region=head&x=0.001776&y=-0.394886&z=6.5&mode=clay&light=10&before=1&versus=body) · [Raw crop](http://127.0.0.1:5204/sculpt/?walk=ebb09294b779d6dc93bded3cd7f8f23e06fa635e47f9b07b0f8bd6d7aa4939f4&run=guardedshift&region=head&x=-0.0250355&y=-0.397017&z=23&source=normal&mode=normal&crop=1) · [Aligned crop](http://127.0.0.1:5204/sculpt/?walk=ebb09294b779d6dc93bded3cd7f8f23e06fa635e47f9b07b0f8bd6d7aa4939f4&run=guardedshift&region=head&x=-0.0250355&y=-0.397017&z=23&source=normal&mode=normal&crop=1&aligned=1) · [Fit quality](http://127.0.0.1:5204/sculpt/?walk=ebb09294b779d6dc93bded3cd7f8f23e06fa635e47f9b07b0f8bd6d7aa4939f4&run=guardedshift&qa=e47f627615adf249abb64016d7dbf4315550607aa2e7926215e4276218ee482a&region=head&x=0.001776&y=-0.394886&z=6.5&mode=clay&panel=quality&band=0) · [Worst depth](http://127.0.0.1:5204/sculpt/?walk=ebb09294b779d6dc93bded3cd7f8f23e06fa635e47f9b07b0f8bd6d7aa4939f4&run=guardedshift&qa=e47f627615adf249abb64016d7dbf4315550607aa2e7926215e4276218ee482a&region=head&x=.0423&y=-.448&z=22&mode=errors&err=pair&band=0&source=depth)
 
 Use **Body and crops** as the provisional front for Revised Orla. Stay on
 the front. The relief at the lids and lips is substantially clearer than
@@ -20,10 +20,93 @@ to the whole object. Shift-drag pans. Double-click the sculpt to return
 to the original angle while keeping the zoom. Press **F** to fit the
 whole image. Old links without a pivot keep the earlier camera.
 
-[Underside of the nose](http://127.0.0.1:5204/sculpt/?walk=dc842c20d732abc996d79925afd874b12477125e8b9b13cd73b3c436a7e7ad83&run=guardedshift&region=head&x=.001&y=-.3783&z=22&mode=clay&light=15&yaw=-30&pitch=28&pivot=-0.000333%2C0.6886846%2C0.0987565) · [Prior orbit at 22×](http://127.0.0.1:5204/sculpt/?walk=dc842c20d732abc996d79925afd874b12477125e8b9b13cd73b3c436a7e7ad83&run=guardedshift&region=head&x=.001&y=-.3783&z=22&mode=clay&light=45&yaw=-35.1&pitch=-24.75) · [Same angle with a surface pivot](http://127.0.0.1:5204/sculpt/?walk=dc842c20d732abc996d79925afd874b12477125e8b9b13cd73b3c436a7e7ad83&run=guardedshift&region=head&x=.001&y=-.3783&z=22&mode=clay&light=45&yaw=-35.1&pitch=-24.75&pivot=-0.000333%2C0.6886846%2C0.0987565)
+[Underside of the nose](http://127.0.0.1:5204/sculpt/?walk=ebb09294b779d6dc93bded3cd7f8f23e06fa635e47f9b07b0f8bd6d7aa4939f4&run=guardedshift&region=head&x=.001&y=-.3783&z=22&mode=clay&light=15&yaw=-30&pitch=28&pivot=-0.000333%2C0.6886846%2C0.0987565) · [Prior orbit at 22×](http://127.0.0.1:5204/sculpt/?walk=ebb09294b779d6dc93bded3cd7f8f23e06fa635e47f9b07b0f8bd6d7aa4939f4&run=guardedshift&region=head&x=.001&y=-.3783&z=22&mode=clay&light=45&yaw=-35.1&pitch=-24.75) · [Same angle with a surface pivot](http://127.0.0.1:5204/sculpt/?walk=ebb09294b779d6dc93bded3cd7f8f23e06fa635e47f9b07b0f8bd6d7aa4939f4&run=guardedshift&region=head&x=.001&y=-.3783&z=22&mode=clay&light=45&yaw=-35.1&pitch=-24.75&pivot=-0.000333%2C0.6886846%2C0.0987565)
 
 The nostril rims are visible. The recesses behind them are unknown.
 A rotated single view can reveal a problem but supplies no new evidence.
+
+## Cross sections
+
+[Upper margin](http://127.0.0.1:5204/sculpt/?walk=ebb09294b779d6dc93bded3cd7f8f23e06fa635e47f9b07b0f8bd6d7aa4939f4&run=guardedshift&region=head&x=-0.0250355&y=-0.397017&z=23&source=normal&mode=normal&crop=1&aligned=1&panel=section&cut=crop-y) · [Lower margin on the left](http://127.0.0.1:5204/sculpt/?walk=ebb09294b779d6dc93bded3cd7f8f23e06fa635e47f9b07b0f8bd6d7aa4939f4&run=guardedshift&region=head&x=-0.02494673295454547&y=-0.3912760416666667&z=23&source=source&mode=clay&mx=0.47505326704545453&my=0.10872395833333333&panel=section&cut=crop-y-fold) · [Lower margin on the right](http://127.0.0.1:5204/sculpt/?walk=ebb09294b779d6dc93bded3cd7f8f23e06fa635e47f9b07b0f8bd6d7aa4939f4&run=guardedshift&region=head&x=0.028497869318181768&y=-0.39151278409090906&z=23&source=source&mode=clay&mx=0.5284978693181818&my=0.10848721590909091&panel=section&cut=crop-y-fold) · [Two depths on the scalp](http://127.0.0.1:5204/sculpt/?walk=ebb09294b779d6dc93bded3cd7f8f23e06fa635e47f9b07b0f8bd6d7aa4939f4&run=guardedshift&qa=e47f627615adf249abb64016d7dbf4315550607aa2e7926215e4276218ee482a&region=head&x=.0423&y=-.448&z=22&mode=errors&err=pair&band=0&source=depth&panel=section&cut=frame-x)
+
+In the registered view, use **Mark** on the photograph or the sculpt
+and select **Section** below the sculpt. Without a mark the section
+passes through the centre of the view. Choose the grid and the direction.
+**Copy link** in the drawer preserves the mark, notes and section.
+After orbiting, double-click the sculpt first to return to the camera.
+
+**Height** takes a 48-step section. Both depths retain their original
+offsets. Each normal field supplies a slope, integrated outwards from
+the same triangle height at the centre. The crop and the wider check
+each have one alignment for the entire region. Positive height is closer
+to the camera. A missing hit, open boundary or grazing direction stops
+the corresponding normal curve. The body grid is a resampled prediction.
+A plotted step is a distance on the reference plane. Neither curve is
+a new scan.
+
+**Local relief** defaults to eight steps. Use the span menu for four,
+eight or twelve. Subtract the line between
+each curve’s own endpoints so an overall tilt cannot conceal a fine
+fold. The viewer omits incomplete curves. Private, content-addressed
+tiles round heights to micrometres, slopes to nanometres per step and
+angles to hundredths of a degree. Scoring uses unrounded values.
+
+### Where is the lower lid?
+
+Checking the spots against the native photo exposed a labelling error.
+In the original Revised records, `leftUpper` and `rightUpper` mark
+the creases above the eyes. `leftLower` and `rightLower` mark the
+upper lid margins. Those names remain in the frozen measurements for
+replay. Sides refer to the image. The [new audit](h3_relief_profiles.py)
+locates the lower margins using the steep rise in median red across the
+iris boundary at each fixed column, then checks the same 11 vertical
+12-pixel chords at every location. Use **Quality → How much fine relief
+survives?** to jump to each spot.
+
+| Feature | Photo x, y | Body only | Body and crops | Close prediction | Wider check |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Left upper crease | 2675, 847 | 6.88° | 20.06° | 21.30° | 24.36° |
+| Left upper margin | 2675, 870 | 0.75° | 24.65° | 28.04° | 29.33° |
+| Left lower margin | 2675, 918 | 12.47° | 26.44° | 26.61° | 32.48° |
+| Right upper crease | 2976, 845 | 8.85° | 23.19° | 25.23° | 32.94° |
+| Right upper margin | 2976, 869 | 5.34° | 38.18° | 37.99° | 37.01° |
+| Right lower margin | 2976, 916 | 14.25° | 24.87° | 25.98° | 28.48° |
+
+Over 3.49 mm at the left lower margin the mesh dips 0.463 mm below
+the chord. Local slopes give 0.449 mm and wider slopes 0.480 mm.
+The fold survives despite uncertainty in the overall socket slope.
+
+### How much small relief repeats?
+
+Take horizontal and vertical chords on the reserved blocks at the
+close grid spacing. Keep both endpoints and the intervening samples
+inside continuous support in all three exports. A feature counts when
+both aligned normal fields imply at least 0.10 mm relief, agree on
+the sign and differ by at most a factor of two. The mesh passes if it
+matches the wider check in sign and within that same factor. This is
+a loose scale check. Nearby chords overlap. The wider prediction uses
+the same photograph and model. The same test does not prove a specific
+pore or crease is real.
+
+| Region | Span | Repeated chords | Body only | Prior surface | Body and crops |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Face | 1.75 mm | 5,562 | 2,130 | 4,133 | 4,133 |
+| Face | 3.49 mm | 29,439 | 20,899 | 26,501 | 26,498 |
+| Left hand | 1.31 mm | 738 | 36 | 94 | 94 |
+| Left hand | 2.62 mm | 5,585 | 2,888 | 3,261 | 3,268 |
+| Right hand | 1.31 mm | 211 | 82 | 106 | 106 |
+| Right hand | 2.62 mm | 2,558 | 1,725 | 2,170 | 2,170 |
+| Left foot | 1.75 mm | 1,017 | 73 | 329 | 329 |
+| Left foot | 3.49 mm | 16,045 | 13,362 | 14,067 | 14,067 |
+| Right foot | 1.75 mm | 411 | 142 | 231 | 231 |
+| Right foot | 3.49 mm | 12,670 | 11,759 | 11,974 | 12,003 |
+
+The broad adjustment kept the shortest counts stable in each region.
+The [full results](section-checks.json) include twelve-step chords,
+height errors and controls where both predictions are nearly flat.
+On the eight-step face test, 185 of 106,993 quiet chords on the mesh
+have relief of at least 0.10 mm. Body only has 338. The new fit still
+creates some unsupported turns.
 
 ## What moved
 
@@ -114,7 +197,7 @@ and 100 existing measurements under those patches only after checking
 eye position, enclosure and support from both predictions and the body
 camera. Those samples remain outside both scores.
 
-The two lower-lid direction changes rise from 0.75° and 5.34° in the
+The two upper lid margin turns rise from 0.75° and 5.34° in the
 body-only pass to 24.65° and 38.18°. All four lid turns stay within
 0.15° of the preceding front. Seventeen of 26 dark forehead marks still
 coincide with depressions. Treat those as possible colour leakage.
@@ -198,7 +281,9 @@ cache. Keep the earlier mesh when testing the sampling controls.
 ```sh
 .venv/bin/python proof/83-body/h3_shift_review.py --check
 .venv/bin/python proof/83-body/h3_shift_reserve.py --check
+.venv/bin/python proof/83-body/h3_relief_profiles.py --check
 .venv/bin/python proof/83-body/h3_shift_audit.py --check
+.venv/bin/python proof/83-body/h3_front_sections.py --check
 .venv/bin/python proof/83-body/h3_front_sampling.py --check
 .venv/bin/python proof/83-body/h3_front_interval.py --check
 ```
