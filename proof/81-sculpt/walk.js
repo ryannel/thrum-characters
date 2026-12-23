@@ -334,7 +334,11 @@ function checkShift(front,count){
   const p=front.pairs,base=p.fans.scalp.shift
   const trials=['scalp','directpull','framepull','firmer','guardedshift']
   const extra=['shortspan','allspan','multispan','headguard','safespan']
+  const coupled=!!p.fans.hinges?.profiles
+  if(coupled)extra.push('firmspan','hinges')
   const spans=!!p.fans.safespan?.profiles
+  if((coupled&&(!spans||front.choice!=='hinges'))||(!coupled&&front.choice==='hinges'))
+    throw Error('Different shared edge controls')
   if(spans)trials.push(...extra)
   const range=(n,k)=>count(n)&&n<=k
   const ordered=(x,n)=>x?.length===n&&x.every((v,i)=>Number.isFinite(v)&&v>=0&&(!i||x[i-1]<=v))
@@ -354,7 +358,7 @@ function checkShift(front,count){
          !range(q.newSevere,q.severe)||!range(q.resolved,seen-b.normal[2])||
          q.severe-q.newSevere+q.resolved!==seen-b.normal[2]||
          !(q.meanDeg>=0&&q.meanDeg<=q.largestDeg&&q.largestDeg<=180)||
-         (name==='safespan'&&(q.newSevere||q.resolved)))
+         (['safespan','hinges'].includes(name)&&(q.newSevere||q.resolved)))
         throw Error('Different severe normal misses')
     }
     for(const k of ['all','torso','head','hand0','hand1','foot0','foot1']){
@@ -379,7 +383,7 @@ function checkShift(front,count){
        t.inverse!==front.optics.camera.inverse_distance)throw Error('Cross sections belong to a different camera')
     if(spans){
       const b=t.prior
-      if(!t.profiles||b?.choice!=='guardedshift'||b.mesh!==front.balance[b.choice].mesh||
+      if(!t.profiles||b?.choice!==(coupled?'safespan':'guardedshift')||b.mesh!==front.balance[b.choice].mesh||
          b.block!==t.block||b.inverse!==t.inverse||b.photo!==t.photo||
          b.size?.length!==2||b.size.some((v,i)=>v!==t.size[i]))throw Error('Different prior section camera')
     }else if(t.prior)throw Error('No prior surface for this comparison')
@@ -1101,7 +1105,7 @@ export function qualityRecord(q,walk,flow,stage,row,view){
        counts.some((v,i)=>!Number.isInteger(v)||v<0||v>metric.covered||i&&v<counts[i-1]))
       throw Error('Wrong '+field+' audit for '+f.name)
   }
-  return r
+  return flow.front?.pairs?{...r,allThree:flow.front.balance[stage.method].allThree}:r
 }
 
 export function detailScore(q,stage,region){
@@ -1156,7 +1160,7 @@ export function parseWalk(query,flow,checks){
   const aligned=choice(p,'aligned',['0','1'],'0')==='1'
   if(aligned&&(!crop||before||page!=='sculpt'||state.source!=='normal'||!flow.front?.pairs?.fans?.[run]?.crops?.[region]))
     throw Error('A rotated normal needs a matching sculpt and crop')
-  const err=choice(p,'err',['','depth','normal',...(flow.front?.balance?['both']:[]),...(flow.front?.pairs?['pair']:[]),...(flow.front?.pairs?.fans?['fan']:[])],'')
+  const err=choice(p,'err',['','depth','normal',...(flow.front?.balance?['both']:[]),...(flow.front?.pairs?['pair','allThree']:[]),...(flow.front?.pairs?.fans?['fan']:[])],'')
   const band=Number(choice(p,'band',['0','1','2'],'2'))
   const panel=choice(p,'panel',['','quality','details','section'],'')
   const cuts=['frame-x','frame-y','crop-x','crop-y']

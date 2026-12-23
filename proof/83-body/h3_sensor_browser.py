@@ -224,10 +224,24 @@ def verify(browser):
         p.locator("#area").click()
         ready()
         if first=="profile-study":
+            p.get_by_role("button",name="All three",exact=True).click()
+            ready()
+            assert query()["err"]=="allThree" and query()["region"]=="hand1"
+            copy_and_open()
+            quality = json.loads(Path(__file__).with_name("profile-checks.json").read_bytes())
+            part = quality["fans"][pins[first]["choice"]]["shift"]["parts"]["hand1"]
+            assert f'{part["success"]:,} of {part["valid"]:,}' in p.locator("#resultInfo").get_attribute("title")
+            for index in (1,2,0):
+                p.locator("#threshold button").nth(index).click()
+                ready()
+                assert int(query().get("band",2))==index
+            p.locator("#area").click()
+            ready()
+            assert "Unexpected bumps" in p.locator("#inspectBody").inner_text()
             p.get_by_role("button",name="Finger section",exact=True).click()
             ready()
             assert query()["cut"]=="crop-x-fine" and query()["region"]=="hand0"
-            assert query()["aligned"]=="1" and query()["run"]=="safespan"
+            assert query()["aligned"]=="1" and query()["run"]==pins[first]["choice"]
             copy_and_open()
             view = p.locator("#inspectBody")
             assert "Prior sculpt" in view.locator(".sectionKey").inner_text()
@@ -237,7 +251,8 @@ def verify(browser):
                 for mark in p.locator(".sectionGuide:visible").all():
                     b = mark.bounding_box()
                     assert b["x"]+b["width"]<=panel["x"],(width,b,panel)
-            assert "+0.012 mm" in view.inner_text() and "+0.213 mm" in view.inner_text()
+            for label in ("+0.063 mm","+0.130 mm","+0.213 mm","+0.233 mm"):
+                assert label in view.inner_text(),view.inner_text()
             p.keyboard.press("Escape")
             p.wait_for_function("() => !location.search.includes('panel=')")
             p.locator("#area").click()
@@ -246,6 +261,14 @@ def verify(browser):
             for width in (320,390,1220):
                 p.set_viewport_size(dict(width=width,height=925))
                 assert p.locator("#inspector").evaluate("e => e.scrollWidth <= e.clientWidth+1"),width
+            choose("profile-base")
+            p.get_by_role("button",name="Finger section",exact=True).click()
+            ready()
+            assert query()["run"]=="safespan" and "+0.012 mm" in view.inner_text()
+            p.keyboard.press("Escape")
+            p.wait_for_function("() => !location.search.includes('panel=')")
+            p.locator("#area").click()
+            ready()
             choose("shift-study")
         p.get_by_role("button",name="Direct pull",exact=True).click()
         ready()

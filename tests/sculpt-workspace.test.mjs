@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {checkRecord,workflow,nativeFrame,parseWalk,walkURL,pickStep,pickCamera,
   fitView,changePage,focusTargets,followRegion,prediction,displayPrediction,zoomAt,firstStep,traceCamera,
   cropRecord,cropPlacement,qualityRecord,detailScore,selectedMap,probeView,coverView,studyView,frontStops,shownStop} from '../proof/81-sculpt/walk.js'
-import {errorPixels,probe,sectionSamples,sectionGrid,sectionLocation,sectionRelief,traceNormals}
+import {errorPixels,jointWindow,probe,sectionSamples,sectionGrid,sectionLocation,sectionRelief,traceNormals}
   from '../proof/81-sculpt/overlay.js'
 import {viewport} from '../proof/81-sculpt/state.js'
 
@@ -313,6 +313,33 @@ test('diagnostic bytes preserve direction and count misses at every tolerance',(
   assert.deepEqual(inspect(q),rec)
   for(const damage of [{run:'ten'},{report:hash(6)},{depthMm:[1,5,21]},{steps:{}}])
     assert.throws(()=>inspect({...q,...damage}))
+})
+
+test('joint map keeps impossible readings separate from depth and normal misses',()=>{
+  // All pass, depth only, normal only, both, incompatible and missing.
+  const a=Uint8Array.of(4,5,8,9,9,2,0),b=Uint8Array.of(4,4,4,5,9,2,0)
+  const record={valid:6,depth:[2,5,5],normal:[2,5,5],repeat:[3,5,5],
+    pair:[2,5,5],allThree:[1,5,5],conflicts:[1,0,0]}
+  const frame={valid:6,covered:5,agreeing:5}
+  const score={depth:frame,angle:frame,missed:1,outside:0}
+  const map=(k=0,edit={})=>errorPixels(a,{...record,...edit},score,'allThree',k,b)
+  const rgb=(data,i)=>Array.from(data.slice(4*i,4*i+3))
+  const strict=map(),loose=map(1)
+  for(const [i,tint] of [[109,138,143],[255,197,72],[164,120,255],[251,249,245],[255,92,95],[67,198,255]].entries()){
+    assert.deepEqual(rgb(strict,i),tint)
+    if(i<5)assert.deepEqual(rgb(loose,i),rgb(strict,0))
+  }
+  const labels=['All pass','Depth miss','Normal miss','Depth and normal miss','Depths incompatible','Missing surface']
+  for(const [i,label] of labels.entries())
+    assert.ok(probe(a,[1,7],(i+.5)/7,.5,b,0,'allThree').startsWith(label))
+  assert.throws(()=>map(0,{allThree:[2,5,5]}))
+  assert.throws(()=>map(0,{pair:[1,5,5]}))
+  const local={box:[1,0,6,1],valid:5,missed:1,pair:[1,4,4],both:[0,4,4]}
+  const crop=r=>jointWindow(a,b,[1,7],r)
+  assert.deepEqual(crop(local).allThree,[0,4,4])
+  assert.throws(()=>crop({...local,valid:4}))
+  assert.throws(()=>crop({...local,box:[1,0,8,1]}))
+  assert.throws(()=>crop({...local,pair:[2,4,4]}))
 })
 
 test('the two-depth map separates joint misses and contradictory observations',()=>{

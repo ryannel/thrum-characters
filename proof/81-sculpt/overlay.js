@@ -57,16 +57,16 @@ export function difference(foreground,projected){
 // proof/83-body/h3_review_quality.py from a reopened GLB. Never estimate an
 // error by comparing two colourised previews or a filtered WebGL screenshot.
 export function errorPixels(codes,record,score,field,band,repeated=null){
-  const pair=field==='pair',fan=field==='fan',windowCheck=field==='normal'&&record.directions
+  const joint=field==='allThree',pair=field==='pair'||joint,fan=field==='fan',windowCheck=field==='normal'&&record.directions
   const maxCode=windowCheck?132:fan?19:35
   let available=0,held=0,confirmed=0,resolved=0
-  if(!['depth','normal','both','pair','fan'].includes(field)||![0,1,2].includes(band)||
+  if(!['depth','normal','both','pair','allThree','fan'].includes(field)||![0,1,2].includes(band)||
      (pair||fan||windowCheck)&&repeated?.length!==codes.length)
     throw Error('Invalid comparison band')
   const colors=[[12,19,23],[255,144,74],[67,198,255],[49,59,64],
-    [109,138,143],[255,92,95],[164,120,255],[255,197,72]]
+    [109,138,143],[255,92,95],[164,120,255],[255,197,72],[251,249,245]]
   const rgba=new Uint8ClampedArray(codes.length*4)
-  let missed=0,outside=0,count=0,agree=0,inRange=0,inAngle=0,inRepeat=0,conflicts=0,anyCorner=0
+  let missed=0,outside=0,count=0,agree=0,inRange=0,inAngle=0,inRepeat=0,conflicts=0,paired=0,anyCorner=0
   for(let i=0;i<codes.length;i++){
     const value=codes[i],bits=value-4
     let c=value
@@ -91,10 +91,12 @@ export function errorPixels(codes,record,score,field,band,repeated=null){
         if(conflict)conflicts++
         if(range&&repeat){
           if(conflict)throw Error('Conflicting depths cannot both pass')
-          agree++
+          paired++
+          if(!joint||angle)agree++
         }
-        // Keep the map simple. Red is impossible, amber can still improve.
-        c=conflict?5:range&&repeat?4:7
+        // A conflict takes precedence irrespective of direction. On compatible
+        // rays, separate range, direction and simultaneous failures.
+        c=conflict?5:range&&repeat?(joint&&!angle?6:4):joint&&!angle?8:7
       }else if(windowCheck){
         // Keep the original pass metric. Violet distinguishes a whole-frame
         // miss that passes the aligned wider and tight crop checks together.
@@ -129,7 +131,7 @@ export function errorPixels(codes,record,score,field,band,repeated=null){
     record[name][band]!==n||record[name][2]!==metric.agreeing
   if(field!=='normal'&&mismatch('depth',score.depth,inRange)||
      field!=='depth'&&mismatch('normal',score.angle,inAngle)||agree!==record[field]?.[band]||
-     pair&&(inRepeat!==record.repeat?.[band]||conflicts!==record.conflicts?.[band])||
+     pair&&(inRepeat!==record.repeat?.[band]||conflicts!==record.conflicts?.[band]||paired!==record.pair?.[band])||
      windowCheck&&(available!==windowCheck.available||held!==windowCheck.held||
        confirmed!==windowCheck.confirmed?.[band]||resolved!==windowCheck.resolved?.[band])||
      fan&&anyCorner!==record.anyCorner?.[band]||missed!==score.missed||outside!==score.outside)
@@ -155,10 +157,40 @@ async function samples(src,shape,binary){
   return mask
 }
 
+// The per-window records predate the joint map. Evaluate the same integer
+// centres in both registered byte maps, including misses in the denominator.
+export function jointWindow(codes,repeat,[h,w],area){
+  const [x0,y0,x1,y1]=area.box
+  if(!(x0>=0&&y0>=0&&x1<=w&&y1<=h&&x0<x1&&y0<y1&&area.box.every(Number.isInteger))||
+      codes.length!==w*h||repeat.length!==w*h)throw Error('Invalid joint window')
+  const allThree=[0,0,0],pair=[0,0,0],both=[0,0,0]
+  let valid=0,missed=0
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
+    const i=y*w+x,a=codes[i]-4,b=repeat[i]-4
+    if(a<0){
+      if(a===-2){valid++;missed++}
+      continue
+    }
+    valid++
+    const depth=a&3,normal=(a>>2)&3,mean=b&3
+    for(let k=depth;k<3;k++){
+      if(normal<=k)both[k]++
+      if(mean<=k){
+        pair[k]++
+        if(normal<=k)allThree[k]++
+      }
+    }
+  }
+  if(valid!==area.valid||missed!==area.missed||
+      pair.some((n,k)=>n!==area.pair[k]||both[k]!==area.both[k]))
+    throw Error('Joint window and measured counts disagree')
+  return {...area,allThree}
+}
+
 export async function diagnostic(src,frame,record,score,field,band,second=null){
   const [codes,repeated]=await Promise.all([
     samples(src,frame.shape,false),
-    ['pair','fan'].includes(field)||field==='normal'&&record.directions?samples(second,frame.shape,false):null
+    ['pair','allThree','fan'].includes(field)||field==='normal'&&record.directions?samples(second,frame.shape,false):null
   ])
   const rgba=errorPixels(codes,record,score,field,band,repeated)
   const extra=field==='fan'?record.fanImage:field==='normal'?record.directions?.image:record.pairImage
@@ -186,6 +218,12 @@ export function probe(codes,[h,w],u,v,repeated=null,band=0,field='pair'){
     }
     if(field==='fan'){
       return 'Best '+angles[(second>>2)&3]+' · First '+angles[(bits>>2)&3]+' · Worst '+angles[second&3]
+    }
+    if(field==='allThree'){
+      const depth=Math.max(bits&3,second&3)>band,normal=((bits>>2)&3)>band
+      const why=((second>>2)&3)>band?'Depths incompatible':depth?
+        (normal?'Depth and normal miss':'Depth miss'):normal?'Normal miss':'All pass'
+      return why+' · First '+distance+' · Mean '+bins[second&3]+' · Normal '+angles[(bits>>2)&3]
     }
     return 'Original '+distance+' · Mean '+bins[second&3]+
       (((second>>2)&3)>band?' · Readings >'+[2,10,40][band]+' mm apart':'')

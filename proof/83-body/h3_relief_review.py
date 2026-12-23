@@ -4,6 +4,7 @@ from functools import partial
 from pathlib import Path
 
 import h3_relief_fit as fit
+from depth.integration import hinges
 from h3_shift_review import diagonal,control,read,HERE,front,atomic,encode,digest,LABELS as PREVIOUS
 
 PIN = "profile-fit.json"
@@ -13,6 +14,8 @@ LABELS = {
     "multispan": ("Three spans", "Fit three spans on hands and feet. Keep the entire face fixed and keep the open edges intact."),
     "headguard": ("Guarded face", "Include the face. Keep all incident planes fixed at a disputed original normal."),
     "safespan": ("Guarded folds", "Fit three spans on hands and feet. Freeze the face, all cuts and every triangle at a disputed original normal."),
+    "firmspan": ("Firmer normals", "Put more weight on the shortest bends and on reliable body normals. Compare the secondary turns."),
+    "hinges": ("Shared edges", "Keep the firmer constraints. Compare the change of slope across each interior edge to the close prediction."),
 }
 
 
@@ -25,7 +28,7 @@ def compare():
     for key in PREVIOUS:
         extra[key] = anchor if key=="guardedshift" else control(study,"shift",key)[0]
     model = fit.relief
-    modules = (fit,model,model.pinned,model.projective,model.sampled,model.sampled.fan,
+    modules = (fit,model,hinges,model.pinned,model.projective,model.sampled,model.sampled.fan,
                model.range_shift,model.range_shift.patches)
     code = [Path(__file__),*[Path(t.__file__) for t in modules],
             HERE/"h3_review_detail.py",HERE/"h3_range_balance.py",HERE/"h3_fan_fit.py"]
@@ -33,7 +36,7 @@ def compare():
     for key,label in LABELS.items():
         generate = partial(fit.solve,study,mesh,marks,key)
         extra[key] = study.build(key,label,study.contact,generate,sig)
-    return study.compare(keep,extra,dict.fromkeys([*keep,*extra],study.contact),"safespan")
+    return study.compare(keep,extra,dict.fromkeys([*keep,*extra],study.contact),"hinges")
 
 
 if __name__=="__main__":

@@ -1,7 +1,7 @@
 """Known signed ridges, occlusions and colour leakage for the relief experiment."""
 import numpy as np
 
-from h3_relief_fit import relief,face_geometry
+from h3_relief_fit import METHODS,relief,face_geometry
 from depth.section import Portrait
 
 
@@ -47,8 +47,8 @@ def score(k):
                     errorUm=round(float(np.sqrt(((a-b)**2).mean())*1.e6),4),
                     falseUm=round(float(abs(a).max()*1.e6),4))
     out = dict(start=measure(base))
-    for label,opts in (("shortspan",dict(spans=((2,1.),))),("multispan",{}),("safespan",dict(limit=10.))):
-        ids,z,_ = relief.adjust(**job,**opts)
+    for label in ("shortspan","multispan","safespan","firmspan","hinges"):
+        ids,z,_ = relief.adjust(**job,**METHODS[label])
         fitted = base.copy()
         fitted.ravel()[ids] = z
         out[label] = measure(fitted)

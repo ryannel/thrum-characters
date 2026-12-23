@@ -38,12 +38,15 @@ STAGES = (("coupled","paired"),("jaw","follow"),("confirmed","bounded"),("edge",
           ("line","lines"),("fan","cycle"),("diagonal","corner"),("tangent","tangent"),
           ("grazing","protect"),("neck","adaptive"),("chin","inset"),("broad","shared"),("web","web"),
           ("perimeter","perimeter"),("arc","arcs"),("patch","headrange"),("opening","opening"),
-          ("scalp","scalp"),("shift","guardedshift"),("profile","safespan"))
+          ("scalp","scalp"),("shift","guardedshift"),("profile","hinges"))
 
 
 def stages(through):
     if through is None:
         return STAGES
+    if through=="safespan":
+        # The two final fits share a parent. Never apply both in sequence.
+        return (*STAGES[:-1],("profile","safespan"))
     for i,(_,key) in enumerate(STAGES):
         if key==through:
             return STAGES[:i+1]
@@ -186,7 +189,7 @@ def assemble(studio,check,*,compare_average=False,through="tangent"):
 
 def refine(studio,check,mesh,marks,span,through):
     """Continue an exported tangent front, including on the reserved-offset run."""
-    for _,name in STAGES[len(stages("tangent")):]:
+    for _,name in stages(through)[len(stages("tangent")):]:
         if name=="protect":
             job = steep.solve(studio,mesh,marks,steep.patch(studio,mesh),name)
         elif name=="adaptive":
@@ -209,7 +212,7 @@ def refine(studio,check,mesh,marks,span,through):
             job = crown.solve(studio,mesh,marks,crown.region(studio,mesh,marks),name)
         elif name=="guardedshift":
             job = shift.solve(studio,mesh,marks,shift.region(studio,mesh),name)
-        elif name=="safespan":
+        elif name in ("safespan","hinges"):
             job = folds.solve(studio,mesh,marks,name)
         else:
             raise ValueError("No fit for "+name)
@@ -244,7 +247,7 @@ def check_saved(through=None):
 
 def report(target,through=None):
     print(target)
-    selected = HERE/(stages(through)[-1][0]+"-study.json")
+    selected = HERE/("profile-base.json" if through=="safespan" else stages(through)[-1][0]+"-study.json")
     if selected.is_file():
         f = read(selected)
         if f["methods"][f["choice"]]["mesh"]==target.name:
@@ -278,7 +281,8 @@ if __name__=="__main__":
     actions.add_argument("--check",action="store_true",help="Verify the saved mesh and measurements without rebuilding.")
     actions.add_argument("--fresh",action="store_true",help="Recompute all depth fits with an empty temporary cache.")
     actions.add_argument("--plan",action="store_true",help="List the selected stages without fitting or writing a surface.")
-    cli.add_argument("--through",choices=["scalp","guardedshift","safespan"],help="Stop at the crown, broad range adjustment or hand and foot folds.")
+    cli.add_argument("--through",choices=["scalp","guardedshift","safespan","hinges"],
+                     help="Stop at the crown, broad range adjustment, prior guarded folds or shared edges.")
     args = cli.parse_args()
     if args.plan:
         print("Revised front · offline · no new predictions\n"+" → ".join(k for _,k in stages(args.through)))

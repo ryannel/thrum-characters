@@ -11,8 +11,10 @@ from depth.section import outward
 from depth.integration import relief, pinned
 
 REGIONS = ("hand0","hand1","foot0","foot1")
+FIRM = dict(limit=10.,normal_gain=5.,falloff=8.,spans=((2,3.),(4,.25),(6,.1)))
 METHODS = dict(shortspan=dict(spans=((2,1.),)),allspan={},multispan={},
-               headguard=dict(limit=10.),safespan=dict(limit=10.))
+               headguard=dict(limit=10.),safespan=dict(limit=10.),firmspan=FIRM,
+               hinges=dict(FIRM,coupling=2.))
 
 
 def solve(study,mesh,marks,method):

@@ -10,7 +10,9 @@ from tests.test_body_sensor import camera,plane
 with study_imports():
     import h3_relief_controls as controls
     import h3_profile_offsets as offsets
-    from depth.integration import relief,projective
+    import h3_profile_density as density
+    from sculpt.surface import Surface
+    from depth.integration import relief,projective,hinges
 
 
 class ProfileEquations(unittest.TestCase):
@@ -128,3 +130,78 @@ class ProfileEquations(unittest.TestCase):
         left = abs(C)@(x<32)
         right = abs(C)@(x>32)
         self.assertFalse(((left>1.e-6)&(right>1.e-6)).any())
+
+
+class AdjacentSlopes(unittest.TestCase):
+    def test_subdivision_adds_neither_observations_nor_known_relief(self):
+        for k in (0.,.34):
+            job,_,_ = controls.fixture(k)
+            active = density.interior(job)
+            cam = job["cam"]
+            xyz = cam.unproject(job["chart"])
+            mesh = Surface(xyz,job["faces"],np.zeros(len(active)))
+            refined,task = density.subdivide(mesh,job,active)
+            self.assertGreater(len(refined.xyz),len(xyz))
+            self.assertFalse(task["measured"][len(xyz):].any())
+            np.testing.assert_array_equal(task["measured"][:len(xyz)],job["measured"])
+            np.testing.assert_array_equal(refined.xyz[:len(xyz)],xyz)
+            # New midpoints still lie on an original triangle. Test digital
+            # coordinates directly, including the perspective denominator.
+            data = task["chart"][len(xyz):]
+            x,y = np.rint(2*data[:,:2]).astype(int).T
+            ids = np.arange(len(active)).reshape(job["field"].shape[:2])
+            i,j = ids[y//2,(x+1)//2],ids[(y+1)//2,x//2]
+            w = projective.coordinates(cam,job["chart"][:,2])
+            np.testing.assert_allclose(projective.coordinates(cam,data[:,2]),.5*(w[i]+w[j]),
+                                       rtol=0.,atol=.00002)
+
+    def test_exact_on_quadratic_log_heights_in_both_cameras(self):
+        # The trapezoid rule is exact for each linear slope, including
+        # on edges whose opposite vertex projects beyond the segment.
+        y,x = np.indices((12,12))
+        xy = np.array([[1.,2.],[5.,2.],[2.,5.],[9.,3.]])
+        tri = np.array([[0,2,1],[1,2,3]])
+        for k in (0.,.34):
+            cam = camera(k)
+            h = .07+.000025*(x**2-.7*x*y+.3*y**2)
+            dx = .000025*(2.*x-.7*y)
+            dy = .000025*(.6*y-.7*x)
+            nz = 1.-k*((x-cam.center[0])*dx+(y-cam.center[1])*dy)
+            norm = relief.unit(np.stack([-cam.scale*dx,cam.scale*dy,nz],axis=2))
+            u,v = xy.astype(int).T
+            log = h[v,u]
+            z = -np.expm1(-k*log)/k if k else log
+            start = projective.coordinates(cam,z)
+            matrix,_ = projective.coefficients(xy,tri,cam)
+            planes = projective.normals(matrix,start[tri])[0]
+            A,b = hinges.rows(cam,xy,tri,norm,planes)
+            self.assertEqual(A.shape,(1,4))
+            np.testing.assert_allclose(A@start,b,atol=1.e-10)
+            changed = start.copy()
+            changed[-1] += .2
+            self.assertGreater(float(abs((A@changed-b)[0])),.01)
+            norm[2,1] = 0.
+            self.assertEqual(hinges.rows(cam,xy,tri,norm,planes)[0].shape,(0,4))
+
+    def test_interior_edges_only(self):
+        f = np.array([[0,2,1],[1,2,3],[3,2,4]])
+        i,j,k,l,a,b = hinges.pairs(f,5)
+        self.assertEqual(set(zip(i,j)),{(2,1),(2,3)})
+        for edge in zip(i,j,k,l,a,b):
+            x,y,p,q,t,u = edge
+            self.assertEqual(set(f[t]),{x,y,p})
+            self.assertEqual(set(f[u]),{x,y,q})
+        self.assertFalse(hinges.pairs(f[:1],5)[0].size)
+        for bad in (f[[0,1,1]],np.array([[0,2,1],[2,1,3]]),np.array([[0,0,1]])):
+            with self.assertRaises(ValueError):
+                hinges.pairs(bad,5)
+
+    def test_constraint_gains_and_known_shape(self):
+        job,_,_ = controls.fixture()
+        for bad in (dict(coupling=-.1),dict(normal_gain=np.nan),dict(falloff=0.)):
+            with self.assertRaises(ValueError):
+                relief.adjust(**job,**bad)
+        report = controls.score(.34)
+        self.assertGreater(report["hinges"]["ratio"],.7)
+        self.assertLess(report["hinges"]["errorUm"],report["firmspan"]["errorUm"])
+        self.assertGreater(report["hinges"]["falseUm"],140.)

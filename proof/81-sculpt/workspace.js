@@ -1,6 +1,6 @@
 import {cameraRole,clamp,viewport} from './state.js'
 import {scene,legends} from './scene.js'
-import {diagnostic,probe,sectionGrid,sectionSamples,sectionRelief} from './overlay.js'
+import {diagnostic,jointWindow,probe,sectionGrid,sectionSamples,sectionRelief} from './overlay.js'
 import {pages,pageLabel,digest,workflow,checkRecord,nativeFrame,qualityRecord,detailScore,parseWalk,walkURL,prediction,displayPrediction,crops,cropRecord,cropPlacement,
   fitView,pickStep,pickCamera,changePage,zoomAt,focusTargets,followRegion,firstStep,traceCamera,selectedMap,probeView,coverView,studyView,frontStops,shownStop} from './walk.js'
 
@@ -265,7 +265,8 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   const inspect=()=>stops&&!inputs()&&flow.run===front.choice
   let allTrials=false
   const priorFit=front?.sections?.prior?.choice
-  const focused=priorFit?[priorFit,'shortspan','allspan','multispan','headguard',front.choice]:
+  const coupled=front?.choice==='hinges'
+  const focused=coupled?['guardedshift',priorFit,'firmspan',front.choice]:priorFit?[priorFit,'shortspan','allspan','multispan','headguard',front.choice]:
     stops?['scalp','directpull','framepull','firmer','guardedshift']:front?.overlap?['protect','continuous','separate']:
     front?.pairs?.fans?.opening?.scalp?['opening','capplanes','captaut','capturn','scalp']:
     front?.pairs?.fans?.headrange?.opening?['headrange','rimfree','rimtight','rimdepth','rimforce','opening']:
@@ -309,6 +310,8 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   if(front?.pairs){
     metricNames.pair='Two depths'
     limits.pair=limits.depth
+    metricNames.allThree='Depths and normal'
+    limits.allThree=limits.both
   }
   if(front?.pairs?.fans){
     metricNames.fan='Adjacent triangles'
@@ -320,7 +323,12 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   function localScore(t=stage()){
     const table=front&&s.before&&t.method===(s.versus||'previous')?priorQuality:quality
     const r=table?.windows?.[t.build]?.[frame().name]?.[s.region]
-    return r?.valid?r:null
+    if(!r?.valid)return null
+    if(s.err==='allThree'){
+      const joint=errors[t.build===stage().build?1:0]?.window
+      return joint?.box===r.box?joint:null
+    }
+    return r
   }
   const tag=view=>view===1?'Hollow front':view===count?'Closed shell':'Open surface'
   const usage=()=>front?'Trial':({Locked:'Locked',Withheld:'Check photo','Later step':'Later step',Landmarks:'Landmarks','Shape guide':'Shape guide'})[cameraRole(current,s.v)]
@@ -536,6 +544,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       sensor()&&s.field==='normal'?'Camera normals · red faces left':
       s.err==='fan'?'Teal all pass · Gold mixed · Red none pass · Blue missing':
       s.err==='pair'?'Red incompatible · Gold miss · Teal both pass · Blue missing':
+      s.err==='allThree'?'Red incompatible · Gold depth · Violet normal · White both · Blue missing · Teal pass':
       s.err==='both'?'Red depth · Gold normal · Purple both · Blue missing · Teal pass':
       s.err==='depth'?'Red closer · Purple farther · Blue missing · Orange outside':
       s.err==='normal'&&front?.pairs?.fans?.[flow.run]?.directions?'Violet miss passes both crops · Gold other miss · Blue missing':
@@ -876,7 +885,8 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         }
         const m=s.err||(s.mode==='depth'?'depth':'normal')
         const i=s.err?s.band:0
-        b.lastChild.textContent=areaText(r[m][i]/r.valid)+' ≤ '+limits[m][i]
+        const matches=m==='allThree'?front.balance[name].allThree:r[m]
+        b.lastChild.textContent=areaText(matches[i]/r.valid)+' ≤ '+limits[m][i]
         b.lastChild.title='Whole front · '+m+' agreement'
         // A whole-body percentage can be identical to two decimals while
         // a small feature changes substantially. Use the local test in the
@@ -1143,9 +1153,12 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       if(s.err){
         const compare=async (i,step,record)=>{
           const r=qualityRecord(front&&i===0?other:qa,s.walk,flow,step,record,s.v)
+          const area=(front&&i===0?other:qa).windows?.[step.build]?.[f.name]?.[s.region]
+          const joint=s.err==='allThree'
           maps[i]=await diagnostic(data(r.image),f,r,record.stats.views[f.name],s.err,s.band,
-            s.err==='pair'?data(r.pairImage):s.err==='fan'?data(r.fanImage):
+            ['pair','allThree'].includes(s.err)?data(r.pairImage):s.err==='fan'?data(r.fanImage):
             s.err==='normal'&&r.directions?data(r.directions.image):null)
+          if(joint&&area?.valid)maps[i].window=jointWindow(maps[i].codes,maps[i].repeated,f.shape,area)
         }
         jobs.push(compare(1,stage(),current))
         if(s.before)jobs.push(compare(0,baseline(),parent))
@@ -1275,6 +1288,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       el(b,'small',({depth:'Where the surface is too close or too far away',
         normal:'Where triangle directions differ from the prediction',
         both:'Depth and direction at the same point',
+        allThree:'Both depths and the normal at each point, with incompatible depths in red',
         fan:'Compare all triangles that meet at each sample',
         pair:'Where the original depth and repeated mean disagree'})[k])
     }
@@ -2373,13 +2387,15 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     const box=el(root,'details',null,'coverCheck')
     el(box,'summary','How much fine relief survives?')
     el(box,'p','Each counted fold bends the same way as the wider prediction and measures between half and twice its height. Sides refer to the photo.')
-    if(priorFit)el(box,'p','Prior is the Body and crops fit. Now adds detail on the hands and feet. The face stays fixed.')
+    if(priorFit)el(box,'p',coupled?
+      'Prior uses Guarded folds. Now compares the slopes of neighbouring triangles on both hands and feet. The face stays fixed.':
+      'Prior is the Body and crops fit. Now adds detail on the hands and feet. The face stays fixed.')
     const grid=el(box,'table',null,'accuracy')
     const row=el(el(grid,'thead'),'tr')
     for(const text of ['Area','Span',...(priorFit?['Body','Prior','Now']:['Body only','With crops'])])el(row,'th',text)
     for(const [key,name] of Object.entries({head:'Face',hand0:'Left hand',hand1:'Right hand',foot1:'Left foot',foot0:'Right foot'})){
       const r=regions[key]
-      for(const size of [4,8]){
+      for(const size of [4,8,12]){
         const line=el(grid,'tr'),v=r.spans[size]
         el(line,'th',size===4?name:'')
         el(line,'td',(size*r.pitchMm).toFixed(2)+' mm')
@@ -2429,6 +2445,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       info(open,'No surface hit',number(a.missing))
     }
     const tools=el(open,'nav',null,'bands')
+    button(tools,'All three',()=>jump(flow.run,{mode:'errors',err:'allThree',band:0,source:'depth'}))
     button(tools,'Two depths',()=>jump(flow.run,{mode:'errors',err:'pair',band:0,source:'depth'}))
     button(tools,'Normals',()=>jump(flow.run,{mode:'errors',err:'normal',band:0,source:'normal'}))
     button(tools,'Worst depth',()=>jump(front.choice,stops.find(t=>t.id==='error').view))
@@ -2443,7 +2460,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       const row=front.methods[run]
       const line=el(table,'tr')
       if(run===flow.run)line.setAttribute('aria-current','step')
-      const b=button(el(line,'th'),run===(priorFit||'scalp')?'Prior surface':row.label,()=>jump(run))
+      const b=button(el(line,'th'),!coupled&&run===(priorFit||'scalp')?'Prior surface':row.label,()=>jump(run))
       b.title=row.note
       for(const field of ['depth','normal','both']){
         const label=areaText(row[field][s.band]/row.valid)
@@ -2453,13 +2470,39 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       }
     }
     el(root,'h3','Why keep '+chosen+'?')
-    el(root,'p',priorFit?'The three spans restore some small bends on the hands and feet. The face and open edges stay fixed. All estimates use the same photograph.':
+    el(root,'p',coupled?'The shared edges fit retains more short bends than the guarded fit. Firmer normals improve the body score but add more bumps on nearly flat areas. The face and open edges stay fixed.':
+      priorFit?'The three spans restore some small bends on the hands and feet. The face and open edges stay fixed. All estimates use the same photograph.':
       'The fit changes broad depth while limiting changes to the normals in the face, hands and feet. Every close-up comes from the same photograph.')
     const face=t=>t.wide.head.aligned.within
     const pair=(x,y)=>number(x)+' → '+number(y)
-    info(root,'Both depths and normals',pair(base.parts.all.success,pick.parts.all.success))
-    info(root,'Withheld depth and normal',pair(base.held.both,pick.held.both))
-    if(priorFit){
+    if(!coupled){
+      info(root,'Both depths and normals',pair(base.parts.all.success,pick.parts.all.success))
+      info(root,'Withheld depth and normal',pair(base.held.both,pick.held.both))
+    }
+    if(coupled){
+      const areas=['hand0','hand1','foot0','foot1']
+      const total=f=>areas.reduce((n,k)=>n+f(k),0)
+      const regions=front.sections.profiles.regions
+      const runs=[priorFit,'firmspan',front.choice]
+      const grid=el(root,'table',null,'accuracy'),header=el(el(grid,'thead'),'tr')
+      for(const label of ['Matches','Guarded','Firmer','Shared'])el(header,'th',label)
+      const body=el(grid,'tbody')
+      function scores(label,measure){
+        const line=el(body,'tr')
+        el(line,'th',label)
+        for(const run of runs)el(line,'td',number(measure(run)))
+      }
+      scores('Both depths + normal',run=>shift(run).parts.all.success)
+      scores('Reserved pair + normal',run=>shift(run).held.both)
+      scores('Normal within 10°',run=>front.balance[run].normal[1])
+      scores('Wider grid turns',run=>total(k=>shift(run).wide[k].repeated.within2))
+      for(const [steps,label] of [[4,'Short'],[8,'Medium'],[12,'Long']]){
+        scores(label+' folds',run=>total(k=>regions[k].spans[steps].methods[run].similar))
+      }
+      scores('Unexpected bumps ↓',run=>total(k=>regions[k].spans[4].methods[run].strongOnQuiet))
+      el(root,'p','The first three rows cover the whole front. The rest cover the hands and feet. Some medium and long folds get worse. The last row counts short bends of at least 0.1 mm where both crops predict less than 0.025 mm. Lower is better there.')
+      info(root,'Extra misses over 25°',number(front.pairs.fans[front.choice].profiles.newSevere))
+    }else if(priorFit){
       const fans=front.pairs.fans
       const angular=key=>front.balance[key].normal[1]
       info(root,'Normals within 10°',pair(angular(priorFit),angular(front.choice)))
@@ -2783,7 +2826,8 @@ export async function workspace(query,fail,qualityPin,projects=[]){
             info(section,'Within '+limits[s.err][i],areaText(value/area.valid))
           el(root,'p','This rectangle follows the saved crop. Other visible surfaces in it count too. Panning and zooming keep this sample fixed. Choose Fit for the whole frame.')
         }
-        el(root,'p','Grey marks rays within tolerance. Dark edges have no valid prediction. The colours compare the first visible triangle with the registered numerical target.')
+        if(s.err==='allThree')el(root,'p','Red means no single height can fit both readings at this tolerance. Among compatible readings, gold misses depth, violet misses direction and white misses both. Blue marks a missing surface. Teal passes all three tests.')
+        else el(root,'p','Grey marks rays within tolerance. Dark edges have no valid prediction. The colours compare the first visible triangle with the registered numerical target.')
       }
     }
     const photo=source(),camera=panel('Source · '+longName(f.name))

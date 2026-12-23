@@ -37,7 +37,7 @@ def audit(pin,profile,reserve):
     if result["fans"][pin["choice"]]["profiles"]["newSevere"]:
         raise ValueError("New severe normal misses")
     result["controls"] = dict(plane=score(0.),portrait=score(.34))
-    return result,prior.publish(paper,profile,read(HERE/"shift-study.json"))
+    return result,prior.publish(paper,profile,read(HERE/"profile-base.json"))
 
 
 def main():
@@ -49,7 +49,7 @@ def main():
     args = cli.parse_args()
     base = HERE if args.check else front.DEST
     pin = read(base/PIN)
-    if pin["choice"]!="safespan" or (args.check and args.resume):
+    if pin["choice"]!="hinges" or (args.check and args.resume):
         cli.error("Use the guarded selection and recompute sections when checking")
     methods = (*SURFACES,*LABELS)
     profile = read(base/SIGNED) if args.resume else measure(pin,methods)

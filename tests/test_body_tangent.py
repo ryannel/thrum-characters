@@ -68,6 +68,15 @@ class DirectionTransfer(unittest.TestCase):
         with self.assertRaises(ValueError):
             excess(flat,flat,cut,use)
 
+    def test_the_two_final_fits_share_a_parent(self):
+        parent = replay.stages("guardedshift")
+        current,previous = replay.stages(None),replay.stages("safespan")
+        self.assertEqual(current,replay.stages("hinges"))
+        self.assertEqual((*parent,("profile","hinges")),current)
+        self.assertEqual((*parent,("profile","safespan")),previous)
+        with self.assertRaises(ValueError):
+            replay.stages("firmspan")
+
     def test_replay_checks_each_export_against_the_frozen_mesh(self):
         xyz = np.array([[0.,0.,0.],[1.,0.,0.],[0.,1.,0.]])
         mesh = Surface(xyz,np.array([[0,1,2]]),np.zeros(3))

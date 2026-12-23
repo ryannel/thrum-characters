@@ -174,7 +174,6 @@ def local_equations(C,target,start,ids):
     return part,target-C@start+part@start[ids]
 
 
-
 def active_region(chart,edge,C,shape):
     """Keep the original cut and a two-pixel collar on both banks."""
     h,w = shape
@@ -213,12 +212,16 @@ def disputed(faces,planes,measured,normal,limit):
 
 
 def adjust(cam,chart,faces,planes,field,normal,measured,first,repeat,scale,*,
-           spans=((2,1.),(4,.25),(6,.1)),strength=.35,pull=.12,limit=None):
+           spans=((2,1.),(4,.25),(6,.1)),strength=.35,pull=.12,limit=None,
+           normal_gain=1.,falloff=6.,coupling=0.):
     """Return edited indices, axial heights and evidence for the fit.
 
     scale is pixels per metre of the original full-body depth map.
     cam is the corresponding local camera, including the crop offset.
-    This interface never takes a second normal prediction.
+    normal_gain controls the original normals. falloff is the incident
+    angle in degrees at which they have half their initial weight.
+    coupling adds slope differences across edges. This interface never
+    takes a second normal prediction.
     """
     count = len(chart)
     if (chart.shape!=(count,3) or planes.shape!=(len(faces),3) or
@@ -227,7 +230,8 @@ def adjust(cam,chart,faces,planes,field,normal,measured,first,repeat,scale,*,
             any(t.shape!=(count,) for t in (first,repeat,measured)) or
             not all(np.isfinite(t[measured]).all() for t in (first,repeat,normal)) or
             not 0.<scale<np.inf or not 0.<=strength<np.inf or
-            not 0.<=pull<=1. or cam.offset[2]):
+            not 0.<=pull<=1. or cam.offset[2] or not 0.<falloff<90. or
+            not 0.<=normal_gain<np.inf or not 0.<=coupling<np.inf):
         raise ValueError("Check local and full-frame measurements")
     edge = boundary_edges(faces,count)
     C,v = chords(cam,chart,faces,field,edge,spans=spans)
@@ -265,9 +269,16 @@ def adjust(cam,chart,faces,planes,field,normal,measured,first,repeat,scale,*,
     observed = np.where(core[:,None],normal[ids],0.)
     error = np.linalg.norm(base[:,None,:]-observed[tri],axis=2)
     off = np.max(error*core[tri],axis=1)
-    prior = sampled.constrain(model,observed,core,gain=1.,weight=1./(1.+(off/np.deg2rad(6.))**6))
+    prior = sampled.constrain(model,observed,core,gain=normal_gain,
+                              weight=1./(1.+(off/np.deg2rad(falloff))**6))
     start = projective.coordinates(cam,chart[:,2])
     A,b = local_equations(C,v,start,ids)
+    if coupling:
+        from . import hinges
+        H,target = hinges.rows(cam,p[:,:2],tri,field,base)
+        A = sparse.vstack([A*np.sqrt(strength),H*np.sqrt(coupling)]).tocsr()
+        b = np.r_[b*np.sqrt(strength),target*np.sqrt(coupling)]
+        strength = 1.
     job = ProfileFit(prior,A,b,strength)
     free = active[ids]
     result,history = pinned.solve(job,free,passes=4)
