@@ -40,7 +40,7 @@ def reference(case,truth):
     return result
 
 
-def audit(study,pin,reserve):
+def audit(study,pin,reserve,*,extensions=()):
     check = previous(study,pin)
     _,old,support = control(study,"scalp","scalp")
     _,base,_ = control(study,"web","web")
@@ -51,6 +51,17 @@ def audit(study,pin,reserve):
     free = ndimage.map_coordinates(inputs["envelope"],inputs["chart"][:,:2].T[::-1],
                                    order=1,mode="constant")>0.
     inherited = read(HERE/"scalp-checks.json")["geometry"]["scalp"]
+    if extensions:
+        _,anchor,_ = control(study,"shift","guardedshift")
+        fixed = fit.pinned.boundary(anchor.faces,len(anchor.xyz))
+        anchor_planes = fit.face_geometry(anchor.xyz,anchor.faces)[0]@v.camera.R.T
+        anchor_hit,_,_ = v.render(anchor.xyz,anchor.faces)
+        prior = angle(anchor_planes[anchor_hit[mask&v.valid]],v.normal[mask&v.valid])
+        h,w = mask.shape
+        xy = (inputs["chart"][:,:2]+.5)*[fit.SIZE[0]/w,fit.SIZE[1]/h]
+        zones = {}
+        for name,(_,_,(a,b,c,d)) in study.fields.items():
+            zones[name] = (xy[:,0]>a)&(xy[:,1]>b)&(xy[:,0]<c)&(xy[:,1]<d)
     with np.load(study.solver.folder/"samples/samples.npz",allow_pickle=False) as data:
         second = {k:wider(study,k,data,prepare(study.solver.folder,data,study.plan,k))
                   for k in study.fields}
@@ -61,13 +72,21 @@ def audit(study,pin,reserve):
         stats = check(cache,key,item,row,mesh,marks,hit,height)
         planes = fit.face_geometry(mesh.xyz,mesh.faces)[0]@cam.R.T
         stats["crops"] = crops(item,mesh,planes)
-        if key not in ("scalp",*LABELS):
+        if key not in ("scalp",*LABELS,*extensions):
             return stats
         if not np.array_equal(mesh.faces,old.faces) or not np.array_equal(marks,support):
             raise ValueError("Changed triangles or measured support")
-        moved = np.any(mesh.xyz!=old.xyz,axis=1)
-        if (moved&~free).any() or (key!="scalp" and
-                                  row["diagnostic"]["detail"]["moved"]!=moved.sum()):
+        parent,permitted,original = old,free,inputs["planes"]
+        if key in extensions:
+            parent,original = anchor,anchor_planes
+            parts = row["diagnostic"]["detail"]["regions"]
+            if set(parts)!=(set(zones) if key in ("allspan","headguard") else set(zones)-{"head"}):
+                raise ValueError("Check detail regions")
+            permitted = np.logical_or.reduce([zones[part] for part in parts])
+            permitted[fixed] = False
+        moved = np.any(mesh.xyz!=parent.xyz,axis=1)
+        if (moved&~permitted).any() or (key!="scalp" and
+                                       row["diagnostic"]["detail"]["moved"]!=moved.sum()):
             raise ValueError("A displacement reached the protected outline")
         errors = np.zeros_like(v.z)
         cos = np.einsum("ij,ij->i",planes[hit[seen]],v.normal[seen])
@@ -78,8 +97,15 @@ def audit(study,pin,reserve):
         if (parts["all"]["success"]!=pin["methods"][key]["allThree"][0] or
                 parts["all"]["repeat"]!=stats["repeat"][0]):
             raise ValueError("Inconsistent range or direction measurement")
-        tilt = angle(inputs["planes"],planes)
-        dist = abs(mesh.xyz[free,2]-old.xyz[free,2])*1000.
+        if key in extensions:
+            current = angle(planes[hit[seen]],v.normal[seen])
+            stats["profiles"] = dict(parent="guardedshift",severe=int((current>25.).sum()),
+                newSevere=int(((current>25.)&(prior<=25.)).sum()),
+                resolved=int(((current<=25.)&(prior>25.)).sum()),
+                meanDeg=round(float(current.mean()),6),
+                largestDeg=round(float(current.max()),6))
+        tilt = angle(original,planes)
+        dist = abs(mesh.xyz[permitted,2]-parent.xyz[permitted,2])*1000.
         held = reserve[key]
         second_grid = {k:f(mesh) for k,f in second.items()}
         stats["shift"] = dict(edited=int(moved.sum()),inherited=inherited["moved"],
@@ -89,7 +115,7 @@ def audit(study,pin,reserve):
         print(key,parts["all"]["success"],held["surface"]["blocks"]["both"],
               second_grid["head"]["repeated"]["within2"],flush=True)
         return stats
-    return inspect,dict.fromkeys(("scalp",*LABELS),inferred)
+    return inspect,dict.fromkeys(("scalp",*LABELS,*extensions),inferred)
 
 
 if __name__=="__main__":

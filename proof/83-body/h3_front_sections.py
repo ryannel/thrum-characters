@@ -1,7 +1,6 @@
 """Publish local cross sections of an immutable front. No refit or new inference."""
 import argparse
 
-import cv2
 import numpy as np
 
 from h3 import SIZE
@@ -14,45 +13,14 @@ from h3_sample_review import (start, read_front, read_build, front, Cache, BANK,
                               HERE, read, atomic, encode)
 from h3_sensor_height import Portrait, sensor
 from depth.rays import face_geometry
+from depth.integration.relief import boundary_edges, guard, derivatives
 
 BLOCK = 96
 PIN = "shift-study.json"
 
 
 def boundaries(mesh):
-    """Keep both sides of any open cut. Never join two fingers in a profile."""
-    f = mesh.faces.astype(np.int64)
-    a = f.ravel()
-    b = np.roll(f,-1,axis=1).ravel()
-    n = len(mesh.xyz)
-    unique,counts = np.unique(np.minimum(a,b)*n+np.maximum(a,b),return_counts=True)
-    if np.any(a==b) or np.any(counts>2):
-        raise ValueError("Check open mesh")
-    edges = unique[counts==1]
-    return np.column_stack((edges//n,edges%n))
-
-
-def guard(xy,edges,shape):
-    """Conservative gap at any projected boundary, including the jaw."""
-    ends = np.rint(64.*xy[edges]).astype("int32")
-    outside = (ends< -128).all(axis=1)|(ends>64*(np.array(shape[::-1])+2)).all(axis=1)
-    out = np.zeros(shape,np.uint8)
-    cv2.polylines(out,list(ends[~outside.any(axis=1)]),False,1,2,cv2.LINE_8,shift=6)
-    return out.astype(bool)
-
-
-def derivatives(camera,xy,n):
-    """d log-height per pixel, in metres. Do not divide by a grazing angle."""
-    if (xy.ndim!=2 or xy.shape[1]!=2 or n.shape!=(len(xy),3) or
-            not np.isfinite(xy).all() or not np.isfinite(n).all()):
-        raise ValueError("Check direction field and grid")
-    c = (xy-camera.center)*camera.inverse_distance/camera.scale
-    slope = n[:,:2]*[-1.,1.]
-    cosine = n[:,2]+np.einsum("ij,ij->i",c,slope)
-    ok = (cosine>=.15)&(np.linalg.norm(n,axis=1)>.75)
-    d = np.zeros_like(slope)
-    d[ok] = slope[ok]/(camera.scale*cosine[ok,None])
-    return d,ok
+    return boundary_edges(mesh.faces,len(mesh.xyz))
 
 
 def tile(cache,shape,box,xy,columns):
@@ -114,12 +82,12 @@ def sample(cache,cam,mesh,planes,rim,shape,box,valid,normal,*,other=None,depths=
     return dict(record,pitchMm=1000./cam.scale,missing=int((~seen).sum()))
 
 
-def publish(pin):
+def publish(pin,profile=None,prior=None):
     book = read_build(BANK,pin["report"])
     study = book["front"]
     choice = pin["choice"]
     solver,pins,_,token,plan = start("feather")
-    if (choice!="guardedshift" or study["choice"]!=choice or
+    if (choice not in ("guardedshift","safespan") or study["choice"]!=choice or
             pin["samples"]!=token or study["samples"]!=token or
             study["sensors"]["source"]!=pins["image.png"] or pin["source"]!=pins["image.png"]):
         raise ValueError("A different photo or candidate")
@@ -147,13 +115,26 @@ def publish(pin):
     measures = study["balance"][choice]
     if sensors["frame"]["count"]!=measures["valid"] or sensors["frame"]["missing"]!=measures["measuredMissing"]:
         raise ValueError("Changed original sample")
-    profile = read(HERE/"section-checks.json")
+    if profile is None:
+        profile = read(HERE/"section-checks.json")
     if (profile["source"]!=pin["source"] or profile["samples"]!=pin["samples"] or
             any(profile["meshes"][k]!=pin["methods"][k]["mesh"] for k in ("body","scalp",choice))):
         raise ValueError("Check section audit inputs and export")
     section = dict(schema=1,mesh=row["glb"],block=BLOCK,grids=sensors,
                    inverse=cam.inverse_distance,photo=pin["source"],size=list(SIZE),
                    profiles=profile)
+    if prior is not None:
+        previous = read_build(BANK,prior["report"])["front"]["sections"]
+        anchor = pin["methods"][prior["choice"]]["mesh"]
+        if (previous["mesh"]!=anchor or previous["photo"]!=section["photo"] or
+                previous["inverse"]!=section["inverse"] or previous["size"]!=section["size"]):
+            raise ValueError("Different comparison frame")
+        for part,grid in sensors.items():
+            a = previous["grids"][part]
+            if any(a[k]!=grid[k] for k in ("shape","box","pitchMm","count")):
+                raise ValueError("Incompatible profile grids")
+        section["prior"] = {k:previous[k] for k in ("mesh","photo","size","inverse","block","grids")}
+        section["prior"]["choice"] = prior["choice"]
     print("Cross sections",[(k,v["count"],len(v["tiles"])) for k,v in sensors.items()],flush=True)
     report = sealed(Cache(BANK,False),dict(book,front=dict(study,sections=section)))
     return dict(pin,report=report)

@@ -28,6 +28,7 @@ import h3_patch_fit as local_range
 import h3_opening_fit as openings
 import h3_scalp_fit as crown
 import h3_shift_fit as shift
+import h3_relief_fit as folds
 from h3_fan_review import repeated_depth
 from h3_sample_review import start, read_front, read, HERE, Cache, front, atomic, encode, digest
 from depth.rays import face_geometry
@@ -37,7 +38,7 @@ STAGES = (("coupled","paired"),("jaw","follow"),("confirmed","bounded"),("edge",
           ("line","lines"),("fan","cycle"),("diagonal","corner"),("tangent","tangent"),
           ("grazing","protect"),("neck","adaptive"),("chin","inset"),("broad","shared"),("web","web"),
           ("perimeter","perimeter"),("arc","arcs"),("patch","headrange"),("opening","opening"),
-          ("scalp","scalp"),("shift","guardedshift"))
+          ("scalp","scalp"),("shift","guardedshift"),("profile","safespan"))
 
 
 def stages(through):
@@ -208,6 +209,8 @@ def refine(studio,check,mesh,marks,span,through):
             job = crown.solve(studio,mesh,marks,crown.region(studio,mesh,marks),name)
         elif name=="guardedshift":
             job = shift.solve(studio,mesh,marks,shift.region(studio,mesh),name)
+        elif name=="safespan":
+            job = folds.solve(studio,mesh,marks,name)
         else:
             raise ValueError("No fit for "+name)
         mesh,marks = check(name,*job)
@@ -275,11 +278,11 @@ if __name__=="__main__":
     actions.add_argument("--check",action="store_true",help="Verify the saved mesh and measurements without rebuilding.")
     actions.add_argument("--fresh",action="store_true",help="Recompute all depth fits with an empty temporary cache.")
     actions.add_argument("--plan",action="store_true",help="List the selected stages without fitting or writing a surface.")
-    cli.add_argument("--through",choices=["scalp","guardedshift"],help="Reopen the prior front or include the range adjustment.")
+    cli.add_argument("--through",choices=["scalp","guardedshift","safespan"],help="Stop at the crown, broad range adjustment or hand and foot folds.")
     args = cli.parse_args()
     if args.plan:
         print("Revised front · offline · no new predictions\n"+" → ".join(k for _,k in stages(args.through)))
-        print("Allow about four minutes on the development Mac for an empty-cache rebuild.")
+        print("Allow about five minutes on the development Mac for an empty-cache rebuild.")
     elif args.check:
         report(check_saved(args.through),args.through)
     else:

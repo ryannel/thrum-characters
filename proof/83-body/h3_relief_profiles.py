@@ -110,18 +110,19 @@ def inspect_camera(cam,mesh,shape,rim):
     return tri,height.astype(float),safe
 
 
-def measure():
-    pin = cuts.read(cuts.HERE/cuts.PIN)
+def measure(pin=None,methods=SURFACES):
+    if pin is None:
+        pin = cuts.read(cuts.HERE/cuts.PIN)
     study = cuts.read_build(cuts.BANK,pin["report"])["front"]
     solver,pins,_,token,plan = cuts.start("feather")
-    if (study["choice"]!="guardedshift" or study["samples"]!=token or
+    if (study["choice"] not in methods or study["samples"]!=token or
             study["relief"]["image"]!=pins["image.png"] or pin["source"]!=pins["image.png"]):
         raise ValueError("Use the revised front alone")
     points = eye_locations(solver.folder/"image.png",study["relief"]["lids"])
     fields = cuts.directions(solver,plan)
     eyes = {k:dict(photo=list(loc),turnDeg={}) for k,loc in points.items()}
     models,meshes = {},{}
-    for key in SURFACES:
+    for key in methods:
         row,mesh,_ = cuts.front.restore(study["methods"][key])
         if row["glb"]!=pin["methods"][key]["mesh"] or row["frames"][0]["camera"]!=study["optics"]["camera"]:
             raise ValueError("Different GLB or camera")
@@ -152,7 +153,7 @@ def measure():
             region = {}
             for radius in (2,4,6):
                 a = samples(cam,field,c.adjusted,c,hits,regions,radius)
-                region[str(2*radius)] = grade(a[:,0],a[:,1],dict(zip(SURFACES,a[:,2:].T)))
+                region[str(2*radius)] = grade(a[:,0],a[:,1],dict(zip(methods,a[:,2:].T,strict=True)))
             results[name] = dict(pitchMm=round(1000./cam.scale,6),spans=region)
             print(name,region["8"]["repeated"],{k:m["similar"] for k,m in region["8"]["methods"].items()},flush=True)
     return dict(schema=1,source=pin["source"],samples=token,meshes=meshes,eyes=eyes,regions=results)
