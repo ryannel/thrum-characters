@@ -27,6 +27,8 @@ Use [Orla · Front study](../../../proof/83-body/FRONT.md#compare-the-five-front
 
 For the [fitted camera and triangle solve](../../../proof/83-body/PLANES.md), compare Closer range with Short reach on the same camera. Read Both at the tightest band, then check the lid turn and the reserved wider direction before and after the fixed tilt correction. A gain in depth agreement can conceal a loss of local form. Orbit below the chin to expose a stretched bridge.
 
+Use [Depth compatibility](../../../proof/83-body/LIMITS.md) to separate incompatible inputs from a bad fit. Test real mesh edges only, distinguish first hits from all incident planes and report disjoint failures at stated tolerances. Repeated predictions share one image. Keep the original depth and angular scores.
+
 Use [Scalp contour](../../../proof/83-body/SCALP.md) for a spike seen only on rotation. Compare connected 3D turns and the height above a longer chord against excess turns on adjacent triangles. Check whether both depths can agree at all before moving any supported sample. Verify the reloaded native silhouette.
 
 Use [Arm openings](../../../proof/83-body/OPENINGS.md) for a jagged edge on rotation. Verify the sign of each predicted direction against the actual ray. Compare 3D contour turns, extra folds on nearby triangles, shading and signed repeated bends. Report both the disputed subset and all held arm samples. Inspect both gaps in side light before accepting a smoother contour.
