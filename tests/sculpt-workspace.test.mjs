@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {checkRecord,contourCuts,workflow,nativeFrame,parseWalk,walkURL,pickStep,pickCamera,
   fitView,changePage,focusTargets,followRegion,prediction,displayPrediction,zoomAt,firstStep,traceCamera,
   cropRecord,cropPlacement,qualityRecord,detailScore,selectedMap,probeView,coverView,studyView,frontStops,shownStop,frameRegion,frontRegions,inputLayer} from '../proof/81-sculpt/walk.js'
-import {originalMap,sampleCentre,pairedReading,errorPixels,jointWindow,probe,sampleIndex,nativePoint,inputPoint,bodyOrigin,sectionSamples,sectionGrid,sectionLocation,sectionRelief,traceNormals}
+import {originalMap,sampleCentre,pairedReading,errorPixels,jointWindow,probe,sampleIndex,nativePoint,inputPoint,bodyOrigin,changeAt,sectionSamples,sectionGrid,sectionLocation,sectionRelief,traceNormals}
   from '../proof/81-sculpt/overlay.js'
 import {viewport} from '../proof/81-sculpt/state.js'
 
@@ -1111,4 +1111,19 @@ test('compare heights in common units and distinguish sample centres and directi
   assert.equal(compare({units:'chart',numbers:[0,1,0]}).angle,undefined)
   assert.equal(compare({numbers:null}).selected,undefined)
   assert.equal(pairedReading(maps,'frame',null,grid,picked),null)
+})
+
+test('joint displacement uses a signed difference on a visible body grid only',async()=>{
+  const fit={shape:[3,7],block:4,tiles:{'1-0':hash(1)},movementUm:[100,515,1207]}
+  const p={numbers:[0,0,1],pixel:[6,2]}
+  const row={x:4,y:0,w:3,h:3,index:[0,8],values:[[9,1000],[-112,501]]}
+  const get=async id=>{assert.equal(id,hash(1));return row}
+  assert.deepEqual(await changeAt(fit,p,p,get),{mm:-.112,weight:.501})
+  assert.equal(await changeAt(fit,{},p,get),null)
+  assert.equal(await changeAt(fit,p,null,get),null)
+  assert.equal(await changeAt(null,p,p,get),null)
+  await assert.rejects(changeAt(fit,p,{...p,pixel:[5,2]},get),/Missing displacement/)
+  await assert.rejects(changeAt(fit,p,p,async()=>({...row,h:4})),/Different displacement/)
+  row.values[1]=[42,0]
+  await assert.rejects(changeAt(fit,p,p,get),/Invalid displacement/)
 })

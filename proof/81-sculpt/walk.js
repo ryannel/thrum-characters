@@ -513,10 +513,14 @@ function checkShift(front,count){
   const p=front.pairs,base=p.fans.scalp.shift
   const trials=['scalp','directpull','framepull','firmer','guardedshift']
   const extra=['shortspan','allspan','multispan','headguard','safespan']
-  const coupled=!!p.fans.hinges?.profiles
+  const coupled=!!p.fans.hinges?.profiles,joint=front.choice==='joint'
   if(coupled)extra.push('firmspan','hinges')
+  if(joint){
+    if(!coupled)throw Error('Missing joint fit parent')
+    extra.push('loose','fine','joint')
+  }
   const spans=!!p.fans.safespan?.profiles
-  if((coupled&&(!spans||front.choice!=='hinges'))||(!coupled&&front.choice==='hinges'))
+  if((coupled&&(!spans||!joint&&front.choice!=='hinges'))||(!coupled&&front.choice==='hinges'))
     throw Error('Different shared edge controls')
   if(spans)trials.push(...extra)
   const range=(n,k)=>count(n)&&n<=k
@@ -537,7 +541,7 @@ function checkShift(front,count){
          !range(q.newSevere,q.severe)||!range(q.resolved,seen-b.normal[2])||
          q.severe-q.newSevere+q.resolved!==seen-b.normal[2]||
          !(q.meanDeg>=0&&q.meanDeg<=q.largestDeg&&q.largestDeg<=180)||
-         (['safespan','hinges'].includes(name)&&(q.newSevere||q.resolved)))
+         (['safespan','hinges','joint'].includes(name)&&(q.newSevere||q.resolved)))
         throw Error('Different severe normal misses')
     }
     for(const k of ['all','torso','head','hand0','hand1','foot0','foot1']){
@@ -558,12 +562,26 @@ function checkShift(front,count){
   if(front.sections){
     const t=front.sections
     if(front.nativeMaps)checkNativeMaps(front,count)
+    if(front.joint){
+      const f=front.joint,g=t.grids?.frame
+      if(!joint||!g||!digest(f.earlier)||f.block!==t.block||f.mesh!==t.mesh||f.parent!==t.prior?.mesh||
+          f.count!==g.count-g.missing||!range(f.active,f.count)||!f.active||!count(f.protected)||
+          !ordered(f.movementUm,3)||JSON.stringify(f.shape)!==JSON.stringify(g.shape)||
+          JSON.stringify(f.box)!==JSON.stringify(g.box)||!Object.values(f.tiles||{}).every(digest)||
+          !Object.keys(f.tiles||{}).length||f.parameters?.spacing!==6||
+          !(f.parameters?.stop_degrees>0&&f.parameters.stop_degrees<90))throw Error('Different joint displacement')
+      for(const key of ['head','hand0','hand1','foot0','foot1']){
+        const v=f.reserve?.hinges?.[key],a=f.reserve?.joint?.[key]
+        if(!a||!v||!count(a.count)||!a.count||a.count!==v.count||!range(a.both,a.count)||!range(v.both,v.count))
+          throw Error('Different offset comparison regions')
+      }
+    }else if(joint&&front.nativeMaps)throw Error('Missing joint displacement')
     if(t.schema!==1||t.block!==96||t.mesh!==front.balance[front.choice].mesh||
        t.photo!==front.sensors.source||t.size?.length!==2||t.size.some((v,i)=>v!==front.sensors.size[i])||
        t.inverse!==front.optics.camera.inverse_distance)throw Error('Cross sections belong to a different camera')
     if(spans){
       const b=t.prior
-      if(!t.profiles||b?.choice!==(coupled?'safespan':'guardedshift')||b.mesh!==front.balance[b.choice].mesh||
+      if(!t.profiles||b?.choice!==(joint?'hinges':coupled?'safespan':'guardedshift')||b.mesh!==front.balance[b.choice].mesh||
          b.block!==t.block||b.inverse!==t.inverse||b.photo!==t.photo||
          b.size?.length!==2||b.size.some((v,i)=>v!==t.size[i]))throw Error('Different prior section camera')
     }else if(t.prior)throw Error('No prior surface for this comparison')

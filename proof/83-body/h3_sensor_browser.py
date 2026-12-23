@@ -152,7 +152,7 @@ def verify(browser):
     ready()
     assert query()["versus"]=="detail" and query()["run"]==pins[first]["choice"]
     copy_and_open()
-    if first in ("shift-study","profile-study","source-study","inputs-study","offset-study","native-study","gap-study","map-review"):
+    if first in ("shift-study","profile-study","source-study","inputs-study","offset-study","native-study","gap-study","map-review","joint-study"):
         for key in ("whole","head","lid","jaw","hand","foot","edge","error"):
             if simple():
                 p.locator("#detailsOpen").click()
@@ -162,7 +162,7 @@ def verify(browser):
                 p.locator('#film button[data-stop="'+key+'"]').click()
             ready()
             assert p.locator('#film button[aria-pressed=true]').get_attribute("data-stop")==key,query()
-            if key=="hand" and first in ("source-study","inputs-study","offset-study","native-study","gap-study","map-review"):
+            if key=="hand" and first in ("source-study","inputs-study","offset-study","native-study","gap-study","map-review","joint-study"):
                 p.locator('#leftModes [data-kind="normal"]').click()
                 ready()
                 p.locator("#mapChoice").select_option("crop-rotated")
@@ -281,12 +281,13 @@ def verify(browser):
         assert "mx" not in query()
         open_panel("quality")
         ready()
-        if first in ("profile-study","source-study","inputs-study","offset-study","native-study","gap-study","map-review"):
+        if first in ("profile-study","source-study","inputs-study","offset-study","native-study","gap-study","map-review","joint-study"):
             p.get_by_role("button",name="All three",exact=True).click()
             ready()
             assert query()["err"]=="allThree" and query()["region"]=="hand1"
             copy_and_open()
-            quality = json.loads(Path(__file__).with_name("profile-checks.json").read_bytes())
+            checks = "joint-checks.json" if first=="joint-study" else "profile-checks.json"
+            quality = json.loads(Path(__file__).with_name(checks).read_bytes())
             part = quality["fans"][pins[first]["choice"]]["shift"]["parts"]["hand1"]
             assert f'{part["success"]:,} of {part["valid"]:,}' in p.locator("#resultInfo").get_attribute("title")
             for index in (1,2,0):
@@ -295,7 +296,8 @@ def verify(browser):
                 assert int(query().get("band",2))==index
             open_panel("quality")
             ready()
-            assert "Unexpected bumps" in p.locator("#inspectBody").inner_text()
+            expected="Withheld pair and normal" if first=="joint-study" else "Unexpected bumps"
+            assert expected in p.locator("#inspectBody").inner_text()
             p.get_by_role("button",name="Finger section",exact=True).click()
             ready()
             assert query()["cut"]=="crop-x-fine" and query()["region"]=="hand0"
@@ -309,7 +311,8 @@ def verify(browser):
                 for mark in p.locator(".sectionGuide:visible").all():
                     b = mark.bounding_box()
                     assert b["x"]+b["width"]<=panel["x"],(width,b,panel)
-            for label in ("+0.063 mm","+0.130 mm","+0.213 mm","+0.233 mm"):
+            prior="+0.131 mm" if first=="joint-study" else "+0.063 mm"
+            for label in (prior,"+0.130 mm","+0.213 mm","+0.233 mm"):
                 assert label in view.inner_text(),view.inner_text()
             p.keyboard.press("Escape")
             p.wait_for_function("() => !location.search.includes('panel=')")

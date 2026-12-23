@@ -631,3 +631,21 @@ export function pairedReading(maps,key,raw,grid,selected){
   if(![z,result.original].every(Number.isFinite))throw Error('Different depth calibration')
   return result
 }
+
+// The last increment is sampled on the original body grid. An inferred
+// surface has no observation at this address and must never read as zero.
+export async function changeAt(fit,body,rim,get){
+  if(!fit||!body?.numbers||!rim?.numbers)return null
+  const [x,y]=body.pixel,[h,w]=fit.shape,b=fit.block
+  const i=Math.floor(x/b),j=Math.floor(y/b)
+  const id=fit.tiles[i+'-'+j]
+  if(x<0||y<0||x>=w||y>=h||x!==rim.pixel[0]||y!==rim.pixel[1]||!/^[a-f0-9]{64}$/.test(id))
+    throw Error('Missing displacement sample')
+  const t=await get(id)
+  if(t.x!==i*b||t.y!==j*b||t.w!==Math.min(b,w-t.x)||t.h!==Math.min(b,h-t.y)||
+     !Array.isArray(t.values)||t.values.length!==t.index?.length)throw Error('Different displacement grid')
+  const row=t.values[t.index.indexOf((y-t.y)*t.w+x-t.x)]
+  if(row?.length!==2||!row.every(Number.isSafeInteger)||Math.abs(row[0])>Math.ceil(fit.movementUm[2])||
+    row[1]<0||row[1]>1000||row[1]===0&&Math.abs(row[0])>2)throw Error('Invalid displacement')
+  return {mm:row[0]/1000,weight:row[1]/1000}
+}

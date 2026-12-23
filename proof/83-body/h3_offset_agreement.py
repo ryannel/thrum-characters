@@ -115,6 +115,11 @@ def publish(summary,observations):
         raise ValueError("Wrong front")
     valid,even,odd,mass,matched,trace = observations
     study["nativeMaps"]["inputs"]["trace"] = trace
+    add_offsets(section,summary["splits"]["02"]["matched"],valid,even,odd,mass,matched)
+    return dict(base,report=cuts.sealed(cuts.Cache(cuts.BANK,False),book))
+
+
+def add_offsets(section,split,valid,even,odd,mass,matched):
     grid = section["grids"]["frame"]
     if list(valid.shape)!=grid["shape"] or int(valid.sum())!=grid["count"]:
         raise ValueError("Different range grid")
@@ -134,9 +139,7 @@ def publish(summary,observations):
         values = np.column_stack((old[:,:-1],np.rint(data).astype(int),old[:,-1:]))
         tiles[key] = cuts.sealed(cache,dict(tile,values=values.tolist()))
     grid.update(tiles=tiles,offsets=True)
-    split = summary["splits"]["02"]["matched"]
     section["offsets"] = {key:split[key] for key in ("all","incompatible","head","hand0","hand1","foot0","foot1")}
-    return dict(base,report=cuts.sealed(cuts.Cache(cuts.BANK,False),book))
 
 
 if __name__=="__main__":

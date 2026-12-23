@@ -14,6 +14,9 @@ test('a later guide is already part of the shape, only the checks stay withheld'
   assert.equal(cameraUse([offset,guide],1),'A landmarks · B shape guide')
   assert.equal(cameraRole({...guide,sequence:null},1),'Withheld')
   assert.equal(cameraRole({frames},0),'Fit')
+  const trial={frames,task:'3.1',stage:'first-control',sequence:{total:1}}
+  assert.equal(cameraRole(trial,0),'Fit')
+  assert.equal(cameraRole({...trial,sequence:{total:10}},0),'Locked')
 })
 import {projectMask, difference} from '../proof/81-sculpt/overlay.js'
 import {comparisons} from '../proof/81-sculpt/guide.js'

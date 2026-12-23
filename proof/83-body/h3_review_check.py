@@ -107,8 +107,13 @@ def inspect(browser, url, path, width=1380, height=945):
             raise ValueError('No unique selection in review strip')
         if page.locator('body').evaluate('(b)=>b.scrollWidth>window.innerWidth'):
             raise ValueError('Workspace overflows horizontally')
+        if errors:
+            raise ValueError([url,errors])
         page.wait_for_function("""()=>Array.from(document.querySelectorAll('#desk img')).every(
-          el=>el.hidden||el.complete&&el.naturalWidth)""",timeout=10000)
+          el=>el.hidden||(!el.hasAttribute('src')&&!el.getClientRects().length)||el.complete&&el.naturalWidth)
+          || document.querySelector('#error')?.offsetWidth""",timeout=15000)
+        if page.locator('#error').is_visible():
+            raise ValueError(page.locator('#error').inner_text())
     elif parts.path=='/sculpt/':
         for k in ('a','b'):
             if page.locator('#'+k).input_value()!=args[k][0]:

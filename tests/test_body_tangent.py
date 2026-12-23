@@ -72,6 +72,7 @@ class DirectionTransfer(unittest.TestCase):
         parent = replay.stages("guardedshift")
         current,previous = replay.stages(None),replay.stages("safespan")
         self.assertEqual(current,replay.stages("hinges"))
+        self.assertEqual((*current,("joint","joint")),replay.stages("joint"))
         self.assertEqual((*parent,("profile","hinges")),current)
         self.assertEqual((*parent,("profile","safespan")),previous)
         with self.assertRaises(ValueError):

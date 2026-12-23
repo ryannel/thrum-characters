@@ -44,6 +44,8 @@ STAGES = (("coupled","paired"),("jaw","follow"),("confirmed","bounded"),("edge",
 def stages(through):
     if through is None:
         return STAGES
+    if through=="joint":
+        return (*STAGES,("joint","joint"))
     if through=="safespan":
         # The two final fits share a parent. Never apply both in sequence.
         return (*STAGES[:-1],("profile","safespan"))
@@ -214,6 +216,9 @@ def refine(studio,check,mesh,marks,span,through):
             job = shift.solve(studio,mesh,marks,shift.region(studio,mesh),name)
         elif name in ("safespan","hinges"):
             job = folds.solve(studio,mesh,marks,name)
+        elif name=="joint":
+            import h3_joint_fit
+            job = h3_joint_fit.solve(studio,mesh,marks,name)
         else:
             raise ValueError("No fit for "+name)
         mesh,marks = check(name,*job)
@@ -282,8 +287,8 @@ if __name__=="__main__":
     actions.add_argument("--check",action="store_true",help="Verify the saved mesh and measurements without rebuilding.")
     actions.add_argument("--fresh",action="store_true",help="Recompute all depth fits with an empty temporary cache.")
     actions.add_argument("--plan",action="store_true",help="List the selected stages without fitting or writing a surface.")
-    cli.add_argument("--through",choices=["scalp","guardedshift","safespan","hinges"],
-                     help="Stop at the crown, broad range adjustment, prior guarded folds or shared edges.")
+    cli.add_argument("--through",choices=["scalp","guardedshift","safespan","hinges","joint"],
+                     help="Stop at the crown, broad range adjustment, prior guarded folds, shared edges or joint fit.")
     args = cli.parse_args()
     if args.plan:
         print("Revised front · offline · no new predictions\n"+" → ".join(k for _,k in stages(args.through)))

@@ -4,9 +4,15 @@ export const initial = {v:0,z:1,x:0,y:0,yaw:0,pitch:0,light:35,mode:'clay',sourc
 
 // A step can use a photograph for shape or landmarks before its rays
 // have been locked. Only the remaining photographs can be called withheld.
+export function frontStudy(record){
+  // The one-camera receipt verifies export fidelity. It cannot certify
+  // agreement with the source or authorise the next view.
+  return record.task==='3.1'&&record.sequence?.total===1&&record.stage?.startsWith('first-')
+}
+
 export function cameraRole(record,i){
   const frame=record.frames[i]
-  if(frame.used)return record.sequence?'Locked':'Fit'
+  if(frame.used)return record.sequence&&!frontStudy(record)?'Locked':'Fit'
   if(record.sequence){
     const trial=record.settings?.trial
     if(frame.job&&trial?.inputs?.includes(frame.job))return 'Shape guide'

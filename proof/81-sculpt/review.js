@@ -1,4 +1,4 @@
-import {modes,matched,clamp,initial,restore,serialize,viewport,defaultPair,historyLabel,choices,sequenceSteps,pairedGain,fixedLimit,cameraRole,cameraUse} from './state.js'
+import {modes,matched,clamp,initial,restore,serialize,viewport,defaultPair,historyLabel,choices,sequenceSteps,pairedGain,fixedLimit,cameraRole,cameraUse,frontStudy} from './state.js'
 import {legends,scene} from './scene.js'
 import {header,archiveChoices,connectLegacy,workspace} from './workspace.js'
 import {fillGuide} from './guide.js'
@@ -113,8 +113,9 @@ function progress(f){
   const {stage}=current.diagnostic
   const checks=Object.values(stage.verified||{})
   const ok=checks.length===2*index&&checks.every(row=>!row.changed&&!row.filled)
-  $('lockState').textContent=ok?index+' of '+total+' locked · 1× and 2×':'Check locks'
-  $('lockState').classList.toggle('warn',!ok)
+  const reviewing=frontStudy(current)
+  $('lockState').textContent=reviewing?'Front under review':ok?index+' of '+total+' locked · 1× and 2×':'Check locks'
+  $('lockState').classList.toggle('warn',reviewing||!ok)
   const here=stage.after
   const first=stage.before
   $('gain').textContent=pairedGain(records[0],current,s.a)??stage.view+' · '+(first?
@@ -141,7 +142,11 @@ function display(){
   for(const [i,id] of ['A','B'].entries()){
     const r=records[i],v=r.stats.views[f.name],t=r.stats.topology
     const nominalDepth=r.subject.startsWith('orla-h3-')&&!r.frames[s.v].used
-    $('stats'+id).textContent='Overlap '+pct(v.iou)+(r.outlineOnly||nominalDepth||s.mode==='errors'?
+    const detailErrors=frontStudy(r)&&s.mode!=='errors'&&
+      [v.depth?.coveredP95,v.angle?.coveredP95].every(Number.isFinite)
+    $('stats'+id).textContent=detailErrors?
+      '95th percentile on hits · '+(v.depth.coveredP95*1000).toFixed(2)+' mm · '+v.angle.coveredP95.toFixed(2)+'°':
+      'Overlap '+pct(v.iou)+(r.outlineOnly||nominalDepth||s.mode==='errors'?
       ' · '+v.missed+' missed · '+v.outside+' outside':' · depth '+pct(v.depth.within)+' · normals '+pct(v.angle.within))
     const detail=r.absolute?(mm(r.step)+' · '+r.frames.filter(f=>f.used).length+' fit views'):
       t.components+' component'+(t.components===1?'':'s')
@@ -167,6 +172,7 @@ function display(){
     'Only masks are scored.'+pose+'. The estimated camera is shared by all rough fits. Compare the requested angles with the search in the record.':
     current.outlineOnly?
     'Only masks can be scored against this design. The two source silhouettes overlap by '+pct(f.newOutlineIoU)+'. Support refers to the ten fit cameras.':
+    (frontStudy(current)?'The figures under each sculpt show the 95th percentile error in the original depth and triangle direction on visible measurements. Missing rays count in the full scores. ':'')+
     'Overlap is silhouette intersection over union. Depth and triangle normal agreement count all valid map pixels, including misses, within '+mm(records[0].stats.views[f.name].depth.tolerance)+' and 25°.'+bias+' '+f.name+pose+'. Support counts cameras with at least one nearby agreeing depth hit on an incident triangle. '+current.rights+'.'
   $('exports').replaceChildren()
   records.forEach((r,i)=>{

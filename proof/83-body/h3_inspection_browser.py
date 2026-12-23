@@ -9,7 +9,7 @@ import numpy as np
 from h3_review_check import BASE,OUT,sync_playwright
 
 
-def verify(browser,*,compare_only=False):
+def verify(browser,*,compare_only=False,study=None):
     context=browser.new_context(viewport=dict(width=1150,height=830))
     context.route("**/*",lambda r:r.continue_() if r.request.url.startswith(BASE) else r.abort())
     context.add_init_script("""Object.defineProperty(navigator,'clipboard',
@@ -20,7 +20,8 @@ def verify(browser,*,compare_only=False):
     p.on("pageerror",lambda e:errors.append(str(e)))
     p.on("console",lambda msg:errors.append(msg.text) if msg.type=="error" else None)
     root=Path(__file__).parent
-    menu=json.loads((root/"front-menu.json").read_bytes())[0]
+    options=json.loads((root/"front-menu.json").read_bytes())
+    menu=next(item for item in options if not study or item["file"]==study)
     pin=json.loads((root/(menu["file"]+".json")).read_bytes())
     address=BASE+"sculpt/?walk="+pin["report"]+"&run="+pin["choice"]
     head="&step=1&crop=1&region=head&light=45&x=0.06557926600820273&y=-0.4032862927986656&z=8.225769062416125"
@@ -322,7 +323,7 @@ def verify(browser,*,compare_only=False):
             go("#detailsOpen")
         go('#inspectTabs button[data-panel="section"]')
         assert p.locator(".sectionChart").is_visible()
-        if menu["file"] in ("offset-study","native-study","gap-study","map-review"):
+        if menu["file"] in ("offset-study","native-study","gap-study","map-review","joint-study"):
             p.get_by_role("button",name="Check passes",exact=True).click()
             ready()
             assert state()["cut"].startswith("pairs-")
@@ -438,7 +439,7 @@ def verify(browser,*,compare_only=False):
                 copy()
                 assert "Pinched finger gaps" in p.locator("#inspectBody").inner_text()
             print("Marked a gap, checked both GLB comparisons and removed the overlay without changing the image",flush=True)
-        if "display" in pin:
+        if "display" in pin or menu["file"]=="joint-study":
             compare_maps()
     finally:
         if errors:
@@ -450,10 +451,11 @@ if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--browser",required=True)
     cli.add_argument("--compare-only",action="store_true")
+    cli.add_argument("--study",help="Saved entry, e.g. map-review for the archived contour comparison")
     args=cli.parse_args()
     with sync_playwright() as runner:
         browser=runner.chromium.launch(executable_path=args.browser,headless=True)
         try:
-            verify(browser,compare_only=args.compare_only)
+            verify(browser,compare_only=args.compare_only,study=args.study)
         finally:
             browser.close()

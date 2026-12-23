@@ -1,6 +1,6 @@
 import {cameraRole,clamp,viewport} from './state.js'
 import {scene,legends} from './scene.js'
-import {diagnostic,originalMap,comparison,paintNormal,pairedReading,jointWindow,probe,sampleIndex,nativePoint,inputPoint,bodyOrigin,sectionGrid,sectionSamples,sectionRelief} from './overlay.js'
+import {diagnostic,originalMap,comparison,paintNormal,pairedReading,jointWindow,probe,sampleIndex,nativePoint,inputPoint,bodyOrigin,changeAt,sectionGrid,sectionSamples,sectionRelief} from './overlay.js'
 import {pages,pageLabel,digest,workflow,checkRecord,contourCuts,nativeFrame,qualityRecord,detailScore,parseWalk,walkURL,prediction,crops,cropRecord,cropPlacement,
   fitView,pickStep,pickCamera,changePage,zoomAt,focusTargets,followRegion,frontRegions,frameRegion,inputLayer,firstStep,traceCamera,selectedMap,probeView,coverView,studyView,frontStops,shownStop} from './walk.js'
 
@@ -266,7 +266,8 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   let allTrials=false
   const priorFit=front?.sections?.prior?.choice
   const coupled=front?.choice==='hinges'
-  const focused=coupled?['guardedshift',priorFit,'firmspan',front.choice]:priorFit?[priorFit,'shortspan','allspan','multispan','headguard',front.choice]:
+  const joint=front?.choice==='joint'
+  const focused=joint?[priorFit,'loose','fine',front.choice]:coupled?['guardedshift',priorFit,'firmspan',front.choice]:priorFit?[priorFit,'shortspan','allspan','multispan','headguard',front.choice]:
     stops?['scalp','directpull','framepull','firmer','guardedshift']:front?.overlap?['protect','continuous','separate']:
     front?.pairs?.fans?.opening?.scalp?['opening','capplanes','captaut','capturn','scalp']:
     front?.pairs?.fans?.headrange?.opening?['headrange','rimfree','rimtight','rimdepth','rimforce','opening']:
@@ -1840,7 +1841,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     }
     const note=el(root,'p','Reading the saved profile…')
     const read=g=>sectionSamples(g,part,point,vertical,token=>manifest(data(token+'.json')),24,split&&g===t)
-    const [trace,old]=await Promise.all([read(t),fold&&t.prior&&part!=='head'?read(t.prior):null])
+    const [trace,old]=await Promise.all([read(t),fold&&t.prior&&(joint||part!=='head')?read(t.prior):null])
     if(ticket!==serial||s.panel!=='section')return
     sectionLine=fold&&trace?sectionRelief(trace,widths[style],old):trace
     paint()
@@ -2882,7 +2883,8 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     const box=el(root,'details',null,'coverCheck')
     el(box,'summary','How much fine relief survives?')
     el(box,'p','Each counted fold bends the same way as the wider prediction and measures between half and twice its height. Sides refer to the photo.')
-    if(priorFit)el(box,'p',coupled?
+    if(priorFit)el(box,'p',joint?
+      'Prior uses Shared edges. Now uses Joint fit on the same triangles. Only their positions along the camera rays can change.':coupled?
       'Prior uses Guarded folds. Now compares the slopes of neighbouring triangles on both hands and feet. The face stays fixed.':
       'Prior is the Body and crops fit. Now adds detail on the hands and feet. The face stays fixed.')
     const grid=el(box,'table',null,'accuracy')
@@ -2906,14 +2908,14 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     el(box,'p','Compare the 12-pixel turn on the two meshes. Sides refer to the photo. Open a row to inspect the height of that fold against both predictions.')
     const lids=el(box,'table',null,'accuracy')
     const header=el(el(lids,'thead'),'tr')
-    for(const label of ['Spot','Body only','With crops','Wider'])el(header,'th',label)
+    for(const label of joint?['Spot','Prior','Now','Wider']:['Spot','Body only','With crops','Wider'])el(header,'th',label)
     for(const [key,site] of Object.entries(eyes)){
       const [u,v]=site.photo,mx=(u+.5)/t.size[0],my=(v+.5)/t.size[1]
       const line=el(lids,'tr'),label=key.replace(/^(left|right)(.+)$/,(all,s,k)=>
         (s==='left'?'Left':'Right')+' '+k.toLowerCase())
       button(el(line,'th'),label,()=>jump(front.choice,{panel:'section',cut:'crop-y-fold',mx,my,
         note:'',cause:'',x:mx-.5,y:my-.5,z:23,region:'head',source:'source'}))
-      for(const k of ['body',front.choice,'wider'])el(line,'td',site.turnDeg[k].toFixed(1)+'°')
+      for(const k of [joint?priorFit:'body',front.choice,'wider'])el(line,'td',site.turnDeg[k].toFixed(1)+'°')
     }
   }
 
@@ -2955,7 +2957,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       const row=front.methods[run]
       const line=el(table,'tr')
       if(run===flow.run)line.setAttribute('aria-current','step')
-      const b=button(el(line,'th'),!coupled&&run===(priorFit||'scalp')?'Prior surface':row.label,()=>jump(run))
+      const b=button(el(line,'th'),!joint&&!coupled&&run===(priorFit||'scalp')?'Prior surface':row.label,()=>jump(run))
       b.title=row.note
       for(const field of ['depth','normal','both']){
         const label=areaText(row[field][s.band]/row.valid)
@@ -2964,17 +2966,53 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         score.setAttribute('aria-label',row.label+' · '+field+' · '+label)
       }
     }
-    el(root,'h3','Why keep '+chosen+'?')
-    el(root,'p',coupled?'The shared edges fit retains more short bends than the guarded fit. Firmer normals improve the body score but add more bumps on nearly flat areas. The face and open edges stay fixed.':
+    el(root,'h3',joint?'What changed in Joint fit?':'Why keep '+chosen+'?')
+    el(root,'p',joint?'Both depth estimates and all incident triangles influence one adjustment. Steep folds and open edges stay fixed. The original source maps are unchanged.':coupled?'The shared edges fit retains more short bends than the guarded fit. Firmer normals improve the body score but add more bumps on nearly flat areas. The face and open edges stay fixed.':
       priorFit?'The three spans restore some small bends on the hands and feet. The face and open edges stay fixed. All estimates use the same photograph.':
       'The fit changes broad depth while limiting changes to the normals in the face, hands and feet. Every close-up comes from the same photograph.')
     const face=t=>t.wide.head.aligned.within
     const pair=(x,y)=>number(x)+' → '+number(y)
-    if(!coupled){
+    if(!coupled&&!joint){
       info(root,'Both depths and normals',pair(base.parts.all.success,pick.parts.all.success))
       info(root,'Withheld depth and normal',pair(base.held.both,pick.held.both))
     }
-    if(coupled){
+    if(joint){
+      const fans=front.pairs.fans
+      info(root,'All three · prior to now',pair(shift(priorFit).parts.all.success,pick.parts.all.success))
+      info(root,'Withheld pair and normal',pair(shift(priorFit).held.both,pick.held.both))
+      const prior=front.methods[priorFit].label
+      const b=button(el(root,'nav',null,'bands'),'Compare with '+prior,()=>jump(front.choice,
+        {before:true,versus:priorFit,mode:'clay',source:'source'}))
+      b.title='Previous and current surfaces, same camera'
+      const trials=el(root,'table',null,'accuracy')
+      const th=el(el(trials,'thead'),'tr')
+      for(const col of ['Fit','All three','New >25°','Ripple'])el(th,'th',col)
+      for(const key of focused){
+        const row=el(trials,'tr'),v=shift(key)
+        el(row,'th',front.methods[key].label)
+        el(row,'td',number(v.parts.all.success))
+        el(row,'td',number(fans[key].profiles.newSevere))
+        el(row,'td',v.band.bandUm.toFixed(2)+' µm')
+      }
+      el(root,'p','The Free turns fit adds severe direction errors. Fine spacing increases diagonal ripple. Real folds can also contribute to the ripple score.')
+      if(front.joint){
+        const hold=el(root,'details',null,'coverCheck')
+        el(hold,'summary','Which regions got worse on the withheld depths?')
+        el(hold,'p','A separate rebuild saw two of four offsets. These counts require the other pair within 1 mm and the original direction within 5°. Sides refer to the photo.')
+        const table=el(hold,'table',null,'accuracy')
+        const line=el(el(table,'thead'),'tr')
+        for(const col of ['Area','Prior','Now','Change'])el(line,'th',col)
+        for(const [key,name] of Object.entries({head:'Face',hand0:'Left hand',hand1:'Right hand',foot1:'Left foot',foot0:'Right foot'})){
+          const {joint,hinges}=front.joint.reserve
+          const a=hinges[key].both,b=joint[key].both,r=el(table,'tr')
+          el(r,'th',name)
+          el(r,'td',number(a))
+          el(r,'td',number(b))
+          el(r,'td',(b>a?'+':'')+number(b-a),b<a?'warning':'')
+        }
+        el(hold,'p','The same photo supplied all four estimates. Unseen parts of the body remain unverified.')
+      }
+    }else if(coupled){
       const areas=['hand0','hand1','foot0','foot1']
       const total=f=>areas.reduce((n,k)=>n+f(k),0)
       const regions=front.sections.profiles.regions
@@ -3370,13 +3408,20 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     const collect=g=>g?.tiles?inputPoint(maps,g,point,get):null
     const [raw,chosen,body,rim]=await Promise.all([
       nativePoint(maps,key,point,get),collect(grid),collect(sourceStages?.normal.body),collect(sourceStages?.depth.rim)])
-    const origin=sourceStages?.trace?await bodyOrigin(maps,body,rim,get):null
+    const [origin,delta]=await Promise.all([
+      sourceStages?.trace?bodyOrigin(maps,body,rim,get):null,changeAt(front.joint,body,rim,get)])
     if(ticket!==serial||request!==readId||s.panel!=='details')return
     const img=source().size.map((v,i)=>sampleIndex(point[i],v))
     const heading=pinned()?'Marked point':'View centre'
     el(root,'h3',heading+' · photo '+img.join(', '))
     if(pinned()&&s.note)el(root,'p',s.note)
     if(pinned()&&s.cause)el(root,'p','Possible cause · '+s.cause)
+    if(delta){
+      const sign=delta.mm>0?'+':''
+      info(root,'Change from prior fit',sign+delta.mm.toFixed(3)+' mm')
+      info(root,'Body pixel '+body.pixel.join(', '),delta.weight===0?'Fixed':delta.weight===1?'Adjustable':'Near fixed edge')
+      el(root,'p','Positive moves toward the camera. This change is measured between the two exported surfaces.')
+    }
     if(s.edge==='difference'&&contours){
       const offset=img[1]*source().size[0]+img[0]
       info(root,'Trial at this pixel',contours.reopened.includes(offset)?'Removed inside mask':
