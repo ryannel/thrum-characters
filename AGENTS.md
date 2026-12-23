@@ -1,5 +1,9 @@
 # Working in Thrum
 
+Read the [asset pipeline vision](vision.md) for the quality bar, shared
+technology, specialist branches and open release goals. Thrum is the primary
+engine. Design assets for use in any engine.
+
 Apply the `prompting-agents` skill before you hand a prompt to another agent.
 
 ## How we work

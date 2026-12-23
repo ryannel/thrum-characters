@@ -1,6 +1,8 @@
 # Thrum Characters
 
-I’m building [Thrum](https://github.com/ryannel/Thrum), a 3D game engine in Rust, and I need characters to put in it. I started by asking how far I could get with a single portrait and no manual sculpting. [The ambition now](docs/roadmap.md#what-we-want-to-achieve) is to turn a description or image into an editable full-body sculpt and optimised versions of the same character for close-ups, gameplay and crowds.
+I’m building [Thrum](https://github.com/ryannel/Thrum), a 3D game engine in Rust. [The vision](vision.md) is a shared pipeline for creating exceptionally detailed, editable game assets, from buildings and trees to dragons and people. Thrum is the primary target. The assets should be useful in any engine.
+
+People are our [first production focus](docs/roadmap.md#what-we-want-to-achieve). I started by asking how far I could get with a single portrait and no manual sculpting.
 
 <img src="docs/images/orla-turn.jpg" width="49%" alt="Orla in three-quarter view, with light catching the loose curls beside her cheek"> <img src="docs/images/orla-smile.jpg" width="49%" alt="Orla smiling at the camera, with raised cheeks and creases under her eyes">
 
