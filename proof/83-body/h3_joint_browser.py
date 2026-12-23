@@ -7,7 +7,7 @@ from urllib.parse import parse_qs,urlsplit
 from h3_review_check import BASE,OUT,sync_playwright
 
 
-def verify(browser):
+def verify(browser,*,banks=False):
     context=browser.new_context(viewport=dict(width=1150,height=830))
     context.route("**/*",lambda r:r.continue_() if r.request.url.startswith(BASE) else r.abort())
     context.add_init_script("""Object.defineProperty(navigator,'clipboard',
@@ -18,7 +18,7 @@ def verify(browser):
     p.on("pageerror",lambda e:errors.append(str(e)))
     p.on("console",lambda msg:errors.append(msg.text) if msg.type=="error" else None)
     root=Path(__file__).parent
-    pin=json.loads((root/"joint-study.json").read_bytes())
+    pin=json.loads((root/("banks-study.json" if banks else "joint-study.json")).read_bytes())
     address=BASE+"sculpt/?walk="+pin["report"]+"&run="+pin["choice"]+"&step=1"
     OUT.mkdir(exist_ok=True,parents=True)
 
@@ -50,12 +50,41 @@ def verify(browser):
         target=f"&region=head&mx={u}&my={v}&z=15&x={u-.5}&y={v-.5}&panel=details&feed=body"
         p.goto(address+target+"&source="+source+"&split=44")
         ready()
-        assert state()["run"]=="joint"
+        assert state()["run"]==pin["choice"]
         p.get_by_text("Change from prior fit",exact=True).wait_for()
         return p.locator("#inspectBody").inner_text()
 
     panel=p.locator("#inspectBody")
     try:
+        if banks:
+            assert "Fixed" in watch(2941,881)
+            expected=("632, 322","-16.966 mm","15.482 mm","1.418 mm","-17.440 mm",
+                      "-16.299 mm","0.329111 model units","1.53°")
+            for kind in ("depth","normal"):
+                view=watch(2611,1331,kind)
+                assert all(t in view for t in expected),view
+                copy()
+                p.get_by_text("Change from prior fit",exact=True).wait_for()
+                assert all(t in panel.inner_text() for t in expected)
+                assert state()["split"]=="44" and state()["source"]==kind
+            go('#inspectTabs button[data-panel="quality"]')
+            assert all(t in panel.inner_text() for t in ("Front remains open","415,752","211,111"))
+            panel.locator("summary",has_text="What do these jaw").click()
+            assert "10.94 → 3.36 mm" in panel.inner_text()
+            for width in (320,390,1150):
+                p.set_viewport_size(dict(width=width,height=830))
+                assert p.locator("#inspector").evaluate("e => e.scrollWidth <= e.clientWidth+1"),width
+            go('button:text-is("Check neck depth")')
+            p.get_by_text("Change from prior fit",exact=True).wait_for()
+            assert all(t in panel.inner_text() for t in expected) and state()["source"]=="depth",state()
+            copy()
+            go('#inspectTabs button[data-panel="quality"]')
+            go('button:text-is("Compare jaw")')
+            assert state()["versus"]=="joint" and state()["before"]=="1",state()
+            copy()
+            assert "Joint fit" in p.locator("#referencePane").inner_text() and not errors
+            print("Replayed the jaw comparison and the independent depth and normal readings")
+            return
         for x,y,kind,delta,grid,status in [
                 (2941,881,"normal","0.000 mm","712, 213","Fixed"),
                 (2790,615,"depth","-0.298 mm","675, 149","Adjustable")]:
@@ -95,7 +124,8 @@ def verify(browser):
 if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--browser",required=True)
+    cli.add_argument("--banks",action="store_true",help="Review the later two-sided jaw fit")
     opt=cli.parse_args()
     with sync_playwright() as runtime:
         with runtime.chromium.launch(executable_path=opt.browser,headless=True) as browser:
-            verify(browser)
+            verify(browser,banks=opt.banks)

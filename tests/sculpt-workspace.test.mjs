@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {checkRecord,contourCuts,workflow,nativeFrame,parseWalk,walkURL,pickStep,pickCamera,
   fitView,changePage,focusTargets,followRegion,prediction,displayPrediction,zoomAt,firstStep,traceCamera,
   cropRecord,cropPlacement,qualityRecord,detailScore,selectedMap,probeView,coverView,studyView,frontStops,shownStop,frameRegion,frontRegions,inputLayer} from '../proof/81-sculpt/walk.js'
-import {originalMap,sampleCentre,pairedReading,errorPixels,jointWindow,probe,sampleIndex,nativePoint,inputPoint,bodyOrigin,changeAt,sectionSamples,sectionGrid,sectionLocation,sectionRelief,traceNormals}
+import {originalMap,sampleCentre,pairedReading,errorPixels,jointWindow,probe,sampleIndex,nativePoint,inputPoint,bodyOrigin,changeAt,bankAt,sectionSamples,sectionGrid,sectionLocation,sectionRelief,traceNormals}
   from '../proof/81-sculpt/overlay.js'
 import {viewport} from '../proof/81-sculpt/state.js'
 
@@ -468,6 +468,9 @@ test('one exposure compares both hands and both feet against the same wider sens
   const url='?walk='+hash(9)+'&run=clean&region=foot0&panel=quality&qa='+hash(5)+'&band=0'
   const state=parseWalk(url,flow,0)
   assert.deepEqual(parseWalk(walkURL(state),flow,0),state)
+  const point=walkURL({...state,panel:'details'})
+  assert.equal(new URLSearchParams(point).has('band'),false)
+  assert.equal(parseWalk(point,flow,0).band,2)
   for(const field of [{tilt:8.7},{count:19},{missing:3},{cosine:2}]){
     wider.clean.regions.foot1={...win,...field}
     assert.throws(()=>workflow(report,'clean'))
@@ -1126,4 +1129,35 @@ test('joint displacement uses a signed difference on a visible body grid only',a
   await assert.rejects(changeAt(fit,p,p,async()=>({...row,h:4})),/Different displacement/)
   row.values[1]=[42,0]
   await assert.rejects(changeAt(fit,p,p,get),/Invalid displacement/)
+})
+
+test('jaw inspector distinguishes a fixed location from a missing head prediction',async()=>{
+  const table={shape:[3,7],tiles:{'1-0':hash(1)}}
+  const method={movement:{mm:[.04,.8,17]}}
+  const fit={jaw:{table,methods:{boundedbanks:method,banks:method}},block:4}
+  const p={numbers:[0,0,1],pixel:[6,2]}
+  const t={x:4,y:0,w:3,h:3,index:[8],values:[[-473,-3945,-16966,329111,-16299,1,345,457,981]]}
+  const get=async id=>{assert.equal(id,hash(1));return t}
+  assert.deepEqual(await bankAt(fit,p,p,get),{mm:-16.966,prior:-.473,bounded:-4.418,weight:1,
+    head:-16.299,raw:.329111,crops:3.45,tight:4.57,wide:9.81})
+  for(const x of [0,4]){
+    const pt={...p,pixel:[x,2]}
+    assert.deepEqual(await bankAt(fit,pt,pt,get),{mm:0,weight:0})
+  }
+  assert.equal(await bankAt(fit,p,{},get),null)
+  await assert.rejects(bankAt(fit,p,{...p,pixel:[0,2]},get),/Different jaw pixel/)
+  await assert.rejects(bankAt(fit,p,p,async()=>({...t,h:4})),/Different jaw grid/)
+  t.values[0].push(-17440,1418)
+  const exact=await bankAt(fit,p,p,get)
+  assert.equal(exact.mean,1.418)
+  assert.equal(exact.current,-17.44)
+  t.values[0][9]+=3
+  await assert.rejects(bankAt(fit,p,p,get),/Invalid jaw/)
+  t.values[0].length=9
+  t.values[0][5]=0
+  await assert.rejects(bankAt(fit,p,p,get),/Invalid jaw/)
+  t.values[0].splice(3,2,0,0)
+  assert.equal((await bankAt(fit,p,p,get)).head,null)
+  t.values[0][2]=17101
+  await assert.rejects(bankAt(fit,p,p,get),/Invalid jaw/)
 })

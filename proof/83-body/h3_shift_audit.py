@@ -40,7 +40,8 @@ def reference(case,truth):
     return result
 
 
-def audit(study,pin,reserve,*,extensions=(),whole=()):
+def audit(study,pin,reserve,*,extensions=(),whole=(),patch=None):
+    local = () if patch is None else tuple(patch["keys"])
     check = previous(study,pin)
     _,old,support = control(study,"scalp","scalp")
     _,base,_ = control(study,"web","web")
@@ -57,7 +58,12 @@ def audit(study,pin,reserve,*,extensions=(),whole=()):
         movable = np.ones(len(parent_mesh.xyz),bool)
         movable[fit.pinned.boundary(parent_mesh.faces,len(movable))] = False
         movable[:mask.sum()] &= v.valid[mask]
-    if extensions or whole:
+    if local:
+        source,select = patch["mesh"], patch["allow"]
+        if select.dtype!=bool or select.shape!=(len(source.xyz),) or not select.any():
+            raise ValueError("Check permitted patch")
+        origin_planes = fit.face_geometry(source.xyz,source.faces)[0]@v.camera.R.T
+    if extensions or whole or local:
         _,anchor,_ = control(study,"shift","guardedshift")
         fixed = fit.pinned.boundary(anchor.faces,len(anchor.xyz))
         anchor_planes = fit.face_geometry(anchor.xyz,anchor.faces)[0]@v.camera.R.T
@@ -78,12 +84,14 @@ def audit(study,pin,reserve,*,extensions=(),whole=()):
         stats = check(cache,key,item,row,mesh,marks,hit,height)
         planes = fit.face_geometry(mesh.xyz,mesh.faces)[0]@cam.R.T
         stats["crops"] = crops(item,mesh,planes)
-        if key not in ("scalp",*LABELS,*extensions,*whole):
+        if key not in ("scalp",*LABELS,*extensions,*whole,*local):
             return stats
         if not np.array_equal(mesh.faces,old.faces) or not np.array_equal(marks,support):
             raise ValueError("Changed triangles or measured support")
         parent,permitted,original = old,free,inputs["planes"]
-        if key in whole:
+        if key in local:
+            parent,original,permitted = source,origin_planes,select
+        elif key in whole:
             parent,original,permitted = parent_mesh,parent_planes,movable
         elif key in extensions:
             parent,original = anchor,anchor_planes
@@ -105,7 +113,7 @@ def audit(study,pin,reserve,*,extensions=(),whole=()):
         if (parts["all"]["success"]!=pin["methods"][key]["allThree"][0] or
                 parts["all"]["repeat"]!=stats["repeat"][0]):
             raise ValueError("Inconsistent range or direction measurement")
-        if key in extensions or key in whole:
+        if key in extensions or key in whole or key in local:
             current = angle(planes[hit[seen]],v.normal[seen])
             stats["profiles"] = dict(parent="guardedshift",severe=int((current>25.).sum()),
                 newSevere=int(((current>25.)&(prior<=25.)).sum()),
@@ -120,10 +128,15 @@ def audit(study,pin,reserve,*,extensions=(),whole=()):
             parts=parts,held=held["surface"]["blocks"],wide=second_grid,
             tiltDeg=np.percentile(tilt,[50,95,99,100]).round(6).tolist(),
             shiftMm=np.percentile(dist,[50,95,99,100]).round(6).tolist(),band=ripple(height,seen))
+        if key in local:
+            stats["shift"]["rimChange"] = int(moved[fixed].sum())
         print(key,parts["all"]["success"],held["surface"]["blocks"]["both"],
               second_grid["head"]["repeated"]["within2"],flush=True)
         return stats
-    return inspect,dict.fromkeys(("scalp",*LABELS,*extensions,*whole),inferred)
+    allow = dict.fromkeys(("scalp",*LABELS,*extensions,*whole),inferred)
+    if local:
+        allow.update(dict.fromkeys(local,inferred|(select&~support.astype(bool))))
+    return inspect,allow
 
 
 if __name__=="__main__":

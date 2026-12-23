@@ -89,7 +89,8 @@ def shape(reference, mesh, marks, ring, support, native, native_mask, jaw, *, in
                 vertices=len(mesh.xyz),added=len(mesh.xyz)-count,minimumJawMm=round(1000.*float(gaps.min()),5))
 
 
-def compare(pin, *, study=None, refined=(), regions=None, adjacent=None, inferred=None):
+def compare(pin, *, study=None, refined=(), regions=None, adjacent=None, inferred=None,
+            prior=None, audited=None):
     study = experiment() if study is None else study
     book = read_build(BANK,pin["report"])
     table,v = book["front"],study.trial.view
@@ -116,8 +117,45 @@ def compare(pin, *, study=None, refined=(), regions=None, adjacent=None, inferre
     ref,base,support = front.restore(table["methods"]["follow"])
     ring = boundary(base.faces,len(base.xyz))
     mask = raster(native.project(base.xyz),base.faces,*SIZE)[0]>=0
+    reuse = {}
+    if prior is not None:
+        # Only reuse a completed audit of these exact, immutable original builds.
+        original = read_build(BANK,prior["report"])["front"]
+        if audited is None:
+            raise ValueError("Missing prior measurements")
+        complete = read_build(BANK,audited["report"])["front"]
+        if complete["pairs"]!=prior or complete["order"]!=original["order"]:
+            raise ValueError("Different prior comparison")
+        if (regions is not None or adjacent is None or
+                original["samples"]!=pin["samples"] or original["sensors"]!=table["sensors"] or
+                original["optics"]["camera"]!=table["optics"]["camera"] or
+                any(prior[k]!=v for k,v in checks.items()) or
+                any(prior["folds"][k]!=v for k,v in measured.items()) or
+                prior["probes"]!=[list(s) for s in LINES]):
+            raise ValueError("Different camera, samples or comparison probes")
+        reuse = original["methods"]
+        if (not set(reuse)<set(table["order"]) or
+                any(item!=table["methods"][name] for name,item in reuse.items())):
+            raise ValueError("Cannot reuse a changed observation or build")
     for key in table["order"]:
         item = table["methods"][key]
+        if key in reuse:
+            r = prior["methods"][key]
+            if (r["build"]!=item["build"] or r["mesh"]!=pin["methods"][key]["mesh"] or
+                    r["mesh"]!=table["balance"][key]["mesh"]):
+                raise ValueError("Different historical fit")
+            indices[key] = dict(build=r["build"],mesh=r["mesh"])
+            summaries[key],fans[key] = r,prior["fans"][key]
+            if key in prior["geometry"]:
+                geometry[key] = prior["geometry"][key]
+            measured[key] = prior["folds"][key]
+            # Restore the sealed error maps too, including the pair and
+            # incident triangle channels added after the initial export.
+            checked = complete["methods"][key]
+            if checked!=dict(item,quality=checked["quality"],pair=r["pair"],fan=fans[key]["all"]):
+                raise ValueError("Different audited comparison or maps")
+            item.update(checked)
+            continue
         row,mesh,marks = front.restore(item)
         record = pin["methods"][key]
         if (row["glb"]!=record["mesh"] or item["build"]!=record["build"] or

@@ -649,3 +649,32 @@ export async function changeAt(fit,body,rim,get){
     row[1]<0||row[1]>1000||row[1]===0&&Math.abs(row[0])>2)throw Error('Invalid displacement')
   return {mm:row[0]/1000,weight:row[1]/1000}
 }
+
+// Only traced observations near the jaw have a head check. Outside that band
+// the signed point change is zero by construction, and has no head reading.
+export async function bankAt(fit,body,rim,get){
+  if(!fit||!body?.numbers||!rim?.numbers)return null
+  const [x,y]=body.pixel,{table,methods}=fit.jaw,[h,w]=table.shape,b=fit.block
+  const i=Math.floor(x/b),j=Math.floor(y/b)
+  if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=w||y>=h||x!==rim.pixel[0]||y!==rim.pixel[1])
+    throw Error('Different jaw pixel')
+  const id=table.tiles[i+'-'+j],fixed={mm:0,weight:0}
+  if(id===undefined)return fixed
+  if(!/^[a-f0-9]{64}$/.test(id))throw Error('Missing jaw measurement')
+  const t=await get(id)
+  if(t.x!==i*b||t.y!==j*b||t.w!==Math.min(b,w-t.x)||t.h!==Math.min(b,h-t.y)||
+     !Array.isArray(t.values)||!Array.isArray(t.index)||t.values.length!==t.index.length)
+    throw Error('Different jaw grid')
+  const index=t.index.indexOf((y-t.y)*t.w+x-t.x)
+  if(index<0)return fixed
+  const r=t.values[index]
+  if(![9,11].includes(r?.length)||!r.every(Number.isSafeInteger)||![0,1].includes(r[5])||
+     (r.length===11&&Math.abs(r[9]-r[0]-r[2])>1)||
+     (r[5]?r[3]<=0:r[3]!==0||r[4]!==0)||r.slice(6,9).some(a=>a<0||a>18000)||
+     Math.abs(r[1])>Math.ceil(1000*methods.boundedbanks.movement.mm[2])||
+     Math.abs(r[2])>Math.ceil(1000*methods.banks.movement.mm[2]))
+    throw Error('Invalid jaw measurement')
+  return {weight:1,mm:r[2]/1000,prior:r[0]/1000,bounded:(r[0]+r[1])/1000,
+    ...(r.length===11?{current:r[9]/1000,mean:r[10]/1000}:{}),
+    head:r[5]?r[4]/1000:null,raw:r[5]?r[3]/1e6:null,crops:r[6]/100,tight:r[7]/100,wide:r[8]/100}
+}

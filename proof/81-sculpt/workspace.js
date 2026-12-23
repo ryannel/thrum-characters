@@ -1,6 +1,6 @@
 import {cameraRole,clamp,viewport} from './state.js'
 import {scene,legends} from './scene.js'
-import {diagnostic,originalMap,comparison,paintNormal,pairedReading,jointWindow,probe,sampleIndex,nativePoint,inputPoint,bodyOrigin,changeAt,sectionGrid,sectionSamples,sectionRelief} from './overlay.js'
+import {diagnostic,originalMap,comparison,paintNormal,pairedReading,jointWindow,probe,sampleIndex,nativePoint,inputPoint,bodyOrigin,changeAt,bankAt,sectionGrid,sectionSamples,sectionRelief} from './overlay.js'
 import {pages,pageLabel,digest,workflow,checkRecord,contourCuts,nativeFrame,qualityRecord,detailScore,parseWalk,walkURL,prediction,crops,cropRecord,cropPlacement,
   fitView,pickStep,pickCamera,changePage,zoomAt,focusTargets,followRegion,frontRegions,frameRegion,inputLayer,firstStep,traceCamera,selectedMap,probeView,coverView,studyView,frontStops,shownStop} from './walk.js'
 
@@ -267,7 +267,8 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   const priorFit=front?.sections?.prior?.choice
   const coupled=front?.choice==='hinges'
   const joint=front?.choice==='joint'
-  const focused=joint?[priorFit,'loose','fine',front.choice]:coupled?['guardedshift',priorFit,'firmspan',front.choice]:priorFit?[priorFit,'shortspan','allspan','multispan','headguard',front.choice]:
+  const banks=front?.choice==='banks'&&!!front.banks
+  const focused=banks?[priorFit,'boundedbanks',front.choice]:joint?[priorFit,'loose','fine',front.choice]:coupled?['guardedshift',priorFit,'firmspan',front.choice]:priorFit?[priorFit,'shortspan','allspan','multispan','headguard',front.choice]:
     stops?['scalp','directpull','framepull','firmer','guardedshift']:front?.overlap?['protect','continuous','separate']:
     front?.pairs?.fans?.opening?.scalp?['opening','capplanes','captaut','capturn','scalp']:
     front?.pairs?.fans?.headrange?.opening?['headrange','rimfree','rimtight','rimdepth','rimforce','opening']:
@@ -411,7 +412,8 @@ export async function workspace(query,fail,qualityPin,projects=[]){
        !['source','depth','normal'].includes(out.source)||!sourceStages&&(out.masked||out.backdrop))delete out.edge
     if(!out.aligned||!out.crop||out.before||out.page!=='sculpt'||out.source!=='normal'||!alignedCrop(out))delete out.aligned
     if(out.split==null||out.run!==front?.choice||!originalMap(front?.nativeMaps,out))delete out.split
-    if(!out.err&&!out.panel&&!out.conflict)Object.assign(out,{qa:'',band:2})
+    if(!out.err&&out.panel!=='quality')out.band=2
+    if(!out.err&&!out.panel&&!out.conflict)out.qa=''
     s=out
     save(push)
     refresh().catch(fail)
@@ -1841,7 +1843,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     }
     const note=el(root,'p','Reading the saved profile…')
     const read=g=>sectionSamples(g,part,point,vertical,token=>manifest(data(token+'.json')),24,split&&g===t)
-    const [trace,old]=await Promise.all([read(t),fold&&t.prior&&(joint||part!=='head')?read(t.prior):null])
+    const [trace,old]=await Promise.all([read(t),fold&&t.prior&&(joint||banks||part!=='head')?read(t.prior):null])
     if(ticket!==serial||s.panel!=='section')return
     sectionLine=fold&&trace?sectionRelief(trace,widths[style],old):trace
     paint()
@@ -2883,7 +2885,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     const box=el(root,'details',null,'coverCheck')
     el(box,'summary','How much fine relief survives?')
     el(box,'p','Each counted fold bends the same way as the wider prediction and measures between half and twice its height. Sides refer to the photo.')
-    if(priorFit)el(box,'p',joint?
+    if(priorFit)el(box,'p',banks?'Prior uses Joint fit. Only the jaw and upper neck change.':joint?
       'Prior uses Shared edges. Now uses Joint fit on the same triangles. Only their positions along the camera rays can change.':coupled?
       'Prior uses Guarded folds. Now compares the slopes of neighbouring triangles on both hands and feet. The face stays fixed.':
       'Prior is the Body and crops fit. Now adds detail on the hands and feet. The face stays fixed.')
@@ -2908,14 +2910,14 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     el(box,'p','Compare the 12-pixel turn on the two meshes. Sides refer to the photo. Open a row to inspect the height of that fold against both predictions.')
     const lids=el(box,'table',null,'accuracy')
     const header=el(el(lids,'thead'),'tr')
-    for(const label of joint?['Spot','Prior','Now','Wider']:['Spot','Body only','With crops','Wider'])el(header,'th',label)
+    for(const label of (banks||joint)?['Spot','Prior','Now','Wider']:['Spot','Body only','With crops','Wider'])el(header,'th',label)
     for(const [key,site] of Object.entries(eyes)){
       const [u,v]=site.photo,mx=(u+.5)/t.size[0],my=(v+.5)/t.size[1]
       const line=el(lids,'tr'),label=key.replace(/^(left|right)(.+)$/,(all,s,k)=>
         (s==='left'?'Left':'Right')+' '+k.toLowerCase())
       button(el(line,'th'),label,()=>jump(front.choice,{panel:'section',cut:'crop-y-fold',mx,my,
         note:'',cause:'',x:mx-.5,y:my-.5,z:23,region:'head',source:'source'}))
-      for(const k of [joint?priorFit:'body',front.choice,'wider'])el(line,'td',site.turnDeg[k].toFixed(1)+'°')
+      for(const k of [(banks||joint)?priorFit:'body',front.choice,'wider'])el(line,'td',site.turnDeg[k].toFixed(1)+'°')
     }
   }
 
@@ -2957,7 +2959,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       const row=front.methods[run]
       const line=el(table,'tr')
       if(run===flow.run)line.setAttribute('aria-current','step')
-      const b=button(el(line,'th'),!joint&&!coupled&&run===(priorFit||'scalp')?'Prior surface':row.label,()=>jump(run))
+      const b=button(el(line,'th'),!banks&&!joint&&!coupled&&run===(priorFit||'scalp')?'Prior surface':row.label,()=>jump(run))
       b.title=row.note
       for(const field of ['depth','normal','both']){
         const label=areaText(row[field][s.band]/row.valid)
@@ -2966,17 +2968,41 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         score.setAttribute('aria-label',row.label+' · '+field+' · '+label)
       }
     }
-    el(root,'h3',joint?'What changed in Joint fit?':'Why keep '+chosen+'?')
-    el(root,'p',joint?'Both depth estimates and all incident triangles influence one adjustment. Steep folds and open edges stay fixed. The original source maps are unchanged.':coupled?'The shared edges fit retains more short bends than the guarded fit. Firmer normals improve the body score but add more bumps on nearly flat areas. The face and open edges stay fixed.':
+    el(root,'h3',banks?'What changed at the jaw?':joint?'What changed in Joint fit?':'Why keep '+chosen+'?')
+    el(root,'p',banks?'The jaw and neck now follow their own slopes. The original maps, outline and the rest of the sculpt stay fixed.':joint?'Both depth estimates and all incident triangles influence one adjustment. Steep folds and open edges stay fixed. The original source maps are unchanged.':coupled?'The shared edges fit retains more short bends than the guarded fit. Firmer normals improve the body score but add more bumps on nearly flat areas. The face and open edges stay fixed.':
       priorFit?'The three spans restore some small bends on the hands and feet. The face and open edges stay fixed. All estimates use the same photograph.':
       'The fit changes broad depth while limiting changes to the normals in the face, hands and feet. Every close-up comes from the same photograph.')
     const face=t=>t.wide.head.aligned.within
     const pair=(x,y)=>number(x)+' → '+number(y)
-    if(!coupled&&!joint){
+    if(!coupled&&!joint&&!banks){
       info(root,'Both depths and normals',pair(base.parts.all.success,pick.parts.all.success))
       info(root,'Withheld depth and normal',pair(base.held.both,pick.held.both))
     }
-    if(joint){
+    if(banks){
+      const j=front.banks.jaw,[u,v]=j.worst.photo
+      const mx=(u+.5)/front.sensors.size[0],my=(v+.5)/front.sensors.size[1]
+      const close={x:mx-.5,y:my-.5,z:30,light:65,region:'head',mx:null,my:null,source:'source'}
+      info(root,'All three · prior to now',pair(base.parts.all.success,pick.parts.all.success))
+      info(root,'Withheld pair and normal',pair(base.held.both,pick.held.both))
+      const nav=el(root,'nav',null,'bands')
+      button(nav,'Compare jaw',()=>jump(front.choice,{...close,before:true,versus:priorFit}))
+      button(nav,'Check neck depth',()=>jump(front.choice,{...close,mx,my,panel:'details',source:'depth',
+        feed:'body',split:44,aligned:false,note:'',cause:''}))
+      const list=el(root,'table',null,'accuracy'),th=el(el(list,'thead'),'tr')
+      for(const col of ['Fit','Jumps','>20 mm','>25°'])el(th,'th',col)
+      for(const key of focused){
+        const m=j.methods[key],tr=el(list,'tr')
+        el(tr,'th',front.methods[key].label)
+        for(const n of [m.trace.clay.large,m.firstLarge,m.severe])el(tr,'td',number(n))
+      }
+      el(root,'p','Near the jaw, the new fit follows the head slopes more closely. It misses the original body depth by over 20 mm at '+number(j.methods.banks.firstLarge)+' points. The bounded fit leaves a visible dent.')
+      const more=el(root,'details',null,'coverCheck')
+      el(more,'summary','What do these jaw checks measure?')
+      el(more,'p','Jumps count steps along the shaded sculpt that turn over 5° more than either crop predicts. The other columns count depth and normal misses against the body at '+number(j.observed)+' points. Lower is better.')
+      info(more,'Wider head normals within 5°',pair(j.methods.joint.wider.within,j.methods.banks.wider.within))
+      info(more,'Median head gap at large misses',j.checks.local.joint.mm[0].toFixed(2)+' → '+j.checks.local.banks.mm[0].toFixed(2)+' mm')
+      el(more,'p','The head depth is aligned away from the jaw. All estimates use the same photo. The underside is still inferred. The withheld check rebuilds with two of four depth offsets, then tests the other two.')
+    }else if(joint){
       const fans=front.pairs.fans
       info(root,'All three · prior to now',pair(shift(priorFit).parts.all.success,pick.parts.all.success))
       info(root,'Withheld pair and normal',pair(shift(priorFit).held.both,pick.held.both))
@@ -3409,7 +3435,8 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     const [raw,chosen,body,rim]=await Promise.all([
       nativePoint(maps,key,point,get),collect(grid),collect(sourceStages?.normal.body),collect(sourceStages?.depth.rim)])
     const [origin,delta]=await Promise.all([
-      sourceStages?.trace?bodyOrigin(maps,body,rim,get):null,changeAt(front.joint,body,rim,get)])
+      sourceStages?.trace?bodyOrigin(maps,body,rim,get):null,
+      banks?bankAt(front.banks,body,rim,get):changeAt(front.joint,body,rim,get)])
     if(ticket!==serial||request!==readId||s.panel!=='details')return
     const img=source().size.map((v,i)=>sampleIndex(point[i],v))
     const heading=pinned()?'Marked point':'View centre'
@@ -3421,6 +3448,22 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       info(root,'Change from prior fit',sign+delta.mm.toFixed(3)+' mm')
       info(root,'Body pixel '+body.pixel.join(', '),delta.weight===0?'Fixed':delta.weight===1?'Adjustable':'Near fixed edge')
       el(root,'p','Positive moves toward the camera. This change is measured between the two exported surfaces.')
+      if(delta.prior!=null){
+        const mm=n=>n.toFixed(3)+' mm'
+        if(origin)info(root,'Original body height',mm(origin.z*1000))
+        if(delta.mean!=null)info(root,'Four-pass mean',mm(delta.mean))
+        info(root,'Prior sculpt',mm(delta.prior))
+        info(root,'Bounded jaw',mm(delta.bounded))
+        info(root,'Separate slopes',mm(delta.current??(delta.prior+delta.mm)))
+        if(delta.head!=null){
+          info(root,'Aligned head estimate',mm(delta.head))
+          info(root,'Head before alignment',delta.raw.toFixed(6)+' model units')
+        }else info(root,'Head estimate','No valid reading')
+        info(root,'Body to tight normal',delta.tight.toFixed(2)+'°')
+        info(root,'Body to wider normal',delta.wide.toFixed(2)+'°')
+        info(root,'Tight to wider normal',delta.crops.toFixed(2)+'°')
+        el(root,'p','The head depth comes from this photo. It was aligned away from the jaw and held out of this slope adjustment.')
+      }
     }
     if(s.edge==='difference'&&contours){
       const offset=img[1]*source().size[0]+img[0]

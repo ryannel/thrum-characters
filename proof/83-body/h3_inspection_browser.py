@@ -323,7 +323,7 @@ def verify(browser,*,compare_only=False,study=None):
             go("#detailsOpen")
         go('#inspectTabs button[data-panel="section"]')
         assert p.locator(".sectionChart").is_visible()
-        if menu["file"] in ("offset-study","native-study","gap-study","map-review","joint-study"):
+        if menu["file"] in ("offset-study","native-study","gap-study","map-review","joint-study","banks-study"):
             p.get_by_role("button",name="Check passes",exact=True).click()
             ready()
             assert state()["cut"].startswith("pairs-")
@@ -439,7 +439,7 @@ def verify(browser,*,compare_only=False,study=None):
                 copy()
                 assert "Pinched finger gaps" in p.locator("#inspectBody").inner_text()
             print("Marked a gap, checked both GLB comparisons and removed the overlay without changing the image",flush=True)
-        if "display" in pin or menu["file"]=="joint-study":
+        if "display" in pin or menu["file"] in ("joint-study","banks-study"):
             compare_maps()
     finally:
         if errors:

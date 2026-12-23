@@ -216,7 +216,7 @@ function checkFolds(front,count){
     const v=p.geometry[name]
     const moved=outline&&['border','direct','resist','perimeter'].includes(name)?p.fans[name].outline.edge:
       arcs&&['perimeter','capped','shortarc','twoway','arcs'].includes(name)?p.fans.perimeter.arcs.inherited:
-      shift&&p.fans[name]?.shift?p.fans.scalp.shift.inherited:
+      shift&&p.fans[name]?.shift?p.fans.scalp.shift.inherited+(p.fans[name].shift.rimChange||0):
       crown&&p.fans[name]?.scalp?p.fans.opening.scalp.inherited+p.fans[name].scalp.edge:
       openings&&p.fans[name]?.opening?p.fans.headrange.opening.inherited+p.fans[name].opening.edge:
       patches&&p.fans[name]?.patch?p.fans.arcs.patch.inherited:0
@@ -513,11 +513,12 @@ function checkShift(front,count){
   const p=front.pairs,base=p.fans.scalp.shift
   const trials=['scalp','directpull','framepull','firmer','guardedshift']
   const extra=['shortspan','allspan','multispan','headguard','safespan']
-  const coupled=!!p.fans.hinges?.profiles,joint=front.choice==='joint'
+  const banks=front.choice==='banks',coupled=!!p.fans.hinges?.profiles,joint=banks||front.choice==='joint'
   if(coupled)extra.push('firmspan','hinges')
   if(joint){
     if(!coupled)throw Error('Missing joint fit parent')
     extra.push('loose','fine','joint')
+    if(banks)extra.push('boundedbanks','banks')
   }
   const spans=!!p.fans.safespan?.profiles
   if((coupled&&(!spans||!joint&&front.choice!=='hinges'))||(!coupled&&front.choice==='hinges'))
@@ -535,6 +536,10 @@ function checkShift(front,count){
        !ordered(h.absoluteMm,3)||full?.valid!==m.valid||full.success!==m.allThree[0]||
        full.first!==m.both[0]||full.repeat!==row.repeat[0]||full.missing!==m.measuredMissing||
        full.conflict!==p.methods[name].conflicts[0])throw Error('Different range adjustment')
+    if(banks&&['boundedbanks','banks'].includes(name)){
+      if(!a.rimChange||!range(a.rimChange,p.geometry[name].boundaryVertices))
+        throw Error('Different jaw boundary')
+    }else if(a.rimChange!==undefined)throw Error('Unexpected change to the open boundary')
     if(spans&&extra.includes(name)){
       const q=row.profiles,b=front.balance.guardedshift,seen=m.valid-m.measuredMissing
       if(q?.parent!=='guardedshift'||!range(q.severe,seen)||q.severe!==seen-m.normal[2]||
@@ -562,9 +567,33 @@ function checkShift(front,count){
   if(front.sections){
     const t=front.sections
     if(front.nativeMaps)checkNativeMaps(front,count)
-    if(front.joint){
+    if(front.banks){
+      const f=front.banks,g=t.grids?.frame,j=f.jaw,v=j?.table
+      if(!banks||front.joint||!g||!v||!digest(f.earlier)||f.block!==t.block||f.mesh!==t.mesh||
+         f.parent!==t.prior?.mesh||!j.observed||!range(j.observed,g.count-g.missing)||v.count!==j.observed||
+         !range(j.support,j.observed)||JSON.stringify(v.shape)!==JSON.stringify(g.shape)||
+         JSON.stringify(v.box)!==JSON.stringify(g.box)||!Object.values(v.tiles||{}).every(digest)||
+         !Object.keys(v.tiles||{}).length||j.worst?.photo?.length!==2||
+         !j.worst.photo.every((u,i)=>range(u,t.size[i]-1))||
+         ![j.worst.original,j.worst.mean,j.worst.raw,j.worst.head].every(Number.isFinite))
+        throw Error('Different jaw measurements')
+      for(const name of ['joint','boundedbanks','banks']){
+        const m=j.methods?.[name],w=m?.wider,c=m?.trace?.clay,r=f.reserve?.[name]
+        if(m?.mesh!==front.balance[name].mesh||!range(m.firstLarge,j.observed)||
+           !range(m.meanLarge,j.observed)||!range(m.direction,j.observed)||!range(m.severe,j.observed-m.direction)||
+           !range(m.near,m.direction)||!range(w?.within,w?.count)||!range(c?.large,c?.pairs)||
+           !ordered(m.movement?.mm,3)||!ordered(m.source?.mm,3)||!ordered(m.close?.mm,3)||
+           !Number.isFinite(j.worst.heights?.[name])||!r)
+          throw Error('Different jaw comparison')
+        for(const k of ['head','hand0','hand1','foot0','foot1']){
+          const part=r[k]
+          if(!part?.count||!count(part.count)||part.count!==f.reserve.joint?.[k]?.count||
+             !range(part.both,part.count))throw Error('Different jaw offset controls')
+        }
+      }
+    }else if(front.joint){
       const f=front.joint,g=t.grids?.frame
-      if(!joint||!g||!digest(f.earlier)||f.block!==t.block||f.mesh!==t.mesh||f.parent!==t.prior?.mesh||
+      if(!joint||banks||!g||!digest(f.earlier)||f.block!==t.block||f.mesh!==t.mesh||f.parent!==t.prior?.mesh||
           f.count!==g.count-g.missing||!range(f.active,f.count)||!f.active||!count(f.protected)||
           !ordered(f.movementUm,3)||JSON.stringify(f.shape)!==JSON.stringify(g.shape)||
           JSON.stringify(f.box)!==JSON.stringify(g.box)||!Object.values(f.tiles||{}).every(digest)||
@@ -581,7 +610,7 @@ function checkShift(front,count){
        t.inverse!==front.optics.camera.inverse_distance)throw Error('Cross sections belong to a different camera')
     if(spans){
       const b=t.prior
-      if(!t.profiles||b?.choice!==(joint?'hinges':coupled?'safespan':'guardedshift')||b.mesh!==front.balance[b.choice].mesh||
+      if(!t.profiles||b?.choice!==(banks?'joint':joint?'hinges':coupled?'safespan':'guardedshift')||b.mesh!==front.balance[b.choice].mesh||
          b.block!==t.block||b.inverse!==t.inverse||b.photo!==t.photo||
          b.size?.length!==2||b.size.some((v,i)=>v!==t.size[i]))throw Error('Different prior section camera')
     }else if(t.prior)throw Error('No prior surface for this comparison')
@@ -1464,7 +1493,7 @@ export function walkURL(s){
   if(err)params.err=err
   if(conflict)params.conflict=1
   if((panel||err||conflict)&&qa)params.qa=qa
-  if((panel||err)&&band!=null&&band!==2)params.band=band
+  if((panel==='quality'||err)&&band!=null&&band!==2)params.band=band
   for(const [k,v] of Object.entries({pin,before,changes,raw,crop}))if(v)params[k]=1
   if(s.v===0&&s.page!=='checks'&&s.step!==1)params.v='0'
   return serialize(params)
