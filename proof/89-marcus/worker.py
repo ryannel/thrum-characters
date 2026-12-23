@@ -38,7 +38,7 @@ def fetch(row):
     output = Path("base" if repo == BASE else "adapters") / k
     output.parent.mkdir(exist_ok=True, parents=True)
     part = output.with_suffix(output.suffix + ".tmp")
-    if not output.is_file():
+    if not output.is_file() and (not part.exists() or part.stat().st_size != f["size"]):
         url = f"https://huggingface.co/{repo}/resolve/{PINS[repo]}/{k}"
         subprocess.run(
             [
@@ -47,7 +47,7 @@ def fetch(row):
                 "--retry",
                 "3",
                 "--max-time",
-                "720",
+                "5400",
                 url,
                 "-o",
                 str(part),
@@ -73,6 +73,9 @@ def fetch(row):
 
 def provision():
     from urllib.request import urlopen
+
+    if os.getenv("THRUM_OFFLINE") == "1":
+        raise RuntimeError("Provisioning requires network access")
 
     rows = []
     for repo, pin in PINS.items():
