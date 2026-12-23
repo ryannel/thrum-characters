@@ -303,6 +303,9 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     return layer
   })
   const check=front?.nativeMaps?.inspection
+  const comparingContour=()=>s.before&&s.versus==='contour'
+  const contourRegion=()=>s.region==='head'?'face':check.regions[s.region]?s.region:'frame'
+  const trialLabel='Photo contour trial'
   const simple=()=>!!front?.nativeMaps&&inspect()&&s.page==='sculpt'
   const canTrace=()=>!!check&&inspect()&&!s.before&&s.page==='sculpt'&&['source','depth','normal'].includes(s.source)
   const traceOverlay=el(figures[0],'canvas')
@@ -353,7 +356,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   const tag=view=>view===1?'Hollow front':view===count?'Closed shell':'Open surface'
   const usage=()=>front?'Trial':({Locked:'Locked',Withheld:'Check photo','Later step':'Later step',Landmarks:'Landmarks','Shape guide':'Shape guide'})[cameraRole(current,s.v)]
   const baseline=()=>!front?stages[s.step-2]:s.versus?workflow(report,s.versus).stages[0]:flow.baseline
-  const baselineLabel=()=>front?front.methods[s.versus||'previous'].label:'Step '+(s.step-1)
+  const baselineLabel=()=>comparingContour()?trialLabel:front?front.methods[s.versus||'previous'].label:'Step '+(s.step-1)
   function save(push=false){
     const href=walkURL(s)
     if(href!==location.search)history[push?'pushState':'replaceState'](null,'',href)
@@ -361,8 +364,13 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   function change(out,push=true,track=true){
     if(docked()&&!out.panel)$('inspector').close()
     if(out.v!==s.v||out.page==='inputs'||!(out.yaw||out.pitch)||out.yaw!==s.yaw||out.pitch!==s.pitch)delete out.pivot
+    if(out.versus==='contour'&&(out.mode==='errors'||out.run!==front?.choice))out.before=false
     if(!out.before||out.page!=='sculpt'||out.versus===out.run)delete out.versus
-    if(out.panel!=='details'||out.before||out.yaw||out.pitch)delete out.weights
+    if(out.panel!=='details'||out.before||out.yaw||out.pitch||out.page!=='sculpt'||out.run!==front?.choice){
+      delete out.weights
+      delete out.surface
+    }
+    if(out.mx==null)delete out.surface
     if(out.panel!=='section')delete out.cut
     else if(!out.err)Object.assign(out,{qa:'',band:2})
     if(out.page!=='inputs'||out.raw||out.crop||out.field==='mask'||!out.sensor){
@@ -517,7 +525,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     const w=native?targetZoom:f.shape[1],h=native?Math.round(targetZoom*f.shape[0]/f.shape[1]):f.shape[0]
     const dim=number(w)+' × '+number(h)
     const role=usage()
-    $('imageInfo').textContent=s.before?baselineLabel()+' · '+longName(baseline().name):
+    $('imageInfo').textContent=comparingContour()?trialLabel:s.before?baselineLabel()+' · '+longName(baseline().name):
       !inputs()&&mapVisible()&&!checking()?name:
       pendingPhoto?'Loading full photo…':unavailable?'Original unavailable · preview only':
       name+' · '+(native?'Original':inputs()?'Photo':role)
@@ -550,7 +558,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       const local=localScore(),m=local||auditFrame()
       $('resultInfo').textContent=(front?local?'Body area':'Whole body':windowMap?'vs target':local?'Window':'Frame')+' · '+areaText(m[s.mode][0]/m.valid)+' within '+limits[s.mode][0]
       $('resultInfo').title='Compared with the registered '+s.mode+' target. Select More sculpt views to see errors.'
-      if(front&&s.before){
+      if(front&&s.before&&!comparingContour()){
         const t=baseline()
         const p=localScore(t)||qualityRecord(priorQuality,s.walk,flow,t,previous,s.v)
         $('imageInfo').textContent=baselineLabel()+' · '+areaText(p[s.mode][0]/p.valid)+' within '+limits[s.mode][0]
@@ -901,9 +909,9 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     if(!on)return
     for(const b of $('regionLinks').children)active(b,b.dataset.region===s.region)
     $('regionChoice').value=s.region
-    $('labelLeft').textContent=s.before?'Earlier sculpt':'Reference'
+    $('labelLeft').textContent=comparingContour()?'Trial':s.before?'Earlier sculpt':'Reference'
     if(!s.err&&mode()!=='errors')$('labelRight').textContent='Sculpt'
-    const tag=s.edge?({photo:'Photo edge',sculpt:'Sculpt edge',previous:'Old edge'})[s.edge]:''
+    const tag=s.edge?({photo:'Photo edge',sculpt:'Sculpt edge',previous:'Old edge',contour:'Trial edge',difference:'Changes'})[s.edge]:''
     if(tag){
       const clear=$('clearLayer')
       clear.hidden=false
@@ -927,6 +935,13 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         l.title='Scroll to zoom · drag to pan'
       }
     }
+    if(comparingContour()){
+      const q=check.trial.regions[contourRegion()]
+      l.textContent=number(q.now)+' edge misses'
+      l.title=number(q.now)+' of '+number(q.count)+' crossings miss the colour edge by over two photo pixels'
+      $('mapNote').textContent='Over two pixels from the photo edge · trial '+number(q.now)+' · current '+number(q.prior)+' · '+number(q.count)+' checked'
+    }
+    if(s.edge==='difference')$('mapNote').textContent=edgeHint()
     if(s.mode==='errors')$('mapNote').textContent=$('fieldLegend').textContent
     if(!s.err){
       r.title=r.textContent+' · '+hint
@@ -965,6 +980,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     $('actual').onclick=actualSize
     if(front){
       const chooser=$('leftTrial')
+      if(check?.trial)chooser.add(new Option(trialLabel,'contour'))
       for(const name of front.order)chooser.add(new Option(front.methods[name].label,name))
       chooser.onchange=()=>commit({versus:chooser.value})
     }
@@ -1034,6 +1050,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         s.panel=''
         delete s.cut
         delete s.weights
+        delete s.surface
         sectionLine=null
         for(const bar of guides)bar.hidden=true
         if(!s.err&&!s.conflict)Object.assign(s,{qa:'',band:2})
@@ -1384,7 +1401,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     if(front&&s.before){
       const selector=$('leftTrial')
       selector.value=s.versus||'previous'
-      for(const option of selector.options)option.disabled=option.value===flow.run
+      for(const option of selector.options)option.disabled=option.value===flow.run||option.value==='contour'&&(!simple()||s.mode==='errors')
     }
     $('lighting').hidden=inputs()||!['clay','facets','support'].includes(s.mode)
     $('markerTools').hidden=!pinned()
@@ -1412,7 +1429,8 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     stageLabels()
   }
   function edgeHint(){
-    return 'Gold traces '+({photo:'the native photo edge',previous:'the old display mask',sculpt:'the exported sculpt from the front'})[s.edge]+
+    if(s.edge==='difference')return 'Trial vs current sculpt · blue retracts outside the photo mask · gold extends inside it. The map stays unchanged.'
+    return 'Gold traces '+({photo:'the native photo edge',previous:'the old display mask',sculpt:'the exported sculpt from the front',contour:'the trial mesh from the front'})[s.edge]+
       (mapVisible()&&!sourceStages?'. The outer strip shows predictions past the edge.':'. Switch outlines to check the same pixels.')
   }
   function mapHint(){
@@ -1429,15 +1447,24 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   }
   async function loadEdges(){
     if(contours)return
-    const record=await manifest(data(check.paths+'.json'))
+    const record=await manifest(data((check.trial?.paths||check.paths)+'.json'))
     const size=source().size
     const result={}
-    for(const name of ['previous','photo','sculpt']){
+    for(const name of check.trial?['previous','photo','sculpt','contour']:['previous','photo','sculpt']){
       const path=record[name]
       if(!Array.isArray(path)||!path.length||path.length%4||
          !path.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=size[i%2]))
         throw Error('Different native outline coordinates')
       result[name]=path
+    }
+    if(check.trial?.changes){
+      for(const [name,key] of [['added','outward'],['removed','inward']]){
+        const a=record[name]
+        if(!Array.isArray(a)||a.length!==check.trial.regions.frame[key]||
+           a.some((n,i)=>!Number.isSafeInteger(n)||n<0||n>=size[0]*size[1]||i&&n<=a[i-1]))
+          throw Error('Different contour changes')
+        result[name]=a
+      }
     }
     contours=result
   }
@@ -1456,6 +1483,16 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       pen.beginPath()
       pen.rect(r.left+dx*a,r.top+dy*b,dx*(c-a),dy*(d-b))
       pen.clip()
+    }
+    if(s.edge==='difference'){
+      for(const [name,colour] of [['removed','#009cf5'],['added','#ffb900']]){
+        pen.fillStyle=colour
+        for(const n of contours[name]){
+          const x=r.left+(n%size[0])*dx,y=r.top+Math.floor(n/size[0])*dy
+          if(x+dx>=0&&x<w&&y+dy>=0&&y<h)pen.fillRect(x,y,dx,dy)
+        }
+      }
+      return
     }
     pen.beginPath()
     for(let i=0;i<path.length;i+=4){
@@ -1606,7 +1643,10 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       }
       if(s.before){
         prior??=scene(left,fail)
-        jobs.push(prior.load(parent))
+        if(comparingContour()){
+          if(row.glb!==check.trial.base||s.mode==='errors')throw Error('Different contour comparison')
+          jobs.push(prior.load({glb:check.trial.mesh,span:row.span,stats:{topology:row.stats.topology}}))
+        }else jobs.push(prior.load(parent))
       }
       await Promise.all(jobs)
       if(ticket!==serial)return
@@ -3246,12 +3286,15 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       pick.onchange=()=>run(pick.value)
     }
     if(canTrace()&&(!s.backdrop&&!s.scored&&!s.masked||sourceStages)){
-      select('Outline',[['','Off'],['photo','Photo edge'],['previous','Old mask'],['sculpt','Sculpt edge']],
-        s.edge||'',edge=>leave({edge}))
+      const options=[['','Off'],['photo','Photo edge'],['previous','Old mask'],['sculpt','Sculpt edge']]
+      if(check.trial)options.push(['contour','Trial edge'])
+      if(check.trial?.changes)options.push(['difference','Changed pixels'])
+      select('Outline',options,s.edge||'',edge=>commit({edge}))
     }
     const trials=[...new Set(['body','previous',...frontKeys()])]
       .filter(k=>k!==flow.run&&Object.hasOwn(front.methods,k))
     const names=[['','Reference'],...trials.map(k=>[k,front.methods[k].label])]
+    if(check?.trial&&s.mode!=='errors')names.splice(1,0,['contour',trialLabel])
     select('Compare with',names,s.before?s.versus||'previous':'',versus=>leave({
       before:!!versus,versus,source:versus?s.source:'source',crop:false}))
     select('Saved check',[['','Choose a check…'],...stops.map(t=>[t.id,t.label+' · '+t.short])],'',key=>{
@@ -3263,8 +3306,32 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     if(s.before||orbit()){
       hint.textContent=s.before?'Both sculpts use the same camera. Switch the left side to Photo, Depth or Normals to inspect a point.':
         'Return to the front camera to compare registered samples.'
+      if(comparingContour()){
+        const fit=check.trial,t=fit.regions[contourRegion()]
+        el(root,'h3','Photo contour trial')
+        el(root,'p','The left mesh moves '+number(fit.moved)+' unsupported edge vertices. The same '+number(fit.locked)+' measured points remain fixed. Section and Quality describe the current sculpt on the right.')
+        info(root,'Misses repaired',number(t.repaired))
+        info(root,'New misses',number(t.introduced))
+        el(root,'p','Measured against a colour change in the same photo. This does not establish depth.')
+        button(root,'Check trial edge on photo',()=>leave({before:false,source:'source',edge:'contour',yaw:0,pitch:0,crop:false}))
+      }
       if(orbit())button(root,'Return to front',()=>leave({yaw:0,pitch:0}))
       return
+    }
+    function inspectionFold(caption,flag,onopen){
+      const detail=disclosure(root,caption)
+      detail.classList.add('sampleTrace')
+      detail.ontoggle=()=>{
+        if(request!==readId||!detail.isConnected||s.panel!=='details')return
+        if(detail.open){
+          s[flag]=true
+          if(onopen)onopen(detail)
+          if(!scroll||!expanded.includes(caption))box.scrollTop=detail.offsetTop-(docked()?95:14)
+        }else delete s[flag]
+        save()
+      }
+      detail.open=!!s[flag]
+      return detail
     }
     const point=pinned()?[s.mx,s.my]:[s.x+.5,s.y+.5]
     const key=s.crop?s.region:'frame'
@@ -3318,17 +3385,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       if(origin){
         const t=sourceStages.trace
         const caption=origin.borrowed?'Source pixels of the copied point':'Source pixels of this body measurement'
-        const detail=disclosure(root,caption)
-        detail.open=!!s.weights
-        detail.classList.add('sampleTrace')
-        detail.ontoggle=()=>{
-          if(request!==readId||!detail.isConnected||s.panel!=='details')return
-          if(detail.open){
-            s.weights=true
-            if(!scroll||!expanded.includes(caption))box.scrollTop=detail.offsetTop-(docked()?95:14)
-          }else delete s.weights
-          save()
-        }
+        const detail=inspectionFold(caption,'weights')
         const show=v=>(v*1000).toFixed(3)+' mm'
         info(detail,'Body grid',origin.source.join(', '))
         info(detail,'First depth',show(origin.z))
@@ -3347,6 +3404,23 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       }
     }
     if(s.err&&pinned())el(root,'p',probe(errors[1].codes,frame().shape,s.mx,s.my,errors[1].repeated,s.band,s.err))
+    if(pinned()&&sourceStages)inspectionFold('On the exported sculpt','surface',detail=>{
+      if(detail.children.length>1)return
+      const position=img.map((n,i)=>(n+.5)/source().size[i])
+      const value=now.reading(...position)
+      info(detail,'Photo pixel centre',img.join(', '))
+      if(!value){
+        el(detail,'p','The camera ray misses the mesh. A value in a prediction can still be visible here.')
+        return
+      }
+      const vector=v=>v.map(n=>n.toFixed(5)).join(', ')
+      info(detail,'Triangle',number(value.triangle))
+      info(detail,'Height',(1000*value.z).toFixed(3)+' mm')
+      info(detail,'Triangle normal',vector(value.plane))
+      info(detail,'Clay normal',vector(value.smooth))
+      info(detail,'Shading difference',value.angle.toFixed(2)+'°')
+      el(detail,'p','The normal view shows the triangle direction. Clay interpolates its three vertex normals. Height is measured toward the camera. Model pixels and body grid points nearby have different centres.')
+    })
     const how=disclosure(root,'How the maps enter this sculpt')
     el(how,'p','The photo is the common camera. The initial body field has 682 × 1,023 points. The fitter rejects weak edges and steep directions, resamples valid points to twice the width and height, and restores 39 eye samples supported by the original grid.')
     el(how,'p','A second depth averages four offset passes. The solver registers them to the first estimate, adjusts their broad disagreement, then combines height and direction. The rim needs inferred values. Black in Body measurements means that input was excluded.')
@@ -3362,13 +3436,21 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       el(how,'p','These are counts across the front. Later steps move vertices and split folds. The right pane always shows the exported geometry.')
     }
     if(check){
-      const region=s.region==='head'?'face':check.regions[s.region]?s.region:'frame'
+      const region=contourRegion()
       const t=check.regions[region]
       const edges=disclosure(root,'Outline checks')
       el(edges,'p','We compared '+number(t.common)+' clear crossings against the largest nearby colour jump. Counts below miss it by more than two photo pixels. Shadows can move that jump.')
       for(const [kind,name] of [['previous','Old mask'],['photo','Photo mask'],['sculpt','Sculpt']]){
         const v=t.commonErrors[kind]
         info(edges,name,number(v.inward)+' inward · '+number(v.outward)+' outward')
+      }
+      if(check.trial){
+        const row=check.trial.regions[region]
+        info(edges,trialLabel,number(row.now)+' misses · '+number(row.introduced)+' new')
+        if(check.trial.changes){
+          info(edges,'Trial removes',number(row.inward)+' outside mask')
+          info(edges,'Trial adds',number(row.outward)+' inside mask')
+        }
       }
       const q=check.previews?.[key]
       if(q){

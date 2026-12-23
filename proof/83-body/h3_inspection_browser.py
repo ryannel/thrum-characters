@@ -227,10 +227,11 @@ def verify(browser):
         copy()
         go("#clearLayer")
         assert "edge" not in state() and state()["feed"]=="support"
-        go("#detailsOpen")
+        if not p.locator("#inspector").is_visible():
+            go("#detailsOpen")
         go('#inspectTabs button[data-panel="section"]')
         assert p.locator(".sectionChart").is_visible()
-        if menu["file"]=="offset-study":
+        if menu["file"] in ("offset-study","native-study"):
             p.get_by_role("button",name="Check passes",exact=True).click()
             ready()
             assert state()["cut"].startswith("pairs-")
@@ -263,6 +264,59 @@ def verify(browser):
                 assert state()["region"]=="head" and state()["feed"]=="rotation"
         assert not errors,errors
         print("Replayed mark, panel, links, history and narrow layouts",flush=True)
+        if "probes" in pin:
+            p.set_viewport_size(dict(width=1150,height=830))
+            for name,q in pin["probes"].items():
+                a,b=q["xy"]
+                u,v=(a+.5)/5632,(b+.5)/8448
+                args=f"&region=head&mx={u}&my={v}&z=15&x={u-.5}&y={v-.5}"
+                p.goto(address+args+"&panel=details&surface=1&source=normal&feed=body")
+                ready()
+                reading=p.locator("details",has=p.get_by_text("On the exported sculpt",exact=True))
+                if q["triangle"]<0:
+                    p.get_by_text("The camera ray misses",exact=False).wait_for()
+                else:
+                    p.get_by_text("Triangle normal",exact=True).wait_for()
+                    summary=reading.inner_text()
+                    assert f'{q["triangle"]:,}' in summary and f'{q["heightMm"]:.3f} mm' in summary
+                    assert f'{q["angle"]:.2f}°' in summary
+                    for k in ("triangleNormal","clayNormal"):
+                        label="Triangle normal" if k=="triangleNormal" else "Clay normal"
+                        line=reading.get_by_text(label,exact=True).locator("..").inner_text()
+                        values=line.partition(label)[-1].strip()
+                        np.testing.assert_allclose(np.fromstring(values,sep=","),q[k],atol=.00002)
+                    if name=="eye":
+                        copy()
+                        go('#leftModes [data-kind="depth"]')
+                        assert state()["surface"]=="1"
+                        p.get_by_text("Triangle normal",exact=True).wait_for()
+                        assert f'{q["triangle"]:,}' in reading.inner_text()
+                save("surface-"+name)
+            p.goto(address+"&source=normal&feed=body&region=hand1&z=9&x=.384&y=-.089")
+            ready()
+            original=pixels()
+            go("#detailsOpen")
+            for edge in ("contour","difference"):
+                p.get_by_label("Outline",exact=True).select_option(edge)
+                ready()
+                assert state()["edge"]==edge and state()["feed"]=="body"
+                copy()
+            close()
+            assert np.any(pixels()!=original)
+            go("#clearLayer")
+            np.testing.assert_array_equal(pixels(),original)
+            go("#detailsOpen")
+            p.get_by_label("Compare with",exact=True).select_option("contour")
+            ready()
+            assert state()["versus"]=="contour" and state()["before"]=="1"
+            copy()
+            for mode in ("normal","depth","clay"):
+                go('#rightModes [data-kind="'+mode+'"]')
+                assert "misses" in p.locator("#imageInfo").inner_text()
+            go("#detailsOpen")
+            go('button:text-is("Check trial edge on photo")')
+            assert state()["edge"]=="contour" and "before" not in state()
+            print("Matched the offline GLB rasteriser, reopened the trial and verified reversible changed pixels",flush=True)
     finally:
         if errors:
             print(errors)

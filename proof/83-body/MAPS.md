@@ -97,6 +97,38 @@ The native direction trial gives one vote per ray, divided across adjacent trian
 
 Replay with `THRUM_OFFLINE=1 OPENBLAS_NUM_THREADS=1 .venv/bin/python proof/83-body/h3_restore_audit.py --check`. The optional `--save` keeps private trial meshes. None replaces the working input.
 
+## Photo contour trial
+
+[Reported camera](http://127.0.0.1:5204/sculpt/?walk=b08f6684f49593ad72bd6735743e05535545ea94186e04a8e060ea97283a45d5&run=hinges&crop=1&light=45&region=head&step=1&x=0.06557926600820273&y=-0.4032862927986656&z=8.225769062416125) · [Right hand changes](http://127.0.0.1:5204/sculpt/?walk=b08f6684f49593ad72bd6735743e05535545ea94186e04a8e060ea97283a45d5&run=hinges&step=1&region=hand1&z=9&x=.384&y=-.089&edge=difference&light=5) · [Ear changes](http://127.0.0.1:5204/sculpt/?walk=b08f6684f49593ad72bd6735743e05535545ea94186e04a8e060ea97283a45d5&run=hinges&region=head&step=1&z=22&x=.060&y=-.369&edge=difference) · [Compare meshes](http://127.0.0.1:5204/sculpt/?walk=b08f6684f49593ad72bd6735743e05535545ea94186e04a8e060ea97283a45d5&run=hinges&step=1&region=hand1&z=9&x=.384&y=-.089&before=1&versus=contour&light=5) · [Inspect hand normals](http://127.0.0.1:5204/sculpt/?walk=b08f6684f49593ad72bd6735743e05535545ea94186e04a8e060ea97283a45d5&run=hinges&step=1&region=hand1&z=9&x=.384&y=-.089&before=1&versus=contour&light=5&panel=details&mode=normal) · [All 28 trials](native-outline.json)
+
+The working mesh is still **Shared edges**. **Inspect → Outline → Changed pixels** shows the effect of a separate fit. Blue marks where it retracts outside the saved photo mask. Gold marks where it extends inside. Clear the overlay to restore the map. **Inspect → Compare with → Photo contour trial** puts that mesh on the left. Both share the camera and light. The measurements in **Section** and **Quality** still refer to the current right-hand sculpt.
+
+**Reading the export.** Mark a point and open **On the exported sculpt**. The first intersection at the original photo pixel centre supplies the triangle number, axial height and triangle normal. The clay shader interpolates the vertex normals, which can soften a bend. Neither colour nor the brightness of a depth preview is a measurement. Reopening the link restores the reading. The solver grid, crop pixels and the photo have different centres.
+
+| Mark | Triangle | Height | Direction change from plane to clay |
+| --- | ---: | ---: | ---: |
+| [Eyelid (2941, 881)](http://127.0.0.1:5204/sculpt/?walk=6e446421a13c594c1060ca8a5b3f5b3433b8dcccc0de0bcfbee3626a582efe9a&run=hinges&source=depth&feed=body&region=head&x=0.022360703812316696&y=-0.3956500488758553&z=21&mx=0.5223607038123167&my=0.10434995112414468&panel=details&surface=1) | 2,348,786 | 86.087 mm | 10.50° |
+| [Chin (2828, 1424)](http://127.0.0.1:5204/sculpt/?walk=6e446421a13c594c1060ca8a5b3f5b3433b8dcccc0de0bcfbee3626a582efe9a&light=45&region=head&run=hinges&source=normal&step=1&x=0.0021994134897361&y=-0.33137829912023462&z=15&mx=0.5021994134897361&my=0.16862170087976538&feed=support&panel=details&qa=50e5717efb2830c78ce90aec2cbb4afed290c8380035f0f104b85379146bdc81&surface=1) | 2,927,163 | 49.563 mm | 1.16° |
+
+The [browser test](h3_inspection_browser.py) compares both readings to an [offline rasterisation](h3_native_review.py) of the actual GLB. A background probe at (120, 120) misses. These checks verify display and registration, without establishing anatomical truth.
+
+**What moved.** [The trial](h3_native_outline.py) reads the saved photo matte and searches for one crossing per existing exterior cell edge. Ambiguous positions stay fixed. Only unsupported boundary vertices can move. A taper ends above the floor. The conservative version leaves half a photo pixel of room on an inward move. It [transfers the original tangent planes](../../pipeline/depth/integration/outline.py), bounds travel to 3 mm and bounds the change in incident triangle normals to 5°. It backs off any move reversing a point where the prior projection agreed with the mask on the native photo or the registered sensor grids. The wider windows supply grid positions. Their direction values stay out of the fit.
+
+Of 11,454 exterior vertices, 6,393 move by a median 0.403 mm and a maximum 2.985 mm. After export every one of the 623,891 measured first hits retains triangle identity and depth. Fifty inferred depths differ by at most 0.015 µm. The measured result stays at 398,217 of 624,446 for both depths within 1 mm and the normal within 5°. The 555 original floor misses still count. All 110 floor marks have the same distance summary.
+
+| Region | Clear crossings | Prior misses | Trial misses | Repaired | New | Retracted pixels | Extended pixels |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Whole frame | 35,878 | 3,009 | 1,301 | 1,710 | 2 | 11,192 | 605 |
+| Head | 3,955 | 169 | 73 | 96 | 0 | 1,062 | 330 |
+| Face within head | 2,650 | 32 | 16 | 16 | 0 | 574 | 327 |
+| Left hand in photo | 3,955 | 275 | 174 | 102 | 1 | 688 | 15 |
+| Right hand in photo | 4,111 | 913 | 205 | 709 | 1 | 2,485 | 7 |
+| Floor | 1,225 | 225 | 225 | 0 | 0 | 0 | 0 |
+
+A miss is a crossing over two native pixels from the strongest clear local colour change, or a crossing that disappeared. Use the same positions throughout. Each extension lands inside the photo mask and each retraction outside. Neither the photo matte nor the colour gradient is independent ground truth. Of 8,245 secondary sample positions on affected triangles, 1,263 no longer intersect. All are outside the matte. All 5,232 previously covered inside it remain covered. This is a geometric test at their sensor centres. Nothing edits the source arrays.
+
+**Why keep it a trial.** Without floor protection the miss count at the floor rises from 225 to 258. A fit without a safety margin or grid checks gives 996 overall misses but removes 314 pixels inside the photo mask. The sharper outline alone is a poor criterion. A strong bend penalty raises neighbouring plane turns over 5° from 3,755 to 9,999. The conservative version brings that count to 3,680 and the shaded count from 804 to 806. Agreement with wider direction estimates is mixed. The more aggressive all-grid variant has 1,010 misses, but increases sharp contour turns from 4,664 to 4,746. The conservative version has 4,558. The current mask itself preserves four small enclosed background components where fingers meet. [Right-hand example](http://127.0.0.1:5204/sculpt/?walk=b08f6684f49593ad72bd6735743e05535545ea94186e04a8e060ea97283a45d5&run=hinges&step=1&region=hand1&x=0.4338600852272727&y=-0.08860085227272729&z=40&light=10) · [Raw normal field](http://127.0.0.1:5204/sculpt/?walk=b08f6684f49593ad72bd6735743e05535545ea94186e04a8e060ea97283a45d5&run=hinges&step=1&region=hand1&x=0.4338600852272727&y=-0.08860085227272729&z=40&light=10&source=normal&crop=1&backdrop=1&mode=normal) · [Original projection](http://127.0.0.1:5204/sculpt/?walk=b08f6684f49593ad72bd6735743e05535545ea94186e04a8e060ea97283a45d5&run=hinges&step=1&region=hand1&x=0.4338600852272727&y=-0.08860085227272729&z=40&light=10&edge=sculpt&mode=mask).
+
 ## Background experiment
 
 At the weakest five percent of the clear face crossings, the actual RGB distance from the local background is 58.91. Substituting a flat white background numerically gives 116.81, dark grey (24) gives 115.36 and black gives 153.28. For Orla a dark neutral background merits a matched test against white. These are colour distances on the existing photo. They do not predict how changing the generated backdrop might affect exposure, reflected colour, identity or surface estimates. No alternate photo was generated.
@@ -111,8 +143,10 @@ export THRUM_OFFLINE=1 OPENBLAS_NUM_THREADS=1
 .venv/bin/python proof/83-body/h3_map_inspection.py --check
 .venv/bin/python proof/83-body/h3_map_inputs.py --check
 .venv/bin/python proof/83-body/h3_offset_agreement.py --check
+.venv/bin/python proof/83-body/h3_native_outline.py --check
+.venv/bin/python proof/83-body/h3_native_review.py --check
 .venv/bin/python proof/83-body/h3_inspection_browser.py --browser "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-.venv/bin/python -m unittest tests/test_body_map_inspection.py
+.venv/bin/python -m unittest tests/test_body_map_inspection.py tests/test_body_native_outline.py
 npm test
 ```
 

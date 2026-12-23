@@ -76,7 +76,7 @@ def native(study,p,mesh):
     return dict(groups=rows,marks=marks,tied=tied)
 
 
-def direction_checks(study,p):
+def direction_checks(study,p,*,outline=None):
     """Use other sensor centres in the same part of the photo with fixed support."""
     v=study.view
     model=study.mesh
@@ -107,12 +107,28 @@ def direction_checks(study,p):
         if test is not None:
             turn,_ = calibrate(test.whole[0],test.wide,test.mask)
             aligned = raw@turn.T
+        if outline is not None:
+            # At the projected sensor centre, independent of the fit.
+            y,x=np.nonzero(active)
+            a,b,c,d=box
+            inside=outline[b+((y+.5)*(d-b)/h).astype(int),a+((x+.5)*(c-a)/w).astype(int)]>=128
+            baseline = face_geometry(model.xyz[ids],tri[before[active]])[0]@v.camera.R.T
+            original = angle(baseline,aligned)
         def measure(mesh):
             hit = index(mesh)[active]
             seen = hit>=0
             axes = face_geometry(mesh.xyz[ids],tri[hit[seen]])[0]@v.camera.R.T
-            return dict(count=len(hit),missing=int((~seen).sum()),
-                        raw=scores(angle(axes,raw[seen])),aligned=scores(angle(axes,aligned[seen])))
+            after = angle(axes,aligned[seen])
+            result = dict(count=len(hit),missing=int((~seen).sum()),
+                        raw=scores(angle(axes,raw[seen])),aligned=scores(after))
+            if outline is not None:
+                result["inside"]=int(inside.sum())
+                result["missInside"]=int((inside&~seen).sum())
+                result["missOutside"]=int((~inside&~seen).sum())
+                result["sameBefore"] = scores(original[seen])
+                result["improved"] = int((after+1.e-4<original[seen]).sum())
+                result["worse"] = int((after>original[seen]+1.e-4).sum())
+            return result
         return measure
 
     folder=study.solver.folder

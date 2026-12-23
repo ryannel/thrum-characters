@@ -58,7 +58,7 @@ export function scene(canvas,fail){
     uniforms:{...uniforms,added:{value:added}},side:T.DoubleSide})
   const clay=shader(false),amber=shader(true)
   renderer.setPixelRatio(Math.min(2,window.devicePixelRatio))
-  let asset,entry,overlay,geometry,loading,requested,activeCamera
+  let asset,entry,overlay,geometry,loading,requested,activeCamera,projection
   function clear(){
     overlay?.dispose()
     geometry?.dispose()
@@ -131,6 +131,7 @@ export function scene(canvas,fail){
     uniforms.light.value=s.light*Math.PI/180
     uniforms.mode.value=Object.keys(modes).indexOf(s.mode)
     activeCamera=camera
+    projection={rect,w,h,frame}
     if(s.mode==='errors')return overlay(link(frame.images.mask),frame,style,errors)
     renderer.render(asset.scene,camera)
   }
@@ -148,5 +149,25 @@ export function scene(canvas,fail){
   }
   const triangle=(x,y)=>hit(x,y)?.faceIndex??null
   const point=(x,y)=>hit(x,y)?.point.toArray().map(n=>Number(n.toFixed(7)))
-  return {draw,load,triangle,point,release}
+  // Probe the same exported triangle the renderer uses, independently of
+  // antialiasing and the depth or normal display colours. In particular,
+  // keep the interpolated vertex normal separate from the triangle plane.
+  function reading(u,v){
+    if(!projection)return null
+    const {rect,w,h,frame}=projection
+    const sample=hit((rect.left+u*rect.width)/w,(rect.top+v*rect.height)/h)
+    if(!sample)return null
+    const {R,offset}=frame.camera
+    const rotation=new T.Matrix3().set(...R.flat())
+    const world=new T.Matrix3().getNormalMatrix(sample.object.matrixWorld)
+    const direction=n=>n.applyMatrix3(world).applyMatrix3(rotation).normalize()
+    const {a,b,c,normal}=sample.face
+    const plane=direction(normal.clone())
+    const smooth=direction(T.Triangle.getInterpolatedAttribute(geometry.attributes.normal,
+      a,b,c,sample.barycoord,new T.Vector3()))
+    const z=sample.point.clone().applyMatrix3(rotation).z+offset[2]
+    return {triangle:sample.faceIndex,z,plane:plane.toArray(),smooth:smooth.toArray(),
+      angle:plane.angleTo(smooth)*180/Math.PI}
+  }
+  return {draw,load,triangle,point,reading,release}
 }

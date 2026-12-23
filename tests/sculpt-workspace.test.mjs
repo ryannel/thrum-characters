@@ -958,6 +958,12 @@ test('links keep the actual input separate from masks and comparisons',()=>{
   const scored=parseWalk(base+'&crop=1&scored=1&edge=sculpt',f,0)
   assert.deepEqual(parseWalk(walkURL(scored),f,0),scored)
   assert.throws(()=>parseWalk(base+'&scored=1&crop=1&backdrop=1',f,0))
+  const pixel=base+'&mx=.5&my=.2&panel=details&surface=1'
+  const reading=parseWalk(pixel,f,0)
+  assert.deepEqual(parseWalk(walkURL(reading),f,0),reading)
+  for(const s of ['&surface=1','&surface=1&panel=details','&mx=.5&my=.2&panel=quality&surface=1'])
+    assert.throws(()=>parseWalk(base+s,f,0))
+  assert.doesNotMatch(walkURL({...reading,panel:''}),/surface/)
   const trace=base+'&panel=details&weights=1'
   assert.throws(()=>parseWalk(trace,f,0))
   inputs.trace={}
@@ -965,6 +971,20 @@ test('links keep the actual input separate from masks and comparisons',()=>{
   assert.deepEqual(parseWalk(walkURL(point),f,0),point)
   assert.doesNotMatch(walkURL({...point,panel:''}),/weights/)
   assert.doesNotMatch(walkURL({...view,source:'source'}),/feed=/)
+})
+
+test('the contour trial has its own outline and never borrows a quality overlay',()=>{
+  const plain=workflow(alternatives,'clean')
+  const base='?walk='+hash(9)+'&run=clean&source=normal&region=head'
+  const f={...plain,front:{...plain.front,choice:'clean',nativeMaps:{inspection:{trial:{changes:true}},inputs:{normal:{body:{}}}}}}
+  const trial='&before=1&versus=contour'
+  for(const params of [trial,trial+'&mode=normal&yaw=10','&edge=contour&feed=body','&edge=contour&panel=details','&edge=difference']){
+    const view=parseWalk(base+params,f,0)
+    assert.deepEqual(parseWalk(walkURL(view),f,0),view)
+    assert.throws(()=>parseWalk(base+params,plain,0))
+  }
+  for(const bad of [trial+'&mode=errors',trial+'&edge=contour',trial+'&feed=body','&versus=contour'])
+    assert.throws(()=>parseWalk(base+bad,f,0))
 })
 
 test('input tiles preserve inferred samples, units, lossless precision and empty grid cells',async()=>{

@@ -430,6 +430,21 @@ function checkNativeMaps(front,count){
           throw Error('Invalid scoring mask')
       }
     }
+    const fit=t.trial
+    if(fit){
+      if(fit.base!==t.mesh||fit.base!==front.sections.mesh||fit.alpha!==m.outline||
+         fit.locked!==m.inputs?.depth?.rim?.counts[1]||!count(fit.moved)||!fit.moved||
+         !(/^[a-f0-9]{64}\.glb$/).test(fit.mesh)||fit.mesh===t.mesh||!digest(fit.paths)||
+         front.order.includes('contour'))throw Error('Different contour trial or input grid')
+      for(const [name,region] of Object.entries(t.regions)){
+        const q=fit.regions?.[name],r=region.commonErrors.sculpt
+        if(!q||q.count!==region.common||q.prior!==r.inward+r.outward||
+           fit.changes&&(!count(q.inward)||!count(q.outward)||q.cutSubject||q.extendOutside||
+             q.after!==q.before-q.inward-q.outward)||
+           ![q.now,q.introduced,q.repaired].every(v=>count(v)&&v<=region.common)||
+           q.now!==q.prior+q.introduced-q.repaired)throw Error('Invalid outline trial counts')
+      }
+    }
     const crown=t.turns?.crown
     if(!crown||!count(crown.measured)||!crown.measured||crown.measured>t.regions.crown.clear||
       crown.turnPx?.length!==3||!crown.turnPx.every((n,i)=>Number.isFinite(n)&&(!i||n>=crown.turnPx[i-1])))
@@ -1278,7 +1293,9 @@ export function parseWalk(query,flow,checks){
   const legacyMark=flow.front&&state.mx!=null&&page==='sculpt'
   const pin=choice(p,'pin',['0','1'],'0')==='1'&&!legacyMark
   const before=choice(p,'before',['0','1'],'0')==='1'
-  const versus=choice(p,'versus',['',...flow.front?.order||[]],'')
+  const trial=!!flow.front?.nativeMaps?.inspection?.trial&&flow.front.choice===run
+  const versus=choice(p,'versus',['',...flow.front?.order||[],...trial?['contour']:[]],'')
+  if(versus==='contour'&&state.mode==='errors')throw Error('Use the original mesh for error maps')
   if(versus&&(!before||!flow.front||versus===run||page!=='sculpt'))
     throw Error('Choose a different front trial on the left')
   const changes=choice(p,'changes',['0','1'],'0')==='1'
@@ -1300,7 +1317,8 @@ export function parseWalk(query,flow,checks){
   const feed=p.get('feed')
   const masked=choice(p,'masked',['0','1'],'0')==='1'
   const backdrop=choice(p,'backdrop',['0','1'],'0')==='1'
-  const edge=choice(p,'edge',['','photo','previous','sculpt'],'')
+  const additions=trial&&flow.front.nativeMaps.inspection.trial.changes
+  const edge=choice(p,'edge',['','photo','previous','sculpt',...trial?['contour']:[],...additions?['difference']:[]],'')
   const scored=choice(p,'scored',['0','1'],'0')==='1'
   const independent=!!flow.front?.nativeMaps?.inputs
   if(feed&&(masked||backdrop||edge&&!independent||scored||aligned||run!==flow.front?.choice||
@@ -1318,6 +1336,10 @@ export function parseWalk(query,flow,checks){
   const err=choice(p,'err',['','depth','normal',...(flow.front?.balance?['both']:[]),...(flow.front?.pairs?['pair','allThree']:[]),...(flow.front?.pairs?.fans?['fan']:[])],'')
   const band=Number(choice(p,'band',['0','1','2'],'2'))
   const panel=choice(p,'panel',['','quality','details','section'],'')
+  const surface=choice(p,'surface',['0','1'],'0')==='1'
+  if(surface&&(panel!=='details'||!flow.front?.nativeMaps?.inputs||page!=='sculpt'||before||
+     state.yaw||state.pitch||state.mx==null||flow.front.choice!==run))
+    throw Error('A sculpt reading needs a mark in the front camera')
   const weights=choice(p,'weights',['0','1'],'0')==='1'
   if(weights&&(panel!=='details'||!flow.front?.nativeMaps?.inputs?.trace||page!=='sculpt'||
      before||state.yaw||state.pitch||flow.front.choice!==run))throw Error('Source weights need the measured front')
@@ -1343,7 +1365,7 @@ export function parseWalk(query,flow,checks){
     (step===1&&(before&&(!flow.front||run==='previous')||changes))||
     (changes&&state.mode!=='clay'))throw Error('Invalid step, camera or display combination')
   return {...state,v,step,walk,run,page,pin,before,changes,field,raw,region,crop,err,band,panel,qa,conflict,
-    ...(weights?{weights}:{}),...(feed?{feed}:{}),...(cut?{cut}:{}),...(edge?{edge}:{}),...(scored?{scored}:{}),...(masked?{masked}:{}),...(backdrop?{backdrop}:{}),...(aligned?{aligned}:{}),...(sensor?{sensor}:{}),...(peer?{peer}:{}),...(against?{against}:{}),...(versus?{versus}:{})}
+    ...(surface?{surface}:{}),...(weights?{weights}:{}),...(feed?{feed}:{}),...(cut?{cut}:{}),...(edge?{edge}:{}),...(scored?{scored}:{}),...(masked?{masked}:{}),...(backdrop?{backdrop}:{}),...(aligned?{aligned}:{}),...(sensor?{sensor}:{}),...(peer?{peer}:{}),...(against?{against}:{}),...(versus?{versus}:{})}
 }
 
 export function walkURL(s){
@@ -1368,6 +1390,8 @@ export function walkURL(s){
   if(panel)params.panel=panel
   if(s.weights&&panel==='details'&&page==='sculpt'&&!before&&!s.yaw&&!s.pitch)params.weights=1
   else delete params.weights
+  if(s.surface&&s.mx!=null&&panel==='details'&&page==='sculpt'&&!before&&!s.yaw&&!s.pitch)params.surface=1
+  else delete params.surface
   if(panel!=='section'||!s.cut)delete params.cut
   if(err)params.err=err
   if(conflict)params.conflict=1
