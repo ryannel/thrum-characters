@@ -270,7 +270,8 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   const banks=front?.choice==='banks'&&!!front.banks
   const contacts=front?.choice==='sides'&&!!front.refinement?.contacts
   const refined=contacts||front?.choice==='bends'&&!!front.refinement
-  const focused=contacts?[priorFit,front.methods.longsides?'longsides':'seams',front.choice]:refined?[priorFit,'localbend',front.choice]:banks?[priorFit,'boundedbanks',front.choice]:joint?[priorFit,'loose','fine',front.choice]:coupled?['guardedshift',priorFit,'firmspan',front.choice]:priorFit?[priorFit,'shortspan','allspan','multispan','headguard',front.choice]:
+  const tracks=front?.tracks
+  const focused=tracks?tracks.controls:contacts?[priorFit,front.methods.longsides?'longsides':'seams',front.choice]:refined?[priorFit,'localbend',front.choice]:banks?[priorFit,'boundedbanks',front.choice]:joint?[priorFit,'loose','fine',front.choice]:coupled?['guardedshift',priorFit,'firmspan',front.choice]:priorFit?[priorFit,'shortspan','allspan','multispan','headguard',front.choice]:
     stops?['scalp','directpull','framepull','firmer','guardedshift']:front?.overlap?['protect','continuous','separate']:
     front?.pairs?.fans?.opening?.scalp?['opening','capplanes','captaut','capturn','scalp']:
     front?.pairs?.fans?.headrange?.opening?['headrange','rimfree','rimtight','rimdepth','rimforce','opening']:
@@ -930,6 +931,14 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   }
   function switchPage(page,fit=false){
     if(page===s.page)return
+    if(tracks&&page==='inputs'){
+      const items=tracks.errors[flow.run].parts
+      const next=referenceView(s,items,flow.run==='rangeonly'||flow.run==='onereading'?'depth':'normal')
+      next.walk=tracks.original
+      next.run=front.choice
+      delete next.versus
+      return location.assign(walkURL(next))
+    }
     if(sourceBrowser()&&page==='inputs')return change(referenceView(s,front.nativeMaps.items))
     const out=changePage(s,page,count)
     if(references()){
@@ -1093,6 +1102,8 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         // inspection on the crop used by the fitter where one exists.
         if(!simple()&&k==='normal'&&channel()!=='normal'&&alignedCrop())
           return commit({before:false,source:k,crop:true,aligned:true,raw:false})
+        if(k==='before'&&tracks&&!s.before)
+          return commit({before:true,crop:false,versus:flow.run==='rangeonly'?'tightonly':'rangeonly'})
         commit(k==='before'?{before:true,crop:false}:{source:k,before:false})
       })
       b.dataset.kind=k
@@ -1271,13 +1282,14 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     if(front){
       const maps=deck()
       const keys=frontKeys()
-      const compact=!maps&&focused
+      const compact=!maps&&focused&&!tracks
       const section=maps?'fields':'trials-'+keys.join('-')
       if(film.dataset.page!==section){
         film.replaceChildren()
         film.dataset.page=section
       }
       $('stripLabel').textContent=maps?sensors.residual?'Sampling check':'Input maps':topic?.label||(front.consistency||front.wider?'Same photo · vs original fields':'Front trials')
+      if(tracks&&!maps)$('stripLabel').textContent='Right sculpt · median difference from body maps'
       film.setAttribute('aria-label',maps?'Compare input maps':'Compare front trials')
       film.style.setProperty('--count',keys.length+(compact?1:0))
       const choice=run=>maps?run?sensors.items[run]:{label:'Original',short:'Scored fields',note:'Registered target and same-photo crops'}:front.methods[run]
@@ -1315,6 +1327,11 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         // A whole-body percentage can be identical to two decimals while
         // a small feature changes substantially. Use the local test in the
         // focused clay view and the normal comparison at the hand outline.
+        if(tracks?.errors[name]&&!s.err){
+          const regions=tracks.errors[name].parts,m=regions[s.region]||regions.all
+          b.lastChild.textContent=m.originalMm[0].toFixed(2)+' mm · '+m.normalDeg[0].toFixed(1)+'°'
+          b.lastChild.title='Median depth and normal differences in '+(m===regions.all?'the whole front':'this window')
+        }
         const sample=front.pairs?.fans?.[name]
         const local=s.mode==='clay'||s.mode==='normal'&&(sample?.outline||sample?.arcs||sample?.patch||sample?.opening||sample?.scalp)
         if(!allTrials&&!s.err&&local&&focused?.includes(name)){
@@ -3300,6 +3317,17 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       }
     }
     if(stops)return frontSummary(root)
+    if(tracks){
+      el(root,'h3','Where the two surfaces disagree')
+      el(root,'p','One photograph and one camera. Depth estimates distance. Normals estimate the slope. The last trial uses both. All five keep the same finger cuts.')
+      const rows=tracks.errors[flow.run],a=rows.parts[s.region]||rows.parts.all
+      info(root,trial().label,a===rows.parts.all?'Whole front':'Selected region')
+      info(root,'Measured points',number(a.count))
+      info(root,'Depth · median and 95th',a.originalMm.slice(0,2).map(x=>x.toFixed(2)+' mm').join(' / '))
+      info(root,'Normals · median and 95th',a.normalDeg.slice(0,2).map(x=>x.toFixed(2)+'°').join(' / '))
+      if(rows.inputs)info(root,'Cuts below 0.1 mm',rows.inputs.small+' of '+rows.inputs.pairs+' points')
+      el(root,'p','The first depth pass contributes to the repeat average. Normal integration centres the surface once. It uses no depth targets. Results show agreement with predictions. True shape remains unknown.')
+    }
     if(front.pairs?.fans?.opening?.scalp)scalpComparison(root)
     if(front.pairs?.fans?.headrange?.opening)openingComparison(root)
     if(front.pairs?.fans?.arcs?.patch)patchComparison(root)
@@ -3327,7 +3355,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     const columns=front.balance?['depth','normal','both']:['outline','depth','normal']
     const labels={outline:'Outline',depth:'Depth',normal:'Normals',both:'Both'}
     for(const text of ['Trial',...columns.map(k=>labels[k])])el(head,'th',text)
-    for(const run of front.order){
+    for(const run of tracks?.controls||front.order){
       const r=front.methods[run]
       const line=el(table,'tr')
       if(run===flow.run)line.setAttribute('aria-current','step')
@@ -3354,6 +3382,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
           (r.measuredMissing?number(r.measuredMissing)+' had predictions and count as misses in every column.':
           'All measured points remain on the surface.'))
       }
+      if(tracks)return
       if(offerArms&&s.region!=='torso')armComparison(root)
       if(offerRim&&s.region!=='torso')rimComparison(root)
       if(front.pairs?.fans?.[flow.run]?.blend)blendChecks(root)

@@ -91,6 +91,7 @@ function frontWorkflow(report,run){
   if(front.relief)checkRelief(front)
   if(front.edges)checkEdges(front)
   if(front.balance)checkBalance(front)
+  if(front.tracks)checkTracks(front)
   if(front.pairs){
     const p=front.pairs,h=p.held?.all
     const count=x=>Number.isSafeInteger(x)&&x>=0
@@ -1066,6 +1067,24 @@ function checkJaw({jaw,balance,choice,sensors}){
        (['strip','follow'].includes(key)&&(!r.inferred||r.tangentDegrees?.length!==3||
          !r.tangentDegrees.every(v=>Number.isFinite(v)&&v>=0&&v<=180)||!(r.gapMm?.[0]>0))))
       throw Error('Invalid jaw comparison')
+  }
+}
+
+function checkTracks({tracks,choice,methods,balance}){
+  const keys=['onereading','rangeonly','directiononly','tightonly','sides']
+  if(!digest(tracks.original)||choice!=='sides'||JSON.stringify(keys)!==JSON.stringify(tracks.controls))
+    throw Error('Missing independent front controls')
+  for(const key of keys){
+    const row=tracks.errors?.[key],sample=balance?.[key]
+    if(!sample||!methods[key]||sample.mesh!==row?.mesh||row.parts?.all?.count!==sample.valid-sample.measuredMissing)
+      throw Error('Different independent front')
+    for(const name of ['all','hand0','hand1','head','foot0','foot1']){
+      const r=row.parts[name]
+      if(!Number.isSafeInteger(r?.count)||r.count<1||r.count>row.parts.all.count||
+        !['originalMm','repeatMm','normalDeg'].every(id=>r[id]?.length===3&&
+          r[id].every((v,i)=>Number.isFinite(v)&&v>=0&&(!i||v>=r[id][i-1]))))
+        throw Error('Invalid independent front errors')
+    }
   }
 }
 
