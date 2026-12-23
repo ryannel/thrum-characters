@@ -261,6 +261,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   const deck=()=>inputs()&&sensors
   let allTrials=false
   const focused=front?.overlap?['protect','continuous','separate']:
+    front?.pairs?.fans?.headrange?.opening?['headrange','rimfree','rimtight','rimdepth','rimforce','opening']:
     front?.pairs?.fans?.arcs?.patch?['arcs','heights','frameguard','windows','headrange']:
     front?.pairs?.fans?.perimeter?.arcs?['perimeter','capped','shortarc','twoway','arcs']:
     front?.pairs?.fans?.web?.outline?['web','border','direct','resist','perimeter']:
@@ -803,10 +804,14 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         // a small feature changes substantially. Use the local test in the
         // focused clay view and the normal comparison at the hand outline.
         const sample=front.pairs?.fans?.[name]
-        const local=s.mode==='clay'||s.mode==='normal'&&(sample?.outline||sample?.arcs||sample?.patch)
+        const local=s.mode==='clay'||s.mode==='normal'&&(sample?.outline||sample?.arcs||sample?.patch||sample?.opening)
         if(!allTrials&&!s.err&&local&&focused?.includes(name)){
           const jaw=sample?.chin?.held,folds=sample?.neck?.repeated
-          if(sample?.patch){
+          if(sample?.opening){
+            const r=sample.opening
+            b.lastChild.textContent=number(r.sharp)+' edge · '+number(r.flank.faces.large)+' inside'
+            b.lastChild.title='Sharp turns on the rim and excess ridges on nearby triangles · lower is better'
+          }else if(sample?.patch){
             b.lastChild.textContent=number(sample.patch.windows.head.joint)+' · all three'
             b.lastChild.title='Head samples matching both depths at 1 mm and the original normal at 5°'
           }else if(sample?.arcs){
@@ -1470,6 +1475,50 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         versus:fans.corner?'cycle':'lines',mode:'errors',err:'fan',band:b})
     })
   }
+  function openingComparison(root){
+    const fans=front.pairs.fans
+    const group=el(root,'details',null,'coverCheck openingDetail')
+    group.open=true
+    el(group,'summary','Arm openings · outline and surface')
+    const bar=el(group,'nav',null,'bands')
+    function show(extra={},run=front.choice){
+      $('inspector').close()
+      chooseMethod(run,{...probeView(front,'lid'),region:'torso',x:.13379765,y:-.228006,z:22,
+        versus:'headrange',before:true,mode:'clay',err:'',band:0,light:-60,yaw:45,pitch:0,
+        source:'source',crop:false,...extra})
+    }
+    button(bar,'Right gap',()=>show())
+    button(bar,'Left gap',()=>show({x:-.135,y:-.225,z:18,light:60,yaw:-45}))
+    button(bar,'Source normals',()=>show({yaw:0,mode:'normal',source:'normal',before:false}))
+    button(bar,'Strong outline',()=>show({},'rimtight'))
+    button(bar,'Normal errors',()=>show({yaw:0,mode:'errors',err:'normal',band:2}))
+    button(bar,'Depth errors',()=>show({yaw:0,mode:'errors',err:'depth'}))
+    el(group,'p','Look at the lower ledge and the ribs above it. Forcing the edge into a smooth curve can sharpen the ridges just inside it. The back of this fold is hidden.')
+    const table=el(group,'table',null,'accuracy'),head=el(el(table,'thead'),'tr')
+    for(const text of ['Trial','Edge','Inside','Kept'])el(head,'th',text)
+    for(const name of focused){
+      const o=fans[name].opening,tr=el(table,'tr')
+      if(name===flow.run)tr.setAttribute('aria-current','step')
+      el(tr,'th',name==='headrange'?'Before':front.methods[name].label)
+      for(const value of [o.sharp,o.flank.faces.large,o.flank.faces.kept])el(tr,'td',number(value))
+    }
+    const key=fans[flow.run]?.opening?flow.run:front.choice
+    const t=fans[key].opening,b=fans.headrange.opening
+    el(group,'p','Edge counts turns over 25° at '+number(t.count)+' points. Inside counts turns more than 5° sharper than both predictions on '+
+      number(t.flank.faces.pairs)+' pairs of triangles near the rim. Lower is better for both.')
+    el(group,'p','Kept counts how many of '+number(t.flank.faces.repeated)+' bends seen in both predictions survive within 2°. Higher is better.')
+    el(group,'p',(key==='headrange'?'Before':front.methods[key].label)+' · compared with the prior front')
+    const pair=(a,b)=>number(a)+' → '+number(b)
+    info(group,'Extra ridges in clay',pair(b.flank.clay.large,t.flank.clay.large))
+    info(group,'Torso crop matches · 5°',pair(b.flank.crop,t.flank.crop))
+    info(group,'Large depth error · arm',b.rays.firstMm[3].toFixed(2)+' → '+t.rays.firstMm[3].toFixed(2)+' mm')
+    info(group,'Depth and normal · arm',pair(b.rays.both,t.rays.both))
+    info(group,'Reserved joint matches',pair(b.held.both,t.held.both))
+    el(group,'p','Reserved checks the omitted depth pair and original directions at '+number(t.held.count)+
+       ' disputed samples in a separate rebuild. The arm measurements cover '+number(t.rays.count)+' rays. Both use 1 mm and 5°.')
+    el(group,'p','The denser field points away on '+t.density.back+' of '+t.density.count+
+      ' triangles touching the rim. Another '+t.density.grazing+' are nearly edge-on. The fit uses the original full-frame normals.')
+  }
   function patchComparison(root){
     const fans=front.pairs.fans
     const group=el(root,'details',null,'coverCheck patchDetail')
@@ -2053,6 +2102,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         location.assign(walkURL(studyView(s,option)))
       }
     }
+    if(front.pairs?.fans?.headrange?.opening)openingComparison(root)
     if(front.pairs?.fans?.arcs?.patch)patchComparison(root)
     if(front.pairs?.fans?.perimeter?.arcs)arcComparison(root)
     if(front.pairs?.fans?.web?.outline)outlineComparison(root)

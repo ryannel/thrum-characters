@@ -378,6 +378,33 @@ def verify(browser):
             if not foot:
                 p.locator("#area").click()
                 ready()
+    if "opening-study" in pins:
+        p.locator("#area").click()
+        ready()
+        if query()["walk"]!=pins["opening-study"]["report"]:
+            choose("opening-study")
+        for label in ("Right gap","Left gap","Source normals","Strong outline","Normal errors","Depth errors"):
+            panel = p.locator("#inspectBody .openingDetail")
+            assert panel.locator("table tr").count()==7
+            assert p.locator("#inspector").evaluate("e => e.scrollWidth <= e.clientWidth+1")
+            panel.get_by_role("button",name=label,exact=True).click()
+            ready()
+            q = query()
+            assert q["run"]==("rimtight" if label=="Strong outline" else "opening") and q["region"]=="torso",q
+            if label=="Source normals":
+                assert q["source"]=="normal" and not q.get("before")
+                assert "inside" in p.locator('#film button[data-run="opening"] .scoreLine').text_content()
+            else:
+                assert q["before"]=="1" and q["versus"]=="headrange"
+            if "gap" in label:
+                assert float(q["yaw"])==(-45 if label=="Left gap" else 45)
+            if "errors" in label:
+                assert q["err"]==label.split()[0].lower() and q.get("band","2")==("2" if label=="Normal errors" else "0")
+            if label in ("Normal errors","Right gap"):
+                copy_and_open()
+            if label!="Depth errors":
+                p.locator("#area").click()
+                ready()
     if "diagonal-study" in pins:
         p.locator("#area").click()
         ready()
