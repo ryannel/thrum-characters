@@ -27,6 +27,8 @@ Use [Orla · Front study](../../../proof/83-body/FRONT.md#compare-the-five-front
 
 For the [fitted camera and triangle solve](../../../proof/83-body/PLANES.md), compare Closer range with Short reach on the same camera. Read Both at the tightest band, then check the lid turn and the reserved wider direction before and after the fixed tilt correction. A gain in depth agreement can conceal a loss of local form. Orbit below the chin to expose a stretched bridge.
 
+Use [Head depth and detail](../../../proof/83-body/PATCHES.md) when depth changes would erase fine planes. Fit only a change in log height on fixed rays. Check every incident plane, the reserved pair, unaligned and aligned wider normals, lid turns and a planted false peak in both depths. Break out each foot separately. Good totals can hide a regression.
+
 Use [Upper cover edges](../../../proof/83-body/ARCS.md) for a ridge that follows colour. Compare both side lights and count native colour crossings. Check the reserved depth slopes and the original normals separately. A cleaner surface can lose many matches to the source normal. Keep the uncorrected version and report the changed strip as inferred. The added-mark controls do not establish true shape.
 
 Use [Outer hand contour](../../../proof/83-body/HAND-OUTLINE.md) for a repeating pattern on the outside of a digit. Keep every observed coordinate fixed. Allow only declared unsupported points to move along their camera rays. Restore any edge that crosses a native pixel centre after float32 export. Test the same outline on the wider sensor separately from the eroded interior.

@@ -352,6 +352,32 @@ def verify(browser):
             else:
                 p.locator("#area").click()
                 ready()
+    if "patch-study" in pins:
+        p.locator("#area").click()
+        ready()
+        if query()["walk"]!=pins["patch-study"]["report"]:
+            choose("patch-study")
+        for label in ("Face in clay","Eyelid normals","Two depths","Depth and normal","Foot tradeoff"):
+            panel = p.locator("#inspectBody .patchDetail")
+            assert panel.locator("table tr").count()==6
+            assert p.locator("#inspector").evaluate("e => e.scrollWidth <= e.clientWidth+1")
+            panel.get_by_role("button",name=label,exact=True).click()
+            ready()
+            q = query()
+            foot = label=="Foot tradeoff"
+            assert q["run"]==("windows" if foot else "headrange") and q["region"]==("foot1" if foot else "head"),q
+            if label=="Eyelid normals":
+                assert q["crop"]=="1" and q["source"]=="normal" and not q.get("before")
+                assert "all three" in p.locator('#film button[data-run="headrange"] .scoreLine').text_content()
+            else:
+                assert q["versus"]=="arcs" and q["before"]=="1"
+            if label in ("Two depths","Depth and normal","Foot tradeoff"):
+                assert q["err"]==("both" if label=="Depth and normal" else "pair") and q["band"]=="0"
+            if label in ("Eyelid normals","Foot tradeoff"):
+                copy_and_open()
+            if not foot:
+                p.locator("#area").click()
+                ready()
     if "diagonal-study" in pins:
         p.locator("#area").click()
         ready()

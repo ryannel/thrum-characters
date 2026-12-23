@@ -151,6 +151,7 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
   const blend=!!p.fans?.tangent?.blend
   const rim=!!p.fans?.tangent?.rim,arms=!!p.fans?.tangent?.underarms
   const outline=!!p.fans?.web?.outline,arcs=!!p.fans?.perimeter?.arcs
+  const patches=!!p.fans?.arcs?.patch
   let additions=[],selected='split'
   if(blend){
     additions=['cycle','corner','linear','tangent']
@@ -158,7 +159,11 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
     const chin=!!p.fans?.adaptive?.chin
     const broad=!!p.fans?.inset?.broad
     const fingers=!!p.fans?.shared?.fingers
-    if([rim,arms,neck,chin,broad,fingers,outline,arcs].filter(Boolean).length>1)throw Error('Ambiguous front comparison')
+    if([rim,arms,neck,chin,broad,fingers,outline,arcs,patches].filter(Boolean).length>1)throw Error('Ambiguous front comparison')
+    if(patches){
+      checkPatches(p,count)
+      additions.push('arcs','heights','frameguard','windows','headrange')
+    }
     if(arcs){
       checkArcs(p,count)
       additions.push('perimeter','capped','shortarc','twoway','arcs')
@@ -206,7 +211,8 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
   for(const name of [...controls,...additions]){
     const v=p.geometry[name]
     const moved=outline&&['border','direct','resist','perimeter'].includes(name)?p.fans[name].outline.edge:
-      arcs&&['perimeter','capped','shortarc','twoway','arcs'].includes(name)?p.fans.perimeter.arcs.inherited:0
+      arcs&&['perimeter','capped','shortarc','twoway','arcs'].includes(name)?p.fans.perimeter.arcs.inherited:
+      patches&&p.fans[name]?.patch?p.fans.arcs.patch.inherited:0
     if(!order.includes(name)||v?.moved!==moved||v.nativeChanges!==0||!count(v.added)||
        v.boundaryVertices!==base.boundaryVertices||v.vertices!==base.vertices+v.added||
        (v.added>0)!==(name==='split'||additions.includes(name))||!(Number.isFinite(v.minimumJawMm)&&v.minimumJawMm>0))
@@ -269,6 +275,34 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
            field==='repeated'&&!Number.isFinite(r.projection))
           throw Error('Missing comparison of local changes')
       }
+    }
+  }
+}
+
+function checkPatches(p,count){
+  const base=p.fans.arcs.patch
+  const spread=(a,n)=>Array.isArray(a)&&a.length===n&&a.every((t,i)=>Number.isFinite(t)&&t>=0&&(!i||t>=a[i-1]))
+  const matches=(a,n)=>count(a)&&a<=n
+  for(const name of ['arcs','heights','frameguard','windows','headrange']){
+    const t=p.fans[name]?.patch,h=t?.held,w=t?.wide,r=t?.band
+    if(!matches(t?.edited,p.geometry.arcs?.vertices)||(t.edited===0)!==(name==='arcs')||
+       !matches(t.inherited,p.geometry.arcs?.boundaryVertices)||t.inherited!==base.inherited||
+       p.geometry[name]?.vertices!==p.geometry.arcs?.vertices||
+       !spread(t.shiftMm,3)||!spread(t.tilt,4)||!matches(t.precise,base.all?.count)||t.precise!==base.precise||
+       !count(h?.count)||!h.count||h.count!==base.held?.count||
+       !matches(h.within1,h.count)||!matches(h.within5,h.count)||!matches(h.both,Math.min(h.within1,h.within5))||
+       !count(w?.count)||!w.count||w.count!==base.wide?.count||!matches(w.raw,w.count)||!matches(w.aligned,w.count)||
+       !count(r?.count)||!r.count||r.count!==base.band?.count||!Number.isFinite(r.bandUm)||r.bandUm<0)
+      throw Error('Invalid comparison of local depth and direction')
+    for(const key of ['head','hand0','hand1','foot0','foot1','all']){
+      const a=key==='all'?t.all:t.windows?.[key],ref=base.windows?.[key==='all'?'head':key]
+      if(!count(a?.count)||!a.count||a.count!==ref?.count||
+         ![a.normal,a.mean,a.first].every(v=>matches(v,a.count))||
+         !matches(a.both,Math.min(a.normal,a.first))||!matches(a.repeated,Math.min(a.normal,a.mean))||
+         !matches(a.joint,Math.min(a.both,a.repeated))||![a.firstMm,a.meanMm,a.degrees].every(b=>spread(b,4))||
+         key==='all'&&a.joint>t.windows.head.joint||
+         key!=='all'&&key!=='head'&&name!=='windows'&&JSON.stringify(a)!==JSON.stringify(ref))
+        throw Error('Different patch measurements')
     }
   }
 }

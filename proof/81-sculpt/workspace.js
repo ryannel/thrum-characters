@@ -261,6 +261,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   const deck=()=>inputs()&&sensors
   let allTrials=false
   const focused=front?.overlap?['protect','continuous','separate']:
+    front?.pairs?.fans?.arcs?.patch?['arcs','heights','frameguard','windows','headrange']:
     front?.pairs?.fans?.perimeter?.arcs?['perimeter','capped','shortarc','twoway','arcs']:
     front?.pairs?.fans?.web?.outline?['web','border','direct','resist','perimeter']:
     front?.pairs?.fans?.shared?.fingers?['shared','anchored','excess','force','web']:
@@ -802,10 +803,13 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         // a small feature changes substantially. Use the local test in the
         // focused clay view and the normal comparison at the hand outline.
         const sample=front.pairs?.fans?.[name]
-        const local=s.mode==='clay'||s.mode==='normal'&&(sample?.outline||sample?.arcs)
+        const local=s.mode==='clay'||s.mode==='normal'&&(sample?.outline||sample?.arcs||sample?.patch)
         if(!allTrials&&!s.err&&local&&focused?.includes(name)){
           const jaw=sample?.chin?.held,folds=sample?.neck?.repeated
-          if(sample?.arcs){
+          if(sample?.patch){
+            b.lastChild.textContent=number(sample.patch.windows.head.joint)+' · all three'
+            b.lastChild.title='Head samples matching both depths at 1 mm and the original normal at 5°'
+          }else if(sample?.arcs){
             const r=arcTotals(sample.arcs)
             b.lastChild.textContent=number(r.ridge)+' ridges · '+number(r.clay)+' clay'
             b.lastChild.title='Sharp changes in the surface and its shading at the two upper covers · lower is better'
@@ -1466,6 +1470,48 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         versus:fans.corner?'cycle':'lines',mode:'errors',err:'fan',band:b})
     })
   }
+  function patchComparison(root){
+    const fans=front.pairs.fans
+    const group=el(root,'details',null,'coverCheck patchDetail')
+    group.open=true
+    el(group,'summary','Head depth and fine detail')
+    const bar=el(group,'nav',null,'bands')
+    function show(extra={},run=front.choice){
+      $('inspector').close()
+      chooseMethod(run,{...probeView(front,'lid'),region:'head',x:.001776,y:-.394886,z:6.5,
+        versus:'arcs',before:true,mode:'clay',err:'',band:0,light:10,source:'source',crop:false,...extra})
+    }
+    button(bar,'Face in clay',()=>show())
+    button(bar,'Eyelid normals',()=>show({mode:'normal',source:'normal',before:false,crop:true,x:-.0250355,y:-.397017,z:23}))
+    button(bar,'Two depths',()=>show({mode:'errors',err:'pair'}))
+    button(bar,'Depth and normal',()=>show({mode:'errors',err:'both'}))
+    button(bar,'Foot tradeoff',()=>show({region:'foot1',x:-.177,y:.436,z:9,mode:'errors',err:'pair'},'windows'))
+    el(group,'p','Head only moves groups of vertices along their camera rays. The original and close-up normals limit how far each group can tilt. The hands, feet and hidden join under the jaw stay fixed.')
+    const table=el(group,'table',null,'accuracy'),head=el(el(table,'thead'),'tr')
+    for(const text of ['Trial','All three','Held','Bends'])el(head,'th',text)
+    for(const name of focused){
+      const f=fans[name],tr=el(table,'tr')
+      if(name===flow.run)tr.setAttribute('aria-current','step')
+      el(tr,'th',name==='arcs'?'Before':front.methods[name].label)
+      for(const value of [f.patch.windows.head.joint,f.patch.held.both,f.blend.head.repeated.within2])el(tr,'td',number(value))
+    }
+    const key=fans[flow.run]?.patch?flow.run:front.choice
+    const t=fans[key].patch,b=fans.arcs.patch
+    el(group,'p','All three counts matches with both depths within 1 mm and the original direction within 5° on '+
+      number(t.windows.head.count)+' rays. Held tests the omitted depth pair and the original direction at '+number(t.held.count)+' points in a separate rebuild.')
+    el(group,'p','Bends counts small changes within 2° of the wider crop at '+number(fans[key].blend.head.repeated.count)+
+       ' locations where the two crops agree on a turn. Higher is better in each column.')
+    el(group,'p',(key==='arcs'?'Before':front.methods[key].label)+' · compared with the prior head')
+    const pair=(a,b)=>number(a)+' → '+number(b)
+    info(group,'Wider normals · raw',pair(b.wide.raw,t.wide.raw))
+    info(group,'After alignment',pair(b.wide.aligned,t.wide.aligned))
+    info(group,'Largest shift',t.shiftMm[2].toFixed(2)+' mm')
+    info(group,'Largest tilt',t.tilt[3].toFixed(2)+'°')
+    info(group,'Both depths and every plane',pair(b.all.joint,t.all.joint))
+    const foot=fans.windows.patch.windows.foot1
+    el(group,'p','On the foot at screen left the five-region fit changes all three matches from '+
+      number(b.windows.foot1.joint)+' to '+number(foot.joint)+'. All measurements come from one photo.')
+  }
   function arcTotals({native:{Left:a,Right:b}}){
     return {ridge:a.planes.large+b.planes.large,clay:a.clay.large+b.clay.large,
       count:a.planes.count+b.planes.count,raw:a.source.large+b.source.large,
@@ -2007,6 +2053,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         location.assign(walkURL(studyView(s,option)))
       }
     }
+    if(front.pairs?.fans?.arcs?.patch)patchComparison(root)
     if(front.pairs?.fans?.perimeter?.arcs)arcComparison(root)
     if(front.pairs?.fans?.web?.outline)outlineComparison(root)
     if(front.pairs?.fans?.shared?.fingers)fingerComparison(root)

@@ -24,6 +24,7 @@ import h3_broad_fit as body_range
 import h3_web_fit as fingers
 import h3_perimeter_fit as outline
 import h3_arc_fit as arcs
+import h3_patch_fit as local_range
 from h3_fan_review import repeated_depth
 from h3_sample_review import start, read_front, read, HERE, Cache, front, atomic, encode, digest
 from depth.rays import face_geometry
@@ -32,7 +33,7 @@ from sculpt.surface import Surface
 STAGES = (("coupled","paired"),("jaw","follow"),("confirmed","bounded"),("edge","fixed"),
           ("line","lines"),("fan","cycle"),("diagonal","corner"),("tangent","tangent"),
           ("grazing","protect"),("neck","adaptive"),("chin","inset"),("broad","shared"),("web","web"),
-          ("perimeter","perimeter"),("arc","arcs"))
+          ("perimeter","perimeter"),("arc","arcs"),("patch","headrange"))
 
 
 class Front(contact.Study):
@@ -171,7 +172,7 @@ def assemble(studio,check,*,compare_average=False,through="tangent"):
 
 def refine(studio,check,mesh,marks,span,through):
     """Continue an exported tangent front, including on the reserved-offset run."""
-    for name in ("protect","adaptive","inset","shared","web","perimeter","arcs"):
+    for name in ("protect","adaptive","inset","shared","web","perimeter","arcs","headrange"):
         if name=="protect":
             job = steep.solve(studio,mesh,marks,steep.patch(studio,mesh),name)
         elif name=="adaptive":
@@ -184,8 +185,10 @@ def refine(studio,check,mesh,marks,span,through):
             job = fingers.solve(studio,mesh,marks,name)
         elif name=="perimeter":
             job = outline.solve(studio,mesh,marks,outline.region(studio,mesh,marks),name)
-        else:
+        elif name=="arcs":
             job = arcs.solve(studio,mesh,marks,arcs.inspect(studio),name)
+        else:
+            job = local_range.solve(studio,mesh,marks,local_range.region(studio,mesh),name)
         mesh,marks = check(name,*job)
         if name==through:
             return mesh,marks,job
