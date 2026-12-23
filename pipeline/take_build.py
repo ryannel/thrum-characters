@@ -76,7 +76,7 @@ def pigment(path, img, mesh, origin, center, px):
     save(path, tex[iy, ix])
 
 
-def build(name, *, optics=None, destination=OUT):
+def build(name, *, optics=None, material=None, destination=OUT):
     start = time.monotonic()
     cfg = config(name)
     src = ROOT / "sources" / name
@@ -108,14 +108,17 @@ def build(name, *, optics=None, destination=OUT):
     skin = Mesh("Body", v[:13380], f, uv, ft, "Skin", w[:13380], shapes)
     if optics:
         optics.lid_adjust(skin, origin, eyes)
-    pigment(out / "skin.png", read(out / "front.png"), skin, origin, center, px)
-    doc.material("Skin", [1] * 3, 0.57, dict(base=out / "skin.png"))
+    if material:
+        material(doc, out, skin, origin, center, px, p)
+    else:
+        pigment(out / "skin.png", read(out / "front.png"), skin, origin, center, px)
+        doc.material("Skin", [1] * 3, 0.57, dict(base=out / "skin.png"))
     mask = np.logical_or.reduce([trim_mask(path, len(v)) for path in GARMENTS.values()])
     np.savez(
         out / "body.npz",
         v=(skin.v - doc.ground) * scale,
         f=f,
-        uv=uv[ft],
+        uv=skin.uv[ft],
         w=skin.w,
         bones=list(joints),
         mask=mask[:13380],
