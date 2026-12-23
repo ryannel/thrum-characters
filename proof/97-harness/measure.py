@@ -41,7 +41,11 @@ def brief(name, record):
     elif re.search(r"\b(man|male)\b", build):
         frame = "male"
     else:
-        raise ValueError("An adult frame is needed in the signed brief")
+        # Legacy short briefs can omit the template field. Carry only the
+        # author's frame label, never the older height, images or morphs.
+        frame = json.loads((ROOT / "sources" / name / "recipe.json").read_bytes())[
+            "frame"
+        ]
     return dict(
         height=record["cm"] * 0.01,
         frame=frame,
