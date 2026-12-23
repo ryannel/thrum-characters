@@ -2,6 +2,8 @@
 
 23 December 2026. Private development study. The operator selected **E**, the later covered [Orla orbit](../83-body/orla-orbit.json) for this sculpt. Its front is `blend48`. Keep this identity separate from the signed wardrobe, the older head sheets and the other studies. Design height is 1.71 m. The character is fictional and adult. No groom or clothing stage.
 
+[Shape and depth comparison](FUSION.md) · [Blender and motion](MOTION.md)
+
 ## Evidence contract
 
 - Run [the original selection and receipt checks](../83-body/h3_sequence.py) against the original 5,632 × 8,448 images, full maps and native crops. Every job, raw channel and map hash is in the local lock. The selected ten-view fingerprint is `69f284e3f19b45e0157e1482cf9400f26a3195089061123c3969065efbaf41eb`. Old caches with a different identity fail closed. No files are written in the archive.
