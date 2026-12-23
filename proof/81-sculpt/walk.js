@@ -153,7 +153,13 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
   let additions=[],selected='split'
   if(blend){
     additions=['cycle','corner','linear','tangent']
-    if(rim&&arms)throw Error('Ambiguous front comparison')
+    const neck=!!p.fans?.protect?.neck
+    if([rim,arms,neck].filter(Boolean).length>1)throw Error('Ambiguous front comparison')
+    if(neck){
+      checkNeck(p,count)
+      additions.push('protect','loose','firm','neck')
+      if(p.fans.adaptive)additions.push('adaptive')
+    }
     if(rim){
       checkRim(p,count)
       additions.push('chord','radial')
@@ -235,6 +241,27 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
            field==='repeated'&&!Number.isFinite(r.projection))
           throw Error('Missing comparison of local changes')
       }
+    }
+  }
+}
+
+function checkNeck(p,count){
+  const fans=p.fans,base=fans.protect.neck
+  for(const name of ['protect','loose','firm','neck',...(fans.adaptive?['adaptive']:[])]){
+    const local=fans[name]?.neck,r=local?.rays
+    if(!count(r?.count)||!r.count||r.count!==base.rays?.count||
+        !count(local.edited)||local.edited>p.geometry.protect?.vertices||
+        (local.edited>0)!==(name!=='protect')||
+        !['depth','repeat','normal','every','both','common'].every(k=>count(r[k])&&r[k]<=r.count)||
+        r.every>r.normal||r.both>Math.min(r.depth,r.normal)||r.common>Math.min(r.every,r.depth,r.repeat)||
+        !count(local.extra?.large)||!count(local.extra.seen)||local.extra.large>local.extra.seen)
+      throw Error('Invalid neck measurement')
+    for(const k of ['quiet','repeated']){
+      const row=local[k]
+      if(!count(row?.count)||!row.count||row.count!==base[k]?.count||
+          !count(row.seen)||row.seen>row.count||!count(row.within2)||row.within2>row.seen||
+          !Number.isFinite(row.median)||row.median<0||!Number.isFinite(row.p90)||row.p90<row.median)
+        throw Error('Invalid evidence below the jaw')
     }
   }
 }

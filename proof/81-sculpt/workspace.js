@@ -261,6 +261,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   const deck=()=>inputs()&&sensors
   let allTrials=false
   const focused=front?.overlap?['protect','continuous','separate']:
+    front?.pairs?.fans?.protect?.neck?['protect','loose','firm','neck','adaptive']:
     front?.pairs?.fans?.tangent?.underarms?['tangent','shared','planes','grazing','protect']:
     front?.pairs?.fans?.tangent?.rim?['tangent','chord','radial']:
     front?.pairs?.fans?.tangent?.blend?['body','corner','linear','tangent']:null
@@ -1430,6 +1431,37 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         versus:fans.corner?'cycle':'lines',mode:'errors',err:'fan',band:b})
     })
   }
+  function neckComparison(root){
+    const fans=front.pairs.fans
+    const group=el(root,'details',null,'coverCheck neckDetail')
+    group.open=true
+    el(group,'summary','Neck folds · compare the same crease')
+    const bar=el(group,'nav',null,'bands')
+    function jump(versus,mode='clay'){
+      $('inspector').close()
+      chooseMethod(front.choice,{...probeView(front,'lid'),before:!!versus,versus:versus||'protect',
+        x:.001,y:-.32,z:26,light:35,mode,source:mode==='normal'?'normal':'source',crop:mode==='normal'})
+    }
+    button(bar,'Photo',()=>jump(''))
+    button(bar,'Crop normals',()=>jump('','normal'))
+    button(bar,'Before',()=>jump('protect'))
+    button(bar,'Strong limit',()=>jump('firm'))
+    const ref=fans.protect.neck
+    el(group,'p','The fine line just below the chin repeats in two crops of the same photograph. Compare '+
+      number(ref.repeated.count)+' small bends and '+number(ref.rays.count)+' nearby full-body rays.')
+    const table=el(group,'table',null,'accuracy'),head=el(el(table,'thead'),'tr')
+    for(const text of ['Trial','Bends','Both','All faces'])el(head,'th',text)
+    for(const name of ['protect','loose','firm','neck',...(fans.adaptive?['adaptive']:[])]){
+      const n=fans[name].neck,tr=el(table,'tr')
+      if(name===flow.run)tr.setAttribute('aria-current','step')
+      el(tr,'th',front.methods[name].label)
+      for(const value of [n.repeated.within2,n.rays.both,n.rays.common])el(tr,'td',number(value))
+    }
+    el(group,'p','Bends match the wider crop within 2°. Both requires the original depth within 1 mm and normal within 5°. All faces also checks the repeated depth and every triangle touching the ray.')
+    el(group,'p','The strong limit favours the whole-body map and loses the fine line. '+
+      (fans.adaptive?'Follow the fold reduces that pressure only along coherent turns. ':'Measured corners gives each original ray a lighter vote. ')+
+      'The stepped edge higher up at the jaw stays fixed.')
+  }
   function overlapComparison(root){
     const group=el(root,'details',null,'coverCheck overlapDetail')
     const right=s.region==='torso'&&s.x>.08,side=right?'right':'left'
@@ -1708,6 +1740,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         location.assign(walkURL(studyView(s,option)))
       }
     }
+    if(front.pairs?.fans?.protect?.neck)neckComparison(root)
     if(front.overlap)overlapComparison(root)
     const offerArms=front.pairs?.fans?.tangent?.underarms
     if(offerArms&&s.region==='torso')armComparison(root)

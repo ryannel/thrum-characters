@@ -95,7 +95,7 @@ def verify(browser):
     ready()
     p.locator("#area").click()
     ready()
-    current = p.locator("#inspectBody table.accuracy").first.locator('tr[aria-current="step"]')
+    current = p.locator("#inspectBody table.accuracy:has(td button)").first.locator('tr[aria-current="step"]')
     current.locator("td").last.locator("button").click()
     ready()
     assert query()["err"]=="both" and query()["run"]==pins[first]["choice"]
@@ -191,6 +191,28 @@ def verify(browser):
             if yaw==45:
                 copy_and_open()
             if yaw:
+                p.locator("#area").click()
+                ready()
+    if "neck-study" in pins:
+        p.locator("#area").click()
+        ready()
+        choose("neck-study")
+        for label in ("Crop normals","Photo","Strong limit","Before"):
+            panel = p.locator("#inspectBody .neckDetail")
+            assert panel.locator("table tr").count()==6
+            panel.get_by_role("button",name=label,exact=True).click()
+            ready()
+            assert query()["run"]=="adaptive" and query()["region"]=="head",query()
+            assert p.locator("#film button[data-run]").count()==5
+            if label=="Crop normals":
+                assert query()["crop"]=="1" and query()["source"]=="normal"
+                copy_and_open()
+            if label in ("Strong limit","Before"):
+                assert query()["versus"]==("firm" if label=="Strong limit" else "protect")
+                assert query().get("before")=="1"
+            else:
+                assert "before" not in query()
+            if label!="Before":
                 p.locator("#area").click()
                 ready()
     if "diagonal-study" in pins:

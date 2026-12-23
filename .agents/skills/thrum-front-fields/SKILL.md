@@ -27,6 +27,8 @@ Use [Orla · Front study](../../../proof/83-body/FRONT.md#compare-the-five-front
 
 For the [fitted camera and triangle solve](../../../proof/83-body/PLANES.md), compare Closer range with Short reach on the same camera. Read Both at the tightest band, then check the lid turn and the reserved wider direction before and after the fixed tilt correction. A gain in depth agreement can conceal a loss of local form. Orbit below the chin to expose a stretched bridge.
 
+Use [Neck folds](../../../proof/83-body/NECK.md) when coarse directions suppress detail in a crop. Apply the angular constraint only at original measured corners. Keep the same depth anchors and compare quiet skin and repeated turns against the wider crop. Report the two-offset replay separately, including losses.
+
 Use [Arm overlap](../../../proof/83-body/ARM-OVERLAP.md) to inspect a proposed cut in orbit and from the capture camera. Check the nearby torso crop, original and repeated heights, plus all original rays. Never promote the two sides of an inferred seam to observations.
 
 Use [Underarm folds](../../../proof/83-body/GRAZING.md) to check steep surfaces. Inspect both rotated sides in **Quality → Underarms**. Test a normal against the perspective ray separately from height support. Keep the 60 direction-only points marked as estimates. Compare excess ridges, retained folds, torso agreement and the reserved depth split together. The right opening remains stepped.
