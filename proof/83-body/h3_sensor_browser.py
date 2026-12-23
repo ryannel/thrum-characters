@@ -405,6 +405,33 @@ def verify(browser):
             if label!="Depth errors":
                 p.locator("#area").click()
                 ready()
+    if "scalp-study" in pins:
+        p.locator("#area").click()
+        ready()
+        if query()["walk"]!=pins["scalp-study"]["report"]:
+            choose("scalp-study")
+        for label in ("Turn 55°","Tight outline","Source normals","Depth errors"):
+            panel = p.locator("#inspectBody .scalpDetail")
+            assert panel.locator("table tr").count()==6
+            assert p.locator("#inspector").evaluate("e => e.scrollWidth <= e.clientWidth+1")
+            panel.get_by_role("button",name=label,exact=True).click()
+            ready()
+            q = query()
+            assert q["run"]==("captaut" if label=="Tight outline" else "scalp") and q["region"]=="head",q
+            if label=="Source normals":
+                assert q["source"]=="normal" and not q.get("before")
+                assert "inside" in p.locator('#film button[data-run="scalp"] .scoreLine').text_content()
+            else:
+                assert q["before"]=="1" and q["versus"]=="opening"
+            if label=="Depth errors":
+                assert q["err"]=="depth" and q.get("band","2")=="0"
+            elif label!="Source normals":
+                assert float(q["yaw"])==55.
+            if label in ("Turn 55°","Depth errors"):
+                copy_and_open()
+            if label!="Depth errors":
+                p.locator("#area").click()
+                ready()
     if "diagonal-study" in pins:
         p.locator("#area").click()
         ready()

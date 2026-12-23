@@ -261,6 +261,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   const deck=()=>inputs()&&sensors
   let allTrials=false
   const focused=front?.overlap?['protect','continuous','separate']:
+    front?.pairs?.fans?.opening?.scalp?['opening','capplanes','captaut','capturn','scalp']:
     front?.pairs?.fans?.headrange?.opening?['headrange','rimfree','rimtight','rimdepth','rimforce','opening']:
     front?.pairs?.fans?.arcs?.patch?['arcs','heights','frameguard','windows','headrange']:
     front?.pairs?.fans?.perimeter?.arcs?['perimeter','capped','shortarc','twoway','arcs']:
@@ -804,10 +805,14 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         // a small feature changes substantially. Use the local test in the
         // focused clay view and the normal comparison at the hand outline.
         const sample=front.pairs?.fans?.[name]
-        const local=s.mode==='clay'||s.mode==='normal'&&(sample?.outline||sample?.arcs||sample?.patch||sample?.opening)
+        const local=s.mode==='clay'||s.mode==='normal'&&(sample?.outline||sample?.arcs||sample?.patch||sample?.opening||sample?.scalp)
         if(!allTrials&&!s.err&&local&&focused?.includes(name)){
           const jaw=sample?.chin?.held,folds=sample?.neck?.repeated
-          if(sample?.opening){
+          if(sample?.scalp){
+            const r=sample.scalp
+            b.lastChild.textContent=number(r.sharp)+' edge · '+number(r.faces.large)+' inside'
+            b.lastChild.title='Sharp turns on the rim and excess ridges on nearby triangles · lower is better'
+          }else if(sample?.opening){
             const r=sample.opening
             b.lastChild.textContent=number(r.sharp)+' edge · '+number(r.flank.faces.large)+' inside'
             b.lastChild.title='Sharp turns on the rim and excess ridges on nearby triangles · lower is better'
@@ -1475,6 +1480,52 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         versus:fans.corner?'cycle':'lines',mode:'errors',err:'fan',band:b})
     })
   }
+  function scalpComparison(root){
+    const fans=front.pairs.fans
+    const group=el(root,'details',null,'coverCheck scalpDetail')
+    group.open=true
+    el(group,'summary','Scalp · spikes in the outline')
+    const bar=el(group,'nav',null,'bands')
+    function show(extra={},run=front.choice){
+      $('inspector').close()
+      chooseMethod(run,{...probeView(front,'lid'),region:'head',x:.0423,y:-.448,z:22,
+        versus:'opening',before:true,mode:'clay',err:'',band:0,light:-60,yaw:55,pitch:0,
+        source:'source',crop:false,...extra})
+    }
+    button(bar,'Turn 55°',()=>show())
+    button(bar,'Tight outline',()=>show({},'captaut'))
+    button(bar,'Source normals',()=>show({yaw:0,mode:'normal',source:'normal',before:false}))
+    button(bar,'Depth errors',()=>show({yaw:0,mode:'errors',err:'depth'}))
+    el(group,'p','Look at the pointed steps where the scalp turns away. The original photograph fixes their position in front view. Their depth is inferred.')
+    const table=el(group,'table',null,'accuracy'),head=el(el(table,'thead'),'tr')
+    for(const text of ['Trial','Edge','Inside','Kept'])el(head,'th',text)
+    for(const name of focused){
+      const o=fans[name].scalp,tr=el(table,'tr')
+      if(name===flow.run)tr.setAttribute('aria-current','step')
+      el(tr,'th',name==='opening'?'Before':front.methods[name].label)
+      for(const value of [o.sharp,o.faces.large,o.faces.kept])el(tr,'td',number(value))
+    }
+    const key=fans[flow.run]?.scalp?flow.run:front.choice
+    const t=fans[key].scalp,b=fans.opening.scalp
+    el(group,'p','Edge counts turns over 25° at '+number(t.count)+' points. Inside counts turns more than 5° sharper than both head predictions on '+
+       number(t.faces.pairs)+' pairs. Lower is better for both. Kept counts bends matching both predictions within 2° of the wider crop.')
+    el(group,'p',(key==='opening'?'Before':front.methods[key].label)+' · compared with the prior front')
+    const pair=(a,b)=>number(a)+' → '+number(b)
+    const mm=(a,b)=>a.toFixed(2)+' → '+b.toFixed(2)+' mm'
+    info(group,'90th percentile spike',mm(b.spanMm[1],t.spanMm[1]))
+    info(group,'Extra ridges in clay',pair(b.clay.large,t.clay.large))
+    info(group,'Whole frame · 5°',pair(b.whole,t.whole))
+    info(group,'Tight head · 5°',pair(b.crop,t.crop))
+    info(group,'Wider head · original',pair(b.rawWide,t.rawWide))
+    info(group,'Wider head · aligned',pair(b.wide,t.wide))
+    info(group,'Worst first depth',mm(b.rays.firstMm[3],t.rays.firstMm[3]))
+    info(group,'Reserved joint matches',pair(b.held.both,t.held.both))
+    el(group,'p','Spike height measures departure from a line three edges each way. The wider head checks the same '+
+       number(t.density.count)+' triangles before and after a camera tilt correction. The denser whole-frame field points away on '+
+       number(t.density.back)+' of them.')
+    el(group,'p','The reserved check uses two omitted depth offsets and the original normals at 1 mm and 5° on '+
+       number(t.held.count)+' samples near the scalp. All estimates come from the same exposure.')
+  }
   function openingComparison(root){
     const fans=front.pairs.fans
     const group=el(root,'details',null,'coverCheck openingDetail')
@@ -2102,6 +2153,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         location.assign(walkURL(studyView(s,option)))
       }
     }
+    if(front.pairs?.fans?.opening?.scalp)scalpComparison(root)
     if(front.pairs?.fans?.headrange?.opening)openingComparison(root)
     if(front.pairs?.fans?.arcs?.patch)patchComparison(root)
     if(front.pairs?.fans?.perimeter?.arcs)arcComparison(root)

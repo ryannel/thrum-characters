@@ -152,6 +152,7 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
   const rim=!!p.fans?.tangent?.rim,arms=!!p.fans?.tangent?.underarms
   const outline=!!p.fans?.web?.outline,arcs=!!p.fans?.perimeter?.arcs
   const patches=!!p.fans?.arcs?.patch,openings=!!p.fans?.headrange?.opening
+  const crown=!!p.fans?.opening?.scalp
   let additions=[],selected='split'
   if(blend){
     additions=['cycle','corner','linear','tangent']
@@ -159,11 +160,8 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
     const chin=!!p.fans?.adaptive?.chin
     const broad=!!p.fans?.inset?.broad
     const fingers=!!p.fans?.shared?.fingers
-    if([rim,arms,neck,chin,broad,fingers,outline,arcs,patches,openings].filter(Boolean).length>1)throw Error('Ambiguous front comparison')
-    if(openings){
-      checkOpenings(p,count)
-      additions.push('headrange','rimfree','rimtight','rimdepth','rimforce','opening')
-    }
+    if([rim,arms,neck,chin,broad,fingers,outline,arcs,patches,openings,crown].filter(Boolean).length>1)throw Error('Ambiguous front comparison')
+    if(openings||crown)additions.push(...checkContour(p,count,crown))
     if(patches){
       checkPatches(p,count)
       additions.push('arcs','heights','frameguard','windows','headrange')
@@ -216,6 +214,7 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
     const v=p.geometry[name]
     const moved=outline&&['border','direct','resist','perimeter'].includes(name)?p.fans[name].outline.edge:
       arcs&&['perimeter','capped','shortarc','twoway','arcs'].includes(name)?p.fans.perimeter.arcs.inherited:
+      crown&&p.fans[name]?.scalp?p.fans.opening.scalp.inherited+p.fans[name].scalp.edge:
       openings&&p.fans[name]?.opening?p.fans.headrange.opening.inherited+p.fans[name].opening.edge:
       patches&&p.fans[name]?.patch?p.fans.arcs.patch.inherited:0
     if(!order.includes(name)||v?.moved!==moved||v.nativeChanges!==0||!count(v.added)||
@@ -284,41 +283,48 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
   }
 }
 
-function checkOpenings(p,count){
-  const base=p.fans.headrange.opening
+function checkContour(p,count,crown){
+  const trials=crown?['opening','capplanes','captaut','capturn','scalp']:
+    ['headrange','rimfree','rimtight','rimdepth','rimforce','opening']
+  const first=trials[0],field=crown?'scalp':'opening'
+  const base=p.fans[first][field],origin=p.geometry[first]
   const spread=(a,n)=>Array.isArray(a)&&a.length===n&&a.every((t,i)=>Number.isFinite(t)&&t>=0&&(!i||t>=a[i-1]))
   const matches=(a,n)=>count(a)&&a<=n
-  for(const name of ['headrange','rimfree','rimtight','rimdepth','rimforce','opening']){
-    const t=p.fans[name]?.opening,r=t?.rays,d=t?.density
-    if(!matches(t?.edited,p.geometry.headrange?.vertices)||(t.edited===0)!==(name==='headrange')||
-       !matches(t.inherited,p.geometry.headrange?.boundaryVertices)||t.inherited!==base.inherited||
-       !matches(t.edge,t.edited)||!matches(t.edge+t.inherited,p.geometry.headrange?.boundaryVertices)||
-       p.geometry[name]?.vertices!==p.geometry.headrange?.vertices||!count(t.count)||!t.count||
+  for(const name of trials){
+    const t=p.fans[name]?.[field],r=t?.rays,d=t?.density
+    if(!matches(t?.edited,origin?.vertices)||(t.edited===0)!==(name===first)||
+       !matches(t.inherited,origin?.boundaryVertices)||t.inherited!==base.inherited||
+       !matches(t.edge,t.edited)||!matches(t.edge+t.inherited,origin?.boundaryVertices)||
+       p.geometry[name]?.vertices!==origin?.vertices||!count(t.count)||!t.count||
        t.count!==base.count||!matches(t.sharp,t.count)||!spread(t.turns,3)||t.turns[2]>180||
        !spread(t.shiftMm,4)||!count(r?.count)||!r.count||r.count!==base.rays?.count||
        ![r.first,r.mean,r.normal].every(n=>matches(n,r.count))||!matches(r.both,Math.min(r.first,r.normal))||
        !matches(r.joint,Math.min(r.both,r.mean))||!spread(r.firstMm,4)||
        !count(d?.count)||!d.count||!matches(d.back,d.count)||!matches(d.grazing,d.count-d.back)||
        JSON.stringify(d)!==JSON.stringify(base.density))
-      throw Error('Invalid arm contour measurements')
-    for(const key of ['held','arms']){
+      throw Error('Invalid contour measurements')
+    for(const key of crown?['held','free','left','right']:['held','arms']){
       const h=t[key]
       if(!count(h?.count)||!h.count||h.count!==base[key]?.count||!matches(h.within1,h.count)||
          !matches(h.within5,h.count)||!matches(h.both,Math.min(h.within1,h.within5))||!spread(h.absoluteMm,3))
-        throw Error('Missing reserved arm measurements')
+        throw Error('Missing reserved contour measurements')
     }
-    for(const key of ['steep','flank','left','right']){
-      const f=t[key],ref=base[key]
-      if(!count(f?.count)||!f.count||f.count!==ref?.count||![f.whole,f.crop,f.dense].every(n=>matches(n,f.count)))
+    if(crown&&(!spread(t.nearestMm,3)||!spread(t.spanMm,3)||t.left.count+t.right.count!==t.held.count||
+       t.free.count>t.held.count||![t.whole,t.crop,t.dense,t.wide,t.rawWide].every(n=>matches(n,d.count))))
+      throw Error('Inconsistent scalp samples')
+    for(const key of crown?[null]:['steep','flank','left','right']){
+      const f=crown?t:t[key],ref=crown?base:base[key]
+      if(!crown&&(!count(f?.count)||!f.count||f.count!==ref?.count||![f.whole,f.crop,f.dense].every(n=>matches(n,f.count))))
         throw Error('Changed arm test region')
       for(const field of ['faces','clay']){
         const a=f[field]
         if(!count(a?.pairs)||!a.pairs||a.pairs!==ref[field]?.pairs||!matches(a.large,a.pairs)||
            !matches(a.repeated,a.pairs)||a.repeated!==ref[field]?.repeated||!matches(a.kept,a.repeated))
-          throw Error('Invalid turn inside an arm opening')
+          throw Error('Invalid turn beside an open contour')
       }
     }
   }
+  return trials
 }
 
 function checkPatches(p,count){

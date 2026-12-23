@@ -26,6 +26,7 @@ import h3_perimeter_fit as outline
 import h3_arc_fit as arcs
 import h3_patch_fit as local_range
 import h3_opening_fit as openings
+import h3_scalp_fit as crown
 from h3_fan_review import repeated_depth
 from h3_sample_review import start, read_front, read, HERE, Cache, front, atomic, encode, digest
 from depth.rays import face_geometry
@@ -34,7 +35,8 @@ from sculpt.surface import Surface
 STAGES = (("coupled","paired"),("jaw","follow"),("confirmed","bounded"),("edge","fixed"),
           ("line","lines"),("fan","cycle"),("diagonal","corner"),("tangent","tangent"),
           ("grazing","protect"),("neck","adaptive"),("chin","inset"),("broad","shared"),("web","web"),
-          ("perimeter","perimeter"),("arc","arcs"),("patch","headrange"),("opening","opening"))
+          ("perimeter","perimeter"),("arc","arcs"),("patch","headrange"),("opening","opening"),
+          ("scalp","scalp"))
 
 
 class Front(contact.Study):
@@ -173,7 +175,7 @@ def assemble(studio,check,*,compare_average=False,through="tangent"):
 
 def refine(studio,check,mesh,marks,span,through):
     """Continue an exported tangent front, including on the reserved-offset run."""
-    for name in ("protect","adaptive","inset","shared","web","perimeter","arcs","headrange","opening"):
+    for name in ("protect","adaptive","inset","shared","web","perimeter","arcs","headrange","opening","scalp"):
         if name=="protect":
             job = steep.solve(studio,mesh,marks,steep.patch(studio,mesh),name)
         elif name=="adaptive":
@@ -190,8 +192,10 @@ def refine(studio,check,mesh,marks,span,through):
             job = arcs.solve(studio,mesh,marks,arcs.inspect(studio),name)
         elif name=="headrange":
             job = local_range.solve(studio,mesh,marks,local_range.region(studio,mesh),name)
-        else:
+        elif name=="opening":
             job = openings.solve(studio,mesh,marks,openings.region(studio,mesh,marks),name)
+        else:
+            job = crown.solve(studio,mesh,marks,crown.region(studio,mesh,marks),name)
         mesh,marks = check(name,*job)
         if name==through:
             return mesh,marks,job
