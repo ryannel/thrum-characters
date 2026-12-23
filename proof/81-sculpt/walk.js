@@ -150,6 +150,7 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
   const diagonal=!!p.fans?.corner?.diagonal
   const blend=!!p.fans?.tangent?.blend
   const rim=!!p.fans?.tangent?.rim,arms=!!p.fans?.tangent?.underarms
+  const outline=!!p.fans?.web?.outline
   let additions=[],selected='split'
   if(blend){
     additions=['cycle','corner','linear','tangent']
@@ -157,7 +158,11 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
     const chin=!!p.fans?.adaptive?.chin
     const broad=!!p.fans?.inset?.broad
     const fingers=!!p.fans?.shared?.fingers
-    if([rim,arms,neck,chin,broad,fingers].filter(Boolean).length>1)throw Error('Ambiguous front comparison')
+    if([rim,arms,neck,chin,broad,fingers,outline].filter(Boolean).length>1)throw Error('Ambiguous front comparison')
+    if(outline){
+      checkOutline(p,count)
+      additions.push('web','border','direct','resist','perimeter')
+    }
     if(fingers){
       checkFingers(p,count)
       additions.push('shared','anchored','excess','force','web')
@@ -196,7 +201,8 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
     throw Error('Missing fold locations')
   for(const name of [...controls,...additions]){
     const v=p.geometry[name]
-    if(!order.includes(name)||v?.moved!==0||v.nativeChanges!==0||!count(v.added)||
+    const moved=outline&&['border','direct','resist','perimeter'].includes(name)?p.fans[name].outline.edge:0
+    if(!order.includes(name)||v?.moved!==moved||v.nativeChanges!==0||!count(v.added)||
        v.boundaryVertices!==base.boundaryVertices||v.vertices!==base.vertices+v.added||
        (v.added>0)!==(name==='split'||additions.includes(name))||!(Number.isFinite(v.minimumJawMm)&&v.minimumJawMm>0))
       throw Error('Changed open boundary')
@@ -257,6 +263,42 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
            !Number.isFinite(r.median)||!Number.isFinite(r.p90)||r.p90<r.median||r.median<0||
            field==='repeated'&&!Number.isFinite(r.projection))
           throw Error('Missing comparison of local changes')
+      }
+    }
+  }
+}
+
+function checkOutline(p,count){
+  const base=p.fans.web.outline
+  const atMost=(v,n)=>count(v)&&v<=n
+  for(const name of ['web','border','direct','resist','perimeter']){
+    const t=p.fans[name]?.outline,r=t?.rays,b=t?.reserved
+    if(!count(r?.count)||!r.count||r.count!==base.rays?.count||
+        !['normal','depth','repeat','both','common'].every(k=>atMost(r[k],r.count))||
+        r.both>Math.min(r.depth,r.normal)||r.common>Math.min(r.repeat,r.both)||
+        !atMost(t.edited,p.geometry.web?.vertices)||!atMost(t.edge,t.edited)||
+        !atMost(t.edge+t.pinned,p.geometry.web?.boundaryVertices)||!count(t.pinned)||
+        (t.edited===0)!==(name==='web')||(t.edge===0)!==(name==='web')||
+        ![t.maxMm,t.maxUm].every(v=>Number.isFinite(v)&&v>=0)||t.maxUm>2||
+        p.geometry[name]?.vertices!==p.geometry.web?.vertices||
+        !count(b?.count)||!b.count||b.count!==base.reserved?.count||
+        !atMost(b.within1,b.count)||!atMost(b.within5,b.count)||!atMost(b.both,Math.min(b.within1,b.within5)))
+      throw Error('Invalid hand outline')
+    for(const id of ['hand0','hand1']){
+      const hand=t.hands?.[id],ref=base.hands?.[id],s=hand?.steps,w=hand?.wide
+      if(!count(s?.total)||!s.used||!atMost(s.used,s.total)||s.total!==ref?.steps?.total||
+          s.used!==ref.steps.used||!count(w?.count)||!w.count||w.count!==ref.wide?.count||
+          !atMost(w.seen,w.count))
+        throw Error('Missing hand outline observations')
+      for(const row of [s.planes,s.clay]){
+        if(!atMost(row?.large,s.used)||!atMost(row.severe,row.large)||!Number.isFinite(row.p95))
+          throw Error('Missing hand outline steps')
+      }
+      for(const row of [w.raw,w.aligned]){
+        if(!atMost(row?.within,w.seen)||!atMost(row.severe,w.seen-row.within)||
+            !Array.isArray(row.degrees)||row.degrees.length!==2||
+            !row.degrees.every((v,i,a)=>Number.isFinite(v)&&v>=0&&v<=180&&(!i||v>=a[i-1])))
+          throw Error('Missing wider outline check')
       }
     }
   }

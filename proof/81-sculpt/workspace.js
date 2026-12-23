@@ -261,6 +261,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   const deck=()=>inputs()&&sensors
   let allTrials=false
   const focused=front?.overlap?['protect','continuous','separate']:
+    front?.pairs?.fans?.web?.outline?['web','border','direct','resist','perimeter']:
     front?.pairs?.fans?.shared?.fingers?['shared','anchored','excess','force','web']:
     front?.pairs?.fans?.guarded?.broad?['inset','shorter','longer','shared','guarded']:
     front?.pairs?.fans?.inset?.broad?['inset','shorter','longer','room','broad']:
@@ -798,11 +799,16 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         b.lastChild.title='Whole front · '+m+' agreement'
         // A whole-body percentage can be identical to two decimals while
         // a small feature changes substantially. Use the local test in the
-        // focused clay view. The quality panel keeps the full scores.
-        if(!allTrials&&!s.err&&s.mode==='clay'&&focused?.includes(name)){
-          const sample=front.pairs?.fans?.[name]
+        // focused clay view and the normal comparison at the hand outline.
+        const sample=front.pairs?.fans?.[name]
+        const local=s.mode==='clay'||s.mode==='normal'&&sample?.outline
+        if(!allTrials&&!s.err&&local&&focused?.includes(name)){
           const jaw=sample?.chin?.held,folds=sample?.neck?.repeated
-          if(sample?.fingers){
+          if(sample?.outline){
+            const r=outlineTotals(sample.outline)
+            b.lastChild.textContent=number(r.steps)+' steps · '+number(r.clay)+' clay'
+            b.lastChild.title='Excess turns on triangles and in clay at the hand outline · lower is better'
+          }else if(sample?.fingers){
             const r=sample.fingers
             b.lastChild.textContent=number(r.planes.large)+' steps · '+number(r.clay.large)+' clay'
             b.lastChild.title='Excess turns on triangles and in clay along finger edges · lower is better'
@@ -1455,6 +1461,53 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         versus:fans.corner?'cycle':'lines',mode:'errors',err:'fan',band:b})
     })
   }
+  function outlineTotals({hands}){
+    const sum=f=>f(hands.hand0)+f(hands.hand1)
+    return {steps:sum(h=>h.steps.planes.large),clay:sum(h=>h.steps.clay.large),
+      used:sum(h=>h.steps.used),wide:sum(h=>h.wide.count),
+      raw:sum(h=>h.wide.raw.within),aligned:sum(h=>h.wide.aligned.within)}
+  }
+  function outlineComparison(root){
+    const fans=front.pairs.fans
+    const group=el(root,'details',null,'coverCheck outlineDetail')
+    group.open=true
+    el(group,'summary','Hand outline · check the fingertips')
+    const bar=el(group,'nav',null,'bands')
+    function jump(right,mode='normal',before=true,close=false){
+      $('inspector').close()
+      const pose=right?{region:'hand1',x:.40696,y:-.089903}:close?
+        {region:'hand0',x:-.441,y:-.088}:{region:'hand0',x:-.423828,y:-.09446}
+      chooseMethod(front.choice,{...probeView(front,'lid'),...pose,versus:'web',before,
+        z:close?38:22,light:10,mode,err:'',band:0,source:mode==='normal'?'normal':'source',crop:!before&&mode==='normal'})
+    }
+    const right=s.region==='hand1'
+    button(bar,'Left in photo',()=>jump(false))
+    button(bar,'Right in photo',()=>jump(true))
+    button(bar,'Little finger',()=>jump(false,'normal',true,true))
+    button(bar,'Photo',()=>jump(right,'clay',false))
+    button(bar,'Crop normals',()=>jump(right,'normal',false))
+    button(bar,'Compare clay',()=>jump(right,'clay'))
+    el(group,'p','Look for alternating triangles at the outer edge. The depth of the last strip is inferred. The photo outline and measured points stay fixed.')
+    const table=el(group,'table',null,'accuracy'),head=el(el(table,'thead'),'tr')
+    for(const text of ['Trial','Steps','Clay','Raw','Tilt'])el(head,'th',text)
+    for(const name of focused){
+      const f=outlineTotals(fans[name].outline),tr=el(table,'tr')
+      if(name===flow.run)tr.setAttribute('aria-current','step')
+      el(tr,'th',front.methods[name].label)
+      for(const value of [f.steps,f.clay,f.raw,f.aligned])el(tr,'td',number(value))
+    }
+    const key=fans[flow.run]?.outline?flow.run:front.choice
+    const t=fans[key].outline,total=outlineTotals(t)
+    el(group,'p','Steps counts turns over 5° sharper than both crop estimates across '+number(total.used)+
+      ' triangle edges. Clay checks the shading there. Lower is better for both.')
+    el(group,'p','Raw and Tilt count directions within 5° on '+number(total.wide)+
+      ' rays from the wider crops before and after tilt correction. Higher is better. Some border pixels mix skin and background.')
+    el(group,'p',front.methods[key].label+' · both hands')
+    info(group,'Inferred points moved',number(t.edited))
+    info(group,'Largest adjustment',t.maxMm.toFixed(2)+' mm')
+    info(group,'Held depth and direction',number(t.reserved.both)+' / '+number(t.reserved.count))
+    el(group,'p','Rebuild on two depth offsets. Check the other two within 1 mm and the original direction within 5° near the outline.')
+  }
   function fingerComparison(root){
     const fans=front.pairs.fans
     const group=el(root,'details',null,'coverCheck fingerDetail')
@@ -1903,6 +1956,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         location.assign(walkURL(studyView(s,option)))
       }
     }
+    if(front.pairs?.fans?.web?.outline)outlineComparison(root)
     if(front.pairs?.fans?.shared?.fingers)fingerComparison(root)
     if(front.pairs?.fans?.inset?.broad)rangeComparison(root)
     if(front.pairs?.fans?.adaptive?.chin)chinComparison(root)

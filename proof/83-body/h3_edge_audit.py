@@ -67,23 +67,29 @@ def readout(field, box, probes):
                 nearby=[response(x,y+47,4) for x,y in probes])
 
 
-def shape(reference, mesh, marks, ring, support, native, native_mask, jaw):
-    """An open bank may not move even if its rounded silhouette is unchanged."""
+def shape(reference, mesh, marks, ring, support, native, native_mask, jaw, *, inferred=None):
+    """Lock the open banks. A declared outline trial may vary unsupported depths."""
     count = len(reference.xyz)
     if (len(mesh.xyz)<count or not np.array_equal(boundary(mesh.faces,len(mesh.xyz)),ring) or
-            not np.array_equal(mesh.xyz[ring],reference.xyz[ring]) or
             not np.array_equal(marks[:count],support) or marks[count:].any() or
             not np.array_equal(native_mask,raster(native.project(mesh.xyz),mesh.faces,*SIZE)[0]>=0)):
         raise ValueError("Changed boundary, support, or native silhouette")
+    changed = ring[np.any(mesh.xyz[ring]!=reference.xyz[ring],axis=1)]
+    if len(changed):
+        if (inferred is None or inferred.dtype!=bool or inferred.shape!=(len(mesh.xyz),) or
+                not inferred[changed].all() or marks[changed].any() or
+                np.max(abs(native.project(mesh.xyz[changed])[:,:2]-
+                           native.project(reference.xyz[changed])[:,:2]))>.001):
+            raise ValueError("An open bank moved outside the declared camera rays")
     bridge = mesh.xyz[count-jaw:count,2]
     gaps = bridge[::2]-bridge[1::2]
     if marks[count-jaw:count].any() or not (gaps>0.).all():
         raise ValueError("Invalid under-chin join")
-    return dict(boundaryVertices=len(ring),moved=0,nativeChanges=0,
+    return dict(boundaryVertices=len(ring),moved=len(changed),nativeChanges=0,
                 vertices=len(mesh.xyz),added=len(mesh.xyz)-count,minimumJawMm=round(1000.*float(gaps.min()),5))
 
 
-def compare(pin, *, study=None, refined=(), regions=None, adjacent=None):
+def compare(pin, *, study=None, refined=(), regions=None, adjacent=None, inferred=None):
     study = experiment() if study is None else study
     book = read_build(BANK,pin["report"])
     table,v = book["front"],study.trial.view
@@ -126,7 +132,9 @@ def compare(pin, *, study=None, refined=(), regions=None, adjacent=None):
         indices[key] = dict(build=r["build"],mesh=r["mesh"])
         summaries[key] = r
         if key in ("follow","fixed","local","split",*refined):
-            geometry[key] = shape(base,mesh,marks,ring,support,native,mask,ref["diagnostic"]["detail"]["new"])
+            allow = None if inferred is None else inferred.get(key)
+            geometry[key] = shape(base,mesh,marks,ring,support,native,mask,
+                                  ref["diagnostic"]["detail"]["new"],inferred=allow)
         indices_hand,_,_ = raster_camera(hand,hand.project(mesh.xyz),mesh.faces,*test.core.shape[::-1])
         normals = face_geometry(mesh.xyz,mesh.faces)[0] @ v.camera.R.T
         predicted = np.where((indices_hand>=0)[...,None],normals[indices_hand],0.)

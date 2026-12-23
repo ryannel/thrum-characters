@@ -293,6 +293,34 @@ def verify(browser):
             if label!="Photo":
                 p.locator("#area").click()
                 ready()
+    if "perimeter-study" in pins:
+        p.locator("#area").click()
+        ready()
+        if query()["walk"]!=pins["perimeter-study"]["report"]:
+            choose("perimeter-study")
+        for label in ("Right in photo","Compare clay","Little finger","Left in photo","Crop normals","Photo"):
+            panel = p.locator("#inspectBody .outlineDetail")
+            assert panel.locator("table tr").count()==6
+            assert p.locator("#inspector").evaluate("e => e.scrollWidth <= e.clientWidth+1")
+            panel.get_by_role("button",name=label,exact=True).click()
+            ready()
+            q = query()
+            assert q["run"]=="perimeter" and q["region"]==("hand1" if label in
+                ("Right in photo","Compare clay") else "hand0"),q
+            if label in ("Left in photo","Right in photo","Little finger"):
+                assert q["mode"]=="normal" and q["versus"]=="web"
+                assert p.locator("#film button[data-run]").count()==5
+                assert "steps" in p.locator('#film button[data-run="perimeter"] .scoreLine').text_content()
+            if label=="Little finger":
+                assert q["z"]=="38"
+                copy_and_open()
+            if label=="Compare clay":
+                assert q.get("mode","clay")=="clay" and q["versus"]=="web"
+            if label=="Crop normals":
+                assert q["crop"]=="1" and q["source"]=="normal"
+            if label!="Photo":
+                p.locator("#area").click()
+                ready()
     if "diagonal-study" in pins:
         p.locator("#area").click()
         ready()

@@ -27,6 +27,8 @@ Use [Orla · Front study](../../../proof/83-body/FRONT.md#compare-the-five-front
 
 For the [fitted camera and triangle solve](../../../proof/83-body/PLANES.md), compare Closer range with Short reach on the same camera. Read Both at the tightest band, then check the lid turn and the reserved wider direction before and after the fixed tilt correction. A gain in depth agreement can conceal a loss of local form. Orbit below the chin to expose a stretched bridge.
 
+Use [Outer hand contour](../../../proof/83-body/HAND-OUTLINE.md) for a repeating pattern on the outside of a digit. Keep every observed coordinate fixed. Allow only declared unsupported points to move along their camera rays. Restore any edge that crosses a native pixel centre after float32 export. Test the same outline on the wider sensor separately from the eroded interior.
+
 Use [Finger edges](../../../proof/83-body/FINGER-EDGES.md) when digit edges appear stepped. Compare along each side on different rays from the fit. Check both rendered shading and actual triangle directions, then repeat the fine-turn checks on the wider sensor’s own centres. Report losses in the nearby held depth test. An open gap only records visible depth order.
 
 Use [Depth across the body](../../../proof/83-body/BROAD.md) to separate broad range errors from lost surface turns. Compare both depths, all incident normals, the ripple and the rebuilt two-offset result. Check the original and wider close-ups. A diagnostic offset can explain a poor absolute score but must stay out of the fit.
