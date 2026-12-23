@@ -1,12 +1,30 @@
 # From references to portable characters
 
-An animator should be able to take one of our characters into their own game, change how they look and give them a new performance. We want that quality across a whole cast at a cost that makes iteration practical.
-
-**Our production focus is complete humanoids.** Begin each asset with a user-approved image of the complete subject. Use that version as the sole design reference, including the face. Standalone head builds are out of scope.
+**Turn a description or image into an exceptionally lifelike, editable full-body character.** Give artists a master sculpt that holds up under extreme close inspection and game teams optimised versions of that same person for close dialogue, gameplay and crowds.
 
 [How we work](#how-we-work) · [Shared review](#one-place-to-review-the-work) · [Finishing a task](#how-to-close-a-task) · [Holdouts](#five-development-characters-and-two-holdouts)
 
 [1 Sculpting](#phase-1-sculpting-foundation) · [2 References](#phase-2-human-reference-generation) · [3 Full body](#phase-3-full-body-sculpting) · [4 Rigging and animation](#phase-4-rigging-and-animation) · [5 Skin](#phase-5-skin-textures-and-materials) · [6 Showcase](#phase-6-performance-showcase) · [7 Hair](#phase-7-hair-and-grooming) · [8 Clothing](#phase-8-clothing-and-accessories) · [9 Delivery](#phase-9-portable-character-delivery) · [10 Scale](#phase-10-production-and-scale) · [11 Stretch goal](#phase-11-body-transformation-and-ageing-stretch-goal)
+
+## What we want to achieve
+
+Imagine meeting Orla across a busy street. You recognise her by her build and the way she walks. As she comes closer, you see her catch your eye and start to smile. In close-up, the skin creases under her eyes and you can pick out individual freckles. At no point should you see the game switch models.
+
+**The artist should be able to change that performance, her appearance and the scene.** The character should still work when another team opens the assets in its own project. These are our ambitions for the finished product.
+
+| What matters | What success looks like |
+| --- | --- |
+| Identity | Start from a description or image. Use AI to explore the design until the creator approves the face and body together on a complete character sheet. That version becomes the sole design reference. The same person remains recognisable in profile, in motion, under new lighting and after a change of clothes. |
+| Sculpt quality | The full body holds up from any angle, including views absent from the references. In plain clay under moving light we can inspect the silhouette, weight and anatomy, individual eyelids and fingers, folds, fine creases and regionally varied pore relief. Skin colour and lighting can then change independently. |
+| Editability | An artist can refine a feature on the master, carry the change through to the game versions and keep unrelated work intact. Hair, brows, lashes, clothing and accessories can change independently. Changing an outfit reveals continuous skin, free of permanent garment edges or shadows. |
+| Animation | A rig supports new walks, grips, dialogue and expressions. Feet plant, eyes meet, lips close, soft tissue responds and clothing and hair settle. The person stays convincing through the transitions as well as the poses. |
+| Game performance and levels of detail (LODs) | Derive each LOD from the same editable source. Spend geometry, texture memory, rig complexity and simulation where they are visible. Preserve likeness, silhouette and motion at the intended screen size. Verify transitions, frame time and memory in the receiving engine. Keep the master at full fidelity. |
+| Ownership and portability | Supply editable source and portable assets with clear rights for use, modification and redistribution. An animator can [change the walk, dialogue and outfit](playable-character.md#the-shot-that-decides-whether-this-works) without our generator. [Thrum is the primary target](character-portability.md). |
+| A practical open-source workflow | A small team can afford to produce and revise a varied cast. Script routine work, replay approved inputs offline and count retries, compute and hands-on time per accepted character. Show how often the same process succeeds on [characters reserved for testing](#five-development-characters-and-two-holdouts). |
+
+**Keep the quality bar independent of the method.** A convincing front view can hide joined fingers or a flat profile. Judge the actual surface from other angles, then the exported character in motion. Preserve reliable observations and make conflicts visible in [shared review](#one-place-to-review-the-work). An artist can add plausible pore relief where the sheet shows none. Label that detail as inferred so nobody mistakes it for recovered likeness.
+
+Complete humanoids come first. Keep the [shared sculpting tools](sculpt-pipeline.md) useful for other subjects. Standalone heads are studies. Body transformation and ageing remain stretch goals. The reconstruction method, number of views, LOD count and hardware budgets are open decisions.
 
 ## How we work
 
