@@ -245,6 +245,11 @@ def build(label="block", levels=2, source=None, sigma=0.0, dual=False, correctiv
     transforms = st.matrices()
     rot, t = transforms["Head"]
     folder = HOME / source if source else HOME / "layers/maps"
+    if (folder / "joints.npz").is_file():
+        with np.load(folder / "joints.npz") as tuned:
+            if set(tuned.files) != set(bones):
+                raise ValueError("Incomplete rest skeleton")
+            bones = {k: tuned[k] for k in bones}
     layers = [np.load(folder / f"level{i}.npz") for i in range(1, levels + 1)]
     data = np.load(folder / "level0.npz" if source else HOME / "safe/maps.npz")
     v, q = data["v"], data["q"]
