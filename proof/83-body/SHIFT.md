@@ -142,6 +142,32 @@ grid. Keep the smaller surface. The selected range correction scores
 2,557 and 1,359 on these checks. Those small losses and gains leave most
 fine turns unresolved.
 
+## What if both depths favour a change?
+
+Keep the same mesh. I tried a further correction only on the broad body.
+The [interval probe](h3_front_interval.py) freezes all five detail
+windows, the arm folds, larger turns and open boundaries. A projected
+integer vertex can land a fraction of a pixel into a neighbouring cell
+after export. Only the original 377,262 eligible vertex indices can
+move, even if interpolation gives another vertex a nonzero weight.
+
+| Additional pressure | First + normal | All three | Reserved pair + normal | Largest false bump error |
+| --- | ---: | ---: | ---: | ---: |
+| None | 417,808 | 397,664 | 206,832 | — |
+| Common displacement | 413,537 | 393,759 | 209,117 | 0.253 mm |
+| Inside shared interval | 418,065 | 398,206 | 206,741 | 0.072 mm |
+| Small first-depth vote outside overlap | 418,277 | 398,202 | 206,429 | 0.076 mm |
+| Stronger first-depth vote and shorter reach | 418,818 | 398,959 | 206,308 | 0.115 mm |
+
+Moving in the common direction gives the best fit to the reserved
+depths, but loses 4,271 first matches. The overlap proposals aim
+inside the shared 1 mm intervals, taper larger pulls and limit
+tilt. All improve the fit to the seen depths and lose matches on
+the reserved pair. The best 95th percentile on that pair is 1.816 mm
+with the strongest vote, compared with 1.840 mm without it. Keep
+the simpler stage count and the original fine surface. The [saved
+results](front-interval.json) include the synthetic controls.
+
 ## What still fails
 
 Of the 624,446 rays, 555 have no surface hit and 80,887 have incompatible
@@ -174,6 +200,7 @@ cache. Keep the earlier mesh when testing the sampling controls.
 .venv/bin/python proof/83-body/h3_shift_reserve.py --check
 .venv/bin/python proof/83-body/h3_shift_audit.py --check
 .venv/bin/python proof/83-body/h3_front_sampling.py --check
+.venv/bin/python proof/83-body/h3_front_interval.py --check
 ```
 
 [Measured fits](shift-fit.json) · [Reserved pair](shift-reserve.json) · [Normal and depth checks](shift-checks.json) · [Sampling](front-sampling.json) · [Viewer](shift-study.json)
