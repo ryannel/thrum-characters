@@ -9,7 +9,7 @@ globalThis.self=globalThis
 globalThis.createImageBitmap=async()=>({width:1,height:1})
 for(const person of process.argv.slice(2)){
  const dir='.cache/take84/'+person+'/'
- const study={85:'shape85',87:'light87',88:'eyes88',90:'relief90'}[process.env.STUDY]
+ const study={85:'shape85',87:'light87',88:'eyes88',90:'relief90',92:'speech92'}[process.env.STUDY]
  const source=study?'.cache/'+study+'/'+person+'/':dir
  const bytes=fs.readFileSync(source+(source===dir?'take.glb':'roundtrip.glb'))
  const {issues}=await validator.validateBytes(bytes)
@@ -17,10 +17,22 @@ for(const person of process.argv.slice(2)){
  const {scene,animations}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),'')
  const get=k=>scene.getObjectByName(k), boots=get('Boots'),suit=get('Suit')
  const result={}
- assert.equal(animations.length,2)
+ const speech=study==='speech92'
+ const extra=process.env.THIRD==='1'
+ const expected=['Approach','ReachControl',...(speech?['Reply']:[]),...(extra?['Pickup']:[])]
+ assert.deepEqual(animations.map(c=>c.name).sort(),expected.sort())
  const body=get('Body')
  let jaw=0
  for(const clip of animations){
+  if(speech){
+   const parts=clip.tracks.filter(t=>t.name.endsWith('.morphTargetInfluences'))
+   assert.deepEqual(parts.map(t=>t.name.split('.')[0]).sort(),['Body','Enamel','Globe0','Globe1','TongueBody'])
+   if(clip.name!=='ReachControl'){
+    const blade=get('TongueBody'), tip=blade.morphTargetDictionary.tongueTip
+    const path=parts.find(t=>t.name.startsWith('TongueBody.'))
+    assert.ok(Math.max(...path.values.filter((_,i)=>i%path.getValueSize()===tip))>.6,'No tongue lift')
+   }
+  }
   const mixer=new AnimationMixer(scene)
   const action=mixer.clipAction(clip).setLoop(LoopOnce,1).play()
   action.clampWhenFinished=true
@@ -55,13 +67,15 @@ for(const person of process.argv.slice(2)){
     }
    }
   }
-  const mm=x=>+(x*1000).toFixed(3)
+  const mm=x=>0+Number((x*1000).toFixed(3))
   result[clip.name]={driftMm:mm(drift),floorMm:mm(floor),seatGapMm:mm(seat)}
   mixer.stopAllAction()
  }
  console.log(person,result)
  assert.ok(jaw>.3 && jaw<.35)
  assert.ok(result.Approach.driftMm<1 && result.Approach.floorMm<1)
+ if(speech)assert.deepEqual(result.Reply,result.Approach,'Dialogue changed gait or contact')
+ if(extra)assert.deepEqual(result.Pickup,result.Approach,'Third line changed gait or contact')
  assert.ok(result.ReachControl.driftMm>10)
  fs.writeFileSync(source+'audit.json',JSON.stringify(result,null,2))
 }
