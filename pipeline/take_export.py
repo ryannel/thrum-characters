@@ -24,10 +24,27 @@ def publish(folder):
     bmesh.ops.delete(bm, geom=hidden, context="VERTS")
     bmesh.update_edit_mesh(body.data)
     bpy.ops.object.mode_set(mode="OBJECT")
+    # Blender clears unkeyed morphs when switching actions. Preserve
+    # artist-authored rest layers in every clip, only on the export copy.
+    keys = body.data.shape_keys
+    if "Profile" in keys.key_blocks:
+        profile = keys.key_blocks["Profile"]
+        slot_id = keys.animation_data.action_slot.identifier
+        for action in bpy.data.actions:
+            slot = action.slots.get(slot_id)
+            if slot is None:
+                continue
+            bag = action.layers[0].strips[0].channelbag(slot)
+            path = profile.path_from_id("value")
+            if not any(curve.data_path == path for curve in bag.fcurves):
+                curve = bag.fcurves.new(data_path=path, index=0)
+                curve.keyframe_points.insert(0, profile.value)
     bpy.ops.export_scene.gltf(
         filepath=str(folder / "roundtrip.glb"),
         export_format="GLB",
         export_frame_range=True,
+        export_tangents=True,
+        export_armature_object_remove=True,
         export_animation_mode="ACTIONS",
     )
 

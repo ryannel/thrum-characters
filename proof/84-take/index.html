@@ -13,7 +13,7 @@ img{position:absolute;top:15px;left:15px;width:19%;border-radius:3px}
 <select id="person"></select><button id="play">Pause</button><input id="time" type="range" min="0" max="7" step=".001" value="0">
 <output></output><select id="view"><option>Take</option><option>Orbit</option><option>Portrait</option></select>
 <select id="clip"><option>Approach</option><option>ReachControl</option></select>
-<label><input type="checkbox" id="clay">Clay</label><label><input type="checkbox" id="ref">Front</label></nav>
+<label id="layer" hidden><input type="checkbox" checked id="fit">Profile</label><label><input type="checkbox" id="clay">Clay</label><label><input type="checkbox" id="ref">Front</label></nav>
 <img hidden alt="Front">
 <script type="module">
 import * as T from 'three'
@@ -22,7 +22,7 @@ import {OrbitControls} from '/controls/OrbitControls.js'
 const $=s=>document.querySelector(s), query=new URLSearchParams(location.search)
 const name=query.get('person')||'mara'
 for(const n of 'mara ivar orla arun ren sanaa lev'.split(' ')) $('#person').add(new Option(n,n,false,n===name))
-$('#person').onchange=e=>location.search='?person='+e.target.value
+$('#person').onchange=e=>{query.set('person',e.target.value);location.search=query}
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(33,1,.01,40)
 const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
 renderer.shadowMap.enabled=true
@@ -69,11 +69,15 @@ box(20,.04,20,0,-.02,0,0x535e65)
 box(.53,.055,.46,0,height-.0275,z,0x885940)
 for(const x of [-.22,.22])for(const dz of [-.18,.18])box(.035,height,.035,x,height/2,z+dz,0x272d32)
 box(.5,.4,.04,0,height+.24,z-.21,0x885940)
+const body=gltf.scene.getObjectByName('Body')
+const profile=body.morphTargetDictionary?.Profile
+$('#layer').hidden=profile===undefined
 const head=gltf.scene.getObjectByName('Head')
 function draw(t,yaw,pitch=0,dist,level,light,clay=false){
  mixer.setTime(t)
  gltf.scene.updateMatrixWorld(true)
  const h=head.getWorldPosition(new T.Vector3())
+ if(profile!==undefined)body.morphTargetInfluences[profile]=Number($("#fit").checked)
  for(const [o,m] of mats)o.material=clay?plain:m
  key.position.set(4*Math.sin(light),4.6,4*Math.cos(light))
  if(yaw!==null){
@@ -108,5 +112,6 @@ function tick(now){
  show()
  requestAnimationFrame(tick)
 }
+window.frame=s=>{t=s;show();return renderer.domElement.toDataURL('image/jpeg',.94).split(',')[1]}
 if(running)tick(then)
 </script>

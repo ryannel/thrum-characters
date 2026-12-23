@@ -9,12 +9,16 @@ globalThis.self=globalThis
 globalThis.createImageBitmap=async()=>({width:1,height:1})
 for(const person of process.argv.slice(2)){
  const dir='.cache/take84/'+person+'/'
- const bytes=fs.readFileSync(dir+'take.glb')
+ const source=process.env.STUDY==='85'?'.cache/shape85/'+person+'/':dir
+ const bytes=fs.readFileSync(source+(source===dir?'take.glb':'roundtrip.glb'))
  const {issues}=await validator.validateBytes(bytes)
  assert.equal(issues.numErrors+issues.numWarnings,0,JSON.stringify(issues.messages.slice(0,4)))
  const {scene,animations}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),'')
  const get=k=>scene.getObjectByName(k), boots=get('Boots'),suit=get('Suit')
  const result={}
+ assert.equal(animations.length,2)
+ const body=get('Body')
+ let jaw=0
  for(const clip of animations){
   const mixer=new AnimationMixer(scene)
   const action=mixer.clipAction(clip).setLoop(LoopOnce,1).play()
@@ -24,6 +28,8 @@ for(const person of process.argv.slice(2)){
    let t=i/120
    mixer.setTime(t)
    scene.updateMatrixWorld(true)
+   jaw=Math.max(jaw,body.morphTargetInfluences[body.morphTargetDictionary.jawOpen])
+   if(source!==dir)assert.equal(body.morphTargetInfluences[body.morphTargetDictionary.Profile],1)
    const pos=new Vector3()
    for(let j=0;j<2;j++){
     const ankle=get(['LeftFoot','RightFoot'][j]).getWorldPosition(pos)
@@ -53,5 +59,8 @@ for(const person of process.argv.slice(2)){
   mixer.stopAllAction()
  }
  console.log(person,result)
- fs.writeFileSync(dir+'audit.json',JSON.stringify(result,null,2))
+ assert.ok(jaw>.3 && jaw<.35)
+ assert.ok(result.Approach.driftMm<1 && result.Approach.floorMm<1)
+ assert.ok(result.ReachControl.driftMm>10)
+ fs.writeFileSync(source+'audit.json',JSON.stringify(result,null,2))
 }
