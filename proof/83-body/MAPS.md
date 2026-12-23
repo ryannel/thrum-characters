@@ -70,6 +70,33 @@ The display follows local foreground and backdrop colours at native resolution. 
 
 No missing vectors or zero depths were found inside the photo mask on the seven saved fields. The strongest normal turn occurs a median 13 pixels outside the colour edge at the crown. All 1,197 informative scans turn more than two pixels outside. This is evidence against deriving the silhouette from normals alone. Changes to the preview leave the original scores, registered measurements and exported GLB unchanged.
 
+## Should rejected pixels drive the geometry?
+
+[Chin contributors](http://127.0.0.1:5204/sculpt/?walk=6e446421a13c594c1060ca8a5b3f5b3433b8dcccc0de0bcfbee3626a582efe9a&light=45&region=head&run=hinges&source=normal&step=1&x=0.0021994134897361&y=-0.33137829912023462&z=15&mx=0.5021994134897361&my=0.16862170087976538&feed=support&panel=details&qa=50e5717efb2830c78ce90aec2cbb4afed290c8380035f0f104b85379146bdc81&weights=1) · [First solve](http://127.0.0.1:5204/sculpt/?walk=6e446421a13c594c1060ca8a5b3f5b3433b8dcccc0de0bcfbee3626a582efe9a&light=45&region=head&run=hinges&source=normal&step=1&x=0.0021994134897361&y=-0.33137829912023462&z=15&mx=0.5021994134897361&my=0.16862170087976538&feed=support&panel=details&qa=50e5717efb2830c78ce90aec2cbb4afed290c8380035f0f104b85379146bdc81) · [All measured outcomes](restore-checks.json) · [Fit](h3_restore_fit.py) · [Audit](h3_restore_audit.py)
+
+Keep the existing front open. The old 682 × 1,023 body mask excludes 3,307 native observations inside the colour silhouette. Of those, 295 lie in the two-pixel border and 3,012 fail the z test. A non-central camera ray changes how obliquely we see a surface. Of those 3,012 directions, 2,968 face their own pixel ray and 1,557 exceed 0.16 along that ray. The centre-axis rule is too crude to describe visibility. The native sensor still does not resolve every fold.
+
+Of the excluded points, 586 have no hit and 2,721 intersect the export. The two depth estimates differ by over 2 mm on 2,042 of the hits. That leaves at most 679 joint matches at a 1 mm tolerance per depth. Only 604 of those have at least one free corner on the visible triangle. The diagnostic pins all previously measured vertices, the corners of each winning measured face and every open bank. It leaves 13,244 vertices available. Recheck all original scores after GLB export. No camera, original score mask or subsequent view changes.
+
+Compare planes at the **original sensor centres**. At 2,338 of the 2,721 hits, the ray falls at a shared edge or corner within 0.0005 in barycentric weight. The alternate angle test requires every incident plane there to agree with the original direction. Triangles behind an occlusion do not participate. The table shows counts. More matches are better. Fewer abrupt turns are better.
+
+| Fit | Both depths | Normal | All adjacent normals | Both depths and normal | Also all adjacent | Adjacent turns above 5° |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Existing front | 66 | 400 | 282 | 17 | 12 | 5,989 |
+| Depth alone | 72 | 372 | 259 | 16 | 12 | 6,736 |
+| Interpolated directions | 69 | 377 | 277 | 19 | 14 | 4,192 |
+| Both interpolated directions and depth | 71 | 373 | 254 | 17 | 12 | 4,885 |
+| Local directions and depth | 67 | 378 | 274 | 16 | 13 | 4,352 |
+| Lower local influence | 66 | 394 | 296 | 17 | 14 | 5,034 |
+| Native angular votes | 66 | 441 | 329 | 17 | 13 | 6,043 |
+| Compatible depth only | 70 | 395 | 278 | 16 | 12 | 6,107 |
+| Independent direction and compatible depth | 70 | 433 | 327 | 18 | 14 | 6,147 |
+| Lower independent influence | 66 | 411 | 292 | 18 | 13 | 5,974 |
+
+The native direction trial gives one vote per ray, divided across adjacent triangles. Agreement improves on the very directions used in the fit. Counts on other sensor grids are mixed. A depth-only correction can move a free point by 3.10 mm, adds sharp turns and loses a joint hit. Neither approach gives a convincing basis to promote a new surface. These are local controls with the interior held fixed. They leave open a fresh joint fit before choosing the support and a real second observation below the jaw.
+
+Replay with `THRUM_OFFLINE=1 OPENBLAS_NUM_THREADS=1 .venv/bin/python proof/83-body/h3_restore_audit.py --check`. The optional `--save` keeps private trial meshes. None replaces the working input.
+
 ## Background experiment
 
 At the weakest five percent of the clear face crossings, the actual RGB distance from the local background is 58.91. Substituting a flat white background numerically gives 116.81, dark grey (24) gives 115.36 and black gives 153.28. For Orla a dark neutral background merits a matched test against white. These are colour distances on the existing photo. They do not predict how changing the generated backdrop might affect exposure, reflected colour, identity or surface estimates. No alternate photo was generated.
