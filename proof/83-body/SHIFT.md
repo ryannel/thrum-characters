@@ -13,6 +13,18 @@ the underside of the jaw, fingers, toes and two kinds of disagreement.
 **Quality** opens the other trials. A mark and **Copy link** preserve the
 particular export, map, camera, scale and comparison.
 
+At **2×** or closer, begin an orbit by dragging the feature you want to
+inspect. The first mesh hit supplies the pivot in both panels. If you
+start on the background the viewer tries the centre, then falls back
+to the whole object. Shift-drag pans. Double-click the sculpt to return
+to the original angle while keeping the zoom. Press **F** to fit the
+whole image. Old links without a pivot keep the earlier camera.
+
+[Underside of the nose](http://127.0.0.1:5204/sculpt/?walk=dc842c20d732abc996d79925afd874b12477125e8b9b13cd73b3c436a7e7ad83&run=guardedshift&region=head&x=.001&y=-.3783&z=22&mode=clay&light=15&yaw=-30&pitch=28&pivot=-0.000333%2C0.6886846%2C0.0987565) · [Prior orbit at 22×](http://127.0.0.1:5204/sculpt/?walk=dc842c20d732abc996d79925afd874b12477125e8b9b13cd73b3c436a7e7ad83&run=guardedshift&region=head&x=.001&y=-.3783&z=22&mode=clay&light=45&yaw=-35.1&pitch=-24.75) · [Same angle with a surface pivot](http://127.0.0.1:5204/sculpt/?walk=dc842c20d732abc996d79925afd874b12477125e8b9b13cd73b3c436a7e7ad83&run=guardedshift&region=head&x=.001&y=-.3783&z=22&mode=clay&light=45&yaw=-35.1&pitch=-24.75&pivot=-0.000333%2C0.6886846%2C0.0987565)
+
+The nostril rims are visible. The recesses behind them are unknown.
+A rotated single view can reveal a problem but supplies no new evidence.
+
 ## What moved
 
 Keep the existing detailed front at its own resolution. Fit a correction

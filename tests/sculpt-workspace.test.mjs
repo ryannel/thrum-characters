@@ -693,6 +693,19 @@ test('the front table, overlay and incoming first-hit score must all agree',()=>
   assert.throws(()=>examine(qa))
 })
 
+test('sharing an orbit keeps the exact point while fitting clears it',()=>{
+  const base='?walk='+hash(6)+'&run=three&z=12'
+  const view=parseWalk(base+'&yaw=18&pivot=.31,.72,-.01',flow,1)
+  assert.deepEqual(view.pivot,[.31,.72,-.01])
+  assert.deepEqual(parseWalk(walkURL(view),flow,1),view)
+  assert.equal(fitView(view).pivot,undefined)
+  assert.equal(parseWalk(base+'&yaw=18',flow,1).pivot,undefined)
+  assert.doesNotMatch(walkURL({...view,yaw:0}),/pivot/)
+  assert.throws(()=>parseWalk(base+'&pivot=1,2,3',flow,1))
+  for(const wrong of ['1,2','1,,2','x,2,0','1,2,NaN','1,2,0,4','10001,0,2'])
+    assert.throws(()=>parseWalk(base+'&yaw=30&pivot='+wrong,flow,1))
+})
+
 test('a rotated crop is tied to its run, camera and source',()=>{
   const front={...workflow(alternatives,'clean')}
   front.front={...front.front,pairs:{fans:{clean:{crops:{head:{}}}}}}

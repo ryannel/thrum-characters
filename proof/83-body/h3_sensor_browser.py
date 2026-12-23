@@ -50,6 +50,30 @@ def verify(browser):
         assert query()["run"]==pin["choice"] and query()["versus"]==pin["compare"]
         assert query()["panel"]=="quality" and "qa" in query()
 
+    # The same mark should remain in the close-up when the camera orbits.
+    pin = pins.get("shift-study")
+    if pin:
+        uri = BASE+"sculpt/?walk="+pin["report"]+"&run="+pin["choice"]
+        p.goto(uri+"&region=head&x=.001&y=-.3783&z=22&mode=clay&light=45")
+        ready()
+        box = p.locator("#resultPane figure").bounding_box()
+        x,y = box["x"]+box["width"]*.5,box["y"]+box["height"]*.5
+        p.mouse.move(x,y)
+        p.mouse.down()
+        p.mouse.move(x+78,y+55)
+        p.mouse.up()
+        p.wait_for_function("() => new URLSearchParams(location.search).has('pivot')",timeout=6000)
+        fixed = query()
+        assert len(fixed["pivot"].split(","))==3 and float(fixed["yaw"])<0 and float(fixed["pitch"])<0
+        print("Close-up",p.url,flush=True)
+        sculpt = p.locator("#resultPane figure")
+        p.mouse.move(1,1)
+        first = sculpt.screenshot()
+        copy_and_open()
+        assert sculpt.screenshot()==first,"Local orbit changed after copying the link"
+        p.mouse.dblclick(x,y)
+        ready()
+        assert query()["z"]=="22" and query()["region"]=="head" and not set(query())&{"pivot","yaw","pitch"}
     pin = pins["contact-fit"]
     p.goto(BASE+"sculpt/?walk="+pin["report"]+"&run=contact&region=foot0&x=.2195&y=.4564&z=23")
     ready()

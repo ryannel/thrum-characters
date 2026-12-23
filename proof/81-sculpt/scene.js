@@ -110,7 +110,14 @@ export function scene(canvas,fail){
     camera.quaternion.setFromRotationMatrix(rotation)
     camera.rotateY(s.yaw*Math.PI/180)
     camera.rotateX(s.pitch*Math.PI/180)
-    camera.position.set(...(rect.lens||[0,0,distance])).applyQuaternion(camera.quaternion)
+    camera.position.set(...(rect.lens||[0,0,distance]))
+    if(s.pivot&&(s.yaw||s.pitch)){
+      // The hit stays at the same camera-space point in both panes.
+      // Keep the original frustum, including the off-centre pinhole.
+      const fixed=new T.Vector3(...s.pivot)
+      const local=fixed.clone().applyMatrix4(rotation.transpose())
+      camera.position.sub(local).applyQuaternion(camera.quaternion).add(fixed)
+    }else camera.position.applyQuaternion(camera.quaternion)
     camera.near=.001
     camera.far=distance+Math.max(entry.span*2,distance)
     if(rect.lens){
@@ -127,17 +134,19 @@ export function scene(canvas,fail){
     if(s.mode==='errors')return overlay(link(frame.images.mask),frame,style,errors)
     renderer.render(asset.scene,camera)
   }
-  function triangle(x,y){
+  function hit(x,y){
     if(!entry||!activeCamera)return null
     const ray=new T.Raycaster()
     activeCamera.updateMatrixWorld()
     asset.scene.updateMatrixWorld()
     ray.setFromCamera(new T.Vector2(x*2-1,1-y*2),activeCamera)
-    return ray.intersectObject(asset.scene.children[0],false)[0]?.faceIndex??null
+    return ray.intersectObject(asset.scene.children[0],false)[0]
   }
   function release(){
     loading=requested=null
     clear()
   }
-  return {draw,load,triangle,release}
+  const triangle=(x,y)=>hit(x,y)?.faceIndex??null
+  const point=(x,y)=>hit(x,y)?.point.toArray().map(n=>Number(n.toFixed(7)))
+  return {draw,load,triangle,point,release}
 }

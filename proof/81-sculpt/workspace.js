@@ -327,6 +327,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     if(href!==location.search)history[push?'pushState':'replaceState'](null,'',href)
   }
   function change(out,push=true,track=true){
+    if(out.v!==s.v||out.page==='inputs'||!(out.yaw||out.pitch)||out.yaw!==s.yaw||out.pitch!==s.pitch)delete out.pivot
     if(!out.before||out.page!=='sculpt'||out.versus===out.run)delete out.versus
     if(out.page!=='inputs'||out.raw||out.crop||out.field==='mask'||!out.sensor){
       delete out.sensor
@@ -518,9 +519,9 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     $('zoomIn').disabled=s.z>=40
     $('zoomOut').disabled=s.z<=.25
     const hint=marking?'Click the issue in either panel. Press Esc to cancel.':
-      orbit()?'Free orbit · click Fit to match the photo again':
+      orbit()?(s.pivot?'Orbit around selection':'Free orbit')+' · double-click sculpt to restore angle':
       inputs()||mode()==='errors'?'Drag to pan · scroll to zoom':s.before?'Drag to orbit · Shift-drag to pan · scroll to zoom':
-      'Drag photo to pan · drag sculpt to orbit · scroll to zoom'
+      s.z>=2?'Drag a feature to orbit around it · Shift-drag to pan':'Drag photo to pan · drag sculpt to orbit · scroll to zoom'
     $('guideLine').textContent=s.err&&pinned()&&ready&&!marking?'Mark · '+probe(errors[1].codes,f.shape,s.mx,s.my,errors[1].repeated,s.band,s.err):hint
     $('fieldLegend').textContent=s.conflict?'Gold >10° apart · Teal ≤10° · Dark unscored':
       sensor()&&sensors.residual?'Depth · red closer, violet farther    /    Angle · gold    /    Brighter means larger error':
@@ -620,15 +621,35 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         return
       }
       fig.setPointerCapture(e.pointerId)
-      drag={x:e.clientX,y:e.clientY,pan:e.shiftKey||!i&&!s.before||inputs()||s.mode==='errors',r,start:{...s}}
+      drag={x:e.clientX,y:e.clientY,pan:e.shiftKey||!i&&!s.before||inputs()||s.mode==='errors',r,start:{...s},
+        u:(e.clientX-b.left)/b.width,v:(e.clientY-b.top)/b.height}
     }
     fig.onpointermove=e=>{
       if(!drag||!ready)return
       const dx=e.clientX-drag.x,dy=e.clientY-drag.y,{start,r}=drag
       if(drag.pan)move({...s,x:clamp(start.x-dx/r.width,-1,1),y:clamp(start.y-dy/r.height,-1,1)})
-      else move({...s,yaw:(start.yaw-dx*.45)%360,pitch:clamp(start.pitch-dy*.45,-180,180)})
+      else{
+        // A ray test can be expensive on the full mesh. Do it only on
+        // the first actual drag in a close-up, never on a click or pan.
+        if(!drag.picked){
+          if(!dx&&!dy)return
+          drag.picked=true
+          if(start.z>=2&&!start.yaw&&!start.pitch){
+            const surface=i?now:prior
+            start.pivot=surface.point(drag.u,drag.v)||surface.point(.5,.5)
+          }
+        }
+        const next={...s,yaw:(start.yaw-dx*.45)%360,pitch:clamp(start.pitch-dy*.45,-180,180)}
+        if(start.pivot&&(next.yaw||next.pitch))next.pivot=start.pivot
+        else delete next.pivot
+        move(next)
+      }
     }
     fig.onlostpointercapture=()=>{drag=undefined}
+    fig.ondblclick=()=>{
+      if(ready&&!inputs()&&orbit()&&(i||s.before)&&!marking)
+        commit({yaw:0,pitch:0,mx:null,my:null,note:'',cause:''})
+    }
     fig.onwheel=e=>{
       e.preventDefault()
       if(!ready)return

@@ -1058,6 +1058,13 @@ export function parseWalk(query,flow,checks){
   const state=readView(p)
   const page=choice(p,'page',pages,'sculpt')
   const held=page==='checks'
+  if(p.has('pivot')){
+    const parts=p.get('pivot').split(',')
+    if(page==='inputs'||!(state.yaw||state.pitch)||parts.length!==3||
+       !parts.every(part=>part.trim()&&Number.isFinite(Number(part))&&Math.abs(Number(part))<=10000))
+      throw Error('A close-up orbit requires three finite coordinates and a rotated view')
+    state.pivot=parts.map(Number)
+  }
   const step=whole(p,'step',count,held?count:1)
   // Early front marks also set the multi-camera pin. Recover those links
   // while keeping the single-camera review fixed at view zero.
@@ -1110,6 +1117,7 @@ export function walkURL(s){
   const {page,run,pin,before,changes,field,raw,region,crop,err,band,panel,qa,conflict,...params}=s
   if(params.mx==null&&params.my==null)for(const k of ['mx','my','cause','note'])delete params[k]
   if(page!=='sculpt')params.page=page
+  if(page==='inputs'||!(s.yaw||s.pitch))delete params.pivot
   if(s.aligned&&page==='sculpt'&&!before&&crop&&s.source==='normal')params.aligned=1
   else delete params.aligned
   if(!before||page!=='sculpt')delete params.versus
@@ -1132,7 +1140,7 @@ export function studyView(s,option){
   if(!digest(option?.report)||!digest(option?.quality)||option.run===option.compare||
       ![option.run,option.compare].every(k=>typeof k==='string'&&/^[a-z][a-z0-9-]*$/.test(k)))
     throw Error('Invalid study comparison')
-  const {against,sensor,peer,...rest}=s
+  const {against,sensor,peer,pivot,...rest}=s
   const out={...rest,page:'sculpt',walk:option.report,run:option.run,versus:option.compare,
     step:1,v:0,qa:option.quality,mode:'clay',source:'source',field:'depth',panel:'quality',
     err:'',yaw:0,pitch:0,before:true,pin:false,changes:false,crop:false,raw:false,conflict:false}
@@ -1142,6 +1150,7 @@ export function studyView(s,option){
 
 export function fitView(s,v=s.v){
   const out={...s,v,z:1,x:0,y:0,yaw:0,pitch:0,region:'',crop:false}
+  delete out.pivot
   if(v!==s.v||s.yaw||s.pitch)for(const k of ['mx','my','note','cause'])delete out[k]
   return out
 }
