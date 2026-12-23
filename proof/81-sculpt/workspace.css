@@ -419,3 +419,35 @@ body:has(#inspector[open] .sectionControls) #desk.cleanFront #regionChoice{displ
   #desk.cleanFront #mapLine{min-height:78px}
   #desk.cleanFront #detailsOpen svg{display:none}
 }
+
+/* Read the samples while leaving the reference and the export interactive. */
+#inspector.reading{--read-width:clamp(345px,31vw,420px);position:fixed;inset:var(--bar) 0 0 auto;
+  width:var(--read-width);height:calc(100dvh - var(--bar));z-index:6;padding:8px 17px 20px;overflow:auto;scroll-padding-top:95px}
+#inspector.reading .dialogBar{position:sticky;top:-8px;z-index:2;background:#152023;justify-content:space-between;
+  height:44px;margin:0}
+#inspector.reading #inspectTabs{position:sticky;top:36px;background:#152023;z-index:1}
+#inspector.reading .measure{padding:7px 0;flex-wrap:wrap;gap:3px 8px}
+#inspector.reading .measure strong{margin-left:auto;max-width:100%;overflow-wrap:anywhere}
+#inspector.reading #inspectTabs{padding-block:7px}
+#inspector.reading #inspectBody .frontOption{margin:8px 0;gap:5px;font-size:12px}
+#inspector.reading #inspectBody .frontOption select{font-size:12px;padding:5px}
+#inspector.reading #inspectBody h3{margin-top:12px}
+#inspector.reading #inspectBody .frontHint{margin:8px 0 12px}
+body:has(#inspector.reading[open]) #desk{margin-right:clamp(345px,31vw,420px)}
+#desk.cleanFront #detailsOpen[aria-pressed=true]{color:var(--accent);border-color:#388876;background:#213e3b}
+@media (max-width:1310px){
+  body:has(#inspector.reading[open]) #desk.cleanFront #regionLinks{display:none}
+  body:has(#inspector.reading[open]) #desk.cleanFront #regionChoice{display:block;width:130px}
+  body:has(#inspector.reading[open]) #desk.cleanFront #mapLine{min-height:47px}
+  body:has(#inspector.reading[open]) #desk :is(#processing,.paneTitle) button{padding:4px 5px;font-size:12px}
+  body:has(#inspector.reading[open]) #desk #mapChoice{font-size:12px;padding-inline:4px}
+  body:has(#inspector.reading[open]) #desk .footline{padding-inline:6px;gap:2px}
+  body:has(#inspector.reading[open]) #desk #trace{display:none}
+}
+@media (max-width:1160px){
+  body:has(#inspector.reading[open]) #desk #referencePane .paneTitle{flex-wrap:wrap;gap:1px}
+  body:has(#inspector.reading[open]) #desk #mapChoice{width:100%;max-width:100%}
+  body:has(#inspector.reading[open]) #desk #actual svg{display:none}
+  body:has(#inspector.reading[open]) #desk #processing{gap:0}
+  body:has(#inspector.reading[open]) #desk #processing button{font-size:11px;padding-inline:4px}
+}

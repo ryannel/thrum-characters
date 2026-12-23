@@ -1,4 +1,5 @@
 """Front review must distinguish the raw field, display, input and exported surface."""
+from types import SimpleNamespace
 import base64
 import json
 from pathlib import Path
@@ -15,6 +16,9 @@ with study_imports():
     import h3_map_contact as contact
     import h3_map_inputs as inputs
     import h3_inspect_capture as capture
+    import h3_offset_agreement as offsets
+    import h3_map_trace as trace
+    from depth.turn import complete
     from depth import matte
 
 
@@ -145,3 +149,50 @@ class SolverTiles(unittest.TestCase):
             for n in (np.zeros((5,5,3),"f"),np.ones((4,4,3),"f")):
                 with self.assertRaises(ValueError):
                     inputs.layer(cache,cache,[0,0,5,5],n,allowed,[0.,1.])
+
+
+class Contributors(unittest.TestCase):
+    def test_donors_include_recovered_eyes_and_floor_removals(self):
+        shape=(8,8)
+        valid=np.zeros(shape,bool)
+        valid[2:6,2:6]=True
+        foreground=valid.copy()
+        foreground[2,1]=foreground[6,4]=True
+        restored=np.zeros_like(valid)
+        restored[2,2]=True
+        ids,xy,columns,stats=trace.origins(valid,foreground,valid,restored)
+        self.assertEqual((stats["borrowed"],stats["restored"],stats["removed"]),(2,1,2))
+        np.testing.assert_array_equal(xy,[[1,2],[2,2],[4,6]])
+        np.testing.assert_array_equal(columns,[[2,2,0,0],[2,2,1,1],[4,5,0,0]])
+        data=np.arange(64,dtype=float).reshape(shape)**2
+        np.testing.assert_array_equal(complete(data,valid,foreground),data.ravel()[ids])
+        restored[2,1]=True
+        with self.assertRaises(ValueError):
+            trace.origins(valid,foreground,valid,restored)
+
+    def test_reconstruct_registered_direction_and_ignore_an_invalid_background(self):
+        z=np.array([[.2,.3],[.4,400.]],"f")
+        valid=np.array([[1,1],[1,0]],bool)
+        n=trace.unit(np.array([[[0,.3,1],[.1,0,1]],[[.2,0,1],[1,0,-1]]],"f"))
+        native=SimpleNamespace(z=z,normal=n,valid=valid)
+        height,mass=offsets.resample(z,valid,(4,4))
+        fields=[offsets.resample(s,valid,(4,4))[0] for s in np.moveaxis(n,2,0)]
+        view=SimpleNamespace(z=height,normal=trace.unit(np.dstack(fields)),valid=mass>.48)
+        self.assertEqual(trace.check_interpolation(native,view),np.count_nonzero(view.valid&(mass<1.)))
+        self.assertEqual(mass[1,1],15/16)
+        self.assertAlmostEqual(float(height[1,1]),(9*.2+3*.3+3*.4)/15.)
+        view.normal[1,1,2]+=.1
+        with self.assertRaises(ValueError):
+            trace.check_interpolation(native,view)
+
+    def test_an_offset_comparison_cannot_ignore_its_misses(self):
+        valid=np.ones((2,2),bool)
+        z=np.zeros(valid.shape)
+        a=z.copy()
+        a[0,0]=.003
+        seen=valid.copy()
+        seen[0,1]=False
+        stats=offsets.compare(z,a,z,z,seen,valid,{"all":valid})["all"]
+        self.assertEqual((stats["valid"],stats["missing"],stats["conflict"],stats["success"]),(4,1,1,2))
+        with self.assertRaises(ValueError):
+            offsets.compare(z,a,z,z,valid,seen,{"all":valid})

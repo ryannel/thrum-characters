@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {checkRecord,workflow,nativeFrame,parseWalk,walkURL,pickStep,pickCamera,
   fitView,changePage,focusTargets,followRegion,prediction,displayPrediction,zoomAt,firstStep,traceCamera,
   cropRecord,cropPlacement,qualityRecord,detailScore,selectedMap,probeView,coverView,studyView,frontStops,shownStop,frameRegion,frontRegions,inputLayer} from '../proof/81-sculpt/walk.js'
-import {errorPixels,jointWindow,probe,nativePoint,inputPoint,sectionSamples,sectionGrid,sectionLocation,sectionRelief,traceNormals}
+import {errorPixels,jointWindow,probe,sampleIndex,nativePoint,inputPoint,bodyOrigin,sectionSamples,sectionGrid,sectionLocation,sectionRelief,traceNormals}
   from '../proof/81-sculpt/overlay.js'
 import {viewport} from '../proof/81-sculpt/state.js'
 
@@ -790,6 +790,19 @@ test('normal sections integrate outward in both directions in the fitted camera,
   assert.ok(solve(.8).every(v=>v==null))
 })
 
+test('a reproduced mark reads the same row on every display and error map',()=>{
+  const x=685/1364,y=345/2046-Number.EPSILON/8
+  const grid={shape:[2046,1364],box:[0,0,5632,8448]}
+  const codes=new Uint8Array(1364*2046)
+  codes[345*1364+685]=2
+  assert.equal(Math.floor(y*2046),344)
+  assert.equal(sampleIndex(y,2046),345)
+  assert.deepEqual(sectionLocation({size:[5632,8448]},grid,[x,y]),[685,345])
+  assert.equal(probe(codes,grid.shape,x,y),'Missing surface')
+  assert.equal(probe(codes,grid.shape,x,y-1e-10),'Background')
+  assert.equal(probe(codes,grid.shape,1,1),'Outside the image')
+})
+
 test('cross sections use actual pixel centres and decode separate slope, angular and height units',async()=>{
   const frame={shape:[3,5],box:[0,0,100,60],tiles:{'0-0':'a','1-0':'b','2-0':'c'}}
   const head={...frame,box:[20,15,80,45]}
@@ -870,6 +883,12 @@ test('a profile link reopens on the measured front and retains its exact mark an
   assert.throws(()=>parseWalk(base+'&cut=frame-y',f,0))
   assert.throws(()=>parseWalk(url.replace('crop-y-fold','crop-x-raw'),f,0))
   assert.doesNotMatch(walkURL({...v,panel:''}),/cut=/)
+  const split=url.replace('crop-y-fold','pairs-y-fold')
+  assert.throws(()=>parseWalk(split,f,0))
+  const withPairs={...f,front:{...f.front,sections:{offsets:{}}}}
+  const same=parseWalk(split,withPairs,0)
+  assert.equal(same.cut,'pairs-y-fold')
+  assert.deepEqual(parseWalk(walkURL(same),withPairs,0),same)
 })
 
 test('native readouts preserve an excluded observation before display mapping',async()=>{
@@ -939,6 +958,12 @@ test('links keep the actual input separate from masks and comparisons',()=>{
   const scored=parseWalk(base+'&crop=1&scored=1&edge=sculpt',f,0)
   assert.deepEqual(parseWalk(walkURL(scored),f,0),scored)
   assert.throws(()=>parseWalk(base+'&scored=1&crop=1&backdrop=1',f,0))
+  const trace=base+'&panel=details&weights=1'
+  assert.throws(()=>parseWalk(trace,f,0))
+  inputs.trace={}
+  const point=parseWalk(trace,f,0)
+  assert.deepEqual(parseWalk(walkURL(point),f,0),point)
+  assert.doesNotMatch(walkURL({...point,panel:''}),/weights/)
   assert.doesNotMatch(walkURL({...view,source:'source'}),/feed=/)
 })
 
@@ -961,4 +986,53 @@ test('input tiles preserve inferred samples, units, lossless precision and empty
     bytes[1]=20
     await assert.rejects(inputPoint(maps,grid,[.5,.5],get),/Unrecognised/)
   }
+})
+
+test('offset pairs cannot silently change the original section or use a cutout',async()=>{
+  const frame={shape:[1,1],box:[0,0,4,4],tiles:{'0-0':'tile'},offsets:true}
+  const section={size:[4,4],block:96,grids:{frame,head:frame},inverse:0}
+  const row=[2000,0,0,700,4000,3000,3500,2500,12,2300,0]
+  const get=()=>({w:1,h:1,x:0,y:0,index:[0],values:[row]})
+  const read=(pairs,source='frame')=>sectionSamples(section,source,[.5,.5],true,get,1,pairs)
+  const original=await read(false),paired=await read(true)
+  assert.deepEqual(original.mid,paired.mid)
+  assert.equal(original.curves.first[1],2)
+  assert.equal(original.curves.mean[1],1)
+  assert.equal(original.curves.even,undefined)
+  assert.equal(paired.curves.first,undefined)
+  assert.equal(paired.curves.even[1],1.5)
+  assert.equal(paired.curves.odd[1],.5)
+  assert.equal(paired.mid.support,.75)
+  assert.equal(paired.mid.matched,2.3)
+  await assert.rejects(read(true,'head'),/offsets/)
+  row[8]=0
+  await assert.rejects(read(false),/support/)
+})
+
+test('inferred positions disclose their source, omitted pixels and calibrated heights',async()=>{
+  const items={frame:{size:[2,2],box:[0,0,8,8],tiles:{'0-0':hash(7)}}}
+  const body={size:[4,4],box:items.frame.box,tiles:{'0-0':'depth'},width:4,channels:1,units:'metres'}
+  const trace={shape:[4,4],tiles:{'0-0':'origins'},scale:2,zero:3}
+  const maps={items,block:96,reasons:['Included','Border'],inputs:{trace,block:96,depth:{body},states:['Excluded','Input']}}
+  const native=Buffer.alloc(4*17),height=Buffer.alloc(16*5)
+  for(const [i,x] of [2.5,2.25,2.75,90].entries())native.writeFloatLE(x,16*i+12)
+  native[67]=1
+  height[5]=1
+  height.writeFloatLE(1,16+4*5)
+  const row=[1,1,0,1]
+  const get=id=>id==='origins'?{x:0,y:0,w:4,h:4,index:[6],values:[row]}:
+    id==='depth'?{x:0,y:0,w:4,h:4,values:height.toString('base64')}:
+      {x:0,y:0,w:2,h:2,values:native.toString('base64')}
+  const read=()=>bodyOrigin(maps,{pixel:[2,1]},{numbers:[.4]},get)
+  const a=await read()
+  assert.equal(a.borrowed,true)
+  assert.deepEqual(a.source,[1,1])
+  assert.deepEqual(a.parts.map(x=>x.weight),[9,3,3,0])
+  assert.equal(a.mass,15)
+  assert.equal(a.z,1)
+  row[3]=0
+  await assert.rejects(read(),/donor/)
+  row[3]=1
+  height.writeFloatLE(2,16+4*5)
+  await assert.rejects(read(),/registered depth/)
 })

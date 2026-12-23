@@ -35,7 +35,7 @@ def verify(browser):
 
     def copy_and_open():
         expected = query()
-        p.locator("#drawerCopy" if p.locator("#inspector").is_visible() else "#copy").click()
+        p.locator("#drawerCopy" if p.locator("#drawerCopy").is_visible() else "#copy").click()
         p.wait_for_function("() => window.copied === location.href")
         p.reload()
         ready()

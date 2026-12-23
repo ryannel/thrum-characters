@@ -1,6 +1,6 @@
 import {cameraRole,clamp,viewport} from './state.js'
 import {scene,legends} from './scene.js'
-import {diagnostic,jointWindow,probe,nativePoint,inputPoint,sectionGrid,sectionSamples,sectionRelief} from './overlay.js'
+import {diagnostic,jointWindow,probe,sampleIndex,nativePoint,inputPoint,bodyOrigin,sectionGrid,sectionSamples,sectionRelief} from './overlay.js'
 import {pages,pageLabel,digest,workflow,checkRecord,nativeFrame,qualityRecord,detailScore,parseWalk,walkURL,prediction,displayPrediction,crops,cropRecord,cropPlacement,
   fitView,pickStep,pickCamera,changePage,zoomAt,focusTargets,followRegion,frontRegions,frameRegion,inputLayer,firstStep,traceCamera,selectedMap,probeView,coverView,studyView,frontStops,shownStop} from './walk.js'
 
@@ -317,6 +317,9 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   const srcType=()=>inputs()?s.peer||'source':s.source
   const mode=()=>inputs()?s.field:s.mode
   const pinned=()=>s.mx!=null
+  const roomForInspector=matchMedia('(min-width:1000px)')
+  const docked=()=>$('inspector').matches('[open].reading')
+  let readTimer,readId=0
   const orbit=()=>s.yaw||s.pitch
   const metricNames={depth:'Depth errors',normal:'Normal errors'}
   const limits={depth:['1 mm','5 mm','20 mm'],normal:['5°','10°','25°']}
@@ -356,8 +359,10 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     if(href!==location.search)history[push?'pushState':'replaceState'](null,'',href)
   }
   function change(out,push=true,track=true){
+    if(docked()&&!out.panel)$('inspector').close()
     if(out.v!==s.v||out.page==='inputs'||!(out.yaw||out.pitch)||out.yaw!==s.yaw||out.pitch!==s.pitch)delete out.pivot
     if(!out.before||out.page!=='sculpt'||out.versus===out.run)delete out.versus
+    if(out.panel!=='details'||out.before||out.yaw||out.pitch)delete out.weights
     if(out.panel!=='section')delete out.cut
     else if(!out.err)Object.assign(out,{qa:'',band:2})
     if(out.page!=='inputs'||out.raw||out.crop||out.field==='mask'||!out.sensor){
@@ -433,7 +438,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       if(sensor()&&!sensor().images[k])return
       commit({field:k});return
     }
-    const updates={mode:k,changes:false,err,qa:err?s.qa||packageKey:'',panel:''}
+    const updates={mode:k,changes:false,err,qa:err?s.qa||packageKey:'',panel:docked()?'details':''}
     if(k==='errors')Object.assign(updates,{yaw:0,pitch:0})
     commit(updates)
   }
@@ -601,9 +606,12 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       (s.before?'Same camera and light':s.pin?'Camera pinned to '+name:s.step===1?'Orbit to look inside':tag(s.step)):legends[mode()]
     if(simple())frameCaptions(hint)
     const inside=s.mx>=0&&s.my>=0&&s.mx<1&&s.my<1
-    const pixel=(w,h)=>Math.floor(s.mx*w)+', '+Math.floor(s.my*h)
-    $('where').textContent=pinned()?(orbit()?'Orbit view':inside?name+' · '+pixel(f.shape[1],f.shape[0]):'Outside image'):''
-    $('where').title=pinned()&&!orbit()&&inside?'Registered map pixel'+(source().size?' · Original pixel '+pixel(...source().size):''):''
+    const pixel=(w,h)=>sampleIndex(s.mx,w)+', '+sampleIndex(s.my,h)
+    const registered=name+' · '+pixel(f.shape[1],f.shape[0])
+    const photo=simple()&&source().size?'Photo · '+pixel(...source().size):''
+    $('where').textContent=pinned()?(orbit()?'Orbit view':inside?photo||registered:'Outside image'):''
+    $('where').title=pinned()&&!orbit()&&inside?'Registered map pixel · '+registered+
+      (source().size?' · Original pixel '+pixel(...source().size):''):''
   }
   let lastRay,rayTimer
   function trace(){
@@ -685,7 +693,12 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     trace()
   }
   function move(out){
+    const reread=docked()&&(!!orbit()!==!!(out.yaw||out.pitch)||!pinned()&&!orbit()&&(s.x!==out.x||s.y!==out.y))
     s=out
+    if(reread){
+      clearTimeout(readTimer)
+      readTimer=setTimeout(()=>{if(docked()&&ready)inspectFront(serial).catch(fail)},100)
+    }
     if(!paintId)paintId=requestAnimationFrame(()=>{paintId=0;save();paint()})
   }
   function gestures(fig,i){
@@ -771,10 +784,14 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   }
   for(let i=0;i<4;i++)stageDescriptions['offset'+i]=['Depth pass '+(i+1),
     'One of four inputs to the mean. Offset '+i+' px. The displayed greys use the common depth scale.']
+  // Keep the last chosen fit for each prediction while comparing stages.
+  // Never reuse a body pass for a close-up or switch depth and directions.
+  const recentInputs=new Map()
+  const predictionKey=()=>s.source+'-'+(s.crop?s.region:'frame')
   function changeStage(stage,key){
     const patch={feed:'',aligned:false,scored:false,edge:'',masked:false,backdrop:stage==='model',raw:false}
     if(stage==='fit'){
-      patch.feed=key||defaultInput(s)
+      patch.feed=key||recentInputs.get(predictionKey())||defaultInput(s)
       patch.crop=closeInput(patch.feed)
     }else if(key){
       const [scope,choice]=key.split('-')
@@ -826,6 +843,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         list('Inputs to the mean',['offset0','offset1','offset2','offset3'])
       }
       select.value=s.feed
+      recentInputs.set(predictionKey(),s.feed)
       note.textContent=s.feed==='rotation'?Math.hypot(...alignedCrop().rotation).toFixed(2)+'° rotation into the body camera. The fitter samples this field locally.':
         s.feed==='chart'&&!normal?'The body depth converted to logarithmic height for the first solve. Shown in the same grey scale.':
         stageDescriptions[s.feed][1]
@@ -1001,13 +1019,21 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     $('help').onclick=shortcuts
     clipboard($('drawerCopy'))
     $('sectionOpen').onclick=()=>commit({panel:'section'})
-    $('detailsOpen').onclick=()=>commit({panel:'details',qa:s.qa||(detailSample()?packageKey:'')})
+    $('detailsOpen').onclick=()=>docked()?$('inspector').close():commit({panel:'details',qa:s.qa||(detailSample()?packageKey:'')})
+    roomForInspector.addEventListener('change',()=>{
+      if($('inspector').open&&simple()&&s.panel==='details')placeDrawer()
+    })
     $('mapHelp').onclick=$('detailsOpen').onclick
     $('area').onclick=()=>commit({panel:'quality',qa:s.qa||packageKey,band:s.err||!quality?s.band:0})
     $('inspector').addEventListener('close',()=>{
+      if(!$('inspector').open){
+        $('inspector').classList.remove('reading')
+        $('detailsOpen').removeAttribute('aria-pressed')
+      }
       if(s.panel&&!$('inspector').open){
         s.panel=''
         delete s.cut
+        delete s.weights
         sectionLine=null
         for(const bar of guides)bar.hidden=true
         if(!s.err&&!s.conflict)Object.assign(s,{qa:'',band:2})
@@ -1015,7 +1041,13 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       }
     })
     window.addEventListener('keydown',e=>{
-      if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,textarea,select')||document.querySelector('dialog[open]'))return
+      if(document.querySelector('dialog:modal'))return
+      if(e.key==='Escape'&&docked()){
+        if(marking)mark(false)
+        else $('inspector').close()
+        return
+      }
+      if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,textarea,select'))return
       if(e.key==='Escape'){mark(false);return}
       if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
         const d=e.key==='ArrowRight'?1:-1
@@ -1677,6 +1709,16 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     range.oninput=()=>{output.value=range.value+'°';move({...s,light:+range.value})}
     button(root,'Reset light',()=>{range.value=35;range.oninput()})
   }
+  function placeDrawer(){
+    const box=$('inspector')
+    const wide=roomForInspector.matches&&simple()&&s.panel==='details'
+    if(box.open&&box.matches(':modal')===wide)box.close()
+    box.classList.toggle('reading',wide)
+    if(wide)active($('detailsOpen'),true)
+    else $('detailsOpen').removeAttribute('aria-pressed')
+    $('drawerCopy').hidden=!s.panel||wide
+    if(!box.open)wide?box.show():box.showModal()
+  }
   function drawer(title){
     const box=$('inspector'),root=$('inspectBody')
     $('inspectTitle').textContent=title
@@ -1688,8 +1730,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       b.title=b.disabled?'Return to the front to inspect a section':''
     }
     root.replaceChildren()
-    $('drawerCopy').hidden=!s.panel
-    if(!box.open)box.showModal()
+    placeDrawer()
     box.scrollTop=0
     return root
   }
@@ -1709,19 +1750,21 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     sectionLine=null
     for(const bar of guides)bar.hidden=true
     const root=drawer('Cross section')
-    const local=part!=='frame'
+    const local=part!=='frame',split=scope==='pairs'
+    const currentScope=local?'crop':split?'pairs':'frame'
     const names={head:'Head',hand0:'Left hand',hand1:'Right hand',foot0:'Right foot',foot1:'Left foot'}
     const rerun=(which,along,span=style)=>commit({cut:which+'-'+along+(span?'-'+span:'')})
     const bar=el(root,'nav',null,'sectionControls')
-    active(button(bar,'Body depths',()=>rerun('frame',vertical?'y':'x')),!local)
-    if(nearby)active(button(bar,names[nearby]+' normals',()=>rerun('crop',vertical?'y':'x')),local)
+    active(button(bar,'Body depths',()=>rerun('frame',axis)),!local&&!split)
+    if(nearby)active(button(bar,names[nearby]+' normals',()=>rerun('crop',axis)),local)
+    if(t.offsets)active(button(bar,'Check passes',()=>rerun('pairs',axis)),split)
     const dir=el(root,'nav',null,'sectionControls')
     for(const [k,label] of [['x','Horizontal'],['y','Vertical']]){
-      active(button(dir,label,()=>rerun(local?'crop':'frame',k)),vertical===(k==='y'))
+      active(button(dir,label,()=>rerun(currentScope,k)),vertical===(k==='y'))
     }
     const measure=el(root,'nav',null,'sectionControls')
     for(const [short,label] of [[false,'Height'],[true,'Local relief']]){
-      active(button(measure,label,()=>rerun(local?'crop':'frame',axis,short?style||'fold':'')),fold===short)
+      active(button(measure,label,()=>rerun(currentScope,axis,short?style||'fold':'')),fold===short)
     }
     if(fold){
       const size=el(measure,'select')
@@ -1731,10 +1774,10 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         el(size,'option',mm+' mm').value=key
       }
       size.value=style
-      size.onchange=()=>rerun(local?'crop':'frame',axis,size.value)
+      size.onchange=()=>rerun(currentScope,axis,size.value)
     }
     const note=el(root,'p','Reading the saved profile…')
-    const read=g=>sectionSamples(g,part,point,vertical,token=>manifest(data(token+'.json')))
+    const read=g=>sectionSamples(g,part,point,vertical,token=>manifest(data(token+'.json')),24,split&&g===t)
     const [trace,old]=await Promise.all([read(t),fold&&t.prior&&part!=='head'?read(t.prior):null])
     if(ticket!==serial||s.panel!=='section')return
     sectionLine=fold&&trace?sectionRelief(trace,widths[style],old):trace
@@ -1743,6 +1786,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     const location=pinned()?'Mark':'View centre'
     note.textContent=trace?location+' · '+(local?names[part]+' crop':'Body grid')+' · Pixel '+trace.centre.join(', '):
       'The selected point is outside the saved photo.'
+    if(split)el(root,'p','Diagnostic only. This compares two pairs of depth passes on the same photo and the same sampling grid. The sculpt and its scores are unchanged.','frontHint')
     if(mid?.z!=null){
       const format=x=>x==null?'No hit':(x>0?'+':'')+x.toFixed(3)+' mm'
       const angle=x=>x.toFixed(2)+'°'
@@ -1752,15 +1796,21 @@ export async function workspace(query,fail,qualityPin,projects=[]){
           const {curves,radius}=sectionLine
           sectionPlot(stats,sectionLine)
           const labels={surface:'Sculpt',prior:'Prior sculpt',normal:local?'Close crop':'From normals',
-            wide:'Wider crop',first:'First depth',mean:'Mean depth'}
+            wide:'Wider crop',first:'First depth',mean:'Mean depth',even:'Passes 1 + 3',odd:'Passes 2 + 4'}
           for(const [k,q] of Object.entries(curves))info(stats,labels[k],format(q[radius]))
         }else el(stats,'p','No continuous section here. Choose Height or mark a point farther from the edge.','warning')
       }else sectionPlot(stats,trace)
       if(!local&&!fold){
-        info(stats,'Surface minus first depth',format(mid.z-mid.first))
-        info(stats,'Surface minus four-offset mean',format(mid.z-mid.mean))
-        const gap=Math.abs(mid.first-mid.mean)
+        const a=split?mid.even:mid.first,b=split?mid.odd:mid.mean
+        info(stats,split?'Sculpt minus passes 1 + 3':'Surface minus first depth',format(mid.z-a))
+        info(stats,split?'Sculpt minus passes 2 + 4':'Surface minus four-offset mean',format(mid.z-b))
+        const gap=Math.abs(a-b)
         info(stats,'Depths apart',gap.toFixed(3)+' mm')
+        if(split){
+          info(stats,'Original depths apart',Math.abs(mid.first-mid.mean).toFixed(3)+' mm')
+          info(stats,'Resampling shift in mean',format(mid.matched-mid.mean))
+          info(stats,'Original weight kept',(100*mid.support).toFixed(2)+'%')
+        }
         if(gap>2.001)el(stats,'h3','No depth can be within 1 mm of both readings here.','warning')
       }
       info(stats,'Triangle vs '+(local?'aligned crop':'body normal'),angle(mid.angle))
@@ -1773,7 +1823,8 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       else el(root,'p','Higher means closer to the camera. Zero is the surface at the centre tick. '+
         (vertical?'Read from top to bottom.':'Read from left to right.')+
         ' Each grid step spans '+trace.pitch.toFixed(3)+' mm at the reference plane.')
-      if(!fold)el(root,'p',local?
+      if(split)el(root,'p','Each pair uses two different horizontal offsets. Both are registered to the body field. Matching the grid changes how much the edges count. Agreement between these pairs cannot verify the true surface.')
+      else if(!fold)el(root,'p',local?
         'Both normal predictions start at the same surface height. Their slopes test the shape of the fold. The wider prediction was held out of the fit. Both use the same photo.':
         'Normal slopes start on the mesh at the centre. The two depth estimates retain their own heights. The first is also one of the four readings in the mean.')
       el(root,'p','Gaps mark missing samples or open edges. A grazing normal stops its trace. These plotted values are rounded. Quality uses the original precision.')
@@ -1792,7 +1843,8 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   function sectionPlot(root,trace){
     const {curves,radius}=trace
     const style={surface:['Sculpt','#a4ffe2'],prior:['Prior sculpt','#ff867a'],normal:[trace.local?'Close crop':'From normals','#f5ae5d'],
-      wide:['Wider crop','#d6aeff'],first:['First depth','#78bcff'],mean:['Mean depth','#ed9bd6']}
+      wide:['Wider crop','#d6aeff'],first:['First depth','#78bcff'],mean:['Mean depth','#ed9bd6'],
+      even:['Passes 1 + 3','#78bcff'],odd:['Passes 2 + 4','#ed9bd6']}
     const card=el(root,'div',null,'sectionChart')
     const draw=(name,attrs,parent=card)=>{
       const node=document.createElementNS('http://www.w3.org/2000/svg',name)
@@ -1817,7 +1869,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     }
     text(x(radius),228,trace.vertical?'Grid steps down':'Grid steps right')
     const key=el(card,'div',null,'sectionKey')
-    for(const id of ['first','mean','normal','wide','prior','surface']){
+    for(const id of ['first','mean','even','odd','normal','wide','prior','surface']){
       const values=curves[id]
       if(!values?.some(Number.isFinite))continue
       const [label,color]=style[id]
@@ -3176,6 +3228,10 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     return box
   }
   async function inspectFront(ticket){
+    const request=++readId
+    const box=$('inspector')
+    const scroll=docked()?box.scrollTop:0
+    const expanded=docked()?[...box.querySelectorAll('details[open] summary')].map(e=>e.textContent):[]
     const root=drawer('Inspect front')
     function leave(extra){
       $('inspector').close()
@@ -3218,8 +3274,9 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     const collect=g=>g?.tiles?inputPoint(maps,g,point,get):null
     const [raw,chosen,body,rim]=await Promise.all([
       nativePoint(maps,key,point,get),collect(grid),collect(sourceStages?.normal.body),collect(sourceStages?.depth.rim)])
-    if(ticket!==serial||s.panel!=='details')return
-    const img=source().size.map((v,i)=>Math.floor(v*point[i]))
+    const origin=sourceStages?.trace?await bodyOrigin(maps,body,rim,get):null
+    if(ticket!==serial||request!==readId||s.panel!=='details')return
+    const img=source().size.map((v,i)=>sampleIndex(point[i],v))
     const heading=pinned()?'Marked point':'View centre'
     el(root,'h3',heading+' · photo '+img.join(', '))
     if(pinned()&&s.note)el(root,'p',s.note)
@@ -3244,7 +3301,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       info(root,s.crop?'Alignment sample':'Body sample',raw.reason)
     }else el(root,'p','Outside the original field.')
     if(body&&rim){
-      const label=!rim.numbers?body.numbers?'Cut from the front':'Outside the front':
+      const label=!rim.numbers?body.numbers?'Measurement cut':origin?.borrowed?'Inferred, then cut':'Outside the front':
         body.numbers?'Body measurement':'Inferred support'
       info(root,'At the body grid',label)
       if(s.feed==='coverage'){
@@ -3253,8 +3310,41 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         info(root,'Gold · inferred',number(inferred))
         info(root,'Red · cut from front',number(cut))
       }
-      if(!body.numbers&&rim.numbers)
+      if(origin?.borrowed)info(root,'First solve copied from',origin.source.join(', '))
+      if(origin?.restored)info(root,'Eye sample','Restored from four original pixels')
+      if(origin?.cut)el(root,'p','The floor cut removes this location before the hollow is built.','frontHint')
+      else if(!body.numbers&&rim.numbers)
         el(root,'p','The body grid has no measurement here. The fitter extended the surface to this point. A local prediction may still guide its shape.','frontHint')
+      if(origin){
+        const t=sourceStages.trace
+        const caption=origin.borrowed?'Source pixels of the copied point':'Source pixels of this body measurement'
+        const detail=disclosure(root,caption)
+        detail.open=!!s.weights
+        detail.classList.add('sampleTrace')
+        detail.ontoggle=()=>{
+          if(request!==readId||!detail.isConnected||s.panel!=='details')return
+          if(detail.open){
+            s.weights=true
+            if(!scroll||!expanded.includes(caption))box.scrollTop=detail.offsetTop-(docked()?95:14)
+          }else delete s.weights
+          save()
+        }
+        const show=v=>(v*1000).toFixed(3)+' mm'
+        info(detail,'Body grid',origin.source.join(', '))
+        info(detail,'First depth',show(origin.z))
+        info(detail,'Original weight kept',origin.mass+' / 16')
+        el(detail,'p','Each row gives the original body pixel, its share of the first measurement and its height before interpolation. Excluded pixels contribute zero.')
+        for(const entry of origin.parts){
+          info(detail,entry.pixel.join(', '),entry.weight?
+            (100*entry.weight/origin.mass).toFixed(2)+'% · '+show(entry.z):'0% · '+entry.reason)
+        }
+        el(detail,'p','The initial grid uses the same shares for depth and unit normals. Directions are normalised again after mixing. Height in metres is ('+t.zero.toFixed(7)+' − model depth) × '+t.scale.toFixed(7)+'. These weights describe the first measurement. Later fits can move the surface.')
+        if(raw&&!s.crop&&Math.hypot(...raw.normal)>0){
+          const z=raw.normal[2]/Math.hypot(...raw.normal)
+          info(detail,'Original unit normal z',z.toFixed(6))
+          el(detail,'p','The original direction filter requires unit normal z above 0.16. This check also controls which depths enter the first grid.')
+        }
+      }
     }
     if(s.err&&pinned())el(root,'p',probe(errors[1].codes,frame().shape,s.mx,s.my,errors[1].repeated,s.band,s.err))
     const how=disclosure(root,'How the maps enter this sculpt')
@@ -3291,6 +3381,10 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       if(mapVisible())button(edges,'Open earlier filtered preview',()=>leave({feed:'',masked:true,scored:false,edge:'',backdrop:false}))
     }
     const keys=disclosure(root,'Controls')
+    if(docked()){
+      for(const row of root.querySelectorAll('details:not(.sampleTrace)'))row.open=expanded.includes(row.querySelector('summary')?.textContent)
+      box.scrollTop=scroll
+    }
     el(keys,'p','Drag the photo to pan or drag the sculpt to orbit. Shift-drag to pan either side. Scroll to zoom. Double-click the sculpt to restore the angle.')
     el(keys,'p','← and → move between areas. F fits the body. N compares normals, D compares depths and C returns to photo and clay. M marks a spot.')
   }

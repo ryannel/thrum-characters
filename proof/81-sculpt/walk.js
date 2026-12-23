@@ -372,6 +372,17 @@ export function checkInputs(m,mesh){
       cut!==f.depth.body.counts[1]-measured||c.counts.reduce((a,b)=>a+b,0)!==c.size[0]*c.size[1]||
       c.size.length!==2||c.size.some((n,i)=>n!==f.depth.body.size[i]))throw Error('Different coverage grid')
   }
+  if(f.trace){
+    const t=f.trace
+    if(!f.coverage||![t.zero,t.scale,t.maxDistancePx].every(Number.isFinite)||!(t.scale>0)||
+      t.shape?.length!==2||t.shape.some((n,i)=>n!==f.depth.body.size[1-i]||n!==2*m.items.frame.size[1-i])||
+      t.box?.length!==4||t.box.some((n,i)=>n!==box[i])||
+      ![t.borrowed,t.removed,t.restored,t.partial,t.count].every(n=>Number.isSafeInteger(n)&&n>=0)||
+      t.borrowed!==f.normal.support.counts[2]||t.borrowed-t.removed!==f.coverage.counts[2]||
+      t.count!==t.borrowed+t.restored||t.partial+t.restored>f.depth.body.counts[1]||
+      !Object.keys(t.tiles||{}).length||!Object.values(t.tiles).every(digest))
+      throw Error('Different source of the body samples')
+  }
   if(f.normal.body.flags!==f.depth.body.flags||f.depth.repeat.flags!==f.depth.body.flags||
     f.depth.rim.flags!==f.depth.secondrim.flags)throw Error('Different body sample selection')
   for(const [name,item] of Object.entries(m.items)){
@@ -520,6 +531,18 @@ function checkShift(front,count){
              keys.some(k=>!range(v.methods?.[k]?.same,v.repeated)||!range(v.methods[k].similar,v.methods[k].same)||
                !range(v.methods[k].strongOnQuiet,v.quiet)))throw Error('Invalid local relief comparison')
         }
+      }
+    }
+    if(t.offsets||t.grids?.frame?.offsets){
+      const parts=p.fans[front.choice].shift.parts
+      if(!t.offsets||t.grids?.frame?.offsets!==true)throw Error('Missing depth comparisons')
+      for(const k of ['all','incompatible','head','hand0','hand1','foot0','foot1']){
+        const m=t.offsets[k],ref=k==='incompatible'?{valid:parts.all.conflict,missing:0}:parts[k]
+        const categories=['missing','conflict','depthOnly','normalOnly','combined','success']
+        if(!m||m.valid!==ref.valid||m.missing!==ref.missing||
+           ![...categories,'first','repeat'].every(id=>range(m[id],m.valid))||
+           categories.reduce((s,id)=>s+m[id],0)!==m.valid||m.success>Math.min(m.first,m.repeat))
+          throw Error('Inconsistent paired depths')
       }
     }
     for(const name of ['frame','head','hand0','hand1','foot0','foot1']){
@@ -1295,7 +1318,11 @@ export function parseWalk(query,flow,checks){
   const err=choice(p,'err',['','depth','normal',...(flow.front?.balance?['both']:[]),...(flow.front?.pairs?['pair','allThree']:[]),...(flow.front?.pairs?.fans?['fan']:[])],'')
   const band=Number(choice(p,'band',['0','1','2'],'2'))
   const panel=choice(p,'panel',['','quality','details','section'],'')
+  const weights=choice(p,'weights',['0','1'],'0')==='1'
+  if(weights&&(panel!=='details'||!flow.front?.nativeMaps?.inputs?.trace||page!=='sculpt'||
+     before||state.yaw||state.pitch||flow.front.choice!==run))throw Error('Source weights need the measured front')
   const cuts=['frame-x','frame-y','crop-x','crop-y']
+  if(flow.front?.sections?.offsets)cuts.push('pairs-x','pairs-y')
   const cut=choice(p,'cut',['',...cuts.flatMap(k=>[k,k+'-fine',k+'-fold',k+'-broad'])],'')
   if(panel==='section'&&(!flow.front?.sections||flow.front.choice!==run||page!=='sculpt'||state.yaw||state.pitch)||
      cut&&panel!=='section')throw Error('Cross sections require the measured front camera')
@@ -1316,7 +1343,7 @@ export function parseWalk(query,flow,checks){
     (step===1&&(before&&(!flow.front||run==='previous')||changes))||
     (changes&&state.mode!=='clay'))throw Error('Invalid step, camera or display combination')
   return {...state,v,step,walk,run,page,pin,before,changes,field,raw,region,crop,err,band,panel,qa,conflict,
-    ...(feed?{feed}:{}),...(cut?{cut}:{}),...(edge?{edge}:{}),...(scored?{scored}:{}),...(masked?{masked}:{}),...(backdrop?{backdrop}:{}),...(aligned?{aligned}:{}),...(sensor?{sensor}:{}),...(peer?{peer}:{}),...(against?{against}:{}),...(versus?{versus}:{})}
+    ...(weights?{weights}:{}),...(feed?{feed}:{}),...(cut?{cut}:{}),...(edge?{edge}:{}),...(scored?{scored}:{}),...(masked?{masked}:{}),...(backdrop?{backdrop}:{}),...(aligned?{aligned}:{}),...(sensor?{sensor}:{}),...(peer?{peer}:{}),...(against?{against}:{}),...(versus?{versus}:{})}
 }
 
 export function walkURL(s){
@@ -1339,6 +1366,8 @@ export function walkURL(s){
   if(field!=='depth')params.field=field
   if(region)params.region=region
   if(panel)params.panel=panel
+  if(s.weights&&panel==='details'&&page==='sculpt'&&!before&&!s.yaw&&!s.pitch)params.weights=1
+  else delete params.weights
   if(panel!=='section'||!s.cut)delete params.cut
   if(err)params.err=err
   if(conflict)params.conflict=1

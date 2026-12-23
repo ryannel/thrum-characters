@@ -197,17 +197,26 @@ export async function diagnostic(src,frame,record,score,field,band,second=null){
   return {rgba,codes,repeated,id:record.image+'/'+(repeated?extra+'/':'')+field+'/'+band}
 }
 
+// Use one boundary convention for marks, sections and the diagnostic image.
+// Restoring offsets relative to .5 can leave a grid boundary one ulp below
+// the correct index, as at Orla's marked chin.
+export function sampleIndex(f,n){
+  return Math.floor(f*n+8*Number.EPSILON*n)
+}
+
 export function probe(codes,[h,w],u,v,repeated=null,band=0,field='pair'){
   if(codes.length!==w*h)throw Error('Diagnostic dimensions changed')
   if(!(u>=0&&u<1&&v>=0&&v<1))return 'Outside the image'
-  const value=codes[Math.floor(v*h)*w+Math.floor(u*w)]
+  const x=sampleIndex(u,w),y=sampleIndex(v,h)
+  if(x>=w||y>=h)return 'Outside the image'
+  const value=codes[y*w+x]
   if(value<4)return ['Background','Outside the silhouette','Missing surface','No valid target'][value]
   const bits=value-4
   const bins=['≤1 mm','1–5 mm','5–20 mm','>20 mm']
   const distance=bins[bits&3]
   if(repeated){
     if(repeated.length!==codes.length)throw Error('Different repeat depth dimensions')
-    const second=repeated[Math.floor(v*h)*w+Math.floor(u*w)]-4
+    const second=repeated[y*w+x]-4
     const angles=['≤5°','5–10°','10–25°','>25°']
     if(field==='normal'){
       const packed=second-1
@@ -278,10 +287,7 @@ export function sectionLocation(section,grid,point){
   const [h,w]=grid.shape,[x,y,r,b]=grid.box
   const u=(point[0]*section.size[0]-x)/(r-x)
   const v=(point[1]*section.size[1]-y)/(b-y)
-  // Pixel boundaries belong to the next cell. The URL stores offsets
-  // from .5, so a centre such as 870/8448 can lose one ulp on replay.
-  const index=(f,n)=>Math.floor(f*n+8*Number.EPSILON*n)
-  const col=index(u,w),row=index(v,h)
+  const col=sampleIndex(u,w),row=sampleIndex(v,h)
   return col>=0&&col<w&&row>=0&&row<h?[col,row]:null
 }
 
@@ -336,6 +342,50 @@ export async function nativePoint(maps,key,point,get){
   return {pixel,normal:row.slice(0,3),depth:row[3],reason}
 }
 
+// Resolve the exact donor of an inferred point before looking up its
+// four possible original pixels. A crop is never used to fill the body grid.
+export async function bodyOrigin(maps,body,rim,get){
+  const t=maps.inputs?.trace
+  if(!t||!body||!rim)return null
+  const [x,y]=body.pixel,[h,w]=t.shape,b=maps.inputs.block
+  const i=Math.floor(x/b),j=Math.floor(y/b)
+  const id=t.tiles[i+'-'+j]
+  let source=body.pixel,restored=false
+  if(id){
+    const tile=await get(id)
+    if(tile.x!==i*b||tile.y!==j*b||tile.w!==Math.min(b,w-tile.x)||tile.h!==Math.min(b,h-tile.y)||
+        !Array.isArray(tile.values)||tile.values.length!==tile.index?.length)throw Error('Different donor grid')
+    const entry=tile.index.indexOf((y-tile.y)*tile.w+x-tile.x)
+    if(entry!==-1){
+      const row=tile.values[entry],[u,v,eye,onMesh]=row
+      if(row.length!==4||!row.every(Number.isSafeInteger)||u<0||u>=w||v<0||v>=h||
+         eye!==Number(!!body.numbers)||onMesh!==Number(!!rim.numbers)||
+         !!eye!==(x===u&&y===v))throw Error('Different donor at this pixel')
+      restored=!!eye
+      source=[u,v]
+    }
+  }
+  if(!body.numbers&&source===body.pixel){
+    if(rim.numbers)throw Error('Missing source of the inferred support')
+    return null
+  }
+  const [u,v]=source,xx=Math.floor(u/2),yy=Math.floor(v/2)
+  const dx=2*(u%2)-1,dy=2*(v%2)-1
+  const parts=await Promise.all([[0,0,9],[1,0,3],[0,1,3],[1,1,1]].map(async([a,b,q])=>{
+    const col=Math.max(0,Math.min(w/2-1,xx+dx*a)),line=Math.max(0,Math.min(h/2-1,yy+dy*b))
+    const sample=await nativePoint(maps,'frame',[(col+.5)*2/w,(line+.5)*2/h],get)
+    if(!sample||sample.pixel[0]!==col||sample.pixel[1]!==line)throw Error('Missing body contributor')
+    const z=(t.zero-sample.depth)*t.scale
+    return {...sample,z,weight:sample.reason===maps.reasons[0]?q:0}
+  }))
+  const mass=parts.reduce((s,p)=>s+p.weight,0)
+  if(mass<8||restored&&mass!==16)throw Error('Invalid original contribution weights')
+  const predicted=parts.reduce((s,p)=>s+p.weight*p.z,0)/mass
+  const target=await inputPoint(maps,maps.inputs.depth.body,[(u+.5)/w,(v+.5)/h],get)
+  if(!target?.numbers||Math.abs(predicted-target.numbers[0])>1e-7)throw Error('Different registered depth')
+  return {source,restored,borrowed:!body.numbers,cut:!rim.numbers,parts,mass,z:target.numbers[0]}
+}
+
 export function sectionGrid(section,point,region){
   const names=Object.keys(section.grids).filter(k=>k!=='frame'&&sectionLocation(section,section.grids[k],point))
   return names.includes(region)?region:names[0]
@@ -361,21 +411,28 @@ export function traceNormals(rows,centre,inverse,get){
   return values
 }
 
-function sectionReading(row,local){
-  if(!Array.isArray(row)||row.length!==(local?8:7)||!row.every(Number.isSafeInteger)||
+function sectionReading(row,local,offsets){
+  if(!Array.isArray(row)||row.length!==(local?8:offsets?11:7)||!row.every(Number.isSafeInteger)||
      row.at(-1)<0||row.at(-1)>15)throw Error('Invalid cross-section sample')
   const [z,x,y,angle,a,b,c]=row,flags=row.at(-1)
   const item={z:flags&8?null:z/1000,edge:!!(flags&1),angle:flags&8?null:angle/100,
     u:flags&2?null:x/1e6,v:flags&2?null:y/1e6}
-  return local?{...item,wu:flags&4?null:a/1e6,wv:flags&4?null:b/1e6,wide:flags&8?null:c/100}:
-    {...item,first:a/1000,mean:b/1000}
+  if(local)return {...item,wu:flags&4?null:a/1e6,wv:flags&4?null:b/1e6,wide:flags&8?null:c/100}
+  item.first=a/1000
+  item.mean=b/1000
+  if(offsets){
+    if(row[8]<8||row[8]>16)throw Error('Different depth sample support')
+    Object.assign(item,{even:c/1000,odd:row[7]/1000,support:row[8]/16,matched:row[9]/1000})
+  }
+  return item
 }
 
-export async function sectionSamples(section,part,point,vertical,get,radius=24){
+export async function sectionSamples(section,part,point,vertical,get,radius=24,split=false){
   const grid=section.grids[part],block=section.block
   const centre=sectionLocation(section,grid,point)
   if(!centre)return null
   const [h,w]=grid.shape,local=part!=='frame'
+  if(split&&(local||!grid.offsets))throw Error('Paired depths need measured offsets')
   const [ox,oy,r,b]=grid.box
   const uv=(x,y)=>[(ox+(x+.5)*(r-ox)/w)/section.size[0],(oy+(y+.5)*(b-oy)/h)/section.size[1]]
   const tiles=new Map(),positions=[]
@@ -398,12 +455,12 @@ export async function sectionSamples(section,part,point,vertical,get,radius=24){
     if(x<0||y<0||x>=w||y>=h||!token)return null
     const t=await tiles.get(token)
     const row=t.rows.get((y-t.y)*t.w+x-t.x)
-    return row?sectionReading(row,local):null
+    return row?sectionReading(row,local,grid.offsets):null
   }))
   const mid=rows[radius],axis=vertical?'v':'u'
   const curves={surface:rows.map(row=>row?.z==null||mid?.z==null?null:row.z-mid.z)}
   if(!local){
-    for(const k of ['first','mean'])curves[k]=rows.map(t=>t&&mid?.z!=null?t[k]-mid.z:null)
+    for(const k of split?['even','odd']:['first','mean'])curves[k]=rows.map(t=>t&&mid?.z!=null?t[k]-mid.z:null)
   }
   curves.normal=traceNormals(rows,radius,section.inverse,t=>t[axis])
   if(local)curves.wide=traceNormals(rows,radius,section.inverse,t=>t['w'+axis])
