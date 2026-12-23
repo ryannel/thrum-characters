@@ -7,7 +7,7 @@ from urllib.parse import parse_qs,urlsplit
 from h3_review_check import BASE,OUT,sync_playwright
 
 
-def verify(browser,*,banks=False):
+def verify(browser,*,banks=False,bends=False):
     context=browser.new_context(viewport=dict(width=1150,height=830))
     context.route("**/*",lambda r:r.continue_() if r.request.url.startswith(BASE) else r.abort())
     context.add_init_script("""Object.defineProperty(navigator,'clipboard',
@@ -18,7 +18,7 @@ def verify(browser,*,banks=False):
     p.on("pageerror",lambda e:errors.append(str(e)))
     p.on("console",lambda msg:errors.append(msg.text) if msg.type=="error" else None)
     root=Path(__file__).parent
-    pin=json.loads((root/("banks-study.json" if banks else "joint-study.json")).read_bytes())
+    pin=json.loads((root/("bends-study.json" if bends else "banks-study.json" if banks else "joint-study.json")).read_bytes())
     address=BASE+"sculpt/?walk="+pin["report"]+"&run="+pin["choice"]+"&step=1"
     OUT.mkdir(exist_ok=True,parents=True)
 
@@ -56,6 +56,30 @@ def verify(browser,*,banks=False):
 
     panel=p.locator("#inspectBody")
     try:
+        if bends:
+            assert "Unchanged" in watch(2941,881)
+            copy()
+            go('#inspectTabs button[data-panel="quality"]')
+            assert all(t in panel.inner_text() for t in ("Front remains open","415,790","Withheld pair and normal"))
+            panel.locator("summary",has_text="Where did the creases change?").click()
+            assert "1,025" in panel.inner_text() and "1,080" in panel.inner_text() and "866" in panel.inner_text()
+            for width in (320,390,1150):
+                p.set_viewport_size(dict(width=width,height=830))
+                assert p.locator("#inspector").evaluate("e => e.scrollWidth <= e.clientWidth+1"),width
+            go('button:text-is("Compare fingers")')
+            assert state()["versus"]=="banks" and state()["before"]=="1",state()
+            assert state()["region"]=="hand0" and state()["light"]=="-65"
+            copy()
+            p.screenshot(path=OUT/"bends-crease.png")
+            go("#detailsOpen")
+            go('#inspectTabs button[data-panel="quality"]')
+            go('button:text-is("Show triangles")')
+            assert state()["versus"]=="localbend" and state()["mode"]=="facets"
+            copy()
+            p.screenshot(path=OUT/"bends-planes.png")
+            assert not errors,errors
+            print("Checked held offsets, shared edges, both clay and triangle links",flush=True)
+            return
         if banks:
             assert "Fixed" in watch(2941,881)
             expected=("632, 322","-16.966 mm","15.482 mm","1.418 mm","-17.440 mm",
@@ -124,8 +148,10 @@ def verify(browser,*,banks=False):
 if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--browser",required=True)
-    cli.add_argument("--banks",action="store_true",help="Review the later two-sided jaw fit")
+    mode=cli.add_mutually_exclusive_group()
+    mode.add_argument("--bends",action="store_true",help="Review the hands, feet and finger crease")
+    mode.add_argument("--banks",action="store_true",help="Review the later two-sided jaw fit")
     opt=cli.parse_args()
     with sync_playwright() as runtime:
         with runtime.chromium.launch(executable_path=opt.browser,headless=True) as browser:
-            verify(browser,banks=opt.banks)
+            verify(browser,banks=opt.banks,bends=opt.bends)

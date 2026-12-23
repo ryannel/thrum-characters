@@ -216,6 +216,7 @@ function checkFolds(front,count){
     const v=p.geometry[name]
     const moved=outline&&['border','direct','resist','perimeter'].includes(name)?p.fans[name].outline.edge:
       arcs&&['perimeter','capped','shortarc','twoway','arcs'].includes(name)?p.fans.perimeter.arcs.inherited:
+      shift&&['localbend','bends'].includes(name)?p.geometry.banks?.moved:
       shift&&p.fans[name]?.shift?p.fans.scalp.shift.inherited+(p.fans[name].shift.rimChange||0):
       crown&&p.fans[name]?.scalp?p.fans.opening.scalp.inherited+p.fans[name].scalp.edge:
       openings&&p.fans[name]?.opening?p.fans.headrange.opening.inherited+p.fans[name].opening.edge:
@@ -513,12 +514,14 @@ function checkShift(front,count){
   const p=front.pairs,base=p.fans.scalp.shift
   const trials=['scalp','directpull','framepull','firmer','guardedshift']
   const extra=['shortspan','allspan','multispan','headguard','safespan']
-  const banks=front.choice==='banks',coupled=!!p.fans.hinges?.profiles,joint=banks||front.choice==='joint'
+  const refined=front.choice==='bends'
+  const banks=refined||front.choice==='banks',coupled=!!p.fans.hinges?.profiles,joint=banks||front.choice==='joint'
   if(coupled)extra.push('firmspan','hinges')
   if(joint){
     if(!coupled)throw Error('Missing joint fit parent')
     extra.push('loose','fine','joint')
     if(banks)extra.push('boundedbanks','banks')
+    if(refined)extra.push('localbend','bends')
   }
   const spans=!!p.fans.safespan?.profiles
   if((coupled&&(!spans||!joint&&front.choice!=='hinges'))||(!coupled&&front.choice==='hinges'))
@@ -539,6 +542,9 @@ function checkShift(front,count){
     if(banks&&['boundedbanks','banks'].includes(name)){
       if(!a.rimChange||!range(a.rimChange,p.geometry[name].boundaryVertices))
         throw Error('Different jaw boundary')
+    }else if(refined&&['localbend','bends'].includes(name)){
+      if(a.rimChange!==0||p.geometry[name].minimumJawMm!==p.geometry.banks.minimumJawMm)
+        throw Error('Hand or foot changed the outline or jaw')
     }else if(a.rimChange!==undefined)throw Error('Unexpected change to the open boundary')
     if(spans&&extra.includes(name)){
       const q=row.profiles,b=front.balance.guardedshift,seen=m.valid-m.measuredMissing
@@ -569,7 +575,7 @@ function checkShift(front,count){
     if(front.nativeMaps)checkNativeMaps(front,count)
     if(front.banks){
       const f=front.banks,g=t.grids?.frame,j=f.jaw,v=j?.table
-      if(!banks||front.joint||!g||!v||!digest(f.earlier)||f.block!==t.block||f.mesh!==t.mesh||
+      if(!banks||refined||front.refinement||front.joint||!g||!v||!digest(f.earlier)||f.block!==t.block||f.mesh!==t.mesh||
          f.parent!==t.prior?.mesh||!j.observed||!range(j.observed,g.count-g.missing)||v.count!==j.observed||
          !range(j.support,j.observed)||JSON.stringify(v.shape)!==JSON.stringify(g.shape)||
          JSON.stringify(v.box)!==JSON.stringify(g.box)||!Object.values(v.tiles||{}).every(digest)||
@@ -591,18 +597,35 @@ function checkShift(front,count){
              !range(part.both,part.count))throw Error('Different jaw offset controls')
         }
       }
-    }else if(front.joint){
-      const f=front.joint,g=t.grids?.frame
-      if(!joint||banks||!g||!digest(f.earlier)||f.block!==t.block||f.mesh!==t.mesh||f.parent!==t.prior?.mesh||
+    }else if(front.refinement||front.joint){
+      const f=front.refinement||front.joint,g=t.grids?.frame
+      if(!joint||banks&&!refined||!g||refined!==!!front.refinement||refined&&front.joint||
+          !digest(f.earlier)||f.block!==t.block||f.mesh!==t.mesh||f.parent!==t.prior?.mesh||
           f.count!==g.count-g.missing||!range(f.active,f.count)||!f.active||!count(f.protected)||
           !ordered(f.movementUm,3)||JSON.stringify(f.shape)!==JSON.stringify(g.shape)||
           JSON.stringify(f.box)!==JSON.stringify(g.box)||!Object.values(f.tiles||{}).every(digest)||
-          !Object.keys(f.tiles||{}).length||f.parameters?.spacing!==6||
-          !(f.parameters?.stop_degrees>0&&f.parameters.stop_degrees<90))throw Error('Different joint displacement')
+          !Object.keys(f.tiles||{}).length)throw Error('Different measured displacement')
+      if(refined){
+        if(f.active+f.protected!==f.count)throw Error('Missing change at a body point')
+        for(const key of ['hand0','hand1','foot0','foot1']){
+          const part=f.turns?.[key]
+          for(const method of ['banks','localbend','bends']){
+            for(const test of key==='hand0'?['tight','wider','crease']:['tight','wider']){
+              const r=part?.[method]?.[test]
+              if(!count(r?.count)||!r.count||!range(r.large,r.count)||!ordered(r.degrees,4)||
+                  r.count!==part.banks?.[test]?.count||r.degrees[3]>180)throw Error('Different shared edge check')
+            }
+          }
+        }
+      }else if(f.parameters?.spacing!==6||!(f.parameters?.stop_degrees>0&&f.parameters.stop_degrees<90))
+        throw Error('Different joint displacement')
       for(const key of ['head','hand0','hand1','foot0','foot1']){
-        const v=f.reserve?.hinges?.[key],a=f.reserve?.joint?.[key]
-        if(!a||!v||!count(a.count)||!a.count||a.count!==v.count||!range(a.both,a.count)||!range(v.both,v.count))
-          throw Error('Different offset comparison regions')
+        const rows=refined?['banks','localbend','bends']:['hinges','joint']
+        for(const method of rows){
+          const a=f.reserve?.[method]?.[key]
+          if(!a||!count(a.count)||!a.count||a.count!==f.reserve[rows[0]][key].count||!range(a.both,a.count))
+            throw Error('Different offset comparison regions')
+        }
       }
     }else if(joint&&front.nativeMaps)throw Error('Missing joint displacement')
     if(t.schema!==1||t.block!==96||t.mesh!==front.balance[front.choice].mesh||
@@ -610,7 +633,7 @@ function checkShift(front,count){
        t.inverse!==front.optics.camera.inverse_distance)throw Error('Cross sections belong to a different camera')
     if(spans){
       const b=t.prior
-      if(!t.profiles||b?.choice!==(banks?'joint':joint?'hinges':coupled?'safespan':'guardedshift')||b.mesh!==front.balance[b.choice].mesh||
+      if(!t.profiles||b?.choice!==(refined?'banks':banks?'joint':joint?'hinges':coupled?'safespan':'guardedshift')||b.mesh!==front.balance[b.choice].mesh||
          b.block!==t.block||b.inverse!==t.inverse||b.photo!==t.photo||
          b.size?.length!==2||b.size.some((v,i)=>v!==t.size[i]))throw Error('Different prior section camera')
     }else if(t.prior)throw Error('No prior surface for this comparison')

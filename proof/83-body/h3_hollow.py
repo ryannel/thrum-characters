@@ -44,6 +44,8 @@ STAGES = (("coupled","paired"),("jaw","follow"),("confirmed","bounded"),("edge",
 def stages(through):
     if through is None:
         return STAGES
+    if through=="bends":
+        return (*stages("banks"),("bends","bends"))
     if through=="banks":
         return (*stages("joint"),("banks","banks"))
     if through=="joint":
@@ -218,6 +220,9 @@ def refine(studio,check,mesh,marks,span,through):
             job = shift.solve(studio,mesh,marks,shift.region(studio,mesh),name)
         elif name in ("safespan","hinges"):
             job = folds.solve(studio,mesh,marks,name)
+        elif name=="bends":
+            import h3_bends_fit
+            job = h3_bends_fit.solve(studio,mesh,marks,name)
         elif name=="banks":
             import h3_banks_fit
             job = h3_banks_fit.solve(studio,mesh,marks,span,name)
@@ -292,8 +297,8 @@ if __name__=="__main__":
     actions.add_argument("--check",action="store_true",help="Verify the saved mesh and measurements without rebuilding.")
     actions.add_argument("--fresh",action="store_true",help="Recompute all depth fits with an empty temporary cache.")
     actions.add_argument("--plan",action="store_true",help="List the selected stages without fitting or writing a surface.")
-    cli.add_argument("--through",choices=["scalp","guardedshift","safespan","hinges","joint","banks"],
-                     help="Choose the last front fit. Use banks for the separate jaw and neck slopes.")
+    cli.add_argument("--through",choices=["scalp","guardedshift","safespan","hinges","joint","banks","bends"],
+                     help="Choose the last front fit. Use bends to include the hand and foot correction.")
     args = cli.parse_args()
     if args.plan:
         print("Revised front · offline · no new predictions\n"+" → ".join(k for _,k in stages(args.through)))

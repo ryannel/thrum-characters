@@ -74,6 +74,7 @@ class DirectionTransfer(unittest.TestCase):
         self.assertEqual(current,replay.stages("hinges"))
         self.assertEqual((*current,("joint","joint")),replay.stages("joint"))
         self.assertEqual((*replay.stages("joint"),("banks","banks")),replay.stages("banks"))
+        self.assertEqual((*replay.stages("banks"),("bends","bends")),replay.stages("bends"))
         self.assertEqual((*parent,("profile","hinges")),current)
         self.assertEqual((*parent,("profile","safespan")),previous)
         with self.assertRaises(ValueError):

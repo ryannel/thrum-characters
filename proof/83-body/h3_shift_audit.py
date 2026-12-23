@@ -46,6 +46,8 @@ def audit(study,pin,reserve,*,extensions=(),whole=(),patch=None):
     _,old,support = control(study,"scalp","scalp")
     _,base,_ = control(study,"web","web")
     inferred = np.any(old.xyz!=base.xyz,axis=1)
+    if local:
+        inferred |= np.any(patch["mesh"].xyz!=base.xyz,axis=1)&~support.astype(bool)
     del base
     v,mask = study.trial.view,study.contact
     inputs = fit.region(study,old)
