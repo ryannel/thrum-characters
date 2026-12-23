@@ -156,7 +156,12 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
     const neck=!!p.fans?.protect?.neck
     const chin=!!p.fans?.adaptive?.chin
     const broad=!!p.fans?.inset?.broad
-    if([rim,arms,neck,chin,broad].filter(Boolean).length>1)throw Error('Ambiguous front comparison')
+    const fingers=!!p.fans?.shared?.fingers
+    if([rim,arms,neck,chin,broad,fingers].filter(Boolean).length>1)throw Error('Ambiguous front comparison')
+    if(fingers){
+      checkFingers(p,count)
+      additions.push('shared','anchored','excess','force','web')
+    }
     if(broad){
       checkBroad(p,count)
       additions.push('inset','shorter','longer','room','broad')
@@ -253,6 +258,46 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
            field==='repeated'&&!Number.isFinite(r.projection))
           throw Error('Missing comparison of local changes')
       }
+    }
+  }
+}
+
+function checkFingers(p,count){
+  const base=p.fans.shared.fingers
+  const atMost=(v,n)=>count(v)&&v<=n
+  for(const name of ['shared','anchored','excess','force','web']){
+    const t=p.fans[name]?.fingers,r=t?.rays,b=t?.reserved
+    if(!count(r?.count)||!r.count||r.count!==base.rays?.count||
+        !['depth','repeat','normal','both','common'].every(k=>atMost(r[k],r.count))||
+        r.both>Math.min(r.depth,r.normal)||r.common>Math.min(r.repeat,r.both)||
+        !atMost(t.changed,p.geometry.shared?.vertices)||(t.changed===0)!==(name==='shared')||
+        p.geometry[name]?.vertices!==p.geometry.shared?.vertices||
+        !count(b?.count)||!b.count||b.count!==base.reserved?.count||
+        !atMost(b.within1,b.count)||!atMost(b.within5,b.count)||!atMost(b.both,Math.min(b.within1,b.within5)))
+      throw Error('Invalid finger comparison')
+    const hands=['hand0','hand1'].map(id=>{
+      const hand=t.hands?.[id],wide=hand?.wider,ref=base.hands?.[id]
+      if(!Array.isArray(hand?.traces)||!hand.traces.length||hand.traces.length!==ref?.traces?.length||
+          !count(wide?.count)||wide.count!==ref.wider?.count||!atMost(wide.seen,wide.count)||
+          !atMost(wide.raw?.within,wide.seen)||!atMost(wide.aligned?.within,wide.seen))
+        throw Error('Missing wider hand check')
+      for(const field of ['quiet','repeated']){
+        const m=wide[field]
+        if(!atMost(m?.count,wide.count)||m.count!==ref.wider[field]?.count||
+            !atMost(m.seen,m.count)||!atMost(m.within2,m.seen))
+          throw Error('Inconsistent held bends')
+      }
+      return hand
+    })
+    for(const field of ['planes','clay']){
+      const rows=hands.flatMap(hand=>hand.traces.map(line=>line[field]))
+      const v=t[field]
+      if(!rows.every(d=>count(d?.count)&&d.count>8&&d.pairs===d.count-8&&atMost(d.large,d.pairs)&&
+          atMost(d.within,d.count)&&atMost(d.clear,d.pairs)&&atMost(d.clearLarge,Math.min(d.clear,d.large))&&
+          Number.isFinite(d.p95))||
+          !['pairs','large','count','within','clear','clearLarge'].every(k=>v?.[k]===rows.reduce((s,d)=>s+d[k],0))||
+          v.count!==base.planes?.count)
+        throw Error('Mismatched paths along fingers')
     }
   }
 }

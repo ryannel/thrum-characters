@@ -265,6 +265,34 @@ def verify(browser):
         ready()
         assert query()["region"]=="foot0" and query()["versus"]=="inset"
         copy_and_open()
+    if "web-study" in pins:
+        p.locator("#area").click()
+        ready()
+        if query()["walk"]!=pins["web-study"]["report"]:
+            choose("web-study")
+        for label in ("Right in photo","Compare normals","Depth pair","Left in photo","Crop normals","Photo"):
+            panel = p.locator("#inspectBody .fingerDetail")
+            assert panel.locator("table tr").count()==6
+            assert p.locator("#inspector").evaluate("e => e.scrollWidth <= e.clientWidth+1")
+            panel.get_by_role("button",name=label,exact=True).click()
+            ready()
+            q = query()
+            assert q["run"]=="web" and q["region"]==("hand1" if label in
+                ("Right in photo","Compare normals","Depth pair") else "hand0"),q
+            if label in ("Left in photo","Right in photo"):
+                assert q["versus"]=="shared"
+                assert p.locator("#film button[data-run]").count()==5
+                assert "steps" in p.locator('#film button[data-run="web"] .scoreLine').text_content()
+            if label=="Compare normals":
+                assert q["mode"]=="normal" and q["versus"]=="shared"
+                copy_and_open()
+            if label=="Depth pair":
+                assert q["err"]=="pair"
+            if label=="Crop normals":
+                assert q["crop"]=="1" and q["source"]=="normal"
+            if label!="Photo":
+                p.locator("#area").click()
+                ready()
     if "diagonal-study" in pins:
         p.locator("#area").click()
         ready()

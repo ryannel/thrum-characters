@@ -261,6 +261,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   const deck=()=>inputs()&&sensors
   let allTrials=false
   const focused=front?.overlap?['protect','continuous','separate']:
+    front?.pairs?.fans?.shared?.fingers?['shared','anchored','excess','force','web']:
     front?.pairs?.fans?.guarded?.broad?['inset','shorter','longer','shared','guarded']:
     front?.pairs?.fans?.inset?.broad?['inset','shorter','longer','room','broad']:
     front?.pairs?.fans?.adaptive?.chin?['adaptive','divided','unsplit','chin','inset']:
@@ -801,7 +802,11 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         if(!allTrials&&!s.err&&s.mode==='clay'&&focused?.includes(name)){
           const sample=front.pairs?.fans?.[name]
           const jaw=sample?.chin?.held,folds=sample?.neck?.repeated
-          if(sample?.broad){
+          if(sample?.fingers){
+            const r=sample.fingers
+            b.lastChild.textContent=number(r.planes.large)+' steps · '+number(r.clay.large)+' clay'
+            b.lastChild.title='Excess turns on triangles and in clay along finger edges · lower is better'
+          }else if(sample?.broad){
             const r=sample.broad
             b.lastChild.textContent=number(r.all.joint)+' · '+r.band.bandUm.toFixed(2)+' µm'
             b.lastChild.title='Both depths and every triangle agree · Eight-sample ripple'
@@ -1450,6 +1455,51 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         versus:fans.corner?'cycle':'lines',mode:'errors',err:'fan',band:b})
     })
   }
+  function fingerComparison(root){
+    const fans=front.pairs.fans
+    const group=el(root,'details',null,'coverCheck fingerDetail')
+    group.open=true
+    el(group,'summary','Between fingers · check the open edges')
+    const bar=el(group,'nav',null,'bands')
+    function jump(right,versus='shared',mode='clay',err=''){
+      $('inspector').close()
+      const pose=right?{region:'hand1',x:.40696,y:-.089903}:{region:'hand0',x:-.423828,y:-.09446}
+      chooseMethod(front.choice,{...probeView(front,'lid'),...pose,versus:versus||'shared',before:!!versus,
+        z:22,light:10,mode,err,band:0,source:mode==='normal'?'normal':'source',crop:!versus&&mode==='normal'})
+    }
+    button(bar,'Left in photo',()=>jump(false))
+    button(bar,'Right in photo',()=>jump(true))
+    const right=s.region==='hand1'
+    button(bar,'Photo',()=>jump(right,''))
+    button(bar,'Crop normals',()=>jump(right,'','normal'))
+    button(bar,'Compare normals',()=>jump(right,'shared','normal'))
+    button(bar,'Depth pair',()=>jump(right,'shared','errors','pair'))
+    const ref=fans.shared.fingers
+    el(group,'p','Each finger keeps its own open edge. Look for ripples along the edges and check the knuckles for lost folds.')
+    const table=el(group,'table',null,'accuracy'),head=el(el(table,'thead'),'tr')
+    for(const text of ['Trial','Steps','Clay','Held'])el(head,'th',text)
+    for(const name of focused){
+      const f=fans[name].fingers,tr=el(table,'tr')
+      if(name===flow.run)tr.setAttribute('aria-current','step')
+      el(tr,'th',front.methods[name].label)
+      for(const value of [f.planes.large,f.clay.large,f.reserved.both])el(tr,'td',number(value))
+    }
+    el(group,'p','Steps counts turns over 5° sharper than both predictions along '+number(ref.planes.pairs)+
+      ' intervals. Clay tests shaded normals at the same positions. Lower is better for both.')
+    el(group,'p','Held counts matches on '+number(ref.reserved.count)+' nearby rays after rebuilding with two offsets and checking the other two. A match needs depth within 1 mm and the original direction within 5°.')
+    const key=fans[flow.run]?.fingers?flow.run:front.choice
+    const {hands,rays,planes}=fans[key].fingers
+    const hand=hands[right?'hand1':'hand0'].wider
+    info(group,'Steps on clear samples',number(planes.clearLarge)+' / '+number(planes.clear))
+    el(group,'p','This extra check skips intervals where neighbouring normals disagree strongly within a single pixel.')
+    info(group,'Both hands · original pair',number(rays.both)+' / '+number(rays.count))
+    info(group,'Also match repeated depth',number(rays.common)+' / '+number(rays.count))
+    el(group,'p',front.methods[key].label+' · '+(right?'Right':'Left')+' in the photo. The wider crop samples different rays of the same photograph.')
+    info(group,'Raw normals within 5°',number(hand.raw.within)+' / '+number(hand.count))
+    info(group,'After tilt correction',number(hand.aligned.within)+' / '+number(hand.count))
+    info(group,'Repeated turns within 2°',number(hand.repeated.within2)+' / '+number(hand.repeated.count))
+    info(group,'Quiet areas within 2°',number(hand.quiet.within2)+' / '+number(hand.quiet.count))
+  }
   function rangeComparison(root){
     const fans=front.pairs.fans
     const group=el(root,'details',null,'coverCheck broadDetail')
@@ -1853,6 +1903,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         location.assign(walkURL(studyView(s,option)))
       }
     }
+    if(front.pairs?.fans?.shared?.fingers)fingerComparison(root)
     if(front.pairs?.fans?.inset?.broad)rangeComparison(root)
     if(front.pairs?.fans?.adaptive?.chin)chinComparison(root)
     if(front.pairs?.fans?.protect?.neck)neckComparison(root)
