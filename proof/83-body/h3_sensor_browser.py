@@ -321,6 +321,37 @@ def verify(browser):
             if label!="Photo":
                 p.locator("#area").click()
                 ready()
+    if "arc-study" in pins:
+        p.locator("#area").click()
+        ready()
+        if query()["walk"]!=pins["arc-study"]["report"]:
+            choose("arc-study")
+        for label in ("Compare clay","Side light","Left edge","Source normals","Compare normals","Depth errors"):
+            panel = p.locator("#inspectBody .arcDetail")
+            assert panel.locator("table tr").count()==6
+            assert p.locator("#inspector").evaluate("e => e.scrollWidth <= e.clientWidth+1")
+            panel.get_by_role("button",name=label,exact=True).click()
+            ready()
+            q = query()
+            assert q["run"]=="arcs" and q["region"]=="torso",q
+            if label!="Source normals":
+                assert q["versus"]=="perimeter",q
+                assert p.locator("#film button[data-run]").count()==5
+            if label=="Side light":
+                assert q["light"]=="70"
+                copy_and_open()
+            if label=="Left edge":
+                assert q["z"]=="16"
+            if label=="Source normals":
+                assert q["source"]=="normal" and q["mode"]=="normal" and not q.get("before"),q
+            if label=="Compare normals":
+                assert "ridges" in p.locator('#film button[data-run="arcs"] .scoreLine').text_content()
+            if label=="Depth errors":
+                assert q["err"]=="depth" and q["band"]=="0"
+                copy_and_open()
+            else:
+                p.locator("#area").click()
+                ready()
     if "diagonal-study" in pins:
         p.locator("#area").click()
         ready()

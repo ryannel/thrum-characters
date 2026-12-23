@@ -261,6 +261,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   const deck=()=>inputs()&&sensors
   let allTrials=false
   const focused=front?.overlap?['protect','continuous','separate']:
+    front?.pairs?.fans?.perimeter?.arcs?['perimeter','capped','shortarc','twoway','arcs']:
     front?.pairs?.fans?.web?.outline?['web','border','direct','resist','perimeter']:
     front?.pairs?.fans?.shared?.fingers?['shared','anchored','excess','force','web']:
     front?.pairs?.fans?.guarded?.broad?['inset','shorter','longer','shared','guarded']:
@@ -801,10 +802,14 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         // a small feature changes substantially. Use the local test in the
         // focused clay view and the normal comparison at the hand outline.
         const sample=front.pairs?.fans?.[name]
-        const local=s.mode==='clay'||s.mode==='normal'&&sample?.outline
+        const local=s.mode==='clay'||s.mode==='normal'&&(sample?.outline||sample?.arcs)
         if(!allTrials&&!s.err&&local&&focused?.includes(name)){
           const jaw=sample?.chin?.held,folds=sample?.neck?.repeated
-          if(sample?.outline){
+          if(sample?.arcs){
+            const r=arcTotals(sample.arcs)
+            b.lastChild.textContent=number(r.ridge)+' ridges · '+number(r.clay)+' clay'
+            b.lastChild.title='Sharp changes in the surface and its shading at the two upper covers · lower is better'
+          }else if(sample?.outline){
             const r=outlineTotals(sample.outline)
             b.lastChild.textContent=number(r.steps)+' steps · '+number(r.clay)+' clay'
             b.lastChild.title='Excess turns on triangles and in clay at the hand outline · lower is better'
@@ -1461,6 +1466,52 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         versus:fans.corner?'cycle':'lines',mode:'errors',err:'fan',band:b})
     })
   }
+  function arcTotals({native:{Left:a,Right:b}}){
+    return {ridge:a.planes.large+b.planes.large,clay:a.clay.large+b.clay.large,
+      count:a.planes.count+b.planes.count,raw:a.source.large+b.source.large,
+      crop:a.crop.large+b.crop.large}
+  }
+  function arcComparison(root){
+    const fans=front.pairs.fans
+    const group=el(root,'details',null,'coverCheck arcDetail')
+    group.open=true
+    el(group,'summary','Colour edges · check the ridges')
+    const bar=el(group,'nav',null,'bands')
+    function jump(options={}){
+      $('inspector').close()
+      chooseMethod(front.choice,{...probeView(front,'lid'),region:'torso',x:0,y:-.2021017,z:4.5,
+        versus:'perimeter',before:true,mode:'clay',err:'',band:0,light:15,source:'source',crop:false,...options})
+    }
+    button(bar,'Compare clay',()=>jump())
+    button(bar,'Side light',()=>jump({light:70}))
+    button(bar,'Left edge',()=>jump({light:70,z:16,x:-.054}))
+    button(bar,'Source normals',()=>jump({mode:'normal',source:'normal',before:false}))
+    button(bar,'Compare normals',()=>jump({mode:'normal'}))
+    button(bar,'Depth errors',()=>jump({mode:'errors',err:'depth'}))
+    el(group,'p','The upper covers leave a ridge in the normal map. Across arcs uses the slope from depth where the two disagree sharply. A faint rim remains. The lower cover is unchanged.')
+    const table=el(group,'table',null,'accuracy'),head=el(el(table,'thead'),'tr')
+    for(const text of ['Trial','Ridges','Depth','Both'])el(head,'th',text)
+    for(const name of focused){
+      const t=fans[name].arcs,tr=el(table,'tr')
+      if(name===flow.run)tr.setAttribute('aria-current','step')
+      el(tr,'th',front.methods[name].label)
+      for(const value of [arcTotals(t).ridge,t.held.within1,t.held.both])el(tr,'td',number(value))
+    }
+    const key=fans[flow.run]?.arcs?flow.run:front.choice
+    const t=fans[key].arcs,total=arcTotals(t)
+    el(group,'p','Ridges counts turns more than 5° sharper than both neighbouring strips on '+number(total.count)+
+      ' native crossings. Fewer is better. The source normals give '+number(total.raw)+' and a separate crop gives '+number(total.crop)+'.')
+    el(group,'p','Depth counts matches within 1 mm on '+number(t.held.count)+
+      ' withheld samples. Both adds the original normal within 5°. Higher is better for each.')
+    el(group,'p',front.methods[key].label+' · both upper edges')
+    info(group,'Ridges in clay',number(total.clay))
+    info(group,'Largest adjustment',t.shiftMm[2].toFixed(2)+' mm')
+    for(const step of [4,8]){
+      const r=t.slopes[step]
+      info(group,'Depth slope over '+(2*step)+' samples',number(r.within)+' / '+number(r.count))
+    }
+    el(group,'p','Compare triangle directions within 5° of slopes from the reserved depth pair. All predictions use one photo. They cannot establish the shape under a cover.')
+  }
   function outlineTotals({hands}){
     const sum=f=>f(hands.hand0)+f(hands.hand1)
     return {steps:sum(h=>h.steps.planes.large),clay:sum(h=>h.steps.clay.large),
@@ -1956,6 +2007,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         location.assign(walkURL(studyView(s,option)))
       }
     }
+    if(front.pairs?.fans?.perimeter?.arcs)arcComparison(root)
     if(front.pairs?.fans?.web?.outline)outlineComparison(root)
     if(front.pairs?.fans?.shared?.fingers)fingerComparison(root)
     if(front.pairs?.fans?.inset?.broad)rangeComparison(root)

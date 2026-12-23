@@ -150,7 +150,7 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
   const diagonal=!!p.fans?.corner?.diagonal
   const blend=!!p.fans?.tangent?.blend
   const rim=!!p.fans?.tangent?.rim,arms=!!p.fans?.tangent?.underarms
-  const outline=!!p.fans?.web?.outline
+  const outline=!!p.fans?.web?.outline,arcs=!!p.fans?.perimeter?.arcs
   let additions=[],selected='split'
   if(blend){
     additions=['cycle','corner','linear','tangent']
@@ -158,7 +158,11 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
     const chin=!!p.fans?.adaptive?.chin
     const broad=!!p.fans?.inset?.broad
     const fingers=!!p.fans?.shared?.fingers
-    if([rim,arms,neck,chin,broad,fingers,outline].filter(Boolean).length>1)throw Error('Ambiguous front comparison')
+    if([rim,arms,neck,chin,broad,fingers,outline,arcs].filter(Boolean).length>1)throw Error('Ambiguous front comparison')
+    if(arcs){
+      checkArcs(p,count)
+      additions.push('perimeter','capped','shortarc','twoway','arcs')
+    }
     if(outline){
       checkOutline(p,count)
       additions.push('web','border','direct','resist','perimeter')
@@ -201,7 +205,8 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
     throw Error('Missing fold locations')
   for(const name of [...controls,...additions]){
     const v=p.geometry[name]
-    const moved=outline&&['border','direct','resist','perimeter'].includes(name)?p.fans[name].outline.edge:0
+    const moved=outline&&['border','direct','resist','perimeter'].includes(name)?p.fans[name].outline.edge:
+      arcs&&['perimeter','capped','shortarc','twoway','arcs'].includes(name)?p.fans.perimeter.arcs.inherited:0
     if(!order.includes(name)||v?.moved!==moved||v.nativeChanges!==0||!count(v.added)||
        v.boundaryVertices!==base.boundaryVertices||v.vertices!==base.vertices+v.added||
        (v.added>0)!==(name==='split'||additions.includes(name))||!(Number.isFinite(v.minimumJawMm)&&v.minimumJawMm>0))
@@ -263,6 +268,44 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
            !Number.isFinite(r.median)||!Number.isFinite(r.p90)||r.p90<r.median||r.median<0||
            field==='repeated'&&!Number.isFinite(r.projection))
           throw Error('Missing comparison of local changes')
+      }
+    }
+  }
+}
+
+function checkArcs(p,count){
+  const base=p.fans.perimeter.arcs
+  const atMost=(v,n)=>count(v)&&v<=n
+  const series=(a,n,min=0)=>Array.isArray(a)&&a.length===n&&a.every((v,i)=>Number.isFinite(v)&&v>=min&&(!i||v>=a[i-1]))
+  for(const name of ['perimeter','capped','shortarc','twoway','arcs']){
+    const t=p.fans[name]?.arcs,r=t?.rays,b=t?.held
+    if(!count(r?.count)||!r.count||r.count!==base.rays?.count||
+        !['normal','depth','repeat','both','common'].every(k=>atMost(r[k],r.count))||
+        r.both>Math.min(r.depth,r.normal)||r.common>Math.min(r.repeat,r.both)||
+        !atMost(t.edited,r.count)||(t.edited===0)!==(name==='perimeter')||!series(t.shiftMm,3)||
+        !atMost(t.inherited,p.geometry.perimeter?.boundaryVertices)||t.inherited!==base.inherited||
+        p.geometry[name]?.vertices!==p.geometry.perimeter?.vertices||
+        !count(b?.count)||!b.count||b.count!==base.held?.count||
+        !atMost(b.within1,b.count)||!atMost(b.within5,b.count)||!atMost(b.both,Math.min(b.within1,b.within5)))
+      throw Error('Invalid edge adjustment')
+    for(const step of [4,8]){
+      const row=t.slopes?.[step]
+      if(!atMost(row?.count,b.count)||!row.count||row.count!==base.slopes?.[step]?.count||
+          !atMost(row.within,row.count)||!series(row.degrees,3))
+        throw Error('Missing withheld depth slope')
+    }
+    for(const side of ['Left','Right']){
+      const row=t.native?.[side],ref=base.native?.[side],a=t.crossings?.[side]
+      if(!count(row?.planes?.count)||!row.planes.count||row.planes.count!==ref?.planes?.count||
+          !series(row.along,3)||!atMost(row.cropWithin,4*row.planes.count)||
+          !count(a?.total)||!atMost(a.seen,a.total)||!atMost(a.excess,a.seen)||!atMost(a.selected,a.seen)||
+          JSON.stringify(a)!==JSON.stringify(base.crossings[side]))
+        throw Error('Missing colour crossings')
+      for(const field of ['planes','clay','crop','source']){
+        const m=row[field]
+        if(m?.count!==row.planes.count||!atMost(m.large,m.count)||!atMost(m.severe,m.large)||
+            !series(m.degrees,3,-180)||!series(m.flank,2))
+          throw Error('Different native colour tests')
       }
     }
   }
