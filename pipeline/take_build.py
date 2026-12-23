@@ -76,11 +76,11 @@ def pigment(path, img, mesh, origin, center, px):
     save(path, tex[iy, ix])
 
 
-def build(name):
+def build(name, *, optics=None, destination=OUT):
     start = time.monotonic()
     cfg = config(name)
     src = ROOT / "sources" / name
-    out = OUT / name
+    out = destination / name
     out.mkdir(exist_ok=True, parents=True)
     shutil.copyfile(src / "front.png", out / "front.png")
     if (src / "front.points.json").exists():
@@ -100,10 +100,14 @@ def build(name):
     ground = attached(GARMENTS["Boots"], v)[:, 1].min()
     doc = Document(joints, ground, scale, name)
     doc.g["asset"]["extras"] = dict(
-        release=False, study="84", inferred=["body", "outfit", "profile", "pigment"]
+        release=False,
+        study="88" if optics else "84",
+        inferred=["body", "outfit", "profile", "pigment"],
     )
     shapes = {k: target("faceunits/" + k + ".target")[:13380] for k in face(0)}
     skin = Mesh("Body", v[:13380], f, uv, ft, "Skin", w[:13380], shapes)
+    if optics:
+        optics.lid_adjust(skin, origin, eyes)
     pigment(out / "skin.png", read(out / "front.png"), skin, origin, center, px)
     doc.material("Skin", [1] * 3, 0.57, dict(base=out / "skin.png"))
     mask = np.logical_or.reduce([trim_mask(path, len(v)) for path in GARMENTS.values()])
@@ -115,10 +119,10 @@ def build(name):
         w=skin.w,
         bones=list(joints),
         mask=mask[:13380],
-        **{k: d * scale for k, d in shapes.items()},
+        **{k: d * scale for k, d in skin.shapes.items()},
     )
     visible = skin.take(~mask[f].all(1)).subd()
-    doc.mesh(visible)
+    doc.mesh(visible, morph_normals=bool(optics))
     for label, path in GARMENTS.items():
         folder = T / path
         _, tex, q, qt, _ = obj(folder / (folder.name + ".obj"))
@@ -155,35 +159,40 @@ def build(name):
             double=True,
         )
         doc.mesh(cloth)
-    doc.material("Eyes", [1] * 3, 0.24)
-    for i, (c, r, ring) in enumerate(eyes):
-        eye, t = eye_geometry([(c, r, ring)])
-        pupil = p[[468, 473][i]]
-        d = np.linalg.norm(eye[:, :2] - pupil, axis=1)
-        iris = ramp(6.7, 5.75, d) * ramp(0, 5, eye[:, 2] - c[2])
-        pigment_sample = sample(
-            read(out / "front.png"),
-            center + (pupil + np.array([[4, 0], [-4, 0], [0, -4]])) * [px, -px],
-        )
-        tone = (np.median(pigment_sample, axis=0) / 255) ** 2.2
-        white = np.array([0.58, 0.53, 0.49]) * ramp(16, 3, d)[:, None] * 0.72 + 0.095
-        colors = (
-            white * (1 - iris[:, None])
-            + tone * iris[:, None] * ramp(6.55, 4.7, d)[:, None]
-        )
-        colors *= 1 - 0.96 * ramp(3.2, 2.1, d)[:, None]
-        doc.mesh(
-            Mesh(
-                "Globe" + str(i),
-                (eye + origin) / 100,
-                t,
-                np.zeros((len(eye), 2)),
-                t,
-                "Eyes",
-                bone_weight(joints, len(eye)),
-                colors=colors,
+    if optics:
+        optics.emit(doc, eyes, p, origin, joints, out, center, px)
+    else:
+        doc.material("Eyes", [1] * 3, 0.24)
+        for i, (c, r, ring) in enumerate(eyes):
+            eye, t = eye_geometry([(c, r, ring)])
+            pupil = p[[468, 473][i]]
+            d = np.linalg.norm(eye[:, :2] - pupil, axis=1)
+            iris = ramp(6.7, 5.75, d) * ramp(0, 5, eye[:, 2] - c[2])
+            pigment_sample = sample(
+                read(out / "front.png"),
+                center + (pupil + np.array([[4, 0], [-4, 0], [0, -4]])) * [px, -px],
             )
-        )
+            tone = (np.median(pigment_sample, axis=0) / 255) ** 2.2
+            white = (
+                np.array([0.58, 0.53, 0.49]) * ramp(16, 3, d)[:, None] * 0.72 + 0.095
+            )
+            colors = (
+                white * (1 - iris[:, None])
+                + tone * iris[:, None] * ramp(6.55, 4.7, d)[:, None]
+            )
+            colors *= 1 - 0.96 * ramp(3.2, 2.1, d)[:, None]
+            doc.mesh(
+                Mesh(
+                    "Globe" + str(i),
+                    (eye + origin) / 100,
+                    t,
+                    np.zeros((len(eye), 2)),
+                    t,
+                    "Eyes",
+                    bone_weight(joints, len(eye)),
+                    colors=colors,
+                )
+            )
     for label, path, color in [
         ("Enamel", "teeth/teeth_base", [0.48, 0.41, 0.32]),
         ("TongueBody", "tongue/tongue01", [0.18, 0.041, 0.039]),
@@ -232,7 +241,7 @@ def build(name):
                 colors=colors,
             )
         )
-    animate(doc)
+    animate(doc, gaze=optics.gaze if optics else None)
     doc.write(out / "take.glb")
     meta = dict(
         subject=name,

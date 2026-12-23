@@ -126,12 +126,13 @@ def face(t):
     return controls
 
 
-def animate(doc):
+def animate(doc, gaze=None):
     j = {k: (v[0] - doc.ground) * doc.scale for k, v in doc.joints.items()}
     times = np.arange(END * FPS + 1) / FPS
     g = doc.g
     g["animations"] = []
     clock = doc.acc(times, True)
+    channels = [face(t) | (gaze(t) if gaze else {}) for t in times]
     for locked in (True, False):
         clip = dict(
             name="Approach" if locked else "ReachControl", channels=[], samplers=[]
@@ -160,7 +161,7 @@ def animate(doc):
                     add(
                         i,
                         "weights",
-                        np.array([[face(t)[k] for k in keys] for t in times]).ravel(),
+                        np.array([[row[k] for k in keys] for row in channels]).ravel(),
                     )
         g["animations"].append(clip)
 

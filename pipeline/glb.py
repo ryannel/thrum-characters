@@ -79,7 +79,7 @@ class Document:
             if 'orm' in maps:
                 mat['occlusionTexture']=pbr['metallicRoughnessTexture']=self.img(maps['orm'],packed=True)
         self.mat[name]=self.add('materials',mat)
-    def mesh(self,mesh):
+    def mesh(self,mesh,*,morph_normals=False):
         pos,uv,n,t,hand,f,vi=mesh.frame()
         weights=mesh.w[vi]
         joint=np.argsort(-weights,axis=1)[:,:4]
@@ -111,7 +111,7 @@ class Document:
         if mesh.shapes:
             keys=list(mesh.shapes)
             prim['targets']=[]
-            has_normals=mesh.name in ('Face','Neck','Tongue','Teeth','Gingiva','Mouth','Lid margin','Lashes')
+            has_normals=morph_normals or mesh.name in ('Face','Neck','Tongue','Teeth','Gingiva','Mouth','Lid margin','Lashes')
             if has_normals:channels=normal_channels(mesh)
             for key,delta in mesh.shapes.items():
                 target={'POSITION':self.acc(delta[vi]*self.scale,True)}

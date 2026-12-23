@@ -47,6 +47,25 @@ key.shadow.normalBias=.0025
 key.shadow.bias=-.00015
 key.target.position.set(0,.84,.35)
 scene.add(key,rim,key.target)
+// Optional HDR panels. Apply to the entire scene, including the control.
+if(query.has('room')){
+ const width=512, height=256
+ const rgb=new Float32Array(width*height*4)
+ for(let j=0;j<height;j++)for(let i=0;i<width;i++){
+  const az=(i/width-.75)*2*Math.PI,el=(j/height-.5)*Math.PI
+  const left=Math.abs(az-.41)<.108&&Math.abs(el-.23)<.12
+  const right=Math.abs(az+.63)<.06&&Math.abs(el-.09)<.165
+  const value=left?32:right?8:.003
+  rgb.set([value,value,value,1],(j*width+i)*4)
+ }
+ const map=new T.DataTexture(rgb,width,height,T.RGBAFormat,T.FloatType)
+ map.mapping=T.EquirectangularReflectionMapping
+ map.needsUpdate=true
+ scene.environment=map
+ scene.environmentIntensity=.78
+}
+const study={eyes:88,packed:88,skin:87,hero:87,layer:85}[query.get('asset')]
+if(study)$('nav strong').textContent='THRUM  /  '+study
 const meta=await fetch(name+'/take.json').then(r=>r.json())
 const gltf=await new GLTFLoader().loadAsync(name+'/'+(query.get('asset')||'take')+'.glb')
 scene.add(gltf.scene)

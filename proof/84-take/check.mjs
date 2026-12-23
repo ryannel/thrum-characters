@@ -9,7 +9,8 @@ globalThis.self=globalThis
 globalThis.createImageBitmap=async()=>({width:1,height:1})
 for(const person of process.argv.slice(2)){
  const dir='.cache/take84/'+person+'/'
- const source=process.env.STUDY==='85'?'.cache/shape85/'+person+'/':dir
+ const study={85:'shape85',87:'light87',88:'eyes88'}[process.env.STUDY]
+ const source=study?'.cache/'+study+'/'+person+'/':dir
  const bytes=fs.readFileSync(source+(source===dir?'take.glb':'roundtrip.glb'))
  const {issues}=await validator.validateBytes(bytes)
  assert.equal(issues.numErrors+issues.numWarnings,0,JSON.stringify(issues.messages.slice(0,4)))
