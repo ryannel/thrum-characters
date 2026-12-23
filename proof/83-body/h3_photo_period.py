@@ -20,21 +20,23 @@ def describe(z,mask):
     return dict(power=energy(z,mask),clippedMixedRms=round(float(rms),12))
 
 
-def pulses(z,raw,mask,pitch=8):
+def pulses(z,raw,mask,pitch=8,*,adaptive=False):
     # Authorise only the strong measured carrier, not any high-frequency field.
     interior = cv2.erode(mask.astype("uint8"),np.ones((29,29),"uint8"),
                          borderType=cv2.BORDER_CONSTANT,borderValue=0)>0
     before = describe(raw,interior)
     if before["power"]<.60:
         raise ValueError("Check that this decoder actually has the four-pixel diagonal")
-    delta = period.fit(z,raw,mask,pitch=pitch)
+    delta = period.fit(z,raw,mask,pitch=pitch,adaptive=adaptive)
     return z-delta,dict(raw=before,combined=describe(z,interior),corrected=describe(z-delta,interior),
                         pitch=pitch,grid=list(z.shape[::-1]),sites=int(interior.sum()))
 
 
-def adjust(field):
+def adjust(field,*,adaptive=False):
     raw = segment(photo.DEST/"pointmap",field.name)
-    z,info = pulses(field.values,raw[0],field.support)
+    z,info = pulses(field.values,raw[0],field.support,adaptive=adaptive)
+    if adaptive:
+        info["adaptive"] = True
     fitted = photo.mosaic.Field(field.name,field.box,z,field.support)
     return fitted,info
 

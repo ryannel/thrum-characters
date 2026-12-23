@@ -171,6 +171,62 @@ export function geometryKeys(index,source,a,b){
     !keys.every(key=>typeof key==='string'&&/^[a-f0-9]{64}$/.test(key)))throw Error('Invalid geometry comparison')
   return keys
 }
+// A shortcut only opens the index. The address copied for review pins both
+// selected records, the menu, channels and exact camera, like other studies.
+export function photoQuery(query,menu) {
+  const q=new URLSearchParams(query)
+  const id=q.get('fields')
+  if(!id)return query
+  const key=menu?.methods?.[0]
+  if(!/^[a-f0-9]{64}$/.test(id)||!key||
+    [...q.keys()].some(k=>!['fields','region','l','r','native','x','y','z','X','Y','Z','on','mx','my'].includes(k)))
+    throw Error('Use a saved photo comparison or an exact review link')
+  geometryKeys(menu,menu.source,key,key)
+  q.delete('fields')
+  for(const [k,v] of Object.entries({a:key,b:key,geometry:id,person:'orla'}))q.set(k,v)
+  if(!q.has('l'))q.set('l','normal')
+  if(!q.has('r'))q.set('r','depth')
+  return '?'+q
+}
+
+export function photoValue(bytes,offset=0){
+  if(!(bytes instanceof Uint8Array)||!Number.isInteger(offset)||offset<0||offset+9>bytes.length)
+    throw Error('Invalid map sample')
+  const view=new DataView(bytes.buffer,bytes.byteOffset+offset,9)
+  const rgb=[0,2,4].map(k=>view.getUint16(k,true))
+  const z=view.getUint16(6,true)
+  if(!z&&rgb.every(x=>x===0))return null
+  if(!z||rgb.some(x=>x===0))throw Error('Different normal and depth outlines')
+  const v=rgb.map(k=>k-32768),d=Math.hypot(...v)
+  if(Math.abs(d-32767)>1)throw Error('Invalid direction')
+  return {normal:v.map(x=>x/d),mm:(z-32768)*250/32767,leading:view.getUint8(8)}
+}
+
+export async function decodeSamples(tile) {
+  const {width:w,height:h,bytes}=tile
+  if(![w,h].every(n=>Number.isInteger(n)&&n>=1&&n<=256)||typeof bytes!=='string'||bytes.length>810000)
+    throw Error('Invalid numerical tile')
+  const blob=new Blob([Uint8Array.from(atob(bytes),c=>c.charCodeAt(0))])
+  const data=blob.stream().pipeThrough(new DecompressionStream('deflate')).getReader()
+  const out=new Uint8Array(w*h*9)
+  let written=0
+  try{
+    while(true){
+      const {value,done}=await data.read()
+      if(done)break
+      if(written+value.length>out.length)throw Error('Numerical tile exceeds its bounds')
+      out.set(value,written)
+      written+=value.length
+    }
+  }finally{await data.cancel()}
+  if(written!==out.length)throw Error('Incomplete numerical tile')
+  return (x,y)=>{
+    if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||x>=w||y<0||y>=h)
+      throw Error('Choose a pixel in the loaded tile')
+    return photoValue(out,9*(y*w+x))
+  }
+}
+
 export function paintBodySources(out,packed,mask){
   if(packed.length!==out.length||out.length%4||!Number.isInteger(mask)||mask<0||mask>1023)
     throw Error('Invalid source mask')

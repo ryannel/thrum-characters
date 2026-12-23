@@ -28,7 +28,7 @@ def foreground(mask,repeated=True):
 
 
 def export(home,mask,out,missing,stats):
-    stats.update(image=photo.PHOTO,outline=photo.MASK if np.array_equal(mask,photo.source()) else photo.TRACED,
+    stats.update(image=photo.PHOTO,outline=photo.outline_id(mask),
                  samples=photo.SAMPLES,grid=list(photo.SIZE),visible=int(mask.sum()),extended=int(missing.sum()),
                  units="metres",positive="toward camera",transform=[SCALE,BIAS],range=[-LIMIT,LIMIT],
                  zero=32768,metresPerStep=LIMIT/32767)
@@ -109,7 +109,9 @@ def project(field,calibration,x,y):
 
 
 def compose(home,mask,key):
-    ref = foreground(mask)
+    # Keep the original calibration when changing the prediction support.
+    prior = photo.traced() if key=="adaptive" else mask
+    ref = foreground(prior)
     spec,records = photo.measures("pointmap")
     out = blank(home,"depth",mask,channels=1)
     total = np.zeros_like(mask,dtype="f")
@@ -122,9 +124,11 @@ def compose(home,mask,key):
         field = fresh(mask,name,spec,records,"pointmap")
         box = field.box
         px = (box[2]-box[0])/field.mass.shape[1]
-        cal,meta = calibrate(ref,field,adjust=key!="nested",spacing={"short":80.,"long":256.}.get(key,144.))
-        if key in ("period","short","long"):
-            field,meta["carrier"] = period.adjust(field)
+        calibration = field if mask is prior else fresh(prior,name,spec,records,"pointmap")
+        spacing = {"short":80.,"long":256.}.get(key,144.)
+        cal,meta = calibrate(ref,calibration,adjust=key!="nested",spacing=spacing)
+        if key in ("period","short","long","adaptive"):
+            field,meta["carrier"] = period.adjust(field,adaptive=key=="adaptive")
         for x,y in batches(mask,box):
             value,mass = project(field,cal,x,y)
             weight = priority(x,y,box)*mosaic.smoothstep(mass*3.)*(2./px)**2
@@ -154,12 +158,14 @@ def compose(home,mask,key):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("method",choices=("body","basic","nested","balanced","period","short","long"))
+    cli.add_argument("method",choices=("body","basic","nested","balanced","period","short","long","adaptive"))
     args = cli.parse_args()
     cv2.setNumThreads(1)
     start = time.monotonic()
     key = args.method
     mask = photo.source() if key in ("body","basic","nested") else photo.traced()
+    if key=="adaptive":
+        mask = photo.checked_outline()
     home = OUT/key
     home.mkdir(exist_ok=True,parents=True)
     if key in ("body","basic"):

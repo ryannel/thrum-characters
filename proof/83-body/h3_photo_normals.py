@@ -80,7 +80,7 @@ def base_map(mask,home,*,full=False):
 
 def export(home,mask,out,missing,stats):
     stats["image"] = photo.PHOTO
-    stats["outline"] = photo.MASK if np.array_equal(mask,photo.source()) else photo.TRACED
+    stats["outline"] = photo.outline_id(mask)
     stats["samples"] = photo.SAMPLES
     stats["grid"] = list(photo.SIZE)
     stats["visible"] = int(mask.sum())

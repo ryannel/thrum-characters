@@ -11,17 +11,21 @@ from h3_photo_normals import fit, blank, export
 METHODS = ("nested","balanced")
 
 
+def window(mask,name,row,spec,records):
+    fields = [fresh(mask,name,spec,records)]
+    if row["level"]=="part":
+        fields.append(fresh(mask,name+"_flip",spec,records))
+    elif row["level"]=="anchor":
+        fields.append(standard(mask,name))
+    return fields
+
+
 def views(mask,base,spec,records):
     """Use a stable order even if the transfer manifest was sorted differently."""
     for name,row in sorted(spec["windows"].items()):
         if row["reserve"]:
             continue
-        members = [fresh(mask,name,spec,records)]
-        if row["level"]=="part":
-            members.append(fresh(mask,name+"_flip",spec,records))
-        elif row["level"]=="anchor":
-            members.append(standard(mask,name))
-        yield name,row,members
+        yield name,row,window(mask,name,row,spec,records)
 
 
 def priority(x,y,box):

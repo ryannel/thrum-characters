@@ -1,6 +1,44 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {photoQuery,decodeSamples,photoValue} from '../proof/82-references/state.js'
+import {deflateSync} from 'node:zlib'
+test('a map shortcut expands to a complete comparison before a pixel is shared',()=>{
+  const geometry='1'.repeat(64), a='2'.repeat(64), source='3'.repeat(64)
+  const menu={schema:1,methods:[a],source}
+  const view=parse(photoQuery('?fields='+geometry+'&region=Face',menu))
+  assert.equal(view.person,'orla')
+  assert.equal(view.a,a)
+  assert.equal(view.b,a)
+  assert.equal(view.l,'normal')
+  assert.equal(view.r,'depth')
+  assert.equal(view.region,'Face')
+  assert.equal(view.geometry,geometry)
+  const saved=url({...view,l:'colour',r:'agreement',mx:111,my:222,on:'a'})
+  assert.equal(parse(saved).r,'agreement')
+  assert.equal(parse(saved).l,'colour')
+  assert.equal(parse(saved).mx,111)
+  assert.equal(parse(saved).geometry,geometry)
+  assert.equal(photoQuery(saved,null),saved)
+  for(const id of ['bad',geometry+'&orbit='+geometry,geometry+'&a='+a])
+    assert.throws(()=>photoQuery('?fields='+id,menu))
+})
+test('numeric samples reproduce signed 16-bit directions and height, with a distinct background',async()=>{
+  const bytes=new Uint8Array(27)
+  const values=new DataView(bytes.buffer)
+  for(const [i,t] of [1,32768,32768,65535].entries())values.setUint16(9+2*i,t,true)
+  bytes[17]=12
+  const packed={width:3,height:1,bytes:deflateSync(bytes).toString('base64')}
+  const read=await decodeSamples(packed)
+  assert.deepEqual(read(1,0),{normal:[-1,0,0],mm:250,leading:12})
+  assert.deepEqual(photoValue(bytes.subarray(9)),read(1,0))
+  assert.equal(read(2,0),null)
+  assert.throws(()=>read(-1,0))
+  assert.throws(()=>read(1.5,0))
+  values.setUint16(15,0,true)
+  assert.throws(()=>photoValue(bytes,9))
+  for(const width of [1,4,0,-1,257])await assert.rejects(decodeSamples({...packed,width}))
+})
 import {faceComparison,geometryKeys} from '../proof/82-references/state.js'
 test('one photograph can switch geometry methods without losing the comparison or mark',()=>{
   const a='1'.repeat(64),b='2'.repeat(64),source='3'.repeat(64),geometry='4'.repeat(64)

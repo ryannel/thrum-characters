@@ -1,5 +1,7 @@
 # Orla • individual cameras after sign-off
 
+23 December 2026 · [Review the current pair](http://127.0.0.1:5204/references/?fields=3575c3b8f9025fef220c37d7fb327f3711b697f887001ca3314d2a6b26222690) · [Front-map files, method and replay](PHOTO-FRONT.md). Run `h3_photo_finish.py --check` offline. Examine **Photo + normals**, **Photo + depth** and **Differences** at the same mark. Use `front/2d04e120df790434` for the checked 16-bit and float maps. The earlier baseline clips a foot. Leave the sculpt and all other cameras paused.
+
 23 December 2026 · [Composite study](PHOTO-MAPS.md). `h3_photo_replay.py --rebuild --check` reproduces the single-photo comparisons offline. Use `balanced/normal.npy` and `period/depth.npy` for the direct composite baseline. Inspect depth slopes at finger contacts and across blue edges. The views and sculpt remain unlocked.
 
 23 December 2026 · [Single-photo capture](PHOTO-BATCH.md) · [Depth check](http://127.0.0.1:5204/references/?person=orla&geometry=a67cb17c4d7402f2dd0f617c1415fc9edbf4b50d44dfe3cdf335a2e650a0baaf&a=e957274a2c24abeecbd2e5b91ed9182ae33b382f0bc174ed578168943f0bb9aa&b=cadb7562bf5acb8bfe85bf0e3881351fbe9f8b0c93453fbbe3fe0dbfffd089e4&region=Fit&l=slope&r=slope&native=1&x=0.00165323&X=0.00165323&y=-0.39901845&Y=-0.39901845&z=1.15&Z=1.15). Use the verified 33 window pairs under `feather48/mosaic`. No new generation or pod is needed. The front is still open.

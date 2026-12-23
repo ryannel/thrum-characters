@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image
 
 from h3_publish import bank, URL
-from h3_photo_maps import (BASE, HERE, OUT, PHOTO, SAMPLES, SIZE, MASK, TRACED, traced, batches, sha,
+from h3_photo_maps import (PERIMETER, checked_outline, BASE, HERE, OUT, PHOTO, SAMPLES, SIZE, MASK, TRACED, traced, batches, sha,
                            source, read, write_report)
 from h3_nano_pair_maps import SIGNED
 from depth.section import Portrait
@@ -27,12 +27,12 @@ def slope_display(cache,home,mask):
     return bank.image(cache,rgb)
 
 TITLES = {"body":"Full frame","basic":"Six close-ups","nested":"28 windows","balanced":"Matched close-ups","context":"Selected torso",
-          "balanced-rim":"Edge estimate","context-rim":"Torso estimate","balanced-broad":"Wide estimate","context-broad":"Wide torso estimate","period":"Depth pattern check"}
+          "adaptive":"Local pattern","traced":"Photo outline","balanced-rim":"Edge estimate","context-rim":"Torso estimate","balanced-broad":"Wide estimate","context-broad":"Wide torso estimate","period":"Depth pattern check"}
 
 
 def publish(cache,root,mask,key,signal):
     info = read(root/(signal+".json"))
-    if (info["image"]!=PHOTO or info["outline"]!=(MASK if key in ("body","basic","nested") else TRACED) or info["samples"]!=SAMPLES or
+    if (info["image"]!=PHOTO or info["outline"]!=(MASK if key in ("body","basic","nested") else PERIMETER if key in ("traced","adaptive") else TRACED) or info["samples"]!=SAMPLES or
             info["grid"]!=list(SIZE) or info["visible"]!=int(mask.sum()) or
             sha(root/(signal+".npy"))!=info["field"] or sha(root/(signal+"16.png"))!=info["png"]):
         raise ValueError("Check float data and native display")
@@ -53,7 +53,7 @@ def publish(cache,root,mask,key,signal):
 def view(cache,mask,key,signals):
     home = OUT/key
     if key not in ("body","basic","nested"):
-        mask = traced()
+        mask = checked_outline() if key in ("traced","adaptive") else traced()
     src = read(HERE/"feather-evidence.json")
     metrics = src["metrics"]
     colour = cache.blob((BASE/"image.png").read_bytes(),"png")
@@ -65,7 +65,7 @@ def view(cache,mask,key,signals):
     name = TITLES[key]
     layers,stats = {},{}
     for signal in signals:
-        root = OUT/"balanced" if key=="period" and signal=="normal" else home
+        root = OUT/{"period":"balanced","adaptive":"traced"}.get(key,key) if signal=="normal" else home
         layers[signal],stats[signal] = publish(cache,root,mask,key,signal)
     if "depth" in signals:
         layers["slope"] = slope_display(cache,home,mask)
@@ -77,11 +77,15 @@ def view(cache,mask,key,signals):
             "balanced-broad":"An inferred correction based on the observed change on either side of the upper edges. Check the broader shape.",
             "context-broad":"Test the same wider response on a single torso window. Treat affected directions as inferred.",
             "context-rim":"Test the same correction on the selected torso prediction. Unverified near the boundaries.",
+            "adaptive":"The strength of the four-cell pattern is measured locally from translated reads.",
+            "traced":"Re-read the original predictions at the outside of the foot and in the gap between the legs. Retain the prior calibrations.",
             "period":"Matched close-ups. The repeated detector pattern is measured on its own grid.",
             "context":"Use the complete upper-body crop that caused the fewest sharp turns across both colour boundaries. The lower cover stays under review."}[key]
     desc = note+" The silhouette comes from the full-size colour reference. The directions use camera right, up and towards the eye. Local cameras use one rotation per window and a gradual change of weight near the frame."
     if "depth" in signals:
         note += " "+dict(body="One depth observation.",basic="Four readings on the full frame.",
+                         adaptive="Compare slope repeatability at contours, lids and contacts.",
+                         traced="Both fields use the checked colour outline.",
                          period="Subtract just the four-pixel diagonal component in the depth readings.",
                          nested="One scale and offset for each of the 28 depth windows.",
                          balanced="Each depth crop matches the broad shape of the full frame before blending.")[key]
@@ -104,7 +108,10 @@ def build(methods,signals):
     keys = {k:view(cache,mask,k,signals) for k in methods}
     menu = dict(schema=1,source=PHOTO,methods=list(keys.values()))
     index = Path(cache.blob(bank.encode(menu),"json")).stem
-    return dict(schema=1,photo=PHOTO,outline=MASK if all(k in ("body","basic","nested") for k in keys) else TRACED,menu=index,keys=keys)
+    outline = MASK if all(k in ("body","basic","nested") for k in keys) else TRACED
+    if all(k in ("traced","adaptive") for k in keys):
+        outline = PERIMETER
+    return dict(schema=1,photo=PHOTO,outline=outline,menu=index,keys=keys)
 
 
 if __name__=="__main__":

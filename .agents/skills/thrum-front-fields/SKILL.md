@@ -7,6 +7,12 @@ description: Diagnose depth, normals or a first hollow sculpt in Thrum. Use to d
 
 Keep the approved, covered exposure fixed. Confirm its digest, native dimensions and orientation. Start from the [front evidence and replay](../../../proof/83-body/FRONT.md) and [handoff](../../../proof/83-body/HANDOFF.md). Pin the test fields and camera before trying another measurement. Leave other views and holdouts out of a front-only fit.
 
+## Start from the verified pair
+
+For Orla’s revised front open [Front maps](../../../proof/83-body/PHOTO-FRONT.md). Use `h3_photo_finish.py --check` on the saved bundle. Add `--rebuild` for the full offline replay. Inspect the same photo point in **Full frame only** and **Composite**, then compare each intervening change. Verify the 16-bit downloads against the frozen manifest. Reserve the previous `balanced` and `period` pair for comparisons, since the first mask clips the foot.
+
+Check repeated depth derivatives on disjoint shifts and report the 25-pixel boundary band separately. Use the actual lens and every valid ray for the final slope comparison. Treat a jump repeated at the same finger crossing in two crops as evidence of a possible occlusion. Inspect the jump on both sides before assuming noise or cutting the surface. Both estimators can react to colour on the same exposure. Keep those responses visible and document any inferred alternatives separately.
+
 ## Compare alternatives
 
 For [one high-resolution photo](../../../proof/83-body/PHOTO-MAPS.md), run `h3_photo_replay.py --check` first. Use `--rebuild --check` for a fresh offline composite. Compare signed heights and independently measured directions. Keep a wider crop out of each fit. Try repeated translations before diagnosing a periodic diagonal as anatomy. Evaluate local depth change on disjoint offsets, measure held chord gain as well as cosine, and check the whole 25-pixel boundary band. A tighter fit to the body can improve window agreement while making that band worse. Do not equate JPEG or PNG dimensions with sensor resolution.

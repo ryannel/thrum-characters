@@ -81,7 +81,7 @@ def verified(key,signal):
 
 
 def compare(methods,normal):
-    mask = photo.traced()
+    mask = photo.checked_outline() if normal=="traced" else photo.traced()
     values = {k:verified(k,"depth") for k in methods}
     scores = assess(mask,values)
     checks = concordance(mask,verified(normal,"normal"),values)

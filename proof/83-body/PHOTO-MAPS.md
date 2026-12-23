@@ -1,5 +1,7 @@
 # Two independent maps from one covered front
 
+For the current maps use [Front maps](PHOTO-FRONT.md). The comparisons below preserve the first outline and the original depth correction.
+
 23 December 2026 · [First full-body pair](http://127.0.0.1:5204/references/?person=orla&geometry=aa0834a11772804e222ea73c7924c858c8036e02bbd63d0e80b9f54253d1eee2&a=e957274a2c24abeecbd2e5b91ed9182ae33b382f0bc174ed578168943f0bb9aa&b=e957274a2c24abeecbd2e5b91ed9182ae33b382f0bc174ed578168943f0bb9aa&region=Fit&l=normal&r=depth) · [The four finger gaps](http://127.0.0.1:5204/references/?person=orla&geometry=b59299c5ad6726c029bebc09c978d4ac67fb703639294f9770a136cbc333c634&a=b7d6fa67a599c3fbbe8e3e48735e7982598615fff239ea42cedaf38417f6872c&b=0903aadb9a5fa129730c5985f612e22076858fedbdbd7da962aa0a711f6b38ff&region=Fit&l=normal&r=normal&native=1&x=0.28411909&X=0.28411909&y=-0.09541489&Y=-0.09541489&z=2.4&Z=2.4) · [Depth slopes before and after the periodic correction](http://127.0.0.1:5204/references/?person=orla&geometry=a67cb17c4d7402f2dd0f617c1415fc9edbf4b50d44dfe3cdf335a2e650a0baaf&a=e957274a2c24abeecbd2e5b91ed9182ae33b382f0bc174ed578168943f0bb9aa&b=cadb7562bf5acb8bfe85bf0e3881351fbe9f8b0c93453fbbe3fe0dbfffd089e4&region=Fit&l=slope&r=slope&native=1&x=0.00165323&X=0.00165323&y=-0.39901845&Y=-0.39901845&z=1.15&Z=1.15)
 
 The [capture receipt](PHOTO-BATCH.md) fixes the private colour source, model

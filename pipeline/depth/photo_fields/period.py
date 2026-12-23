@@ -22,7 +22,7 @@ def carrier(shape):
     return tuple(np.asarray(q,dtype=float)[phase] for q in ([1,0,-1,0],[0,1,0,-1]))
 
 
-def fit(z,raw,support,*,pitch=16):
+def fit(z,raw,support,*,pitch=16,adaptive=False):
     """Least squares amplitude of the decoder carrier from complete 2 × 2 cells.
 
     For sin/cos(pi/2 * (x-y)) the forward mixed difference is twice the
@@ -43,16 +43,33 @@ def fit(z,raw,support,*,pitch=16):
     first = np.percentile(abs(single[live]),90)
     if first<max(4*cap,1.e-10):
         raise ValueError("No substantial change at the detector period")
+    def square(q,k):
+        return cv2.boxFilter(q.astype(float),-1,(k,k),normalize=False,borderType=cv2.BORDER_CONSTANT)
+    def window(q):
+        if adaptive:
+            # Triangular weighting of detector phase measurements only.
+            # Two four-cell sums have the mass of one 8 × 8 sum after /4.
+            return square(square(q,4),4)/4.
+        return square(q,pitch)
+
+    ceiling = 2.*cap
+    if adaptive:
+        if pitch!=8:
+            raise ValueError("The adaptive response was verified at eight detector cells")
+        # Estimate local carrier strength from the difference between
+        # repeated measurements. Relief shared by those reads cancels.
+        power = np.where(live,np.minimum(abs(single-d),first*3.)**2,0.)
+        local = np.sqrt(np.maximum(0.,square(power,pitch)))/pitch
+        ceiling = np.maximum(ceiling,.12*local)
+    clipped = np.clip(d,-ceiling,ceiling)
     delta = np.zeros_like(z,dtype=float)
     for basis in carrier(z.shape):
         a = basis[:-1,:-1]
         phases = []
         for sign in (-1,1):
             use = live&(a==sign)
-            def window(q):
-                return cv2.boxFilter(q.astype(float),-1,(pitch,pitch),normalize=False,borderType=cv2.BORDER_CONSTANT)
             mass = window(use)
-            value = window(np.where(use,np.clip(d,-cap*2.,cap*2.),0.))
+            value = window(np.where(use,clipped,0.))
             phases.append((value/np.maximum(mass,1.),mass))
         strength = (phases[1][0]-phases[0][0])*.25
         weight = np.minimum(phases[0][1],phases[1][1])/(pitch**2/4)

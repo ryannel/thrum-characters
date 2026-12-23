@@ -34,6 +34,29 @@ def traced():
     return result
 
 
+PERIMETER = "3ee46e83cba4dddb3ed5ea65a234f8ab56373284095e833603165b806bda1d4b"
+
+
+def checked_outline():
+    path = OUT/"perimeter/outline.png"
+    if sha(path)!=PERIMETER:
+        raise ValueError("Check colour-supported contour")
+    with Image.open(path) as image:
+        if image.mode!="L" or image.size!=SIZE:
+            raise ValueError("Wrong perimeter")
+        return np.asarray(image)>=128
+
+
+def outline_id(mask):
+    if np.array_equal(mask,source()):
+        return MASK
+    if np.array_equal(mask,traced()):
+        return TRACED
+    if np.array_equal(mask,checked_outline()):
+        return PERIMETER
+    raise ValueError("Unknown observation grid")
+
+
 def source():
     maskfile = HOME/"review"/(MASK+".png")
     if (sha(maskfile)!=MASK or sha(BASE/"image.png")!=PHOTO or sha(BASE/"fields.npz")!=FIELDS or

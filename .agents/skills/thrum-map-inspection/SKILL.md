@@ -7,6 +7,12 @@ description: Inspect Thrum photographs, silhouettes, depth, normals and first-hi
 
 Start at the exact shared viewer link, including the build, camera and mark. Save that URL before touching a control. For a new capture, pin the exposure, raw arrays, model revision, camera, grids and crop origins. Work offline. Keep the approved images unchanged.
 
+## When reviewing the two photo maps
+
+For Orla use [Front maps](../../../proof/83-body/PHOTO-FRONT.md). Run `THRUM_OFFLINE=1 .venv/bin/python proof/83-body/h3_photo_finish.py --check` to verify the frozen maps and numerical inspector. Use **Inspect a pixel** on the photo or either map. Switch stages and layers, then **Copy link** and reopen. Check both panels and a quiet control on nearby skin. A missing derivative neighbour can leave a valid direction and height. Preserve that distinction.
+
+Measure the whole silhouette after checking components. On the neutral Orla photo [perimeter.py](../../../pipeline/depth/photo_fields/perimeter.py) flags a 7 × 7 RGB range with vector length below 23. Inspect runs of 12 or more weak positions separated by at most eight contour steps. Tune these thresholds against visible edges for a different background. Look for an actual colour transition sustained on adjacent lines before moving a mask. Show both additions and removals, never extend the geometry by copying the nearest pixel. Compare the marked extremity before and after the correction. A single connected silhouette missed a 55-pixel notch in Orla’s foot.
+
 ## Before the fit
 
 For a returned H3 bundle run this from the repository root, substituting the folder that contains `fields.json`, `fields.npz` and `image.png`.

@@ -2,7 +2,7 @@ import {editionIndex,edgeQuery,bodySampleQuery,patchQuery,groups,chapters,paired
 import {nativeSampleQuery,comparePrompts,rearComparison,paintBodySources,jointWindow,regionChannel,footStudy,lockCounts,lockStep} from './state.js'
 const nativeReports=new Map()
 let bodyReview
-import {faceComparison,geometryKeys} from './state.js'
+import {faceComparison,geometryKeys,photoQuery,decodeSamples} from './state.js'
 let poseChoices,faceStudy,geometryChoices
 const $=id=>document.getElementById(id)
 const names=['a','b'],angles=['u','v'],channels=['l','r']
@@ -306,7 +306,7 @@ function draw(){
     }else ctx.drawImage(p.image,0,0)
     showWindows(ctx,p,ratio*v.scale)
     showOpening(ctx,p,i,v.scale)
-    p.dot.hidden=s.on!==names[i]
+    p.dot.hidden=rows[i].geometryStudy?.delivery?!s.on:s.on!==names[i]
     if(!p.dot.hidden){
       p.dot.style.left=v.left+(s.mx+.5)*v.sx+'px'
       p.dot.style.top=v.top+(s.my+.5)*v.scale+'px'
@@ -380,6 +380,10 @@ function draw(){
       const shown=camera.search?.angle
       label.push(shown?'Fit '+shown.join('° / ')+'°':'Nominal '+camera.angle[0]+'°')
     }
+    if(rows[i].geometryStudy?.delivery){
+      label.splice(2,Infinity,mapLabel(i))
+      mapReading(i)
+    }
     p.get('.readout').textContent=label.join(' · ')
   }
   patchEvidence()
@@ -413,7 +417,7 @@ function setup(i){
   const front=rows.findIndex(r=>r.scanFront)
   if(geometryChoices){
     options(get('.pick'),Object.entries(geometryChoices),s[names[i]],key=>{
-      clear()
+      if(!rows[i].geometryStudy?.delivery)clear()
       const state={...s,[names[i]]:key,prompts:null}
       if(s[channels[i]]==='patch')state[channels[i]]='normal'
       navigate(state)
@@ -831,7 +835,127 @@ function showDrive(tabs){
   }
   promptButton(tabs,'Inputs + prompt')
 }
+const photoMenu='3575c3b8f9025fef220c37d7fb327f3711b697f887001ca3314d2a6b26222690'
+const photoSamples=new Map()
+const fields={colour:'Photo',normal:'Normals',depth:'Depth',slope:'Slopes of depth',
+  agreement:'Angular difference',outline:'Outline changes'}
+const fieldNotes={
+  colour:'The original 5,632 × 8,448 photo fixes the camera and outline.',
+  normal:'RGB gives the direction facing right, up and toward the camera.',
+  depth:'Lighter is nearer. The scale assumes a height of 1.71 m.',
+  slope:'Slopes show the local direction calculated from adjacent depths. Amber means a missing neighbour.',
+  agreement:'Direction mismatch between the predicted normals and depth slopes. Dark teal ≤ 5°, mint ≤ 10°, amber ≤ 25°, red above 25°, purple where a neighbour is missing.',
+  outline:'Teal remains. Pink marks 266 backdrop pixels removed from the earlier outline at four finger gaps. No pixels were added.'
+}
+function mapLabel(i) {
+  const ch=s[channels[i]],d=rows[i].geometryStudy.delivery
+  if(ch==='colour')return 'Original photo'
+  if(ch==='agreement')return 'Predicted vs depth-derived directions'
+  if(ch==='outline')return d.changes?'Restored '+d.changes.added.toLocaleString()+' · Removed '+d.changes.removed.toLocaleString():'Pink · removed backdrop'
+  if(ch==='slope')return 'Calculated from adjacent depths'
+  if(ch==='depth')return d.id==='joined'?'Before diagonal correction':'Brighter is closer'
+  return d.id==='body'?'Single prediction on photo grid':'28 windows · camera space'
+}
+function mapDownload(i) {
+  const link=panels[i].get('a'), ch=s[channels[i]], d=rows[i].geometryStudy.delivery
+  const key=ch==='slope'?'depth':ch
+  const data=d.downloads[key]
+  const file=data||frame(i).images[ch]
+  if(!/^[a-f0-9]{64}\.png$/.test(file))throw Error('Missing native map')
+  link.removeAttribute('target')
+  link.href='data/'+file
+  link.download='orla-front-'+d.id+'-'+(data?key+'16':ch)+'.png'
+  link.textContent=(data?ch==='slope'?'Depth 16':'16-bit':'PNG')+' ↓'
+  link.title='Download '+(data?'16-bit ':'')+fields[data?key:ch].toLowerCase()+' · 5,632 × 8,448'
+  link.setAttribute('aria-label',link.title)
+}
+function mapReading(i) {
+  const p=panels[i],d=rows[i].geometryStudy.delivery,box=p.get('.windows')
+  const {step,tiles,windows}=d.pixels
+  const x=s.mx, y=s.my
+  box.hidden=!s.on
+  if(!s.on){p.mapMark=null;return}
+  const mark=x+','+y
+  if(p.mapMark===mark)return
+  p.mapMark=mark
+  const tile=tiles[Math.floor(x/step)+','+Math.floor(y/step)]
+  const empty='Outside the silhouette'
+  if(!tile){box.textContent=empty;return}
+  if(!/^[a-f0-9]{64}\.json$/.test(tile))throw Error('Missing numerical tile')
+  box.textContent='Reading 16-bit maps…'
+  if(!photoSamples.has(tile)){
+    if(photoSamples.size>=8)photoSamples.delete(photoSamples.keys().next().value)
+    photoSamples.set(tile,json('data/'+tile).then(decodeSamples))
+  }
+  photoSamples.get(tile).then(read=>{
+    if(p.mapMark!==mark)return
+    const v=read(x%step,y%step)
+    if(!v){box.textContent=empty;return}
+    const n=v.normal.map(t=>t.toFixed(3)).join(', ')
+    const src=windows[v.leading]
+    const window=src?.replace(/([a-z])([0-9])$/,'$1 $2').replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase()
+    const origin=window?' · Main crop '+window:''
+    box.textContent='Normal ('+n+') · Depth '+v.mm.toFixed(3)+' mm'+origin
+    box.title='Decoded from the 16-bit files. Positive height is closer.'+(src?' The last label is the most heavily weighted normal window.':'')
+  }).catch(()=>{
+    if(p.mapMark===mark)box.textContent='Pixel unavailable. Open the 16-bit file to check this sample.'
+    photoSamples.delete(tile)
+  })
+}
+function showPhotoMaps(tabs){
+  document.body.classList.add('photoMaps')
+  $('verdict').textContent='Orla · Front maps'
+  $('budget').textContent='One photo · 5,632 × 8,448'
+  $('sync').hidden=true
+  $('mark').textContent='Inspect a pixel'
+  $('mark').title='Click a point to read its normal and depth in both panels. Copy link keeps the pixel and both views.'
+  $('prompts').setAttribute('aria-label','How the maps were made')
+  $('foot').firstElementChild.textContent='Drag to pan · Wheel to zoom · Shift for one side'
+  const modes=[['Photo + normals','colour','normal'],['Photo + depth','colour','depth'],
+               ['Both maps','normal','depth'],['Check slopes','normal','slope'],['Differences','colour','agreement']]
+  for(const [text,l,r] of modes)button(tabs,text,()=>{
+    Object.assign(s,{l,r})
+    update().catch(fail)
+  },s.l===l&&s.r===r)
+  for(const [i,p] of panels.entries()){
+    p.get('.view').hidden=true
+    p.get('.pick').setAttribute('aria-label',panelLabel(i)+' stage')
+    p.get('.channel').setAttribute('aria-label',panelLabel(i)+' layer')
+    p.get('.pick').title='Choose the stage of processing to inspect'
+    p.get('.channel').title='Choose the image or diagnostic to display'
+    mapDownload(i)
+  }
+  const main=$('prompts')
+  main.replaceChildren()
+  for(const [i,row] of rows.entries()){
+    if(i&&s.a===s.b)continue
+    const article=document.createElement('article')
+    const name=document.createElement('strong')
+    name.textContent=row.h3Study
+    const info=document.createElement('p')
+    info.textContent=frame(i).study.prompt
+    const record=document.createElement('a')
+    record.textContent='Measurement record ↗'
+    record.href='data/'+s[names[i]]+'.json'
+    record.target='_blank'
+    record.rel='noopener'
+    article.append(name,info,record)
+    main.append(article)
+  }
+  promptButton(tabs,'Method')
+  const active=new Set([s.l,s.r])
+  $('topic').textContent=s.a===s.b?rows[0].h3Study:rows.map(r=>r.h3Study).join(' vs ')
+  const notes=[...active].filter(k=>k!=='colour'||active.size===1).map(k=>fieldNotes[k])
+  if(s.a===s.b&&!active.has('outline')&&!active.has('agreement'))notes.push(frame(0).note)
+  else if(active.has('outline')&&rows.every(r=>r.geometryStudy.delivery.changes)){
+    notes[notes.indexOf(fieldNotes.outline)]='Teal is the original silhouette. Gold restores visible foot pixels. Pink removes backdrop at the finger gaps and between the legs. Each panel compares its stage with the original outline.'
+  }
+  else if(s.a!==s.b&&active.size===1&&s.l==='normal'&&rows[0].stats.normal.field===rows[1].stats.normal.field)
+    notes.push('These normals are identical. Only the depth changed.')
+  $('reason').textContent=notes.join(' ')
+}
 function showGeometry(tabs){
+  if(rows.every(r=>r.geometryStudy?.delivery))return showPhotoMaps(tabs)
   $('budget').textContent='Orla · same front · predicted geometry'
   const registered=rows.every(r=>r.geometryStudy.registration)
   const views=registered?[['Photo','colour','matchedGap'],['Matched grid','matchedGap','matchedGap'],
@@ -1518,6 +1642,7 @@ async function update(){
     if(row.scanPose)Object.assign(channelLabels,{colour:'Arm overlap',guide:'Grey guide',baseTen:'Original 10',tiltTen:'Tilted 10',tiltTwelve:'Tilted 12'})
     if(row.scanFront)Object.assign(channelLabels,{guide:'Pose input',deviation:'Stock body difference'})
     if(row.geometryStudy)Object.assign(channelLabels,{slope:'Depth slopes',normal:'Normals',depth:'Relative depth',patch:'Patch boundaries'})
+    if(row.geometryStudy?.delivery)Object.assign(channelLabels,fields)
     if(row.geometryStudy?.registration)Object.assign(channelLabels,{matchedGap:'Matched grid',directGap:'Direct fit',pathGap:'Resize effect'})
     if(row.drive){
       channelLabels.guide='Pose guide'
@@ -2098,6 +2223,7 @@ function menu(current){
     if(selected)link.setAttribute('aria-current','page')
     $(group+'Links').append(link)
   }
+  if(catalog.orla?.['h3-orbitSelected']||s.geometry===photoMenu)studyLink('work','Orla · Front maps',{fields:photoMenu},s.geometry===photoMenu)
   const entry=catalog.orla?.['h3-orbitSelected']
   const study=entry?.locks||entry?.ground||entry?.results
   if(study)studyLink('work','Orla · View count',{orbit:study},s.orbit===study)
@@ -2390,9 +2516,15 @@ async function showLooks(current){
 
 async function start(){
   archive=await json('catalog.json')
-  s=parse(location.search)
+  let query=location.search
+  const menuKey=new URLSearchParams(query).get('fields')
+  if(menuKey!==null){
+    if(!/^[a-f0-9]{64}$/.test(menuKey))throw Error('Invalid front map index')
+    query=photoQuery(query,await json('data/'+menuKey+'.json'))
+  }
+  s=parse(query)
   setEdition(s.edition)
-  const requested=new URLSearchParams(location.search)
+  const requested=new URLSearchParams(query)
   const defaultsForLink=values=>{
     for(const [k,v] of Object.entries(values))if(!requested.has(k))s[k]=v
   }
