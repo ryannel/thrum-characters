@@ -231,7 +231,7 @@ def verify(browser):
             go("#detailsOpen")
         go('#inspectTabs button[data-panel="section"]')
         assert p.locator(".sectionChart").is_visible()
-        if menu["file"] in ("offset-study","native-study"):
+        if menu["file"] in ("offset-study","native-study","gap-study"):
             p.get_by_role("button",name="Check passes",exact=True).click()
             ready()
             assert state()["cut"].startswith("pairs-")
@@ -317,6 +317,36 @@ def verify(browser):
             go('button:text-is("Check trial edge on photo")')
             assert state()["edge"]=="contour" and "before" not in state()
             print("Matched the offline GLB rasteriser, reopened the trial and verified reversible changed pixels",flush=True)
+        if menu["file"]=="gap-study":
+            a,b=5260,3476
+            u,v=(a+.5)/5632,(b+.5)/8448
+            camera_view=f"&region=hand1&z=40&x={u-.5}&y={v-.5}"
+            p.goto(address+camera_view+f"&mx={u}&my={v}&edge=difference&panel=details")
+            ready()
+            p.get_by_text("Removed inside mask",exact=True).wait_for()
+            copy()
+            p.get_by_text("Removed inside mask",exact=True).wait_for()
+            close()
+            p.goto(address+camera_view)
+            ready()
+            original=pixels()
+            go("#detailsOpen")
+            p.get_by_label("Outline",exact=True).select_option("difference")
+            ready()
+            close()
+            rgb=pixels()[:,:,::-1]
+            assert ((rgb[:,:,0]>241)&(rgb[:,:,1]<110)&(rgb[:,:,2]>129)).any()
+            go("#clearLayer")
+            np.testing.assert_array_equal(pixels(),original)
+            for name,lost in (("gap-study",0),("gap-colour",2)):
+                check=json.loads((root/(name+".json")).read_bytes())
+                url=address.replace(pin["report"],check["report"])+camera_view
+                p.goto(url+"&before=1&versus=contour&panel=details")
+                ready()
+                p.get_by_text(f"{lost} of 1,125,101",exact=True).wait_for()
+                copy()
+                assert "Pinched finger gaps" in p.locator("#inspectBody").inner_text()
+            print("Marked a gap, checked both GLB comparisons and removed the overlay without changing the image",flush=True)
     finally:
         if errors:
             print(errors)

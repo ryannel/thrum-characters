@@ -394,6 +394,40 @@ export function checkInputs(m,mesh){
   }
 }
 
+// A trial may move inside the saved matte only at explicitly traced gaps.
+// Keep the original masks, sample counts and review links independent.
+export function contourCuts(fit,size){
+  const c=fit.contact,t=fit.topology
+  if(!c){
+    if(t)throw Error('Missing trial contact evidence')
+    return []
+  }
+  const int=n=>Number.isSafeInteger(n)&&n>=0
+  if(!fit.changes||!t||t.components!==1||t.nonmanifoldEdges!==0||
+     ![t.vertices,t.triangles,t.boundaryEdges,c.total].every(n=>int(n)&&n>0)||
+     !['keep','colour'].includes(c.choice)||!int(c.lost)||c.lost>c.total||
+     c.choice==='keep'&&c.lost||!Array.isArray(c.cells)||!c.cells.length||
+     !int(c.holes)||c.holes>c.cells.length)throw Error('Invalid trial contact evidence')
+  const [w,h]=size
+  const indices=[]
+  let scored=0
+  for(const entry of c.cells){
+    if(!['hand0','hand1'].includes(entry.region)||!Array.isArray(entry.xy)||entry.xy.length!==2||
+       entry.xy.some((x,i)=>!int(x)||x>=size[i])||!int(entry.pixels)||!int(entry.scored)||
+       !Array.isArray(entry.inside)||entry.inside.length>entry.pixels)
+      throw Error('Invalid hand opening')
+    scored+=entry.scored
+    for(const n of entry.inside){
+      if(!int(n)||n>=w*h||Math.hypot(n%w-entry.xy[0],Math.floor(n/w)-entry.xy[1])>5)
+        throw Error('Unexplained removal outside the opening')
+      indices.push(n)
+    }
+  }
+  if(scored!==c.lost||new Set(indices).size!==indices.length)
+    throw Error('Different scored or removed samples')
+  return indices.sort((a,b)=>a-b)
+}
+
 function checkNativeMaps(front,count){
   const m=front.nativeMaps,frames=front.pairs.fans[front.choice].crops
   if(m.photo!==front.sensors.source||m.samples!==front.samples||m.block!==96||
@@ -436,11 +470,15 @@ function checkNativeMaps(front,count){
          fit.locked!==m.inputs?.depth?.rim?.counts[1]||!count(fit.moved)||!fit.moved||
          !(/^[a-f0-9]{64}\.glb$/).test(fit.mesh)||fit.mesh===t.mesh||!digest(fit.paths)||
          front.order.includes('contour'))throw Error('Different contour trial or input grid')
+      const size=m.items.frame.box.slice(2)
+      const cuts=contourCuts(fit,size)
       for(const [name,region] of Object.entries(t.regions)){
         const q=fit.regions?.[name],r=region.commonErrors.sculpt
+        const [x,y,u,v]=region.box
+        const inside=cuts.filter(n=>n%size[0]>=x&&n%size[0]<u&&Math.floor(n/size[0])>=y&&Math.floor(n/size[0])<v).length
         if(!q||q.count!==region.common||q.prior!==r.inward+r.outward||
-           fit.changes&&(!count(q.inward)||!count(q.outward)||q.cutSubject||q.extendOutside||
-             q.after!==q.before-q.inward-q.outward)||
+           fit.changes&&(!count(q.inward)||!count(q.outward)||q.cutSubject!==inside||q.extendOutside||
+             q.inward<inside||q.after!==q.before-q.inward-q.outward+2*inside)||
            ![q.now,q.introduced,q.repaired].every(v=>count(v)&&v<=region.common)||
            q.now!==q.prior+q.introduced-q.repaired)throw Error('Invalid outline trial counts')
       }

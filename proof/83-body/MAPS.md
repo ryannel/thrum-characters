@@ -129,6 +129,39 @@ A miss is a crossing over two native pixels from the strongest clear local colou
 
 **Why keep it a trial.** Without floor protection the miss count at the floor rises from 225 to 258. A fit without a safety margin or grid checks gives 996 overall misses but removes 314 pixels inside the photo mask. The sharper outline alone is a poor criterion. A strong bend penalty raises neighbouring plane turns over 5° from 3,755 to 9,999. The conservative version brings that count to 3,680 and the shaded count from 804 to 806. Agreement with wider direction estimates is mixed. The more aggressive all-grid variant has 1,010 misses, but increases sharp contour turns from 4,664 to 4,746. The conservative version has 4,558. The current mask itself preserves four small enclosed background components where fingers meet. [Right-hand example](http://127.0.0.1:5204/sculpt/?walk=b08f6684f49593ad72bd6735743e05535545ea94186e04a8e060ea97283a45d5&run=hinges&step=1&region=hand1&x=0.4338600852272727&y=-0.08860085227272729&z=40&light=10) · [Raw normal field](http://127.0.0.1:5204/sculpt/?walk=b08f6684f49593ad72bd6735743e05535545ea94186e04a8e060ea97283a45d5&run=hinges&step=1&region=hand1&x=0.4338600852272727&y=-0.08860085227272729&z=40&light=10&source=normal&crop=1&backdrop=1&mode=normal) · [Original projection](http://127.0.0.1:5204/sculpt/?walk=b08f6684f49593ad72bd6735743e05535545ea94186e04a8e060ea97283a45d5&run=hinges&step=1&region=hand1&x=0.4338600852272727&y=-0.08860085227272729&z=40&light=10&edge=sculpt&mode=mask).
 
+## Checking the finger gaps
+
+23 December 2026 · [Marked pixel](http://127.0.0.1:5204/sculpt/?walk=050fc8520b8c0a016490843a99c70236421dded6b0f29805c483033f261dd44d&run=hinges&step=1&region=hand1&x=0.4340376420454546&y=-0.08848248106060608&z=40&light=10&mx=0.9340376420454546&my=0.4115175189393939&edge=difference&panel=details) · [Keep scoring samples](http://127.0.0.1:5204/sculpt/?walk=050fc8520b8c0a016490843a99c70236421dded6b0f29805c483033f261dd44d&run=hinges&step=1&region=hand1&x=0.41486150568181823&y=-0.08552320075757575&z=40&light=10&before=1&versus=contour&panel=details) · [Wider fourth cut](http://127.0.0.1:5204/sculpt/?walk=e92f8e813d992f14c643cd4cec708cdfbf8504bd9e4d262cd251335a486fcfa0&run=hinges&step=1&region=hand1&x=0.41486150568181823&y=-0.08552320075757575&z=40&light=10&before=1&versus=contour&panel=details)
+
+The [previous trial](#photo-contour-trial) checked every first hit on the working grid and every prior agreement with the photo mask. It still lost **133 covered samples** outside that mask. Comparing the complete projection on every original scoring grid found 131 on the body field and two on the right hand. A body-grid match alone missed these changes.
+
+The [updated trial](h3_gap_audit.py) also protects hits under the original scoring masks, including the parts outside the photo mask. Here is the full accounting. The grids overlap. These are sample counts, not independent observations.
+
+| Scoring grid | Selected | Already missed | Lost in prior trial | Newly lost with protection |
+| --- | ---: | ---: | ---: | ---: |
+| Body | 156,505 | 336 | 131 | 0 |
+| Head | 341,064 | 0 | 0 | 0 |
+| Image left hand | 147,199 | 0 | 0 | 0 |
+| Image right hand | 150,765 | 16 | 2 | 0 |
+| Foot 0 | 164,266 | 462 | 0 | 0 |
+| Foot 1 | 168,536 | 2,420 | 0 | 0 |
+| Total | 1,128,335 | 3,234 | 133 | 0 |
+
+All 623,891 measured first hits still have exactly the original triangle number and height. The **1,125,101** already covered scores keep a surface under their rays. This does not imply unchanged normals on the outer edge. The revised fit moves 6,358 unsupported outer vertices by up to 2.985 mm. Misses over two photo pixels fall from 3,009 to 1,332 of 35,878 (1,678 repaired, one new). The prior trial had 1,301. Preserving the extra scores costs 31 net crossings.
+
+**Four openings between fingers.** At each, an isolated background point meets the exterior diagonally. The existing surface has two separate banks at different depths but they coincide in projection. The original opacity mask also preserves these pinches. For a test confined to those four cells, the [cut](../../pipeline/depth/integration/aperture.py) requires a continuous path matching the nearby backing and contrast on both sides. Every affected pixel and sensor centre must also match the backing. Thresholds based on this exposure in [the recorded comparison](gap-audit.json) are a diagnostic. They do not prove depth or generalise to every backdrop.
+
+Intersecting individual triangles with a tapered opening keeps their surface planes. The export adds 16 points and 16 triangles across the four cells, replacing 40 unsupported diagonal positions. The largest triangle direction change from the local cut after float32 export is 0.114°. Geometry remains one open component with no folds, transverse intersections or nonmanifold edges. The helpers check the complete reloaded surface on all 14 registered grids as well as the original photo.
+
+| Gap check | Fewer covered photo pixels from the cuts | Of those, inside photo mask | Newly missed scoring samples | Remaining enclosed background islands at 5,632 × 8,448 |
+| --- | ---: | ---: | ---: | ---: |
+| Keep scoring samples | 15 | 6 | 0 | 1 of one pixel |
+| Wider fourth cut | 17 | 7 | 2 | 0 |
+
+The wider cut loses right-hand map pixels (463, 559) and (464, 559). Only the first is inside the photo mask. The narrower cut preserves both. The latter still leaves one enclosed pixel at photo resolution. The projected separation in the other cells is still narrower than the visible gap. Neither comparison changes a saved field, score mask or the selected hollow. No extra sample earns a pass.
+
+In **Inspect → Outline → Changed pixels**, blue shows removed coverage outside the photo mask, gold shows additions inside it and pink marks the explicitly checked removals inside the mask. Mark one and look at **Trial at this pixel**. Switch off the overlay to restore exactly the same image. **Inspect → Compare with → Photo contour trial** shows the optional mesh at left. The right pane always holds the current sculpt. Keep the next angle closed.
+
 ## Background experiment
 
 At the weakest five percent of the clear face crossings, the actual RGB distance from the local background is 58.91. Substituting a flat white background numerically gives 116.81, dark grey (24) gives 115.36 and black gives 153.28. For Orla a dark neutral background merits a matched test against white. These are colour distances on the existing photo. They do not predict how changing the generated backdrop might affect exposure, reflected colour, identity or surface estimates. No alternate photo was generated.
@@ -145,8 +178,10 @@ export THRUM_OFFLINE=1 OPENBLAS_NUM_THREADS=1
 .venv/bin/python proof/83-body/h3_offset_agreement.py --check
 .venv/bin/python proof/83-body/h3_native_outline.py --check
 .venv/bin/python proof/83-body/h3_native_review.py --check
+.venv/bin/python proof/83-body/h3_gap_audit.py --check
+.venv/bin/python proof/83-body/h3_gap_review.py --check
 .venv/bin/python proof/83-body/h3_inspection_browser.py --browser "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-.venv/bin/python -m unittest tests/test_body_map_inspection.py tests/test_body_native_outline.py
+.venv/bin/python -m unittest tests/test_body_map_inspection.py tests/test_body_native_outline.py tests/test_body_aperture.py
 npm test
 ```
 

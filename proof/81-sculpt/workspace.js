@@ -1,7 +1,7 @@
 import {cameraRole,clamp,viewport} from './state.js'
 import {scene,legends} from './scene.js'
 import {diagnostic,jointWindow,probe,sampleIndex,nativePoint,inputPoint,bodyOrigin,sectionGrid,sectionSamples,sectionRelief} from './overlay.js'
-import {pages,pageLabel,digest,workflow,checkRecord,nativeFrame,qualityRecord,detailScore,parseWalk,walkURL,prediction,displayPrediction,crops,cropRecord,cropPlacement,
+import {pages,pageLabel,digest,workflow,checkRecord,contourCuts,nativeFrame,qualityRecord,detailScore,parseWalk,walkURL,prediction,displayPrediction,crops,cropRecord,cropPlacement,
   fitView,pickStep,pickCamera,changePage,zoomAt,focusTargets,followRegion,frontRegions,frameRegion,inputLayer,firstStep,traceCamera,selectedMap,probeView,coverView,studyView,frontStops,shownStop} from './walk.js'
 
 const $=id=>document.getElementById(id)
@@ -682,6 +682,9 @@ export async function workspace(query,fail,qualityPin,projects=[]){
             maskPosition:'0 0,'+(at.left-left)+'px '+(at.top-top)+'px'})
         }
       }else if(i===0&&!s.before){
+        // Beyond 2× native size a smoothed photo hides individual gap pixels.
+        // Keep this independent of the outline and inspector state.
+        ref.style.imageRendering=simple()&&srcType()==='source'&&r.width>=2*source().size[0]?'pixelated':''
         Object.assign(ref.style,style)
         if(srcType()==='source'&&r.width>1.02*f.shape[1])fullPhoto()
       }else if(inputs())Object.assign(field.style,style)
@@ -1429,7 +1432,9 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     stageLabels()
   }
   function edgeHint(){
-    if(s.edge==='difference')return 'Trial vs current sculpt · blue retracts outside the photo mask · gold extends inside it. The map stays unchanged.'
+    if(s.edge==='difference')return check.trial?.contact?
+      'Trial only · blue removes outside the mask · pink removes inside finger gaps · gold adds inside. Maps stay unchanged.':
+      'Trial vs current sculpt · blue retracts outside the photo mask · gold extends inside it. The map stays unchanged.'
     return 'Gold traces '+({photo:'the native photo edge',previous:'the old display mask',sculpt:'the exported sculpt from the front',contour:'the trial mesh from the front'})[s.edge]+
       (mapVisible()&&!sourceStages?'. The outer strip shows predictions past the edge.':'. Switch outlines to check the same pixels.')
   }
@@ -1465,6 +1470,10 @@ export async function workspace(query,fail,qualityPin,projects=[]){
           throw Error('Different contour changes')
         result[name]=a
       }
+      result.reopened=contourCuts(check.trial,size)
+      if(result.reopened.length!==(record.reopened?.length||0)||
+         result.reopened.some((n,i)=>n!==record.reopened[i]||!result.removed.includes(n)))
+        throw Error('Different finger gap pixels')
     }
     contours=result
   }
@@ -1485,7 +1494,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
       pen.clip()
     }
     if(s.edge==='difference'){
-      for(const [name,colour] of [['removed','#009cf5'],['added','#ffb900']]){
+      for(const [name,colour] of [['removed','#009cf5'],['added','#ffb900'],['reopened','#ff569c']]){
         pen.fillStyle=colour
         for(const n of contours[name]){
           const x=r.left+(n%size[0])*dx,y=r.top+Math.floor(n/size[0])*dy
@@ -1645,7 +1654,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         prior??=scene(left,fail)
         if(comparingContour()){
           if(row.glb!==check.trial.base||s.mode==='errors')throw Error('Different contour comparison')
-          jobs.push(prior.load({glb:check.trial.mesh,span:row.span,stats:{topology:row.stats.topology}}))
+          jobs.push(prior.load({glb:check.trial.mesh,span:row.span,stats:{topology:check.trial.topology||row.stats.topology}}))
         }else jobs.push(prior.load(parent))
       }
       await Promise.all(jobs)
@@ -3310,6 +3319,13 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         const fit=check.trial,t=fit.regions[contourRegion()]
         el(root,'h3','Photo contour trial')
         el(root,'p','The left mesh moves '+number(fit.moved)+' unsupported edge vertices. The same '+number(fit.locked)+' measured points remain fixed. Section and Quality describe the current sculpt on the right.')
+        if(fit.contact){
+          const c=fit.contact
+          info(root,'Scored samples lost',number(c.lost)+' of '+number(c.total))
+          info(root,'Pinched finger gaps',number(c.holes)+' of '+number(c.cells.length))
+          el(root,'p',c.lost?'Opening every gap loses two scored hand samples. The original measurements remain on the right.':
+            'The trial keeps every scored hit. One gap still appears closed at photo resolution.')
+        }
         info(root,'Misses repaired',number(t.repaired))
         info(root,'New misses',number(t.introduced))
         el(root,'p','Measured against a colour change in the same photo. This does not establish depth.')
@@ -3348,6 +3364,11 @@ export async function workspace(query,fail,qualityPin,projects=[]){
     el(root,'h3',heading+' · photo '+img.join(', '))
     if(pinned()&&s.note)el(root,'p',s.note)
     if(pinned()&&s.cause)el(root,'p','Possible cause · '+s.cause)
+    if(s.edge==='difference'&&contours){
+      const offset=img[1]*source().size[0]+img[0]
+      info(root,'Trial at this pixel',contours.reopened.includes(offset)?'Removed inside mask':
+        contours.removed.includes(offset)?'Removed outside mask':contours.added.includes(offset)?'Added inside mask':'Unchanged')
+    }
     if(grid&&s.feed!=='coverage'){
       const name=$('mapChoice').selectedOptions[0].textContent
       info(root,name,chosen?chosen.reason:'Outside map')
@@ -3448,7 +3469,8 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         const row=check.trial.regions[region]
         info(edges,trialLabel,number(row.now)+' misses · '+number(row.introduced)+' new')
         if(check.trial.changes){
-          info(edges,'Trial removes',number(row.inward)+' outside mask')
+          info(edges,'Trial removes',number(row.inward-row.cutSubject)+' outside mask')
+          if(row.cutSubject)info(edges,'Inside finger gaps',number(row.cutSubject)+' removed')
           info(edges,'Trial adds',number(row.outward)+' inside mask')
         }
       }

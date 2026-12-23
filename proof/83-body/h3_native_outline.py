@@ -81,7 +81,7 @@ def read_photo(st,p):
         original=maps["inspection"]["regions"],keep=keep,edge=edge)
 
 
-def preserve_agreements(st,p,photo,size=SIZE,box=None):
+def preserve_agreements(st,p,photo,size=SIZE,box=None,*,score=None):
     """Do not switch any photo pixel on which both projections already agree.
 
     Match pixel centres on the native photograph, with no new observation
@@ -103,10 +103,17 @@ def preserve_agreements(st,p,photo,size=SIZE,box=None):
         return projected
     original=project(st.mesh.xyz)
     old=raster(original,tri,w,h)[0]
-    protect=((old>=0)==target)
+    occupied=old>=0
+    protect=occupied==target
+    if score is not None:
+        # The estimator and the photo cutout have different grids and edges.
+        # A previously covered score still counts even outside the cutout.
+        if score.dtype!=bool or score.shape!=target.shape:
+            raise ValueError("Check original score mask on this sensor")
+        protect|=score&occupied
     def violations(xyz):
         hit=raster(project(xyz),tri,w,h)[0]
-        bad=protect&((hit>=0)!=target)
+        bad=protect&((hit>=0)!=occupied)
         if not bad.any():
             return np.empty(0,int)
         # The offending pixel lies either on an old or a new triangle.
@@ -121,7 +128,7 @@ def preserve_agreements(st,p,photo,size=SIZE,box=None):
 
 
 def solve(st,p,photo,*,amount=1.,strict=False,turns=1.,planar=True,protect_floor=False,
-          limit=None,spread=0.,bend=0.,tilt=None,allowance=0.,guard=None,grids=False):
+          limit=None,spread=0.,bend=0.,tilt=None,allowance=0.,guard=None,grids=False,scores=None):
     e=photo.edge
     change=np.where(e.inside if strict else e.found,e.target-e.position,0.)
     # A crossing is only known to within the footprint of a photo pixel.
@@ -155,7 +162,8 @@ def solve(st,p,photo,*,amount=1.,strict=False,turns=1.,planar=True,protect_floor
         checks=[preserve_agreements(st,p,photo)]
         if grids:
             sensors={**photo.sensors,**photo.windows} if grids=="all" else photo.sensors
-            checks.extend(preserve_agreements(st,p,photo,size,box) for size,box in sensors.values())
+            checks.extend(preserve_agreements(st,p,photo,size,box,score=(scores or {}).get(name))
+                          for name,(size,box) in sensors.items())
     if tilt:
         active_face=p.allowed[p.tri].any(axis=1)
         reference=face_geometry(m.xyz[p.ids],p.tri[active_face])[0]

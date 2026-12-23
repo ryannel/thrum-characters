@@ -152,7 +152,7 @@ def verify(browser):
     ready()
     assert query()["versus"]=="detail" and query()["run"]==pins[first]["choice"]
     copy_and_open()
-    if first in ("shift-study","profile-study","source-study","inputs-study","offset-study","native-study"):
+    if first in ("shift-study","profile-study","source-study","inputs-study","offset-study","native-study","gap-study"):
         for key in ("whole","head","lid","jaw","hand","foot","edge","error"):
             if simple():
                 p.locator("#detailsOpen").click()
@@ -162,7 +162,7 @@ def verify(browser):
                 p.locator('#film button[data-stop="'+key+'"]').click()
             ready()
             assert p.locator('#film button[aria-pressed=true]').get_attribute("data-stop")==key,query()
-            if key=="hand" and first in ("source-study","inputs-study","offset-study","native-study"):
+            if key=="hand" and first in ("source-study","inputs-study","offset-study","native-study","gap-study"):
                 p.locator('#leftModes [data-kind="normal"]').click()
                 ready()
                 p.locator("#mapChoice").select_option("crop-rotated")
@@ -281,7 +281,7 @@ def verify(browser):
         assert "mx" not in query()
         open_panel("quality")
         ready()
-        if first in ("profile-study","source-study","inputs-study","offset-study","native-study"):
+        if first in ("profile-study","source-study","inputs-study","offset-study","native-study","gap-study"):
             p.get_by_role("button",name="All three",exact=True).click()
             ready()
             assert query()["err"]=="allThree" and query()["region"]=="hand1"

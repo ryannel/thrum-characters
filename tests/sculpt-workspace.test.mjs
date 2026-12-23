@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {checkRecord,workflow,nativeFrame,parseWalk,walkURL,pickStep,pickCamera,
+import {checkRecord,contourCuts,workflow,nativeFrame,parseWalk,walkURL,pickStep,pickCamera,
   fitView,changePage,focusTargets,followRegion,prediction,displayPrediction,zoomAt,firstStep,traceCamera,
   cropRecord,cropPlacement,qualityRecord,detailScore,selectedMap,probeView,coverView,studyView,frontStops,shownStop,frameRegion,frontRegions,inputLayer} from '../proof/81-sculpt/walk.js'
 import {errorPixels,jointWindow,probe,sampleIndex,nativePoint,inputPoint,bodyOrigin,sectionSamples,sectionGrid,sectionLocation,sectionRelief,traceNormals}
@@ -1055,4 +1055,20 @@ test('inferred positions disclose their source, omitted pixels and calibrated he
   row[3]=1
   height.writeFloatLE(2,16+4*5)
   await assert.rejects(read(),/registered depth/)
+})
+
+test('a contact can only change the photo mask at the documented hand pixels',()=>{
+  const topology={vertices:6,triangles:4,components:1,nonmanifoldEdges:0,boundaryEdges:6}
+  const a={region:'hand0',xy:[13,21],inside:[2113,2014],pixels:4,scored:0}
+  const c={choice:'keep',total:11,lost:0,holes:0,cells:[a]}
+  const cuts=(contact,t=topology)=>contourCuts({contact,changes:true,topology:t},[100,90])
+  assert.deepEqual(contourCuts({},[100,90]),[])
+  assert.deepEqual(cuts(c),[2014,2113])
+  assert.throws(()=>cuts({...c,cells:[a,a]}))
+  assert.throws(()=>cuts({...c,cells:[{...a,inside:[2326]}]}))
+  assert.throws(()=>cuts({...c,cells:[{...a,region:'head'}]}))
+  assert.throws(()=>cuts(c,{...topology,components:2}))
+  const changed={...c,lost:1,cells:[{...a,scored:1}]}
+  assert.throws(()=>cuts(changed))
+  assert.deepEqual(cuts({...changed,choice:'colour'}),[2014,2113])
 })
