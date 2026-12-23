@@ -20,6 +20,7 @@ import h3_tangent_review as fine
 import h3_grazing_fit as steep
 import h3_neck_fit as neck
 import h3_chin_fit as chin
+import h3_broad_fit as body_range
 from h3_fan_review import repeated_depth
 from h3_sample_review import start, read_front, read, HERE, Cache, front, atomic, encode, digest
 from depth.rays import face_geometry
@@ -27,7 +28,7 @@ from sculpt.surface import Surface
 
 STAGES = (("coupled","paired"),("jaw","follow"),("confirmed","bounded"),("edge","fixed"),
           ("line","lines"),("fan","cycle"),("diagonal","corner"),("tangent","tangent"),
-          ("grazing","protect"),("neck","adaptive"),("chin","inset"))
+          ("grazing","protect"),("neck","adaptive"),("chin","inset"),("broad","shared"))
 
 
 class Front(contact.Study):
@@ -112,7 +113,7 @@ def rebuild(tmp, cache, log):
         log("Verified "+key+" · "+expected[:10])
         return result
 
-    mesh,results,topology,chart = assemble(studio,check,underarms=True,lower=True,chin_edge=True)
+    mesh,results,topology,chart = assemble(studio,check,through=STAGES[-1][1])
     final = STAGES[-1][1]
     if any(v!=records[final][k] for k,v in results.items()):
         raise ValueError("Different measurements on the reloaded surface")
@@ -120,7 +121,7 @@ def rebuild(tmp, cache, log):
                 camera=view.camera.record(),topology=topology,projection=chart,quality=results)
 
 
-def assemble(studio,check,*,compare_average=False,underarms=False,lower=False,chin_edge=False):
+def assemble(studio,check,*,compare_average=False,through="tangent"):
     """Run the same sequence on the production inputs or on a reserved-depth split."""
     view,mask = studio.trial.view,studio.contact
     z,note = camera_fit.coupled.anchor(studio,**camera_fit.OPTIONS["paired"])
@@ -154,25 +155,31 @@ def assemble(studio,check,*,compare_average=False,underarms=False,lower=False,ch
     mesh,marks = check("tangent",*proposal)
     # The historical depth reserve ends at tangent. Its extensions repeat
     # the same local experiment on a separate pair of offsets.
-    if underarms:
-        proposal = steep.solve(studio,mesh,marks,steep.patch(studio,mesh),"protect")
-        mesh,marks = check("protect",*proposal)
-    if lower:
-        if not underarms:
-            raise ValueError("The neck fit starts from the exported steep surfaces")
-        proposal = neck.solve(studio,mesh,marks,neck.patch(studio,mesh),"adaptive")
-        mesh,marks = check("adaptive",*proposal)
-    if chin_edge:
-        if not lower:
-            raise ValueError("The fine jaw starts from the adaptive neck")
-        proposal = chin.solve(studio,mesh,marks,span,"inset")
-        mesh,marks = check("inset",*proposal)
+    if through!="tangent":
+        mesh,marks,proposal = refine(studio,check,mesh,marks,span,through)
     intended = proposal[2]
     fitted = front.geometry(view,mask,int((view.valid&~mask).sum()))
     topology,chart = contact.files.verify(fitted,mesh,intended)
     if contact.files.witness(mesh,view)!=contact.files.witness(proposal[0],view):
         raise ValueError("Different first hits after reload")
     return mesh,rays(view,mesh,mask,mean),topology,chart
+
+
+def refine(studio,check,mesh,marks,span,through):
+    """Continue an exported tangent front, including on the reserved-offset run."""
+    for name in ("protect","adaptive","inset","shared"):
+        if name=="protect":
+            job = steep.solve(studio,mesh,marks,steep.patch(studio,mesh),name)
+        elif name=="adaptive":
+            job = neck.solve(studio,mesh,marks,neck.patch(studio,mesh),name)
+        elif name=="inset":
+            job = chin.solve(studio,mesh,marks,span,name)
+        else:
+            job = body_range.solve(studio,mesh,marks,body_range.region(studio,mesh),name)
+        mesh,marks = check(name,*job)
+        if name==through:
+            return mesh,marks,job
+    raise ValueError("Unknown front stage")
 
 
 def check_saved():
@@ -237,7 +244,7 @@ if __name__=="__main__":
     args = cli.parse_args()
     if args.plan:
         print("Revised front · offline · no new predictions\n"+" → ".join(k for _,k in STAGES))
-        print("Allow about three minutes on the development Mac for an empty-cache rebuild.")
+        print("Allow about four minutes on the development Mac for an empty-cache rebuild.")
     elif args.check:
         report(check_saved())
     else:

@@ -261,6 +261,8 @@ export async function workspace(query,fail,qualityPin,projects=[]){
   const deck=()=>inputs()&&sensors
   let allTrials=false
   const focused=front?.overlap?['protect','continuous','separate']:
+    front?.pairs?.fans?.guarded?.broad?['inset','shorter','longer','shared','guarded']:
+    front?.pairs?.fans?.inset?.broad?['inset','shorter','longer','room','broad']:
     front?.pairs?.fans?.adaptive?.chin?['adaptive','divided','unsplit','chin','inset']:
     front?.pairs?.fans?.protect?.neck?['protect','loose','firm','neck','adaptive']:
     front?.pairs?.fans?.tangent?.underarms?['tangent','shared','planes','grazing','protect']:
@@ -799,7 +801,11 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         if(!allTrials&&!s.err&&s.mode==='clay'&&focused?.includes(name)){
           const sample=front.pairs?.fans?.[name]
           const jaw=sample?.chin?.held,folds=sample?.neck?.repeated
-          if(jaw||folds){
+          if(sample?.broad){
+            const r=sample.broad
+            b.lastChild.textContent=number(r.all.joint)+' · '+r.band.bandUm.toFixed(2)+' µm'
+            b.lastChild.title='Both depths and every triangle agree · Eight-sample ripple'
+          }else if(jaw||folds){
             const r=jaw??folds
             b.lastChild.textContent=number(jaw?r.within:r.within2)+' / '+number(r.count)+(jaw?' normals':' bends')
             b.lastChild.title=jaw?'Directions near the jaw within 5° of the wider crop':'Repeated bends below the jaw within 2°'
@@ -1444,6 +1450,64 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         versus:fans.corner?'cycle':'lines',mode:'errors',err:'fan',band:b})
     })
   }
+  function rangeComparison(root){
+    const fans=front.pairs.fans
+    const group=el(root,'details',null,'coverCheck broadDetail')
+    group.open=true
+    el(group,'summary','Body shape · compare corrections')
+    const bar=el(group,'nav',null,'bands')
+    function jump(versus,metric=''){
+      $('inspector').close()
+      chooseMethod(front.choice,{...probeView(front,'lid'),region:'torso',x:.012,y:-.04,z:5.5,
+        versus,before:true,light:10,mode:metric?'errors':'clay',err:metric,band:0})
+    }
+    button(bar,'Depth pair',()=>jump('inset','pair'))
+    button(bar,'Every triangle',()=>jump('inset','fan'))
+    button(bar,'Clay',()=>jump('inset'))
+    button(bar,'Shorter spacing',()=>jump('shorter','pair'))
+    const ref=fans.inset.broad
+    el(group,'p','Keep the face, hands, feet and both underarms fixed. Compare how far apart the depth adjustments can be before we lose shape.')
+    const table=el(group,'table',null,'accuracy'),head=el(el(table,'thead'),'tr')
+    for(const text of ['Trial','Match',ref.blocks?'Held':'Turn','Ripple'])el(head,'th',text)
+    const keys=ref.blocks?['inset','shorter','broad','room','longer','shared','guarded']:focused
+    for(const name of keys){
+      const n=fans[name].broad,tr=el(table,'tr')
+      if(name===flow.run)tr.setAttribute('aria-current','step')
+      el(tr,'th',front.methods[name].label)
+      const score=n.blocks?number(n.blocks.both):n.turn[2].toFixed(2)+'°'
+      for(const value of [number(n.all.joint),score,n.band.bandUm.toFixed(2)])el(tr,'td',value)
+    }
+    el(group,'p','Of '+number(ref.all.count)+' adjustable rays, a match needs both depths within 1 mm and every triangle within 5° of the measured normal.')
+    if(ref.blocks){
+      el(group,'p','Held tests '+number(ref.blocks.count)+' points across the front after rebuilding with two offsets and checking the other two. It uses the first visible triangle. Higher is better in both columns.')
+      el(group,'p','Ripple measures a repeating depth pattern in micrometres. Lower is better. The last two fits use 16 samples with 45% weight on repeated depth. Tighter angle moves the limit from 4.7° to 4.5°.')
+    }else el(group,'p','Turn is the 99th percentile change in triangle direction. Ripple measures the repeating eight-sample pattern in micrometres. Lower is better for both.')
+    const key=fans[flow.run]?.broad?flow.run:front.choice
+    const current=fans[key],d=current.broad.all
+    if(ref.blocks)info(group,'99th percentile turn',current.broad.turn[2].toFixed(2)+'°')
+    info(group,'Median depth errors',[d.firstMm[0],d.meanMm[0]].map(x=>x.toFixed(3)).join(' / ')+' mm')
+    info(group,'95th percentile',[d.firstMm[1],d.meanMm[1]].map(x=>x.toFixed(3)).join(' / ')+' mm')
+    info(group,'Normal matches between rays',number(current.dense.within[0])+' / '+number(current.dense.count))
+    el(group,'p','Each pair shows the original depth then the four-offset mean. Both come from one photo. The last row checks directions on another grid between the fitted points.')
+    if(!ref.origin)return
+    const feet=el(root,'details',null,'coverCheck footShift')
+    el(feet,'summary','Feet · position and local shape')
+    const r=ref.origin.inset
+    el(feet,'p','All these trials keep the feet fixed. We compared the rebuilt feet with two withheld depth predictions. Only the first score counts toward the absolute depth check.')
+    info(feet,'Within 1 mm',number(r.raw.within)+' / '+number(r.count))
+    info(feet,'After one test shift',number(r.relative.within)+' / '+number(r.count))
+    el(feet,'p','We measured a '+r.shiftMm.toFixed(3)+' mm offset using '+number(r.calibration)+' separate calibration points. Subtracting it from the error tests local shape. The mesh stays put.')
+    for(const step of [4,16,32]){
+      const t=r.chords[step]
+      info(feet,'Depth change over '+step+' samples',number(t.within)+' / '+number(t.count))
+    }
+    el(feet,'p','For each row, compare the depth change across a continuous span on the image grid. A match is within 1 mm. A constant offset cancels out.')
+    button(feet,'Compare feet in clay',()=>{
+      $('inspector').close()
+      chooseMethod(front.choice,{...probeView(front,'lid'),region:'foot0',x:.191,y:.43,z:8.5,
+        versus:'inset',before:true,light:10,mode:'clay',err:'',band:0})
+    })
+  }
   function chinComparison(root){
     const fans=front.pairs.fans
     const group=el(root,'details',null,'coverCheck chinDetail')
@@ -1789,6 +1853,7 @@ export async function workspace(query,fail,qualityPin,projects=[]){
         location.assign(walkURL(studyView(s,option)))
       }
     }
+    if(front.pairs?.fans?.inset?.broad)rangeComparison(root)
     if(front.pairs?.fans?.adaptive?.chin)chinComparison(root)
     if(front.pairs?.fans?.protect?.neck)neckComparison(root)
     if(front.overlap)overlapComparison(root)

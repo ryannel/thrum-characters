@@ -239,6 +239,32 @@ def verify(browser):
             if label!="Before":
                 p.locator("#area").click()
                 ready()
+    if "broad-study" in pins:
+        p.locator("#area").click()
+        ready()
+        if query()["walk"]!=pins["broad-study"]["report"]:
+            choose("broad-study")
+        for label,metric in (("Depth pair","pair"),("Every triangle","fan"),("Shorter spacing","pair"),("Clay","")):
+            panel = p.locator("#inspectBody .broadDetail")
+            assert panel.locator("table tr").count()==8
+            assert p.locator("#inspector").evaluate("e => e.scrollWidth <= e.clientWidth+1")
+            panel.get_by_role("button",name=label,exact=True).click()
+            ready()
+            assert query()["run"]=="shared" and query()["region"]=="torso",query()
+            assert query().get("err","")==metric
+            assert query()["versus"]==("shorter" if label=="Shorter spacing" else "inset")
+            if label=="Depth pair":
+                copy_and_open()
+            if label=="Clay":
+                assert "µm" in p.locator('#film button[data-run="shared"] .scoreLine').text_content()
+            p.locator("#area").click()
+            ready()
+        feet = p.locator("#inspectBody .footShift")
+        feet.locator("summary").click()
+        feet.get_by_role("button",name="Compare feet in clay").click()
+        ready()
+        assert query()["region"]=="foot0" and query()["versus"]=="inset"
+        copy_and_open()
     if "diagonal-study" in pins:
         p.locator("#area").click()
         ready()

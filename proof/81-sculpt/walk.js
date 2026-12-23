@@ -155,7 +155,13 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
     additions=['cycle','corner','linear','tangent']
     const neck=!!p.fans?.protect?.neck
     const chin=!!p.fans?.adaptive?.chin
-    if([rim,arms,neck,chin].filter(Boolean).length>1)throw Error('Ambiguous front comparison')
+    const broad=!!p.fans?.inset?.broad
+    if([rim,arms,neck,chin,broad].filter(Boolean).length>1)throw Error('Ambiguous front comparison')
+    if(broad){
+      checkBroad(p,count)
+      additions.push('inset','shorter','longer','room','broad')
+      if(p.fans.guarded)additions.push('guarded','shared')
+    }
     if(chin){
       checkChin(p,count)
       additions.push('adaptive','divided','unsplit','chin')
@@ -247,6 +253,49 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
            field==='repeated'&&!Number.isFinite(r.projection))
           throw Error('Missing comparison of local changes')
       }
+    }
+  }
+}
+
+function checkBroad(p,count){
+  const base=p.fans.inset.broad
+  const spread=a=>Array.isArray(a)&&a.length===4&&
+    a.every((t,i)=>Number.isFinite(t)&&t>=0&&(!i||t>=a[i-1]))
+  const extra=p.fans.guarded?['shared','guarded']:[]
+  if(extra.length){
+    const shift=base.origin?.inset,chord=shift?.chords?.[4]
+    if(!count(shift?.count)||!shift.count||!count(shift.calibration)||!shift.calibration||
+        !Number.isFinite(shift.shiftMm)||!count(chord?.count)||!chord.count||
+        ![4,16,32].every(k=>{const r=shift.chords[k]
+          return count(r?.count)&&r.count>0&&count(r.within)&&r.within<=r.count})||
+        ![shift.raw,shift.relative].every(s=>count(s?.within)&&s.within<=shift.count))
+      throw Error('Missing foot depth controls')
+  }
+  for(const name of ['inset','shorter','longer','room','broad',...extra]){
+    const row=p.fans[name]?.broad
+    if(extra.length){
+      const h=row?.blocks
+      if(!count(h?.count)||!h.count||h.count!==base.blocks?.count||
+        !['within1','within5','both'].every(k=>count(h[k])&&h[k]<=h.count)||
+        h.both>Math.min(h.within1,h.within5))throw Error('Missing reserved depth check')
+    }
+    if(!row||!count(row.planes)||!row.planes||row.planes!==base.planes||!spread(row.turn)||
+       !count(row.changed)||row.changed>row.all?.count||(name==='inset')!==(row.changed===0)||
+       p.geometry[name]?.vertices!==p.geometry.inset?.vertices)
+      throw Error('Invalid body displacement')
+    for(const k of ['visible','all']){
+      const r=row[k]
+      if(!count(r?.count)||!r.count||r.count!==base.all?.count||
+        !['normal','first','mean','both','repeated','joint'].every(t=>count(r[t])&&r[t]<=r.count)||
+        r.both>Math.min(r.first,r.normal)||r.repeated>Math.min(r.mean,r.normal)||
+        r.joint>Math.min(r.both,r.repeated)||![r.firstMm,r.meanMm,r.degrees].every(spread))
+        throw Error('Missing range or direction on a body ray')
+    }
+    for(const k of ['whole','band']){
+      const r=row[k]
+      if(!count(r?.count)||!r.count||r.count!==base[k]?.count||
+         ![r.bandUm,r.totalUm].every(x=>Number.isFinite(x)&&x>=0)||r.bandUm>r.totalUm)
+        throw Error('Different sampling for the repeating depth pattern')
     }
   }
 }

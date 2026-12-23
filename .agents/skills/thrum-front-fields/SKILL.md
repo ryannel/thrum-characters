@@ -27,6 +27,8 @@ Use [Orla · Front study](../../../proof/83-body/FRONT.md#compare-the-five-front
 
 For the [fitted camera and triangle solve](../../../proof/83-body/PLANES.md), compare Closer range with Short reach on the same camera. Read Both at the tightest band, then check the lid turn and the reserved wider direction before and after the fixed tilt correction. A gain in depth agreement can conceal a loss of local form. Orbit below the chin to expose a stretched bridge.
 
+Use [Depth across the body](../../../proof/83-body/BROAD.md) to separate broad range errors from lost surface turns. Compare both depths, all incident normals, the ripple and the rebuilt two-offset result. Check the original and wider close-ups. A diagnostic offset can explain a poor absolute score but must stay out of the fit.
+
 Use [Fine jaw edge](../../../proof/83-body/CHIN.md) for a stepped occlusion. Separate visible planes from the inferred join. Count excess turns along each side on both flat triangles and interpolated vertex normals. Check the reserved sample count before drawing conclusions. The interior test excludes the entire jaw edge.
 
 Use [Neck folds](../../../proof/83-body/NECK.md) when coarse directions suppress detail in a crop. Apply the angular constraint only at original measured corners. Keep the same depth anchors and compare quiet skin and repeated turns against the wider crop. Report the two-offset replay separately, including losses.
