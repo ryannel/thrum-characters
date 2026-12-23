@@ -1,0 +1,551 @@
+{
+  "current": {
+    "left": {
+      "compact": {
+        "complete": 720,
+        "contrast": -1.6115e-05,
+        "offset": -0.042,
+        "peak": 0.00014584,
+        "ratio": 0.748,
+        "same": 9,
+        "trigger": false
+      },
+      "wide": {
+        "complete": 529,
+        "trigger": false
+      }
+    },
+    "right": {
+      "compact": {
+        "complete": 720,
+        "contrast": 2.4033e-05,
+        "offset": -0.027,
+        "peak": 0.000148266,
+        "ratio": 1.461,
+        "same": 10,
+        "trigger": false
+      },
+      "wide": {
+        "complete": 529,
+        "trigger": false
+      }
+    }
+  },
+  "field": "992a020e89d9ad428b139a77dec89f9aab1e743c0b00bc7956209fb77d4d576e",
+  "schema": 1,
+  "tests": {
+    "cropHalf": {
+      "before": [
+        0.000303765,
+        6.34305e-05,
+        0.0001900144
+      ],
+      "compact": {
+        "after": [
+          0.000303765,
+          6.34305e-05,
+          0.0001900144
+        ],
+        "placebo": {
+          "complete": 720,
+          "contrast": -1.177e-06,
+          "offset": -0.027,
+          "peak": 3.0735e-05,
+          "ratio": 0.845,
+          "same": 8,
+          "trigger": false
+        },
+        "probe": {
+          "complete": 720,
+          "contrast": -1.06e-07,
+          "offset": 0.015,
+          "peak": 2.2191e-05,
+          "ratio": 0.794,
+          "same": 8,
+          "trigger": false
+        }
+      },
+      "wide": {
+        "after": [
+          0.000303765,
+          6.34305e-05,
+          0.0001900144
+        ],
+        "placebo": {
+          "complete": 720,
+          "contrast": 1.3181e-05,
+          "offset": 0.104,
+          "peak": 4.145e-05,
+          "ratio": 0.873,
+          "same": 9,
+          "trigger": false
+        },
+        "probe": {
+          "complete": 720,
+          "contrast": 2.1632e-05,
+          "offset": -0.024,
+          "peak": 6.6305e-05,
+          "ratio": 1.094,
+          "same": 9,
+          "trigger": false
+        }
+      }
+    },
+    "cropHard": {
+      "before": [
+        0.0015148614,
+        0.000158205,
+        0.0005071375
+      ],
+      "compact": {
+        "after": [
+          0.0015148614,
+          0.000158205,
+          0.0005071375
+        ],
+        "placebo": {
+          "complete": 720,
+          "contrast": -1.177e-06,
+          "offset": -0.027,
+          "peak": 3.0735e-05,
+          "ratio": 0.845,
+          "same": 8,
+          "trigger": false
+        },
+        "probe": {
+          "complete": 720,
+          "contrast": 5.707e-06,
+          "offset": -0.03,
+          "peak": 2.9993e-05,
+          "ratio": 0.801,
+          "same": 9,
+          "trigger": false
+        }
+      },
+      "wide": {
+        "after": [
+          0.0014300896,
+          0.0001611376,
+          0.0005021289
+        ],
+        "placebo": {
+          "complete": 720,
+          "contrast": 1.3181e-05,
+          "offset": 0.104,
+          "peak": 4.145e-05,
+          "ratio": 0.873,
+          "same": 9,
+          "trigger": false
+        },
+        "probe": {
+          "complete": 720,
+          "contrast": 7.6575e-05,
+          "offset": 0.0,
+          "peak": 0.000146528,
+          "ratio": 1.954,
+          "same": 10,
+          "trigger": true
+        }
+      }
+    },
+    "cropQuarter": {
+      "before": [
+        0.0001908474,
+        5.77017e-05,
+        0.0001897166
+      ],
+      "compact": {
+        "after": [
+          0.0001908474,
+          5.77017e-05,
+          0.0001897166
+        ],
+        "placebo": {
+          "complete": 720,
+          "contrast": -1.177e-06,
+          "offset": -0.027,
+          "peak": 3.0735e-05,
+          "ratio": 0.845,
+          "same": 8,
+          "trigger": false
+        },
+        "probe": {
+          "complete": 720,
+          "contrast": -1.723e-06,
+          "offset": 0.015,
+          "peak": 1.9731e-05,
+          "ratio": 0.76,
+          "same": 9,
+          "trigger": false
+        }
+      },
+      "wide": {
+        "after": [
+          0.0002108904,
+          5.79801e-05,
+          0.0001897364
+        ],
+        "placebo": {
+          "complete": 720,
+          "contrast": 1.3181e-05,
+          "offset": 0.104,
+          "peak": 4.145e-05,
+          "ratio": 0.873,
+          "same": 9,
+          "trigger": false
+        },
+        "probe": {
+          "complete": 720,
+          "contrast": 4.7257e-05,
+          "offset": -0.024,
+          "peak": 0.000120987,
+          "ratio": 1.981,
+          "same": 11,
+          "trigger": true
+        }
+      }
+    },
+    "feather": {
+      "before": [
+        0.0008007075,
+        9.65789e-05,
+        0.0003064676
+      ],
+      "compact": {
+        "after": [
+          0.0008007075,
+          9.65789e-05,
+          0.0003064676
+        ],
+        "placebo": {
+          "complete": 720,
+          "contrast": -4.15e-07,
+          "offset": 0.006,
+          "peak": 2.6482e-05,
+          "ratio": 0.824,
+          "same": 7,
+          "trigger": false
+        },
+        "probe": {
+          "complete": 720,
+          "contrast": 4.0959e-05,
+          "offset": 0.033,
+          "peak": 7.7225e-05,
+          "ratio": 1.754,
+          "same": 11,
+          "trigger": false
+        }
+      },
+      "wide": {
+        "after": [
+          0.0005938671,
+          9.40547e-05,
+          0.000301041
+        ],
+        "placebo": {
+          "complete": 720,
+          "contrast": 1.8281e-05,
+          "offset": -0.016,
+          "peak": 4.6297e-05,
+          "ratio": 0.748,
+          "same": 8,
+          "trigger": false
+        },
+        "probe": {
+          "complete": 720,
+          "contrast": 0.000161252,
+          "offset": 0.04,
+          "peak": 0.000265209,
+          "ratio": 3.92,
+          "same": 12,
+          "trigger": true
+        }
+      }
+    },
+    "flush": {
+      "before": [
+        0.0006271474,
+        9.68068e-05,
+        0.0002983156
+      ],
+      "compact": {
+        "after": [
+          0.0006271474,
+          9.68068e-05,
+          0.0002983156
+        ],
+        "placebo": {
+          "complete": 720,
+          "contrast": 2.565e-06,
+          "offset": 0.015,
+          "peak": 2.1072e-05,
+          "ratio": 0.428,
+          "same": 7,
+          "trigger": false
+        },
+        "probe": {
+          "complete": 720,
+          "contrast": 4.7967e-05,
+          "offset": -0.009,
+          "peak": 6.4273e-05,
+          "ratio": 1.417,
+          "same": 11,
+          "trigger": false
+        }
+      },
+      "wide": {
+        "after": [
+          0.0004767938,
+          9.47787e-05,
+          0.0003014446
+        ],
+        "placebo": {
+          "complete": 720,
+          "contrast": 5.216e-06,
+          "offset": 0.072,
+          "peak": -7.4006e-05,
+          "ratio": 1.029,
+          "same": 8,
+          "trigger": false
+        },
+        "probe": {
+          "complete": 720,
+          "contrast": 0.000155322,
+          "offset": -0.032,
+          "peak": 0.000206896,
+          "ratio": 1.658,
+          "same": 9,
+          "trigger": true
+        }
+      }
+    },
+    "frameFade": {
+      "before": [
+        0.0011541072,
+        6.38149e-05,
+        0.0001297335
+      ],
+      "compact": {
+        "after": [
+          0.0011541072,
+          6.38149e-05,
+          0.0001297335
+        ],
+        "placebo": {
+          "complete": 720,
+          "contrast": 1.018e-06,
+          "offset": -0.039,
+          "peak": -2.319e-06,
+          "ratio": 0.746,
+          "same": 8,
+          "trigger": false
+        },
+        "probe": {
+          "complete": 720,
+          "contrast": -3.05e-07,
+          "offset": -0.024,
+          "peak": -1.689e-06,
+          "ratio": 0.375,
+          "same": 8,
+          "trigger": false
+        }
+      },
+      "wide": {
+        "after": [
+          0.0011541072,
+          6.38149e-05,
+          0.0001297335
+        ],
+        "placebo": {
+          "complete": 720,
+          "contrast": 1.0845e-05,
+          "offset": -0.136,
+          "peak": 3.2982e-05,
+          "ratio": 0.977,
+          "same": 9,
+          "trigger": false
+        },
+        "probe": {
+          "complete": 720,
+          "contrast": -3.913e-06,
+          "offset": 0.08,
+          "peak": 1.8768e-05,
+          "ratio": 0.573,
+          "same": 7,
+          "trigger": false
+        }
+      }
+    },
+    "frameHard": {
+      "before": [
+        0.003392567,
+        0.0013327855,
+        0.0056421286
+      ],
+      "compact": {
+        "after": [
+          0.003392567,
+          0.0013327855,
+          0.0056421286
+        ],
+        "placebo": {
+          "complete": 720,
+          "contrast": 1.018e-06,
+          "offset": -0.039,
+          "peak": -2.319e-06,
+          "ratio": 0.746,
+          "same": 8,
+          "trigger": false
+        },
+        "probe": {
+          "complete": 720,
+          "contrast": -0.000341829,
+          "offset": 0.033,
+          "peak": 0.001772334,
+          "ratio": 1.725,
+          "same": 10,
+          "trigger": false
+        }
+      },
+      "wide": {
+        "after": [
+          0.003392567,
+          0.0013327855,
+          0.0056421286
+        ],
+        "placebo": {
+          "complete": 720,
+          "contrast": 1.0845e-05,
+          "offset": -0.136,
+          "peak": 3.2982e-05,
+          "ratio": 0.977,
+          "same": 9,
+          "trigger": false
+        },
+        "probe": {
+          "complete": 720,
+          "contrast": 0.00063319,
+          "offset": 0.064,
+          "peak": 0.003089261,
+          "ratio": 5.358,
+          "same": 12,
+          "trigger": false
+        }
+      }
+    },
+    "panel": {
+      "before": [
+        0.0007020265,
+        9.67458e-05,
+        0.0003032148
+      ],
+      "compact": {
+        "after": [
+          0.0007020265,
+          9.67458e-05,
+          0.0003032148
+        ],
+        "placebo": {
+          "complete": 720,
+          "contrast": -2.02e-07,
+          "offset": 0.012,
+          "peak": 3.0643e-05,
+          "ratio": 0.987,
+          "same": 8,
+          "trigger": false
+        },
+        "probe": {
+          "complete": 720,
+          "contrast": 3.0073e-05,
+          "offset": 0.045,
+          "peak": 9.9686e-05,
+          "ratio": 1.707,
+          "same": 11,
+          "trigger": false
+        }
+      },
+      "wide": {
+        "after": [
+          0.0004876027,
+          9.72617e-05,
+          0.0002895745
+        ],
+        "placebo": {
+          "complete": 720,
+          "contrast": 6.726e-06,
+          "offset": -0.016,
+          "peak": 3.4439e-05,
+          "ratio": 0.517,
+          "same": 8,
+          "trigger": false
+        },
+        "probe": {
+          "complete": 720,
+          "contrast": 0.000195201,
+          "offset": 0.056,
+          "peak": 0.000327767,
+          "ratio": 3.753,
+          "same": 11,
+          "trigger": true
+        }
+      }
+    },
+    "studio": {
+      "before": [
+        0.0005547342,
+        0.0001088194,
+        0.0004238185
+      ],
+      "compact": {
+        "after": [
+          0.0005547342,
+          0.0001088194,
+          0.0004238185
+        ],
+        "placebo": {
+          "complete": 720,
+          "contrast": -4.509e-06,
+          "offset": 0.006,
+          "peak": 2.3897e-05,
+          "ratio": 0.46,
+          "same": 7,
+          "trigger": false
+        },
+        "probe": {
+          "complete": 720,
+          "contrast": 3.9171e-05,
+          "offset": 0.012,
+          "peak": 8.2053e-05,
+          "ratio": 1.455,
+          "same": 10,
+          "trigger": false
+        }
+      },
+      "wide": {
+        "after": [
+          0.0004265485,
+          0.0001075493,
+          0.0004365704
+        ],
+        "placebo": {
+          "complete": 720,
+          "contrast": -4.8e-07,
+          "offset": -0.136,
+          "peak": -3.7402e-05,
+          "ratio": 0.591,
+          "same": 7,
+          "trigger": false
+        },
+        "probe": {
+          "complete": 720,
+          "contrast": 0.000150107,
+          "offset": -0.008,
+          "peak": 0.00019899,
+          "ratio": 2.639,
+          "same": 11,
+          "trigger": true
+        }
+      }
+    }
+  }
+}

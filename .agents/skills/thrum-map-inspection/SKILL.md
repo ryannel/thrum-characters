@@ -13,6 +13,8 @@ For Orla use [Front maps](../../../proof/83-body/PHOTO-FRONT.md). Run `THRUM_OFF
 
 Measure the whole silhouette after checking components. On the neutral Orla photo [perimeter.py](../../../pipeline/depth/photo_fields/perimeter.py) flags a 7 × 7 RGB range with vector length below 23. Inspect runs of 12 or more weak positions separated by at most eight contour steps. Tune these thresholds against visible edges for a different background. Look for an actual colour transition sustained on adjacent lines before moving a mask. Show both additions and removals, never extend the geometry by copying the nearest pixel. Compare the marked extremity before and after the correction. A single connected silhouette missed a 55-pixel notch in Orla’s foot.
 
+At a coloured edge, run the [paired controls](../../../proof/83-body/PHOTO-EDGES.md) on the same exposure. Compare several widths along exactly the same complete crossings. Track errors in the whole patch and on unmarked skin. A zero count at one width can hide a wider ring. A fit without both flanks, or one that changes the surrounding shape, cannot establish the hidden surface. Label inferred trials separately.
+
 ## Before the fit
 
 For a returned H3 bundle run this from the repository root, substituting the folder that contains `fields.json`, `fields.npz` and `image.png`.

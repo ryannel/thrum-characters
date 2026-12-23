@@ -76,8 +76,8 @@ the predictor’s raw Z unit per detector cell.
 | Head | 37.97 | 35.33 | 31.52 |
 | Image-left hand | 23.85 | 17.35 | 13.67 |
 | Image-right hand | 24.25 | 19.23 | 15.34 |
-| Image-left foot | 35.97 | 29.49 | 25.62 |
-| Image-right foot | 30.32 | 26.28 | 22.11 |
+| Image-left foot | 30.32 | 26.28 | 22.11 |
+| Image-right foot | 35.97 | 29.49 | 25.62 |
 
 **Agreement.** [Audit every supported pixel](photo-perimeter.json) with
 both adjacent-axis derivatives. The 25-pixel band uses a square footprint.
@@ -97,7 +97,7 @@ finger crops put the strongest local depth step within one pixel on all
 steps are −5.57 and −3.79 mm. The composite gives −4.91 mm. Keep a possible
 occlusion visible. Its height, the order of the fingers and the real shape
 behind the blue edges remain uncertain. Neither skin pores nor the shape of
-a hidden surface can be validated here. Keep the front open.
+a hidden surface can be validated here. See [the paired colour controls](PHOTO-EDGES.md) before treating a line as relief. Keep the front open.
 
 ## Offline files and replay
 

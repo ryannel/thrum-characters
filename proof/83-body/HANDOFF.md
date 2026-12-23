@@ -1,5 +1,7 @@
 # Orla • individual cameras after sign-off
 
+23 December 2026 · [Colour boundary checks](PHOTO-EDGES.md). The broad normal estimate hides the two upper lines but also changes hundreds of thousands of directions. The height hypothesis fails support and several paired checks. Neither is included in the current pair.
+
 23 December 2026 · [Review the current pair](http://127.0.0.1:5204/references/?fields=3575c3b8f9025fef220c37d7fb327f3711b697f887001ca3314d2a6b26222690) · [Front-map files, method and replay](PHOTO-FRONT.md). Run `h3_photo_finish.py --check` offline. Examine **Photo + normals**, **Photo + depth** and **Differences** at the same mark. Use `front/2d04e120df790434` for the checked 16-bit and float maps. The earlier baseline clips a foot. Leave the sculpt and all other cameras paused.
 
 23 December 2026 · [Composite study](PHOTO-MAPS.md). `h3_photo_replay.py --rebuild --check` reproduces the single-photo comparisons offline. Use `balanced/normal.npy` and `period/depth.npy` for the direct composite baseline. Inspect depth slopes at finger contacts and across blue edges. The views and sculpt remain unlocked.
