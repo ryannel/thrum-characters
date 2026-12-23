@@ -72,6 +72,16 @@ button.icon{padding:0;width:32px;height:32px;flex-shrink:0}
 #stripHead{gap:12px;min-height:38px;margin-top:3px}
 #stripHead strong{font-size:13px}
 #stepInfo,#legendLine{font-size:12px;color:var(--quiet)}
+#desk #mapHelp{white-space:nowrap;color:#a7e8d8;padding:5px 8px;font-size:12px;border-color:#41645e}
+#mapStage[aria-label="Prediction source"] #fitInput{order:-1}
+.mapGuide p{margin-block:6px 12px}
+#inspectBody .mapGuide nav button{width:100%;margin-block:4px;padding-block:8px}
+#inspectBody .mapGuide .measure{padding-block:3px}
+#inspectBody .mapGuide .measure strong{white-space:nowrap}
+@media(max-width:520px){
+  #desk #referencePane #mapStage[aria-label="Prediction source"]{width:100%;flex:auto}
+  #desk #referencePane:has(#mapStage[aria-label="Prediction source"]:not([hidden])) #imageInfo{width:auto;flex:1}
+}
 #area{display:flex;align-items:center;margin-left:auto;gap:8px;font-size:12px;padding:4px 3px;color:var(--quiet);border:0;background:transparent}
 #area strong{color:inherit;font-weight:500;white-space:nowrap;font-size:inherit}
 #area span{display:block;background:linear-gradient(to right,#89d9c3 var(--share),#37484b var(--share));height:4px;width:58px;border-radius:4px}

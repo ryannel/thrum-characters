@@ -141,16 +141,48 @@ def verify(browser):
     ready()
     assert query()["versus"]=="detail" and query()["run"]==pins[first]["choice"]
     copy_and_open()
-    if first in ("shift-study","profile-study"):
+    if first in ("shift-study","profile-study","source-study","offset-study"):
         for key in ("whole","head","lid","jaw","hand","foot","edge","error"):
             p.locator('#film button[data-stop="'+key+'"]').click()
             ready()
             assert p.locator('#film button[aria-pressed=true]').get_attribute("data-stop")==key,query()
+            if key=="hand" and first in ("source-study","offset-study"):
+                p.locator('#leftModes [data-kind="normal"]').click()
+                ready()
+                assert query()["aligned"]=="1" and "rotation" in p.locator("#stepInfo").inner_text()
+                p.locator("#fitInput").click()
+                ready()
+                assert p.locator("#modelDisplay").evaluate("n => n.style.maskImage!=='none' && n.style.maskMode==='luminance'")
+                p.locator("#mapHelp").click()
+                ready()
+                p.get_by_role("button",name="Include background predictions").click()
+                ready()
+                assert query()["backdrop"]=="1"
+                copy_and_open()
+                assert p.locator("#modelDisplay").evaluate("n=>n.style.maskImage==='none'")
+                assert "crop" not in query() and p.locator("#modelDisplay").evaluate("c=>c.width===682 && c.height===1023")
+                p.locator("#maskMap").click()
+                ready()
+                assert query()["masked"]=="1" and "backdrop" not in query() and p.locator("#photo").evaluate("c=>c.naturalWidth===1364")
+                copy_and_open()
+                p.locator("#maskMap").click()
+                ready()
+                p.locator("#mapHelp").click()
+                ready()
+                assert p.locator(".mapGuide").is_visible()
+                assert "Original pixel" in p.locator(".mapGuide").inner_text()
+                copy_and_open()
+                for w in (320,390,1220):
+                    p.set_viewport_size(dict(width=w,height=925))
+                    assert p.locator("#inspector").evaluate("e => e.scrollWidth <= e.clientWidth+1"),w
+                p.get_by_role("button",name="Check photo and clay here").click()
+                ready()
+                assert not any(k in query() for k in ("panel","masked","crop","aligned","qa"))
             if key=="lid":
                 assert query()["crop"]=="1" and query()["source"]==query()["mode"]=="normal"
                 assert query()["aligned"]=="1"
                 copy_and_open()
-                assert "Aligned" in p.locator("#resultInfo").inner_text()
+                assert "Rotated" in p.locator("#resultInfo").inner_text()
                 for control,aligned in (("localMap",False),("alignedMap",True)):
                     p.locator("#"+control).click()
                     ready()
@@ -223,7 +255,7 @@ def verify(browser):
         assert "mx" not in query()
         p.locator("#area").click()
         ready()
-        if first=="profile-study":
+        if first in ("profile-study","source-study","offset-study"):
             p.get_by_role("button",name="All three",exact=True).click()
             ready()
             assert query()["err"]=="allThree" and query()["region"]=="hand1"

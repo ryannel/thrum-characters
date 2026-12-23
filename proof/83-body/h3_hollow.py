@@ -247,7 +247,8 @@ def check_saved(through=None):
 
 def report(target,through=None):
     print(target)
-    selected = HERE/("profile-base.json" if through=="safespan" else stages(through)[-1][0]+"-study.json")
+    doc,key = stages(through)[-1]
+    selected = HERE/({"safespan":"profile-base","hinges":"source-study"}.get(key,doc+"-study")+".json")
     if selected.is_file():
         f = read(selected)
         if f["methods"][f["choice"]]["mesh"]==target.name:

@@ -330,6 +330,24 @@ function checkContour(p,count,crown){
   return trials
 }
 
+function checkNativeMaps(front,count){
+  const m=front.nativeMaps,frames=front.pairs.fans[front.choice].crops
+  if(m.photo!==front.sensors.source||m.samples!==front.samples||m.block!==96||
+     m.reasons?.length!==8||m.reasons.some(v=>typeof v!=='string'))throw Error('Different native observations')
+  for(const name of ['frame','torso',...Object.keys(frames)]){
+    const row=m.items?.[name],item=frames[name]
+    if(row?.size?.length!==2||row.size.some(v=>!count(v)||!v)||row.box?.length!==4||
+       !row.box.every((v,i)=>count(v)&&v<=front.sensors.size[i%2]&&(i<2||v>row.box[i-2]))||
+       !['normal','depth',...(item?['aligned']:[])].every(k=>/^[a-f0-9]{64}\.png$/.test(row[k]))||
+       !m.reasons.every(k=>count(row.counts?.[k]))||
+       m.reasons.reduce((s,k)=>s+row.counts[k],0)!==row.size[0]*row.size[1]||
+       item&&(!item.box.every((v,i)=>v===row.box[i])||row.counts.Included!==item.count)||
+       name==='frame'&&row.box.some((v,i)=>v!==[0,0,...front.sensors.size][i])||
+       Object.keys(row.tiles||{}).length!==Math.ceil(row.size[0]/m.block)*Math.ceil(row.size[1]/m.block)||
+       !Object.values(row.tiles).every(digest))throw Error('Invalid original prediction grid')
+  }
+}
+
 function checkShift(front,count){
   const p=front.pairs,base=p.fans.scalp.shift
   const trials=['scalp','directpull','framepull','firmer','guardedshift']
@@ -378,6 +396,7 @@ function checkShift(front,count){
   }
   if(front.sections){
     const t=front.sections
+    if(front.nativeMaps)checkNativeMaps(front,count)
     if(t.schema!==1||t.block!==96||t.mesh!==front.balance[front.choice].mesh||
        t.photo!==front.sensors.source||t.size?.length!==2||t.size.some((v,i)=>v!==front.sensors.size[i])||
        t.inverse!==front.optics.camera.inverse_distance)throw Error('Cross sections belong to a different camera')
@@ -1160,6 +1179,11 @@ export function parseWalk(query,flow,checks){
   const aligned=choice(p,'aligned',['0','1'],'0')==='1'
   if(aligned&&(!crop||before||page!=='sculpt'||state.source!=='normal'||!flow.front?.pairs?.fans?.[run]?.crops?.[region]))
     throw Error('A rotated normal needs a matching sculpt and crop')
+  const masked=choice(p,'masked',['0','1'],'0')==='1'
+  const backdrop=choice(p,'backdrop',['0','1'],'0')==='1'
+  if(masked&&backdrop)throw Error('Choose a single map preview')
+  if((masked||backdrop)&&(!flow.front?.nativeMaps||flow.front.choice!==run||page!=='sculpt'||before||!['normal','depth'].includes(state.source)))
+    throw Error('A source mask needs the matching front prediction')
   const err=choice(p,'err',['','depth','normal',...(flow.front?.balance?['both']:[]),...(flow.front?.pairs?['pair','allThree']:[]),...(flow.front?.pairs?.fans?['fan']:[])],'')
   const band=Number(choice(p,'band',['0','1','2'],'2'))
   const panel=choice(p,'panel',['','quality','details','section'],'')
@@ -1184,7 +1208,7 @@ export function parseWalk(query,flow,checks){
     (step===1&&(before&&(!flow.front||run==='previous')||changes))||
     (changes&&state.mode!=='clay'))throw Error('Invalid step, camera or display combination')
   return {...state,v,step,walk,run,page,pin,before,changes,field,raw,region,crop,err,band,panel,qa,conflict,
-    ...(cut?{cut}:{}),...(aligned?{aligned}:{}),...(sensor?{sensor}:{}),...(peer?{peer}:{}),...(against?{against}:{}),...(versus?{versus}:{})}
+    ...(cut?{cut}:{}),...(masked?{masked}:{}),...(backdrop?{backdrop}:{}),...(aligned?{aligned}:{}),...(sensor?{sensor}:{}),...(peer?{peer}:{}),...(against?{against}:{}),...(versus?{versus}:{})}
 }
 
 export function walkURL(s){
@@ -1195,6 +1219,10 @@ export function walkURL(s){
   if(s.aligned&&page==='sculpt'&&!before&&crop&&s.source==='normal')params.aligned=1
   else delete params.aligned
   if(!before||page!=='sculpt')delete params.versus
+  if(s.masked&&page==='sculpt'&&!before&&['normal','depth'].includes(s.source))params.masked=1
+  else delete params.masked
+  if(s.backdrop&&!s.masked&&page==='sculpt'&&!before&&['normal','depth'].includes(s.source))params.backdrop=1
+  else delete params.backdrop
   if(run!=='ten')params.run=run
   if(field!=='depth')params.field=field
   if(region)params.region=region

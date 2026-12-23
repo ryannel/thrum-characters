@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {checkRecord,workflow,nativeFrame,parseWalk,walkURL,pickStep,pickCamera,
   fitView,changePage,focusTargets,followRegion,prediction,displayPrediction,zoomAt,firstStep,traceCamera,
   cropRecord,cropPlacement,qualityRecord,detailScore,selectedMap,probeView,coverView,studyView,frontStops,shownStop} from '../proof/81-sculpt/walk.js'
-import {errorPixels,jointWindow,probe,sectionSamples,sectionGrid,sectionLocation,sectionRelief,traceNormals}
+import {errorPixels,jointWindow,probe,nativePoint,sectionSamples,sectionGrid,sectionLocation,sectionRelief,traceNormals}
   from '../proof/81-sculpt/overlay.js'
 import {viewport} from '../proof/81-sculpt/state.js'
 
@@ -870,4 +870,38 @@ test('a profile link reopens on the measured front and retains its exact mark an
   assert.throws(()=>parseWalk(base+'&cut=frame-y',f,0))
   assert.throws(()=>parseWalk(url.replace('crop-y-fold','crop-x-raw'),f,0))
   assert.doesNotMatch(walkURL({...v,panel:''}),/cut=/)
+})
+
+test('native readouts preserve an excluded observation before display mapping',async()=>{
+  const bytes=Buffer.alloc(34)
+  ;[.125,-.875,.125,2.25,1,0,0,-12].forEach((v,i)=>bytes.writeFloatLE(v,4*i))
+  bytes[32]=1
+  const grid={size:[2,1],tiles:{'0-0':hash(4)},box:[2,1,6,3]}
+  const item={items:{frame:{box:[0,0,8,4]},part:grid},block:96,reasons:['Included','Grazing']}
+  const tile={x:0,y:0,w:2,h:1,values:bytes.toString('base64')}
+  const get=key=>{assert.equal(key,hash(4));return tile}
+  assert.deepEqual(await nativePoint(item,'part',[.375,.5],get),
+    {pixel:[0,0],normal:[.125,-.875,.125],depth:2.25,reason:'Grazing'})
+  assert.equal((await nativePoint(item,'part',[.5,.5],get)).depth,-12)
+  assert.equal(await nativePoint(item,'part',[.75,.5],get),null)
+  await assert.rejects(nativePoint(item,'part',[.3,.5],()=>({...tile,x:1})),/Wrong native tile/)
+  await assert.rejects(nativePoint(item,'part',[.3,.5],()=>({...tile,values:'AAAA'})),/Wrong native tile/)
+  bytes.writeFloatLE(NaN,12)
+  await assert.rejects(nativePoint(item,'part',[.3,.5],()=>({...tile,values:bytes.toString('base64')})),/Invalid original/)
+})
+
+test('masked and full sensor links remain separate and never leak into a clay comparison',()=>{
+  const f=workflow(alternatives,'clean')
+  const g={...f,front:{...f.front,nativeMaps:{}}}
+  const link='?walk='+hash(9)+'&run=clean&region=head&source=normal'
+  for(const name of ['masked','backdrop']){
+    const q=link+'&'+name+'=1'
+    assert.throws(()=>parseWalk(q,f,0))
+    const v=parseWalk(q,g,0)
+    assert.equal(v[name],true)
+    assert.deepEqual(parseWalk(walkURL(v),g,0),v)
+    assert.doesNotMatch(walkURL({...v,source:'source'}),/masked|backdrop/)
+    assert.doesNotMatch(walkURL({...v,before:true}),/masked|backdrop/)
+  }
+  assert.throws(()=>parseWalk(link+'&masked=1&backdrop=1',g,0))
 })

@@ -121,6 +121,7 @@
           <button id="alignedMap" title="Apply the single rotation used to fit this crop" hidden>Aligned</button>
           <button id="conflict" title="Where the two predicted normals differ by more than ten degrees" hidden>Conflict</button>
           <button id="fitInput" title="Registered map used to score this view">Target</button>
+          <button id="maskMap" hidden title="Show the earlier filtered map. This leaves the sculpt and scoring unchanged.">Mask</button>
         </nav>
         <nav id="threshold" aria-label="Error tolerance" hidden></nav>
         <button id="added" title="Highlight the triangles added at this step (A)" data-icon="changes">New area</button>
@@ -137,7 +138,9 @@
     <button id="removeNote" class="icon" aria-label="Remove mark" title="Remove mark" data-icon="close"></button>
   </div>
   <div id="stripHead">
-    <strong id="stripLabel">Build steps</strong><span id="stepInfo"></span>
+    <strong id="stripLabel">Build steps</strong>
+    <button id="mapHelp" hidden aria-haspopup="dialog" title="Understand the maps and compare the same points">Read maps</button>
+    <span id="stepInfo"></span>
     <button id="area" title="Inspect view quality and lock order" aria-haspopup="dialog"><span></span><strong></strong><b>Quality</b></button>
     <button id="help" class="icon" title="Controls and shortcuts" aria-label="Controls and shortcuts" data-icon="help" aria-haspopup="dialog"></button>
   </div>

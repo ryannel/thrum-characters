@@ -285,6 +285,28 @@ export function sectionLocation(section,grid,point){
   return col>=0&&col<w&&row>=0&&row<h?[col,row]:null
 }
 
+// A map preview may be masked or rounded for display. A probe always
+// addresses the original model grid and reads the saved float32 samples.
+export async function nativePoint(maps,key,point,get){
+  const grid=maps.items[key],block=maps.block
+  const size=maps.items.frame.box.slice(2)
+  const pixel=sectionLocation({size},{shape:grid.size.slice().reverse(),box:grid.box},point)
+  if(!pixel)return null
+  const [u,v]=pixel,i=Math.floor(u/block),j=Math.floor(v/block)
+  const token=grid.tiles[i+'-'+j]
+  if(!/^[a-f0-9]{64}$/.test(token))throw Error('Missing native tile')
+  const {x,y,w,h,values}=await get(token)
+  if(x!==i*block||y!==j*block||w!==Math.min(block,grid.size[0]-x)||
+     h!==Math.min(block,grid.size[1]-y)||typeof values!=='string'||
+     values.length!==4*Math.ceil(w*h*17/3))throw Error('Wrong native tile')
+  const bytes=Uint8Array.from(atob(values),s=>s.charCodeAt(0))
+  const index=(v-y)*w+u-x,view=new DataView(bytes.buffer)
+  const row=Array.from({length:4},(_,k)=>view.getFloat32(index*16+4*k,true))
+  const reason=maps.reasons[bytes[16*w*h+index]]
+  if(bytes.length!==w*h*17||!row.every(Number.isFinite)||!reason)throw Error('Invalid original values')
+  return {pixel,normal:row.slice(0,3),depth:row[3],reason}
+}
+
 export function sectionGrid(section,point,region){
   const names=Object.keys(section.grids).filter(k=>k!=='frame'&&sectionLocation(section,section.grids[k],point))
   return names.includes(region)?region:names[0]
