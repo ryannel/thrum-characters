@@ -144,7 +144,8 @@ function checkOverlap({overlap:data,methods,choice}){
   }
 }
 
-function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
+function checkFolds(front,count){
+  const {pairs:p,order,choice,sensors:{size:[w,h]}}=front
   const base=p.geometry?.follow
   const valid=a=>Array.isArray(a)&&a.length===4&&a.every(Number.isFinite)
   const diagonal=!!p.fans?.corner?.diagonal
@@ -152,7 +153,7 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
   const rim=!!p.fans?.tangent?.rim,arms=!!p.fans?.tangent?.underarms
   const outline=!!p.fans?.web?.outline,arcs=!!p.fans?.perimeter?.arcs
   const patches=!!p.fans?.arcs?.patch,openings=!!p.fans?.headrange?.opening
-  const crown=!!p.fans?.opening?.scalp
+  const crown=!!p.fans?.opening?.scalp,shift=!!p.fans?.scalp?.shift
   let additions=[],selected='split'
   if(blend){
     additions=['cycle','corner','linear','tangent']
@@ -160,7 +161,8 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
     const chin=!!p.fans?.adaptive?.chin
     const broad=!!p.fans?.inset?.broad
     const fingers=!!p.fans?.shared?.fingers
-    if([rim,arms,neck,chin,broad,fingers,outline,arcs,patches,openings,crown].filter(Boolean).length>1)throw Error('Ambiguous front comparison')
+    if([rim,arms,neck,chin,broad,fingers,outline,arcs,patches,openings,crown,shift].filter(Boolean).length>1)throw Error('Ambiguous front comparison')
+    if(shift)additions.push(...checkShift(front,count))
     if(openings||crown)additions.push(...checkContour(p,count,crown))
     if(patches){
       checkPatches(p,count)
@@ -214,6 +216,7 @@ function checkFolds({pairs:p,order,choice,sensors:{size:[w,h]}},count){
     const v=p.geometry[name]
     const moved=outline&&['border','direct','resist','perimeter'].includes(name)?p.fans[name].outline.edge:
       arcs&&['perimeter','capped','shortarc','twoway','arcs'].includes(name)?p.fans.perimeter.arcs.inherited:
+      shift&&p.fans[name]?.shift?p.fans.scalp.shift.inherited:
       crown&&p.fans[name]?.scalp?p.fans.opening.scalp.inherited+p.fans[name].scalp.edge:
       openings&&p.fans[name]?.opening?p.fans.headrange.opening.inherited+p.fans[name].opening.edge:
       patches&&p.fans[name]?.patch?p.fans.arcs.patch.inherited:0
@@ -321,6 +324,55 @@ function checkContour(p,count,crown){
         if(!count(a?.pairs)||!a.pairs||a.pairs!==ref[field]?.pairs||!matches(a.large,a.pairs)||
            !matches(a.repeated,a.pairs)||a.repeated!==ref[field]?.repeated||!matches(a.kept,a.repeated))
           throw Error('Invalid turn beside an open contour')
+      }
+    }
+  }
+  return trials
+}
+
+function checkShift(front,count){
+  const p=front.pairs,base=p.fans.scalp.shift
+  const trials=['scalp','directpull','framepull','firmer','guardedshift']
+  const range=(n,k)=>count(n)&&n<=k
+  const ordered=(x,n)=>x?.length===n&&x.every((v,i)=>Number.isFinite(v)&&v>=0&&(!i||x[i-1]<=v))
+  for(const name of trials){
+    const row=p.fans[name],a=row?.shift,h=a?.held,full=a?.parts?.all,m=front.balance[name]
+    if(!a||!m||!range(a.edited,p.geometry[name]?.vertices)||(a.edited===0)!==(name==='scalp')||
+       a.inherited!==base.inherited||a.inherited!==p.geometry.scalp.moved||
+       !ordered(a.tiltDeg,4)||!ordered(a.shiftMm,4)||!Number.isFinite(a.band?.bandUm)||a.band.bandUm<0||
+       !count(h?.count)||!h.count||h.count!==base.held.count||!range(h.within1,h.count)||
+       !range(h.within5,h.count)||!range(h.both,Math.min(h.within1,h.within5))||
+       !ordered(h.absoluteMm,3)||full?.valid!==m.valid||full.success!==m.allThree[0]||
+       full.first!==m.both[0]||full.repeat!==row.repeat[0]||full.missing!==m.measuredMissing||
+       full.conflict!==p.methods[name].conflicts[0])throw Error('Different range adjustment')
+    for(const k of ['all','torso','head','hand0','hand1','foot0','foot1']){
+      const r=a.parts[k],ref=base.parts[k]
+      const parts=['missing','conflict','depthOnly','normalOnly','combined','success']
+      if(!count(r?.valid)||!r.valid||r.valid!==ref?.valid||r.missing!==ref.missing||r.conflict!==ref.conflict||
+         ![...parts,'first','repeat'].every(key=>range(r[key],r.valid))||
+         parts.reduce((s,key)=>s+r[key],0)!==r.valid||r.success>Math.min(r.first,r.repeat))
+        throw Error('Inconsistent front counts')
+      if(k==='all'||k==='torso')continue
+      const w=a.wide?.[k],v=base.wide?.[k]
+      if(!count(w?.count)||!w.count||w.count!==v?.count||!range(w.seen,w.count)||
+         ![w.raw,w.aligned].every(x=>range(x?.within,w.seen))||
+         !['repeated','quiet'].every(key=>w[key]?.count===v[key]?.count&&range(w[key]?.seen,w[key]?.count)&&
+           range(w[key]?.within2,w[key]?.seen)))throw Error('Missing second-grid checks')
+    }
+  }
+  if(p.fans.guardedshift.crops){
+    const base=p.fans.guardedshift.crops
+    for(const run of front.order){
+      for(const k of ['head','hand0','hand1','foot0','foot1']){
+        const v=p.fans[run]?.crops?.[k],t=base[k]
+        const fixed=['raw','depth','aligned','rotation','box','restored','count','conflicts']
+        if(!v||!t||fixed.some(q=>JSON.stringify(v[q])!==JSON.stringify(t[q]))||
+           ![v.raw,v.aligned,v.depth].every(x=>x?.match(/^[0-9a-f]{64}\.png$/))||
+           v.rotation?.length!==3||!v.rotation.every(Number.isFinite)||
+           v.box?.length!==4||!v.box.every(Number.isInteger)||
+           !range(v.restored,768*1024)||!range(v.count,768*1024)||!v.count||
+           ![v.rawHits,v.alignedHits,v.conflicts].every(n=>range(n,v.count))||
+           !range(v.both,Math.min(v.alignedHits,v.count-v.conflicts)))throw Error('Different crop registration')
       }
     }
   }
@@ -779,6 +831,45 @@ function checkRelief({order,methods,wider,relief,sensors,choice,contradictions,b
 }
 
 // Keep the focus on the same photo pixels irrespective of the incoming camera or mark.
+// These are ordinary camera states. A shared link needs no transient tour
+// index, and the same controls still work after an orbit, pan or mark.
+export function frontStops(front){
+  const [col,row]=front.balance[front.choice].worstXY
+  const [w,h]=front.edges.grid
+  const x=(col+.5)/w-.5,y=(row+.5)/h-.5
+  const start={...probeView(front,'lid'),light:10,region:'',x:0,y:0,z:1,before:false,versus:'',band:0}
+  const entries=[
+    ['whole','Whole front','Photo and clay','Check the silhouette and gaps between limbs',{}],
+    ['head','Face','Before and after','Whole-frame fit on the left, detailed front on the right',
+      {region:'head',x:.001776,y:-.394886,z:6.5,before:true,versus:'body'}],
+    ['lid','Eyelid','Close-up normals','Compare the predicted fold with the direction of the surface',
+      {...probeView(front,'lid'),before:false,versus:'',mode:'normal',source:'normal',crop:true,
+       aligned:!!front.pairs?.fans?.[front.choice]?.crops}],
+    ['jaw','Chin','Open edge','Check the join below the jaw. The underside is inferred',
+      {region:'head',x:.001776,y:-.341,z:11,light:45}],
+    ['hand','Fingers','Gaps and folds','Check the spaces between fingers and the contour at contact',
+      {region:'hand1',x:.3974,y:-.09,z:7,light:40}],
+    ['foot','Toes','Ground contact','Check the small toes and the disputed floor boundary',
+      {region:'foot0',x:.191,y:.43,z:8.5,light:-40}],
+    ['edge','Cover edge','Colour and relief','Check how much of the colour boundary appears as relief',
+      {region:'torso',x:-.0861437,y:-.2021017,z:8.07,light:55}],
+    ['error','Worst depth','Two estimates','Red marks incompatible depths. Gold marks a miss with overlapping intervals',
+      {region:y<-.3?'head':'',x,y,z:22,source:'depth',mode:'errors',err:'pair'}],
+  ]
+  return entries.map(([id,label,short,note,view])=>({id,label,short,note,view:{...start,...view}}))
+}
+
+export function shownStop(stops,state){
+  if(!state.region||state.z<=1.05)return stops[0]
+  if(state.region.startsWith('hand'))return stops.find(t=>t.id==='hand')
+  if(state.region.startsWith('foot'))return stops.find(t=>t.id==='foot')
+  if(state.region==='torso')return stops.find(t=>t.id==='edge')
+  if(state.z<9)return stops.find(t=>t.id==='head')
+  const near=stops.filter(t=>t.view.region===state.region)
+  const distance=t=>Math.hypot(t.view.x-state.x,t.view.y-state.y)
+  return near.sort((a,b)=>distance(a)-distance(b))[0]||stops[0]
+}
+
 export function probeView(front,part){
   const {relief,sensors:{size:[w,h]}}=front
   let x,y,z,versus
@@ -989,6 +1080,9 @@ export function parseWalk(query,flow,checks){
      against&&(!peer||peer==='target')||
      peer&&(!sensor||peer!=='target'&&!left.includes(peer)))throw Error('Incompatible map comparison')
   const crop=choice(p,'crop',['0','1'],'0')==='1'
+  const aligned=choice(p,'aligned',['0','1'],'0')==='1'
+  if(aligned&&(!crop||before||page!=='sculpt'||state.source!=='normal'||!flow.front?.pairs?.fans?.[run]?.crops?.[region]))
+    throw Error('A rotated normal needs a matching sculpt and crop')
   const err=choice(p,'err',['','depth','normal',...(flow.front?.balance?['both']:[]),...(flow.front?.pairs?['pair']:[]),...(flow.front?.pairs?.fans?['fan']:[])],'')
   const band=Number(choice(p,'band',['0','1','2'],'2'))
   const panel=choice(p,'panel',['','quality','details'],'')
@@ -1009,13 +1103,15 @@ export function parseWalk(query,flow,checks){
     (step===1&&(before&&(!flow.front||run==='previous')||changes))||
     (changes&&state.mode!=='clay'))throw Error('Invalid step, camera or display combination')
   return {...state,v,step,walk,run,page,pin,before,changes,field,raw,region,crop,err,band,panel,qa,conflict,
-    ...(sensor?{sensor}:{}),...(peer?{peer}:{}),...(against?{against}:{}),...(versus?{versus}:{})}
+    ...(aligned?{aligned}:{}),...(sensor?{sensor}:{}),...(peer?{peer}:{}),...(against?{against}:{}),...(versus?{versus}:{})}
 }
 
 export function walkURL(s){
   const {page,run,pin,before,changes,field,raw,region,crop,err,band,panel,qa,conflict,...params}=s
   if(params.mx==null&&params.my==null)for(const k of ['mx','my','cause','note'])delete params[k]
   if(page!=='sculpt')params.page=page
+  if(s.aligned&&page==='sculpt'&&!before&&crop&&s.source==='normal')params.aligned=1
+  else delete params.aligned
   if(!before||page!=='sculpt')delete params.versus
   if(run!=='ten')params.run=run
   if(field!=='depth')params.field=field

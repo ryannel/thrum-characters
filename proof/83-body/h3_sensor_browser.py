@@ -105,6 +105,55 @@ def verify(browser):
     ready()
     assert query()["versus"]=="detail" and query()["run"]==pins[first]["choice"]
     copy_and_open()
+    if first=="shift-study":
+        for key in ("whole","head","lid","jaw","hand","foot","edge","error"):
+            p.locator('#film button[data-stop="'+key+'"]').click()
+            ready()
+            assert p.locator('#film button[aria-pressed=true]').get_attribute("data-stop")==key,query()
+            if key=="lid":
+                assert query()["crop"]=="1" and query()["source"]==query()["mode"]=="normal"
+                assert query()["aligned"]=="1"
+                copy_and_open()
+                assert "Aligned" in p.locator("#resultInfo").inner_text()
+                for control,aligned in (("localMap",False),("alignedMap",True)):
+                    p.locator("#"+control).click()
+                    ready()
+                    assert ("aligned" in query())==aligned
+                    assert p.locator("#modelDisplay").evaluate("""e => {
+                        const ctx=e.getContext("2d")
+                        return [[290,447],[442,446]].every(([x,y])=>ctx.getImageData(x,y,1,1).data[2]>100)
+                    }""")
+                    assert p.locator("#"+control).get_attribute("aria-pressed")=="true"
+                for w in (320,390,1220):
+                    p.set_viewport_size(dict(width=w,height=925))
+                    assert p.locator("#mapStage").evaluate("e => e.scrollWidth <= e.clientWidth+1"),w
+            if key=="head":
+                assert query()["versus"]=="body"
+        assert query()["err"]=="pair" and query()["band"]=="0"
+        p.locator("#markHere").click()
+        p.locator("#referencePane figure").click()
+        p.locator("#observation").fill("Check this depth")
+        ready()
+        copy_and_open()
+        assert query()["note"]=="Check this depth" and "Mean" in p.locator("#guideLine").inner_text()
+        p.locator("#area").click()
+        ready()
+        p.locator("#inspectBody summary",has_text="Regional checks").click()
+        for width in (320,390,1220):
+            p.set_viewport_size(dict(width=width,height=925))
+            assert p.locator("#inspector").evaluate("e => e.scrollWidth <= e.clientWidth+1"),width
+        p.get_by_role("button",name="Right hand",exact=True).click()
+        ready()
+        assert query()["region"]=="hand1" and query()["err"]=="pair"
+        assert "mx" not in query()
+        p.locator("#area").click()
+        ready()
+        p.get_by_role("button",name="Direct pull",exact=True).click()
+        ready()
+        assert query()["run"]=="directpull"
+        p.locator('#film button[data-run="guardedshift"]').click()
+        ready()
+        assert p.locator('#film [data-stop]').count()==8
     if "tangent-study" in pins:
         p.locator("#area").click()
         ready()

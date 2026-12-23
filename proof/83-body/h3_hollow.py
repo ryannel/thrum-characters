@@ -27,6 +27,7 @@ import h3_arc_fit as arcs
 import h3_patch_fit as local_range
 import h3_opening_fit as openings
 import h3_scalp_fit as crown
+import h3_shift_fit as shift
 from h3_fan_review import repeated_depth
 from h3_sample_review import start, read_front, read, HERE, Cache, front, atomic, encode, digest
 from depth.rays import face_geometry
@@ -36,7 +37,16 @@ STAGES = (("coupled","paired"),("jaw","follow"),("confirmed","bounded"),("edge",
           ("line","lines"),("fan","cycle"),("diagonal","corner"),("tangent","tangent"),
           ("grazing","protect"),("neck","adaptive"),("chin","inset"),("broad","shared"),("web","web"),
           ("perimeter","perimeter"),("arc","arcs"),("patch","headrange"),("opening","opening"),
-          ("scalp","scalp"))
+          ("scalp","scalp"),("shift","guardedshift"))
+
+
+def stages(through):
+    if through is None:
+        return STAGES
+    for i,(_,key) in enumerate(STAGES):
+        if key==through:
+            return STAGES[:i+1]
+    raise ValueError("Unknown front stage")
 
 
 class Front(contact.Study):
@@ -108,11 +118,11 @@ def signed(path, key, model, support, expected):
     return Surface.reload(target)
 
 
-def rebuild(tmp, cache, log):
+def rebuild(tmp, cache, log, through=None):
     studio = Front(cache)
     log("Registered the original photo and fitted the camera")
     view = studio.trial.view
-    records = {key:read(HERE/(doc+"-fit.json"))["methods"][key] for doc,key in STAGES}
+    records = {key:read(HERE/(doc+"-fit.json"))["methods"][key] for doc,key in stages(through)}
     hashes = {}
     def check(key, model, support, *_):
         expected = records[key]["mesh"]
@@ -121,8 +131,8 @@ def rebuild(tmp, cache, log):
         log("Verified "+key+" · "+expected[:10])
         return result
 
-    mesh,results,topology,chart = assemble(studio,check,through=STAGES[-1][1])
-    final = STAGES[-1][1]
+    final = stages(through)[-1][1]
+    mesh,results,topology,chart = assemble(studio,check,through=final)
     if any(v!=records[final][k] for k,v in results.items()):
         raise ValueError("Different measurements on the reloaded surface")
     return dict(photo=studio.pin["source"],samples=studio.pin["samples"],stages=hashes,choice=final,
@@ -175,7 +185,7 @@ def assemble(studio,check,*,compare_average=False,through="tangent"):
 
 def refine(studio,check,mesh,marks,span,through):
     """Continue an exported tangent front, including on the reserved-offset run."""
-    for name in ("protect","adaptive","inset","shared","web","perimeter","arcs","headrange","opening","scalp"):
+    for _,name in STAGES[len(stages("tangent")):]:
         if name=="protect":
             job = steep.solve(studio,mesh,marks,steep.patch(studio,mesh),name)
         elif name=="adaptive":
@@ -194,25 +204,29 @@ def refine(studio,check,mesh,marks,span,through):
             job = local_range.solve(studio,mesh,marks,local_range.region(studio,mesh),name)
         elif name=="opening":
             job = openings.solve(studio,mesh,marks,openings.region(studio,mesh,marks),name)
-        else:
+        elif name=="scalp":
             job = crown.solve(studio,mesh,marks,crown.region(studio,mesh,marks),name)
+        elif name=="guardedshift":
+            job = shift.solve(studio,mesh,marks,shift.region(studio,mesh),name)
+        else:
+            raise ValueError("No fit for "+name)
         mesh,marks = check(name,*job)
         if name==through:
             return mesh,marks,job
     raise ValueError("Unknown front stage")
 
 
-def check_saved():
+def check_saved(through=None):
     """Verify the saved mesh and its receipt without running a solve."""
-    name = STAGES[-1][1]
-    reference = read(HERE/(STAGES[-1][0]+"-fit.json"))
+    doc,name = stages(through)[-1]
+    reference = read(HERE/(doc+"-fit.json"))
     row = reference["methods"][name]
     root = front.DEST/"hollow"
     target = root/row["mesh"]
     if digest(target)+".glb"!=row["mesh"]:
         raise ValueError("Restore the selected surface")
     record = read(target.with_suffix(".json"))
-    hashes = {k:read(HERE/(doc+"-fit.json"))["methods"][k]["mesh"] for doc,k in STAGES}
+    hashes = {k:read(HERE/(doc+"-fit.json"))["methods"][k]["mesh"] for doc,k in stages(through)}
     required = {"valid","measuredMissing","normal","depth","offset","both","allThree"}
     if (record["stages"]!=hashes or record["choice"]!=name or record["photo"]!=reference["source"] or
             record["samples"]!=reference["samples"] or
@@ -225,16 +239,16 @@ def check_saved():
     return target
 
 
-def report(target):
+def report(target,through=None):
     print(target)
-    selected = HERE/(STAGES[-1][0]+"-study.json")
+    selected = HERE/(stages(through)[-1][0]+"-study.json")
     if selected.is_file():
         f = read(selected)
         if f["methods"][f["choice"]]["mesh"]==target.name:
             print("http://127.0.0.1:5204/sculpt/?walk="+f["report"]+"&run="+f["choice"]+"&mode=clay")
 
 
-def run(fresh=False):
+def run(fresh=False,through=None):
     before = time.monotonic()
     def log(message):
         print(f"{time.monotonic()-before:6.1f}s  {message}",flush=True)
@@ -243,7 +257,7 @@ def run(fresh=False):
     with tempfile.TemporaryDirectory(dir=root) as directory:
         path = Path(directory)
         cache = Cache(path if fresh else root,False)
-        result = rebuild(path,cache,log)
+        result = rebuild(path,cache,log,through)
         if fresh and any(r["state"]!="build" for r in cache.trace):
             raise ValueError("Expected new solves for all heights")
         name = result["choice"]
@@ -251,7 +265,7 @@ def run(fresh=False):
         atomic(target,(path/(name+".glb")).read_bytes())
         atomic(target.with_suffix(".json"),encode(result))
     log("Verified the open front. No next view was fitted.")
-    report(target)
+    report(target,through)
     return result
 
 
@@ -261,11 +275,12 @@ if __name__=="__main__":
     actions.add_argument("--check",action="store_true",help="Verify the saved mesh and measurements without rebuilding.")
     actions.add_argument("--fresh",action="store_true",help="Recompute all depth fits with an empty temporary cache.")
     actions.add_argument("--plan",action="store_true",help="List the selected stages without fitting or writing a surface.")
+    cli.add_argument("--through",choices=["scalp","guardedshift"],help="Reopen the prior front or include the range adjustment.")
     args = cli.parse_args()
     if args.plan:
-        print("Revised front · offline · no new predictions\n"+" → ".join(k for _,k in STAGES))
+        print("Revised front · offline · no new predictions\n"+" → ".join(k for _,k in stages(args.through)))
         print("Allow about four minutes on the development Mac for an empty-cache rebuild.")
     elif args.check:
-        report(check_saved())
+        report(check_saved(args.through),args.through)
     else:
-        run(args.fresh)
+        run(args.fresh,args.through)

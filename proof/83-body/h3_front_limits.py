@@ -16,8 +16,8 @@ from depth.integration import compatibility
 FILE = "front-limits.json"
 
 
-def current():
-    path = check_saved()
+def current(through="scalp"):
+    path = check_saved(through)
     record = read(path.with_suffix(".json"))
     solver,pins,_,token,plan = start("feather")
     if token!=record["samples"] or plan["image"]!=record["photo"] or plan["image"]!=pins["image.png"]:

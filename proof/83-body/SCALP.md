@@ -74,8 +74,8 @@ export THRUM_OFFLINE=1 OPENBLAS_NUM_THREADS=1
 .venv/bin/python proof/83-body/h3_scalp_review.py --check
 .venv/bin/python proof/83-body/h3_scalp_reserve.py --check
 .venv/bin/python proof/83-body/h3_scalp_audit.py --check
-.venv/bin/python proof/83-body/h3_hollow.py --fresh
-.venv/bin/python proof/83-body/h3_hollow.py --check
+.venv/bin/python proof/83-body/h3_hollow.py --fresh --through scalp
+.venv/bin/python proof/83-body/h3_hollow.py --check --through scalp
 ```
 
 [Measured fits](scalp-fit.json) · [Reserved pair](scalp-reserve.json) · [Checks](scalp-checks.json) · [Viewer record](scalp-study.json)

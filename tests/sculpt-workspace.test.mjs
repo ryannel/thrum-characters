@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {checkRecord,workflow,nativeFrame,parseWalk,walkURL,pickStep,pickCamera,
   fitView,changePage,focusTargets,followRegion,prediction,displayPrediction,zoomAt,firstStep,traceCamera,
-  cropRecord,cropPlacement,qualityRecord,detailScore,selectedMap,probeView,coverView,studyView} from '../proof/81-sculpt/walk.js'
+  cropRecord,cropPlacement,qualityRecord,detailScore,selectedMap,probeView,coverView,studyView,frontStops,shownStop} from '../proof/81-sculpt/walk.js'
 import {errorPixels,probe} from '../proof/81-sculpt/overlay.js'
 import {viewport} from '../proof/81-sculpt/state.js'
 
@@ -691,4 +691,42 @@ test('the front table, overlay and incoming first-hit score must all agree',()=>
   assert.throws(()=>examine({...qa,report:hash(9)}))
   scores.normal=[6,7,10]
   assert.throws(()=>examine(qa))
+})
+
+test('a rotated crop is tied to its run, camera and source',()=>{
+  const front={...workflow(alternatives,'clean')}
+  front.front={...front.front,pairs:{fans:{clean:{crops:{head:{}}}}}}
+  const uri='?walk='+hash(9)+'&run=clean&source=normal&mode=normal&region=head&crop=1&aligned=1'
+  const view=parseWalk(uri,front,0)
+  assert.equal(view.aligned,true)
+  assert.deepEqual(parseWalk(walkURL(view),front,0),view)
+  assert.doesNotMatch(walkURL({...view,source:'depth'}),/aligned/)
+  for(const other of ['&before=1','&page=inputs'])assert.throws(()=>parseWalk(uri+other,front,0))
+  for(const change of [['crop=1','crop=0'],['head','foot1'],['source=normal','source=depth']])
+    assert.throws(()=>parseWalk(uri.replace(...change),front,0))
+  assert.throws(()=>parseWalk(uri,workflow(alternatives,'clean'),0))
+})
+
+test('front inspection locations are ordinary recoverable views',()=>{
+  const front={choice:'candidate',optics:{},balance:{candidate:{worstXY:[739,106]}},
+    sensors:{size:[5632,8448]},edges:{grid:[1364,2046]},relief:{lids:{leftLower:[2675,870]}}}
+  const stops=frontStops(front)
+  assert.equal(stops.length,8)
+  assert.equal(new Set(stops.map(t=>t.id)).size,8)
+  for(const stop of stops){
+    const v=stop.view
+    assert.equal(shownStop(stops,v).id,stop.id)
+    assert.equal(v.run,front.choice)
+    assert.equal(v.mx,null)
+    assert.equal(v.page,'sculpt')
+  }
+  const stop=id=>stops.find(t=>t.id===id).view
+  assert.equal(stop('lid').mode,'normal')
+  assert.equal(stop('lid').crop,true)
+  assert.equal(stop('head').versus,'body')
+  assert.equal(stop('error').err,'pair')
+  assert.equal(stop('error').band,0)
+  assert.equal(Math.floor((stop('error').x+.5)*1364),739)
+  assert.equal(shownStop(stops,{region:'foot1',z:6}).id,'foot')
+  assert.equal(shownStop(stops,{region:'hand0',z:12}).id,'hand')
 })
