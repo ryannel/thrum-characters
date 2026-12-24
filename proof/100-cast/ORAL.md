@@ -45,3 +45,5 @@ $p -m unittest tests/test_cast_arch.py
 ```
 
 Open `.cache/sculpt98/nessa/review/buccal1.jpg`, `wall4/section.jpg`, `roomarcha/smile_mouth.jpg`, `roomarchb/aa_mouth.jpg` and `archc/Nessa.blend`. The latter two masters have the same appearance at the named smile and AA keys. Angled clay inspection still shows insufficient corner travel, a dark gap in the smile, undersupported tongue and too little cheek lift. No commercial clearance from this result. The new references are part of the third study lease. The fit, save, reopen and tests ran locally for zero incremental provider cost.
+
+Continue with [tongue volume and guided extension](LINGUAL.md).
