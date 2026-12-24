@@ -1,6 +1,7 @@
 """Path-traced review of the reloaded study masters. Scene changes are temporary."""
 
-import time, argparse
+import time
+import argparse
 import numpy as np
 from target import HOME, digest, write
 from inspect_master import open_file
@@ -85,7 +86,9 @@ def registered_camera(scene, camera, part, key, src, size):
     from PIL import Image
     from bpy_extras.object_utils import world_to_camera_view
 
-    v = np.load(HOME / src / "level0.npz")["v"]
+    data = np.load(HOME / src / "level0.npz")
+    v = data["v"]
+    floor = float(data["ground"]) if "ground" in data else v[:, 1].min()
     z = reload(v, HOME / "lenses")[key]
     sensor, offset = z.fitted()
     ob, c = sensor.view, sensor.cam
@@ -93,7 +96,7 @@ def registered_camera(scene, camera, part, key, src, size):
     depth = 1.0 / c[6]
     if not 0.25 < depth < 1.0e4:
         raise ValueError("Check perspective")
-    shift = np.array([0.0, -v[:, 1].min(), 0.0])
+    shift = np.array([0.0, -floor, 0.0])
     anchor = np.array([0.0, ob.height / 2, 0.0]) + shift - offset
     eye = anchor + R[2] * depth
     centre = ob.pixels(c[:2])
@@ -196,6 +199,9 @@ def run(
     if not 1.4 < centre[1] < 1.8:
         raise ValueError(f"Optical centre {centre}")
     field, shift = {
+        "feet": (0.330, [0.0, 0.078, 0.073]),
+        "toes": (0.128, [0.091, 0.028, 0.177]),
+        "sole": (0.28, [0.08, 0.026, 0.067]),
         "head": (0.278, [0.0, 0.002, -0.041]),
         "face": (0.193, [0.0, -0.03, -0.010]),
         "mouth": (0.078, [0.0, -0.062, 0.016]),
@@ -203,6 +209,8 @@ def run(
         "nose": (0.069, [0.0, -0.037, 0.022]),
     }[part]
     target = centre + np.array(shift)
+    if part in ("feet", "toes", "sole"):
+        target = np.array(shift)
     camera.data.ortho_scale = field
     R = mat(yaw, pitch)
     place(camera, target, R[2] * 1.2)

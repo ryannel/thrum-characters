@@ -216,12 +216,20 @@ def stage(body, rig, source):
     )
 
 
-def reskin(body, space, v, q, amount):
+def reskin(body, space, v, q, amount, planted=False):
     from harness.contact import smooth_skin
 
-    if not amount:
+    if not amount and not planted:
         return space.skin
-    weights = smooth_skin(v, q, space.skin, space.bones[:-2], amount * 0.001)
+    weights = (
+        smooth_skin(v, q, space.skin, space.bones[:-2], amount * 0.001)
+        if amount
+        else space.skin
+    )
+    if planted:
+        from harness.pads import plant_skin
+
+        weights = plant_skin(v, weights, space.bones[:-2])
     indices = list(range(len(v)))
     for i, name in enumerate(space.bones[:-2]):
         group = body.vertex_groups.get(name) or body.vertex_groups.new(name=name)
@@ -232,7 +240,9 @@ def reskin(body, space, v, q, amount):
     return weights
 
 
-def correct(body, rig, v, q, bones, space, w, radius, strain=0.0, sample=1):
+def correct(
+    body, rig, v, q, bones, space, w, radius, strain=0.0, sample=1, planted=False
+):
     from harness.correctives import generate
 
     if strain:
@@ -240,10 +250,16 @@ def correct(body, rig, v, q, bones, space, w, radius, strain=0.0, sample=1):
 
         mounted = skin_sample(body, v, q, space, AXES, sample)
     report = {}
+    if planted:
+        from harness.pads import corrective_envelope
+
+        taper = corrective_envelope(v, bones)
     for target in generate(v, q, bones, space, w, radius * 0.001):
         if strain:
             target.changes, report[target.name] = mounted.solve(target, bones, strain)
             print("joint", target.name, report[target.name], flush=True)
+        if planted:
+            target.changes *= taper[:, None]
         key = body.shape_key_add(name=target.name, from_mix=False)
         write_coords(key.data, axes(v + target.changes))
         key.slider_max = 1.3
@@ -307,10 +323,10 @@ def build(
     layers = [np.load(folder / f"level{i}.npz") for i in range(1, levels + 1)]
     data = np.load(folder / "level0.npz" if source else HOME / "safe/maps.npz")
     v, q = data["v"], data["q"]
-    floor = float(v[:, 1].min())
+    floor = float(data["ground"]) if "ground" in data else float(v[:, 1].min())
     shift = np.array([0.0, -floor, 0.0])
     v = v + shift
-    layers = [dict(q=l["q"], v=l["v"] + shift) for l in layers]
+    layers = [dict(q=layer["q"], v=layer["v"] + shift) for layer in layers]
     bones = {k: ab + shift for k, ab in bones.items()}
     body, rig = reset_scene()
     material(bpy.data.materials["Clay"], (0.51, 0.481, 0.434))
@@ -320,7 +336,7 @@ def build(
     if (folder / "face.npz").is_file():
         with np.load(folder / "face.npz") as bank:
             set_deltas(body, v, bank)
-    weights = reskin(body, fit.space, v, q, sigma)
+    weights = reskin(body, fit.space, v, q, sigma, planted="ground" in data)
     body.modifiers["Deformation"].use_deform_preserve_volume = dual
     rest = st.space.geometry(st.mix[0, 2:])
     has_jaw = (folder / "oral.npz").is_file()
@@ -345,7 +361,17 @@ def build(
     result = attach(body, v, q, layers, axes)
     if correctives:
         improvements = correct(
-            body, rig, v, q, bones, fit.space, weights, correctives, strain, sample
+            body,
+            rig,
+            v,
+            q,
+            bones,
+            fit.space,
+            weights,
+            correctives,
+            strain,
+            sample,
+            planted="ground" in data,
         )
         if improvements:
             write(out / "strain.json", improvements)

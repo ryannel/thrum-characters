@@ -11,15 +11,14 @@ import time
 import shutil
 
 
-def advance(s, q, refined):
+def refinement(q, refined, ids, sub):
     """Match child patch IDs by ordered parent faces. A coincident point need not be a weld."""
     inv = np.full(q.max() + 1, -1)
-    ids = s["idx"]
     inv[ids] = np.arange(len(ids))
     tag = (inv[q] >= 0).all(1)
-    if not np.array_equal(inv[q[tag]], s["q"]):
+    if not np.array_equal(inv[q[tag]], sub):
         raise ValueError("Check surface chart")
-    op, quad = catmull(len(ids), s["q"])
+    op, quad = catmull(len(ids), sub)
     refined_ids = refined.reshape(-1, 4, 4)[tag].ravel()
     chosen = np.empty(op.shape[0], int)
     chosen[quad.ravel()] = refined_ids
@@ -27,6 +26,11 @@ def advance(s, q, refined):
         np.unique(chosen)
     ) != len(chosen):
         raise ValueError("Changed topology at a weld")
+    return chosen, quad, op
+
+
+def advance(s, q, refined):
+    chosen, quad, op = refinement(q, refined, s["idx"], s["q"])
     return dict(propagate(s, op), idx=chosen, q=quad)
 
 
