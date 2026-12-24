@@ -1,0 +1,58 @@
+# Nessa · observations to editable facial poses
+
+24 December 2026. Working study. [Eyes and eyelids](EYES.md) precede this step. [The earlier E test](../99-performance/README.md) established differential registration. This stage uses Nessa's own six H3 front edits, five accepted as observations and a failed consonant. All private photos, graphs, sensor files and features remain in the cache. Local processing only. No new spend.
+
+## Scope of the test
+
+Use the approved face and same neutral edit, already fitted in 3D. Move the rig to an action by matching *change from rest*. Avoid solving a new identity, rescaling the jaw independently or sculpting teeth into a lip texture. A photograph of a performance is evidence about the visible motion. It gives little information about hidden surfaces or the path between poses. The second-angle edits are generated constraints for testing visual transfer. They do not measure an actual performance.
+
+The [Disney markerless jaw work](https://studios.disneyresearch.com/2019/07/12/accurate-markerless-jaw-tracking-for-facial-performance-capture/), [parametric dental reconstruction](https://studios.disneyresearch.com/2016/11/11/model-based-teeth-reconstruction/), [empirical jaw model](https://studios.disneyresearch.com/2018/07/30/an-empirical-rig-for-jaw-animation/), [DECA](https://deca.is.tue.mpg.de/) and [Epic's expression pose editing](https://dev.epicgames.com/documentation/en-us/metahuman/expression-poses-editing) inform the separation between bones, fitted expression controls, artist adjustments and animated skin. [ScaffoldAvatar](https://studios.disneyresearch.com/app/uploads/2025/07/ScaffoldAvatar-High-Fidelity-Gaussian-Avatars-with-Patch-Expressions-Paper.pdf) suggests a way to evaluate local expressive appearance if richer capture becomes available. We retain mesh motion on the editable rig and use signed displacement in original material coordinates. These are engineering choices. No corresponding trained weights, characters, or code were imported.
+
+## Procedure
+
+1. `targets100.py` checks the neutral master and pose photos. For each action, estimate only a rigid image similarity from matched skull and ear features, observed twice with Lucas–Kanade flow. Compute displacements of 478 landmarks in the fixed frontal frame. Use 62.418 mm as fitted interocular distance throughout. Reproduce the original lens to subpixel precision at all cage sites. Extract the actual 52 control deltas from the Blender file. The neutral edit and its hairier predecessor are separate sources. Use the former as the sole anchor for motion.
+2. `harness.performance` interpolates the anatomical lip borders and lid rims at fixed material fractions. Fit a robust bounded mixture through the camera differential on the Catmull–Clark limit. Couple corresponding left/right controls weakly. Use the detector's change in score as a prior. Omit eye direction, tongue and lateral jaw guesses. Simply copying the detector would send both eyes down about 0.74 on a blink. The requested M came back pursed (`mouthPucker` about .99). Keep its record for diagnosis only. A blink has a hard closure target and no lower-face motion.
+3. `acting1` looked better numerically than a detector estimate but failed visually. The smile moved the mouth corners about 10 mm out and 9 mm up in the front edit, with nearly touching teeth. The fit drove the jaw to .289 and separated the teeth. It also produced 61 skin intersections on the cage and 60 at level 2. A closed vowel trial leaked an opening. Reject.
+4. `harness.incisors` uses the leading brightness transitions on both central incisors. The smile gives the clearest upper margin, 3.60 mm below the neutral lip seam. The upper tooth in the AA edit appears at 1.30 mm, an inconsistency of 2.30 mm. Keep a single upper arch. The lower AA edge sits at 20.90 mm. The lower smile edge is uncertain, so use the small-gap prior. `bite100.py` evaluates arch placements on captured Blender poses. Simply dropping both arches 3 mm clipped the lower wall on the sealed pose. At 5 mm the tongue and teeth also intersected. Moving the arches as a unit with a small pitch, a setback and accompanying tongue adjustment cleared the tests. These ratios are explicit assumptions about unseen anatomy.
+5. `calibrate100.py` fits a rigid placement with 4.87 mm descent at the pivot, 10.71° pitch, 1.90 mm setback and 1.95 mm tongue descent. Keep the existing pose-driven jaw bone and independent upper and lower teeth. This put the smile jaw at .166 and decreased visible tongue area from 208 to 23 mm² at level 2. Full AA saturates the present hinge and misses the observed lower edge by about 2.01 mm. The edited master `occlusion` passed all 330 original motion tests after reload (8.4 / 17 / 30 / 78 / 251 seconds approximately at levels 0 through 4). This does not establish a good tongue pose in speech.
+6. `acting2` bounds combined lip actions and corrects closure. `action3` adds a compact smooth field from residual image motion on the posed mesh. Preserving an entire neighbourhood of each risky triangle also suppressed movement of the corner. `action4` instead projects active signed-area constraints onto their vertex stencils on the cage and subdivision limit. Check both potential diagonals. The mouth corner RMS improved from 4.02 mm on the control fit to .58 mm.
+7. `action5` applies measured normal and depth changes. Compute independent camera scales and offsets on relatively fixed skull sites in the original and flipped Sapiens readings. Solve along the projection rays. The front error barely changes but the fitting signal improves. Independent motion of thin layers caused 20 skin pairs in the coarse smile. `action6` extends the depth motion through a 4.7 mm neighbourhood in 3D before the final test. No detected contact in seven fractions per action on the cage or level 2. Each of the four broad corrections is a separate shape key. It is activated together with the corresponding mixture. The ordinary controls remain editable.
+
+| Target | Still | Detector change | Bounded controls with bite | Plus corrective | Depth residual before / after |
+|---|---:|---:|---:|---:|---:|
+| Smile | 5.80 | 3.41 | 1.45 | 0.63 | 3.66 / 2.28 |
+| Sad | 1.70 | 1.25 | 1.00 | 0.50 | 1.61 / 1.02 |
+| AA | 10.91 | 3.15 | 1.96 | 0.51 | 3.90 / 2.84 |
+| OO | 4.42 | 1.99 | 1.28 | 0.35 | 2.31 / 1.42 |
+
+First four columns are image-plane RMS landmark residuals in working mm on the fitting image. Last column uses the paired **fitting** depth estimates, in mm at the inferred scale. Neither is an independent quality score. Remaining concerns include tongue height, upper lip thickness, the mouth opening in OO, tooth exposure outside the fitted lens, weak orbital volumes, asymmetric crow's feet and excessive pinching near the ends of the smile.
+
+## Moving skin
+
+The artwork includes real mesh motion as well as a shader bump layer. `wrinkle100.py` adds four packed 16-bit maps and an editable geometry modifier. Each driver reads the corresponding corrective shape value. An artist can independently set the height gain. Locations are inferred from the images, amplitudes are priors and line depth has no physical ground truth. Read the actual post-modifier vertices with the layer disabled and enabled, then return to neutral.
+
+* `lines1 / fold7` used a multiscale groove detector adapted from the neutral portrait. It over-selected spots, barely moved the frown and produced similar peak amplitudes across all poses. Maximum change at level 3 was about .14 mm. Reject.
+* `lines2 / fold8` compares dark troughs with nearby neutral contrasts at five widths. Prefer sustained lines with coherent neighbours and an actual rise either side. The frown and chin appeared under opposite lights. Inner orbit shadows appeared on unrelated poses too.
+* `lines3 / fold9` discounts responses present in at least three of the four actions on the same material patch. Matching uses a smoothed thin-plate field, excluding the separating inner lip rims. When the warp reverses, the affected samples are suppressed. AA had 150 reversed pixels inside the initial domain. The final layer reached changes of 0.603, 0.667, 0.282 and 0.353 mm in the smile, sad, AA and OO tests. Exactly zero change at both neutral samples. Iris and oral surfaces are separate from this modifier. The result remains somewhat asymmetric and the line beside the inner eye is too strong.
+
+## Run locally
+
+Preserve the [private selection](CAMERAS.md), sensors and earlier [portrait](PORTRAIT.md) and [detail](DETAIL.md) prerequisites. The acting recipe expects the Nessa set with the six named performances. No provider calls occur. Run in a separate study cache to preserve a previous attempt.
+
+```sh
+export THRUM_OFFLINE=1 THRUM_SCULPT_SET=nessa HF_HUB_OFFLINE=1
+export PYTHONPATH="$PWD/pipeline:$PWD/proof/98-sculpt"
+p=.venv/bin/python
+s=proof/100-cast
+$p $s/build100.py performance performancecheck
+$p $s/build100.py performance --run
+$p $s/build100.py performancecheck --run
+$p $s/bite100.py --cache --level 0
+$p $s/response100.py fit --label acting1
+$p $s/response100.py review --label acting1 --level 2 --steps 4
+$p -m unittest tests/test_cast_actions.py
+```
+
+The offline production steps took about 3.9 s to extract and register the controls, 2.3 s to rebuild the arches, .10 s for the sparse mixtures, 6.1 s to project poses, 3.4 s to derive four skin maps and 3.5 s to install the layer. These stage clocks exclude interpreter startup, some file reloads and reviews. A separate Cycles frame at 678–810 pixels took 18–24 s on this Mac. The slowest step in testing is many samples at the final level. The portable copy of the preceding body does not include these additional poses.
+
+Inspect `.cache/sculpt98/nessa/fold9/Nessa.blend`, `recipes.json`, `line_audit3.jpg`, `compare2.jpg` and the relit PNGs there. All photos, derived signals, animations and Blender files stay private. The jaw is driven by shape keys. Apply the whole `controls` entry from the corresponding recipe, including `Detail Smile`, `Detail Sad`, `Detail Aa` or `Detail Oo`. A detailed pose key is only the final correction. It is not designed to replace the entire mixture.

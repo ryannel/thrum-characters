@@ -37,3 +37,8 @@ $p -m unittest tests/test_cast_optics.py
 ```
 
 Review `.cache/sculpt98/nessa/ease/{iris,glance4,exercise4}.jpg`, the relights in that folder and `.cache/take100/review/optics`. The private Blender file reopens with all four original detail maps packed.
+
+
+## Held-out result
+
+At 9d85830, the unchanged four-eye detector returned 5.29 mm iris and 1.63 mm pupil radii on Sanaa, 5.66 and 1.24 mm on Lev. Both exposures supplied measurements (338 and 688 pixels across the eyes for Sanaa, 257 and 525 for Lev). Timings were 0.44 and 0.34 s. I inspected both boundaries on all eight eyes. They follow the exposed left and right arcs, including the two darker irises. The reflection over Sanaa's pupil is a source of uncertainty. The numbers are normalized to the development eye span for comparison. No physical scale was observed.
