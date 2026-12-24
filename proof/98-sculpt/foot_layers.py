@@ -11,7 +11,7 @@ from harness.contact import crossings
 from harness.surface import ratio
 from harness.pads import anchors, contact, crowd, plates, perimeter, domes
 from harness.nails import nail_faces
-from finish import refinement
+from multires import refinement
 from multires import limit
 from soles import report, surface, lenses, studio
 from bind import load

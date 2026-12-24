@@ -3,30 +3,13 @@
 from target import HOME, write, digest
 from hand_folds import detail as hand_relief, propagate
 from base import triangles, catmull
+from multires import refinement
 from harness.contact import crossings
 from harness.surface import ratio
 import numpy as np
 import argparse
 import time
 import shutil
-
-
-def refinement(q, refined, ids, sub):
-    """Match child patch IDs by ordered parent faces. A coincident point need not be a weld."""
-    inv = np.full(q.max() + 1, -1)
-    inv[ids] = np.arange(len(ids))
-    tag = (inv[q] >= 0).all(1)
-    if not np.array_equal(inv[q[tag]], sub):
-        raise ValueError("Check surface chart")
-    op, quad = catmull(len(ids), sub)
-    refined_ids = refined.reshape(-1, 4, 4)[tag].ravel()
-    chosen = np.empty(op.shape[0], int)
-    chosen[quad.ravel()] = refined_ids
-    if not np.array_equal(chosen[quad.ravel()], refined_ids) or len(
-        np.unique(chosen)
-    ) != len(chosen):
-        raise ValueError("Changed topology at a weld")
-    return chosen, quad, op
 
 
 def advance(s, q, refined):

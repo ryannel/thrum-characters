@@ -122,7 +122,7 @@ def patch_data(src, st, level, smooth=0.0):
         parent = q
         f = np.load(src / f"level{i}.npz")
         q = f["q"]
-        from finish import refinement
+        from multires import refinement
 
         ids, sub, op = refinement(parent, q, ids, sub)
         raw = f["v"][ids]

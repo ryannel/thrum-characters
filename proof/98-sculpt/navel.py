@@ -18,7 +18,7 @@ from harness.contact import crossings
 from multires import limit
 from base import ramp, normals, triangles
 from anatomy_review import draw, camera
-from contour_layers import inherit
+from sculpt_layers import inherit
 
 VIEWS = ("front", "left45", "right45")
 

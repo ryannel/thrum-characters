@@ -24,7 +24,7 @@ from harness.pads import (
 )
 from soles import join
 from distal import pairs
-from finish import refinement
+from multires import refinement
 
 
 class Contact(unittest.TestCase):

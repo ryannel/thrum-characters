@@ -6,7 +6,7 @@ import numpy as np
 from target import read, HOME, FIT, write
 from tiles import fields, boxes, CORE, SHAPE
 from tile_check import reference, summary
-from contour_layers import source_size
+from sculpt_layers import source_size
 from anatomy_review import camera, meshes
 from bind import load
 from relief import instrument

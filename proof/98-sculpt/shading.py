@@ -10,7 +10,7 @@ from tiles import make_frame
 from studio import save, board
 from bind import load
 from relief import instrument
-from contour_layers import inherit, slice_data, stats
+from sculpt_layers import inherit, slice_data, stats
 from anatomy_review import camera, draw
 from hinges import affected, display
 from harness.patch import subset

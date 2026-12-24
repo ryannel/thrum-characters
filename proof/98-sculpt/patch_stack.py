@@ -16,7 +16,7 @@ from harness.contact import crossings
 from harness.pads import perimeter
 from base import triangles, catmull
 from multires import limit
-from finish import refinement
+from multires import refinement
 from foot_layers import relative_area
 
 

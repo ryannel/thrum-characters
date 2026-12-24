@@ -14,7 +14,7 @@ from harness.elastic import all_halves, limit_operator
 from harness.contact import crossings
 from harness.surface import ratio
 from base import normals, triangles
-from finish import refinement
+from multires import refinement
 from raster import raster, interp
 from studio import save, board
 import nostril_fit as nf

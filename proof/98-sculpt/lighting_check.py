@@ -4,7 +4,7 @@ import numpy as np
 import argparse
 import time
 from target import HOME, FIT, read, digest, write
-from contour_layers import slice_data
+from sculpt_layers import slice_data
 from bind import load
 from harness.patch import subset
 from hinges import affected
