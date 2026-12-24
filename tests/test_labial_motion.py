@@ -59,3 +59,38 @@ class OutlineTests(unittest.TestCase):
         p = self.views[0].target_y(np.array([[2.0, 5.0], [50.0, 12.0]]))
         self.assertTrue(np.isnan(p[0]))
         self.assertLess(abs(p[1] - 44.0), 0.8)
+
+
+class VisibleMargin(unittest.TestCase):
+    def test_signed_and_differentiable(self):
+        from harness.aperture import Cone
+
+        view, prob = ellipse(0)
+        scope = Cone(view, prob)
+
+        def probe(points):
+            return scope.sample(scope.wet, np.array(points, dtype=float))
+
+        p = np.array([[0.0, 0.0, 0.0], [8.0, 5.8, 1.0], [18.0, 9.0, 0.0]])
+        d, g = probe(p)
+        self.assertGreater(d[0], 4.0)
+        self.assertLess(d[-1], -2.0)
+        self.assertLess(g[1, 1], -0.55)
+        self.assertTrue(np.allclose(g[:, 2], 0.0))
+        for axis in np.eye(3):
+            plus, _ = probe(p + axis * 0.2)
+            minus, _ = probe(p - axis * 0.2)
+            np.testing.assert_allclose((plus - minus) / 0.4, g @ axis, atol=0.01)
+
+    def test_refuse_reserved_or_unusable(self):
+        from harness.aperture import Cone
+
+        s, q = ellipse(0)
+        s.split = "reserve"
+        with self.assertRaises(ValueError):
+            Cone(s, q)
+        s.split = "fit"
+        for value in (True, False):
+            q.likely[:] = value
+            with self.assertRaises(ValueError):
+                Cone(s, q)

@@ -23,12 +23,17 @@ def prepare(master, label, kind):
     return cfg, src, out
 
 
-def install(master, label, kind, tick, rows):
+def install(master, label, kind, tick, rows, *, jaw=None):
     """rows is keyed by action. Each value carries the mm delta, evaluated
     endpoint after change, and a JSON-compatible provenance record.
     """
     cfg, src, out = prepare(master, label, kind)
     recipe = read(src / "recipes.json")
+    if jaw:
+        for k, value in jaw.items():
+            if k not in rows or not 0 <= value <= 1:
+                raise ValueError("Check jaw amount and goal pose")
+            recipe["actions"][k]["controls"]["jawOpen"] = float(value)
 
     def apply(body):
         base = shape(body.data.shape_keys.key_blocks[0].data)

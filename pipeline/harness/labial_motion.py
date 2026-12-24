@@ -121,6 +121,7 @@ def projectlip(
     y_prior=0.5,
     opening=0.79,
     width=0.92,
+    prior_shape=None,
     side=0.84
 ):
     d, front = estimate(f, b, v, shots)
@@ -146,6 +147,31 @@ def projectlip(
     move = np.c_[width * rear[:, 0] * a, dy, back + rear[:, 2] * az**1.57]
     # Pull on lining and outer lip together through the gross warp.
     goal = area[:, None] * move
+    if prior_shape is not None:
+        if prior_shape.shape != v.shape or not np.isfinite(prior_shape).all():
+            raise ValueError("Check original lining pose")
+        # Use a narrower support when a second solve will trace the silhouette.
+        # The previous soft tissue pose acts as a prior as the mandible drops.
+        area = (
+            ramp(54, span * 0.92, abs(x))
+            * ramp(-55, -21, z)
+            * ramp(21, 5, y)
+            * ramp(-40, -23, y)
+        )
+        d[:, 2] *= (1.62 - 0.6 * fraction) / (0.9 + 0.1 * fraction)
+        rear = d[(x >= 0).astype(int)]
+        back = back + ramp(-2.0, -19.0, y) * ramp(23, 9, abs(x)) * 3.6
+        move = np.c_[
+            width * rear[:, 0] * a, dy, back + rear[:, 2] * az**1.57 * ramp(-43, -14, y)
+        ]
+        goal = area[:, None] * move
+        goal += (
+            fraction
+            * (prior_shape - v)
+            * ramp(-72.0, -28.0, z)[:, None]
+            * ramp(59.0, 28.0, abs(x))[:, None]
+            * ramp(-60.0, -36.0, y)[:, None]
+        )
     guides = np.zeros_like(goal)
     count = np.zeros(len(goal))
     for s, sign in enumerate([-1.0, 1.0]):
@@ -177,10 +203,21 @@ def projectlip(
         delta = np.clip(signal / np.maximum(0.3, total), -5, 5)
         # A geometric lip extremum is not always collinear with the material wet border.
         delta *= opening
+        if prior_shape is not None:
+            delta += (
+                np.clip(xt * 3.0, 0.0, 1.0)
+                * np.clip((1.0 - xt) * 4.0, 0.0, 1.0)
+                * (np.arange(20) > 12)
+                * 3.0
+                * fraction
+            )
+            delta += (np.arange(20) < 12) * fraction * xt * 2.35
         delta += -goal[b[s, 2], 1] * y_prior
         a1 = ramp(0.0, 0.68, xt)
         for r, weight in enumerate(
-            [0.87, 0.98, 1.0, 1.0, 0.96, 0.89, 0.73, 0.60, 0.44, 0.28, 0.12]
+            [0.8, 0.98, 1.0, 1.0, 0.93, 0.77, 0.55, 0.39, 0.27, 0.15, 0.05]
+            if prior_shape is not None
+            else [0.87, 0.98, 1.0, 1.0, 0.96, 0.89, 0.73, 0.60, 0.44, 0.28, 0.12]
         ):
             idx = b[s, r]
             correction = goal[idx].copy()

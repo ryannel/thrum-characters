@@ -50,3 +50,22 @@ $p $s/history.py publish lipcomparison scoremeasurednext --before scoreparent --
 ```
 
 The gate records all regressions and exits 2. Inspect the plate and the source check with each stage selected. The metrics include correlated observations. A count of improved rows cannot establish quality.
+
+## Open the line of sight
+
+`opening.py` keeps the same material rows and rigid lower dentition. It changes the jaw amount for the smile and follows camera evidence after deformation. The test amount of 0.206 was selected in development, so this is not evidence that the jaw can be estimated for another face. Hold that setting fixed when testing transfer. Opening the jaw moves the soft lining too. Part of the earlier pose is retained as a guide while tissue slides. The solver places row two near a signed border and pushes occluding surface points out of observed open space. At a profile the direction to the exterior is different on the two sides. A one-sided distance to the posterior end of the opening guides the depth of the corner. No per-image shift is fitted in the comparison. The first linearization and the second on the deformed copy have different weight schedules. Transition cuts refine the latter after reopening.
+
+[Smile left](http://127.0.0.1:5301/?study=seeguide12&case=smile%2Fleft) opening Dice went from .37 to .76 and right from .57 to .82. Estimated visible upper enamel went from 82 to 164 against 249 model mm² at left and from 102 to 188 against 253 at right. [AA front](http://127.0.0.1:5301/?study=seeguide12&case=aa%2Ffront) went from .90 to .98. Visible lower enamel changed from 197 to 93 against 92. [AA left](http://127.0.0.1:5301/?study=seeguide12&case=aa%2Fleft) recovered about 92 of 141 mm² of aperture and a visible tongue. Its automatic lower enamel reading is disputed by the independent colour test. The sharp upper rim, gaps beside the tongue and smile fold are still wrong. Re-evaluating the whole face caught 99 regressions, 33 improvements and 15 lost measurements. Keep this as an experiment.
+
+The base and second subdivision passed the earlier 209-sample contact bank. The first subdivision crossed in 33 frames of a 130-frame motion. Higher subdivision introduced separate brow defects. Do not select a winner from a frontal overlap, a global average or one level of detail. Continue with [contact and compression](RESOLUTION.md). The baseline before local repair was `liptrace12`. The command-line replay matched this and its parent `liptrace10` with maximum absolute error of zero mm in the reopened level-one smile and AA arrays. The two steps took 47 s and 64 s during concurrent local evaluation. Additional provider spend $0.
+
+```sh
+$p $s/opening.py material1 viewfit10
+$p $s/opening.py viewfit10 viewfit12 --stage refine
+$p $s/mouth.py material1 originalopen --actions smile aa
+$p $s/mouth.py viewfit12 newopen --actions smile aa
+$p $s/history.py publish checkopen newopen --before originalopen
+$p $s/passage.py viewfit12 checkmotion --level 1
+```
+
+Use unused labels. All observations, intermediate masters and review images stay private.
