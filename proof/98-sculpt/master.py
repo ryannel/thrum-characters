@@ -300,6 +300,7 @@ def build(
     correctives=0.0,
     strain=0.0,
     sample=1,
+    clearance=False,
 ):
     if strain and (sample > levels or not correctives or dual):
         raise ValueError(
@@ -377,6 +378,21 @@ def build(
             write(out / "strain.json", improvements)
     action(rig, body, bones)
     stage(body, rig, src)
+    if clearance:
+        from harness.clearance import chest
+
+        clearances = chest(v, q)
+        for c in clearances:
+            k = body.shape_key_add(name=c.name, from_mix=False)
+            write_coords(k.data, axes(v + c.change))
+            k.slider_min = -float(c.bound)
+            k.slider_max = float(c.bound)
+            k.value = 0.0
+        bpy.data.texts["Read me"].write(
+            "\nChest contact mm.L and .R adjust local garment clearance. Zero preserves the fit. "
+            "One unit adds one millimetre of centre-to-rim clearance on the unloaded limit surface. "
+            "This is an editable allowance. Its value behind fabric is unknown. Check the drape after adjustment.\n"
+        )
     path = out / SUBJECT.blend
     bpy.ops.wm.save_as_mainfile(filepath=str(path), compress=True)
     bpy.ops.wm.open_mainfile(filepath=str(path))
@@ -388,6 +404,13 @@ def build(
         or len(rig.data.bones) != 54 + int(has_jaw)
     ):
         raise ValueError("Rig lost on reload")
+    if clearance:
+        for c in clearances:
+            k = body.data.shape_keys.key_blocks[c.name]
+            pts = np.empty_like(v, dtype="f")
+            k.data.foreach_get("co", pts.ravel())
+            if k.value or np.max(abs(pts @ AXES - v - c.change)) > 2e-7:
+                raise ValueError("Check clothing adjustment after reload")
     mesh = get_mesh(body)
     actual = array(mesh) @ AXES
     if not np.isfinite(actual).all() or not 1.65 < np.ptp(actual[:, 1]) < 1.78:
@@ -422,6 +445,7 @@ if __name__ == "__main__":
     cli.add_argument("--dual", action="store_true")
     cli.add_argument("--correctives", type=float, default=0.0)
     cli.add_argument("--strain", type=float, default=0.0)
+    cli.add_argument("--clearance", action="store_true")
     cli.add_argument("--sample", choices=[1, 2], type=int, default=1)
     args = cli.parse_args()
     build(**vars(args))

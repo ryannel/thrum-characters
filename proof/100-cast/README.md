@@ -2,7 +2,7 @@
 
 24 December 2026. A new fictional adult for the production pipeline. The working name is provisional. The requested test is a curvier build with visible fine facial lines at rest. The study is separate from signed portraits and the Orla E sculpture. The original, every new angle and every edit remain fully covered in an opaque blue two-piece sports swimsuit. No existing cast member is an input. Sanaa and Lev stay reserved. Keep all imagery, checkpoints, receipts, caches and blends private.
 
-[Casting trials, comparison protocol and rental closure](CASTING.md) · [Headless processing and replay](WIRING.md). The first 48 Krea studies are retained. [Selected design, camera choices and sensitivity tests](CAMERAS.md) follow the single-prompt decision.
+[Casting trials, comparison protocol and rental closure](CASTING.md) · [Headless processing and replay](WIRING.md). The first 48 Krea studies are retained. [Selected design, camera choices and sensitivity tests](CAMERAS.md) follow the single-prompt decision. See also [editable garment clearance](CONTACT.md).
 
 ## Method and evidence
 
