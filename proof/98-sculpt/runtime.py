@@ -24,7 +24,7 @@ def capture(objects):
     return values
 
 
-def freeze(o, values):
+def freeze(o, values, transfer=None):
     keys = o.data.shape_keys
     names = [k.name for k in keys.key_blocks]
     keys.animation_data_clear()
@@ -37,6 +37,8 @@ def freeze(o, values):
         graph = bpy.context.evaluated_depsgraph_get()
         raw = get_mesh(o)
         base = array(raw)
+        if transfer and np.max(np.abs(transfer["ref"] - base)) > 5.0e-6:
+            raise ValueError("Changed rest shape during export")
         shapes = {}
         for i, k in enumerate(keys.key_blocks):
             if not i:
@@ -47,6 +49,8 @@ def freeze(o, values):
             delta = array(current) - base
             if len(delta) != len(base):
                 raise ValueError("Topology changed")
+            if transfer and k.name in transfer["changes"]:
+                delta += transfer["changes"][k.name]
             delta[np.max(abs(delta), axis=1) < 4.0e-7] = 0.0
             shapes[k.name] = np.ascontiguousarray(base + delta, dtype="f")
             k.value = 0.0
@@ -57,6 +61,10 @@ def freeze(o, values):
             else:
                 o.modifiers.remove(m)
         o.data = raw
+        if transfer:
+            from surface_bind import mount
+
+            mount(o, transfer["names"], transfer["weights"])
         o.shape_key_add(name=names[0])
         for name, p in shapes.items():
             k = o.shape_key_add(name=name, from_mix=False)
@@ -175,16 +183,33 @@ def bake_jaw(rig):
     bpy.context.scene.frame_set(1)
 
 
-def convert(folder, level):
+def convert(folder, level, *, target=None, method="raw", radius=5.0):
     t = time.monotonic()
     body, rig = open_file(folder)
     body.modifiers["Sculpt detail"].levels = level
+    transfer = None
+    if method != "raw":
+        from rig_shapes import prepare
+
+        transfer = prepare(body, rig, method, radius)
+    if target is not None:
+        import shutil
+
+        if folder == target:
+            raise ValueError("Use a fresh export folder")
+        target.mkdir(exist_ok=True, parents=True)
+        for name in ("Orla-E.blend", "master.json"):
+            shutil.copyfile(folder / name, target / name)
+        folder = target
     objects = [body, bpy.data.objects["Tongue"], bpy.data.objects["Teeth"]]
     fixed = [o for o in objects if o.data.shape_keys is None]
     objects = [o for o in objects if o.data.shape_keys is not None]
     bake_jaw(rig)
     values = capture(objects)
-    doc = {o.name: freeze(o, values[o.name]) for o in objects}
+    doc = {
+        o.name: freeze(o, values[o.name], transfer if o == body else None)
+        for o in objects
+    }
     for o in fixed:
         doc[o.name] = dict(vertices=len(o.data.vertices), morphs=[], active={})
     bpy.context.scene.frame_set(1)
@@ -232,6 +257,7 @@ def convert(folder, level):
         raise ValueError(f"Only {count} bones")
     report = dict(
         meshes=doc,
+        skin=transfer["report"] if transfer else dict(method="raw"),
         frames=END,
         fps=FPS,
         level=level,
@@ -250,5 +276,16 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser()
     cli.add_argument("--label", default="joints2")
     cli.add_argument("--level", type=int, default=1)
+    cli.add_argument("--target")
+    cli.add_argument(
+        "--method", choices=("raw", "rest", "single", "arcs"), default="raw"
+    )
+    cli.add_argument("--radius", type=float, default=5.0)
     args = cli.parse_args()
-    convert(HOME / args.label, args.level)
+    convert(
+        HOME / args.label,
+        args.level,
+        target=HOME / args.target if args.target else None,
+        method=args.method,
+        radius=args.radius,
+    )
