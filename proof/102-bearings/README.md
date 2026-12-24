@@ -8,6 +8,7 @@
 * [Rays across motion](MOTION.md) shows a large disagreement around the lower face across four or more states. Sparse independent texture confirmation keeps this as a warning.
 * [Visible upper teeth](ENAMEL.md) tests the fixed upper arch against exposed oral space in the original frames. It identifies incompatible observations at **two angles** between the smile and two vowels. Which exposure is wrong and whether the smile alone is inconsistent across bearings are separate questions.
 * [Vowel edits](VOWELS.md) retests the source contradiction in three subjects, including a two-angle sheet and an explicit upper-jaw instruction. It exposes a trade between arch placement and copying the wrong expression.
+* [Optical closure](SEAL.md) traces a leak through seven reopened Blender files and adds closed expressions and early transitions to the contact checks.
 
 ## Put known teeth through the same procedure
 

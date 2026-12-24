@@ -65,7 +65,7 @@ def identity(src):
     )
 
 
-def build(master, folder, level):
+def build(master, folder, level, *, pose_source=arrangements):
     tick = monotonic()
     if level not in (0, 1, 2):
         raise ValueError("Check sample level")
@@ -79,7 +79,7 @@ def build(master, folder, level):
     skin = op.shape[0]
     if np.any((t < skin) != (r[:, None] == 0)):
         raise ValueError("Check concatenation")
-    states = list(arrangements([k.name for k in keys], rec, 4, True))
+    states = list(pose_source([k.name for k in keys], rec, 4, True))
     if len(dict(states)) != len(states):
         raise ValueError("Duplicate sample")
     ix, tri = np.unique(t, return_inverse=True)
@@ -113,7 +113,7 @@ def build(master, folder, level):
     )
 
 
-def run(tag, master="teeth2", levels=(0, 1, 2)):
+def run(tag, master="teeth2", levels=(0, 1, 2), *, pose_source=arrangements):
     if not levels or len(set(levels)) != len(levels):
         raise ValueError("Need distinct resolutions")
     out = CACHE / valid(tag)
@@ -121,7 +121,7 @@ def run(tag, master="teeth2", levels=(0, 1, 2)):
     out.mkdir()
     levels_out = {}
     for level in levels:
-        entry = build(master, out, level)
+        entry = build(master, out, level, pose_source=pose_source)
         if entry["failures"]:
             raise ValueError(entry["failures"])
         if identity(master) != stamp:
