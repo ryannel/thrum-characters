@@ -18,7 +18,8 @@ class TestCameras(unittest.TestCase):
         poses = np.random.default_rng(42).normal(0.5, 0.4, (63, 3))
         for size in [(3072, 4608), (5632, 8448), (2048, 3072)]:
             region = windows(size, poses)
-            self.assertEqual(len(region), 7)
+            self.assertEqual(len(region), 10)
+            self.assertTrue({"_kneeA", "_kneeB", "_knees"} <= region.keys())
             self.assertEqual(region["full"], [0, 0, *size])
             for tag, (x, y, r, b) in region.items():
                 self.assertTrue(0 <= x < r <= size[0] and 0 <= y < b <= size[1])

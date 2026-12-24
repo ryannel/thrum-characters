@@ -25,7 +25,6 @@ from cache100 import (
     digest,
     verify,
     folder,
-    proof,
     valid,
 )
 
@@ -52,9 +51,43 @@ def private():
     return read(HOME / "subject.json")
 
 
+def capture_record(key):
+    """Either a verified controller result or a local, immutable ThrumPlate."""
+    root = folder(key)
+    if not (root / "capture.json").is_file():
+        return verify(key), (
+            "image.png",
+            "receipt.json",
+            "graph.json",
+            "plan.json",
+            "history.json",
+        )
+    record = read(root / "capture.json")
+    image = digest(root / "image.png")
+    graph = digest(root / "graph.json")
+    view = record["view"]
+    if (
+        record["version"] != 1
+        or record["source"] != image
+        or record["graph"] != graph
+        or key != view + "_" + image[:18] + "_" + graph[:10]
+        or view not in ORBIT
+    ):
+        raise ValueError("Unmatched headless plate")
+    with Image.open(root / "image.png") as im:
+        if list(im.size) != record["size"] or im.mode != "RGB" or im.format != "PNG":
+            raise ValueError("Check capture header")
+        im.verify()
+    return dict(sha=image, size=record["size"], view=view), (
+        "image.png",
+        "capture.json",
+        "graph.json",
+    )
+
+
 def observation(key, kind="whole"):
     base = folder(key)
-    rec = verify(key)
+    rec, files_in = capture_record(key)
     tasks = (
         ("pose", "normal", "pointmap") if kind != "portrait" else ("normal", "pointmap")
     )
@@ -82,16 +115,7 @@ def observation(key, kind="whole"):
         raise ValueError("Different photo size")
     return dict(
         job=key,
-        source={
-            n: digest(base / n)
-            for n in (
-                "image.png",
-                "receipt.json",
-                "graph.json",
-                "plan.json",
-                "history.json",
-            )
-        },
+        source={n: digest(base / n) for n in files_in},
         regions=files,
     ), regions
 
@@ -167,7 +191,11 @@ def calibrate(rgb, n, p, span):
 
 
 def camera(key, name, regions, span, dest=None, kind="whole", windows=True):
-    original = proof(key)
+    record, _ = capture_record(key)
+    if record.get("view", name) != name:
+        raise ValueError("Camera label mismatch")
+    with Image.open(folder(key) / "image.png") as src:
+        original = src.convert("RGB")
     rgb = np.asarray(original.resize(DIM, Image.Resampling.LANCZOS))
     with arrays(key, kind, "pose") as dat:
         pose = dat["pose"] * np.array([*DIM, 1.0])
@@ -180,7 +208,9 @@ def camera(key, name, regions, span, dest=None, kind="whole", windows=True):
         fused = base.copy()
         weights = np.zeros(base.shape[:2], "f")
         stats["regions"] = {}
-        for tag in TAGS:
+        for tag in TAGS + tuple(
+            k for k in ("_knees", "_kneeA", "_kneeB") if k in regions
+        ):
             if kind == "quick" and tag not in regions:
                 continue
             region = regions[tag]

@@ -8,14 +8,27 @@ import time
 import re
 from PIL import Image, ImageOps
 import numpy as np
-from worker import download, sha, SERVER
-import requests
+import hashlib
+from functools import lru_cache
+from typing import NamedTuple
+from io import BytesIO
 
-PINS = Path("h3-turn-models.json")
+PINS = Path(__file__).with_name("h3-turn-models.json")
+if not PINS.exists():
+    PINS = Path(__file__).resolve().parents[1] / "83-body/h3-turn-models.json"
+
+
+def sha(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
 SENSORS = ("pose", "normal", "pointmap")
 
 
 def setup():
+    from worker import download
+
     specs = json.loads(PINS.read_bytes())
 
     def install(task):
@@ -59,14 +72,27 @@ def windows(size, pose):
         "_other": box(pt[42:63], 1152),
         "_footA": box(pt[[13, 15, 16, 17]], 1536),
         "_footB": box(pt[[14, 18, 19, 20]], 1536),
+        "_knees": box(pt[11:13], 2232),
+        "_kneeA": box(pt[11:12], 1362),
+        "_kneeB": box(pt[12:13], 1362),
     }
 
 
-def sensors(task):
+@lru_cache(maxsize=24)
+def _verified(path, mtime, size, expected):
+    if sha(path) != expected:
+        raise ValueError(f"Different weights at {path}")
+
+
+def sensors(task, weights=Path("weights"), device="cuda"):
     import torch
     import transformers as tr
 
-    base = Path("weights") / task
+    base = weights / task
+    for name, pin in json.loads(PINS.read_bytes())[task]["files"].items():
+        p = base / name
+        info = p.stat()
+        _verified(p, info.st_mtime_ns, info.st_size, pin)
     names = dict(
         pose="Sapiens2ForPoseEstimation",
         normal="Sapiens2ForNormalEstimation",
@@ -78,7 +104,7 @@ def sensors(task):
             base, local_files_only=True, dtype=torch.float32, attn_implementation="sdpa"
         )
         .eval()
-        .to("cuda")
+        .to(device)
     )
     proc = tr.AutoImageProcessor.from_pretrained(base, local_files_only=True)
 
@@ -86,13 +112,13 @@ def sensors(task):
     def apply(im, shape):
         if task == "pose":
             boxes = [[[0.0, 0.0, float(im.width), float(im.height)]]]
-            inputs = proc(im, boxes=boxes, return_tensors="pt").to("cuda")
+            inputs = proc(im, boxes=boxes, return_tensors="pt").to(device)
             pred = proc.post_process_pose_estimation(model(**inputs), boxes=boxes)[0][0]
             xy = pred["keypoints"].cpu().numpy()[:63] / np.array(im.size)
             return np.column_stack(
                 [xy, pred["scores"].cpu().numpy().reshape(-1)[:63]]
             ).astype("float32")
-        data = proc(im, return_tensors="pt").to("cuda")
+        data = proc(im, return_tensors="pt").to(device)
         outputs = model(**data)
         post = getattr(proc, "post_process_" + task + "_estimation")
         result = post(outputs, source_sizes=[im.size[::-1]], target_sizes=[shape])[0]
@@ -119,86 +145,260 @@ def crop(im, box, suffix):
     return src
 
 
-def capture(kind, names):
+class Plate(NamedTuple):
+    root: Path
+    rgb: Image.Image | None
+    digest: str
+
+
+def readings(task, kind, im, dest, apply):
+    if task == "pose" or kind == "portrait":
+        cells = {"full": [0, 0, *im.size]}
+    else:
+        with np.load(dest / "pose.npz") as d:
+            pose = d["pose"]
+        cells = windows(im.size, pose)
+        if kind == "quick":
+            cells = {i: cells[i] for i in ("full", "_head", "_crop")}
+    arrays = {}
+    regions = {}
+    for suffix, box in cells.items():
+        source = crop(im, box, suffix) if kind != "portrait" else im
+        out = (1023, 682) if suffix == "full" and kind != "portrait" else (1024, 768)
+        regions[suffix] = dict(box=box, size=out[::-1], input=source.size)
+        key = task if suffix == "full" else task + suffix
+        arrays[key] = apply(source, out)
+        if kind == "portrait":
+            flip = apply(ImageOps.mirror(source), out)[:, ::-1].copy()
+            flip[:, :, 0] *= -1
+            arrays[key + "_flip"] = flip
+    return arrays, regions
+
+
+def pending(plate, kind, task):
+    dest = plate.root / kind
+    dest.mkdir(exist_ok=True)
+    rec = dest / (task + ".json")
+    if not rec.is_file():
+        return True
+    args = json.loads(rec.read_bytes())
+    if (
+        args["source"] != plate.digest
+        or args["models"] != sha(PINS)
+        or args["data"] != sha(rec.with_suffix(".npz"))
+    ):
+        raise ValueError(f"Cannot reuse {rec}")
+    return False
+
+
+def measure(kind, items, load=sensors, before=lambda: None):
+    """Batch by model, retain each source in its own camera coordinates."""
     import torch
     import gc
     import transformers as tr
+
+    for plate in items:
+        if sha(plate.root / "image.png") != plate.digest:
+            raise ValueError("Stale source")
+    for task in SENSORS:
+        if kind == "portrait" and task == "pose":
+            continue
+        active = [p for p in items if pending(p, kind, task)]
+        if not active:
+            continue
+        before()
+        apply = load(task)
+        try:
+            for plate in active:
+                start = time.monotonic()
+                dest = plate.root / kind
+                im = (
+                    plate.rgb
+                    if plate.rgb is not None
+                    else Image.open(plate.root / "image.png").convert("RGB")
+                )
+                arrays, regions = readings(task, kind, im, dest, apply)
+                file = dest / (task + ".npz")
+                tmp = file.with_suffix(".part")
+                with tmp.open("wb") as fd:
+                    np.savez_compressed(fd, **arrays)
+                if file.exists() and sha(tmp) != sha(file):
+                    raise ValueError("Different staged output")
+                tmp.replace(file)
+                rec = dict(
+                    source=plate.digest,
+                    models=sha(PINS),
+                    data=sha(file),
+                    regions=regions,
+                    seconds=round(time.monotonic() - start, 3),
+                    torch=torch.__version__,
+                    transformers=tr.__version__,
+                )
+                metadata = file.with_suffix(".json")
+                tmp.write_text(json.dumps(rec, sort_keys=True))
+                tmp.replace(metadata)
+                print(plate.root.name, task, rec["seconds"], flush=True)
+        finally:
+            del apply
+            gc.collect()
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+
+
+def capture(kind, names):
+    import torch
+    from worker import SERVER
+    import requests
 
     if kind not in ("whole", "portrait", "quick"):
         raise ValueError(kind)
     if not torch.cuda.is_available():
         raise RuntimeError("No accelerator")
-    print(torch.__version__, tr.__version__, flush=True)
     requests.post(
         SERVER + "/free", json={"unload_models": True, "free_memory": True}, timeout=20
     ).raise_for_status()
-    torch.manual_seed(12345)
+    items = []
     for k in names:
         if not re.fullmatch("[a-z][a-z0-9_]{0,49}", k):
             raise ValueError(k)
         root = Path(k)
         if sha(root / "image.png") != (root / "digest").read_text():
             raise ValueError("Invalid source")
-        (root / kind).mkdir(exist_ok=True)
-    for task in SENSORS:
-        if kind == "portrait" and task == "pose":
-            continue
-        start = time.monotonic()
-        active = [k for k in names if not (Path(k) / kind / (task + ".json")).is_file()]
-        if not active:
-            continue
-        apply = sensors(task)
-        print("loaded", task, round(time.monotonic() - start, 2), flush=True)
-        for k in active:
-            start = time.monotonic()
-            root = Path(k)
-            dest = root / kind
-            im = Image.open(root / "image.png").convert("RGB")
-            if task == "pose":
-                cells = {"full": [0, 0, *im.size]}
-            elif kind == "portrait":
-                cells = {"full": [0, 0, *im.size]}
-            else:
-                with np.load(dest / "pose.npz") as d:
-                    pose = d["pose"]
-                cells = windows(im.size, pose)
-                if kind == "quick":
-                    cells = {i: cells[i] for i in ("full", "_head", "_crop")}
-            arrays = {}
-            regions = {}
-            for suffix, box in cells.items():
-                source = crop(im, box, suffix) if kind != "portrait" else im
-                out = (
-                    (1023, 682)
-                    if suffix == "full" and kind != "portrait"
-                    else (1024, 768)
-                )
-                regions[suffix] = dict(box=box, size=out[::-1], input=source.size)
-                key = task if suffix == "full" else task + suffix
-                arrays[key] = apply(source, out)
-                if kind == "portrait":
-                    flip = apply(ImageOps.mirror(source), out)[:, ::-1].copy()
-                    flip[:, :, 0] *= -1
-                    arrays[key + "_flip"] = flip
-            file = dest / (task + ".npz")
-            with file.with_suffix(".part").open("xb") as h:
-                np.savez_compressed(h, **arrays)
-            file.with_suffix(".part").replace(file)
-            rec = dict(
-                source=sha(root / "image.png"),
-                models=sha(PINS),
-                data=sha(file),
-                regions=regions,
-                seconds=round(time.monotonic() - start, 3),
-                torch=torch.__version__,
-                transformers=tr.__version__,
+        items.append(Plate(root, None, (root / "digest").read_text()))
+    measure(kind, items)
+
+
+# Install this file as thrum_capture/__init__.py alongside h3-turn-models.json.
+VIEWS = (
+    "front",
+    "left45",
+    "left",
+    "left135",
+    "rear",
+    "right135",
+    "right",
+    "right45",
+    "high",
+    "low",
+)
+REFERENCES = ("body", "portrait", "profile")
+
+
+def commit(path, data):
+    if path.exists():
+        if path.read_bytes() != data:
+            raise ValueError(f"Different content at {path}")
+        return
+    with path.open("xb") as f:
+        f.write(data)
+
+
+def archive(image, view, output, prompt):
+    """Canonical pixels are exactly the ones saved for review and offline replay."""
+    import torch
+
+    if view not in VIEWS + REFERENCES:
+        raise ValueError("Unknown camera")
+    if (
+        image.ndim != 4
+        or image.shape[0] != 1
+        or image.shape[-1] != 3
+        or not image.is_floating_point()
+    ):
+        raise ValueError("Expected one HWC RGB camera, never a latent or batch")
+    _, h, w, _ = image.shape
+    if view in VIEWS and (w * 3 != h * 2 or min(h, w) < 64):
+        raise ValueError("Full-body camera must be 2:3")
+    x = image.detach().to(device="cpu", dtype=torch.float32)
+    if not torch.isfinite(x).all():
+        raise ValueError("Non-finite pixels")
+    # Match the stock SaveImage quantization once, before either branch.
+    pixels = x[0].clamp(0, 1).mul(255).byte().contiguous()
+    im = Image.fromarray(pixels.numpy())
+    b = BytesIO()
+    im.save(b, "PNG", compress_level=4)
+    content = b.getvalue()
+    fingerprint = hashlib.sha256(content).hexdigest()
+    graph = json.dumps(prompt or {}, sort_keys=True, allow_nan=False).encode()
+    graph_id = hashlib.sha256(graph).hexdigest()
+    root = output / "thrum" / (view + "_" + fingerprint[:18] + "_" + graph_id[:10])
+    root.mkdir(exist_ok=True, parents=True)
+    commit(root / "image.png", content)
+    commit(root / "graph.json", graph)
+    note = dict(source=fingerprint, graph=graph_id, view=view, size=[w, h], version=1)
+    commit(root / "capture.json", json.dumps(note, sort_keys=True).encode())
+    return pixels.unsqueeze(0).float().div_(255), Plate(root, im, fingerprint)
+
+
+class ThrumPlate:
+    CATEGORY = "Thrum"
+    RETURN_TYPES = ("IMAGE", "THRUM_PLATE")
+    RETURN_NAMES = ("rgb", "camera")
+    FUNCTION = "store"
+    OUTPUT_NODE = True
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {"image": ("IMAGE",), "view": (list(VIEWS + REFERENCES),)},
+            "hidden": {"prompt": "PROMPT"},
+        }
+
+    def store(self, image, view, prompt=None):
+        import folder_paths
+
+        out = Path(folder_paths.get_output_directory())
+        rgb, plate = archive(image, view, out, prompt)
+        result = {
+            "filename": "image.png",
+            "subfolder": (plate.root.relative_to(out)).as_posix(),
+            "type": "output",
+        }
+        return {"ui": {"images": [result]}, "result": (rgb, plate)}
+
+
+class ThrumFields:
+    CATEGORY = "Thrum"
+    RETURN_TYPES = ()
+    FUNCTION = "store"
+    OUTPUT_NODE = True
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {"front": ("THRUM_PLATE",)},
+            "optional": {v: ("THRUM_PLATE",) for v in VIEWS[1:]},
+        }
+
+    def store(self, front, **others):
+        import folder_paths
+        import comfy.model_management as mm
+
+        plates = {"front": front, **others}
+        if len({p.digest for p in plates.values()}) != len(plates):
+            raise ValueError("A repeated frame cannot serve as two cameras")
+        for view, item in plates.items():
+            if json.loads((item.root / "capture.json").read_bytes())["view"] != view:
+                raise ValueError("Wrong camera")
+
+        def load(task):
+            return sensors(
+                task, Path(folder_paths.models_dir) / "sapiens2", mm.get_torch_device()
             )
-            with file.with_suffix(".json").open("x") as f:
-                json.dump(rec, f, sort_keys=True)
-            print(k, task, rec["seconds"], flush=True)
-        del apply
-        gc.collect()
-        torch.cuda.empty_cache()
+
+        def release():
+            mm.unload_all_models()
+            mm.soft_empty_cache()
+
+        measure("whole", list(plates.values()), load, release)
+        return ()
+
+
+NODE_CLASS_MAPPINGS = {"ThrumPlate": ThrumPlate, "ThrumFields": ThrumFields}
+NODE_DISPLAY_NAME_MAPPINGS = {
+    "ThrumPlate": "Thrum • Cache camera",
+    "ThrumFields": "Thrum • Pose, normals and point maps",
+}
 
 
 if __name__ == "__main__":

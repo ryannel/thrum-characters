@@ -3,7 +3,7 @@
 import os
 import argparse
 import subprocess as sp
-from cache100 import LEASE, HERE, PARENT, valid, folder, read, verify, digest
+from cache100 import RUNS, LEASE, HERE, PARENT, valid, folder, read, verify, digest
 from lease import connect, REMOTE
 
 PINS = PARENT / "h3-turn-models.json"
@@ -25,9 +25,20 @@ def warm(conn):
 
 
 def check(label, k):
-    if read(folder(k) / "receipt.json").get("lease") != label:
-        raise ValueError("Source must still be on this worker")
-    return verify(k)
+    rec = verify(k)
+    if rec.get("lease") == label:
+        return rec
+    # Some original Krea portraits were made on the first worker. No uploads
+    # here. Only measure bytes already used by an attested edit on this one.
+    if read(folder(k) / "plan.json")["model"] == "krea":
+        for path in RUNS.glob("*/receipt.json"):
+            if read(path).get("lease") != label:
+                continue
+            plan = read(path.parent / "plan.json")
+            if plan["model"] == "h3" and plan["inputs"].get(k) == rec["sha"]:
+                verify(path.parent.name)
+                return rec
+    raise ValueError("Source must still be on this worker")
 
 
 def fetch(conn, label, kind, k):
@@ -84,8 +95,9 @@ def main(a):
             ],
             check=True,
         )
-    for k in a.names:
-        check(label, valid(k))
+    names = [valid(k) + "@" + check(label, k)["sha"] for k in a.names]
+    if not names or len(set(names)) != len(names):
+        raise ValueError("Supply unique cameras")
     if a.action == "measure":
         sp.run(
             ssh
@@ -93,7 +105,7 @@ def main(a):
                 f"cd {REMOTE} && env/bin/python -u fields100.py "
                 + a.kind
                 + " "
-                + " ".join(a.names)
+                + " ".join(names)
             ],
             check=True,
         )
