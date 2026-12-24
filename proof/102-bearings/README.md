@@ -4,6 +4,7 @@
 
 ## What survives independent checks
 
+* [Camera calibration](BEARINGS.md) tests whether an apparent improvement on the upper head predicts the teeth correctly on a known rigid head.
 * [Rays across motion](MOTION.md) shows a large disagreement around the lower face across four or more states. Sparse independent texture confirmation keeps this as a warning.
 * [Visible upper teeth](ENAMEL.md) tests the fixed upper arch against exposed oral space in the original frames. It identifies incompatible observations at **two angles** between the smile and two vowels. Which exposure is wrong and whether the smile alone is inconsistent across bearings are separate questions.
 
