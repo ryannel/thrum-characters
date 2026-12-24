@@ -45,3 +45,19 @@ A first single-view reach left all 15 overlapping turn measurements weak. Do not
 ### Freeze
 
 The candidate is `vd8a` at level 1 with the recorded pose channels. The comparison is `--mode raw`. Fixed body rules `8ff0c8e910321fb84466f900641c29febd8084b42c0cfbd587c650f445c2dbe7`, same templates for charts and uncertainty. Use `--split reserved` on *both* commands and a new placement label. The left oblique is a camera test on Nessa. It cannot certify transfer to another character. Do not use a raw cross-camera width difference to design an anatomical corrective.
+
+### Frozen camera result, then an intake correction
+
+Commit `9d0368c` first evaluated the three held-out pictures with the rules above. `hiddenpose1` and `hiddenbody1` / `hiddenbody2` preserve the original [frozen measurements](http://127.0.0.1:5301/?study=sidetest&case=bend%2Fcheck). The scripts reported 12 regressions, 82 stable, one new and 181 unmeasured checks. This includes a defective source. Only 39% and 35% of the left and right knee cross sections could be compared on the new squat. Left knee width increased by 35.8 mm in the picture versus 17.9 on the rig. The left hip turn error increased from 17.58° to 19.48° with the corrective. Neither thigh had enough paired outline crossings for the earlier width test. This view cannot verify the frontal thigh result.
+
+The new reach was visibly corrupt. Two wrists missed by 152 and 200 mm, and both arms failed the pose test. But the reader found exactly two wrists by construction, discarded other connected components and kept scoring nine lower-body and torso charts. **It missed a detached extra forearm.** Do not draw any motion conclusion from that photo, even if the table has numbers. The left oblique is now a regression camera.
+
+The follow-up [intake check](http://127.0.0.1:5301/?study=contamination&case=reach%2Fcheck) identified a 7,140 pixel fragment at native sensor resolution. It looks for large separate regions inconsistent with the studio border, well outside the main silhouette. It tests mirrored normal agreement and normal variation inside each region. It does not infer a body part count. Questions about the background or an unconfirmed component also withhold a frame. This assumes a relatively neutral backdrop and sufficient chromatic separation. It can miss attached extra fingers or objects of the background colour and can flag legitimate props. It has not been tested for general detection of image-model failures. The 16 development images had no detections. `spans3` and `spans4` matched the original numeric results exactly. The new [blocked view](http://127.0.0.1:5301/?study=recheckside&case=reach%2Fcheck) has a rejection record and no body charts. The new command requires a placement ledger produced with the same intake check. This rerun is a regression test, not a second blind success.
+
+```sh
+$p $s/pose101.py vd8a extraangle --split reserved
+$p $s/joint_surface.py vd8a extraresponse --placements extraangle --split reserved
+$p $s/history.py publish testangle extraresponse
+```
+
+The study timings for the expanded development runs were 10.83 s placement, 18.03 s driven surface and 17.73 s raw. Check `ui10` and `ui11` for local browser inspection. The [live matrix](http://127.0.0.1:5301/?study=movement&case=bend%2Ffront&map=open) uses counts over measured rows, separate from the number of lost or worse measurements. Choosing a cell filters the table and links to the chart when it exists. An empty cell cannot establish that the region is good.

@@ -29,7 +29,7 @@ from harness.stage import Lens
 from plates import label, BG, MINT, AMBER, INK, MUTED, clay, color
 from audit101 import held
 from calipers import measure, person
-from pose101 import coordinates, SIZE, PINK, BLUE
+from pose101 import coordinates, SIZE, PINK, fragments
 
 
 @dataclass
@@ -390,7 +390,7 @@ def draw_pair(action, bearing, name, plates, observations):
 def run(
     master,
     label_name,
-    placements="postures1",
+    placements,
     mode="master",
     level=1,
     views=None,
@@ -425,6 +425,7 @@ def run(
                 "body_pose",
                 "charts",
                 "profiles",
+                "fragments",
                 "projection",
                 "score",
                 "kinetics",
@@ -445,11 +446,27 @@ def run(
                 or held(k) != (split == "reserved")
             ):
                 raise ValueError("Check image split and identity")
+            status = fragments(k)
+            if status != item["statistics"].get("intake"):
+                raise ValueError("Check intake and re-run pose101 with a fresh label")
+            if status["state"] != "clear":
+                return k
             return camera_data(item, k, surface[state])
 
         rest = load("stand")
         for state in states:
             posed = load(state)
+            rejected = [p for p in (rest, posed) if isinstance(p, str)]
+            if rejected:
+                case = book.case(
+                    state,
+                    view,
+                    dict(poses=digest(obs), level=level, quarantine=rejected),
+                    rejected="Reference held for review. Check disconnected content or background in "
+                    + ", ".join(rejected),
+                )
+                book.add(case, "frame", "fragments", "rejected", "pixels", coverage=0.0)
+                continue
             pair = [rest, posed]
             h = frozen["items"][rest.key]["statistics"]["height"]
             path = state + "_" + view + ".jpg"
@@ -501,7 +518,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("master")
     cli.add_argument("label_name")
-    cli.add_argument("--placements", default="postures1")
+    cli.add_argument("--placements", required=True)
     cli.add_argument("--split", choices=("fit", "reserved"), default="fit")
     cli.add_argument(
         "--mode", choices=("master", "linear", "raw", "dual", "bare"), default="master"

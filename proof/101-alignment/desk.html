@@ -22,7 +22,20 @@
         <h1 id="title"></h1>
         <div class="toggles"><button id="before"></button><button id="after"></button></div>
       </div>
-      <div id="visual">
+      <details id="overview">
+        <summary>Across views <span id="overviewStats"></span></summary>
+        <div class="section">
+          <div class="legend"><span class="warn">Flagged</span><span class="lost">Regression or lost evidence</span><span class="muted">— Insufficient</span></div>
+          <select id="overviewMetric" aria-label="Compare one measure"></select>
+        </div>
+        <p>Each cell counts flagged checks over measured checks. Select a cell to inspect the region.</p>
+        <div class="table"><table id="map"></table></div>
+      </details>
+      <div class="plateTools">
+        <label id="chartLabel" hidden>Chart <select aria-label="Jump to chart" id="chart"></select></label>
+        <div class="toggles"><button id="whole">Overview</button><button id="width">Fit width</button><button id="native">1:1</button></div>
+      </div>
+      <div id="visual" tabindex="0" aria-label="Scrollable reference comparison">
         <a id="open" target="_blank" rel="noopener" title="Open at native resolution"><img id="plate" alt="Paired measurements"></a>
         <p id="message" hidden></p>
       </div>
@@ -44,7 +57,7 @@
       </div>
       <div class="table">
         <table>
-          <thead><tr><th>Region</th><th>Measure</th><th>Observed</th><th>Mesh</th><th>Earlier error</th><th>Error</th><th>Coverage</th><th>Signal</th><th>Change</th></tr></thead>
+          <thead><tr><th>Region</th><th>Measure</th><th>Observed</th><th>Candidate</th><th>Earlier error</th><th>New error</th><th>Coverage</th><th>Signal</th><th>Change</th></tr></thead>
           <tbody id="metrics"></tbody>
         </table>
       </div>

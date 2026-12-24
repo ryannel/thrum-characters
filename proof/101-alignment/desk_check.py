@@ -28,7 +28,7 @@ def check(label, study="expression", sample="smile/right45", port=5301):
         base = f"http://127.0.0.1:{port}/"
         page.goto(base + "?" + urlencode(dict(study=study, case=sample)))
 
-        def ready():
+        def ready(minimum=2):
             page.locator("#plate[src], #error:not([hidden])").first.wait_for(
                 state="attached", timeout=6000
             )
@@ -36,7 +36,7 @@ def check(label, study="expression", sample="smile/right45", port=5301):
                 raise RuntimeError([errors, page.locator("#error").inner_text()])
             page.locator("#plate").evaluate("img=>img.decode()")
             assert page.locator("#error").is_hidden()
-            assert page.locator("#metrics tr").count() > 1
+            assert page.locator("#metrics tr").count() >= minimum
             assert page.evaluate("document.body.scrollWidth <= innerWidth")
             return page.locator("#plate").get_attribute("src")
 
@@ -51,6 +51,31 @@ def check(label, study="expression", sample="smile/right45", port=5301):
             assert before != after
             page.click("#after")
             assert ready() == after
+        page.click("#overview summary")
+        assert page.locator("#map button").count() > 0
+        page.screenshot(path=out / "map.png")
+        if page.locator("#chart").is_visible():
+            zone = page.locator("#chart option").last.get_attribute("value")
+            page.locator("#overviewMetric").select_option("turn_deg")
+            page.locator(
+                f'#map button[data-key="{sample}"][data-zone="{zone}"]'
+            ).click()
+            page.wait_for_function('document.getElementById("visual").scrollTop>0')
+            assert page.locator("#chart").input_value() == zone
+            assert len(page.locator("#metrics tr").all()) == 1
+            page.reload()
+            ready(1)
+            assert page.locator("#chart").input_value() == zone
+            assert page.locator("#metric").input_value() == "turn_deg"
+            page.wait_for_function('document.getElementById("visual").scrollTop>0')
+            page.screenshot(path=out / "focus.png")
+            page.click("#native")
+            assert page.locator("#visual").get_attribute("class") == "native"
+            page.click("#width")
+            page.locator("#chart").select_option("")
+            page.locator("#metric").select_option("")
+        else:
+            page.click("#overview summary")
         page.locator("#status").select_option("gaps")
         page.locator("#region").fill("never-a-zone")
         assert "No measurements" in page.locator("#metrics").inner_text()

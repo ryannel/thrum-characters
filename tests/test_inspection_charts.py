@@ -215,3 +215,29 @@ class Boundaries(unittest.TestCase):
         self.assertEqual(profiles(a, b, b)["width_change"]["status"], "weak")
         b[:, 5:] = np.nan
         self.assertEqual(profiles(a, a, b)["status"], "insufficient")
+
+
+class Intake(unittest.TestCase):
+    def test_isolated_patch_and_unsupported_studio(self):
+        from inspection.fragments import outside
+
+        y, x = np.mgrid[:320, :240]
+        a = np.full((320, 240, 3), 170, "B")
+        silhouette = ((x - 130) ** 2 + (y - 155) ** 2 * 0.14) < 43**2
+        a[silhouette] = [70, 93, 159]
+        normals = np.zeros((2, 320, 240, 3), "f")
+        normals[:, :, :, 2] = 1.0
+        self.assertEqual(outside(a, silhouette, normals).state, "clear")
+        piece = (x - 42) ** 2 + (y - 213) ** 2 < 18**2
+        a[piece] = [193, 136, 92]
+        self.assertEqual(outside(a, silhouette, normals).state, "inspect")
+        normals[:, piece, 0] = (x[piece] - 42) / 18.0
+        normals[:, piece, 2] = np.sqrt(1.0 - normals[:, piece, 0] ** 2)
+        r = outside(a, silhouette, normals)
+        self.assertEqual(r.state, "failed")
+        self.assertEqual(len(r.components), 1)
+        self.assertTrue(r.mask[213, 42])
+        self.assertFalse((r.mask & silhouette).any())
+        self.assertEqual(
+            outside(np.full_like(a, 160), silhouette, normals).state, "insufficient"
+        )

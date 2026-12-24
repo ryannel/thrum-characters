@@ -15,10 +15,106 @@ async function get(path) {
   if (!response.ok) throw Error("Could not verify " + path + " (" + response.status + ")");
   return response.json();
 }
+function setQuery(key,value) {
+  if (value) query.set(key,value);
+  else query.delete(key);
+}
+function choice(id,key,fallback) {
+  const values=Array.from($(id).options, o=>o.value);
+  const preferred=query.get(key);
+  $(id).value=values.includes(preferred)?preferred:fallback;
+}
+function matrix() {
+  const metric=$("overviewMetric").value;
+  const subset=rows.filter(r=>!metric || r.channel===metric);
+  const zones=Array.from(new Set(subset.map(r=>r.zone))).sort();
+  const map=$("map");
+  map.replaceChildren();
+  const head=map.createTHead().insertRow();
+  for(const name of ["Region",...list.map(v=>v.split("/").map(human).join(" / "))]){
+    const cell=document.createElement("th");
+    cell.scope="col";
+    cell.textContent=name;
+    head.append(cell);
+  }
+  const body=map.createTBody();
+  for(const zone of zones) {
+    const row=body.insertRow();
+    row.insertCell().textContent=human(zone);
+    for(const key of list) {
+      const bucket=subset.filter(r=>r.zone===zone && r.sample===key);
+      const cell=row.insertCell();
+      if(!bucket.length)continue;
+      const worse=bucket.filter(r=>["regressed","lost"].includes(r.change)).length;
+      const n=bucket.filter(r=>r.current?.error!=null).length;
+      const flagged=bucket.filter(r=>r.current?.error!=null && needsReview(r)).length;
+      const button=document.createElement("button");
+      button.className=worse?"bad":flagged?"flag":!n?"empty":"";
+      button.dataset.key=key;
+      button.dataset.zone=zone;
+      button.setAttribute("aria-current",String(key===selected && human(zone)===$("region").value));
+      button.setAttribute("aria-label",key+" "+human(zone)+", "+flagged+" flags across "+n+" measured, "+worse+" worse or lost");
+      button.textContent=(n?flagged+" / "+n:"—")+(worse?" ↑"+worse:"");
+      button.title=bucket.map(r=>words(r.channel)+" · "+human(r.current?.status||"unavailable")+" · "+human(r.change)).join("\n");
+      button.onclick=()=>{
+        $("overview").open=false;
+        $("metric").value=metric;
+        $("region").value=human(zone);
+        $("status").value="all";
+        select(key);
+        $("visual").scrollIntoView({block:"center"});
+      };
+      cell.append(button);
+    }
+  }
+  $("overviewStats").textContent=zones.length+" regions    /    "+list.length+" views    /    "+subset.filter(needsReview).length+" flags";
+}
+let layout;
+function framing(mode,keep=false) {
+  if (!["whole","width","native"].includes(mode)) mode="whole";
+  const height=$("visual").scrollHeight;
+  const position=height?$("visual").scrollTop/height:0;
+  layout=mode;
+  $("visual").className=mode;
+  for(const k of ["whole","width","native"])$(k).setAttribute("aria-pressed",k===layout);
+  $("visual").scrollTop=keep?position*$("visual").scrollHeight:0;
+  $("visual").scrollLeft=0;
+}
+function jump() {
+  const sample=data[stage].cases[selected];
+  if (!sample.plate)return;
+  const order=sample.chart_order || [];
+  const wanted=$("region").value.toLowerCase().trim();
+  const index=order.findIndex(k=>human(k).toLowerCase()===wanted);
+  $("chart").value=index>=0?order[index]:"";
+  const path=$("plate").getAttribute("src");
+  $("plate").decode().then(()=>{
+    if (path!==$("plate").getAttribute("src") || data[stage].cases[selected]!==sample)return;
+    const port=$("visual"),img=$("plate");
+    if (index<0 || layout==="whole") {
+      port.scrollTop=0;return;
+    }
+    const ratio=img.clientWidth/img.naturalWidth;
+    port.scrollTop=Math.max(0,(560+122*index)*ratio-14);
+  }).catch(()=>{});
+}
+function focusFilter() {
+  for (const cell of $("map").querySelectorAll("button"))
+    cell.setAttribute("aria-current",String(cell.dataset.key===selected&&human(cell.dataset.zone)===$("region").value));
+  renderTable();
+  updateAddress();
+}
+
 function updateAddress() {
   query.set("study", study.key);
   query.set("case", selected);
   query.set("stage",stage);
+  setQuery("region",$("region").value);
+  setQuery("status",$("status").value==="all"?"":$("status").value);
+  setQuery("metric",$("metric").value);
+  setQuery("zoom",layout);
+  setQuery("map",$("overview").open?"open":"");
+  setQuery("measure",$("overviewMetric").value);
   history.replaceState(null,"","?"+query);
 }
 function options(control, choices) {
@@ -75,6 +171,11 @@ function view(side) {
     $("plate").src=path;
     $("plate").alt=human(pose)+", "+human(bearing)+", "+data[stage].stage;
   }
+  const order=sample.chart_order || [];
+  $("chartLabel").hidden=!order.length;
+  options($("chart"),[["","Full pose"],...order.map(z=>[z,human(z)])]);
+  document.querySelector(".plateTools").hidden=!sample.plate;
+  jump();
   const metrics = rows.filter(r=>r.sample===selected);
   const number=change=>metrics.filter(r=>r.change===change).length;
   $("caption").textContent=[study.actor+" · "+study.split,
@@ -87,13 +188,14 @@ function select(key) {
   selected=key;
   for (const button of $("cases").children) button.setAttribute("aria-pressed",button.dataset.key===key);
   view(stage);
-  renderTable();
+  focusFilter();
 }
 async function load(id) {
   const requestId=++loadId;
   const match=await get("/pair/"+id);
   const [after,before]=await Promise.all(["after","before"].map(k=>match[k]?get("/run/"+match[k].label+"/report.json"):null));
   if (requestId!==loadId)return;
+  if (study&&study.key!==match.key)for(const k of ["measure","region","status","metric","zoom"])query.delete(k);
   study=match;
   data={before,after};
   $("scope").textContent=after.actor+" · "+after.split+" · "+after.asset.slice(0,9);
@@ -108,6 +210,13 @@ async function load(id) {
   options($("metric"),[["","All measures"],...channels.map(s=>[s,words(s)])]);
   list=Object.keys({...before?.cases,...after.cases});
   $("count").textContent=list.length+" cases";
+  $("region").value=query.get("region")||"";
+  choice("metric","metric","");
+  choice("status","status","all");
+  options($("overviewMetric"),[["","All measures"],...channels.map(s=>[s,words(s)])]);
+  choice("overviewMetric","measure","");
+  $("overview").open=query.get("map")==="open";
+  framing(query.get("zoom")||(["body","mouth"].includes(match.kind)?"width":"whole"));
   $("cases").replaceChildren(...list.map(key=>{
     const btn=document.createElement("button"), name=document.createElement("span"), count=document.createElement("small");
     const problems=rows.filter(r=>r.sample===key && needsReview(r)).length;
@@ -122,6 +231,7 @@ async function load(id) {
     return btn;
   }));
   select(list.includes(query.get("case"))?query.get("case"):list[0]);
+  matrix();
 }
 function failure(e) {
   $("error").hidden=false;
@@ -133,7 +243,20 @@ async function start() {
   options($("study"),all.map(row=>[row.key,[row.actor,row.key,row.stage].join(" · ")]));
   $("study").onchange=()=>load($("study").value).catch(failure);
   for(const k of ["before","after"]) $(k).onclick=()=>view(k);
-  for(const k of ["region","status","metric"]) $(k).oninput=renderTable;
+  for(const k of ["region","status","metric"]) $(k).oninput=()=>{
+    focusFilter();
+    if(k==="region") jump();
+  };
+  $("chart").onchange=()=>{
+    $("region").value=human($("chart").value);
+    if(layout==="whole")framing("width");
+    $("status").value="all";
+    focusFilter();
+    jump();
+  };
+  $("overviewMetric").onchange=()=>{matrix();updateAddress()};
+  $("overview").ontoggle=()=>{if(study&&selected)updateAddress()};
+  for(const k of ["whole","width","native"]) $(k).onclick=()=>{framing(k,true);updateAddress();jump()};
   $("plate").onerror=()=>failure(Error("Cannot verify image. Check the local evidence."));
   stage=query.get("stage")==="before"?"before":"after";
   await load(all.find(r=>r.key===query.get("study"))?.key||all[0].key);

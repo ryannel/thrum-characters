@@ -60,6 +60,69 @@ def coordinates(k):
     return uv, confidence, inputs
 
 
+def fragments(k):
+    from inspection.fragments import outside
+    from calipers import measure, person
+    from take100 import observation
+    import cv2
+
+    inputs, _ = observation(k, "motion")
+    rgb, _, _ = measure(k)
+    with arrays(k, "motion", "normal") as file:
+        field = np.stack([file["normal"], file["normal_flip"]])
+    status = outside(
+        cv2.resize(rgb, SIZE, interpolation=cv2.INTER_AREA), person(k, SIZE), field
+    )
+    return dict(
+        state=status.state,
+        components=status.components,
+        support=round(status.support, 5),
+        reason=status.reason,
+        inputs=signature(dict(obs=inputs, outline=read(folder(k) / "outline.json"))),
+    )
+
+
+def intake(book, case, rec):
+    seen = rec["state"]
+    usable = seen != "insufficient"
+    pixels = sum(s["pixels"] for s in rec["components"])
+    book.add(
+        case,
+        "frame",
+        "fragments",
+        "inspect" if seen == "clear" else seen,
+        "pixels",
+        coverage=rec["support"],
+        tolerance=0.0,
+        error=float(pixels) if usable else None,
+        details=rec,
+    )
+
+
+def stamp_case(canvas, rec):
+    if rec["state"] == "clear":
+        return
+    draw = ImageDraw.Draw(canvas)
+    for fragment in rec["components"]:
+        x, y, w, h = fragment["box"]
+        x0 = 14 + 488 * x / SIZE[0]
+        y0 = 98 + 732 * y / SIZE[1]
+        draw.rectangle(
+            (x0 - 4, y0 - 4, x0 + 488 * w / SIZE[0] + 4, y0 + 732 * h / SIZE[1] + 4),
+            outline=PINK,
+            width=4,
+        )
+    label(
+        draw,
+        (18, 838),
+        "Reference on hold    /    "
+        + ("unexplained region" if rec["components"] else rec["reason"]),
+        17,
+        PINK,
+        True,
+    )
+
+
 def receipt(k, points, view, height):
     uv, confidence, inputs = coordinates(k)
     fit = calibrate(points, uv, confidence, camera(view), height)
@@ -230,6 +293,8 @@ def run(master, label_name, split="fit"):
             Path(__file__),
             reference / "body_guides.py",
             ROOT / "pipeline/inspection/body_pose.py",
+            ROOT / "pipeline/inspection/fragments.py",
+            ROOT / "proof/100-cast/calipers.py",
         ]
     )
     current = Record(SUBJECT.stem, master, sha, split, "pose", rules)
@@ -246,23 +311,36 @@ def run(master, label_name, split="fit"):
     for k, name, state, view in attempts(split):
         points = data[state]
         fit, uv, inputs, stats = receipt(k, points, view, height)
+        check = fragments(k)
+        stats["intake"] = check
         plate = k + ".jpg"
         case = current.case(
             name,
             view,
-            {**inputs, "frame": FRAMES[state], "yaw": ANGLES[view]},
+            {
+                **inputs,
+                "intake": check["inputs"],
+                "frame": FRAMES[state],
+                "yaw": ANGLES[view],
+            },
             plate=plate,
         )
         add(current, case, fit, stats)
-        sheet(k, points, uv, fit, stats).save(out / plate, subsampling=0, quality=95)
+        intake(current, case, check)
+        canvas = sheet(k, points, uv, fit, stats)
+        stamp_case(canvas, check)
+        canvas.save(out / plate, subsampling=0, quality=95)
         entries[k] = dict(state=state, bearing=view, reference=inputs, statistics=stats)
+
+    # Keep one named rejection when every available attempt failed.
+    def key_for(k):
+        stat = entries[k]["statistics"]
+        return (stat["intake"]["state"] != "clear", stat["rank"])
+
     best = {}
     for k, item in entries.items():
         slot = item["state"] + "/" + item["bearing"]
-        if (
-            slot not in best
-            or item["statistics"]["rank"] < entries[best[slot]]["statistics"]["rank"]
-        ):
+        if slot not in best or key_for(k) < key_for(best[slot]):
             best[slot] = k
     write(
         out / "placements.json",
