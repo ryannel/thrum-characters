@@ -6,7 +6,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))
-from harness.shape_guard import separators, preserve, inspect, repair
+from harness.shape_guard import separators, preserve, inspect, repair, layered
 from harness.surface import body_quads
 from harness.space import ASSETS, BODY
 from harness.orbit import extended
@@ -23,6 +23,37 @@ class Supports(unittest.TestCase):
                 self.assertEqual(c.shape, (9, 6))
                 self.assertTrue(((n * (c @ p)).sum(1) > sep).all())
                 self.assertTrue((sep > 0).all())
+
+    def test_independent_detail_stays_removable(self):
+        # Two closed shells with a gap. A raised corner intersects its neighbour
+        # only when a detail layer is turned on.
+        a = np.array([[-1, -1, 0], [1, -1, 0], [1, 1, 0], [-1, 1, 0]], float)
+        cube = np.vstack((a, a + [0, 0, 2]))
+        faces = np.array(
+            [
+                [3, 2, 1, 0],
+                [4, 5, 6, 7],
+                [0, 1, 5, 4],
+                [1, 2, 6, 5],
+                [2, 3, 7, 6],
+                [3, 0, 4, 7],
+            ]
+        )
+        ref = 0.001 * np.vstack((cube, cube + [0.24, 0.27, 2.1]))
+        q = np.vstack((faces, faces + 8))
+        add = np.zeros_like(ref)
+        add[6, 2] = 0.00023
+        self.assertGreater(inspect(ref + add, q, ref)["pairs"], 0)
+        fixed, log = layered(ref, q, ref, [add])
+        self.assertGreater(log["max_mm"], 0)
+        for layer in (fixed, fixed + add):
+            self.assertEqual(inspect(layer, q, ref)["pairs"], 0)
+        with self.assertRaises(ValueError):
+            layered(ref, q, ref, [add[:5]])
+        with self.assertRaises(ValueError):
+            layered(ref, q, ref + add)
+        with self.assertRaises(ValueError):
+            layered(ref, q, ref, rounds=0)
 
     def test_reject_crossing_reference(self):
         p = np.array(

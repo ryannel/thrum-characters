@@ -77,7 +77,7 @@ def bind(data, bones, fit, v, q, folder):
     return va, poses, w
 
 
-def run(label, source, mode):
+def run(label, source, mode, protect=False):
     out = HOME / label
     out.mkdir(exist_ok=True, parents=True)
     fit, x = load()
@@ -192,6 +192,19 @@ def run(label, source, mode):
                     result, _ = damp_foldovers(
                         pts, result, triangles(faces), adjacency(faces, len(pts))[2]
                     )
+                if protect:
+                    from harness.shape_guard import layered
+                    from harness.digits import form
+                    from base import normals
+
+                    proposal = form(
+                        result, normals(result, faces), skeleton(bones, side)
+                    )
+                    result, diagnostic = layered(
+                        result, faces, rest[idx], (1.35 * proposal,)
+                    )
+                    print(side, i, "clearance", diagnostic, flush=True)
+                    report[f"{side}{i}clearance"] = diagnostic
                 v[idx] = result
                 for s in sensor:
                     key = s.view.name
@@ -245,6 +258,11 @@ def run(label, source, mode):
         write(out / "palms.json", report)
     np.savez(out / "shifts.npz", **{k + "_" + s: a for (k, s), a in shifts.items()})
     f = triangles(q)
+
+    def focus(side):
+        pts = skeleton(bones, side)
+        return (0.92 * pts[9] + 0.08 * pts[0]) * 1000
+
     save(
         board(
             [
@@ -252,7 +270,7 @@ def run(label, source, mode):
                     render(
                         v * 1000,
                         f,
-                        [400, 800, 72],
+                        focus(SIDES[0]),
                         span=260,
                         size=(392, 436),
                         yaw=a,
@@ -271,7 +289,7 @@ def run(label, source, mode):
                     render(
                         v * 1000,
                         f,
-                        [sign * 400, 801, 88],
+                        focus(SIDES[0] if sign > 0 else SIDES[1]),
                         span=246,
                         size=(554, 665),
                         yaw=sign * yaw,
@@ -295,5 +313,6 @@ if __name__ == "__main__":
     cli.add_argument(
         "--mode", choices=("grip", "track", "rigid", "guard", "cap"), default="cap"
     )
+    cli.add_argument("--protect", action="store_true")
     args = cli.parse_args()
-    run(args.label, args.source, args.mode)
+    run(args.label, args.source, args.mode, args.protect)

@@ -239,3 +239,47 @@ def fitted(fit, x, q):
         ).vertices()[0]
 
     return repair(original, q, unpinch(fit.stance(neutral)), fallback)
+
+
+def layered(v, q, reference, offsets=(), rounds=4):
+    """Repair the common base of additive surface layers.
+
+    Check both the bare surface and each proposed offset at cage and limit.
+    The neutral edit is shared, so the sculpt layers remain independently
+    removable. Offsets are probes, not baked displacements. The caller must
+    still evaluate the final nonlinear layers on the subdivided surface.
+    """
+    proposals = (np.zeros_like(v), *offsets)
+    if any(d.shape != v.shape or not np.isfinite(d).all() for d in proposals):
+        raise ValueError("Check detail vectors")
+    if rounds < 1:
+        raise ValueError("Expected at least one pass")
+    f = triangles(q)
+    L = limit_operator(q, len(v))
+
+    def count(x):
+        return [len(crossings(x, f)), len(crossings(L @ x, f))]
+
+    if any(count(reference)):
+        raise ValueError("Expected a clear reference")
+    out = v.copy()
+    trace = []
+    for _ in range(rounds):
+        start = out.copy()
+        for d in proposals:
+            state = out + d
+            corrected, report = preserve(state, q, reference)
+            out += corrected - state
+            trace.append(report["active"])
+        pairs = [count(out + d) for d in proposals]
+        if not np.any(pairs):
+            break
+        if np.array_equal(start, out):
+            break
+    if np.any(pairs):
+        raise ValueError(f"Unresolved detail contacts {pairs}")
+    return out, dict(
+        active=trace,
+        pairs=pairs,
+        max_mm=float(np.linalg.norm(out - v, axis=1).max() * 1000),
+    )
