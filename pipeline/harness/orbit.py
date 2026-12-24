@@ -193,6 +193,8 @@ def landmarks(st, cam, ob):
                         42 - 21 * i + 4 * digit + 4 - j,
                         (13 if back else 8) * (1.6 if digit == 0 else 1),
                     )
+    if not points:
+        return np.empty((len(cam), 0))
     xy, _ = project(np.stack(points, 1), cam, ob.height)
     target = ob.points[indices]
     residual = (xy - target) * 1000 / np.array(tolerances)[None, :, None]
@@ -234,7 +236,9 @@ class TurnFit:
         p = np.atleast_2d(x)
         return OpenPose(self.space, p[:, : self.space.n], p[:, self.space.n : self.k])
 
-    def solve(self, mode="shape", initial=None, steps=24, vertices=None):
+    def solve(
+        self, mode="shape", initial=None, steps=24, vertices=None, *, sections=None
+    ):
         # Pose and cameras can be refit with all shape coefficients frozen.
         start = {"shape": 0, "pose": self.space.n, "camera": self.k}[mode]
         curr = (
@@ -251,6 +255,8 @@ class TurnFit:
             st = self.stance(params)
             v = self.stance(params[0]).vertices()[0] if vertices is None else vertices
             errors = [(params[:, take] - self.mean[take]) / self.std[take]]
+            if sections is not None and mode == "shape":
+                errors.append(sections(st, v))
             for ob in self.views:
                 cam = params[:, self.chunk[ob.name]]
                 errors.append(landmarks(st, cam, ob) * (1.25 if i < 4 else 0.77))
