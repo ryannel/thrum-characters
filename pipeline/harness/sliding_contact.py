@@ -306,3 +306,66 @@ def separate(p, triangles, pairs, mobile, margin=0.22):
     if not J.nnz:
         raise ValueError("Both colliders fixed")
     return Bounds(J, np.repeat(np.minimum(margin, gap * 0.75), 9) - offset)
+
+
+@dataclass(frozen=True)
+class DrivenBounds:
+    """Cuts relative to a known clear sample with prescribed bone motion.
+
+    A positive floor is meaningful here. The old skin pose may be inside
+    the newly posed rigid geometry. Ordinary Bounds still require a clear
+    start. Passing this linear problem alone does not certify contact.
+    """
+
+    rows: sparse.csr_matrix
+    floor: np.ndarray
+
+    def __post_init__(self):
+        if (
+            not sparse.issparse(self.rows)
+            or self.rows.shape[0] != len(self.floor)
+            or self.floor.ndim != 1
+            or not np.isfinite(self.floor).all()
+            or not np.isfinite(self.rows.data).all()
+            or not len(self.floor)
+        ):
+            raise ValueError("Check prescribed motion")
+        empty = np.asarray(abs(self.rows).sum(1)).ravel() < 1.0e-12
+        if np.any(empty & (self.floor > 1.0e-7)):
+            raise ValueError("Both colliders fixed")
+
+    @classmethod
+    def from_motion(cls, clear, driven, tri, pairs, mobile, amount=1.0, margin=0.2):
+        """One pose. Use old axes, subtract the exact new relative motion.
+        Fixed objects can undergo arbitrary articulated transforms.
+        """
+        if (
+            not np.isfinite(amount)
+            or not 0 < amount <= 1
+            or clear.shape != driven.shape
+            or clear.ndim != 2
+            or clear.shape[1] != 3
+            or not np.isfinite(clear + driven).all()
+            or len(mobile) > len(clear)
+            or mobile.dtype != bool
+            or mobile.ndim != 1
+            or not mobile.any()
+        ):
+            raise ValueError("Check driving samples")
+        all_points = np.ones(len(clear), bool)
+        plane = separate(clear, tri, pairs, all_points, margin=margin)
+        sel = np.flatnonzero(mobile)
+        columns = (sel[:, None] * 3 + np.arange(3)).ravel()
+        return cls(
+            plane.rows[:, columns] * amount,
+            plane.floor - plane.rows @ (driven - clear).ravel(),
+        )
+
+    @classmethod
+    def stack(cls, items):
+        if not items:
+            raise ValueError("No motion planes")
+        return cls(
+            sparse.vstack([q.rows for q in items], format="csr"),
+            np.concatenate([q.floor for q in items]),
+        )

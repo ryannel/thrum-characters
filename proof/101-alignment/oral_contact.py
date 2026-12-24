@@ -82,7 +82,7 @@ class Guard:
         q[: len(self.mobile)] += np.einsum("i,ijk->jk", coeff, d)
         return p, q, coeff
 
-    def test(self, d, sub=4, *, cut=False):
+    def test(self, d, sub=4, *, cut=False, extra=()):
         f = self.f
         faults = {}
 
@@ -111,6 +111,7 @@ class Guard:
             ("rest", "smile"),
             ("rest", "aa"),
             ("sad", "smile"),
+            *extra,
         ]:
             for a in np.linspace(0, 1, sub + 1)[1:-1]:
                 p, q, c = self.live(pair, a, d)

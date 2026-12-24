@@ -7,7 +7,14 @@ import numpy as np
 from scipy import sparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))
-from harness.sliding_contact import Bounds, Projection, planes, separate, lining
+from harness.sliding_contact import (
+    DrivenBounds,
+    Bounds,
+    Projection,
+    planes,
+    separate,
+    lining,
+)
 
 
 class Slide(unittest.TestCase):
@@ -112,3 +119,34 @@ class Slide(unittest.TestCase):
                 self.mass,
                 smooth=np.inf,
             )
+
+    def test_articulated_obstacle(self):
+        # A horizontal obstacle rises 1.5 mm past the old wall. Only half
+        # of the corrective is active at this evaluation point.
+        p = np.vstack([self.v, self.v - [0.0, 0.0, 1.0]])
+        q = p.copy()
+        q[3:, 2] += 1.5
+        tri = np.r_[self.face, self.face + 3]
+        pairs = np.array([[0, 1]])
+        b = DrivenBounds.from_motion(p, q, tri, pairs, self.mobile, 0.5)
+        np.testing.assert_allclose(b.floor, 0.7)
+        self.assertRaises(ValueError, Bounds, b.rows, b.floor)
+        system = Projection(
+            self.v[None], self.face, self.mobile, DrivenBounds.stack([b]), self.mass
+        )
+        d, stats = system.solve(np.zeros_like(self.v[None]))
+        np.testing.assert_allclose(d[0, :, 2], 1.4, atol=0.0002)
+        np.testing.assert_allclose(d[0, :, :2], 0.0, atol=0.0002)
+        self.assertLess(stats["margin_shortfall_mm"], 0.0002)
+        # Shared motion of skin and bone changes no relative offsets.
+        both = DrivenBounds.from_motion(p, p + 5, tri, pairs, self.mobile)
+        np.testing.assert_allclose(both.floor, -0.8)
+        self.assertRaises(
+            ValueError, DrivenBounds.from_motion, p, q, tri, pairs, self.mobile, 0
+        )
+        self.assertRaises(
+            ValueError, DrivenBounds.from_motion, p, q[:-1], tri, pairs, self.mobile
+        )
+        self.assertRaises(
+            ValueError, DrivenBounds, sparse.csr_matrix((2, 3)), np.ones(2)
+        )
