@@ -150,7 +150,17 @@ def track_report(regions, tr, delta, seen, step, threshold=0.34):
         cosine = dot / max(1.0e-6, np.linalg.norm(a) * np.linalg.norm(b))
         state = "inspect"
         if np.median(u) < 0.92 and np.median(v) < 1.2:
-            state = "weak"
+            # A quiet patch can have excellent reversible tracks. Regaining
+            # that stationary behaviour after excess motion is not data loss.
+            state = (
+                "quiet"
+                if (
+                    np.median(err) < 1.0
+                    and np.percentile(err, 75) < 1.45
+                    and np.median(tr.cycle[use]) < 0.3
+                )
+                else "inspect"
+            )
         elif np.median(err) < 1.0:
             state = "close"
         elif gain < -0.1:
