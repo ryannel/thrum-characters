@@ -1,11 +1,11 @@
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const gaps = new Set(["weak","insufficient","skipped","unavailable","rejected"]);
-const alerts = new Set(["weak_motion","missing","excess","opposed","failed","misdirected"]);
+const alerts = new Set(["deficit","weak_motion","missing","excess","opposed","failed","misdirected"]);
 const needsReview = row => ["regressed","lost"].includes(row.change) || alerts.has(row.current?.status);
 const human = s => (s || "").replaceAll("_"," ").replace(/\.([LR])$/, " · $1");
 const numeric = n => Number.isFinite(n) ? n.toFixed(2) : "—";
-const sizes = {turn_deg:"Surface turn",range_mm:"Depth",movement:"Skin travel",rest_angle:"Rest angle"};
+const sizes = {turn_deg:"Surface turn",range_mm:"Depth",movement:"Skin travel",rest_angle:"Rest angle",overlap:"Overlap",p95_edge_mm:"Edge p95",mean_edge_mm:"Mean edge",dx:"Horizontal shift",dy:"Vertical shift"};
 const words = s => sizes[s] || human(s);
 let study, data, selected, stage = "after", list, rows;
 let loadId = 0;
@@ -51,6 +51,7 @@ function renderTable() {
   }
   $("notes").textContent=study.kind==="face"
     ? "Surface turn and depth compare the same camera rays before and after the action. Skin travel follows visible material points. Error includes direction, so similar magnitudes can still disagree. Weak signals and missing evidence cannot establish a match. Values always describe the candidate."
+    : study.kind==="mouth" ? "The upper row compares the photo and reopened mesh. Below it, dim areas indicate mirror disagreement. In Overlap rows, observed and mesh are projected areas in mm². Error is one minus Dice, so zero means the visible regions coincide. Hover for signed shifts and unrounded area estimates. The lining and lip limits are approximate."
     : "Read errors with their units and coverage. Missing measurements cannot establish a match. Values always describe the candidate.";
 }
 function view(side) {

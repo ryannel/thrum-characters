@@ -24,6 +24,7 @@ class Pose:
     tri: np.ndarray
     part: np.ndarray
     recipe: dict
+    source_indices: np.ndarray
 
 
 def performance(master, actions, level):
@@ -62,7 +63,7 @@ def performance(master, actions, level):
     for k in actions:
         state = label["actions"][k]["controls"]
         p = change(keys, state)[ix] + shift
-        yield k, Pose(master, sha, level, neutral[ix], p, tri, parts, state)
+        yield k, Pose(master, sha, level, neutral[ix], p, tri, parts, state, ix)
 
 
 def registered(plane, key, warp):

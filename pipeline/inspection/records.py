@@ -9,7 +9,15 @@ import math
 import re
 
 SCHEMA = "thrum.inspection.1"
-ALERT = {"missing", "misdirected", "weak_motion", "opposed", "excess", "failed"}
+ALERT = {
+    "deficit",
+    "missing",
+    "misdirected",
+    "weak_motion",
+    "opposed",
+    "excess",
+    "failed",
+}
 GAPS = {"insufficient", "skipped", "unavailable", "rejected", "weak"}
 
 
@@ -140,7 +148,11 @@ def compare(a, b):
         x, y = before["error"], after["error"]
         budget = before["tolerance"]
         lost = after["coverage"] + 0.10 < before["coverage"]
-        if lost or (x is not None and y is None):
+        if before["status"] in GAPS and after["status"] in GAPS:
+            state = "unmeasured"
+        elif before["status"] in GAPS:
+            state = "new"
+        elif after["status"] in GAPS or lost or (x is not None and y is None):
             state = "lost"
         elif not (number(x) and number(y)):
             state = "unmeasured" if y is None else "new"

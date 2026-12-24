@@ -2,6 +2,8 @@
 
 24 December 2026. Start here for inspection across versions. The first demonstration uses Nessa, the fictional adult from [the casting study](../100-cast/README.md). [Camera split](../100-cast/ANGLES.md) and [sensor receipts and costs](../100-cast/ACQUISITION.md) apply. This is a private development set. The author of the reference set specifically flagged missing movement of the whole face in the three-quarter smile, poor profiles, an implausible open vowel and disappearing skin detail. A clear contact sweep had let these problems through.
 
+For the new specialist tests see [mouth surfaces](ORAL.md) and [whole-body volume](VOLUME.md).
+
 ## Reproduce the first comparison
 
 The commands use only local, previously verified observations and editable masters. All private results are in `.cache/review101`. The older `fold9` and newer `vd8a` recordings already have the labels `head2` and `head1` respectively. New evaluations need fresh labels. The command below builds a new parallel comparison. Running a check cannot launch inference or rent a pod.
