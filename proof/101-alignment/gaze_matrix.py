@@ -6,8 +6,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 from cache100 import valid
 from target import HOME, SUBJECT, read, write, digest
-from perform import setup, change
-from interior import components
+from inspection.contacts import Contacts, classify, by_type
 from glance100 import apertures
 from rig_shapes import rotation
 from archive101 import CACHE
@@ -82,15 +81,25 @@ def run(master, label, level=0, actions=None, fine=False, extreme=False):
     path = HOME / valid(master)
     rec = read(path / "recipes.json")["actions"]
     out = CACHE / valid(label)
-    keys, rig, v, t, r = setup(path, level)
+    from resolution import Evaluator
+
+    scene = Evaluator(master)
+    scene.select(level)
+    rig = scene.rig
+    v, t, r = scene.neutral + scene.center, scene.tri, scene.part
     center = v[np.unique(t[r == 2])].mean(0)
     where = np.all(
         abs(v[t].mean(axis=1) - center) < np.array([63.0, 28.0, 44.0]), axis=1
     )
+    # Include complete parent quads so a diagonal change cannot lose an index.
+    where = (
+        (scene.parent >= 0) & np.isin(scene.parent, np.unique(scene.parent[where]))
+    ) | ((r >= 1) & (r <= 3))
     t, r = t[where], r[where]
     ids = np.unique(t)
     t = np.searchsorted(ids, t)
     base = v[ids].astype(float)
+    tree = Contacts(base, t)
     eyes = pivots(base, t, r)
     origins = centers(rig)
     results = []
@@ -115,26 +124,55 @@ def run(master, label, level=0, actions=None, fine=False, extreme=False):
             for u in map(float, fractions):
                 ctrl = state(preset, yaw, pitch, u)
                 rotations = aim(rig, ctrl)
-                p = change(keys, ctrl)[ids].astype(float)
+                pts, tri = scene.frame(ctrl)
+                p = pts[ids] + scene.center
+                live = np.searchsorted(ids, tri[where])
+                if np.any(live >= len(ids)) or not np.array_equal(
+                    ids[live], tri[where]
+                ):
+                    raise ValueError("Check eye patch topology")
                 err = residual(eyes, base, p, rotations, origins)
-                hits, pairs = components(p, t, r)
+                fixed, _ = classify(r, tree.pairs(p))
+                if np.array_equal(live, t):
+                    dynamic = fixed
+                else:
+                    with Contacts(p, live) as current:
+                        dynamic, _ = classify(r, current.pairs(p))
+                hits = by_type(r, fixed)
+                live_hits = by_type(r, dynamic)
                 data = apertures(p, t, r, center) if u in (0.0, 1.0) else None
-                open_at_seal = u == 1.0 and max(x["area"] for x in data) > 0.12
+                actual = (
+                    apertures(p, live, r, center)
+                    if data is not None and not np.array_equal(live, t)
+                    else data
+                )
+                open_at_seal = u == 1.0 and max(x["area"] for x in data + actual) > 0.12
                 row = dict(
                     action=k,
                     theta=[yaw, pitch],
                     fraction=float(u),
                     contacts=hits,
+                    live_contacts=live_hits,
+                    live_aperture=actual,
+                    changed=int(np.sum(np.any(live != t, axis=1))),
                     seal_leak=bool(open_at_seal),
                     rigid_mm=err,
                     aperture=data,
                 )
-                if hits:
-                    contact = p[t[pairs]].mean((1, 2))
+                if hits or live_hits:
+                    a = np.concatenate([t[fixed], live[dynamic]])
+                    contact = p[a].mean((1, 2))
+                    row["skin_parents"] = sorted(
+                        set(
+                            int(i)
+                            for i in scene.parent[where][np.r_[fixed, dynamic]].ravel()
+                            if i >= 0
+                        )
+                    )
                     row["extent"] = (
                         np.percentile(contact, [0, 100], axis=0).round(3).tolist()
                     )
-                if err > 0.002 or hits or open_at_seal:
+                if err > 0.002 or hits or live_hits or open_at_seal:
                     bad.append(row)
                     failures.append(len(results))
                 results.append(row)
@@ -147,11 +185,14 @@ def run(master, label, level=0, actions=None, fine=False, extreme=False):
                     len(bad),
                     first["fraction"],
                     first["contacts"],
+                    first["live_contacts"],
                     first["seal_leak"],
                     round(first["rigid_mm"], 4),
                     flush=True,
                 )
         print(k, len(results), len(failures), round(monotonic() - tick, 2), flush=True)
+    tree.close()
+    scene.close()
     stats = dict(
         master=master,
         file=digest(path / SUBJECT.blend),

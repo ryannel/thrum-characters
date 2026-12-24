@@ -84,7 +84,8 @@ def run(master, label, level=1, size=480, movie=True, stationary=False):
     head = whole[keep]
     ids = parts[keep]
     out.mkdir(exist_ok=False)
-    dims = (size, 2 * round(size * 0.58))
+    # The review MP4 uses 4:2:0 and needs an even raster in both directions.
+    dims = (size + size % 2, 2 * round(size * 0.58))
     frames = []
     stills = []
     total = sum(n for k, n in STOPS)

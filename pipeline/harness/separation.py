@@ -36,6 +36,9 @@ def axes(a, b):
     left = np.einsum("nki,nji->nkj", dirs, a).min(2)
     right = np.einsum("nki,nji->nkj", dirs, b).max(2)
     gap = left - right
+    # Parallel edges give zero cross products. A zero direction reports
+    # a spurious zero gap on a penetrating pair and cannot separate it.
+    gap[np.einsum('nki,nki->nk', dirs, dirs) < 0.99] = -np.inf
     pick = np.arange(len(a)), gap.argmax(1)
     return dirs[pick], gap[pick]
 

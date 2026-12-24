@@ -262,3 +262,73 @@ extern "C" void swept_partition(int vertices,int faces,int count,int split,doubl
     visit(0,tree);
     for(auto &thread:pool)thread.join();
 }
+
+// Preserve the two triangle IDs of each self-contact. A tree is built once
+// for a topology then refitted for each frame or linear interval. One call
+// owns the entire traversal. Avoid retaining pointers into NumPy storage.
+namespace {
+struct SelfQuery {
+    std::vector<int> triangles;
+    Partition tree;
+    explicit SelfQuery(const double *p,const int *t,int n)
+        : triangles(t,t+3LL*n), tree(n,triangles.data()) {
+        tree.build(p,0,n);
+    }
+    SelfQuery(const SelfQuery&) = delete;
+    int right(int i) const {
+        const int j=i+1, k=tree.boxes[j].index;
+        return k<0?-k:j+1;
+    }
+    struct Scan {
+        const SelfQuery &data;
+        const double *l, *r;
+        int *pairs;
+        int n, cap;
+        void visit(int i,int j) {
+            if(n>=cap)return;
+            const auto &a=data.tree.boxes[i], &b=data.tree.boxes[j];
+            if (i==j) {
+                if(a.index>=0)return;
+                int second=data.right(i);
+                visit(i+1,i+1);
+                visit(i+1,second);
+                visit(second,second);
+                return;
+            }
+            if (Partition::disjoint(a,b))return;
+            if (a.index<0 && (b.index>=0 || -a.index-i>=-b.index-j)) {
+                visit(i+1,j);
+                visit(data.right(i),j);
+            } else if (b.index<0) {
+                visit(i,j+1);
+                visit(i,data.right(j));
+            } else {
+                const int *u=data.triangles.data()+3LL*a.index;
+                const int *v=data.triangles.data()+3LL*b.index;
+                for(int h=0;h<3;h++){
+                    if(u[h]==v[0] || u[h]==v[1] || u[h]==v[2])return;
+                }
+                if(contact({load(l,u),load(l,v)},{load(r,u),load(r,v)},20,0.)){
+                    pairs[n*2]=std::min(a.index,b.index);
+                    pairs[n*2+1]=std::max(a.index,b.index);
+                    ++n;
+                }
+            }
+        }
+    };
+};
+}
+extern "C" void* self_query_new(const double *p,const int *t,int n){
+    try { return new SelfQuery(p,t,n); }
+    catch(...) {return nullptr;}
+}
+extern "C" void self_query_delete(void *tree){
+    delete static_cast<SelfQuery *>(tree);
+}
+extern "C" int self_query_pairs(void *query,const double *left,const double *right,int *out,int cap) {
+    auto &data=*static_cast<SelfQuery *>(query);
+    data.tree.refit(left,right);
+    SelfQuery::Scan scan{data,left,right,out,0,cap};
+    scan.visit(0,0);
+    return scan.n;
+}
