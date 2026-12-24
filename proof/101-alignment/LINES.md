@@ -50,3 +50,7 @@ $p $s/skin_tracks.py linefit checka --study fixtureadev1 --level 3 --actions smi
 ```
 
 Run the gate separately if scripting, as it returns 2 on a regression. Repeat with `fixturebdev1` and its own labels. The other modes are `angles`, `prior`, `combined`, `evidence` and `holds`. Always follow with [the contact and motion checks](RESOLUTION.md#offline-replay). The desk test on `linemap2` passed the stage switch, gap filter, comparison matrix and both screen sizes. The original `tracks` reports predate the depth veto and quiet-region metrics. Use `probe0` through `probe7` for Nessa and `map` reports on fixtures. Do not mix protocols.
+
+## Whole performance after reload
+
+On the selected Nessa `bankrest` layer the [resolution check](http://127.0.0.1:5301/?study=rescoredbk7&case=smile%2Fhead) passed ten poses at five levels in 55.50 s. All 4,300 rows were stable relative to `stable2`. The 130-frame light and motion check at level two took 107.18 s. The separate interval run took 1,024.48 s. All 650 frames and 645 linear sweeps were clear at the tested levels. Review `.cache/review101/actbk7/orbit.mp4` and `runningbk7`. The light sweep exposed a further issue at the [medial lid](ORBIT.md) even though there were no intersections.
