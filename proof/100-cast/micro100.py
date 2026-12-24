@@ -50,6 +50,10 @@ def reference(who, original):
         key = selection["design" if original else "rest"]
         return dict(plate(key), source=digest(photo(key)))
     src = ROOT / "sources" / who / ("concept.png" if original else "front.png")
+    if not src.is_file() or not src.with_suffix(".points.json").is_file():
+        raise ValueError(
+            f"No paired loose plates for {who}. Use atlas100.py for registered turnarounds."
+        )
     data = read(src.with_suffix(".points.json"))
     if data["sha256"] != digest(src):
         raise ValueError(f"Stale marks {who} {src.stem}")
@@ -151,9 +155,9 @@ def report(before, after, domain):
     )
 
 
-def inspect_pair(who, detail=False):
+def inspect_pair(who, detail=False, source=reference):
     t = time.monotonic()
-    edit, hero = reference(who, False), reference(who, True)
+    edit, hero = source(who, False), source(who, True)
     p = warp(edit, hero)
     x, y = np.array(edit["image"]), np.array(hero["image"])
     q, c = supported_warp(edit["grey"], remap(hero["grey"], p), PITCH)

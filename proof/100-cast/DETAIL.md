@@ -44,3 +44,9 @@ $p -m unittest tests/test_cast_detail.py
 ```
 
 View records and local comparisons under `.cache/take100/review/dermis3`. The private development pairs are concept and front from each corresponding archive. Keep the rigged result separate from the chart-only transfer. Freeze registration, regions, scales, heights and seed 723 before `$p $s/micro100.py test --label dermis3 --detail`. The two reserved people may be evaluated only, without choosing variants from their results.
+
+## Additional input adapter frozen after development
+
+The loose-plate test stopped before measuring either reserved person. Only a front portrait and a recipe are present in each corresponding source directory. Use the reviewed frontal cell of the older study 80 turnaround together with the original archive front. Verify sheet and input hashes, any illumination parent, the exact review region and one accepted unclipped head. Cache the pinned local landmarks separately. Never silently score an image against itself. The paired method is unchanged from 681989d. A separate single-image control runs without a paired term. Coordinates in the single-image comparison are local to the original.
+
+Use `$p $s/atlas100.py dev --label detail80` and, after freezing this adapter, `$p $s/atlas100.py test --label detail80`. Development fine-band correlation in the five sheets runs from .007 to .081 even with 400 px between pupils on the common chart. The strong lip lines survive in the priors. Most wrinkles fade, especially around Ivar's eyes. The face is re-imagined across the older sheets. Results on holdouts from that pipeline cannot demonstrate fidelity transfer of the Krea to H3 edit.
