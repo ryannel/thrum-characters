@@ -8,7 +8,10 @@ from pathlib import Path
 from types import SimpleNamespace
 import cv2,numpy as np
 from PIL import Image,ImageDraw,ImageFont
-from likeness import ROOT,measure,transform,board,roster,digest
+# The sculpt studies also load a top-level module called likeness.
+if str(Path(__file__).resolve().parents[1]) not in sys.path:
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from scripts.likeness import ROOT,measure,transform,board,roster,digest
 from hair_reconstruction import portrait,contrast_domain
 from hair_orientation import image_field,line
 from workflow import write

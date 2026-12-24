@@ -4,11 +4,14 @@ Only translation, scale and roll are aligned for display. Colours use fixed
 local patches, with the lips and eyes located on each image separately.
 This is a diagnostic of image differences, not an attractiveness score.
 """
-import argparse,json,os
+import argparse,json,os,sys
 from pathlib import Path
 import cv2,numpy as np
 from PIL import Image
-from likeness import ROOT,aligned,measure,transform,describe,roster,digest,board
+# The sculpt studies also load a top-level module called likeness.
+if str(Path(__file__).resolve().parents[1]) not in sys.path:
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from scripts.likeness import ROOT,aligned,measure,transform,describe,roster,digest,board
 from pupil import measure as iris
 from ocular_response import source as panel
 from workflow import write
