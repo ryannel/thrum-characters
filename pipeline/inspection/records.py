@@ -6,6 +6,7 @@ import hashlib
 import json
 from pathlib import Path
 import math
+from statistics import median
 import re
 
 SCHEMA = "thrum.inspection.1"
@@ -148,6 +149,33 @@ def compare(a, b):
         x, y = before["error"], after["error"]
         budget = before["tolerance"]
         lost = after["coverage"] + 0.10 < before["coverage"]
+        paired = {}
+        if (
+            before["status"] not in GAPS
+            and after["status"] not in GAPS
+            and ("stations" in before or "stations" in after)
+        ):
+            # Comparing medians over different visible material can reward
+            # hiding the worst patches. Score the exact overlap, and keep
+            # the lost count even when new visible samples replace them.
+            p = before.get("stations")
+            q = after.get("stations")
+            if not all(
+                isinstance(d, dict)
+                and d
+                and all(number(v) and v >= 0 for v in d.values())
+                for d in (p, q)
+            ):
+                raise ValueError(f"Incompatible material stations for {key}")
+            shared = p.keys() & q.keys()
+            paired = dict(
+                common=len(shared),
+                dropped=len(p) - len(shared),
+                added=len(q) - len(shared),
+            )
+            lost |= len(shared) < 0.9 * len(p)
+            x = median(p[i] for i in shared) if shared else None
+            y = median(q[i] for i in shared) if shared else None
         if before["status"] in GAPS and after["status"] in GAPS:
             state = "unmeasured"
         elif before["status"] in GAPS:
@@ -164,6 +192,7 @@ def compare(a, b):
             state = "improved"
         changes[key] = dict(
             change=state,
+            **paired,
             old=x,
             new=y,
             delta=round(y - x, 5) if number(x) and number(y) else None,

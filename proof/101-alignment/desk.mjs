@@ -156,6 +156,7 @@ function matrix() {
         $("metric").value=metric;
         $("region").value=human(zone);
         $("status").value="all";
+        if (layout==="whole" && data[stage].cases[key]?.chart_order?.includes(zone))framing("width");
         select(key);
         $("visual").scrollIntoView({block:"center"});
       };
@@ -191,7 +192,7 @@ function jump() {
       port.scrollTop=0;return;
     }
     const ratio=img.clientWidth/img.naturalWidth;
-    port.scrollTop=Math.max(0,(560+122*index)*ratio-14);
+    port.scrollTop=Math.max(0,((sample.chart_top??560)+(sample.chart_step??122)*index)*ratio-14);
   }).catch(()=>{});
 }
 function focusFilter() {
@@ -230,8 +231,9 @@ function renderTable() {
   for (const r of subset) {
     const row = table.insertRow();
     const meta = r.current || r.previous, detail = r.current?.details;
+    const paired = r.comparison?.common!==undefined ? r.comparison : null;
     const series = [human(r.zone),words(r.channel)+(meta.unit?" · "+meta.unit:""),
-      numeric(detail?.observed),numeric(detail?.mesh),numeric(r.previous?.error),numeric(r.current?.error),
+      numeric(detail?.observed),numeric(detail?.mesh),numeric(paired?paired.old:r.previous?.error),numeric(paired?paired.new:r.current?.error),
       r.current ? Math.round(r.current.coverage*100)+"%" : "—", human(r.current?.status || "unavailable"),human(r.change || "—")];
     for (const value of series) row.insertCell().textContent=value;
     row.cells[7].className = alerts.has(r.current?.status) ? "warn" : gaps.has(r.current?.status)?"muted":"";
@@ -246,6 +248,10 @@ function renderTable() {
         button.onclick=()=>showAt(current.frame);
         row.cells[1].append(button);
       }
+    }
+    if (paired) {
+      row.cells[6].textContent+=" · "+paired.common+" paired";
+      row.cells[6].title=paired.dropped+" lost, "+paired.added+" new";
     }
     if (detail) row.title = Object.entries(detail).map(([k,v])=>human(k)+"   "+(typeof v==="object"?JSON.stringify(v):v)).join("\n");
   }
@@ -265,6 +271,7 @@ function renderTable() {
     : ["frequency","fixture"].includes(study.kind) ? "Switch to Fine relief for the smaller folds. The signed maps show one component of the change in surface direction. The score uses both components at the same camera rays. The normal and depth estimates come from the reference images. Weak signals and rejected views remain unverified. Hover over a row for the observed and modelled scale, agreement and uncertainty."
     : study.kind==="mouth" ? "The upper row compares the photo and reopened mesh. Below it, dim areas indicate mirror disagreement. In Overlap rows, observed and mesh are projected areas in mm². Error is one minus Dice, so zero means the visible regions coincide. Hover for signed shifts and unrounded area estimates. The lining and lip limits are approximate. Source checks flag disputed enamel and separate side contour errors at rest from motion errors. Occlusion measures hidden material. Absent on ray measures pixels with no such material even behind the skin."
     : study.kind==="pose" ? "The gold skeleton shows the requested motion. Mint marks image joints. Positive length differences mean the image looks longer. Short or rejected segments cannot establish tissue shape. These angles are projections."
+    : study.kind==="profiles" ? "Width measures both outline crossings. Depth and integrated normal slopes estimate the rise above each chord. Form reports tilt-adjusted rise as a percentage of width. Hover for the rigid replay and the response beyond that control. Changes compare the same stations in both versions. Weak or displaced sections cannot establish muscle motion."
     : study.kind==="body" ? "The surface charts follow measured joints at fixed transverse scale. Turn and depth relief remove average tilt. Width requires visible, paired outline crossings. Weak rows and disagreements between cameras need review. The outfit is part of the observed surface."
     : "Read errors with their units and coverage. Missing measurements cannot establish a match. Values always describe the candidate.";
 }
@@ -424,7 +431,7 @@ async function load(id) {
   const priority=r=>({lost:0,regressed:1}[r.change]??(needsReview(r)?2:r.change==="improved"?3:gaps.has(r.current?.status)?5:4));
   rows=Object.keys({...before?.rows,...after.rows}).map(k=>{
     const [a,v,zone,channel]=k.split("/");
-    return {sample:a+"/"+v,zone,channel,current:after.rows[k],previous:before?.rows[k],change:info[k]?.change};
+    return {sample:a+"/"+v,zone,channel,current:after.rows[k],previous:before?.rows[k],change:info[k]?.change,comparison:info[k]};
   }).sort((a,b)=>priority(a)-priority(b));
   const channels=Array.from(new Set(rows.map(r=>r.channel))).sort();
   options($("metric"),[["","All measures"],...channels.map(s=>[s,words(s)])]);
@@ -436,7 +443,7 @@ async function load(id) {
   options($("overviewMetric"),[["","All measures"],...channels.map(s=>[s,words(s)])]);
   choice("overviewMetric","measure","");
   $("overview").open=query.get("map")==="open";
-  framing(query.get("zoom")||(["body","mouth","lines"].includes(match.kind)?"width":"whole"));
+  framing(query.get("zoom")||(["body","mouth","lines","profiles"].includes(match.kind)?"width":"whole"));
   $("cases").replaceChildren(...list.map(key=>{
     const btn=document.createElement("button"), name=document.createElement("span"), count=document.createElement("small");
     const problems=rows.filter(r=>r.sample===key && needsReview(r)).length;

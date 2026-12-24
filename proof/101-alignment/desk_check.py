@@ -1,6 +1,7 @@
 """Exercise the actual local viewer in a clean browser and save private proofs."""
 
 import argparse
+from time import monotonic
 from pathlib import Path
 from urllib.parse import urlencode
 from playwright.sync_api import sync_playwright
@@ -64,6 +65,15 @@ def check(label, study="expression", sample="smile/right45", port=5301):
         base = f"http://127.0.0.1:{port}/"
         page.goto(base + "?" + urlencode(dict(study=study, case=sample)))
 
+        def scrolled():
+            visual = page.locator("#visual")
+            until = monotonic() + 8.0
+            while monotonic() < until:
+                if visual.evaluate("node => node.scrollTop") > 0:
+                    return
+                page.wait_for_timeout(40)
+            raise AssertionError("Did not reach the selected material row")
+
         def ready(minimum=2):
             page.locator("#plate[src], #error:not([hidden])").first.wait_for(
                 state="attached", timeout=6000
@@ -101,18 +111,26 @@ def check(label, study="expression", sample="smile/right45", port=5301):
         page.screenshot(path=out / "map.png")
         if page.locator("#chart").is_visible():
             zone = page.locator("#chart option").last.get_attribute("value")
-            page.locator("#overviewMetric").select_option("turn_deg")
+            metric = (
+                "width"
+                if page.locator('#overviewMetric option[value="width"]').count()
+                and "rigid replay" in page.locator("#notes").inner_text()
+                else "turn_deg"
+            )
+            page.locator("#overviewMetric").select_option(metric)
             page.locator(
                 f'#map button[data-key="{sample}"][data-zone="{zone}"]'
             ).click()
-            page.wait_for_function('document.getElementById("visual").scrollTop>0')
+            scrolled()
             assert page.locator("#chart").input_value() == zone
             assert len(page.locator("#metrics tr").all()) == 1
             page.reload()
             ready(1)
             assert page.locator("#chart").input_value() == zone
-            assert page.locator("#metric").input_value() == "turn_deg"
-            page.wait_for_function('document.getElementById("visual").scrollTop>0')
+            assert page.locator("#metric").input_value() == metric
+            if metric == "width":
+                assert "paired" in page.locator("#metrics tr").first.inner_text()
+            scrolled()
             page.screenshot(path=out / "focus.png")
             page.click("#native")
             assert page.locator("#visual").get_attribute("class") == "native"
