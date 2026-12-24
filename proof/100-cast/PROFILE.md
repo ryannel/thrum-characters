@@ -56,3 +56,29 @@ $p -m unittest tests/test_cast_profile.py tests/test_open_turn.py
 ```
 
 Inspect `.cache/take100/review/sagdepth.jpg`, `draft.jpg`, `sag2clay.jpg` and `lateraldev<subject>.jpg`. Reusable results in `.cache/take100/body-transfer` include solver and input fingerprints. Use new labels for changed implementations. The five development rows took 64.7 s for four fits each. Seven local tests passed. No additional inference fees or rental for this solver.
+
+## First held-out test
+
+Freeze `d22bf75`. The two subjects had no method changes after the freeze. Sanaa 47.055 → 5.387 mm, Lev 13.971 → 3.568 mm. Related technical left and right views agreed to 2.348 and 2.381 mm respectively. Six-angle fitted IoU moved from .95473 to .95292 and .95252 to .95042. The four fits took 12.89 seconds.
+
+**Failed as a mesh method.** In the Sanaa preview the torso had a sharp shelf. Reconstructing the undeformed pose using the recorded shape coefficients at five decimals found 142 pairs of non-adjacent triangles intersecting in the extra-profile variant and 208 half-quad triangles with nonpositive signed area relative to her standard frame. The former counts the actual triangulation of the quads. The latter counts both diagonal choices. Lev had no such contacts. Passing the profile test did not establish usable anatomy.
+
+```sh
+$p $s/section_bank.py sanaa lev
+$p $s/section_trial.py lateraltest test --gains 0 2
+```
+
+## Material deformation follow-up
+
+Freeze the new local material check after development on the five technical sets, the four Nessa comparisons and twelve generated adult stress cases, before opening twelve new stress cases (seed 503871) or rechecking the two known failures/successes. The new randomized cases test implementation robustness, not new photographed people. Rechecking the original transfer set after its failure is a regression check.
+
+Use the same reference frame in the same stance for the triangle metric. Compute a contact correction and penalize compression, extension and orientation relative to both the cage and the Catmull–Clark limit. In the first attempt repeated separation based on opposing normals pushed neighbouring toes through each other. In the second attempt separating axes from the material reference kept the triangles on their proper sides. That failed if the template morph itself intersected. Use the unmorphed harness as a fallback for separation direction alone. Using its differential metric everywhere had changed unrelated joints. See `pipeline/harness/shape_guard.py` and `guard_check.py`.
+
+All 26 development cages had zero crossing pairs on the cage, limit samples and first subdivision after the fifth test. The Nessa draft at gain 2 had 104 intersecting pairs on entry, primarily in the axillae and at the toes. Median motion was zero, p95 0.39 mm, maximum 11.51 mm. These checks cover one stance only. Thirty offline cast tests passed.
+
+```sh
+for group in current dev stress
+do
+  $p $s/guard_check.py "safe${group}5" "$group"
+done
+```
