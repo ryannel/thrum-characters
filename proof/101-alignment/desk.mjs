@@ -230,7 +230,8 @@ function renderTable() {
   const headers=table.closest("table").tHead.rows[0].cells;
   const interaction=study.kind==="interactions", sight=study.kind==="sight";
   const source = study.kind==="source";
-  const titles = source ? ["Rigid min", "Rigid max", "Recorded", "Trial"]
+  const titles = study.kind==="support" ? ["Photo signal", "Mesh signal", "Old offset", "Max offset"]
+    : source ? ["Rigid min", "Rigid max", "Recorded", "Trial"]
     : interaction ? ["Isolated RMS", "Combined RMS", "Earlier effect", "New effect"]
     : sight ? ["Blocked frames", "Bearing (°)", "Earlier blocked", "New blocked"]
     : ["Observed", "Candidate", "Earlier error", "New error"];
@@ -272,6 +273,7 @@ function renderTable() {
   }
   $("notes").textContent=source
     ? "Recorded and Trial use the same photographs. Projection measures the miss with each camera fixed. Predict view withholds that observation. Removing a common shift uses the other seams to test sensitivity. No shift is applied to the sculpt. Rigid min and max cover the same observations on two known meshes. Hover for offsets, tooth assignments and exclusions."
+    : study.kind==="support" ? "Offsets measure the peak relative to a seam in the same image. Both raw and mirrored estimates must agree. Contact strips appear in green when the normal test passes and orange when it fails. Signal is a horizontal normal turn in degrees or depth below the local chord in mm. The mesh control uses its own visible seams. This checks how a seam is measured. It cannot certify tooth identity, absolute depth or a match to the photo."
     : study.kind==="face"
     ? "Surface turn and depth compare the same camera rays before and after the action. Skin travel follows visible material points. Error includes direction, so similar magnitudes can still disagree. Weak signals and missing evidence cannot establish a match. Values always describe the candidate."
     : study.kind==="clearance" ? "Fixed holds the neutral triangle layout through the action. Live uses the triangles Blender draws in the pose. Numbers count intersecting pairs, including hidden surfaces. The All row counts each pair once. Orange rings mark fixed crossings and red rings mark live crossings, at the same material patches on both faces. Hover over a row for parent quad identities and layer tests. Expected eye assembly and tooth-root contacts are separate."
