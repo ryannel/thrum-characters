@@ -98,10 +98,10 @@ def partition(estimate, visible, footprint, front, step, uncertainty=0.0):
     return Rays(match, blocked, displaced, excess, ambiguous, stats)
 
 
-def record(book, case, name, rays, estimate):
+def record(book, case, name, rays, estimate, *, veto=False):
     s = rays.stats
     present = s["core"] >= 4.0
-    reliable = present and estimate.split_dice >= 0.64
+    reliable = present and estimate.split_dice >= 0.64 and not veto
     status = "inspect" if reliable else ("weak" if present else "insufficient")
     for field in ("blocked", "displaced"):
         book.add(

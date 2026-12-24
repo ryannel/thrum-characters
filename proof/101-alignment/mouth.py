@@ -6,17 +6,17 @@ import argparse
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw
-from cache100 import valid, read, ROOT
+from cache100 import valid, read, ROOT, proof
 from target import HOME, SUBJECT
 from inspection.records import Record, contract, checksum, signature, ALERT
 from inspection.visibility import infer, measure, add
 from inspection.sam import stamp
-from inspection import layers
+from inspection import layers, oral_checks
 from inspection.projection import draw
 from registered import performance
 from cast101 import sources
 from plates import clay, label, BG, INK, AMBER, MINT, MUTED
-from face_angles import bearings
+from face_angles import bearings, observed
 from rotation_set import name
 
 HERE = Path(__file__).resolve().parent
@@ -240,6 +240,70 @@ def ray_panel(shot, rays):
     return canvas
 
 
+def sensor_panel(shot, enamel, check, neutral, traces):
+    w, h = 540, 360
+    lower = 424 if neutral is not None else 0
+    im = Image.new("RGB", (2 * w + 32, h + 146 + lower), BG)
+    brush = ImageDraw.Draw(im)
+    label(
+        brush,
+        (12, 10),
+        f"{SUBJECT.stem}    /    {shot.action.upper()}   ·   {shot.bearing}     /     Source check",
+        23,
+        INK,
+        True,
+    )
+
+    def cell(col, row, info, pic):
+        x = 10 + col * (w + 12)
+        y = 53 + row * 427
+        label(brush, (x + 4, y), info, 17, INK)
+        im.paste(
+            Image.fromarray(pic).resize((w, h), Image.Resampling.LANCZOS), (x, y + 27)
+        )
+
+    rgb = shot.rgb
+    cell(0, 0, "Reference", rgb)
+    pic = (rgb * 0.73).astype("B")
+    for mask, c in [(enamel, MINT), (check.evidence, (234, 218, 122))]:
+        paths, _ = cv2.findContours(
+            mask.astype("B"), cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE
+        )
+        cv2.drawContours(pic, paths, -1, c, 2)
+    pic[check.missed] = [247, 88, 103]
+    cell(
+        1, 0, "Green    classifier       Yellow    colour cue       Red    missed", pic
+    )
+    stats = check.stats
+    note = f"Possible enamel outside labels    {stats['missed_mm2']:.1f} mm²      /      {check.status}     ·     The colour cue can flag a miss. It cannot certify absence."
+    label(brush, (14, 449), note, 16, AMBER if check.status == "failed" else MUTED)
+    if neutral is not None:
+        for i, (tag, photo) in enumerate([("Neutral", neutral), ("Action", rgb)]):
+            pic = photo.copy()
+            for j, c in [(i, MINT), (i + 2, AMBER)]:
+                x = traces[j]
+                u = np.flatnonzero(np.isfinite(x))
+                ix = np.round(x[u]).astype(int)
+                if shot.profile < 0:
+                    ix = pic.shape[1] - 1 - ix
+                for d in (-1, 0, 1):
+                    pic[u, (ix + d).clip(0, pic.shape[1] - 1)] = c
+            cell(
+                i,
+                1,
+                tag + "      /     Green    image       Orange    reopened mesh",
+                pic,
+            )
+        label(
+            brush,
+            (14, 877),
+            "The outline includes any visible teeth. Compare the change across poses as well as the absolute alignment.",
+            17,
+            MUTED,
+        )
+    return im
+
+
 def append_panel(canvas, panel):
     result = Image.new("RGB", (canvas.width, canvas.height + panel.height), BG)
     result.paste(canvas)
@@ -268,8 +332,16 @@ def run(
         raise ValueError("Actor mismatch")
     held = split == "reserved"
     rules = contract(
-        [Path(__file__), HERE / "registered.py", HERE / "cast101.py"]
-        + [LIB / (k + ".py") for k in ("projection", "plane", "visibility", "layers")]
+        [
+            Path(__file__),
+            HERE / "registered.py",
+            HERE / "cast101.py",
+            ROOT / "pipeline/harness/silhouette_motion.py",
+        ]
+        + [
+            LIB / (k + ".py")
+            for k in ("projection", "plane", "visibility", "layers", "oral_checks")
+        ]
     )
     current = None
     for action, pose in performance(master, actions, level):
@@ -288,11 +360,14 @@ def run(
                 step=shot.plane.step,
                 center=shot.plane.center.tolist(),
             )
+            row = observed(records, action, [n], check=held)[n]
             case = current.case(
                 action,
                 n,
                 dict(
                     image=shot.source,
+                    neutral=row["parent"],
+                    registration=signature(row["warp"]),
                     evidence=sha,
                     calibration=entry["calibration"],
                     camera=camera,
@@ -300,6 +375,7 @@ def run(
                 ),
                 residual_mm=round(shot.residual, 4),
                 recipe=signature(pose.recipe),
+                detail=action + "_" + n + "_check.jpg",
                 plate=action + "_" + n + ".jpg",
             )
             screen = draw(shot.camera, shot.plane, pose.action, pose.tri, pose.part)
@@ -314,8 +390,44 @@ def run(
                 pose.part,
                 dict(enamel=(5, 6), tongue=(7,), upper_teeth=(5,), lower_teeth=(6,)),
             )
+            targets = {
+                k: infer(prob, group, ids.shape, support) for k, group in GROUPS.items()
+            }
+            enamel = targets["enamel"].likely
+            check = oral_checks.challenge(
+                shot.rgb, shot.plane.step, targets["opening"].possible, enamel
+            )
+            oral_checks.log_source(current, case, check)
+            neutral = traces = None
+            if shot.profile:
+                neutral = shot.plane.photo(np.array(proof(row["ref"])), np.eye(2, 3))
+                original = draw(
+                    shot.camera, shot.plane, pose.neutral, pose.tri, pose.part
+                )
+                try:
+                    traces = oral_checks.profile_traces(
+                        neutral,
+                        shot.rgb,
+                        original.hit >= 0,
+                        screen.hit >= 0,
+                        shot.profile,
+                    )
+                except ValueError as exc:
+                    traces = np.full((4, ids.shape[0]), np.nan)
+                    current.cases[case]["profile_warning"] = str(exc)
+                oral_checks.log_profile(
+                    current,
+                    case,
+                    traces,
+                    shot.anchor[1],
+                    shot.plane.step,
+                    shot.residual,
+                )
+            sensor_panel(shot, enamel, check, neutral, traces).save(
+                out / current.cases[case]["detail"], quality=95, subsampling=0
+            )
             for zone, group in GROUPS.items():
-                target = infer(prob, group, ids.shape, support)
+                target = targets[zone]
                 candidate = np.isin(ids, group)
                 result = measure(
                     target,
@@ -323,6 +435,13 @@ def run(
                     shot.plane.step,
                     uncertainty=max(0.3, shot.residual),
                 )
+                if check.status == "failed" and zone in (
+                    "enamel",
+                    "lower_teeth",
+                    "upper_teeth",
+                ):
+                    result.update(status="weak", error=None)
+                    result["details"]["source_conflict"] = True
                 scores[zone] = result
                 add(current, case, zone, result)
                 if zone in footprint:
@@ -334,7 +453,14 @@ def run(
                         shot.plane.step,
                         max(0.3, shot.residual),
                     )
-                    layers.record(current, case, zone, rays[zone], target)
+                    layers.record(
+                        current,
+                        case,
+                        zone,
+                        rays[zone],
+                        target,
+                        veto=result["details"].get("source_conflict", False),
+                    )
             append_panel(
                 sheet(shot, pose, screen, ids, prob, support, scores),
                 ray_panel(shot, rays),

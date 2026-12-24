@@ -5,7 +5,7 @@ const alerts = new Set(["deficit","weak_motion","missing","excess","opposed","fa
 const needsReview = row => ["regressed","lost"].includes(row.change) || alerts.has(row.current?.status);
 const human = s => (s || "").replaceAll("_"," ").replace(/\.([LR])$/, " · $1");
 const numeric = n => Number.isFinite(n) ? n.toFixed(2) : "—";
-const sizes = {detail840:"Relief · 0.84 mm",width_active:"Posed width",width_rest:"Rest width",width_change:"Width change",relief_mm:"Depth relief",blocked:"Occluded",displaced:"Absent on ray",turn_deg:"Surface turn",range_mm:"Depth",movement:"Skin travel",rest_angle:"Rest angle",overlap:"Overlap",p95_edge_mm:"Edge p95",mean_edge_mm:"Mean edge",dx:"Horizontal shift",dy:"Vertical shift"};
+const sizes = {source_conflict:"Source disagreement",rest_offset:"Neutral outline",posed_offset:"Posed outline",excursion:"Outline travel",detail840:"Relief · 0.84 mm",width_active:"Posed width",width_rest:"Rest width",width_change:"Width change",relief_mm:"Depth relief",blocked:"Occluded",displaced:"Absent on ray",turn_deg:"Surface turn",range_mm:"Depth",movement:"Skin travel",rest_angle:"Rest angle",overlap:"Overlap",p95_edge_mm:"Edge p95",mean_edge_mm:"Mean edge",dx:"Horizontal shift",dy:"Vertical shift"};
 const words = s => sizes[s] || human(s);
 let study, data, selected, stage = "after", list, rows;
 let loadId = 0;
@@ -151,7 +151,7 @@ function renderTable() {
     ? "Surface turn and depth compare the same camera rays before and after the action. Skin travel follows visible material points. Error includes direction, so similar magnitudes can still disagree. Weak signals and missing evidence cannot establish a match. Values always describe the candidate."
     : study.kind==="eye" ? "Gold follows the estimated lid outline. Grey-blue is a mirrored estimate. Turquoise is visible globe and purple is the exposed inner lid. The crosses show reference and mesh pupil centres. Compare the rest fit separately from the upper and lower margin motion."
     : ["frequency","fixture"].includes(study.kind) ? "Switch to Fine relief for the smaller folds. The signed maps show one component of the change in surface direction. The score uses both components at the same camera rays. The normal and depth estimates come from the reference images. Weak signals and rejected views remain unverified. Hover over a row for the observed and modelled scale, agreement and uncertainty."
-    : study.kind==="mouth" ? "The upper row compares the photo and reopened mesh. Below it, dim areas indicate mirror disagreement. In Overlap rows, observed and mesh are projected areas in mm². Error is one minus Dice, so zero means the visible regions coincide. Hover for signed shifts and unrounded area estimates. The lining and lip limits are approximate. Occlusion measures hidden material. Absent on ray measures pixels with no such material even behind the skin."
+    : study.kind==="mouth" ? "The upper row compares the photo and reopened mesh. Below it, dim areas indicate mirror disagreement. In Overlap rows, observed and mesh are projected areas in mm². Error is one minus Dice, so zero means the visible regions coincide. Hover for signed shifts and unrounded area estimates. The lining and lip limits are approximate. Source checks flag disputed enamel and separate side contour errors at rest from motion errors. Occlusion measures hidden material. Absent on ray measures pixels with no such material even behind the skin."
     : study.kind==="pose" ? "The gold skeleton shows the requested motion. Mint marks image joints. Positive length differences mean the image looks longer. Short or rejected segments cannot establish tissue shape. These angles are projections."
     : study.kind==="body" ? "The surface charts follow measured joints at fixed transverse scale. Turn and depth relief remove average tilt. Width requires visible, paired outline crossings. Weak rows and disagreements between cameras need review. The outfit is part of the observed surface."
     : "Read errors with their units and coverage. Missing measurements cannot establish a match. Values always describe the candidate.";
@@ -167,6 +167,8 @@ function view(side) {
     $(x).textContent=(x==="before"?"Earlier · ":"Candidate · ")+(data[x]?.stage||"");
   }
   $("scaleChoice").hidden=!sample.detail;
+  $("fine").textContent=study.kind==="mouth"?"Source check":"Fine relief";
+  $("anatomy").textContent=study.kind==="mouth"?"Surfaces":"Whole action";
   $("fine").setAttribute("aria-pressed",!!sample.detail&&fine);
   $("anatomy").setAttribute("aria-pressed",!fine||!sample.detail);
   $("open").hidden=!sample.plate;
@@ -264,7 +266,7 @@ function cohort(panel) {
         const link=document.createElement("a");
         const query=new URLSearchParams({study:info.study,case:item.gesture+"/"+item.view,metric:item.metric,
           region:human(item.zone),return:address.toString()});
-        if(item.metric==="detail840")query.set("plate","detail");
+        if(["detail840","source_conflict","rest_offset","posed_offset","excursion"].includes(item.metric))query.set("plate","detail");
         link.href="?"+query;
         const sub=document.createElement("small");
         if(c.rejection || gaps.has(c.status)&&c.change!=="lost") {
