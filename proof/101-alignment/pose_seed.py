@@ -62,7 +62,8 @@ def parts(f):
 
 
 class Capture:
-    def __init__(self, master, records="angles", sensor="headoral2"):
+    def __init__(self, master, records="angles", sensor="headoral2", profile=None):
+        self.profile = profile
         self.master = valid(master)
         self.records = records
         self.sensor = sensor
@@ -99,6 +100,11 @@ class Capture:
         row, prior, obs = prior_fields(action, self.records, self.channels)
         shots = list(plates(action, self.records, self.sensor))
         f = self.f
+        if self.profile:
+            from profile_check import adjusted, lenses
+
+            cams = lenses(self.profile, self.records)
+            shots = [(adjusted(s, cams, self.records), g, sha) for s, g, sha in shots]
         cases = {}
         poses = []
         for name, data in [("raw", f.d), ("live", self.live), ("arch", self.live)]:
@@ -146,14 +152,26 @@ class Capture:
         return shots, poses + [p], dict(cases=cases, measurements=receipts, jaw=jaw)
 
 
-def run(master, label, actions=ACTIONS, *, records="angles", sensor="headoral2"):
+def run(
+    master,
+    label,
+    actions=ACTIONS,
+    *,
+    records="angles",
+    sensor="headoral2",
+    profile=None
+):
     start = monotonic()
     path = CACHE / valid(label)
     path.mkdir()
-    capture = Capture(master, records, sensor)
+    capture = Capture(master, records, sensor, profile)
     book = dict(
         master=master, prior=capture.sha, actions={}, records=records, sensor=sensor
     )
+    if profile:
+        book.update(
+            profile=valid(profile), calibration=checksum(CACHE / profile / "trial.json")
+        )
     f = capture.f
     rows = []
     for k in actions:
@@ -190,4 +208,5 @@ if __name__ == "__main__":
     cli.add_argument("--actions", nargs="+", default=ACTIONS)
     cli.add_argument("--records", default="angles")
     cli.add_argument("--sensor", default="headoral2")
+    cli.add_argument("--profile")
     run(**vars(cli.parse_args()))
