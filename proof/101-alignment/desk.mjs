@@ -1,0 +1,138 @@
+const $ = id => document.getElementById(id);
+const query = new URLSearchParams(location.search);
+const gaps = new Set(["weak","insufficient","skipped","unavailable","rejected"]);
+const alerts = new Set(["weak_motion","missing","excess","opposed","failed","misdirected"]);
+const needsReview = row => ["regressed","lost"].includes(row.change) || alerts.has(row.current?.status);
+const human = s => (s || "").replaceAll("_"," ").replace(/\.([LR])$/, " · $1");
+const numeric = n => Number.isFinite(n) ? n.toFixed(2) : "—";
+const sizes = {turn_deg:"Surface turn",range_mm:"Depth",movement:"Skin travel",rest_angle:"Rest angle"};
+const words = s => sizes[s] || human(s);
+let study, data, selected, stage = "after", list, rows;
+let loadId = 0;
+
+async function get(path) {
+  const response = await fetch(path);
+  if (!response.ok) throw Error("Could not verify " + path + " (" + response.status + ")");
+  return response.json();
+}
+function updateAddress() {
+  query.set("study", study.key);
+  query.set("case", selected);
+  query.set("stage",stage);
+  history.replaceState(null,"","?"+query);
+}
+function options(control, choices) {
+  control.replaceChildren(...choices.map(([key,name]) => new Option(name,key)));
+}
+function renderTable() {
+  const filter = $("region").value.trim().toLowerCase();
+  const status = $("status").value, measure = $("metric").value;
+  const subset = rows.filter(r => r.sample === selected && (!measure || r.channel === measure)
+    && human(r.zone).toLowerCase().includes(filter)
+    && (status==="all" || (status==="attention" && needsReview(r)) ||
+      (status==="gaps" && gaps.has(r.current?.status)) || r.change === status));
+  const table = $("metrics");
+  table.replaceChildren();
+  for (const r of subset) {
+    const row = table.insertRow();
+    const meta = r.current || r.previous, detail = r.current?.details;
+    const series = [human(r.zone),words(r.channel)+(meta.unit?" · "+meta.unit:""),
+      numeric(detail?.observed),numeric(detail?.mesh),numeric(r.previous?.error),numeric(r.current?.error),
+      r.current ? Math.round(r.current.coverage*100)+"%" : "—", human(r.current?.status || "unavailable"),human(r.change || "—")];
+    for (const value of series) row.insertCell().textContent=value;
+    row.cells[7].className = alerts.has(r.current?.status) ? "warn" : gaps.has(r.current?.status)?"muted":"";
+    row.cells[8].className = r.change || "";
+    if (detail) row.title = Object.entries(detail).map(([k,v])=>human(k)+"   "+v).join("\n");
+  }
+  if (!subset.length) {
+    const cell=table.insertRow().insertCell();
+    cell.colSpan=9;
+    cell.textContent="No measurements match these filters.";
+  }
+  $("notes").textContent=study.kind==="face"
+    ? "Surface turn and depth compare the same camera rays before and after the action. Skin travel follows visible material points. Error includes direction, so similar magnitudes can still disagree. Weak signals and missing evidence cannot establish a match. Values always describe the candidate."
+    : "Read errors with their units and coverage. Missing measurements cannot establish a match. Values always describe the candidate.";
+}
+function view(side) {
+  stage = data[side]?.cases[selected] ? side : (data.after.cases[selected] ? "after" : "before");
+  const sample=data[stage].cases[selected];
+  const [pose,bearing]=selected.split("/");
+  $("title").textContent=human(pose)+"   /   "+human(bearing);
+  for (const x of ["before","after"]) {
+    $(x).hidden=!data[x]?.cases[selected];
+    $(x).setAttribute("aria-pressed",x===stage);
+    $(x).textContent=(x==="before"?"Earlier · ":"Candidate · ")+(data[x]?.stage||"");
+  }
+  $("open").hidden=!sample.plate;
+  $("message").hidden=!!sample.plate;
+  $("message").textContent=sample.rejected || "No plate for this comparison.";
+  if (sample.plate) {
+    const path="/run/"+study[stage].label+"/"+sample.plate;
+    $("open").href=path;
+    $("plate").src=path;
+    $("plate").alt=human(pose)+", "+human(bearing)+", "+data[stage].stage;
+  }
+  const metrics = rows.filter(r=>r.sample===selected);
+  const number=change=>metrics.filter(r=>r.change===change).length;
+  $("caption").textContent=[study.actor+" · "+study.split,
+    ...(sample.residual_mm!=null?["Median registration residual "+numeric(sample.residual_mm)+" mm"]:[]),
+    ...(study.before?[number("regressed")+" regressed",number("lost")+" lost coverage",number("improved")+" improved"]:[]),
+    metrics.filter(r=>gaps.has(r.current?.status)).length+" weak or unavailable"].join("     /     ");
+  updateAddress();
+}
+function select(key) {
+  selected=key;
+  for (const button of $("cases").children) button.setAttribute("aria-pressed",button.dataset.key===key);
+  view(stage);
+  renderTable();
+}
+async function load(id) {
+  const requestId=++loadId;
+  const match=await get("/pair/"+id);
+  const [after,before]=await Promise.all(["after","before"].map(k=>match[k]?get("/run/"+match[k].label+"/report.json"):null));
+  if (requestId!==loadId)return;
+  study=match;
+  data={before,after};
+  $("scope").textContent=after.actor+" · "+after.split+" · "+after.asset.slice(0,9);
+  $("study").value=id;
+  const info=study.changes?.rows||{};
+  const priority=r=>({lost:0,regressed:1}[r.change]??(needsReview(r)?2:r.change==="improved"?3:gaps.has(r.current?.status)?5:4));
+  rows=Object.keys({...before?.rows,...after.rows}).map(k=>{
+    const [a,v,zone,channel]=k.split("/");
+    return {sample:a+"/"+v,zone,channel,current:after.rows[k],previous:before?.rows[k],change:info[k]?.change};
+  }).sort((a,b)=>priority(a)-priority(b));
+  const channels=Array.from(new Set(rows.map(r=>r.channel))).sort();
+  options($("metric"),[["","All measures"],...channels.map(s=>[s,words(s)])]);
+  list=Object.keys({...before?.cases,...after.cases});
+  $("count").textContent=list.length+" cases";
+  $("cases").replaceChildren(...list.map(key=>{
+    const btn=document.createElement("button"), name=document.createElement("span"), count=document.createElement("small");
+    const problems=rows.filter(r=>r.sample===key && needsReview(r)).length;
+    btn.dataset.key=key;
+    btn.onclick=()=>select(key);
+    name.textContent=key.split("/").map(human).join("   /   ");
+    const rejected=!!after.cases[key]?.rejected;
+    count.textContent=rejected?"skipped":String(problems);
+    count.className=problems?"warn":"muted";
+    count.title="Flags for review, including regressions and coverage loss";
+    btn.append(name,count);
+    return btn;
+  }));
+  select(list.includes(query.get("case"))?query.get("case"):list[0]);
+}
+function failure(e) {
+  $("error").hidden=false;
+  $("error").textContent=e.message;
+}
+async function start() {
+  const all=await get("/list");
+  if (!all.length) throw Error("No inspection runs published yet.");
+  options($("study"),all.map(row=>[row.key,[row.actor,row.key,row.stage].join(" · ")]));
+  $("study").onchange=()=>load($("study").value).catch(failure);
+  for(const k of ["before","after"]) $(k).onclick=()=>view(k);
+  for(const k of ["region","status","metric"]) $(k).oninput=renderTable;
+  $("plate").onerror=()=>failure(Error("Cannot verify image. Check the local evidence."));
+  stage=query.get("stage")==="before"?"before":"after";
+  await load(all.find(r=>r.key===query.get("study"))?.key||all[0].key);
+}
+start().catch(failure);
