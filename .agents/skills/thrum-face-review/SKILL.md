@@ -1,11 +1,19 @@
 ---
 name: thrum-face-review
-description: Review ambiguous Thrum face captures, generated camera views, dental masks, skin transfers and expression renders. Use when a new subject needs a likeness check, a review report flags unreliable evidence, or a decision is needed about retaining or replacing a generated observation.
+description: Review ambiguous Thrum face captures, generated camera views, oral mechanics, dental masks, skin transfers, lost wrinkles and multi-angle expression renders. Use when a new subject needs a likeness check, a review report flags unreliable evidence, or a decision is needed about retaining or replacing a generated observation.
 ---
 
 # Thrum face review
 
 Let the pipeline measure, solve, bake and validate. Use visual judgement to decide whether an ambiguous image still represents the subject, and which observation deserves a repeat capture. Keep that decision separate from the fit.
+
+## Trace a performance before signing it off
+
+Read the [surface review](../thrum-surface-review/SKILL.md) when facial detail or motion is in scope. Compare the original with its direct edit at 1:1, including both temples, cheeks and lips. Then inspect both eye corners in a smile and a squint, lids during a blink over the fading smile, glabella and forehead during brow motion, nose creases, chin compression and fine lip folds during sealing and opening. Match the camera on untextured clay with the detail layer disabled, enabled and lit from the opposite side. Confirm the change on the reopened mesh. A bump, an image crease and a displaced edge are different results. Qualify each separately.
+
+For expression work, match neutral and active evidence at several bearings. Fit the same skull, dental arches and eyes across all expressions. Hold out a view for checking, and compare the profile and a view from below as well as a frontal render. Distinguish an edited change of pose from genuine motion. A front-only test is exploratory. Check profile lip projection, incisor width and separation, upper and lower exposure, gum line, dark side gaps, teeth behind the closed lips, tongue volume and the wet lip margin. Follow lip-to-tooth and tongue-to-tooth contact through the transition. A frontal outline can fit even with reversed or missing depth.
+
+For study folders without a legacy review manifest, use the study's own cameras, caches and offline checks. The [study 100 review](../../../proof/100-cast/INSPECTION.md) includes native edit comparisons and matched relighting. Keep its results separate from the legacy decisions below.
 
 ## Read the evidence
 
