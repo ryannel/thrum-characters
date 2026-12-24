@@ -40,7 +40,23 @@ def main(a):
     count = {}
     seconds = {}
     runs = a.keys or [f.parent.name for f in RUNS.glob("*/sent.json")]
+    cancelled = {}
     for k in sorted(runs):
+        ticket = folder(k) / "cancelled.json"
+        if ticket.exists():
+            stop = read(ticket)
+            sent = read(folder(k) / "sent.json")
+            if (
+                (folder(k) / "receipt.json").exists()
+                or photo(k).exists()
+                or stop["outcome"] not in ("interrupted", "removed_from_queue")
+                or any(stop.get(t) != v for t, v in sent.items())
+                or sent["sha"] != digest(folder(k) / "graph.json")
+                or a.keys
+            ):
+                raise ValueError(f"{k} was cancelled, no replay available")
+            cancelled[k] = stop["outcome"]
+            continue
         rec = verify(k)
         plan = read(folder(k) / "plan.json")
         if (folder(k) / "sent.json").exists():
@@ -58,6 +74,8 @@ def main(a):
         seconds[model] = seconds.get(model, 0) + rec["seconds"]
         if a.show:
             print(k, model, rec["seconds"], rec["size"], rec["sha"][:12])
+    if cancelled:
+        print("not rendered", cancelled)
     print("verified", count, "seconds", {k: round(v, 1) for k, v in seconds.items()})
     for f in sorted(LEASE.glob("*/pod.json")):
         print(ledger(f.parent, a.closed))
