@@ -11,6 +11,7 @@ from scipy import sparse
 from harness.sliding_contact import DrivenBounds, Projection
 from oral_contact import Guard, gather
 from interior import components
+from lip_outline import extended, flank_planes
 from opening import SAMPLES, observe, aperture_planes
 from perform_views import Face
 from installed import prepare
@@ -131,11 +132,20 @@ def trial(
     bend=5.0,
     elastic=5.0,
     cap=1.42,
+    lower=None,
+    flank=0.0,
+    edge=0.0,
     source="headoral2",
     records="angles"
 ):
     if not (0.0 <= jaw <= 0.55 and 1 <= n <= 16 and 0 <= ap <= 1.0):
         raise ValueError("Check jaw, cycles or aperture")
+    if (
+        (lower is not None and not 0.0 <= lower <= 1.0)
+        or not (0.0 <= flank <= 50.0 and 0.0 <= edge <= 50.0)
+        or (ap == 0.0 and (flank or edge))
+    ):
+        raise ValueError("Check opening, silhouette or jaw drive")
     tick = monotonic()
     prepare(master, label, "bulk")
     f = Face(master, records)
@@ -154,10 +164,21 @@ def trial(
         elastic=elastic,
         cap=cap,
         locations=len(band.idx),
+        lower=lower,
+        flank=flank,
+        edge=edge,
     )
     receipt["initial_jaw"] = f.rec["actions"]["smile"]["controls"]["jawOpen"]
     if ap > 0:
         receipt["measurements"], _, cones = observe(source, records)
+        if flank or edge:
+            for views in cones:
+                for c in views:
+                    extended(c, source)
+    active = dict(smile=jaw)
+    if lower is not None:
+        f.rec["actions"]["aa"]["controls"]["jawOpen"] = lower
+        active["aa"] = lower
     g = Driven(f, ["smile", "aa"], jaw)
     receipt["driving"] = g.driving
     goal = np.zeros_like(g.v)
@@ -194,6 +215,8 @@ def trial(
                     refine=True,
                 )
                 extra.append((rows, rhs))
+                if flank or edge:
+                    extra.append(flank_planes(f, j, g, d, cones[j], b, flank, edge))
             matrices.append(
                 (
                     sparse.vstack([row for row, _ in extra]),
@@ -233,7 +256,7 @@ def trial(
         k: band.stats(v + change)
         for k, v, change in zip(g.keys, g.v, last, strict=True)
     }
-    g.store(last, label, receipt, tick, kind="bulk", jaw=dict(smile=jaw))
+    g.store(last, label, receipt, tick, kind="bulk", jaw=active)
 
 
 if __name__ == "__main__":
@@ -255,4 +278,11 @@ if __name__ == "__main__":
     parser.add_argument("--n", type=int, default=4, help="Solver cycles")
     parser.add_argument("--source", default="headoral2")
     parser.add_argument("--records", default="angles")
+    parser.add_argument("--lower", type=float, help="AA jaw opening")
+    parser.add_argument(
+        "--flank", type=float, default=0.0, help="Profile outline weight"
+    )
+    parser.add_argument("--edge", type=float, default=0.0, help="Dry lip border weight")
+    for key, value in dict(kshape=5.0, bend=5.0, elastic=5.0, limit=0.57).items():
+        parser.add_argument("--" + key, type=float, default=value)
     trial(**vars(parser.parse_args()))
