@@ -227,13 +227,20 @@ function renderTable() {
     && (status==="all" || (status==="attention" && needsReview(r)) ||
       (status==="gaps" && gaps.has(r.current?.status)) || r.change === status));
   const table = $("metrics");
+  const headers=table.closest("table").tHead.rows[0].cells;
+  const interaction=study.kind==="interactions", sight=study.kind==="sight";
+  const titles = interaction ? ["Isolated RMS", "Combined RMS", "Earlier effect", "New effect"]
+    : sight ? ["Blocked frames", "Bearing (°)", "Earlier blocked", "New blocked"]
+    : ["Observed", "Candidate", "Earlier error", "New error"];
+  titles.forEach((title,i)=>headers[i+2].textContent=title);
   table.replaceChildren();
   for (const r of subset) {
     const row = table.insertRow();
     const meta = r.current || r.previous, detail = r.current?.details;
     const paired = r.comparison?.common!==undefined ? r.comparison : null;
     const series = [human(r.zone),words(r.channel)+(meta.unit?" · "+meta.unit:""),
-      numeric(detail?.observed),numeric(detail?.mesh),numeric(paired?paired.old:r.previous?.error),numeric(paired?paired.new:r.current?.error),
+      numeric(interaction?detail?.isolated_rms:sight?detail?.blocked_frames:detail?.observed),
+      numeric(interaction?detail?.combined_rms:sight?detail?.yaw:detail?.mesh),numeric(paired?paired.old:r.previous?.error),numeric(paired?paired.new:r.current?.error),
       r.current ? Math.round(r.current.coverage*100)+"%" : "—", human(r.current?.status || "unavailable"),human(r.change || "—")];
     for (const value of series) row.insertCell().textContent=value;
     row.cells[7].className = alerts.has(r.current?.status) ? "warn" : gaps.has(r.current?.status)?"muted":"";
@@ -271,6 +278,8 @@ function renderTable() {
     : ["frequency","fixture"].includes(study.kind) ? "Switch to Fine relief for the smaller folds. The signed maps show one component of the change in surface direction. The score uses both components at the same camera rays. The normal and depth estimates come from the reference images. Weak signals and rejected views remain unverified. Hover over a row for the observed and modelled scale, agreement and uncertainty."
     : study.kind==="mouth" ? "The upper row compares the photo and reopened mesh. Below it, dim areas indicate mirror disagreement. In Overlap rows, observed and mesh are projected areas in mm². Error is one minus Dice, so zero means the visible regions coincide. Hover for signed shifts and unrounded area estimates. The lining and lip limits are approximate. Source checks flag disputed enamel and separate side contour errors at rest from motion errors. Occlusion measures hidden material. Absent on ray measures pixels with no such material even behind the skin."
     : study.kind==="pose" ? "The gold skeleton shows the requested motion. Mint marks image joints. Positive length differences mean the image looks longer. Short or rejected segments cannot establish tissue shape. These angles are projections."
+    : study.kind==="sight" ? "Blocked shows the highest percentage of the region obscured by the body, measured against the visible head alone at that instant. Blocked frames counts frames above 1%. A missing region has no isolated support. Both cameras stay in the results. Hover for the body parts in front and the original source frame."
+    : study.kind==="interactions" ? "The body, face, both together and neither were evaluated on the same vertices. Effect shows the difference in expression caused by moving the body, measured in head coordinates. An interaction can be intentional. Inspect the chin and neck against the camera. Peak shows the worst point. P95 uses area weights. The first columns show the RMS length of each expression at the selected peak. Select a frame to replay it."
     : study.kind==="profiles" ? "Width measures both outline crossings. Depth and integrated normal slopes estimate the rise above each chord. Form reports tilt-adjusted rise as a percentage of width. Hover for the rigid replay and the response beyond that control. Changes compare the same stations in both versions. Weak or displaced sections cannot establish muscle motion."
     : study.kind==="body" ? "The surface charts follow measured joints at fixed transverse scale. Turn and depth relief remove average tilt. Width requires visible, paired outline crossings. Weak rows and disagreements between cameras need review. The outfit is part of the observed surface."
     : "Read errors with their units and coverage. Missing measurements cannot establish a match. Values always describe the candidate.";
@@ -286,7 +295,7 @@ function view(side) {
     $(x).textContent=(x==="before"?"Earlier · ":"Candidate · ")+(data[x]?.stage||"");
   }
   $("scaleChoice").hidden=!sample.detail;
-  $("fine").textContent=study.kind==="mouth"?"Source check":study.kind==="mechanics"?"Time traces":"Fine relief";
+  $("fine").textContent=study.kind==="mouth"?"Source check":["mechanics","interactions"].includes(study.kind)?"Time traces":"Fine relief";
   $("anatomy").textContent=study.kind==="mouth"?"Surfaces":"Whole action";
   $("fine").setAttribute("aria-pressed",!!sample.detail&&fine);
   $("anatomy").setAttribute("aria-pressed",!fine||!sample.detail);

@@ -8,7 +8,7 @@ from history import CACHE
 from inspection.records import token
 
 
-def check(label, study, port):
+def check(label, study, port, region, metric):
     out = CACHE / token(label)
     out.mkdir(exist_ok=False)
     with sync_playwright() as pw:
@@ -32,8 +32,8 @@ def check(label, study, port):
                 dict(
                     study=study,
                     case="bend/body",
-                    region="right knee back",
-                    metric="compressed",
+                    region=region,
+                    metric=metric,
                 )
             )
         )
@@ -76,7 +76,7 @@ def check(label, study, port):
         p.set_viewport_size({"width": 390, "height": 844})
         assert p.evaluate("document.body.scrollWidth <= innerWidth+1")
         p.locator("#visual").screenshot(path=out / "film_mobile.png")
-        p.click("#fine")
+        p.click("#fine" if p.locator("#fine").is_visible() else "#watch")
         assert p.locator("#film").is_hidden()
         assert "frame=" not in p.url
         print(study, frame, len(statuses), statuses[-6:], flush=True)
@@ -89,4 +89,6 @@ if __name__ == "__main__":
     cli.add_argument("label")
     cli.add_argument("--study", default="limb1")
     cli.add_argument("--port", default=5301, type=int)
+    cli.add_argument("--region", default="right knee back")
+    cli.add_argument("--metric", default="compressed")
     check(**vars(cli.parse_args()))

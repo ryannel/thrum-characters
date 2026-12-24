@@ -76,3 +76,5 @@ done
 $p $s/layer_strain.py slide7 wholelayer --levels 4 --gate
 $p $s/intervals.py slide7 allfive --levels 1 2 0 3 4 --gate
 ```
+
+The sixteen-step run also cleared the 2,640 gaze cases and 130-frame level-two film (149.26 s). Across the 130-frame full-resolution layer check (913.59 s), 82 frames merited inspection, 43 were close and five were inactive. Minimum and maximum principal stretches were 0.560 and 2.068 and the lowest normal cosine was 0.671. No hard stops in this layer check. The layer reaches 4.93 mm displacement on the internal lining. Evaluate the [combined editable action](INTERACTION.md) independently.
