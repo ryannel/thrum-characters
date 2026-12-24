@@ -14,7 +14,6 @@ from targets100 import camera, source
 from harness.stage import rigid, apply
 from harness.silhouette_motion import bone_frame, studio_edge, contour, excursion
 from harness.performance import basis
-from harness.acting_sculpt import evaluate
 from response100 import load_recipe, fitted_photo, project
 from studio import save, board, raster
 
@@ -76,10 +75,14 @@ def audit(label, master="fold9", level=2, thumb=510):
     }
     if any(deltas.values()):
         raise ValueError("Unexpected action at rest")
-    from canthus100 import shape
-    from master import AXES
-
-    base = shape(keys[0].data)
+    # The original cage vertices are the first block in this Blender
+    # subdivision. Sample those evaluated vertices after drivers and detail,
+    # even when the bind and stock controls have changed since acquisition.
+    n = len(raw["limit"])
+    rest_surface = neutral[:n] + offset
+    err = np.linalg.norm(rest_surface - raw["limit"], axis=1)
+    if np.median(err) > 3.0 or np.percentile(err, 99.0) > 26.0:
+        raise ValueError("Check evaluated point order against the material bank")
     for angle, actions in ANGLES.items():
         w = window(angle)
         cam = camera(frames[angle], w["box"], w["size"], raw["v"] * 0.001)
@@ -98,7 +101,7 @@ def audit(label, master="fold9", level=2, thumb=510):
             original = geometry(neutral + offset, t, cam, box)
         else:
             rest, landmarks, _ = source(ref)
-            anchors = cam.project(bank.sample(raw["limit"]))[:, :2]
+            anchors = cam.project(bank.sample(rest_surface))[:, :2]
         rows = []
         if tuple(rest.shape[1::-1]) != tuple(w["size"]):
             raise ValueError("Frame size changed")
@@ -155,14 +158,8 @@ def audit(label, master="fold9", level=2, thumb=510):
                     M, row["registration"] = rigid(rest, moving, landmarks, marks)
                     target = bank.target((apply(M, marks) - landmarks) * pitch)
                     row["still"] = bank.error(-target)
-                    v, L = evaluate(raw, front, control)
-                    delta = (
-                        (shape(keys["Detail " + action.title()].data) - base)
-                        @ AXES
-                        * 1000
-                    )
-                    for k, trial in (("controls", v), ("corrected", v + delta)):
-                        actual = cam.project(bank.sample(L @ trial))[:, :2]
+                    for k, trial in (("controls", classic), ("corrected", result)):
+                        actual = cam.project(bank.sample(trial[:n]))[:, :2]
                         row[k] = bank.error((actual - anchors) * pitch - target)
                 print(action, row["controls"], row["corrected"], flush=True)
                 report[action] = row
@@ -181,7 +178,7 @@ def audit(label, master="fold9", level=2, thumb=510):
         save(
             board(
                 [[r[0], r[2]] for r in rows[1:]],
-                ["Additional angle", "Fitted from front"],
+                ["Additional angle", "Reopened rig"],
                 title,
             ),
             out / f"{angle}_pairs.jpg",
@@ -193,6 +190,7 @@ def audit(label, master="fold9", level=2, thumb=510):
             actions=report,
             master=digest(folder / SUBJECT.blend),
             level=level,
+            observation="evaluated material vertices",
             recipe=digest(folder / "recipes.json"),
             seconds=round(time.monotonic() - start, 3),
         ),

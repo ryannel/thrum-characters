@@ -26,3 +26,5 @@ done
 $p $s/motion_arc.py --label palate2 --level 1 --steps 18 --movie 568 --states rest smile rest aa rest oo rest tongueOut rest
 $p -m unittest tests/test_cast_lingual.py
 ```
+
+Continue with [multiview mouth motion](VIEWS.md).
