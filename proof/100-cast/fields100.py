@@ -152,7 +152,7 @@ class Plate(NamedTuple):
 
 
 def readings(task, kind, im, dest, apply):
-    if task == "pose" or kind == "portrait":
+    if task == "pose" or kind in ("portrait", "motion"):
         cells = {"full": [0, 0, *im.size]}
     else:
         with np.load(dest / "pose.npz") as d:
@@ -168,7 +168,7 @@ def readings(task, kind, im, dest, apply):
         regions[suffix] = dict(box=box, size=out[::-1], input=source.size)
         key = task if suffix == "full" else task + suffix
         arrays[key] = apply(source, out)
-        if kind == "portrait":
+        if kind in ("portrait", "motion") and task in ("normal", "pointmap"):
             flip = apply(ImageOps.mirror(source), out)[:, ::-1].copy()
             flip[:, :, 0] *= -1
             arrays[key + "_flip"] = flip
@@ -203,7 +203,7 @@ def measure(kind, items, load=sensors, before=lambda: None):
     cameras = [
         (p, kind[p.root.name] if isinstance(kind, dict) else kind) for p in items
     ]
-    if any(mode not in ("whole", "quick", "portrait") for _, mode in cameras):
+    if any(mode not in ("whole", "quick", "portrait", "motion") for _, mode in cameras):
         raise ValueError("Check capture mode")
     for task in SENSORS:
         active = [
@@ -261,7 +261,7 @@ def parse_sources(kind, names, base=Path(".")):
         if not re.fullmatch(r"[a-z][a-z0-9_]{0,49}", k) or k in modes:
             raise ValueError(k)
         mode = requested or kind
-        if mode not in ("whole", "portrait", "quick"):
+        if mode not in ("whole", "portrait", "quick", "motion"):
             raise ValueError(mode)
         root = base / k
         pin = root / "digest"

@@ -91,7 +91,7 @@ def observation(key, kind="whole"):
     tasks = (
         ("pose", "normal", "pointmap") if kind != "portrait" else ("normal", "pointmap")
     )
-    if kind not in ("whole", "portrait", "quick"):
+    if kind not in ("whole", "portrait", "quick", "motion"):
         raise ValueError(kind)
     files = {}
     for task in tasks:

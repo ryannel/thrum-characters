@@ -88,6 +88,23 @@ class Adapter(unittest.TestCase):
             with self.assertRaises(ValueError):
                 archive(bad, "front", self.root, {})
 
+    def test_motion_fields(self):
+        def sensor(im, shape):
+            self.assertEqual(im.size, (1364, 2046))
+            self.assertEqual(shape, (1023, 682))
+            return np.array([[[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]])
+
+        _, plate = archive(self.sample, "front", self.root, {})
+        for task in ("normal", "pointmap", "pose"):
+            a, regions = readings(task, "motion", plate.rgb, self.root, sensor)
+            self.assertEqual(set(regions), {"full"})
+            if task == "pose":
+                self.assertEqual(set(a), {"pose"})
+            else:
+                np.testing.assert_array_equal(
+                    a[task + "_flip"], [[[-4.0, 5.0, 6.0], [-1.0, 2.0, 3.0]]]
+                )
+
     def test_measure(self):
         inc = []
         plates = [

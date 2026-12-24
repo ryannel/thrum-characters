@@ -151,7 +151,9 @@ if __name__ == "__main__":
     cli.add_argument("label")
     cli.add_argument("action", choices=("log", "warm", "measure", "fetch"))
     cli.add_argument("names", nargs="*")
-    cli.add_argument("--kind", choices=("whole", "portrait", "quick"), default="whole")
+    cli.add_argument(
+        "--kind", choices=("whole", "portrait", "quick", "motion"), default="whole"
+    )
     cli.add_argument("--portraits", nargs="+", default=[])
     cli.add_argument("--quick", nargs="+", default=[])
     main(cli.parse_args())
