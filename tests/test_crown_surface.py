@@ -98,6 +98,21 @@ def targets(arc, poses):
 
 
 class CrownSurface(unittest.TestCase):
+    def test_trace_far_side_exclusion_preserves_rank_and_arch(self):
+        for yaw in (-0.5, -0.24, 0.0, 0.24, 0.5):
+            r = np.eye(3)
+            r[2, 0] = yaw
+            shot = SimpleNamespace(camera=SimpleNamespace(R=r))
+            for side in (-3, -1, 1, 3):
+                for i in [side, 20 + side]:
+                    self.assertEqual(
+                        Target.exclusion(shot, i, {"chroma": "check"}),
+                        "far_side" if side * yaw < -0.40 else None,
+                    )
+                    self.assertEqual(
+                        Target.exclusion(shot, i, {"chroma": "failed"}), "chroma"
+                    )
+
     def setUp(self):
         self.arc, self.poses = fixture()
 

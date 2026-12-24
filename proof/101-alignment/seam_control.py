@@ -15,7 +15,7 @@ from inspection.crown_address import screen, crown_ids
 from inspection.tooth_junctions import junction, track_name
 from inspection.view_conflict import Constellation
 from archive101 import CACHE
-from target import read, write
+from target import read, write, HOME
 from dataclasses import replace
 from scipy.spatial import cKDTree
 from inspection.plane import Plane
@@ -129,7 +129,14 @@ def run(
     path = CACHE / valid(network) / "network.json"
     book = read(path)
     records = book["records"]
-    cameras = lenses(trial, records)
+    if trial == "recorded":
+        trial_hash = checksum(HOME / valid(records) / "cameras.json")
+        cameras = {}
+    else:
+        cameras = lenses(trial, records)
+        trial_hash = checksum(CACHE / valid(trial) / "trial.json")
+    if book["outcomes"][trial]["camera"] != trial_hash:
+        raise ValueError("Changed cameras")
     shots = list(sources(["smile", "bite"], records))
     for s in shots:
         if (
@@ -166,7 +173,7 @@ def run(
                     source = {
                         k: {j: scene[k][j] for j in items} for k, items in coord.items()
                     }
-                    result = {}
+                    result = dict(samples={k: sorted(ids) for k, ids in coord.items()})
                     for key, q in [
                         ("material", ideal),
                         ("seam", coord),
@@ -194,6 +201,7 @@ def run(
                                 round(v["excluded_point"]["rms"], 2),
                             )
                             for k, v in result.items()
+                            if k != "samples"
                         ],
                         flush=True,
                     )
@@ -201,11 +209,11 @@ def run(
     write(
         out / "control.json",
         dict(
-            version=1,
+            version=2,
             network=network,
             source=checksum(path),
             trial=trial,
-            trial_hash=checksum(CACHE / trial / "trial.json"),
+            trial_hash=trial_hash,
             data=data,
             seconds=round(monotonic() - tick, 2),
         ),

@@ -229,21 +229,24 @@ function renderTable() {
   const table = $("metrics");
   const headers=table.closest("table").tHead.rows[0].cells;
   const interaction=study.kind==="interactions", sight=study.kind==="sight";
-  const titles = interaction ? ["Isolated RMS", "Combined RMS", "Earlier effect", "New effect"]
+  const source = study.kind==="source";
+  const titles = source ? ["Rigid min", "Rigid max", "Recorded", "Trial"]
+    : interaction ? ["Isolated RMS", "Combined RMS", "Earlier effect", "New effect"]
     : sight ? ["Blocked frames", "Bearing (°)", "Earlier blocked", "New blocked"]
     : ["Observed", "Candidate", "Earlier error", "New error"];
   titles.forEach((title,i)=>headers[i+2].textContent=title);
   table.replaceChildren();
   for (const r of subset) {
     const row = table.insertRow();
-    const meta = r.current || r.previous, detail = r.current?.details;
+    const displayed=source&&stage==="before"?r.previous:r.current;
+    const meta = displayed || r.current || r.previous, detail = displayed?.details;
     const paired = r.comparison?.common!==undefined ? r.comparison : null;
     const series = [human(r.zone),words(r.channel)+(meta.unit?" · "+meta.unit:""),
-      numeric(interaction?detail?.isolated_rms:sight?detail?.blocked_frames:detail?.observed),
-      numeric(interaction?detail?.combined_rms:sight?detail?.yaw:detail?.mesh),numeric(paired?paired.old:r.previous?.error),numeric(paired?paired.new:r.current?.error),
-      r.current ? Math.round(r.current.coverage*100)+"%" : "—", human(r.current?.status || "unavailable"),human(r.change || "—")];
+      numeric(source?detail?.low:interaction?detail?.isolated_rms:sight?detail?.blocked_frames:detail?.observed),
+      numeric(source?detail?.high:interaction?detail?.combined_rms:sight?detail?.yaw:detail?.mesh),numeric(paired?paired.old:r.previous?.error),numeric(paired?paired.new:r.current?.error),
+      displayed ? Math.round(displayed.coverage*100)+"%" : "—", human(displayed?.status || "unavailable"),human(r.change || "—")];
     for (const value of series) row.insertCell().textContent=value;
-    row.cells[7].className = alerts.has(r.current?.status) ? "warn" : gaps.has(r.current?.status)?"muted":"";
+    row.cells[7].className = alerts.has(displayed?.status) ? "warn" : gaps.has(displayed?.status)?"muted":"";
     row.cells[8].className = r.change || "";
     if(data[stage]?.cases[selected]?.clip) {
       const current = r[stage==="before"?"previous":"current"]?.details;
@@ -267,7 +270,9 @@ function renderTable() {
     cell.colSpan=9;
     cell.textContent="No measurements match these filters.";
   }
-  $("notes").textContent=study.kind==="face"
+  $("notes").textContent=source
+    ? "Recorded and Trial use the same photographs. Projection measures the miss with each camera fixed. Predict view withholds that observation. Removing a common shift uses the other seams to test sensitivity. No shift is applied to the sculpt. Rigid min and max cover the same observations on two known meshes. Hover for offsets, tooth assignments and exclusions."
+    : study.kind==="face"
     ? "Surface turn and depth compare the same camera rays before and after the action. Skin travel follows visible material points. Error includes direction, so similar magnitudes can still disagree. Weak signals and missing evidence cannot establish a match. Values always describe the candidate."
     : study.kind==="clearance" ? "Fixed holds the neutral triangle layout through the action. Live uses the triangles Blender draws in the pose. Numbers count intersecting pairs, including hidden surfaces. The All row counts each pair once. Orange rings mark fixed crossings and red rings mark live crossings, at the same material patches on both faces. Hover over a row for parent quad identities and layer tests. Expected eye assembly and tooth-root contacts are separate."
     : study.kind==="mechanics" ? "Volume tracks enclosed shape with shared cuts. Compressed and stretched are percentages of material area with a principal length below 0.5 or above 1.65 times bind. Shrink and elongation show the shortfall or excess at the 3rd and 97th percentiles. Acceleration is centred on the measured frame relative to the moving joint. Select a frame number to inspect it. Switching revisions holds time. These checks do not infer muscle activation or test photographic agreement."
@@ -293,11 +298,12 @@ function view(side) {
   for (const x of ["before","after"]) {
     $(x).hidden=!data[x]?.cases[selected];
     $(x).setAttribute("aria-pressed",x===stage);
-    $(x).textContent=(x==="before"?"Earlier · ":"Candidate · ")+(data[x]?.stage||"");
+    $(x).textContent=study.kind==="source" ? (x==="before"?"Recorded cameras":"Trial cameras")
+      : (x==="before"?"Earlier · ":"Candidate · ")+(data[x]?.stage||"");
   }
   $("scaleChoice").hidden=!sample.detail;
-  $("fine").textContent=study.kind==="markers"?"Skin strain":study.kind==="mouth"?"Source check":["mechanics","interactions"].includes(study.kind)?"Time traces":"Fine relief";
-  $("anatomy").textContent=study.kind==="mouth"?"Surfaces":"Whole action";
+  $("fine").textContent=study.kind==="source"?(sample.detail_title||"Context"):study.kind==="markers"?"Skin strain":study.kind==="mouth"?"Source check":["mechanics","interactions"].includes(study.kind)?"Time traces":"Fine relief";
+  $("anatomy").textContent=study.kind==="source"?"Evidence":study.kind==="mouth"?"Surfaces":"Whole action";
   $("fine").setAttribute("aria-pressed",!!sample.detail&&fine);
   $("anatomy").setAttribute("aria-pressed",!fine||!sample.detail);
   $("open").hidden=!sample.plate;
@@ -316,6 +322,23 @@ function view(side) {
   jump();
   const metrics = rows.filter(r=>r.sample===selected);
   const number=change=>metrics.filter(r=>r.change===change).length;
+  const trace=$("trace");
+  trace.hidden=study.kind!=="source";
+  if (!trace.hidden) {
+    const verdict=data[stage].meta.decision;
+    const here=row=>row.path.startsWith(selected+"/");
+    const flags=verdict.holds.filter(here);
+    const disputed=flags.filter(f=>f.stage==="association").map(f=>f.path.split("/")[2]);
+    const reason=verdict.excluded.some(r=>here(r)&&r.stage==="acquisition") ? "Excluded before fitting. This exposure could not affect the positions of the teeth."
+      : disputed.length ? "Check "+disputed.join(", ")+". Changing just the side cameras alters the assigned tooth or its support in another view."
+      : flags.some(f=>f.stage==="action") ? "The upper incisor edge moves relative to the head across expressions. Inspect both columns and the alignment above the mouth."
+      : flags.some(f=>f.stage==="multiview") ? "The whole set has a larger projection error than the rigid controls. The cause is unresolved."
+      : verdict.unknown.some(here) ? "Insufficient evidence to assess this view."
+      : pose==="influence" ? "Diagnostic replay. The original build is unchanged. Check new contact states before interpreting a change in shape."
+      : verdict.excluded.some(r=>here(r)&&r.stage==="selection") ? "The far-side labels marked × were scored but did not enter the fit as separate teeth. Whole-row constraints are independent."
+      : "No attribution flag for this view. That alone cannot establish likeness.";
+    trace.textContent=reason;
+  }
   $("caption").textContent=[study.actor+" · "+study.split,
     ...(sample.residual_mm!=null?["Median registration residual "+numeric(sample.residual_mm)+" mm"]:[]),
     ...(study.before?[number("regressed")+" regressed",number("lost")+" lost coverage",number("improved")+" improved"]:[]),

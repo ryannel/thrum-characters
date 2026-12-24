@@ -180,6 +180,17 @@ class Target:
     patches: list
     span: float = 0.0
 
+    @staticmethod
+    def exclusion(shot, number, info):
+        """Keep the original fit policy observable to the evidence receipt."""
+        if info["chroma"] == "failed":
+            return "chroma"
+        side = number if number < 10 else number - 20
+        # The legacy test is rank-dependent. Multiple distant teeth can
+        # share a contour, particularly at three-quarter angles.
+        if side * shot.camera.R[2, 0] < -0.40:
+            return "far_side"
+
     @classmethod
     def gather(cls, shot, g, ids, info, *, outline=0.36, span=0.0):
         if not (0 <= span <= 30 and 0 <= outline <= 20):
@@ -191,10 +202,7 @@ class Target:
         step = shot.plane.step
         patches = []
         for i, r in ids.items():
-            side = i if i < 10 else i - 20
-            # A far incisor merges with its neighbour in some three-quarter
-            # crops. Do not assign their shared contour to one tooth.
-            if side * shot.camera.R[2, 0] < -0.40:
+            if cls.exclusion(shot, i, info):
                 continue
             if (r.arch == 5) != (i < 10):
                 raise ValueError("Wrong arch")
