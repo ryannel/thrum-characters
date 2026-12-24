@@ -4,7 +4,7 @@ import argparse
 import time
 import numpy as np
 from scipy import sparse
-from target import HOME, write, read, digest
+from target import SUBJECT, HOME, write, read, digest
 from inspect_master import bpy, open_file
 from multires import get_mesh, array
 from surface_bind import bind, read_weights, matrices
@@ -75,7 +75,7 @@ def collect(folder, label, level, frames):
     write(
         out / "receipt.json",
         dict(
-            source=digest(folder / "Orla-E.blend"),
+            source=digest(folder / SUBJECT.blend),
             level=level,
             frames=frames,
             signal=digest(out / "signal.npz"),
@@ -106,7 +106,7 @@ def evaluate(folder, label, modes):
     out = HOME / label
     info = read(out / "receipt.json")
     if (
-        info["source"] != digest(folder / "Orla-E.blend")
+        info["source"] != digest(folder / SUBJECT.blend)
         or info["signal"] != digest(out / "signal.npz")
         or info["operator"] != digest(out / "limit.npz")
     ):

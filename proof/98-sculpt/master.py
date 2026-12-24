@@ -4,7 +4,7 @@ import os
 import argparse
 import time
 import numpy as np
-from target import HOME, ROOT, read, write, digest
+from target import SUBJECT, HOME, ROOT, read, write, digest
 
 os.environ.setdefault("BLENDER_USER_RESOURCES", str(ROOT / ".cache/blender-user"))
 import bpy
@@ -191,7 +191,7 @@ def stage(body, rig, source):
     select(body)
     bpy.context.scene.frame_set(1)
     rig.show_in_front = False
-    body["study"] = "Orla E · local development only"
+    body["study"] = f"{SUBJECT.stem} · local development only"
     body["capture digest"] = source
     body["status"] = "Fictional R&D sculpt. See proof/98-sculpt for source terms."
     body["base licence"] = "CC0 HM08 geometry"
@@ -212,7 +212,7 @@ def stage(body, rig, source):
     txt = bpy.data.texts.get("Read me") or bpy.data.texts.new("Read me")
     txt.clear()
     txt.write(
-        "ORLA     /     E     ·     98\n\nPrivate development master derived from the ten selected E views. See proof/98-sculpt.\n\nFrame 1 is the open bind. Play 1–145 to test the rig. The Deformation armature and 52 Master face controls remain editable. Teeth and Tongue follow Master.\n\nThe base cage is the CC0 HM08 topology. The complete asset and study inputs are not cleared for release.\n"
+        f"{SUBJECT.stem}     ·     98\n\nPrivate development master derived from ten selected views. See proof/98-sculpt.\n\nFrame 1 is the open bind. Play 1–145 to test the rig. The Deformation armature and 52 Master face controls remain editable. Teeth and Tongue follow Master.\n\nThe base cage is the CC0 HM08 topology. The complete asset and study inputs are not cleared for release.\n"
     )
 
 
@@ -377,7 +377,7 @@ def build(
             write(out / "strain.json", improvements)
     action(rig, body, bones)
     stage(body, rig, src)
-    path = out / "Orla-E.blend"
+    path = out / SUBJECT.blend
     bpy.ops.wm.save_as_mainfile(filepath=str(path), compress=True)
     bpy.ops.wm.open_mainfile(filepath=str(path))
     body = bpy.data.objects["Master"]

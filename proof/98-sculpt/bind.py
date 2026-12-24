@@ -2,14 +2,18 @@
 
 import time
 import numpy as np
-from target import HOME, FIT, read_fields, read, write
+from target import SUBJECT, HOME, FIT, read_fields, read, write
 from harness.open_pose import OPEN
 from harness.orbit import Camera, TurnFit, extended
 from studio import save, render, board
 
 
 def design():
-    return dict(height=read(HOME / "lock.json")["height_m"], years=26, frame="female")
+    return dict(
+        height=read(HOME / "lock.json")["height_m"],
+        years=SUBJECT.years,
+        frame=SUBJECT.frame,
+    )
 
 
 def rig():

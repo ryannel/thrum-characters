@@ -1,6 +1,6 @@
-"""Print a sculptor's ten-view lighting study directly from E's local field bank."""
+"""Print a sculptor's ten-view lighting study directly from the selected local field bank."""
 
-from target import HOME, ORDER, FIT, read_fields, read
+from target import SUBJECT, HOME, ORDER, FIT, read_fields, read
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw
@@ -21,19 +21,25 @@ def surface(f):
     # Keep a slim contour at the edge, including unobserved background-adjacent pixels.
     dist = cv2.distanceTransform(m.astype("u1"), cv2.DIST_L2, 5)
     z = f["depth"]
-    I = 0
+    occlusion = 0
     for px, amount in [(2, 0.43), (6, 0.34), (18, 0.23)]:
-        blur = lambda arr: cv2.GaussianBlur(arr.astype("f"), (0, 0), px)
+
+        def blur(arr, scale=px):
+            return cv2.GaussianBlur(arr.astype("f"), (0, 0), scale)
+
         mass = blur(f["valid"])
         mean = blur(z * f["valid"]) / np.maximum(0.05, mass)
-        I += (
+        occlusion += (
             amount
             * np.clip((mean - z) * 550 / px - 0.08, 0, 1.3)
             * np.clip(mass * 2 - 1, 0, 1)
             * f["valid"]
         )
-    ambient = np.exp(-1.5 * I)
-    nl = lambda light: np.maximum(N @ normalise(np.array(light, "f")), 0)
+    ambient = np.exp(-1.5 * occlusion)
+
+    def nl(light):
+        return np.maximum(N @ normalise(np.array(light, "f")), 0)
+
     key = nl([-0.65, 0.80, 0.62])
     bounce = nl([0.96, 0.28, -0.35])
     rim = nl([-0.86, 0.09, -0.52])
@@ -52,7 +58,7 @@ def surface(f):
         np.array([32, 49, 60])
         + (np.array([247, 236, 215]) - [32, 49, 60]) * tone[:, :, None]
     )
-    # The blue overlays in E are a provenance cue only. Never transfer their colour to mesh.
+    # The blue overlays are a provenance cue only. Never transfer their colour to mesh.
     c = cv2.GaussianBlur(f["coverage"].astype("f"), (0, 0), 1)[:, :, None]
     col = col * (1 - c) + c * (
         np.array([21, 45, 63]) + np.array([103, 144, 167]) * tone[:, :, None]
@@ -93,10 +99,10 @@ def print_sheet():
         "#faf9f5",
     )
     draw = ImageDraw.Draw(page)
-    draw.text((border, 32), "ORLA    /    E", font=font(64, True), fill=ink)
+    draw.text((border, 32), SUBJECT.title, font=font(64, True), fill=ink)
     draw.text(
         (border, 112),
-        "Body turnaround    ·    1.71 m design height    ·    10 source cameras",
+        f"Body turnaround    ·    {info['height_m']:.2f} m design height    ·    10 source cameras",
         font=font(32),
         fill=blue,
     )

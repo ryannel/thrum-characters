@@ -3,7 +3,7 @@
 import argparse
 import numpy as np
 from PIL import Image, ImageDraw
-from target import HOME, read, digest
+from target import SUBJECT, HOME, read, digest
 from dense import stream, weld, heat
 from inspect_master import evaluated, open_file
 from studio import save, font
@@ -28,7 +28,7 @@ def render(label, frames):
 
 
 def compare(before, after, output):
-    if digest(HOME / before / "Orla-E.blend") != digest(HOME / after / "Orla-E.blend"):
+    if digest(HOME / before / SUBJECT.blend) != digest(HOME / after / SUBJECT.blend):
         raise ValueError("Compare exports from one master")
     a, b = [render(name, [43, 97]) for name in (before, after)]
     w, h = a[0][0].size
@@ -37,7 +37,7 @@ def compare(before, after, output):
     draw = ImageDraw.Draw(out)
     draw.text(
         (24, 16),
-        "ORLA    /    E            •            Blender to glTF      /      distance from the master",
+        SUBJECT.title+"            •            Blender to glTF      /      distance from the master",
         fill=(247, 247, 241),
         font=font(36, True),
     )

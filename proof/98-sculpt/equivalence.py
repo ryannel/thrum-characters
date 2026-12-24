@@ -1,6 +1,6 @@
 """Match displayed skinned samples to the saved Blender master at the same frames."""
 
-from target import HOME, read, write, digest
+from target import SUBJECT, HOME, read, write, digest
 from inspect_master import open_file, evaluated
 import argparse
 import numpy as np
@@ -11,8 +11,8 @@ from master import AXES
 def compare(folder):
     states = read(folder / "webgl.json")
     runtime = read(folder / "runtime.json")
-    if states["source"] != digest(folder / "Orla-E.glb") or runtime["source"] != digest(
-        folder / "Orla-E.blend"
+    if states["source"] != digest(folder / SUBJECT.glb) or runtime["source"] != digest(
+        folder / SUBJECT.blend
     ):
         raise ValueError("Check file lineage")
     body, rig = open_file(folder)

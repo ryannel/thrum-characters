@@ -1,7 +1,8 @@
 """Anatomical contact after reopening Blender, including internal components."""
 
-import argparse, time
-from target import HOME, write, digest
+import argparse
+import time
+from target import SUBJECT, HOME, write, digest
 from inspect_master import evaluated, open_file
 from harness.contact import crossings
 import numpy as np
@@ -63,7 +64,7 @@ def readback(folder, frames, levels, detail=False):
     write(
         folder / "internal.json",
         dict(
-            source=digest(folder / "Orla-E.blend"),
+            source=digest(folder / SUBJECT.blend),
             levels=result,
             seconds=round(time.monotonic() - begin, 3),
         ),

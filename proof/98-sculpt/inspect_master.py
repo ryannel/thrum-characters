@@ -1,11 +1,12 @@
 """Sample the evaluated Blender file in a fresh process, including driven geometry."""
 
-import time, os
+import time
+import os
 import argparse
 import subprocess
 import numpy as np
 from PIL import Image
-from target import HOME, ROOT, read, write, digest
+from target import SUBJECT, HOME, ROOT, read, write, digest
 
 os.environ.setdefault("BLENDER_USER_RESOURCES", str(ROOT / ".cache/blender-user"))
 import bpy
@@ -16,7 +17,7 @@ from studio import image, buffer, surface_normals, board, save, mat
 
 
 def open_file(folder):
-    path = folder / "Orla-E.blend"
+    path = folder / SUBJECT.blend
     if digest(path) != read(folder / "master.json")["sha256"]:
         raise ValueError("Check saved master")
     bpy.ops.wm.open_mainfile(filepath=str(path), load_ui=False)
@@ -101,8 +102,8 @@ def gallery(out):
     v, f, r = evaluated(1)
     n = surface_normals(v, f)
     neutral = [
-        render(v, f, r, n=n, size=(560, 948), yaw=y, pitch=p, light=l)
-        for y, p, l in [(0, 0, -38), (-34, 4, 50), (-88, -1, -50), (149, -6, -37)]
+        render(v, f, r, n=n, size=(560, 948), yaw=y, pitch=p, light=azimuth)
+        for y, p, azimuth in [(0, 0, -38), (-34, 4, 50), (-88, -1, -50), (149, -6, -37)]
     ]
     save(
         board(
@@ -124,13 +125,13 @@ def gallery(out):
             size=(588, 650),
             yaw=y,
             pitch=p,
-            light=l,
+            light=azimuth,
         )
-        for y, p, l in [(0, 0, -44), (-25, 7, 47), (-75, -5, -38)]
+        for y, p, azimuth in [(0, 0, -44), (-25, 7, 47), (-75, -5, -38)]
     ]
     save(board([upper]), out / "portrait.jpg", 1360)
     posed = []
-    for frame, y, p, l in [
+    for frame, y, p, azimuth in [
         (1, 0, 0, -42),
         (42, -38, 0, 52),
         (95, -71, 6, -29),
@@ -138,7 +139,7 @@ def gallery(out):
     ]:
         vp = evaluated(frame, False)
         posed.append(
-            render(vp, f, r, yaw=y, pitch=p, light=l, size=(615, 850), span=1930)
+            render(vp, f, r, yaw=y, pitch=p, light=azimuth, size=(615, 850), span=1930)
         )
     save(
         board(
@@ -258,7 +259,7 @@ def movie(out, level=2):
             frames=timeline,
             level=mod.levels,
             sha256=digest(dest),
-            source=digest(out / "Orla-E.blend"),
+            source=digest(out / SUBJECT.blend),
         ),
     )
 

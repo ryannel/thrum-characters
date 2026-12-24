@@ -3,7 +3,7 @@
 import time
 import argparse
 import numpy as np
-from target import HOME, digest, write
+from target import SUBJECT, HOME, digest, write
 from inspect_master import open_file
 from studio import mat
 from master import AXES
@@ -279,7 +279,7 @@ def run(
         dict(
             options=options,
             elapsed=secs,
-            source=digest(out / "Orla-E.blend"),
+            source=digest(out / SUBJECT.blend),
             result=digest(output),
         ),
     )

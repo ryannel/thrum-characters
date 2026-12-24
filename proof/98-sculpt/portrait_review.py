@@ -1,7 +1,7 @@
 """One renderer and fitted camera per column. Exact crop or stop."""
 
 from PIL import Image
-from target import HOME, read, digest
+from target import SUBJECT, HOME, read, digest
 from studio import save, board
 import argparse
 
@@ -13,7 +13,7 @@ def row(labels, tag):
     for name in labels:
         folder = HOME / name
         record = read(folder / (tag + ".json"))
-        if record["source"] != digest(folder / "Orla-E.blend") or record[
+        if record["source"] != digest(folder / SUBJECT.blend) or record[
             "result"
         ] != digest(folder / (tag + ".png")):
             raise ValueError("Stale photograph")

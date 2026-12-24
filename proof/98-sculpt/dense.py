@@ -6,7 +6,7 @@ import json
 import subprocess
 import numpy as np
 from scipy.spatial import cKDTree
-from target import HOME, HERE, digest, read, write
+from target import SUBJECT, HOME, HERE, digest, read, write
 from inspect_master import evaluated, open_file
 from interior import components
 from studio import save, board, image, buffer
@@ -15,10 +15,8 @@ from raster import interp
 
 def stream(folder, frames):
     doc = read(folder / "runtime.json")
-    path = folder / "Orla-E.glb"
-    if doc["sha256"] != digest(path) or doc["source"] != digest(
-        folder / "Orla-E.blend"
-    ):
+    path = folder / SUBJECT.glb
+    if doc["sha256"] != digest(path) or doc["source"] != digest(folder / SUBJECT.blend):
         raise ValueError("Check input lineage")
     if min(frames) != 1 or max(frames) > doc["frames"] or frames != sorted(set(frames)):
         raise ValueError("Frames must increase from the bind")
@@ -175,7 +173,7 @@ def check(label, frames, contacts=True):
                     f"Frame {k}  /  max {results[str(k)]['mm'][-1]:.2f} mm"
                     for k, p in visuals
                 ],
-                title="ORLA     /     E           •       Skin error   /   cyan 0.25    amber 1    red 4 mm",
+                title=SUBJECT.title+"           •       Skin error   /   cyan 0.25    amber 1    red 4 mm",
             ),
             out / "transfer.jpg",
         )

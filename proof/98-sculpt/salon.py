@@ -5,7 +5,7 @@ import time
 import numpy as np
 from PIL import Image, ImageDraw
 from studio import mat, font
-from target import HOME, digest, write
+from target import SUBJECT, HOME, digest, write
 from inspect_master import open_file, evaluated
 from atelier import configure, place, lamp
 from master import AXES, material
@@ -97,7 +97,7 @@ def capture(
         options=options,
         span=float(span),
         focus=focus.tolist(),
-        mesh=digest(out / "Orla-E.blend"),
+        mesh=digest(out / SUBJECT.blend),
         picture=digest(output),
     )
     write(output.with_suffix(".json"), stats)
@@ -144,6 +144,6 @@ if __name__ == "__main__":
         params.label,
         keys,
         ["01    Rest", "43    Reach", "105    Weight shift"],
-        "ORLA     /     E           •       Rigged clay study       /       Blender readback",
+        SUBJECT.title+"           •       Rigged clay study       /       Blender readback",
         params.tag,
     )

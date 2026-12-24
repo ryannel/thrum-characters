@@ -166,8 +166,16 @@ function animate(now){
 }
 async function start(){
   config=await (await fetch('/active.json')).json()
-  const gltf=await new GLTFLoader().loadAsync('/Orla-E.glb?v='+config.glb,p=>{
-    if(p.total)el('status').textContent='Loading Orla   '+Math.round(p.loaded/p.total*100)+'%'
+  const stem=config.stem || 'Orla-E'
+  if(!/^[A-Za-z][A-Za-z0-9_-]{0,60}$/.test(stem)) throw Error('Invalid asset')
+  const download='/'+stem+'.glb'
+  if(stem!=='Orla-E'){
+    document.querySelector('h1').textContent=stem
+    document.title=stem+' · Thrum sculpt study'
+  }
+  document.querySelector('nav a[download]').href=download
+  const gltf=await new GLTFLoader().loadAsync(download+'?v='+config.glb,p=>{
+    if(p.total)el('status').textContent='Loading '+stem+'   '+Math.round(p.loaded/p.total*100)+'%'
   })
   let tris=0
   gltf.scene.traverse(o=>{

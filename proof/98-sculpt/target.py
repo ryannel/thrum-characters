@@ -6,20 +6,21 @@ from pathlib import Path
 import sys
 import time
 import numpy as np
+from subject98 import SUBJECT
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 BANK = HERE.parent / "83-body"
-HOME = ROOT / ".cache/sculpt98/E"
-RAW = ROOT / ".cache/body83/turn"
+HOME = SUBJECT.home
+RAW = SUBJECT.raw
 sys.path.insert(0, str(BANK))
 sys.path.insert(0, str(ROOT / "pipeline"))
 
-from h3_body import read, digest
-from h3_cameras import read_photo
-from h3_colour import broad, exclude, pigment
-from h3_local_relief import bind, local_normals
-from h3_sequence import inputs
+from h3_body import read, digest  # noqa: E402
+from h3_cameras import read_photo  # noqa: E402
+from h3_colour import broad, exclude, pigment  # noqa: E402
+from h3_local_relief import bind, local_normals  # noqa: E402
+from h3_sequence import inputs  # noqa: E402
 
 AXES = ("front", "left", "rear", "right")
 FIT = (*AXES, "left45", "right45")
@@ -52,6 +53,8 @@ SPEC = "orla-orbit.json"
 
 
 def identity():
+    if HOME != ROOT / ".cache/sculpt98/E":
+        raise ValueError("This loader only prepares the original E study")
     cast = read(BANK / SPEC)
     pins = read(BANK / "h3-turns.json")["files"]
     sensors = read(BANK / "h3-sensors.json")

@@ -4,7 +4,7 @@ import time
 import argparse
 import numpy as np
 from scipy.spatial.transform import Rotation
-from target import HOME, digest, write
+from target import SUBJECT, HOME, digest, write
 from inspect_master import evaluated, open_file, bpy
 from harness.contact import crossings
 from master import AXES
@@ -129,7 +129,7 @@ def run(label, level=2, step=12):
     write(
         folder / f"arc{level}.json",
         dict(
-            source=digest(folder / "Orla-E.blend"),
+            source=digest(folder / SUBJECT.blend),
             timeline=timeline,
             poses=poses,
             level=level,

@@ -3,7 +3,7 @@
 import argparse
 import time
 import numpy as np
-from target import read, HOME, write, digest
+from target import SUBJECT, read, HOME, write, digest
 from inspect_master import open_file, bpy, evaluated
 from fold_layer import LAYER
 from studio import save, render, board
@@ -143,7 +143,7 @@ def run(label, level, frames):
     elapsed = time.monotonic() - t0
     write(
         out / ("folds-L" + str(level) + ".json"),
-        dict(master=digest(out / "Orla-E.blend"), frames=records, seconds=elapsed),
+        dict(master=digest(out / SUBJECT.blend), frames=records, seconds=elapsed),
     )
     print("seconds", elapsed, flush=True)
 

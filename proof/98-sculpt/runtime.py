@@ -4,7 +4,7 @@ import argparse
 import time
 import json
 import struct
-from target import HOME, write, digest
+from target import SUBJECT, HOME, write, digest
 from inspect_master import open_file
 from multires import array, get_mesh, select
 from reach import END, FPS
@@ -198,7 +198,7 @@ def convert(folder, level, *, target=None, method="raw", radius=5.0):
         if folder == target:
             raise ValueError("Use a fresh export folder")
         target.mkdir(exist_ok=True, parents=True)
-        for name in ("Orla-E.blend", "master.json"):
+        for name in (SUBJECT.blend, "master.json"):
             shutil.copyfile(folder / name, target / name)
         folder = target
     objects = [body, bpy.data.objects["Tongue"], bpy.data.objects["Teeth"]]
@@ -217,7 +217,7 @@ def convert(folder, level, *, target=None, method="raw", radius=5.0):
         # Three.js and several engines deduplicate names globally, including joints.
         eye = bpy.data.objects["Eye" + side]
         eye.name = eye.data.name = "Globe" + side
-    path = folder / "Orla-E.glb"
+    path = folder / SUBJECT.glb
     bpy.ops.export_scene.gltf(
         filepath=str(path),
         export_format="GLB",
@@ -263,7 +263,7 @@ def convert(folder, level, *, target=None, method="raw", radius=5.0):
         level=level,
         clips=clips,
         bones=count,
-        source=digest(folder / "Orla-E.blend"),
+        source=digest(folder / SUBJECT.blend),
         sha256=digest(path),
         bytes=path.stat().st_size,
         seconds=round(time.monotonic() - t, 3),

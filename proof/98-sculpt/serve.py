@@ -5,7 +5,7 @@ import argparse
 import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
-from target import HOME, HERE, ROOT, ORBIT, read, digest, write
+from target import SUBJECT, HOME, HERE, ROOT, ORBIT, read, digest, write
 
 THREE = ROOT / "node_modules/three"
 ASSETS = {
@@ -35,8 +35,8 @@ def publish(label):
     runtime = read(folder / "runtime.json")
     source = read(HOME / "lock.json")
     if (
-        digest(folder / "Orla-E.glb") != runtime["sha256"]
-        or digest(folder / "Orla-E.blend") != master["sha256"]
+        digest(folder / SUBJECT.glb) != runtime["sha256"]
+        or digest(folder / SUBJECT.blend) != master["sha256"]
         or runtime["source"] != master["sha256"]
         or master["source"] != source["fingerprint"]
     ):
@@ -53,6 +53,7 @@ def publish(label):
     write(
         STATE,
         dict(
+            stem=SUBJECT.stem,
             sensors=sensors,
             label=label,
             glb=runtime["sha256"],
@@ -78,8 +79,8 @@ class Handler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path == "/active.json":
             src = STATE
-        elif path == "/Orla-E.glb":
-            src = HOME / read(STATE)["label"] / "Orla-E.glb"
+        elif path == "/" + SUBJECT.glb:
+            src = HOME / read(STATE)["label"] / SUBJECT.glb
         else:
             src = ASSETS.get(path)
         if not src or not src.is_file():

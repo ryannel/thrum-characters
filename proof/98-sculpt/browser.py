@@ -5,7 +5,7 @@ import time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from PIL import Image, ImageOps
-from target import HOME, read, write, digest
+from target import SUBJECT, HOME, read, write, digest
 from studio import save, board
 
 
@@ -13,7 +13,7 @@ def check(label, port=5298, gpu=False):
     started = time.monotonic()
     out = HOME / label
     runtime = read(out / "runtime.json")
-    assert digest(out / "Orla-E.glb") == runtime["sha256"]
+    assert digest(out / SUBJECT.glb) == runtime["sha256"]
     errors = []
     base = f"http://127.0.0.1:{port}/"
     with sync_playwright() as pw:

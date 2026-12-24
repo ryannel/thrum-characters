@@ -1,7 +1,8 @@
 """Exercise hidden anatomy, independent facial states and lids after a fresh load."""
 
-import time, argparse
-from target import HOME, write, digest
+import time
+import argparse
+from target import SUBJECT, HOME, write, digest
 from inspect_master import evaluated, open_file, render
 from studio import save, board
 from interior import components
@@ -166,7 +167,7 @@ def sample(folder, level=1, full=False, states=None):
     write(
         folder / (tag + ".json"),
         dict(
-            source=digest(folder / "Orla-E.blend"),
+            source=digest(folder / SUBJECT.blend),
             level=level,
             states=report,
             seconds=round(time.monotonic() - start, 3),

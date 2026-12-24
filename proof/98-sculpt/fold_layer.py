@@ -10,7 +10,7 @@ import time
 import cv2
 import numpy as np
 from base import catmull, normals, ramp
-from target import read, HOME, write, digest
+from target import SUBJECT, read, HOME, write, digest
 from hinges import signals, SIDES, JOINTS, Trace, profile
 from harness.orbit import rotate
 from raster import sample
@@ -320,7 +320,7 @@ def main(source, master, label, observed, resolution, tile, gain, response):
     print("traces", sum(d["traces"] for d in stats.values()), flush=True)
     body, _ = open_file(base)
     install(body, uv, q, texture, gain, response)
-    path = out / "Orla-E.blend"
+    path = out / SUBJECT.blend
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=str(path), compress=True)
     data = read(base / "master.json")

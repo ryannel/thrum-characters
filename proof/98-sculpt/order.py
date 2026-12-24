@@ -2,7 +2,7 @@
 
 import argparse
 import time
-from target import read, HOME, write, digest
+from target import SUBJECT, read, HOME, write, digest
 from inspect_master import open_file, bpy
 
 
@@ -18,7 +18,7 @@ def trial(source, label):
     body.modifiers.move(1, 0)
     if body.modifiers.keys() != ["Deformation", "Sculpt detail"]:
         raise ValueError("Incompatible Blender modifier stack")
-    path = out / "Orla-E.blend"
+    path = out / SUBJECT.blend
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=str(path), compress=True)
     data = read(base / "master.json")

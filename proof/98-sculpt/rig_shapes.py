@@ -3,7 +3,7 @@
 import time
 import numpy as np
 from scipy.spatial.transform import Rotation
-from target import HOME, read, write, digest
+from target import SUBJECT, HOME, read, write, digest
 from inspect_master import open_file, bpy
 from master import AXES
 from surface_bind import read_skeleton, matrices
@@ -131,7 +131,7 @@ def evaluate(folder, path, fractions, record):
 
     cache = read(path / "receipt.json")
     if (
-        digest(folder / "Orla-E.blend") != cache["source"]
+        digest(folder / SUBJECT.blend) != cache["source"]
         or digest(path / "signal.npz") != cache["signal"]
     ):
         raise ValueError("Wrong pose bank")

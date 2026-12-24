@@ -10,10 +10,11 @@ import hashlib
 import json
 from PIL import Image
 import numpy as np
+from subject98 import SUBJECT
 
 HERE = Path(__file__).resolve().parent
 PORT = HERE.parent / "91-ovoxel"
-CACHE = HERE.parents[1] / ".cache/sculpt98/E"
+CACHE = SUBJECT.home
 LOWER = {"lower": "front", "lowerBack": "rear", "lowerTurn": "left45"}
 PARTS = ("body", "head", *LOWER)
 STAGES = ("prepare", "cond", "coarse", "latent", "mesh")

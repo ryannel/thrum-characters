@@ -1,12 +1,13 @@
 """Evaluate contacts on every frame of the reopened deformation, including internal parts."""
 
-from target import HOME, digest, write
+from target import SUBJECT, HOME, digest, write
 from inspect_master import evaluated, open_file
 from interior import components
 from quality import strains
 from reach import END
 import numpy as np
-import argparse, time
+import argparse
+import time
 
 
 def sweep(out, level=1, step=1):
@@ -46,7 +47,7 @@ def sweep(out, level=1, step=1):
     write(
         out / ("sweep" + str(level) + ".json"),
         dict(
-            source=digest(out / "Orla-E.blend"),
+            source=digest(out / SUBJECT.blend),
             frames=records,
             level=level,
             step=step,
