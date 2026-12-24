@@ -50,3 +50,16 @@ View records and local comparisons under `.cache/take100/review/dermis3`. The pr
 The loose-plate test stopped before measuring either reserved person. Only a front portrait and a recipe are present in each corresponding source directory. Use the reviewed frontal cell of the older study 80 turnaround together with the original archive front. Verify sheet and input hashes, any illumination parent, the exact review region and one accepted unclipped head. Cache the pinned local landmarks separately. Never silently score an image against itself. The paired method is unchanged from 681989d. A separate single-image control runs without a paired term. Coordinates in the single-image comparison are local to the original.
 
 Use `$p $s/atlas100.py dev --label detail80` and, after freezing this adapter, `$p $s/atlas100.py test --label detail80`. Development fine-band correlation in the five sheets runs from .007 to .081 even with 400 px between pupils on the common chart. The strong lip lines survive in the priors. Most wrinkles fade, especially around Ivar's eyes. The face is re-imagined across the older sheets. Results on holdouts from that pipeline cannot demonstrate fidelity transfer of the Krea to H3 edit.
+
+## Frozen outcome
+
+Adapter d782463. Both source images were different from the turnaround cells. I inspected the six crops under opposite raking lights for each of the seven subjects. On the reserved pair there were no per-person settings, new image calls or uploads.
+
+| Name | Fine / mid / broad correlation | Fine after 20 px shift | Pore RMS single / paired in µm | Supported groove RMS near eye corner in µm | Local seconds |
+|---|---|---|---|---:|---:|
+| Sanaa | .158 / .723 / .957 | .001 | 7.24 / 7.01 | 6.56 | 2.94 |
+| Lev | .040 / .491 / .919 | .006 | 5.32 / 5.01 | 1.45 | 2.39 |
+
+The two-view prior shows Sanaa's deeper creases under the eyes more clearly and less lid relief on Lev. Sanaa's fine lip cross-hatching is poorly recovered. The isolated pores look plausible at a distance but the repeated geometry is much sparser than the photographs. Neither the placement nor the absolute depth of the small structures has passed a ground-truth check. See `.cache/take100/review/detail80/{sanaa,lev}.jpg`. These are relit chart crops, not complete holdout character rebuilds.
+
+The `fibres` master passed 66 facial samples at each of levels 0 through 4 after the new layers were installed. Times in seconds were 9.39, 18.51, 34.46, 74.31 and 258.66. From below and three quarters, the clay still has a weak inner eye corner, a thin lip edge and differences around the nose. See `fibres/raised.png` and `review/rot-sheet.jpg`.

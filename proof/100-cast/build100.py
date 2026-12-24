@@ -106,6 +106,22 @@ PHASES = {
         "@micro100.py current --label dermis3 --detail",
         "@surface100.py --label fibres --detail dermis3 --rings --paired 1.15 --prior 1 --pores 1.07",
     ),
+    "eyes": (
+        "@canthus100.py --label easefit --medial 1 --lateral 1 --margin .75 --follow 1 --admit 0 --lift .8",
+        "@iris100.py --label ease --master easefit --wet .65",
+    ),
+    "eyecheck": (
+        "@glance100.py --label ease --level 0",
+        "@glance100.py --label ease --level 1",
+        "@glance100.py --label ease --level 2",
+        "perform.py --label ease --level 0 --full",
+        "perform.py --label ease --level 1 --full",
+        "perform.py --label ease --level 2 --full",
+        "@glance100.py --label ease --level 3",
+        "@glance100.py --label ease --level 4",
+        "perform.py --label ease --level 3 --full",
+        "perform.py --label ease --level 4 --full",
+    ),
     "exercise": (
         "perform.py --label testedd --level 0 --full",
         "perform.py --label testedd --level 1 --full",
