@@ -13,13 +13,32 @@
     <div id="scope"></div>
   </header>
   <p id="error" role="alert" hidden></p>
-  <main>
+  <article id="cohort" hidden>
+    <div class="section"><h1>Across the cast</h1><span id="totals"></span></div>
+    <p id="repeated"></p>
+    <div class="filters">
+      <select id="motions" aria-label="Select action"></select>
+      <select id="bearings" aria-label="Select view"></select>
+      <select id="instruments" aria-label="Select measure"></select>
+      <select id="concern" aria-label="Show outcomes">
+        <option value="all">All checks</option>
+        <option value="risk">Regressions or lost evidence</option>
+        <option value="flags">Current issues</option>
+        <option value="multiple">Flagged in multiple views</option>
+        <option value="gaps">Insufficient evidence</option>
+        <option value="gain">Improvements</option>
+      </select>
+      <input type="search" id="find" placeholder="Find region" aria-label="Search regions">
+    </div>
+    <div class="table"><table><thead><tr id="columns"></tr></thead><tbody id="castRows"></tbody></table></div>
+  </article>
+  <main id="evidence">
     <aside><div class="section"><h2>Comparisons</h2><small id="count"></small></div>
       <nav id="cases"></nav>
     </aside>
     <section>
       <div class="heading">
-        <h1 id="title"></h1>
+        <div><a id="return" hidden>← Across the cast</a><h1 id="title"></h1></div>
         <div class="toggles"><button id="before"></button><button id="after"></button></div>
       </div>
       <details id="overview">

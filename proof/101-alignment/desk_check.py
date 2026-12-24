@@ -21,6 +21,42 @@ def check(label, study="expression", sample="smile/right45", port=5301):
         page = browser.new_page(viewport={"width": 1370, "height": 955})
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
+        if sample == "cohort":
+            url = f"http://127.0.0.1:{port}/?" + urlencode(
+                dict(
+                    study=study,
+                    instruments="detail840",
+                    motions="brow",
+                    find="forehead",
+                )
+            )
+            page.goto(url)
+            page.wait_for_selector("#castRows a", timeout=12000)
+            n = page.locator("#castRows tr").count()
+            assert n == 4, n
+            page.screenshot(path=out / "cast.png")
+            page.locator("#castRows a").first.click()
+            page.wait_for_selector("#metrics tr")
+            page.locator("#plate").evaluate("(e) => e.decode()")
+            assert page.locator("#metrics tr").count() == 1
+            assert "detail" in page.locator("#plate").get_attribute("src")
+            page.locator("#return").click()
+            page.wait_for_selector("#castRows a")
+            assert page.locator("#castRows tr").count() == 4
+            page.locator("#concern").select_option("risk")
+            page.locator("#motions").select_option("")
+            page.locator("#instruments").select_option("")
+            page.locator("#find").fill("")
+            page.wait_for_selector("#castRows .lost")
+            page.screenshot(path=out / "flags.png")
+            page.set_viewport_size({"width": 390, "height": 844})
+            page.screenshot(path=out / "mobile.png")
+            assert page.locator("body").evaluate("(e)=>e.scrollWidth<=e.clientWidth")
+            browser.close()
+            if errors:
+                raise ValueError(errors[:4])
+            print(study, n, "cohort", flush=True)
+            return
         page.on(
             "console",
             lambda msg: errors.append(msg.text) if msg.type == "error" else None,

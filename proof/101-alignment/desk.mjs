@@ -126,7 +126,7 @@ function renderTable() {
   const filter = $("region").value.trim().toLowerCase();
   const status = $("status").value, measure = $("metric").value;
   const subset = rows.filter(r => r.sample === selected && (!measure || r.channel === measure)
-    && human(r.zone).toLowerCase().includes(filter)
+    && (human(r.zone).toLowerCase().includes(filter) || r.zone.toLowerCase().includes(filter))
     && (status==="all" || (status==="attention" && needsReview(r)) ||
       (status==="gaps" && gaps.has(r.current?.status)) || r.change === status));
   const table = $("metrics");
@@ -197,6 +197,98 @@ function select(key) {
   view(stage);
   focusFilter();
 }
+function cohort(panel) {
+  $("study").value = study.key;
+  const members=Object.entries(panel.meta.columns);
+  const items=Object.entries(panel.rows).map(([id,row])=>{
+    const [gesture,view,zone,metric]=id.split("/");
+    const values=Object.values(row.cells);
+    return {gesture,view,zone,metric,id,row,values,
+      risk:values.filter(v=>v.change==="lost"||v.change==="regressed").length,
+      flags:values.filter(v=>alerts.has(v.status)).length};
+  }).sort((a,b)=>b.risk-a.risk||b.flags-a.flags||a.id.localeCompare(b.id));
+  const select=(key,choices)=>{
+    const node=$(key);
+    options(node,[["","All "+(key==="motions"?"actions":key==="instruments"?"measures":"views")],
+      ...Array.from(choices).sort().map(x=>[x,words(x)])]);
+    choice(key,key,"");
+  };
+  select("motions",new Set(items.map(x=>x.gesture)));
+  select("instruments",new Set(items.map(x=>x.metric)));
+  select("bearings",new Set(items.map(x=>x.view)));
+  $("find").value=query.get("find")||"";
+  choice("concern","concern","all");
+  $("scope").textContent=members.length+" actors · "+items.length+" comparisons";
+  $("repeated").textContent=panel.meta.repeated.length+" regional checks are flagged in multiple views of the same actor. Each cell compares two versions of that actor. Select a result to see the images.";
+  const title=$("columns");
+  title.replaceChildren();
+  for (const [label,description] of [["Region","Measure"],["Action","Camera"],...members.map(([name,k])=>[name,k.split+"  ·  "+k.before+" → "+k.after])]){
+    const cell=document.createElement("th");
+    cell.scope="col";
+    cell.textContent=label;
+    const sub=document.createElement("small");
+    sub.textContent=description;
+    cell.append(sub);
+    title.append(cell);
+  }
+  const repeated=new Set(panel.meta.repeated.map(k=>[k.action,k.zone,k.metric].join("/")));
+  function paint() {
+    const filter=$("find").value.toLowerCase().trim();
+    const m=$("instruments").value, a=$("motions").value, b=$("bearings").value;
+    const type=$("concern").value;
+    const keep=item=>(!m||m===item.metric)&&(!a||a===item.gesture)&&(!b||b===item.view)&&
+      (!filter||human(item.zone).toLowerCase().includes(filter)||item.zone.toLowerCase().includes(filter))&&
+      (type==="all"||type==="risk"&&item.risk||type==="flags"&&item.flags||
+        type==="multiple"&&repeated.has([item.gesture,item.zone,item.metric].join("/"))||
+        type==="gaps"&&item.values.some(x=>gaps.has(x.status))||
+        type==="gain"&&item.values.some(x=>x.change==="improved"));
+    const match=items.filter(keep);
+    $("totals").textContent=match.length+" rows   /   "+match.filter(q=>q.risk).length+" with a regression or lost coverage";
+    const address=new URLSearchParams({study:study.key});
+    for(const k of ["motions","bearings","instruments","find","concern"]) {
+      if($(k).value)address.set(k,$(k).value);
+    }
+    history.replaceState(null,"","?"+address);
+    const rows=document.createDocumentFragment();
+    for(const item of match) {
+      const row=document.createElement("tr");
+      for(const [text,mini] of [[human(item.zone),words(item.metric)],[human(item.gesture),human(item.view)]]){
+        const td=row.insertCell();
+        td.textContent=text;
+        const sub=document.createElement("small");
+        sub.textContent=mini;
+        td.append(sub);
+      }
+      for(const [name,info] of members) {
+        const c=item.row.cells[name],cell=row.insertCell();
+        const link=document.createElement("a");
+        const query=new URLSearchParams({study:info.study,case:item.gesture+"/"+item.view,metric:item.metric,
+          region:human(item.zone),return:address.toString()});
+        if(item.metric==="detail840")query.set("plate","detail");
+        link.href="?"+query;
+        const sub=document.createElement("small");
+        if(c.rejection || gaps.has(c.status)&&c.change!=="lost") {
+          link.textContent=c.rejection?"Camera rejected":human(c.status);
+          sub.textContent=c.rejection||"No reliable comparison";
+          link.className="muted";
+        } else {
+          const unit=item.row.measured_unit==="deg"?"°":" "+item.row.measured_unit;
+          link.textContent=numeric(c.old)+" → "+numeric(c.new)+unit;
+          sub.textContent=human(c.change)+"  ·  "+human(c.status);
+          link.className=["lost","regressed"].includes(c.change)?"lost":alerts.has(c.status)?"warn":c.change==="improved"?"improved":"";
+        }
+        link.title=info.study+" · "+human(c.view_role)+" · coverage "+Math.round(c.coverage*100)+"%";
+        link.append(sub);
+        cell.append(link);
+      }
+      rows.append(row);
+    }
+    $("castRows").replaceChildren(rows);
+  }
+  for(const key of ["motions","bearings","instruments","find","concern"])$(key).oninput=paint;
+  paint();
+}
+
 async function load(id) {
   const requestId=++loadId;
   const match=await get("/pair/"+id);
@@ -205,6 +297,11 @@ async function load(id) {
   if (study&&study.key!==match.key)for(const k of ["measure","region","status","metric","zoom"])query.delete(k);
   study=match;
   data={before,after};
+  $("cohort").hidden=after.kind!=="cohort";
+  $("evidence").hidden=after.kind==="cohort";
+  if(after.kind==="cohort")return cohort(after);
+  $("return").hidden=!query.get("return");
+  if(query.get("return"))$("return").href="?"+new URLSearchParams(query.get("return"));
   $("scope").textContent=after.actor+" · "+after.split+" · "+after.asset.slice(0,9);
   $("study").value=id;
   const info=study.changes?.rows||{};
