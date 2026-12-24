@@ -58,10 +58,19 @@ def run():
     out.mkdir(exist_ok=True, parents=True)
     s = rig()
     fit = TurnFit(s, cameras())
+    sections = None
+    if profile := read(HOME / "lock.json").get("profile"):
+        from harness.sagittal import ProfileFit
+        from target import verify
+
+        verify(profile)
+        sections = ProfileFit(s, np.asarray(profile["edges"]), profile["strength"])
     prev = None
     for mode in ("pose", "shape"):
         now = time.monotonic()
-        x, log = fit.solve(mode, initial=prev, steps=16 if mode == "pose" else 26)
+        x, log = fit.solve(
+            mode, initial=prev, steps=16 if mode == "pose" else 26, sections=sections
+        )
         print(mode, log, flush=True)
         st = fit.stance(x)
         v, j = st.single()

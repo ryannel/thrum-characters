@@ -82,3 +82,16 @@ do
   $p $s/guard_check.py "safe${group}5" "$group"
 done
 ```
+
+### Frozen check, then integration
+
+The guard at `25ba651` cleared all detected crossing pairs at the three sampled resolutions on twelve new stress cases. No reference triangle was reversed or below the 0.35 stretch threshold at cage or limit. The largest displacement across these cases was 24.61 mm. This is a material safety test. A shift that large needs visual inspection.
+
+On the repeated Sanaa gain-2 test the guard took 142 crossing pairs and 208 inverted triangles to zero at the cage, with a maximum change of 22.35 mm. The opposite-side depth gap went from 6.772 to 6.746 mm. Two triangles at the cage and sixteen at the limit remained compressed below the warning threshold. A conspicuous crease remains. **Fails the visual bar.** Lev retained a 3.732 mm mean gap with zero final crossing pairs. Both repeat tests use the same settings. Neither is fresh validation.
+
+```sh
+$p $s/guard_check.py safeunseen5 unseen
+$p $s/guard_check.py safetest5 test
+```
+
+The version 3 lock in `take100.py` now includes the extra profile, outline and strength. On this path the continuous fitter starts with the guarded anatomical cage. The estimator receives the entire photograph. There is no cover selection, interpolation under swimwear or garment-specific displacement attenuation. The foreground boundary still supplies camera evidence. Earlier locks retain their previous behaviour. Fail on unresolved initial intersections or material inversion. Test again after adding detail. An initially clean cage can still self-intersect when the fingers are repositioned or surface relief is added.

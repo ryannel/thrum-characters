@@ -1,6 +1,6 @@
 """Fit and test the connected surface at each subdivision, including contact."""
 
-from target import HOME, write
+from target import HOME, write, read
 from bind import load
 from relief import instrument, integrate, confidence, metrics
 from harness.surface import (
@@ -48,16 +48,27 @@ def run(name="surface"):
     d.mkdir(exist_ok=True, parents=True)
     fit, x = load()
     s = instrument(fit, x)
-    v = unpinch(fit.stance(x))
     q = body_quads()
-    free = confidence(v, fit.space.skin, fit.space.bones)
-    veto = coverage(v, q, s)
-    v = broad_only(v, q, veto)
-    free *= 1 - 0.92 * ramp(0.15, 0.84, veto) * ramp(
-        0.016, 0.006, np.sqrt(surface_spacing(adjacency(q, len(v))[2], v))
-    )
-    v, initial = relax(v, q)
-    report = dict(initial=initial)
+    if read(HOME / "lock.json").get("surface") == "complete-rgb-person-v3":
+        from harness.shape_guard import fitted
+
+        v, guard = fitted(fit, x, q)
+        if any(
+            guard[key]["pairs"] or guard[key]["reversed"] for key in ("after", "limit")
+        ):
+            raise ValueError(f"Unresolved material fold. {guard}")
+        free = confidence(v, fit.space.skin, fit.space.bones)
+        report = dict(initial=guard["initial"], material=guard)
+    else:
+        v = unpinch(fit.stance(x))
+        free = confidence(v, fit.space.skin, fit.space.bones)
+        veto = coverage(v, q, s)
+        v = broad_only(v, q, veto)
+        free *= 1 - 0.92 * ramp(0.15, 0.84, veto) * ramp(
+            0.016, 0.006, np.sqrt(surface_spacing(adjacency(q, len(v))[2], v))
+        )
+        v, initial = relax(v, q)
+        report = dict(initial=initial)
     for level in range(3):
         t = time.monotonic()
         if level:

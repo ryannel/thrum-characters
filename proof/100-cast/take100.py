@@ -150,9 +150,9 @@ def calibrate(rgb, n, p, span, foreground=None):
     check = float((independent & fg).sum() / (independent | fg).sum())
     if check < 0.91:
         raise ValueError(f"Check support masks {check:g}")
-    inside = cv2.erode((fg & independent).astype("u1"), np.ones((5, 5), "u1")).astype(
-        bool
-    )
+    # Independent trace is a gross camera check only. No colour classification
+    # is allowed to decide the measured interior of a verified person outline.
+    inside = cv2.erode(fg.astype("u1"), np.ones((5, 5), "u1")).astype(bool)
     ok = inside & (n[:, :, 2] > 0.16)
     z = p[:, :, 2]
     support = ok & (np.abs(z - np.median(z[ok])) < 0.85)
@@ -363,7 +363,7 @@ def build(specfile):
         raise ValueError("Repeated exposure")
     spec = dict(
         character=name,
-        surface="complete-rgb-person-v2",
+        surface="complete-rgb-person-v3",
         height_m=span,
         spec=digest(HOME / "subject.json"),
         recipe=digest(specfile),
@@ -371,6 +371,20 @@ def build(specfile):
     )
     if "portraits" in recipe:
         spec["portraits"] = portrait_index(recipe["portraits"])
+    if "profile" in recipe:
+        from calipers import measure
+        from harness.sagittal import project_profile
+
+        key = valid(recipe["profile"])
+        profile, _ = observation(key)
+        if profile["source"]["image.png"] in {
+            k["source"]["image.png"] for k in fields.values()
+        }:
+            raise ValueError("The profile must be an extra exposure")
+        edges = project_profile(measure(key)[1], span)
+        for f in ("outline.npz", "outline.json"):
+            profile["regions"][f] = digest(folder(key) / f)
+        spec["profile"] = dict(**profile, edges=edges.tolist(), strength=2.0)
     token = hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()
     lock = HOME / "lock.json"
     if lock.exists() and read(lock)["fingerprint"] != token:
