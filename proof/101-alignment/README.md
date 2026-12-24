@@ -2,7 +2,7 @@
 
 24 December 2026. Start here for inspection across versions. The first demonstration uses Nessa, the fictional adult from [the casting study](../100-cast/README.md). [Camera split](../100-cast/ANGLES.md) and [sensor receipts and costs](../100-cast/ACQUISITION.md) apply. This is a private development set. The author of the reference set specifically flagged missing movement of the whole face in the three-quarter smile, poor profiles, an implausible open vowel and disappearing skin detail. A clear contact sweep had let these problems through.
 
-For new measurements see [acquisition and partition](ACQUISITION.md), [moving shoulders, torso and legs](BODY.md), [tooth and tongue occlusion](MANDIBLE.md), [tongue motion](VOWEL.md), [coordinated expression](RESPONSE.md), [eyelids and gaze](PASSAGE.md), [mouth surfaces](ORAL.md) and [whole-body volume](VOLUME.md).
+For new measurements see [fine expression detail across cameras](DETAIL.md), [acquisition and partition](ACQUISITION.md), [moving shoulders, torso and legs](BODY.md), [tooth and tongue occlusion](MANDIBLE.md), [tongue motion](VOWEL.md), [coordinated expression](RESPONSE.md), [eyelids and gaze](PASSAGE.md), [mouth surfaces](ORAL.md) and [whole-body volume](VOLUME.md).
 
 ## Reproduce the first comparison
 

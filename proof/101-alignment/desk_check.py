@@ -45,6 +45,15 @@ def check(label, study="expression", sample="smile/right45", port=5301):
             page.locator("nav [aria-pressed=true]").get_attribute("data-key") == sample
         )
         page.screenshot(path=out / "desktop.png")
+        if page.locator("#fine").is_visible():
+            page.click("#fine")
+            detail = ready()
+            assert detail != after and "plate=detail" in page.url
+            page.reload()
+            assert ready() == detail
+            page.screenshot(path=out / "detail.png")
+            page.click("#anatomy")
+            assert ready() == after
         if page.locator("#before").is_visible():
             page.click("#before")
             before = ready()

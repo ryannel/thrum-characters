@@ -5,10 +5,11 @@ const alerts = new Set(["deficit","weak_motion","missing","excess","opposed","fa
 const needsReview = row => ["regressed","lost"].includes(row.change) || alerts.has(row.current?.status);
 const human = s => (s || "").replaceAll("_"," ").replace(/\.([LR])$/, " · $1");
 const numeric = n => Number.isFinite(n) ? n.toFixed(2) : "—";
-const sizes = {width_active:"Posed width",width_rest:"Rest width",width_change:"Width change",relief_mm:"Depth relief",blocked:"Occluded",displaced:"Absent on ray",turn_deg:"Surface turn",range_mm:"Depth",movement:"Skin travel",rest_angle:"Rest angle",overlap:"Overlap",p95_edge_mm:"Edge p95",mean_edge_mm:"Mean edge",dx:"Horizontal shift",dy:"Vertical shift"};
+const sizes = {detail840:"Relief · 0.84 mm",width_active:"Posed width",width_rest:"Rest width",width_change:"Width change",relief_mm:"Depth relief",blocked:"Occluded",displaced:"Absent on ray",turn_deg:"Surface turn",range_mm:"Depth",movement:"Skin travel",rest_angle:"Rest angle",overlap:"Overlap",p95_edge_mm:"Edge p95",mean_edge_mm:"Mean edge",dx:"Horizontal shift",dy:"Vertical shift"};
 const words = s => sizes[s] || human(s);
 let study, data, selected, stage = "after", list, rows;
 let loadId = 0;
+let fine = query.get("plate")==="detail";
 
 async function get(path) {
   const response = await fetch(path);
@@ -113,6 +114,7 @@ function updateAddress() {
   setQuery("status",$("status").value==="all"?"":$("status").value);
   setQuery("metric",$("metric").value);
   setQuery("zoom",layout);
+  setQuery("plate",fine?"detail":"");
   setQuery("map",$("overview").open?"open":"");
   setQuery("measure",$("overviewMetric").value);
   history.replaceState(null,"","?"+query);
@@ -147,6 +149,8 @@ function renderTable() {
   }
   $("notes").textContent=study.kind==="face"
     ? "Surface turn and depth compare the same camera rays before and after the action. Skin travel follows visible material points. Error includes direction, so similar magnitudes can still disagree. Weak signals and missing evidence cannot establish a match. Values always describe the candidate."
+    : study.kind==="eye" ? "Gold follows the estimated lid outline. Grey-blue is a mirrored estimate. Turquoise is visible globe and purple is the exposed inner lid. The crosses show reference and mesh pupil centres. Compare the rest fit separately from the upper and lower margin motion."
+    : ["frequency","fixture"].includes(study.kind) ? "Switch to Fine relief for the smaller folds. The signed maps show one component of the change in surface direction. The score uses both components at the same camera rays. The normal and depth estimates come from the reference images. Weak signals and rejected views remain unverified. Hover over a row for the observed and modelled scale, agreement and uncertainty."
     : study.kind==="mouth" ? "The upper row compares the photo and reopened mesh. Below it, dim areas indicate mirror disagreement. In Overlap rows, observed and mesh are projected areas in mm². Error is one minus Dice, so zero means the visible regions coincide. Hover for signed shifts and unrounded area estimates. The lining and lip limits are approximate. Occlusion measures hidden material. Absent on ray measures pixels with no such material even behind the skin."
     : study.kind==="pose" ? "The gold skeleton shows the requested motion. Mint marks image joints. Positive length differences mean the image looks longer. Short or rejected segments cannot establish tissue shape. These angles are projections."
     : study.kind==="body" ? "The surface charts follow measured joints at fixed transverse scale. Turn and depth relief remove average tilt. Width requires visible, paired outline crossings. Weak rows and disagreements between cameras need review. The outfit is part of the observed surface."
@@ -162,11 +166,14 @@ function view(side) {
     $(x).setAttribute("aria-pressed",x===stage);
     $(x).textContent=(x==="before"?"Earlier · ":"Candidate · ")+(data[x]?.stage||"");
   }
+  $("scaleChoice").hidden=!sample.detail;
+  $("fine").setAttribute("aria-pressed",!!sample.detail&&fine);
+  $("anatomy").setAttribute("aria-pressed",!fine||!sample.detail);
   $("open").hidden=!sample.plate;
   $("message").hidden=!!sample.plate;
   $("message").textContent=sample.rejected || "No plate for this comparison.";
   if (sample.plate) {
-    const path="/run/"+study[stage].label+"/"+sample.plate;
+    const path="/run/"+study[stage].label+"/"+(fine&&sample.detail?sample.detail:sample.plate);
     $("open").href=path;
     $("plate").src=path;
     $("plate").alt=human(pose)+", "+human(bearing)+", "+data[stage].stage;
@@ -247,6 +254,8 @@ async function start() {
     focusFilter();
     if(k==="region") jump();
   };
+  $("fine").onclick=()=>{fine=true;view(stage);updateAddress()};
+  $("anatomy").onclick=()=>{fine=false;view(stage);updateAddress()};
   $("chart").onchange=()=>{
     $("region").value=human($("chart").value);
     if(layout==="whole")framing("width");
