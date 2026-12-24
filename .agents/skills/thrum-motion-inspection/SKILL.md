@@ -52,6 +52,8 @@ For an ordered fit use [the five-camera test](../../../proof/101-alignment/SEQUE
 
 For teeth, inspect the first visible surface as well as the entire arch. Record which lip, gum, tongue or tooth blocks the target. An edge cut off by a lip says little about the shape behind it. Measure the arch separation independently of lip separation. Test driven jaw motion, transitions between actions and any change of subdivision. Separate errors in the static target, errors reproducing it on the rig and timing errors.
 
+When a profile tooth changes identity, compare [the biting edges](../../../proof/101-alignment/OUTLINES.md) at the same time as the gaps. Inspect lines inside a merged segment, including the thin far incisor. Compare absolute placement with changes in height between neighbors. Inspect the witnesses on the raw photo and report how many adjacent pairs survive the lip and lower-tooth checks. A rank preference that reverses with these choices or depends on a hidden edge cannot select a tooth. Keep the original label hypothesis for review and leave it out of new hard constraints.
+
 ## Catch regressions and test transfer
 
 Use [the cast procedure](../../../proof/101-alignment/TRANSFER.md). Publish individual pairs first, then run `cohort.py freshcast firstpair secondpair --gate`. Follow a cell to inspect the geometry and sources. Inspect absolute errors as well as revisions. A gain can still leave the action far from the reference. Keep every rejection and newly lost area. Never pool held people with development averages or count correlated regions as independent votes.

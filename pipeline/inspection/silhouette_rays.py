@@ -131,6 +131,7 @@ class Frontier:
         y, q, my = extreme(b)
         return dict(
             error=length * (x - y),
+            supports=length[:, None] * np.column_stack([x, y]),
             distance=length,
             vertical=up @ self.up,
             valid=(np.minimum(mx, my) > 0.04) & (length > 1.0e-6),
