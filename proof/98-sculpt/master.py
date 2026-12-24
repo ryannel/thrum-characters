@@ -232,10 +232,18 @@ def reskin(body, space, v, q, amount):
     return weights
 
 
-def correct(body, rig, v, q, bones, space, w, radius):
+def correct(body, rig, v, q, bones, space, w, radius, strain=0.0, sample=1):
     from harness.correctives import generate
 
+    if strain:
+        from sample_skin import skin_sample
+
+        mounted = skin_sample(body, v, q, space, AXES, sample)
+    report = {}
     for target in generate(v, q, bones, space, w, radius * 0.001):
+        if strain:
+            target.changes, report[target.name] = mounted.solve(target, bones, strain)
+            print("joint", target.name, report[target.name], flush=True)
         key = body.shape_key_add(name=target.name, from_mix=False)
         write_coords(key.data, axes(v + target.changes))
         key.slider_max = 1.3
@@ -264,8 +272,23 @@ def correct(body, rig, v, q, bones, space, w, radius):
             round(np.linalg.norm(target.changes, axis=1).max() * 1000, 3),
         )
 
+    return report
 
-def build(label="block", levels=2, source=None, sigma=0.0, dual=False, correctives=0.0):
+
+def build(
+    label="block",
+    levels=2,
+    source=None,
+    sigma=0.0,
+    dual=False,
+    correctives=0.0,
+    strain=0.0,
+    sample=1,
+):
+    if strain and (sample > levels or not correctives or dual):
+        raise ValueError(
+            "Stretch fitting needs a sampled subdivision and linear skinning with correctives"
+        )
     started = time.monotonic()
     out = HOME / label
     out.mkdir(exist_ok=True, parents=True)
@@ -321,7 +344,11 @@ def build(label="block", levels=2, source=None, sigma=0.0, dual=False, correctiv
             install(rig, body, oral, shift)
     result = attach(body, v, q, layers, axes)
     if correctives:
-        correct(body, rig, v, q, bones, fit.space, weights, correctives)
+        improvements = correct(
+            body, rig, v, q, bones, fit.space, weights, correctives, strain, sample
+        )
+        if improvements:
+            write(out / "strain.json", improvements)
     action(rig, body, bones)
     stage(body, rig, src)
     path = out / "Orla-E.blend"
@@ -368,5 +395,7 @@ if __name__ == "__main__":
     cli.add_argument("--sigma", type=float, default=0.0)
     cli.add_argument("--dual", action="store_true")
     cli.add_argument("--correctives", type=float, default=0.0)
+    cli.add_argument("--strain", type=float, default=0.0)
+    cli.add_argument("--sample", choices=[1, 2], type=int, default=1)
     args = cli.parse_args()
-    build(args.label, args.levels, args.source, args.sigma, args.dual, args.correctives)
+    build(**vars(args))
