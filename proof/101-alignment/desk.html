@@ -54,11 +54,24 @@
         <div class="toggles" id="scaleChoice" hidden>
           <button id="anatomy">Whole action</button><button id="fine">Fine relief</button>
         </div>
+        <button type="button" id="watch" hidden aria-pressed="false">Play take</button>
         <label id="chartLabel" hidden>Chart <select aria-label="Jump to chart" id="chart"></select></label>
         <div class="toggles"><button id="whole">Overview</button><button id="width">Fit width</button><button id="native">1:1</button></div>
       </div>
       <div id="visual" tabindex="0" aria-label="Scrollable reference comparison">
         <a id="open" target="_blank" rel="noopener" title="Open at native resolution"><img id="plate" alt="Paired measurements"></a>
+        <section id="reel" hidden aria-label="Timed surface inspection">
+          <video id="film" playsinline muted preload="metadata"></video>
+          <div class="transport">
+            <button type="button" id="play">Play</button>
+            <button type="button" id="backFrame" aria-label="Previous frame">−1</button>
+            <input id="scrub" type="range" min="1" step="1" aria-label="Frame" value="1">
+            <button type="button" id="nextFrame" aria-label="Next frame">+1</button>
+            <output id="position" for="scrub"></output>
+            <select id="rate" aria-label="Playback speed"><option value="1">1×</option><option value="0.5">½×</option><option value="0.25">¼×</option></select>
+          </div>
+          <p id="filmError" role="status" hidden></p>
+        </section>
         <p id="message" hidden></p>
       </div>
       <p class="meta" id="caption"></p>

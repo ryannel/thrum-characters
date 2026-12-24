@@ -122,6 +122,26 @@ def resolve(path):
     return None
 
 
+def byte_range(header, size):
+    """Single HTTP range used by browser video players. Inclusive ends."""
+    import re
+
+    if not header:
+        return None
+    match = re.fullmatch(r"bytes=([0-9]{0,16})-([0-9]{0,16})", header.strip())
+    if not match or size <= 0:
+        raise ValueError("Invalid byte range")
+    a, b = match.groups()
+    if not a:
+        if not b or int(b) == 0:
+            raise ValueError("Empty suffix")
+        return max(0, size - int(b)), size - 1
+    lo, hi = int(a), min(size - 1, int(b)) if b else size - 1
+    if lo > hi:
+        raise ValueError("Unsatisfiable range")
+    return lo, hi
+
+
 class ReadOnly(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.headers.get("Host") not in {
@@ -139,7 +159,22 @@ class ReadOnly(BaseHTTPRequestHandler):
             self.send_error(404)
             return
         data, mime = resource
-        self.send_response(200)
+        offset = None
+        if mime == "video/mp4":
+            try:
+                offset = byte_range(self.headers.get("Range"), len(data))
+            except ValueError:
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{len(data)}")
+                self.end_headers()
+                return
+        self.send_response(206 if offset else 200)
+        if mime == "video/mp4":
+            self.send_header("Accept-Ranges", "bytes")
+        if offset:
+            lo, hi = offset
+            self.send_header("Content-Range", f"bytes {lo}-{hi}/{len(data)}")
+            data = data[lo : hi + 1]
         for k, v in [
             ("Content-Type", mime),
             ("Content-Length", str(len(data))),
@@ -154,7 +189,11 @@ class ReadOnly(BaseHTTPRequestHandler):
         ]:
             self.send_header(k, v)
         self.end_headers()
-        self.wfile.write(data)
+        try:
+            self.wfile.write(data)
+        except (BrokenPipeError, ConnectionResetError):
+            # A seek or history change can abort a previous request.
+            return
 
     def log_message(self, *args):
         pass

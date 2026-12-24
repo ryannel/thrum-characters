@@ -13,6 +13,97 @@ const words = s => {
 let study, data, selected, stage = "after", list, rows;
 let loadId = 0;
 let fine = query.get("plate")==="detail";
+let showFilm=query.has("frame");
+let atFrame=Number(query.get("frame"))||1;
+let filmCase="";
+let metadata;
+const film=$("film");
+function clampFrame(f) {
+  return Math.max(1,Math.min(metadata.duration,Math.round(f)||1));
+}
+function counter(f) {
+  atFrame=clampFrame(f);
+  $("position").textContent=atFrame+" / "+metadata.duration;
+  $("scrub").value=String(atFrame);
+}
+function seek(f) {
+  if (!metadata?.clip)return;
+  film.pause();
+  counter(f);
+  if (film.readyState>=1)film.currentTime=(atFrame-1+0.12)/metadata.fps;
+  updateAddress();
+}
+function exchange(sample) {
+  const key=study.key+" "+selected;
+  if (key!==filmCase) {
+    if (filmCase || !query.has("frame"))atFrame=sample.frame||1;
+    filmCase=key;
+  }
+  metadata=sample;
+  const enabled=!!sample.clip;
+  const watching=enabled&&showFilm;
+  $("watch").hidden=!enabled;
+  $("watch").textContent=watching?"Still image":"Motion";
+  $("watch").setAttribute("aria-pressed",watching);
+  $("reel").hidden=!watching;
+  $("open").hidden=watching||!sample.plate;
+  for (const id of ["whole","width","native"])$(id).hidden=watching;
+  film.pause();
+  if (!watching) {
+    if (!enabled)showFilm=false;
+    if(film.hasAttribute("src")){film.removeAttribute("src");film.load()}
+    return;
+  }
+  $("filmError").hidden=true;
+  const path="/run/"+study[stage].label+"/"+sample.clip;
+  $("scrub").max=String(sample.duration);
+  counter(atFrame);
+  if(film.getAttribute("src")!==path)film.src=path;
+  else seek(atFrame);
+}
+function showAt(f) {
+  showFilm=true;
+  atFrame=f;
+  view(stage);
+  $("visual").scrollIntoView({block:"center"});
+}
+film.onloadedmetadata=()=>{
+  if (!showFilm||!metadata?.clip)return;
+  if (Math.abs(film.duration*metadata.fps-metadata.duration)>.55){
+    $("filmError").textContent="Unexpected take length. Check the movie and its ledger.";
+    $("filmError").hidden=false;
+    return;
+  }
+  film.playbackRate=Number($("rate").value);
+  seek(atFrame);
+};
+film.ontimeupdate=()=>{
+  if (metadata?.clip&&showFilm&&!film.seeking&&!film.paused)
+    counter(Math.floor(film.currentTime*metadata.fps+.002)+1);
+};
+film.onplay=()=>{$("play").textContent="Pause"};
+film.onpause=()=>{
+  $("play").textContent="Play";
+  if(showFilm&&metadata?.clip){
+    if (!film.seeking&&film.readyState>1)counter(Math.floor(film.currentTime*metadata.fps+.002)+1);
+    updateAddress();
+  }
+};
+film.onerror=()=>{
+  if(!film.hasAttribute("src"))return;
+  $("filmError").textContent="Playback unavailable. Check MP4 support and the verified local clip.";
+  $("filmError").hidden=false;
+};
+$("watch").onclick=()=>{showFilm=!showFilm;view(stage)};
+$("play").onclick=()=>{
+  if(film.paused)film.play().catch(e=>{if(e.name!=="AbortError")failure(e)});
+  else film.pause();
+};
+$("backFrame").onclick=()=>seek(atFrame-1);
+$("nextFrame").onclick=()=>seek(atFrame+1);
+$("scrub").oninput=()=>seek(Number($("scrub").value));
+$("rate").onchange=()=>{film.playbackRate=Number($("rate").value)};
+
 
 async function get(path) {
   const response = await fetch(path);
@@ -87,6 +178,7 @@ function framing(mode,keep=false) {
 function jump() {
   const sample=data[stage].cases[selected];
   if (!sample.plate)return;
+  exchange(sample);
   const order=sample.chart_order || [];
   const wanted=$("region").value.toLowerCase().trim();
   const index=order.findIndex(k=>human(k).toLowerCase()===wanted);
@@ -113,6 +205,7 @@ function updateAddress() {
   query.set("study", study.key);
   query.set("case", selected);
   query.set("stage",stage);
+  setQuery("frame",showFilm&&metadata?.clip?String(atFrame):"");
   setQuery("region",$("region").value);
   setQuery("status",$("status").value==="all"?"":$("status").value);
   setQuery("metric",$("metric").value);
@@ -143,6 +236,17 @@ function renderTable() {
     for (const value of series) row.insertCell().textContent=value;
     row.cells[7].className = alerts.has(r.current?.status) ? "warn" : gaps.has(r.current?.status)?"muted":"";
     row.cells[8].className = r.change || "";
+    if(data[stage]?.cases[selected]?.clip) {
+      const current = r[stage==="before"?"previous":"current"]?.details;
+      if(current?.frame) {
+        const button=document.createElement("button");
+        button.className="locate";
+        button.textContent="F "+current.frame;
+        button.title="Show this measurement on the "+stage+" take";
+        button.onclick=()=>showAt(current.frame);
+        row.cells[1].append(button);
+      }
+    }
     if (detail) row.title = Object.entries(detail).map(([k,v])=>human(k)+"   "+(typeof v==="object"?JSON.stringify(v):v)).join("\n");
   }
   if (!subset.length) {
@@ -153,6 +257,7 @@ function renderTable() {
   $("notes").textContent=study.kind==="face"
     ? "Surface turn and depth compare the same camera rays before and after the action. Skin travel follows visible material points. Error includes direction, so similar magnitudes can still disagree. Weak signals and missing evidence cannot establish a match. Values always describe the candidate."
     : study.kind==="clearance" ? "Fixed holds the neutral triangle layout through the action. Live uses the triangles Blender draws in the pose. Numbers count intersecting pairs, including hidden surfaces. The All row counts each pair once. Orange rings mark fixed crossings and red rings mark live crossings, at the same material patches on both faces. Hover over a row for parent quad identities and layer tests. Expected eye assembly and tooth-root contacts are separate."
+    : study.kind==="mechanics" ? "Volume tracks enclosed shape with shared cuts. Compressed and stretched are percentages of material area with a principal length below 0.5 or above 1.65 times bind. Shrink and elongation show the shortfall or excess at the 3rd and 97th percentiles. Acceleration is centred on the measured frame relative to the moving joint. Select a frame number to inspect it. Switching revisions holds time. These checks do not infer muscle activation or test photographic agreement."
     : study.kind==="orbit" ? "The lower maps identify the first visible surface. Violet shows the lid, teal the visible eye, gold the first two bands inside and orange the deeper socket. Risk is the projected area of deep tissue or a recess greater than 3 mm. A smaller opening can hide a gap. Always check eyelid contours and blink contacts independently."
     : study.kind==="parallax" ? "The first two columns compare projected original photographs. The next two show a filtered normal component. Each value is correlation on blocks excluded from the shift search. Higher is better. Error uses one minus the unshifted correlation. A transverse miss survives the depth test. Inspect camera and gesture consistency before changing anatomy."
     : study.kind==="lines" ? "The gold points on the sculpt map show missing response, red shows a reversal, blue shows too much and violet shows motion on quiet skin. Turn compares changes in surface angle since rest. Observed gives the median magnitude, mesh the median response in the expected direction. Depth must agree with the turn before grading. Shoulders and continuity test nearby samples with the 75th percentile error."
@@ -174,7 +279,7 @@ function view(side) {
     $(x).textContent=(x==="before"?"Earlier · ":"Candidate · ")+(data[x]?.stage||"");
   }
   $("scaleChoice").hidden=!sample.detail;
-  $("fine").textContent=study.kind==="mouth"?"Source check":"Fine relief";
+  $("fine").textContent=study.kind==="mouth"?"Source check":study.kind==="mechanics"?"Time traces":"Fine relief";
   $("anatomy").textContent=study.kind==="mouth"?"Surfaces":"Whole action";
   $("fine").setAttribute("aria-pressed",!!sample.detail&&fine);
   $("anatomy").setAttribute("aria-pressed",!fine||!sample.detail);
@@ -299,11 +404,13 @@ function cohort(panel) {
 }
 
 async function load(id) {
+  film.pause();
   const requestId=++loadId;
   const match=await get("/pair/"+id);
   const [after,before]=await Promise.all(["after","before"].map(k=>match[k]?get("/run/"+match[k].label+"/report.json"):null));
   if (requestId!==loadId)return;
   if (study&&study.key!==match.key)for(const k of ["measure","region","status","metric","zoom"])query.delete(k);
+  if (study&&study.key!==match.key){showFilm=false;query.delete("frame")}
   study=match;
   data={before,after};
   $("cohort").hidden=after.kind!=="cohort";
@@ -360,8 +467,8 @@ async function start() {
     focusFilter();
     if(k==="region") jump();
   };
-  $("fine").onclick=()=>{fine=true;view(stage);updateAddress()};
-  $("anatomy").onclick=()=>{fine=false;view(stage);updateAddress()};
+  $("fine").onclick=()=>{showFilm=false;fine=true;view(stage);updateAddress()};
+  $("anatomy").onclick=()=>{showFilm=false;fine=false;view(stage);updateAddress()};
   $("chart").onchange=()=>{
     $("region").value=human($("chart").value);
     if(layout==="whole")framing("width");

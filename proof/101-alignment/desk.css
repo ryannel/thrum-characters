@@ -103,3 +103,14 @@ details .section{margin:12px 0}
  #cohort .table{max-height:55vh}
  #cohort td,#cohort th{padding:8px;min-width:80px}
 }
+
+#film{width:100%;max-height:65vh;display:block;margin:auto;background:#11171c}
+#reel{min-width:0}
+.transport{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:12px}
+#position{min-width:100px;font-variant-numeric:tabular-nums}
+#play{min-width:74px}
+#scrub{flex:1;min-width:80px;accent-color:var(--good);padding:0}
+#filmError{color:var(--warn);padding:16px}
+td .locate{font-size:12px;min-height:23px;margin-left:10px;padding:1px 5px;color:var(--good);text-align:left}
+#visual [hidden],.plateTools [hidden]{display:none}
+@media(max-width:600px){.transport{gap:4px;padding:6px}.transport button,.transport select{min-height:30px;font-size:12px;padding:3px 6px}#scrub{order:6;flex-basis:100%}#position{min-width:70px;font-size:12px}#play{min-width:53px}}
