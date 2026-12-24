@@ -21,3 +21,15 @@ def plan(key, action, source="clear", seed=12345):
         "Preserve her precise adult facial proportions and distinctive features. Fine natural skin texture, lines and the same freckles moving with the skin. Retain exactly the original camera, light, framing, blue swimsuit and background.",
     )
     return edit(key, prompt, [source], (2048, 2560), seed)
+
+
+def confirmation(key, action, still, frontal, seed=12345):
+    """Unseen bearing for a paired action. Only compare after fitting from the front."""
+    prompt = say(
+        "Edit the portrait in <Picture 1> in place. The same 36-year-old woman in <Picture 2> shows the expression to copy.",
+        "The camera, angle, neck, ears, skull, head direction, lights, background, shoulder line, hairless scalp, blue swimsuit and crop must match <Picture 1> exactly.",
+        "Change only the expression. Reproduce the exact contractions in <Picture 2> from the viewpoint of <Picture 1>.",
+        PERFORMANCE[action],
+        "Retain her bare brow ridges, bare eyelid margins, characteristic lines, freckles and pores, with the skin moving naturally. A sharp unretouched photograph.",
+    )
+    return edit(key, prompt, [still, frontal], (2048, 2560), seed)

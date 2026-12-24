@@ -148,7 +148,11 @@ def print_sheet():
     )
     draw.text(
         (border, page.height - 58),
-        "Blue identifies covered regions. Checks are excluded from the shape fit.",
+        (
+            "Whole photograph including swimwear. Checks are excluded from the shape fit."
+            if info.get("surface") == "complete-rgb-person-v2"
+            else "Blue identifies covered regions. Checks are excluded from the shape fit."
+        ),
         font=font(31),
         fill=ink,
     )

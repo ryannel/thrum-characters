@@ -4,7 +4,7 @@ import numpy as np
 from types import SimpleNamespace
 import time, cv2, argparse
 from target import HOME, write, digest, read, RAW, verify
-from details import window
+from details import window, exposure
 from likeness import reload
 from PIL import Image
 from base import triangles, catmull
@@ -71,7 +71,7 @@ def measurements(v, cams, reference, keys):
     checks = []
     for key in keys:
         w = window(key)
-        target = reference["frames"][key]
+        target = exposure(reference, key)
         verify(target)
         with Image.open(RAW / target["job"] / "image.png") as original:
             image = np.asarray(original.crop(tuple(w["box"])).convert("RGB"))

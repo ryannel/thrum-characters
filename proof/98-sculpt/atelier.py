@@ -81,7 +81,7 @@ def registered_camera(scene, camera, part, key, src, size):
     from mathutils import Matrix
     from likeness import reload
     from harness.orbit import rotate
-    from details import window
+    from details import window, exposure
     from target import read, RAW
     from PIL import Image
     from bpy_extras.object_utils import world_to_camera_view
@@ -136,7 +136,7 @@ def registered_camera(scene, camera, part, key, src, size):
         errors.append(float(np.linalg.norm(real - (p[j, :2] - subject) / scale)))
     if max(errors) > 0.035:
         raise ValueError(("Projection error in pixels", errors))
-    receipt = read(HOME / "lock.json")["frames"][key]
+    receipt = exposure(read(HOME / "lock.json"), key)
     half = np.array([w, h]) * 0.5 * scale
     box = ref["box"]
     # A profile often extends beyond the landmark crop. Read its margin from

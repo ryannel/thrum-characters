@@ -1,7 +1,7 @@
 """Cache native-resolution trace guides and their evidence on the E target."""
 
 from target import HOME, RAW, read, verify, digest, write
-from details import window
+from details import window, exposure
 from harness.traces import Tracer, Trace
 from PIL import Image, ImageDraw
 import numpy as np
@@ -11,7 +11,7 @@ import time
 def generate(label="traces"):
     src = read(HOME / "lock.json")
     key = "front"
-    target = src["frames"][key]
+    target = exposure(src, key)
     verify(target)
     w = window(key)
     out = HOME / label

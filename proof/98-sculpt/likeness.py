@@ -1,4 +1,4 @@
-"""Camera and landmark solve for E. A native crop remains part of its own body photo."""
+"""Landmark registration of native crops and optional dedicated portrait cameras."""
 
 from target import HOME, FIT, read, write
 from details import window
@@ -16,15 +16,35 @@ import cv2, numpy as np
 import argparse, time
 
 
-def setup(v):
+def setup(v, optics=None, *, use_portraits=True):
     fit, x = load()
     pool = {}
     # Pivot on the head, not at the middle of the body.
     pivot = np.array(
         [v[133, 0], v[133, 1], (v[133, 2] + v[v[:, 1] > v[747, 1], 2].min()) * 0.5]
     )
+    if use_portraits and "portraits" in read(HOME / "lock.json"):
+        from harness.portrait import pupil_scale, calibration, frame
+
+        if optics is None:
+            optics = {}
+        if not optics:
+            front = next(o for o in fit.views if o.name == "front")
+            w = window("front", body=True)
+            sensor = patch(front, x[fit.chunk["front"]], w, True)
+            ipd = pupil_scale(sensor, w["points"], v)
+            for ob in fit.views:
+                if ob.name != "rear":
+                    optics[ob.name] = calibration(ob.name, v, window(ob.name), ipd)
+        if set(optics) != set(FIT) - {"rear"}:
+            raise ValueError("Missing portrait lenses")
+    else:
+        optics = {}
     for ob in fit.views:
-        w = window(ob.name)
+        if ob.name in optics:
+            pool[ob.name] = frame(ob.name, optics[ob.name], window(ob.name), pivot)
+            continue
+        w = window(ob.name, body=True)
         s = patch(ob, x[fit.chunk[ob.name]], w, True)
         pool[ob.name] = Framing(s, w["points"], pivot, np.zeros(6))
     return pool
@@ -99,7 +119,7 @@ def reload(v, folder):
     inp = read(folder / "lenses.json")
     if inp["source"] != read(HOME / "lock.json")["fingerprint"]:
         raise ValueError("Check capture IDs")
-    pool = setup(v)
+    pool = setup(v, inp.get("portraits"), use_portraits=bool(inp.get("portraits")))
     for key, camera in pool.items():
         camera.pivot = np.array(inp["pivot"])
         camera.delta = np.array(inp["calibrated"][key]["correction"])
@@ -113,11 +133,14 @@ def run(label, source):
     raw = np.load(HOME / source / "level0.npz")
     v = raw["v"]
     q = raw["q"]
-    cams = setup(v)
+    optics = {}
+    cams = setup(v, optics)
     frontal = cams["front"]
     spec = dict(
         pivot=frontal.pivot.tolist(), source=read(HOME / "lock.json")["fingerprint"]
     )
+    if optics:
+        spec["portraits"] = optics
     spec["body"] = check(v, q, cams, "body")
     m = wrap(v, frontal.sensor, frontal.marks)
     save_vertices = v + m(v)

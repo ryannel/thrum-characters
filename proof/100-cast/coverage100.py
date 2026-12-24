@@ -119,3 +119,33 @@ def freeback(key, source, *, size=BASE, seed=423):
         "Same straight-on rear view. Lock the camera, woman, head, body outline, stance, hands, legs, lighting and background. Unretouched photograph.",
     )
     return edit(key, text, [source], size, seed)
+
+
+def projection(key, view, plate, *, size=BASE, seed=12346):
+    """Two separate subjects for viewpoint and appearance, as in the E tilt trials."""
+    tilt = {
+        "high": "The camera looks steeply down from 35 degrees above, 45 degrees around towards image left. See the crown, tops of the shoulders and tops of the feet. The nearer hand is much lower in the image than the far hand.",
+        "low": "The camera looks steeply up from 35 degrees below, at a rear three-quarter view. Both soles are visible from below against continuous light grey, toes pointing away towards image right. The nearer hand is higher in the image than the far hand.",
+    }
+    text = say(
+        "The grey projection in <Picture 1> is <Subject 1>. The adult athlete in <Picture 2> is <Subject 2>.",
+        tilt.get(view) or camera(view),
+        "The target image is a single head-to-toe reference photograph of <Subject 2> in the precise framing, viewpoint and pose of <Subject 1>. The projected outline and the positions of shoulders, hands and feet come from <Subject 1>. The identity, build, skin colour and fine markings come from <Subject 2>.",
+        "Her body stays rigidly in its open A stance, palms forward, with the same limbs, fingers and natural proportions. Keep her bare scalp and smooth bare brows, and exactly the same solid blue two-piece swimsuit. Full opaque adhesive swim cups. Matching opaque blue high-leg swim briefs with full front and full seat coverage.",
+        "Keep her entire body and fingertips in shot, sharp focus. Unretouched photograph of one real-looking woman against a pale grey seamless field in diffuse studio light.",
+    )
+    return edit(key, text, [diagram(view), plate], size, seed)
+
+
+def profile_edit(key, source, head, *, size=BASE, seed=423):
+    from take_two import ADHESIVE
+
+    text = say(
+        "Edit the photograph in <Picture 1> in place. The same 36-year-old woman stands in exactly the same stance in strict right profile. Same lens, same frame, same head-to-toe view.",
+        "Keep her entire outline from the neck down, the shape of the chest and abdomen, back and legs, and every position of the nearer arm, hand and fingers as photographed. Her head and feet still face the right edge.",
+        "Give her the bare scalp, smooth bare brows, visible ears, facial features, skin colour and profile of the same woman in <Picture 2>. Her lips remain closed.",
+        ADHESIVE,
+        LIGHT,
+        "An empty light grey seamless studio background and floor. Maintain space above the head and below the toes.",
+    )
+    return edit(key, text, [source, head], size, seed)

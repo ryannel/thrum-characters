@@ -141,6 +141,26 @@ def closeup(key, source, kind, seed=12345):
     return observation(key, text, graph, ["raw" + kind], [source], (2048, 2048), seed)
 
 
+def preserve(key, source, kind, seed=12345):
+    """Repeat an existing photograph with the feet planted, without labelling left and right."""
+    if kind not in ("footR", "footL"):
+        raise ValueError(kind)
+    text = say(
+        "Restore <Picture 1> in higher resolution, as a natural photograph.",
+        "Keep both of this adult woman's feet flat on the floor, same scale, camera, exact crop and spacing down to the last pixel. Keep every toe exactly where it is. Copy the partial foot on the edge of the photograph exactly.",
+        "Very fine true-to-life sharp skin texture and natural nail detail. Keep the background, colour, lighting and composition unchanged.",
+    )
+    return observation(
+        key,
+        text,
+        crop_graph(source, [kind]),
+        ["raw" + kind],
+        [source],
+        (2048, 2048),
+        seed,
+    )
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("key")

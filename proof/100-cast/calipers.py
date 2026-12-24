@@ -13,9 +13,9 @@ from h3_colour import pigment
 from sheet import board, save
 
 
-def measure(key):
+def measure(key, original=None):
     path = folder(key) / "outline.npz"
-    orig = proof(key)
+    orig = proof(key) if original is None else original
     w = round(orig.width * 1344 / orig.height)
     rgb = np.asarray(orig.resize((w, 1344), Image.Resampling.LANCZOS))
     if not path.exists():
@@ -33,6 +33,12 @@ def measure(key):
         mask = a["mask"]
         pose = a["pose"]
     return rgb, mask, pose
+
+
+def person(key, size, original=None):
+    """Trace the person without dilating or identifying the colour of any clothing."""
+    _, mask, _ = measure(key, original)
+    return cv2.resize(mask.astype("f"), size, interpolation=cv2.INTER_AREA) >= 0.5
 
 
 def gauge(key):

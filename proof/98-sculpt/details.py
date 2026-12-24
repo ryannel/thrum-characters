@@ -1,4 +1,4 @@
-"""Replay the same-image native windows without reshooting or swapping portraits."""
+"""Replay locked camera windows. Independent portrait exposures carry separate lenses."""
 
 import numpy as np
 from PIL import Image
@@ -73,12 +73,29 @@ def run():
     sheet.save(out / "head.jpg", quality=95, subsampling=0)
 
 
-def window(key, tag="_head"):
+def portrait_role(key):
+    return "rest" if key == "front" else key
+
+
+def exposure(lock, key):
+    role = portrait_role(key)
+    if role in lock.get("portraits", {}):
+        return lock["portraits"][role]
+    return lock["frames"][key]
+
+
+def window(key, tag="_head", *, body=False):
     meta = read(HOME / "windows/index.json")
     if meta["source"] != read(HOME / "lock.json")["fingerprint"]:
         raise ValueError("Wrong target")
     p = HOME / "windows" / (key + tag + ".npz")
-    if digest(p) != meta["fields"][key][tag]:
+    role = portrait_role(key)
+    if tag == "_head" and not body and role in meta.get("portraits", {}):
+        p = HOME / "windows" / ("portrait_" + role + ".npz")
+        expected = meta["portraits"][role]
+    else:
+        expected = meta["fields"][key][tag]
+    if digest(p) != expected:
         raise ValueError("Changed window")
     with np.load(p) as data:
         return {k: data[k] for k in data.files}

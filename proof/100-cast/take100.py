@@ -16,6 +16,7 @@ import cv2
 from PIL import Image
 from cache100 import (
     ROOT,
+    HERE,
     PARENT,
     RUNS,
     exact,
@@ -27,11 +28,12 @@ from cache100 import (
     valid,
 )
 
-sys.path.insert(0, str(ROOT / "proof/98-sculpt"))
+sys.path.append(str(ROOT / "proof/98-sculpt"))
+sys.path.insert(0, str(HERE))
 from target import ORBIT, CHECK, FIT, HOME, RAW, SUBJECT
 from h3_local_relief import unit, improve
 from h3_body import DIM, orbit, observed
-from h3_outline import silhouette
+from calipers import person
 from h3_block import VIEWS
 from details import points
 
@@ -129,7 +131,7 @@ def store(file, **data):
     return digest(file)
 
 
-def calibrate(rgb, n, p, span):
+def calibrate(rgb, n, p, span, foreground=None):
     n = unit(n)
     if (
         n.shape != p.shape
@@ -139,7 +141,9 @@ def calibrate(rgb, n, p, span):
     ):
         raise ValueError("Check whole camera maps")
     independent, _ = observed(rgb, n)
-    fg = silhouette(rgb)
+    fg = independent if foreground is None else foreground
+    if fg.shape != independent.shape or not fg.any():
+        raise ValueError("Check silhouette")
     y, x = np.nonzero(fg)
     if min(x.min(), y.min(), len(fg) - y.max() - 1, fg.shape[1] - x.max() - 1) < 2:
         raise ValueError("Clipping")
@@ -204,7 +208,9 @@ def camera(key, name, regions, span, dest=None, kind="whole", windows=True):
             raise ValueError("Check pose")
     hashes = {}
     with arrays(key, kind, "normal") as grad, arrays(key, kind, "pointmap") as field:
-        fields, stats = calibrate(rgb, grad["normal"], field["pointmap"], span)
+        fields, stats = calibrate(
+            rgb, grad["normal"], field["pointmap"], span, person(key, DIM, original)
+        )
         base = fields["normal"]
         fused = base.copy()
         weights = np.zeros(base.shape[:2], "f")
@@ -263,6 +269,76 @@ def camera(key, name, regions, span, dest=None, kind="whole", windows=True):
     return fields, stats, hashes
 
 
+PORTRAITS = ("design", "rest", "left", "right", "left45", "right45", "high", "low")
+
+
+def portrait_layout(key, width=768):
+    from calipers import measure
+    from portraits import capture
+    from cache100 import proof
+
+    values = capture(key)
+    _, background, _ = measure(key)
+    im = proof(key)
+    dims = (width, round(width * im.height / im.width))
+    xyz = values["marks"] * [dims[0], dims[1], dims[0]]
+    if xyz.shape != (478, 3):
+        raise ValueError("Check portrait measurements")
+    active = (
+        cv2.resize(background.astype("u1"), dims, interpolation=cv2.INTER_NEAREST) > 0
+    )
+    return dict(
+        points=xyz,
+        foreground=active,
+        rgb=np.asarray(im.resize(dims, Image.Resampling.LANCZOS)),
+        size=im.size,
+        box=(0, 0, *im.size),
+    )
+
+
+def portrait_data(key):
+    """The estimator returns 768 x 1024. Restore the source pixel aspect."""
+    out = portrait_layout(key)
+    dims = out["rgb"].shape[1::-1]
+
+    def resolution(a):
+        return cv2.resize(a.astype("f"), dims, interpolation=cv2.INTER_LINEAR)
+
+    with (
+        arrays(key, "portrait", "normal") as grad,
+        arrays(key, "portrait", "pointmap") as field,
+    ):
+        a, b = [unit(resolution(grad[n])) for n in ("normal", "normal_flip")]
+        za, zb = [resolution(field[n][:, :, 2]) for n in ("pointmap", "pointmap_flip")]
+    # Use both readings for direction. The two depth estimates have unrelated
+    # camera gauges, so do not average their absolute values.
+    if not all(np.isfinite(x).all() for x in (a, b, za, zb)):
+        raise ValueError("Non-finite portrait")
+    return dict(
+        out,
+        normal=unit(a + b).astype("f"),
+        z=za,
+        z_flip=zb,
+        agreement=np.sum(a * b, axis=2),
+    )
+
+
+def portrait_index(roles):
+    """Treat the original portrait and H3 bearings as distinct photos."""
+    if set(roles) != set(PORTRAITS):
+        raise ValueError("Check portrait roles")
+    rows = {name: observation(valid(roles[name]), "portrait")[0] for name in PORTRAITS}
+    if len({item["source"]["image.png"] for item in rows.values()}) != len(rows):
+        raise ValueError("Portrait roles must use unique exposures")
+    for name, row in rows.items():
+        portrait_layout(row["job"])
+        for k in ("outline", "features"):
+            for suffix in (".npz", ".json"):
+                f = k + suffix
+                row["regions"][f] = digest(folder(row["job"]) / f)
+    return rows
+
+
 def build(specfile):
     identity = private()
     recipe = read(specfile)
@@ -279,16 +355,22 @@ def build(specfile):
     for view in ORBIT:
         job = valid(recipe["frames"][view])
         fields[view], regions[view] = observation(job)
+        with Image.open(folder(job) / "image.png") as original:
+            person(job, DIM, original.convert("RGB"))
+        for f in ("outline.npz", "outline.json"):
+            fields[view]["regions"][f] = digest(folder(job) / f)
     if len({k["source"]["image.png"] for k in fields.values()}) != len(ORBIT):
         raise ValueError("Repeated exposure")
     spec = dict(
         character=name,
-        surface="complete-rgb-v1",
+        surface="complete-rgb-person-v2",
         height_m=span,
         spec=digest(HOME / "subject.json"),
         recipe=digest(specfile),
         frames=fields,
     )
+    if "portraits" in recipe:
+        spec["portraits"] = portrait_index(recipe["portraits"])
     token = hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()
     lock = HOME / "lock.json"
     if lock.exists() and read(lock)["fingerprint"] != token:
@@ -313,7 +395,15 @@ def build(specfile):
             round(time.monotonic() - start, 1),
             flush=True,
         )
-    write(HOME / "windows/index.json", dict(source=token, fields=local))
+    index = dict(source=token, fields=local)
+    if "portraits" in spec:
+        index["portraits"] = {}
+        for name, row in spec["portraits"].items():
+            data = portrait_data(row["job"])
+            index["portraits"][name] = store(
+                HOME / "windows" / ("portrait_" + name + ".npz"), **data
+            )
+    write(HOME / "windows/index.json", index)
     write(HOME / "measurement.json", report)
     write(lock, dict(**spec, cached=cached, fingerprint=token, fit=FIT, checks=CHECK))
     print("verified", token)
