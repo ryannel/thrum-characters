@@ -53,3 +53,31 @@ $p $s/clip_check.py motionui --study bodytrial
 Run each gate independently. Exit 2 identifies a regression. The whole-take summary and the three sections overlap. Do not interpret row counts as independent trials. Camera sweeps use changing framing to include both arms. Never estimate size by comparing pixels from the preview.
 
 First runs in `.cache/review101` used `nm0 nm1 em0 em1` for control cages and `nt0 nt1 et0 et1` for subdivision one. Body motion and movie encoding took 106.58, 103.27, 91.66 and 89.03 seconds at level one. Rigs took 5.48 and 3.12 seconds to save. The two sets of camera charts `spansg2 spanscarry1` took 21.98 and 20.65 seconds. Zero paid spend. Verified all four decoded movies, selected frames, time traces, live frame jumps, paired time retention across reload and desktop and mobile images. This study uses two previously seen development subjects. It establishes no generalization to an unseen actor.
+
+## Posterior knee slide
+
+[Compare the bend with the carrier](http://127.0.0.1:5301/?study=limb2&case=bend%2Fbody&frame=96&region=right+knee+back&metric=compressed), [second body](http://127.0.0.1:5301/?study=elimb2&case=bend%2Fbody&frame=96&region=right+knee+back&metric=compressed), [camera charts](http://127.0.0.1:5301/?study=seelegs2&case=bend%2Ffront&region=right+thigh).
+
+`knee_slide.py` uses one isolated joint rotation per leg from the shared corrective basis. Sum all descendant influences, normalize the quaternion blend with identity about this one pivot, and solve a displacement on the cage and one refinement with both diagonals. The soft lower bound on local stretch is 0.68. Allow the material to move near the joint with a scaled radial falloff. Invert the isolated blended rotation on the corrective vectors. Save a separate editable key per side. The square of the existing bend channel drives it. The retired key itself stays muted. Compare the predicted poses against actual Blender before and after the edit, reset, reopen the original, add just the two keys and save a new master. This is a geometric control. It does not identify a muscle, kneecap path or tendon force.
+
+| Reopened actor | At level one, worst short stretch, left / right posterior knee | Portion below half, either knee | Peak whole volume loss |
+|---|---:|---:|---:|
+| Nessa carrier | 0.307 / 0.253 | 19.85% | 2.26% |
+| Nessa slide | 0.590 / 0.575 | 0% | 2.35% |
+| Orla-E carrier | 0.313 / 0.300 | 18.69% | 1.94% |
+| Orla-E slide | 0.598 / 0.590 | 0% | 2.04% |
+
+Maximum discrepancy in isolated joint checks below 0.04 mm. Both prototypes (`bend1`) reloaded for 145 frames with zero detected contacts or linear interval crossings on the level-one body surface. Runs `nt2 et2` took 126.15 and 104.94 seconds including local video. Check split and whole traces. Ten readings improved on each, four regressed on Nessa and six on Orla-E. Volume loss slightly increased. On the Nessa camera checks relative to the original `glideeye2`, 23 improved, 12 regressed and 758 remained unclear. The camera test is still open. Residual concerns include widening in the thigh, roughly 5 and 7% of right hip surface compressed below half length at worst, and excessive stretch near the axilla. This is in addition to the failures of the independent face probes.
+
+Saved implementations `bend2` took 12.39 and 6.75 seconds, zero paid spend. Reread the key positions and evaluated vertices of both revisions on both subjects. Maximum coordinate difference under 0.00013 mm at level one on frames 1, 43, 76, 96, 101, 128 and 145. Keep the original runs. Use fresh labels and repeat per subject after creating a carrier as above.
+
+```sh
+$p -m unittest tests/test_knee_slide.py
+$p $s/knee_slide.py carry1 kneetest
+$p $s/joint_plate.py kneeplate carry1 kneetest --titles Carrier Slide --size 344
+$p $s/body_motion.py kneetest kneesweep --level 1 --video
+$p $s/body_report.py kneesweep
+$p $s/history.py publish kneereview kneesweep --before nt1 --gate
+```
+
+On Orla-E use `THRUM_SCULPT_SET=E`, replace `nt1` with `et1` and choose different study and plate names. The master labels are per actor. The study index is shared. The close-ups use the live diagonal for clay and fixed triangles for strain. A colour change can reveal an important difference in triangles that occupy similar positions.
