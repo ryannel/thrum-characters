@@ -92,6 +92,15 @@ def assemble(source, out, fold, levels, amount):
             v = op @ v
             del op
             base = v.copy()
+            parent = source / f"level{i}.npz"
+            if parent.exists():
+                with np.load(parent, allow_pickle=False) as inherited:
+                    if not np.array_equal(inherited["q"], q):
+                        raise ValueError(f"Different topology in {parent.name}")
+                    v += inherited["delta"]
+                    if not np.allclose(v, inherited["v"], atol=1e-8, rtol=0):
+                        raise ValueError(f"Stale refinement in {parent.name}")
+                report["parents"][parent.name] = digest(parent)
         fields = {side: advance(d, old, q) for side, d in fields.items()}
         if i == levels:
             report["fingers"] = {
