@@ -16,6 +16,28 @@ def frame(key, view="turn", *, seed=707, size=(1344, 2112), steps=8):
     return plan(key, "krea", krea(t, size, seed, steps), t, size)
 
 
+CAMERA = (
+    "Photographed on a Canon EOS R5 with an 85mm lens at f/8, from almost five metres away. "
+    "The camera is level at hip height, the entire figure in focus from head to bare feet, "
+    "with a little space above her head and below her feet. "
+    "Natural Kodak Portra 400 colours, visible pores, faint fine lines and small variations in skin tone."
+)
+
+
+def camera_pass(key="lens", view="turn", *, seed=707):
+    """Keep character, seed, resolution, VAE and sampling fixed. Vary only the camera tail."""
+    prompt = text(view) + " " + CAMERA
+    size = (1344, 2112)
+    return plan(key, "krea", krea(prompt, size, seed, 8), prompt, size)
+
+
+SEEDS = (707, 1472, 9551, 1328, 3209, 280, 7098, 3482)
+
+
+def sweep():
+    return [camera_pass("lens" + (str(s) if s != 707 else ""), seed=s) for s in SEEDS]
+
+
 if __name__ == "__main__":
     print(
         " ".join(

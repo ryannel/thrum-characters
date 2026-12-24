@@ -144,7 +144,9 @@ if __name__ == "__main__":
     cli.add_argument("--comfy", type=Path, default=STORE / "interfaces/comfy")
     cli.add_argument("--root", type=Path, default=STORE / "inprocess")
     cli.add_argument(
-        "--source", choices=["references", "prompts", "replay"], default="references"
+        "--source",
+        choices=["references", "prompts", "replay", "sheet"],
+        default="references",
     )
     cli.add_argument("--profile", action="store_true")
     cli.add_argument("--turn", action="store_true")
@@ -160,7 +162,16 @@ if __name__ == "__main__":
     elif os.environ.get("THRUM_OFFLINE") == "1":
         cli.error("Use --verify for offline replay")
     else:
-        g = compile_flow(args.source, turn=args.turn, profile=args.profile)
+        if args.source == "sheet":
+            if args.turn or args.profile:
+                cli.error(
+                    "The sheet includes a profile. Review the first view before turning it."
+                )
+            from character100 import complete
+
+            g = complete()
+        else:
+            g = compile_flow(args.source, turn=args.turn, profile=args.profile)
         execute(
             args.comfy, args.root.resolve(), args.root.resolve() / "runs" / args.run, g
         )

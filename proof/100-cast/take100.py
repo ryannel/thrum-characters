@@ -5,7 +5,6 @@ this program can submit a render or replace an earlier character's target.
 """
 
 from io import BytesIO
-from types import SimpleNamespace
 import hashlib
 import json
 import argparse
@@ -30,7 +29,6 @@ from cache100 import (
 
 sys.path.insert(0, str(ROOT / "proof/98-sculpt"))
 from target import ORBIT, CHECK, FIT, HOME, RAW, SUBJECT
-from h3_colour import broad, exclude, pigment
 from h3_local_relief import unit, improve
 from h3_body import DIM, orbit, observed
 from h3_outline import silhouette
@@ -171,7 +169,8 @@ def calibrate(rgb, n, p, span):
     ]
     if not np.isfinite(axes).all() or min(axes) < 0:
         raise ValueError("Check depth direction")
-    z, n = broad(rgb, SimpleNamespace(z=depth, normal=n, valid=support))
+    # Use the entire measured surface, with no garment-dependent attenuation.
+    # The character silhouette and confidence are only for camera registration.
     info = dict(
         height=int(height),
         agree=check,
@@ -182,11 +181,13 @@ def calibrate(rgb, n, p, span):
     )
     return dict(
         normal=n,
-        depth=z,
+        depth=depth,
         mask=fg,
         valid=support,
-        coverage=pigment(rgb),
-        exclude=exclude(rgb),
+        # Study 98 readers require these fields. Empty flags make the
+        # whole skin eligible, including the thin film and its boundaries.
+        coverage=np.zeros_like(fg, dtype=bool),
+        exclude=np.zeros_like(fg, dtype=bool),
     ), info
 
 
@@ -251,7 +252,7 @@ def camera(key, name, regions, span, dest=None, kind="whole", windows=True):
                     rgb=np.asarray(im),
                 )
     fields.update(
-        normal=np.where(fields["exclude"][:, :, None], base, fused).astype("f"),
+        normal=fused.astype("f"),
         depth=fields["depth"].astype("f"),
         pose=pose,
         angle=VIEWS[name],
@@ -282,6 +283,7 @@ def build(specfile):
         raise ValueError("Repeated exposure")
     spec = dict(
         character=name,
+        surface="complete-rgb-v1",
         height_m=span,
         spec=digest(HOME / "subject.json"),
         recipe=digest(specfile),

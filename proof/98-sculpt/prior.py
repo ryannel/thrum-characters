@@ -44,6 +44,11 @@ def generated(name, size=512):
 def preview(part, size=512):
     t = time.monotonic()
     v, f = generated(part, size)
+    review(v, f, part, HOME / "solid" / (part + str(size)) / "audit.jpg")
+    print(round(time.monotonic() - t, 2), "s")
+
+
+def review(v, f, part, output):
     print("extents", np.ptp(v, 0))
     scale = (1710 if part == "body" else (664 if part in LOWER else 285)) / np.ptp(
         v[:, 1]
@@ -64,8 +69,7 @@ def preview(part, size=512):
                 light=lamp,
             )
         )
-    save(board([cells]), HOME / "solid" / (part + str(size)) / "audit.jpg")
-    print(round(time.monotonic() - t, 2), "s")
+    save(board([cells]), output)
 
 
 if __name__ == "__main__":

@@ -57,6 +57,10 @@ def prepare(front, out, kind):
         mask = np.isin(reg, active)
         if np.any(mask & data["coverage"]):
             raise ValueError("Lower limb crop overlaps coverage")
+    return pack(source, mask, pose, row["source"]["image.png"], view, kind, out)
+
+
+def pack(source, mask, pose, fingerprint, view, kind, out):
     if kind == "head":
         eye = pose[1:3, :2].mean(0)
         size = int(round(4.85 * np.linalg.norm(pose[1, :2] - pose[2, :2])))
@@ -77,20 +81,20 @@ def prepare(front, out, kind):
     return dict(
         crop=list(map(int, box)),
         resolution=list(black.size),
-        image=row["source"]["image.png"],
+        image=fingerprint,
         view=view,
     )
 
 
-def stage(args):
+def stage(args, root=CACHE, receipt=None, init=prepare):
     device = "cpu" if args.stage in ("prepare", "mesh") else args.device
     i = STAGES.index(args.stage)
     worker = None
     for part in args.parts:
-        folder = CACHE / "solid" / (part + str(args.size))
+        folder = root / "solid" / (part + str(args.size))
         folder.mkdir(parents=True, exist_ok=True)
         trail = [
-            CACHE / "lock.json",
+            receipt or root / "lock.json",
             folder / "input.png",
             *(folder / f"{k}{args.size}.safetensors" for k in STAGES[1:4]),
             folder / f"mesh{args.size}.npz",
@@ -116,7 +120,7 @@ def stage(args):
         now = time.monotonic()
         tmp = dest.with_suffix(".part")
         if i == 0:
-            extra = prepare(src, tmp, part)
+            extra = init(src, tmp, part)
         else:
             sys.path.insert(0, str(PORT))
             from geometry import torch, install, stage as load_worker, SEED as seed

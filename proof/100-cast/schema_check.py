@@ -30,7 +30,10 @@ EXTRAS = (
 
 
 def inputs():
+    from character100 import CHOICE
+
     return [
+        *[k + ".png" for k in CHOICE],
         "body.png",
         "portrait.png",
         "profile.png",

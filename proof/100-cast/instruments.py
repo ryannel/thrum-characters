@@ -1,6 +1,7 @@
 """On the same worker only. No uploading images, no image generation."""
 
 import os
+from concurrent.futures import ThreadPoolExecutor
 import argparse
 import subprocess as sp
 from cache100 import RUNS, LEASE, HERE, PARENT, valid, folder, read, verify, digest
@@ -41,7 +42,7 @@ def check(label, k):
     raise ValueError("Source must still be on this worker")
 
 
-def fetch(conn, label, kind, k):
+def fetch(conn, label, kind, k, task_only=None):
     ssh, scp, h = conn
     r = check(label, k)
     target = folder(k) / kind
@@ -50,6 +51,8 @@ def fetch(conn, label, kind, k):
     part.mkdir(exist_ok=True)
     tasks = (["pose"] if kind != "portrait" else []) + ["normal", "pointmap"]
     for task in tasks:
+        if task_only and task != task_only:
+            continue
         files = [task + ".json", task + ".npz"]
         if not (target / files[0]).exists():
             sp.run(
@@ -95,22 +98,50 @@ def main(a):
             ],
             check=True,
         )
-    names = [valid(k) + "@" + check(label, k)["sha"] for k in a.names]
-    if not names or len(set(names)) != len(names):
+    shots = (
+        [(k, a.kind) for k in a.names]
+        + [(k, "portrait") for k in a.portraits]
+        + [(k, "quick") for k in a.quick]
+    )
+    modes = dict(shots)
+    if not shots or len(modes) != len(shots):
         raise ValueError("Supply unique cameras")
+    names = [valid(k) + "@" + check(label, k)["sha"] + ":" + mode for k, mode in shots]
     if a.action == "measure":
-        sp.run(
-            ssh
-            + [
-                f"cd {REMOTE} && env/bin/python -u fields100.py "
-                + a.kind
-                + " "
-                + " ".join(names)
-            ],
-            check=True,
-        )
-    for k in a.names:
-        fetch(conn, label, a.kind, k)
+        cmd = ssh + [
+            f"cd {REMOTE} && env/bin/python -u fields100.py "
+            + a.kind
+            + " "
+            + " ".join(names)
+        ]
+        # Begin copying each completed file while the next camera is in flight.
+        with (
+            ThreadPoolExecutor(max_workers=3) as pool,
+            sp.Popen(cmd, stdout=sp.PIPE, text=True) as worker,
+        ):
+            pending = {}
+            for line in worker.stdout:
+                tokens = line.strip().split()
+                print("worker", line.strip(), flush=True)
+                if (
+                    len(tokens) == 3
+                    and tokens[0] in modes
+                    and tokens[1] in ("pose", "normal", "pointmap")
+                ):
+                    k, task, _ = tokens
+                    if (k, task) not in pending:
+                        pending[k, task] = pool.submit(
+                            fetch, conn, label, modes[k], k, task
+                        )
+            if worker.wait():
+                raise RuntimeError(
+                    "Sensor stage failed. Retry with same receipt hashes."
+                )
+            for job in pending.values():
+                job.result()
+    # Includes rows that the worker skipped because it cached them on an earlier run.
+    for k, mode in shots:
+        fetch(conn, label, mode, k)
 
 
 if __name__ == "__main__":
@@ -121,4 +152,6 @@ if __name__ == "__main__":
     cli.add_argument("action", choices=("log", "warm", "measure", "fetch"))
     cli.add_argument("names", nargs="*")
     cli.add_argument("--kind", choices=("whole", "portrait", "quick"), default="whole")
+    cli.add_argument("--portraits", nargs="+", default=[])
+    cli.add_argument("--quick", nargs="+", default=[])
     main(cli.parse_args())

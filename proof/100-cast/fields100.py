@@ -200,24 +200,31 @@ def measure(kind, items, load=sensors, before=lambda: None):
     for plate in items:
         if sha(plate.root / "image.png") != plate.digest:
             raise ValueError("Stale source")
+    cameras = [
+        (p, kind[p.root.name] if isinstance(kind, dict) else kind) for p in items
+    ]
+    if any(mode not in ("whole", "quick", "portrait") for _, mode in cameras):
+        raise ValueError("Check capture mode")
     for task in SENSORS:
-        if kind == "portrait" and task == "pose":
-            continue
-        active = [p for p in items if pending(p, kind, task)]
+        active = [
+            (p, mode)
+            for p, mode in cameras
+            if (task != "pose" or mode != "portrait") and pending(p, mode, task)
+        ]
         if not active:
             continue
         before()
         apply = load(task)
         try:
-            for plate in active:
+            for plate, mode in active:
                 start = time.monotonic()
-                dest = plate.root / kind
+                dest = plate.root / mode
                 im = (
                     plate.rgb
                     if plate.rgb is not None
                     else Image.open(plate.root / "image.png").convert("RGB")
                 )
-                arrays, regions = readings(task, kind, im, dest, apply)
+                arrays, regions = readings(task, mode, im, dest, apply)
                 file = dest / (task + ".npz")
                 tmp = file.with_suffix(".part")
                 with tmp.open("wb") as fd:
@@ -245,27 +252,47 @@ def measure(kind, items, load=sensors, before=lambda: None):
                 torch.cuda.empty_cache()
 
 
+def parse_sources(kind, names, base=Path(".")):
+    """Resolve sources locally by a controller pin or the camera's own receipt."""
+    items, modes = [], {}
+    for specification in names:
+        token, _, requested = specification.partition(":")
+        k, _, expected = token.partition("@")
+        if not re.fullmatch(r"[a-z][a-z0-9_]{0,49}", k) or k in modes:
+            raise ValueError(k)
+        mode = requested or kind
+        if mode not in ("whole", "portrait", "quick"):
+            raise ValueError(mode)
+        root = base / k
+        pin = root / "digest"
+        if pin.exists():
+            if expected and expected != pin.read_text():
+                raise ValueError("Different receipt")
+            expected = pin.read_text()
+        if sha(root / "image.png") != expected:
+            raise ValueError("Invalid source")
+        modes[k] = mode
+        items.append(Plate(root, None, expected))
+    if not items:
+        raise ValueError("Expected at least one source")
+    return modes, items
+
+
 def capture(kind, names):
     import torch
     from worker import SERVER
     import requests
 
-    if kind not in ("whole", "portrait", "quick"):
-        raise ValueError(kind)
+    modes, items = parse_sources(kind, names)
     if not torch.cuda.is_available():
         raise RuntimeError("No accelerator")
+    pending_jobs = requests.get(SERVER + "/queue", timeout=10).json()
+    if pending_jobs["queue_running"] or pending_jobs["queue_pending"]:
+        raise RuntimeError("Finish the image batch before loading sensors")
     requests.post(
         SERVER + "/free", json={"unload_models": True, "free_memory": True}, timeout=20
     ).raise_for_status()
-    items = []
-    for k in names:
-        if not re.fullmatch("[a-z][a-z0-9_]{0,49}", k):
-            raise ValueError(k)
-        root = Path(k)
-        if sha(root / "image.png") != (root / "digest").read_text():
-            raise ValueError("Invalid source")
-        items.append(Plate(root, None, (root / "digest").read_text()))
-    measure(kind, items)
+    measure(modes, items)
 
 
 # Install this file as thrum_capture/__init__.py alongside h3-turn-models.json.

@@ -121,6 +121,55 @@ class Adapter(unittest.TestCase):
         with self.assertRaises(ValueError):
             measure("whole", plates, loader)
 
+    def test_probe_multiple_roles(self):
+        from fields100 import parse_sources, sha
+
+        for key in ["angle", "head"]:
+            (self.root / key).mkdir()
+            (self.root / key / "image.png").write_bytes(key.encode())
+        a = sha(self.root / "angle/image.png")
+        b = sha(self.root / "head/image.png")
+        (self.root / "angle/digest").write_text(a)
+        modes, plates = parse_sources(
+            "whole", ["angle@" + a, "head@" + b + ":portrait"], self.root
+        )
+        self.assertEqual(modes, {"angle": "whole", "head": "portrait"})
+        self.assertEqual([p.digest for p in plates], [a, b])
+        for bad in (
+            ["angle", "angle"],
+            ["head"],
+            ["head@" + a],
+            ["angle@" + b],
+            ["angle:bogus"],
+            ["../raw"],
+            [],
+        ):
+            with self.assertRaises(ValueError):
+                parse_sources("whole", bad, self.root)
+
+    def test_batch_kinds(self):
+        plates = [
+            archive(im, v, self.root, {})[1]
+            for im, v in ((self.sample, "front"), (1 - self.sample, "portrait"))
+        ]
+        modes = {p.root.name: k for p, k in zip(plates, ["quick", "portrait"])}
+        loads = []
+
+        def loader(k):
+            loads.append(k)
+            return lambda image, size: (
+                np.ones((63, 3), "f") * 0.5 if k == "pose" else np.zeros((2, 3, 3), "f")
+            )
+
+        measure(modes, plates, loader)
+        measure(modes, plates, loader)
+        self.assertEqual(loads, ["pose", "normal", "pointmap"])
+        self.assertFalse((plates[1].root / "portrait/pose.npz").exists())
+        with np.load(plates[0].root / "quick/normal.npz") as data:
+            self.assertEqual(set(data.files), {"normal", "normal_head", "normal_crop"})
+        with np.load(plates[1].root / "portrait/normal.npz") as data:
+            self.assertEqual(set(data.files), {"normal", "normal_flip"})
+
     def test_mirror(self):
         im = Image.new("RGB", (16, 24))
         a, _ = readings(
