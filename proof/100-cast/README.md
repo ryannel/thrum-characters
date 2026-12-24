@@ -4,7 +4,7 @@
 
 [Casting trials, comparison protocol and rental closure](CASTING.md) · [Headless processing and replay](WIRING.md). The first 48 Krea studies are retained. [Selected design, camera choices and sensitivity tests](CAMERAS.md) follow the single-prompt decision. See also [the portrait camera and volume comparison](CAMERA_FIT.md), [the separate profile experiment](PROFILE.md), [editable garment clearance](CONTACT.md) [finger spacing under detail](HANDS.md) and [sensor sensitivity, timing and rental totals](SENSORS.md).
 
-The [portrait, eyelid and gaze study](PORTRAIT.md) includes the offline build sequence and the rejected variants. Continue with the [body layers, facial contact and portable motion study](MOTION.md).
+The [portrait, eyelid and gaze study](PORTRAIT.md) includes the offline build sequence and the rejected variants. Continue with the [body layers, facial contact and portable motion study](MOTION.md) and [portrait microdetail](DETAIL.md).
 
 ## Method and evidence
 

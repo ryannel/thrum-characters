@@ -102,6 +102,10 @@ PHASES = {
         "@combinations100.py --label togetherD --keys jawOpen mouthFunnel noseSneerLeft",
         "@rekey100.py --master stone --layer togetherD --label testedd",
     ),
+    "detail": (
+        "@micro100.py current --label dermis3 --detail",
+        "@surface100.py --label fibres --detail dermis3 --rings --paired 1.15 --prior 1 --pores 1.07",
+    ),
     "exercise": (
         "perform.py --label testedd --level 0 --full",
         "perform.py --label testedd --level 1 --full",
