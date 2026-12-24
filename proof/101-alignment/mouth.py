@@ -11,6 +11,7 @@ from target import HOME, SUBJECT
 from inspection.records import Record, contract, checksum, signature, ALERT
 from inspection.visibility import infer, measure, add
 from inspection.sam import stamp
+from inspection import layers
 from inspection.projection import draw
 from registered import performance
 from cast101 import sources
@@ -202,6 +203,50 @@ def sheet(shot, pose, screen, ids, prob, support, scores):
     return canvas
 
 
+def ray_panel(shot, rays):
+    w, h = 560, 373
+    canvas = Image.new("RGB", (2 * w + 12, h + 140), BG)
+    brush = ImageDraw.Draw(canvas)
+    codes = [
+        ("visible", "Visible", (89, 210, 177)),
+        ("blocked", "Occluded", (245, 163, 86)),
+        ("displaced", "No surface on ray", (232, 100, 122)),
+        ("ambiguous", "Within margin", (137, 150, 167)),
+        ("excess", "Surplus", (95, 164, 241)),
+    ]
+    for j, key in enumerate(("enamel", "tongue")):
+        r = rays[key]
+        x = 4 + j * (w + 4)
+        label(
+            brush,
+            (x + 9, 4),
+            key.capitalize() + "    /    Strong image evidence",
+            18,
+            INK,
+            True,
+        )
+        im = (shot.rgb * 0.27).astype("B")
+        for field, title, color in codes:
+            im[getattr(r, field)] = color
+        canvas.paste(
+            Image.fromarray(im).resize((w, h), Image.Resampling.LANCZOS), (x, 31)
+        )
+        s = r.stats
+        line = f"{s['visible']:.0f} visible   ·   {s['blocked']:.0f} hidden   ·   {s['displaced']:.0f} absent   ·   {s['excess']:.0f} extra mm²"
+        label(brush, (x + 9, h + 43), line, 17, INK)
+    for (field, title, color), x in zip(codes, (14, 194, 391, 653, 928)):
+        brush.rectangle([x, h + 88, x + 16, h + 104], fill=color)
+        label(brush, (x + 24, h + 84), title, 18, INK)
+    return canvas
+
+
+def append_panel(canvas, panel):
+    result = Image.new("RGB", (canvas.width, canvas.height + panel.height), BG)
+    result.paste(canvas)
+    result.paste(panel, (0, canvas.height))
+    return result
+
+
 def run(
     master,
     label_name,
@@ -224,7 +269,7 @@ def run(
     held = split == "reserved"
     rules = contract(
         [Path(__file__), HERE / "registered.py", HERE / "cast101.py"]
-        + [LIB / (k + ".py") for k in ("projection", "plane", "visibility")]
+        + [LIB / (k + ".py") for k in ("projection", "plane", "visibility", "layers")]
     )
     current = None
     for action, pose in performance(master, actions, level):
@@ -260,6 +305,15 @@ def run(
             screen = draw(shot.camera, shot.plane, pose.action, pose.tri, pose.part)
             ids = label_mesh(screen, pose.tri, band)
             scores = {}
+            rays = {}
+            footprint = layers.footprints(
+                shot.camera,
+                shot.plane,
+                pose.action,
+                pose.tri,
+                pose.part,
+                dict(enamel=(5, 6), tongue=(7,), upper_teeth=(5,), lower_teeth=(6,)),
+            )
             for zone, group in GROUPS.items():
                 target = infer(prob, group, ids.shape, support)
                 candidate = np.isin(ids, group)
@@ -271,9 +325,20 @@ def run(
                 )
                 scores[zone] = result
                 add(current, case, zone, result)
-            sheet(shot, pose, screen, ids, prob, support, scores).save(
-                out / (action + "_" + n + ".jpg"), quality=94, subsampling=0
-            )
+                if zone in footprint:
+                    rays[zone] = layers.partition(
+                        target,
+                        candidate,
+                        footprint[zone],
+                        screen.part,
+                        shot.plane.step,
+                        max(0.3, shot.residual),
+                    )
+                    layers.record(current, case, zone, rays[zone], target)
+            append_panel(
+                sheet(shot, pose, screen, ids, prob, support, scores),
+                ray_panel(shot, rays),
+            ).save(out / (action + "_" + n + ".jpg"), quality=94, subsampling=0)
             remaining.remove(n)
             print(
                 case,
