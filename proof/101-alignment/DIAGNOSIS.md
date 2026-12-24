@@ -11,7 +11,7 @@
 5. **What reached the solve?** Of 84 individual labels used for scoring, 74 reached the individual solver. Ten on the [far side](http://127.0.0.1:5301/?study=diagnosis2&case=smile%2Fright45) were explicitly excluded. These include two in smile, four in bite, two in EE and two in lip contact. The original rule multiplies the signed rank within each arch by the horizontal component of the viewing direction. Values below −0.40 drop the individual target. This is a rank-dependent heuristic. It does not test the actual amount of visible enamel. A × in the image marks this distinction. Whole-row constraints remain separate.
 6. **How much geometry depended on it?** [Replay the controlled intervention](http://127.0.0.1:5301/?study=diagnosis2&case=influence%2Fprofile_smile&region=UR4). Removing only the unstable smile labels changed one crown surface by 0.95 mm and caused two new contact failures. Removing the disputed aggregate patch had less than 0.001 mm effect. These trials [measure influence](ATTRIBUTION.md). They are unsafe candidates for replacing the original.
 
-[Test normal and depth support](TOOTH_FIELDS.md) at the same observed boundaries. Keep location, identity, visibility and absolute depth separate.
+[Test normal and depth support](TOOTH_FIELDS.md) at the same observed boundaries. [Trace each ranked surface through the reopened builds](PROJECTION.md). Keep location, identity, visibility and absolute depth separate.
 
 ## Replay offline
 

@@ -230,7 +230,8 @@ function renderTable() {
   const headers=table.closest("table").tHead.rows[0].cells;
   const interaction=study.kind==="interactions", sight=study.kind==="sight";
   const source = study.kind==="source";
-  const titles = study.kind==="support" ? ["Photo signal", "Mesh signal", "Old offset", "Max offset"]
+  const titles = study.kind==="projection" ? ["Yaw (°)", "Tested px", "Earlier %", "New %"]
+    : study.kind==="support" ? ["Photo signal", "Mesh signal", "Old offset", "Max offset"]
     : source ? ["Rigid min", "Rigid max", "Recorded", "Trial"]
     : interaction ? ["Isolated RMS", "Combined RMS", "Earlier effect", "New effect"]
     : sight ? ["Blocked frames", "Bearing (°)", "Earlier blocked", "New blocked"]
@@ -273,6 +274,7 @@ function renderTable() {
   }
   $("notes").textContent=source
     ? "Recorded and Trial use the same photographs. Projection measures the miss with each camera fixed. Predict view withholds that observation. Removing a common shift uses the other seams to test sensitivity. No shift is applied to the sculpt. Rigid min and max cover the same observations on two known meshes. Hover for offsets, tooth assignments and exclusions."
+    : study.kind==="projection" ? "The upper teeth rows measure missed reference pixels. Any accepts all upper teeth. Ordered permits the best one-to-one relabeling in order. Fixed counts from the incisors. Upper removes other tissues. Isolated removes other teeth as well. Individual ranks report off-ray misses, competing teeth and blockers. The first visible rank in a profile can be ambiguous. The rig numbers come from connected components in the reopened build."
     : study.kind==="support" ? "Offsets measure the peak relative to a seam in the same image. Both raw and mirrored estimates must agree. Contact strips appear in green when the normal test passes and orange when it fails. Signal is a horizontal normal turn in degrees or depth below the local chord in mm. The mesh control uses its own visible seams. This checks how a seam is measured. It cannot certify tooth identity, absolute depth or a match to the photo."
     : study.kind==="face"
     ? "Surface turn and depth compare the same camera rays before and after the action. Skin travel follows visible material points. Error includes direction, so similar magnitudes can still disagree. Weak signals and missing evidence cannot establish a match. Values always describe the candidate."
@@ -304,8 +306,8 @@ function view(side) {
       : (x==="before"?"Earlier · ":"Candidate · ")+(data[x]?.stage||"");
   }
   $("scaleChoice").hidden=!sample.detail;
-  $("fine").textContent=study.kind==="source"?(sample.detail_title||"Context"):study.kind==="markers"?"Skin strain":study.kind==="mouth"?"Source check":["mechanics","interactions"].includes(study.kind)?"Time traces":"Fine relief";
-  $("anatomy").textContent=study.kind==="source"?"Evidence":study.kind==="mouth"?"Surfaces":"Whole action";
+  $("fine").textContent=study.kind==="projection"?"Trial cameras":study.kind==="source"?(sample.detail_title||"Context"):study.kind==="markers"?"Skin strain":study.kind==="mouth"?"Source check":["mechanics","interactions"].includes(study.kind)?"Time traces":"Fine relief";
+  $("anatomy").textContent=study.kind==="projection"?"Tooth order":study.kind==="source"?"Evidence":study.kind==="mouth"?"Surfaces":"Whole action";
   $("fine").setAttribute("aria-pressed",!!sample.detail&&fine);
   $("anatomy").setAttribute("aria-pressed",!fine||!sample.detail);
   $("open").hidden=!sample.plate;
