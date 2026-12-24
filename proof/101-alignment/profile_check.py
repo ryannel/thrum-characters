@@ -41,6 +41,10 @@ def lenses(tag, records):
         book["sides"]
     ) != {"left", "right"}:
         raise ValueError("Check neutral calibration mesh or missing view")
+    if "parent" in book and book["parent_hash"] != checksum(
+        CACHE / valid(book["parent"]) / "trial.json"
+    ):
+        raise ValueError("Check upstream calibration")
     alternative = {}
     for k, item in book["sides"].items():
         values = {
