@@ -117,6 +117,27 @@ class FrameEvidence(unittest.TestCase):
         self.assertRaises(ValueError, Features.measure, v.astype(float))
         self.assertRaises(ValueError, Features, np.ones((4, 2)), np.zeros((4, 3)))
 
+    def test_from_expression_to_neutral_through_smile(self):
+        from inspection.frame_evidence import through_fixed
+
+        # Both maps go TO the same fixed image. The rotations, scales and
+        # translations differ, so swapping multiplication order also fails.
+        q = cv2.getRotationMatrix2D((421.0, 861.0), 9.3, 0.96)
+        pu = apply(through_fixed(q, self.M), self.p)
+        np.testing.assert_allclose(
+            apply(self.M, pu), apply(q, self.p), rtol=0, atol=1.0e-9
+        )
+        np.testing.assert_allclose(
+            apply(through_fixed(self.M, q), pu), self.p, rtol=0, atol=1.0e-9
+        )
+        same = through_fixed(q, q)
+        np.testing.assert_allclose(same, np.eye(2, 3), rtol=0, atol=1.0e-9)
+        for bad in [q * 0.0, q * np.nan, q[:, :2]]:
+            with self.assertRaises(ValueError):
+                through_fixed(bad, self.M)
+            with self.assertRaises(ValueError):
+                through_fixed(q, bad)
+
 
 if __name__ == "__main__":
     unittest.main()

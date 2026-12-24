@@ -14,7 +14,8 @@ from face_angles import recorded
 from source_geometry import ORDER
 from fixed_skull import anchors, points
 from targets100 import source
-from harness.stage import invert
+from inspection.frame_evidence import through_fixed
+import inspection.frame_evidence
 from harness.side_lens import yaw
 from profile_check import lenses, mouth_center
 from registered import performance
@@ -75,17 +76,17 @@ def plate(skull, view, act):
         sha = parent["fixed_sha"]
         if not parent["reliable"]:
             return
-        warp = np.array(parent["matrix"])
+        to_fixed = np.eye(2, 3)
         if act != "smile":
             other = tests.get(act)
             if other is None or not other["reliable"]:
                 return
             if other["fixed_sha"] != sha:
                 raise ValueError("Check common smile")
-            warp = np.asarray(other["matrix"]) @ np.vstack([warp, [0, 0, 1]])
+            to_fixed = np.asarray(other["matrix"])
             key = other["live"]
             sha = other["live_sha"]
-        warp = invert(warp)
+        warp = through_fixed(to_fixed, parent["matrix"])
     if verify(key)["sha"] != sha:
         raise ValueError("Stale exposure")
     return np.array(proof(key)), warp, sha
@@ -224,7 +225,13 @@ def run(
     observations = {}
     checks = {}
     asset = checksum(HOME / valid(master) / SUBJECT.blend)
-    rules = contract([Path(__file__), Path(inspection.pupil_anchor.__file__)])
+    rules = contract(
+        [
+            Path(__file__),
+            Path(inspection.pupil_anchor.__file__),
+            Path(inspection.frame_evidence.__file__),
+        ]
+    )
     log = Record(
         SUBJECT.blend.split(".")[0].lower(),
         master + "_l" + str(level),

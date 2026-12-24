@@ -10,7 +10,26 @@ from dataclasses import dataclass
 import cv2
 import numpy as np
 from scipy.ndimage import gaussian_filter1d
-from harness.stage import apply
+from harness.stage import apply, invert
+
+
+def through_fixed(source_to_fixed, destination_to_fixed):
+    """Map source pixels to destination when both maps lead to the same image.
+
+    Example: AA -> smile and neutral -> smile give AA -> neutral. A
+    neutral-to-AA inverse used on the wrong side can appear plausible
+    near the centre, especially when both rotations are small.
+    """
+    for matrix in (source_to_fixed, destination_to_fixed):
+        if (
+            np.shape(matrix) != (2, 3)
+            or not np.isfinite(matrix).all()
+            or np.linalg.det(np.asarray(matrix)[:, :2]) <= 1.0e-8
+        ):
+            raise ValueError("Check registration maps to common frame")
+    return invert(np.asarray(destination_to_fixed, float)) @ np.vstack(
+        [source_to_fixed, [0.0, 0.0, 1.0]]
+    )
 
 
 @dataclass(frozen=True)
