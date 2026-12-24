@@ -156,6 +156,33 @@ def registered_camera(scene, camera, part, key, src, size):
     return R, image, errors
 
 
+# Orthographic inspection in metres. Bone centres follow the action after reloading.
+BODY_SHOTS = {
+    # part: field of view, bone, fraction, side of bone, horizontal, vertical, depth
+    "shoulders": (0.495, "Spine2", 0.46, 0, 0.0, 0.0),
+    "scapula": (0.556, "Spine2", 0.02, 0, 0.0, 0.0),
+    "elbow": (0.224, "LeftForeArm", 0.00, 1, 0.0, 0.0),
+    "arm": (0.440, "LeftArm", 0.65, 1, -0.014, 0.0),
+    "hand": (0.248, "LeftHand", 1.0, 1, 0.0, 0.0),
+    "knee": (0.225, "LeftLeg", 0.03, 1, 0.0, 0.0),
+    "knees": (0.395, "LeftLeg", 0.04, 0, 0.0, 0.0),
+    "calf": (0.388, "LeftLeg", 0.49, 1, 0.0, 0.0),
+    "ankle": (0.207, "LeftFoot", 0.05, 1, 0.018, 0.0),
+    "midriff": (0.366, "Spine", 0.22, 0, 0.0, 0.04),
+    "waist": (0.49, "Spine", 0.51, 0, 0.0, 0.0),
+    "body": (1.84, "Hips", 0.0, 0, -0.076, 0.0),
+}
+
+
+def body_camera(rig, part):
+    field, bone, t, side, dy, dz = BODY_SHOTS[part]
+    b = rig.pose.bones[bone]
+    point = np.array(rig.matrix_world @ b.head.lerp(b.tail, t)) @ AXES
+    base = np.array(rig.matrix_world @ rig.pose.bones["Hips"].head) @ AXES
+    point[0] = base[0] + side * (point[0] - base[0])
+    return field, point + [0.0, dy, dz]
+
+
 def run(
     label,
     tag="clay",
@@ -170,13 +197,15 @@ def run(
     state="rest",
     camera_key="",
     source="vent9",
+    frame=1,
+    field_mm=0.0,
 ):
     options = locals().copy()
     out = HOME / label
     t = time.monotonic()
     if state == "rest":
         body, rig = open_file(out)
-        bpy.context.scene.frame_set(1)
+        bpy.context.scene.frame_set(frame)
     else:
         from perform import setup, actions, change
 
@@ -207,11 +236,18 @@ def run(
         "mouth": (0.078, [0.0, -0.062, 0.016]),
         "eye": (0.066, [0.031, 0.0, 0.016]),
         "nose": (0.069, [0.0, -0.037, 0.022]),
-    }[part]
+        "ear": (0.109, [0.075, -0.02, -0.054]),
+        "neck": (0.244, [0.0, -0.116, -0.04]),
+        "brow": (0.105, [0.021, 0.022, 0.005]),
+    }.get(part, (None, [0, 0, 0]))
     target = centre + np.array(shift)
     if part in ("feet", "toes", "sole"):
         target = np.array(shift)
-    camera.data.ortho_scale = field
+    if part in BODY_SHOTS:
+        field, target = body_camera(rig, part)
+    if field is None:
+        raise ValueError(f"Unknown part {part}")
+    camera.data.ortho_scale = field_mm / 1000 if field_mm else field
     R = mat(yaw, pitch)
     place(camera, target, R[2] * 1.2)
     if camera_key:
@@ -266,6 +302,8 @@ if __name__ == "__main__":
         ("state", "rest"),
     ]:
         cli.add_argument("--" + k, type=type(x), default=x)
+    cli.add_argument("--frame", type=int, default=1)
+    cli.add_argument("--field-mm", type=float, default=0.0)
     cli.add_argument("--camera-key", default="")
     cli.add_argument("--source", default="vent9")
     run(**vars(cli.parse_args()))
