@@ -142,6 +142,7 @@ PHASES = {
         "@take_pose100.py --label fold9 --state sad --tag sadcrease --part brow --light -62 --yaw 8 --pitch 2 --size 720",
         "@take_pose100.py --label fold9 --state smile --tag wrinkeye --part eye --light -55 --yaw 22 --pitch 4 --size 678",
     ),
+    "bearings": ("@bearings100.py --label unseen --level 2",),
     "exercise": (
         "perform.py --label testedd --level 0 --full",
         "perform.py --label testedd --level 1 --full",

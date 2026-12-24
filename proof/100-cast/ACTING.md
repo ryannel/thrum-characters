@@ -56,3 +56,25 @@ $p -m unittest tests/test_cast_actions.py
 The offline production steps took about 3.9 s to extract and register the controls, 2.3 s to rebuild the arches, .10 s for the sparse mixtures, 6.1 s to project poses, 3.4 s to derive four skin maps and 3.5 s to install the layer. These stage clocks exclude interpreter startup, some file reloads and reviews. A separate Cycles frame at 678–810 pixels took 18–24 s on this Mac. The slowest step in testing is many samples at the final level. The portable copy of the preceding body does not include these additional poses.
 
 Inspect `.cache/sculpt98/nessa/fold9/Nessa.blend`, `recipes.json`, `line_audit3.jpg`, `compare2.jpg` and the relit PNGs there. All photos, derived signals, animations and Blender files stay private. The jaw is driven by shape keys. Apply the whole `controls` entry from the corresponding recipe, including `Detail Smile`, `Detail Sad`, `Detail Aa` or `Detail Oo`. A detailed pose key is only the final correction. It is not designed to replace the entire mixture.
+
+## Additional angles after freezing
+
+The frozen `531243b` actions had **no detected intersections in 155 samples** on reload. These cover neutral and five fractions of each of six separate actions at each of levels 0–4. This excludes blends between expressions. The five sweeps took about 272 s combined, including image generation locally.
+
+To check how much of the motion is genuinely 3D, reserve four additional generated expressions. Load the fitted neutral lenses without refitting. Estimate global similarity from the skull and ears. For the smile and sad edit compare projected displacements of the same cage-limit material samples, in mm at the inferred nasal scale. The full side view with an open mouth failed automatic landmark detection. Compare the *change* in rightmost contour, at 311 rows from 10 to 55 mm below the nose tip, against the reloaded level-2 visible surface including the teeth. The backdrop must be plain, with margin. The profiles are compared relative to their own neutral outlines. This discounts any constant nose or jaw offset. The two groups use different metrics.
+
+| Reference | Still RMS mm | Control mixture | With correction |
+|---|---:|---:|---:|
+| Left turn, smile | 9.638 | 6.309 | 5.938 |
+| Left turn, sad | 1.818 | 1.660 | 1.639 |
+| Profile, AA | 4.160 | 4.022 | 3.394 |
+| Profile, OO | 6.541 | 4.842 | 3.465 |
+
+The biggest improvement is pursing. In both vowels, the corrected profile tends to retract by about 2.3 mm too much. There is a sharp inward notch in the aperture and the lower lip is weak. The smile reads in silhouette but the upper teeth, cheek lift and compression near the eyes fall short. The angry-looking brow in the reference sad edit varies between views. Inspect the error against the change in generated pose before using these observations as a training target. The rank for the sad pose is weak evidence at best. The generated head also appears to turn slightly in the smile. The reference skull is almost stationary, which does not guarantee consistent facial landmarks or articulation. Treat this as a same-identity angle test, separate from transfer to unseen people.
+
+```sh
+THRUM_OFFLINE=1 .venv/bin/python proof/100-cast/build100.py bearings --run
+THRUM_OFFLINE=1 .venv/bin/python -m unittest tests/test_cast_bearings.py
+```
+
+Review `.cache/sculpt98/nessa/unseen/{left45,right}.jpg` and `validation.json`. The enlarged `*_outline.png` files plot the view in cream, projected change with corrections in cyan and controls alone in coral. Processing took 10.1 seconds locally. No additional paid calls. These four poses stay out of subsequent optimisation. Re-evaluating the same images after seeing them is regression testing.
