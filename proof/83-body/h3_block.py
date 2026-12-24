@@ -32,7 +32,9 @@ def guide(view, output):
         cx, cy, cz = rot @ (np.array(mid) - [0, .5, 0])
         u, v = w/2 + scale*cx, h/2 + scale*cy
         r = scale*max(radii)+1
-        box = np.s_[max(int(v-r), 0):int(v+r+1), max(int(u-r), 0):int(u+r+1)]
+        # np.mgrid does not clip the grid to image bounds like z[box] does.
+        box = np.s_[max(int(v-r), 0):min(int(v+r+1), h),
+                    max(int(u-r), 0):min(int(u+r+1), w)]
         yy, xx = np.mgrid[box]
         x, y = (xx-u)/scale, (yy-v)/scale
         q = a[2, 0]*x + a[2, 1]*y

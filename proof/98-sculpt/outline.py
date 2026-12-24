@@ -1,9 +1,9 @@
-"""Neutral stance and shaped silhouettes over E. No projected image colour."""
+"""Neutral stance and shaped silhouettes against the selected design. No projected image colour."""
 
 import numpy as np
 from PIL import Image, ImageDraw
 from studio import font
-from target import HOME, read
+from target import HOME, read, SUBJECT
 from bind import load
 import cv2
 
@@ -23,7 +23,7 @@ def compare():
         v, j = fit.stance(x).single()
         title = [
             "01    /    Standard rig in pose",
-            "02    /    Proportions fitted to E",
+            f"02    /    Proportions fitted to {SUBJECT.stem}",
         ][i]
         a = 1540 * i + 25
         text.text((a + 20, 28), title, font=font(44, True), fill="#243543")

@@ -52,8 +52,16 @@ def diagram(view):
     k = valid("axes" + view)
     if (folder(k) / "receipt.json").exists():
         verify(k)
-        if read(pin(k))["generator"] != digest(source):
-            raise ValueError("Stale camera")
+        cached = read(pin(k))
+        if cached["view"] != view or cached["angle"] != list(VIEWS[view]):
+            raise ValueError("Check diagram")
+        if cached["generator"] != digest(source):
+            # A clipped raster bound changed the generator but not the obliques.
+            with TemporaryDirectory() as tmp:
+                check = Path(tmp) / "guide.png"
+                guide(view, check)
+                if digest(check) != digest(photo(k)):
+                    raise ValueError("Stale camera")
         return k
     start = time.monotonic()
     with TemporaryDirectory() as tmp:

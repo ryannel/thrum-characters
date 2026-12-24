@@ -87,3 +87,59 @@ class Sheet(unittest.TestCase):
             np.testing.assert_array_equal(a[k], b[k])
         self.assertFalse(b["exclude"].any() or b["coverage"].any())
         self.assertGreater(b["depth"][192, 128] - b["depth"][187, 128], 0.001)
+
+    def test_strict_side_and_front_camera_bounds(self):
+        from tempfile import TemporaryDirectory
+        from PIL import Image
+        from coverage100 import guide
+
+        with TemporaryDirectory() as tmp:
+            for name in ("left", "right", "front", "rear", "high", "low"):
+                path = Path(tmp) / (name + ".png")
+                guide(name, path)
+                with Image.open(path) as output:
+                    self.assertEqual(output.size, (1024, 1536))
+                    y, x = np.where(np.asarray(output)[:, :, 0] < 210)
+                    self.assertGreater(
+                        min(y.min(), x.min(), 1535 - y.max(), 1023 - x.max()), 10
+                    )
+                    self.assertGreater(np.ptp(y), 1000)
+
+    def test_early_shape_requires_same_framing_chain_and_keeps_lock(self):
+        from tempfile import TemporaryDirectory
+        from cache100 import digest, write
+        from earlyvolume import reuse_steps, STAGES, SEED
+
+        with TemporaryDirectory() as tmp:
+            src, dst = [Path(tmp) / k for k in ("trial", "locked")]
+            for d in (src, dst):
+                d.mkdir()
+                (d / "input.png").write_bytes(b"identical projection")
+            write(dst / "input.json", dict(lock="final"))
+            prev = digest(src / "input.png")
+            for label in STAGES[1:]:
+                f = src / (
+                    label + "512." + ("npz" if label == "mesh" else "safetensors")
+                )
+                f.write_bytes(label.encode())
+                write(
+                    f.with_suffix(".json"),
+                    dict(
+                        stage=label,
+                        seed=SEED,
+                        part="body",
+                        size=512,
+                        input=prev,
+                        output=digest(f),
+                    ),
+                )
+                prev = digest(f)
+            self.assertEqual(reuse_steps(src, dst, 512), prev)
+            self.assertEqual(digest(dst / "mesh512.npz"), prev)
+            self.assertIn(b"final", (dst / "input.json").read_bytes())
+            (src / "coarse512.safetensors").write_bytes(b"stale")
+            with self.assertRaisesRegex(ValueError, "chain"):
+                reuse_steps(src, dst, 512)
+            (dst / "input.png").write_bytes(b"new lighting")
+            with self.assertRaisesRegex(ValueError, "framing"):
+                reuse_steps(src, dst, 512)
