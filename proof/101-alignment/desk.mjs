@@ -153,6 +153,7 @@ function renderTable() {
   $("notes").textContent=study.kind==="face"
     ? "Surface turn and depth compare the same camera rays before and after the action. Skin travel follows visible material points. Error includes direction, so similar magnitudes can still disagree. Weak signals and missing evidence cannot establish a match. Values always describe the candidate."
     : study.kind==="clearance" ? "Fixed holds the neutral triangle layout through the action. Live uses the triangles Blender draws in the pose. Numbers count intersecting pairs, including hidden surfaces. The All row counts each pair once. Orange rings mark fixed crossings and red rings mark live crossings, at the same material patches on both faces. Hover over a row for parent quad identities and layer tests. Expected eye assembly and tooth-root contacts are separate."
+    : study.kind==="lines" ? "The gold points on the sculpt map show missing response, red shows a reversal, blue shows too much and violet shows motion on quiet skin. Turn compares changes in surface angle since rest. Observed gives the median magnitude, mesh the median response in the expected direction. Depth must agree with the turn before grading. Shoulders and continuity test nearby samples with the 75th percentile error."
     : study.kind==="eye" ? "Gold follows the estimated lid outline. Grey-blue is a mirrored estimate. Turquoise is visible globe and purple is the exposed inner lid. The crosses show reference and mesh pupil centres. Compare the rest fit separately from the upper and lower margin motion."
     : ["frequency","fixture"].includes(study.kind) ? "Switch to Fine relief for the smaller folds. The signed maps show one component of the change in surface direction. The score uses both components at the same camera rays. The normal and depth estimates come from the reference images. Weak signals and rejected views remain unverified. Hover over a row for the observed and modelled scale, agreement and uncertainty."
     : study.kind==="mouth" ? "The upper row compares the photo and reopened mesh. Below it, dim areas indicate mirror disagreement. In Overlap rows, observed and mesh are projected areas in mm². Error is one minus Dice, so zero means the visible regions coincide. Hover for signed shifts and unrounded area estimates. The lining and lip limits are approximate. Source checks flag disputed enamel and separate side contour errors at rest from motion errors. Occlusion measures hidden material. Absent on ray measures pixels with no such material even behind the skin."
@@ -326,7 +327,7 @@ async function load(id) {
   options($("overviewMetric"),[["","All measures"],...channels.map(s=>[s,words(s)])]);
   choice("overviewMetric","measure","");
   $("overview").open=query.get("map")==="open";
-  framing(query.get("zoom")||(["body","mouth"].includes(match.kind)?"width":"whole"));
+  framing(query.get("zoom")||(["body","mouth","lines"].includes(match.kind)?"width":"whole"));
   $("cases").replaceChildren(...list.map(key=>{
     const btn=document.createElement("button"), name=document.createElement("span"), count=document.createElement("small");
     const problems=rows.filter(r=>r.sample===key && needsReview(r)).length;
