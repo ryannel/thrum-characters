@@ -62,8 +62,11 @@ def parts(f):
 
 
 class Capture:
-    def __init__(self, master, records="angles", sensor="headoral2", profile=None):
+    def __init__(
+        self, master, records="angles", sensor="headoral2", profile=None, incisors=False
+    ):
         self.profile = profile
+        self.incisors = incisors
         self.master = valid(master)
         self.records = records
         self.sensor = sensor
@@ -114,7 +117,14 @@ class Capture:
                     [(s, g) for s, g, _ in shots],
                     cases["live"]["controls"].get("jawOpen", 0.0),
                 )
-                if jaw["used"]:
+                if self.incisors:
+                    from harness.tooth_window import estimate
+
+                    upper = self.part[np.isin(self.part, [5, 6, 8])] == 5
+                    fit = estimate([(s, g) for s, g, _ in shots], self.jaw, upper, jaw)
+                    fit["area"] = jaw
+                    jaw = fit
+                if jaw["used"] or (self.incisors and jaw["area"]["used"]):
                     guide["jawOpen"] = jaw["jaw"]
             model = basis(data, f.front)
             record = solve(data, f.front, model, obs, prior, guide=guide)
@@ -159,15 +169,18 @@ def run(
     *,
     records="angles",
     sensor="headoral2",
-    profile=None
+    profile=None,
+    incisors=False
 ):
     start = monotonic()
     path = CACHE / valid(label)
     path.mkdir()
-    capture = Capture(master, records, sensor, profile)
+    capture = Capture(master, records, sensor, profile, incisors)
     book = dict(
         master=master, prior=capture.sha, actions={}, records=records, sensor=sensor
     )
+    if incisors:
+        book["incisors"] = True
     if profile:
         book.update(
             profile=valid(profile), calibration=checksum(CACHE / profile / "trial.json")
@@ -192,7 +205,13 @@ def run(
     for i in range(0, len(rows), 6):
         sheet(
             label + str(i),
-            ["Photo", "Raw controls", "Driven", "Through aperture", "Clear start"],
+            [
+                "Photo",
+                "Raw controls",
+                "Driven",
+                "Both edges" if incisors else "Through aperture",
+                "Clear start",
+            ],
             rows[i : i + 6],
             254,
         )
@@ -209,4 +228,5 @@ if __name__ == "__main__":
     cli.add_argument("--records", default="angles")
     cli.add_argument("--sensor", default="headoral2")
     cli.add_argument("--profile")
+    cli.add_argument("--incisors", action="store_true")
     run(**vars(cli.parse_args()))
