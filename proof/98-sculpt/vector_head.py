@@ -14,7 +14,9 @@ from base import triangles, ramp, catmull
 from multires import limit
 import numpy as np
 from scipy.spatial import cKDTree
-import time, shutil, argparse
+import time
+import shutil
+import argparse
 
 
 def run(
@@ -56,6 +58,17 @@ def run(
     skin = np.maximum(skin, 0.53 * clean * ramp(0.001, 0.006, aperture))
     f, ft, tag = islands()
     skin[np.unique(f[np.isin(tag, [1, 3, 6])])] = 0.0
+    # Estimate ear placement from profile evidence first. The same turn images
+    # can disagree by centimetres on the ear, so rely on the connected surface
+    # for the remaining high-frequency shape in that region.
+    anchor = HOME / lenses / "ears.json"
+    if anchor.exists() and (r := read(anchor)).get("paired"):
+        from harness.profile_anchor import supported
+
+        local = supported(v, r["fitted"])
+        skin *= 1 - 0.76 * local
+        free *= 1 - 0.51 * local
+        spec["profile_alignment"] = r["fitted"]
     spec["coarse"] = check(v, q, cams, "start")
     for i in range(levels + 1):
         layer = np.load(HOME / source / f"level{i}.npz")

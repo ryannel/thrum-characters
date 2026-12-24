@@ -4,6 +4,8 @@
 
 [Casting trials, comparison protocol and rental closure](CASTING.md) · [Headless processing and replay](WIRING.md). The first 48 Krea studies are retained. [Selected design, camera choices and sensitivity tests](CAMERAS.md) follow the single-prompt decision. See also [the portrait camera and volume comparison](CAMERA_FIT.md), [the separate profile experiment](PROFILE.md), [editable garment clearance](CONTACT.md) [finger spacing under detail](HANDS.md) and [sensor sensitivity, timing and rental totals](SENSORS.md).
 
+The [portrait, eyelid and gaze study](PORTRAIT.md) includes the offline build sequence and the rejected variants.
+
 ## Method and evidence
 
 1. Ask Krea 2 Turbo for the character using only text. No pose conditioning, identity adapter, image input, second sampler, upscaling pass or reference stylization. Compare the same seed across descriptions. Use one description per crop across views and change the gaze and camera sentence. Record drift. The generated images are related design hypotheses. They cannot establish ground truth about an individual.
