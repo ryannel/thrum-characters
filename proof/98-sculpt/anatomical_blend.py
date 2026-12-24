@@ -14,7 +14,19 @@ from anatomical_evidence import reload
 from anatomical_trial import audit, bank_data, options
 
 
-def compare(model, obs, patterns, basis, cavity, radius, noise, bias, upper, power):
+def compare(
+    model,
+    obs,
+    patterns,
+    basis,
+    cavity,
+    radius,
+    noise,
+    bias,
+    upper,
+    power,
+    conditions=(),
+):
     h = basis["v"]
     q = basis["q"]
     mass = metric(h, q)[1]
@@ -41,7 +53,12 @@ def compare(model, obs, patterns, basis, cavity, radius, noise, bias, upper, pow
     for key in obs:
         y = obs[key]["residual"]
         w = weights[key]
-        height = mix.offset(exclude=key, **opts)
+        # A local shape inferred from this view can leak it into the mixture.
+        # Remove that column from the solve, not just the input light sample.
+        if conditions and len(conditions) != len(patterns):
+            raise ValueError("One condition per proposal is required")
+        removed = tuple(i for i, view in enumerate(conditions) if view == key)
+        height = mix.offset(exclude=key, disabled=removed, **opts)
         omitted = operators[key] @ height
         fitted = operators[key] @ x
 

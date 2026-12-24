@@ -8,6 +8,7 @@ from studio import save, render, board
 
 sys.path.insert(0, str(HERE.parent / "91-ovoxel"))
 import score
+from solid import LOWER
 
 
 def generated(name, size=512):
@@ -44,7 +45,9 @@ def preview(part, size=512):
     t = time.monotonic()
     v, f = generated(part, size)
     print("extents", np.ptp(v, 0))
-    scale = (1710 if part == "body" else 285) / np.ptp(v[:, 1])
+    scale = (1710 if part == "body" else (664 if part in LOWER else 285)) / np.ptp(
+        v[:, 1]
+    )
     v = (v - (v.min(0) + v.max(0)) / 2.0) * scale
     shape = (451, 754) if part == "body" else (428, 517)
     cells = []
@@ -69,7 +72,7 @@ if __name__ == "__main__":
     import argparse
 
     cli = argparse.ArgumentParser()
-    cli.add_argument("parts", choices=["body", "head"], nargs="+")
+    cli.add_argument("parts", choices=["body", "head", *LOWER], nargs="+")
     cli.add_argument("--size", type=int, choices=(512, 1024), default=512)
     args = cli.parse_args()
     for part in args.parts:

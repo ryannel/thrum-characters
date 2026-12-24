@@ -29,6 +29,19 @@ class Secondary(unittest.TestCase):
         self.ones = np.ones(len(x))
         self.z = np.array([0.0, 0.0, 1.0])
 
+    def test_foot_axis(self):
+        from regional_solid import heading
+        from scipy.spatial.transform import Rotation
+
+        p = np.array([[0.0, 0.0, 0.09], [0.0, 0.16, 0.0], [0.0, 1.0, 0.0]]).repeat(
+            21, axis=0
+        )
+        for degrees in (0.0, 89.0, -153.0):
+            r = Rotation.from_euler("y", degrees, degrees=True).as_matrix()
+            self.assertAlmostEqual(heading(p @ r.T), degrees)
+        with self.assertRaises(ValueError):
+            heading(p * [1, 1, 0])
+
     def test_bone(self):
         a, b = reference("female"), reference("male")
         self.assertEqual(set(a), set(b))
@@ -72,6 +85,17 @@ class Secondary(unittest.TestCase):
         x = model.solve(exclude="two", noise=0.0001, bias=0.0, steps=80)
         np.testing.assert_allclose(x[:, 0], 0.25, atol=0.0002)
         np.testing.assert_allclose(x[:, 1], 0.73, atol=0.0002)
+        held = model.solve(
+            exclude="two", disabled=[1], noise=0.0001, bias=0.0, steps=80
+        )
+        np.testing.assert_array_equal(held[:, 1], 0.0)
+        only = LocalMixture(self.v, self.q, [a])
+        only.add("one", identity, a * 0.25 + b * 0.73, self.ones)
+        np.testing.assert_allclose(
+            held[:, 0], only.solve(noise=0.0001, bias=0.0, steps=80)[:, 0]
+        )
+        with self.assertRaises(ValueError):
+            model.solve(disabled=[2])
         self.assertTrue(np.all(model.solve(exclude="one")[:, 0] == 0.0))
         with self.assertRaises(ValueError):
             model.add("one", identity, b, self.ones)

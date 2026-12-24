@@ -2,7 +2,7 @@
 
 23 December 2026. Private development study. The operator selected **E**, the later covered [Orla orbit](../83-body/orla-orbit.json) for this sculpt. Its front is `blend48`. Keep this identity separate from the signed wardrobe, the older head sheets and the other studies. Design height is 1.71 m. The character is fictional and adult. No groom or clothing stage.
 
-[Shape and depth comparison](FUSION.md) · [Blender and motion](MOTION.md) · [Export and inspection](EXPORT.md) · [Local hand detail](HANDS.md) · [Face, jaw and aperture motion](ARTICULATION.md) · [Joint strain](JOINTS.md) · [Measured folds and aperture volumes](RELIEF.md) · [Overlapping body observations](TILES.md) · [Shading, moving folds and modifier order](SECONDARY.md) · [Foot form and floor contact](FEET.md) · [Skin transfer to glTF](REDUCTION.md) · [Generated volume in missing views](INFILL.md) · [Controlling surface artifacts](FAIRING.md) · [Local anatomical guides](GUIDES.md)
+[Shape and depth comparison](FUSION.md) · [Blender and motion](MOTION.md) · [Export and inspection](EXPORT.md) · [Local hand detail](HANDS.md) · [Face, jaw and aperture motion](ARTICULATION.md) · [Joint strain](JOINTS.md) · [Measured folds and aperture volumes](RELIEF.md) · [Overlapping body observations](TILES.md) · [Shading, moving folds and modifier order](SECONDARY.md) · [Foot form and floor contact](FEET.md) · [Skin transfer to glTF](REDUCTION.md) · [Generated volume in missing views](INFILL.md) · [Controlling surface artifacts](FAIRING.md) · [Local anatomical guides](GUIDES.md) · [Regional 3D tests](REGIONAL.md)
 
 ## Evidence contract
 

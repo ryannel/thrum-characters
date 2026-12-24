@@ -1,4 +1,4 @@
-"""Private, restartable shape prior. Only condition on the verified E front."""
+"""Private, restartable shape prior. Use only explicitly chosen development views."""
 
 from pathlib import Path
 import argparse
@@ -14,7 +14,8 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 PORT = HERE.parent / "91-ovoxel"
 CACHE = HERE.parents[1] / ".cache/sculpt98/E"
-PARTS = ("body", "head")
+LOWER = {"lower": "front", "lowerBack": "rear", "lowerTurn": "left45"}
+PARTS = ("body", "head", *LOWER)
 STAGES = ("prepare", "cond", "coarse", "latent", "mesh")
 SEED = 842
 
@@ -27,13 +28,34 @@ def sha(path):
 def prepare(front, out, kind):
     from target import RAW, read, verify, read_fields
 
-    row = read(CACHE / "lock.json")["frames"]["front"]
+    view = LOWER.get(kind, "front")
+    row = read(CACHE / "lock.json")["frames"][view]
     verify(row)
-    data = read_fields("front")
+    data = read_fields(view)
     mask = data["mask"]
     pose = data["pose"]
     with Image.open(RAW / row["job"] / "image.png") as original:
         source = original.convert("RGB")
+    if kind in LOWER:
+        import cv2
+
+        # Clip above the two knees, retain only the connected pieces that
+        # contain a knee and keep context down to the toes.
+        knees = pose[11:13, :2]
+        hips = pose[9:11, :2]
+        if min(pose[9:13, 2]) < 0.55:
+            raise ValueError("Check body landmarks")
+        top = round(np.mean(0.57 * knees[:, 1] + 0.43 * hips[:, 1]))
+        mask = mask.copy()
+        mask[:top] = False
+        _, reg = cv2.connectedComponents(mask.astype("u1"))
+        x, y = np.rint(knees).astype(int).T
+        active = reg[y, x]
+        if not active.all():
+            raise ValueError("Knee off the visible surface")
+        mask = np.isin(reg, active)
+        if np.any(mask & data["coverage"]):
+            raise ValueError("Lower limb crop overlaps coverage")
     if kind == "head":
         eye = pose[1:3, :2].mean(0)
         size = int(round(4.85 * np.linalg.norm(pose[1, :2] - pose[2, :2])))
@@ -55,6 +77,7 @@ def prepare(front, out, kind):
         crop=list(map(int, box)),
         resolution=list(black.size),
         image=row["source"]["image.png"],
+        view=view,
     )
 
 

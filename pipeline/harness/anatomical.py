@@ -197,9 +197,13 @@ class LocalMixture:
         z = self.diffuse(np.column_stack([S.reshape(len(S), k**2), rhs]))
         self.observations[name] = (z[:, : k**2].reshape(-1, k, k), z[:, k**2 :])
 
-    def solve(self, exclude=None, noise=0.010, bias=0.24, upper=1.0, steps=10):
+    def solve(
+        self, exclude=None, noise=0.010, bias=0.24, upper=1.0, steps=10, disabled=()
+    ):
         if noise <= 0.0 or upper < 0 or bias < 0 or steps < 1:
             raise ValueError("Invalid regression settings")
+        if any(not 0 <= col < self.heights.shape[1] for col in disabled):
+            raise ValueError("Check omitted input index")
         use = [item for key, item in self.observations.items() if key != exclude]
         if not use:
             return np.zeros_like(self.heights)
@@ -211,6 +215,8 @@ class LocalMixture:
         for i in range(steps):
             for j in range(len(denom[0])):
                 k = j if i % 2 == 0 else len(denom[0]) - j - 1
+                if k in disabled:
+                    continue
                 r = b[:, k] - dot(A[:, k], w) + w[:, k] * d[:, k]
                 w[:, k] = np.clip(r / denom[:, k], 0, upper)
         return w
