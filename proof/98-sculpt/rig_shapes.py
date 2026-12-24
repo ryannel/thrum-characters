@@ -22,9 +22,10 @@ def poses(fraction=1.0):
 
 
 def drivers(body):
-    return [
-        k for k in body.data.shape_keys.key_blocks if k.name.startswith("Corrective ")
-    ]
+    # Only the joint arcs are excited by poses(). An expression or blink
+    # corrective on the same body would otherwise add a zero column here.
+    joints = {name for name, _ in poses()}
+    return [k for k in body.data.shape_keys.key_blocks if k.name in joints]
 
 
 def rotation(rig, joint, angles):

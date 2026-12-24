@@ -78,3 +78,20 @@ THRUM_OFFLINE=1 .venv/bin/python -m unittest tests/test_cast_bearings.py
 ```
 
 Review `.cache/sculpt98/nessa/unseen/{left45,right}.jpg` and `validation.json`. The enlarged `*_outline.png` files plot the view in cream, projected change with corrections in cyan and controls alone in coral. Processing took 10.1 seconds locally. No additional paid calls. These four poses stay out of subsequent optimisation. Re-evaluating the same images after seeing them is regression testing.
+
+## Closing lids during another action
+
+An individual blink cleared the separate checks. In `line1`, closing both eyes on a fading smile caused 319 and 269 pairs of crossing skin triangles at frames 132 and 133 on the cage. The same two frames reached 1,052 and 674 at level 3. No globe visible under the closed lids, so an eye-area test on its own would call this a success. In the 32-pose sweep, 23 combinations crossed at the cage.
+
+`harness.blink_mixture` fits a shared rotation in ellipsoid coordinates to the underlying expression around the lid. Use a single transform to carry both sides of the closed seam, ease it into the lining and outer orbital loops and leave motion elsewhere unchanged. Eight editable Blender corrections read from the expression detail keys and left and right blink. Remove the fraction of a blink that comes with the expression itself. Trigger the correction by multiplying the remainder with the current expression weight. One eye can still close by itself. This assumes the rest of the pose recipe is active and leaves uncalibrated free-form controls unproven.
+
+`together1` is the first result. Each level from 0 to 4 cleared 32 sampled poses. These include four stages of closure in four expressions, blends between different expressions, gaze, and winks. No detected crossings in the eye region or exposed globe on the closed side. The five sweeps took about 265 s total. The upper lid remains stiff and a dark recess is visible by the eyeball under oblique light. A numerical clearance is insufficient.
+
+`line2` stores editable head, eye and expression tracks, with both previous body actions retained by name. This is a silent 145-frame diagnostic, 24 fps. The motion starts and ends at rest. The jaw and facial details follow the actual Blender drivers. An authored lips-pressed gesture substitutes for the rejected M edit. There is no speech timing claim. Reopened frames all cleared the facial contact test at levels 0 through 3, plus an initial 39 frames at level 4. A 630 × 720 software clay preview of level 2 took 113 s including the measurements. It omits shader detail.
+
+```sh
+THRUM_OFFLINE=1 .venv/bin/python proof/100-cast/build100.py rehearsal rehearsalcheck --run
+THRUM_OFFLINE=1 .venv/bin/python -m unittest tests/test_cast_closure.py
+```
+
+Inspect `together1/closure4.jpg`, `line2/take2.mp4`, `line2/take2.jpg` and `line2/Nessa.blend`. The first `recital` GLB attempt exposed a material bug. The exporter selected a single greyscale height map as its tangent-space normal map, and omitted tangents. The validator returned one warning. Keep the two kinds of maps separate and verify again before using that copy. The portable solver now selects only named joint corrections when fitting joint arcs so the new blink shapes do not produce eight unexcited columns.

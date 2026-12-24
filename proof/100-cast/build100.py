@@ -142,6 +142,22 @@ PHASES = {
         "@take_pose100.py --label fold9 --state sad --tag sadcrease --part brow --light -62 --yaw 8 --pitch 2 --size 720",
         "@take_pose100.py --label fold9 --state smile --tag wrinkeye --part eye --light -55 --yaw 22 --pitch 4 --size 678",
     ),
+    "rehearsal": (
+        "@close_lids.py --master fold9 --label together1",
+        "@rehearsal.py --label line2 --master together1",
+    ),
+    "rehearsalcheck": (
+        "@close_test.py --label together1 --level 0 --full --thumb 412",
+        "@close_test.py --label together1 --level 1 --full",
+        "@close_test.py --label together1 --level 2 --full --thumb 480",
+        "@close_test.py --label together1 --level 3 --full",
+        "@close_test.py --label together1 --level 4 --full --thumb 480",
+        "@screen100.py --label line2 --level 0",
+        "@screen100.py --label line2 --level 1",
+        "@screen100.py --label line2 --level 2 --movie 630",
+        "@screen100.py --label line2 --level 3",
+        "@screen100.py --label line2 --level 4",
+    ),
     "bearings": ("@bearings100.py --label unseen --level 2",),
     "exercise": (
         "perform.py --label testedd --level 0 --full",
