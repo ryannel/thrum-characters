@@ -117,6 +117,13 @@ def registered_camera(scene, camera, part, key, src, size):
         scale *= 0.66
     elif part != "head":
         raise ValueError("Check portrait crop")
+    receipt = exposure(read(HOME / "lock.json"), key)
+    from harness.portrait import bounded_frame
+
+    with Image.open(RAW / receipt["job"] / "image.png") as original:
+        subject, scale = bounded_frame(
+            subject, scale, (w, h), ref["box"], ob.size, original.size
+        )
     camera.matrix_world = Matrix(AXES @ R.T).to_4x4()
     camera.location = Vector(AXES @ eye)
     cam = camera.data
@@ -136,7 +143,6 @@ def registered_camera(scene, camera, part, key, src, size):
         errors.append(float(np.linalg.norm(real - (p[j, :2] - subject) / scale)))
     if max(errors) > 0.035:
         raise ValueError(("Projection error in pixels", errors))
-    receipt = exposure(read(HOME / "lock.json"), key)
     half = np.array([w, h]) * 0.5 * scale
     box = ref["box"]
     # A profile often extends beyond the landmark crop. Read its margin from

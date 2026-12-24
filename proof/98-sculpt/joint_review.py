@@ -1,6 +1,6 @@
 """Reopen the control and candidate with identical views and evaluation frames."""
 
-from target import HOME
+from target import SUBJECT, HOME
 from inspect_master import open_file, evaluated, render
 from studio import save, board
 import argparse
@@ -28,7 +28,7 @@ def compare(left, right):
                 "Original reverse",
                 "Corrected reverse",
             ],
-            "ORLA     /     E       ·       Pose-space corrections      /      same frame and lighting",
+            f"{SUBJECT.title}       ·       Pose-space corrections      /      same frame and lighting",
         ),
         dest,
         1500,

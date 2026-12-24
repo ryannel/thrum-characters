@@ -7,7 +7,7 @@ from inspect_master import open_file, bpy, evaluated
 from multires import add_grid, LABEL
 from quality import strains
 from studio import save, render, board
-from target import HOME, write
+from target import SUBJECT, HOME, write
 from base import unit
 
 
@@ -143,7 +143,7 @@ def compare(labels, name, source, level, frame):
         board(
             rows,
             ["Posterior knee", "Anterior knee", "Elbow", "Shoulder"],
-            title=f"ORLA    /    E        •        L{level}    ·    frame {frame}    ·    "
+            title=f"{SUBJECT.title}        •        L{level}    ·    frame {frame}    ·    "
             + "    /    ".join(labels),
         ),
         dest / (name + ".jpg"),

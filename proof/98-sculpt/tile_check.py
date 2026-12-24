@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image
 import cv2
 from tiles import make_frame, fields, SHAPE, BANK
-from target import read, read_fields, write, HOME, FIT
+from target import SUBJECT, read, read_fields, write, HOME, FIT
 from base import unit
 from harness.surface import dot
 from studio import image, save, board
@@ -97,7 +97,7 @@ def measure(view, parts, precision, depth=False, save_image=True):
             row = [native] + [shade(n, mask, excl) for n in (broad, a, b)]
             panel = board(
                 [row],
-                title=f"ORLA    /    E          {view}     {name}         •         camera normals     /     one light",
+                title=f"{SUBJECT.title}          {view}     {name}         •         camera normals     /     one light",
                 labels=[
                     "Reference",
                     "5B   /   archive",

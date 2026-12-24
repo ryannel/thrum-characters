@@ -122,7 +122,7 @@ def run(label, level=2, step=12):
         board(
             rows,
             ["Dorsal", "Plantar"],
-            title="ORLA     /     E           •       Toe hinge     /     unloaded",
+            title=f"{SUBJECT.title}           •       Toe hinge     /     unloaded",
         ),
         folder / f"arc{level}.jpg",
     )

@@ -4,7 +4,7 @@ import argparse
 import shutil
 import time
 import numpy as np
-from target import HOME, FIT, digest, write, read
+from target import SUBJECT, HOME, FIT, digest, write, read
 from base import triangles
 from harness.elastic import all_halves
 from harness.contact import crossings
@@ -70,7 +70,7 @@ def look(versions, q):
     return board(
         rows,
         ["Incoming", "Registered", "Loaded with nail folds"],
-        title="ORLA     /     E           •       Changing incidence and light",
+        title=f"{SUBJECT.title}           •       Changing incidence and light",
     )
 
 

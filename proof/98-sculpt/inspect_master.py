@@ -109,7 +109,7 @@ def gallery(out):
         board(
             [neutral],
             ["Front", "Three-quarter", "Profile", "Rear"],
-            "ORLA    /    E        ·        Editable body sculpt     /     Blender readback",
+            f"{SUBJECT.title}        ·        Editable body sculpt     /     Blender readback",
         ),
         out / "body.jpg",
         1860,
@@ -145,7 +145,7 @@ def gallery(out):
         board(
             [posed],
             ["Neutral", "Reach", "Bend", "Weight shift"],
-            "ORLA    /    E        ·        Rig check     /     Blender readback",
+            f"{SUBJECT.title}        ·        Rig check     /     Blender readback",
         ),
         out / "poses.jpg",
         1650,

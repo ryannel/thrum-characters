@@ -1,6 +1,6 @@
 """Native-image nail observations referenced to the existing control-cage UVs."""
 
-from target import read, write, digest, HOME
+from target import SUBJECT, read, write, digest, HOME
 from harness.nails import nail_faces, support, responses, chain
 from harness.patch import mask
 from harness.elastic import limit_operator
@@ -163,7 +163,7 @@ def run(source, seed, label, edge, sweep, plantar, align):
         board(
             pics,
             ["Native", "Projected template", "Detected edges"],
-            title="ORLA     /     E           •       Distal landmarks     /     both sides",
+            title=f"{SUBJECT.title}           •       Distal landmarks     /     both sides",
         ),
         out / "registration.jpg",
     )

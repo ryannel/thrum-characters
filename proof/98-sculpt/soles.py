@@ -23,7 +23,7 @@ from harness.surface import ratio, dot
 from harness.contact import crossings
 from harness.plant import smooth_modes
 from harness.separation import project, planes
-from target import HOME, FIT, write, digest
+from target import SUBJECT, HOME, FIT, write, digest
 from details import window
 from bind import load
 from studio import image, save, board, render
@@ -197,8 +197,8 @@ def surface(v, x, q, sensors, crop=True):
         rows.append(pics)
     return data, board(
         rows,
-        labels=["E", "Incoming", "Fitted"],
-        title="ORLA     /     E           •       Feet     /     fixed body cameras",
+        labels=["Reference", "Incoming", "Fitted"],
+        title=f"{SUBJECT.title}           •       Feet     /     fixed body cameras",
     )
 
 
@@ -231,7 +231,7 @@ def studio(v, x, q):
     return board(
         rows,
         ["Incoming", "Fitted"],
-        title="ORLA      /      E       •       Sole, arch and digit clearance",
+        title=f"{SUBJECT.title}       •       Sole, arch and digit clearance",
     )
 
 

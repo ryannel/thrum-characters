@@ -3,7 +3,7 @@
 import argparse
 import time
 import numpy as np
-from target import HOME, digest, read, write
+from target import SUBJECT, HOME, digest, read, write
 from base import triangles, normals, ramp
 from harness.surface import ratio, dot
 from harness.anatomical import flow
@@ -138,7 +138,7 @@ def audit(out, info, layer, basis, variants, exposure):
         board(
             gallery(pictures, q),
             labels,
-            title="ORLA     /     E          •       Local differential transfer    /    unchanged rig",
+            title=f"{SUBJECT.title}          •       Local differential transfer    /    unchanged rig",
         ),
         out / "registration.jpg",
         2850,

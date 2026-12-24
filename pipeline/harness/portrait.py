@@ -142,3 +142,26 @@ def frame(name, record, w, pivot):
         ),
     )
     return Framing(s, w["points"], pivot, np.zeros(6))
+
+
+def bounded_frame(subject, scale, output_size, box, view_size, source_size):
+    """Pan the registered sensor if a profile would run off the photograph.
+
+    Work in landmark pixel centres. The native window is in pixel edges.
+    Zoom only if a frame of the requested extent cannot fit anywhere.
+    """
+    rect = np.asarray(box, dtype=float)
+    out = np.asarray(output_size, dtype=float)
+    source = np.asarray(source_size, dtype=float)
+    units = (rect[2:] - rect[:2]) / np.asarray(view_size, dtype=float)
+    if (
+        min(*out, *source, *units, scale) <= 0
+        or not np.isfinite(np.r_[units, out, source, scale, subject]).all()
+    ):
+        raise ValueError("Check framing dimensions")
+    smallest = float(np.min((source - 0.01) / (out * units)))
+    actual = min(scale, smallest)
+    low = (-rect[:2] + 0.001) / units - 0.5
+    high = (source - rect[:2] - 0.001) / units - 0.5
+    half = out * actual / 2
+    return np.clip(subject, low + half, high - half), actual

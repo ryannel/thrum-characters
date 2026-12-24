@@ -3,7 +3,7 @@
 import argparse
 import time
 import numpy as np
-from target import HOME, FIT, digest, read, write
+from target import SUBJECT, HOME, FIT, digest, read, write
 from bind import load
 from multires import limit
 from relief import instrument
@@ -53,7 +53,7 @@ def capture(label, source="fairshape", level=2, lower=1.6, upper=16.0):
     save(
         board(
             [images[:3], images[3:]],
-            title="ORLA     /     E       •       Residual intensity after broad lighting",
+            title=f"{SUBJECT.title}       •       Residual intensity after broad lighting",
         ),
         out / "exposure.jpg",
     )

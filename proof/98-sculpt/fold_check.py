@@ -136,7 +136,7 @@ def run(label, level, frames):
             board(
                 pairs,
                 ["Plain", "With relief"] * 2,
-                title=f"ORLA    /    E        •        {k}    ·    L{level}    ·    frames {', '.join(map(str, frames))}",
+                title=f"{SUBJECT.title}        •        {k}    ·    L{level}    ·    frames {', '.join(map(str, frames))}",
             ),
             dest,
         )

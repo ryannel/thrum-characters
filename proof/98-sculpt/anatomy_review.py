@@ -4,7 +4,7 @@ import argparse
 from copy import copy
 from PIL import Image
 import numpy as np
-from target import read, read_fields, HOME, FIT, write
+from target import SUBJECT, read, read_fields, HOME, FIT, write
 from tiles import make_frame, SHAPE, CROPS
 from tile_check import reference, summary, disagreement
 from bind import load
@@ -88,7 +88,7 @@ def make(sources, parts, views, level, lights, tag, labels, width):
         for i, part in enumerate(parts):
             stack = board(
                 rows[i * len(lights) : (i + 1) * len(lights)],
-                title=f"ORLA    /    E            {key}     •      {part}                clay    /    one camera",
+                title=f"{SUBJECT.title}            {key}     •      {part}                clay    /    one camera",
                 labels=["Reference"] + (labels or sources),
             )
             save(stack, out / f"{tag}-{key}-{part}.jpg", w=width)

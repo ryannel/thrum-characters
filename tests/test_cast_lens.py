@@ -9,13 +9,33 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "pipeline"))
 sys.path.insert(0, str(ROOT / "proof/100-cast"))
-from harness.portrait import calibration, frame, pupil_scale
+from harness.portrait import calibration, frame, pupil_scale, bounded_frame
 from harness.orbit import project
 from harness.cranial import landmarks
 from harness.space import base, BODY, lay_flat
 
 
 class PortraitLens(unittest.TestCase):
+    def test_profile_pan_and_oversize(self):
+        # A registered image may have space beyond the cropped landmark frame.
+        args = (
+            np.array([500, 600]),
+            np.array([130, 105, 630, 705]),
+            [500, 600],
+            [810, 750],
+        )
+        xy, s = bounded_frame([380, 199], 0.38, *args)
+        np.testing.assert_array_equal(xy, [380, 199])
+        self.assertEqual(s, 0.38)
+        for k in (0.9, 2.1):
+            xy, s = bounded_frame([640, -220], k, *args)
+            low = xy + 0.5 - np.array(args[0]) * s * 0.5 + [130, 105]
+            high = low + np.array(args[0]) * s
+            self.assertTrue((low > 0).all() and (high < args[-1]).all())
+            self.assertEqual(s < k, k > 1)
+        with self.assertRaises(ValueError):
+            bounded_frame([1, 1], -1, *args)
+
     def fixture(self):
         v = lay_flat(base(), 1.72)[:BODY]
         h = 2.0 * v[133, 1]

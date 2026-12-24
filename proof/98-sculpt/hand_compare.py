@@ -1,6 +1,6 @@
 """Same-pose hand detail on loaded masters. Illuminate from both sides."""
 
-from target import HOME
+from target import SUBJECT, HOME
 from inspect_master import open_file, evaluated, render
 from studio import save, board
 from master import AXES
@@ -54,7 +54,7 @@ def compare(left, right, level=None):
             board(
                 [[a[i], b[i], a[i + 1], b[i + 1]]],
                 ["First body", "Articulated fit", "First body", "Articulated fit"],
-                "ORLA     /     E          ·          "
+                f"{SUBJECT.title}          ·          "
                 + ("Open hand" if not i else "Reach and curl")
                 + "     /     Blender readback",
             ),

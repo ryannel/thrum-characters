@@ -30,8 +30,8 @@ def run(labels, titles, tags, name):
         raise ValueError("One caption per model")
     im = board(
         rows,
-        ["E    /    Reference", *text],
-        "ORLA     /     E         ·         Calibrated lens      /      Blender Cycles",
+        ["Reference", *text],
+        f"{SUBJECT.title}         ·         Calibrated lens      /      Blender Cycles",
     )
     save(im, HOME / "review" / (name + ".jpg"), im.width)
 

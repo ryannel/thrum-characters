@@ -5,7 +5,7 @@ import time
 from PIL import Image
 import numpy as np
 import cv2
-from target import read, HOME, FIT, digest, write
+from target import SUBJECT, read, HOME, FIT, digest, write
 from tiles import make_frame
 from studio import save, board
 from bind import load
@@ -131,7 +131,7 @@ def capture(cache, src, sensors, v, q, idx, short, long, level, reuse):
     save(
         board(
             [pics],
-            title="ORLA     /     E           •       High-pass shading residual",
+            title=f"{SUBJECT.title}           •       High-pass shading residual",
             labels=spec["views"],
         ),
         cache / "shading.jpg",

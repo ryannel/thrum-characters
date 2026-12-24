@@ -182,8 +182,8 @@ def action(rig, body, joints):
             key = keys.key_blocks[k]
             key.value = float(value)
             key.keyframe_insert("value", frame=frame, group="Expression")
-    rig.animation_data.action.name = "E - Reach and bend"
-    keys.animation_data.action.name = "E - Look and blink"
+    rig.animation_data.action.name = f"{SUBJECT.stem} - Reach and bend"
+    keys.animation_data.action.name = f"{SUBJECT.stem} - Look and blink"
     bpy.context.scene.frame_set(1)
 
 
