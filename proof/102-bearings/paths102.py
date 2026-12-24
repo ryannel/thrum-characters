@@ -1,7 +1,7 @@
 """Sample a succession of cached, measured correspondences. No registration changes."""
 
 import numpy as np
-from correspond import BASE, PAIRS, EXTRA, sources, read, valid, checksum
+from correspond import BASE, edges, sources, read, valid, checksum
 from matcher102 import ASSETS
 from inspection.dense_match import Field, tracks, pixels
 from dataclasses import dataclass
@@ -24,7 +24,7 @@ class Photos:
         self.name = valid(name)
         self.sources = sources(self.name, extra=extra)
         self.inputs = {k: checksum(p) for k, p in self.sources.items()}
-        self.pairs = (*PAIRS, *EXTRA) if extra else PAIRS
+        self.pairs = edges(self.sources, extra)
         self.fingerprints = {}
         self.sample = None
         self._fields = {}

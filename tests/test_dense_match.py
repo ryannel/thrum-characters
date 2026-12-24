@@ -68,6 +68,9 @@ class Match(unittest.TestCase):
             np.array([[0.5, 1.0], [np.nan, 1.0], [3.1, 2.0]]),
         )
         self.assertAlmostEqual(result[0], 4.5)
+        z = sample(np.zeros((3, 4), dtype="B"), np.array([[2, 2], [4, 2]]))
+        self.assertEqual(z[0], 0.0)
+        self.assertTrue(np.isnan(z[1]))
         self.assertTrue(np.isnan(result[1:]).all())
 
     def test_rigid_incidence(self):

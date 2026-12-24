@@ -34,7 +34,40 @@ EXTRA = (
 REF = ROOT / ".cache/review101/skullcheck3/pairs.json"
 
 
+RELATED = ("aa", "ee", "bite", "labial")
+
+
+def edges(inputs, extra=False):
+    pairs = (*PAIRS, *EXTRA) if extra else PAIRS
+    return tuple((a, b) for a, b in pairs if a in inputs and b in inputs)
+
+
 def sources(subject, *, extra=False):
+    if subject in RELATED:
+        if extra:
+            raise ValueError("Reserved action angles")
+        from face_angles import bearings
+
+        table = read(REF)
+        labels = {}
+        allowed = set(bearings(subject, None, False))
+        for k in ORDER:
+            if k not in allowed:
+                continue
+            bank = table["pairs"][k]["tests"]
+            base = bank["neutral"]
+            record = bank[subject]
+            if (
+                not record["reliable"]
+                or not base["reliable"]
+                or record["fixed_sha"] != base["fixed_sha"]
+                or verify(record["live"])["sha"] != record["live_sha"]
+            ):
+                raise ValueError("Check registered action")
+            labels[k] = photo(record["live"])
+        if not edges(labels):
+            raise ValueError("No compatible pairs")
+        return labels
     if extra and subject == "smile":
         raise ValueError("Reserved smile")
     if subject in ("neutral", "smile"):
@@ -119,7 +152,7 @@ def run(
     weights = None
     for name in subjects:
         inputs = sources(name, extra=extra)
-        for a, b in ((*PAIRS, *EXTRA) if extra else PAIRS)[:count]:
+        for a, b in edges(inputs, extra)[:count]:
             label = "_".join((name, a, b))
             archive = folder / (label + ".npz")
             receipt = archive.with_suffix(".json")

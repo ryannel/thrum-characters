@@ -51,9 +51,9 @@ def render(v, t, part, n, camera, light):
     return image((hit, b, z, normal, c.focal), light=light, base=base)
 
 
-def load_geometry(master, setting, mode, level):
+def load_geometry(master, setting, mode, level, action="smile"):
     info, cal = calibration(setting)
-    _, pose = next(performance(master, ["smile"], level))
+    _, pose = next(performance(master, [action], level))
     if info["actor"].lower() != SUBJECT.stem.lower():
         raise ValueError("Check geometry subject")
     args = dict(
@@ -65,6 +65,8 @@ def load_geometry(master, setting, mode, level):
         mode=mode,
         level=level,
     )
+    if action != "smile":
+        args["action"] = action
     return pose, cal[mode], args
 
 
@@ -76,12 +78,20 @@ def extended(cams):
 
 
 def run(
-    tag, master="contour3", setting="origin2", mode="individual", level=2, neutral=False
+    tag,
+    master="contour3",
+    setting="origin2",
+    mode="individual",
+    level=2,
+    neutral=False,
+    action="smile",
 ):
     begin = monotonic()
     out = BASE / valid(tag)
     out.mkdir()
-    pose, cams, identity = load_geometry(master, setting, mode, level)
+    if neutral and action != "smile":
+        raise ValueError("Choose either neutral or an action")
+    pose, cams, identity = load_geometry(master, setting, mode, level, action)
     v = pose.neutral if neutral else pose.action
     n = directions(v, pose.tri)
     frames = {}
@@ -116,4 +126,7 @@ if __name__ == "__main__":
     cli.add_argument("--mode", default="individual")
     cli.add_argument("--level", type=int, choices=(0, 1, 2), default=2)
     cli.add_argument("--neutral", action="store_true")
+    cli.add_argument(
+        "--action", choices=("smile", "aa", "ee", "bite", "labial"), default="smile"
+    )
     run(**vars(cli.parse_args()))

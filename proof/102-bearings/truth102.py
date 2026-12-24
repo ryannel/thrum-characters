@@ -18,7 +18,7 @@ class Rig:
         meta = read(BASE / valid(src) / "control.json")
         a = meta["identity"]
         pose, cams, identity = load_geometry(
-            a["master"], a["setting"], a["mode"], a["level"]
+            a["master"], a["setting"], a["mode"], a["level"], a.get("action", "smile")
         )
         if a != identity:
             raise ValueError("Check rig calibration")

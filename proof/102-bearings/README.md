@@ -2,6 +2,11 @@
 
 24 December 2026. Can a matcher tell us where one small detail belongs over a large camera turn? The [earlier diagnosis](../101-alignment/SHARED.md) saw the wrong tooth number win on a known arch after camera fitting. [Antigravity](../101-alignment/REVIEW.md) suggested calibrating from a rigid part of the upper head. Conventional features gave [four or fewer matches](../101-alignment/PUPILS.md) between angles. This study tests a denser alternative on exactly known geometry before trusting any photographic discrepancy.
 
+## What survives independent checks
+
+* [Rays across motion](MOTION.md) shows a large disagreement around the lower face across four or more states. Sparse independent texture confirmation keeps this as a warning.
+* [Visible upper teeth](ENAMEL.md) tests the fixed upper arch against exposed oral space in the original frames. It identifies incompatible observations at **two angles** between the smile and two vowels. Which exposure is wrong and whether the smile alone is inconsistent across bearings are separate questions.
+
 ## Put known teeth through the same procedure
 
 Reopen [the saved trial](../101-alignment/CONTOUR.md), evaluate level two at rest and at the smile, hold each mesh still, move the camera and change the illumination. Render at 1024 × 1280. Work in native 2048 × 2560 image coordinates throughout. Six rig views including both obliques. Five existing fit views of the approved smile. The sixth **photographic smile** remains reserved. The neutral sixth angle has already been used for camera calibration. Nessa development only. No rental, new provider job or new reference. $0 additional spend.

@@ -18,6 +18,7 @@ def sample(field, xy):
     """Bilinear interpolation. Return NaN for rays beyond the sampled grid."""
     if field.ndim not in (2, 3) or xy.ndim != 2 or xy.shape[1] != 2:
         raise ValueError("Check interpolation shape")
+    xy = np.asarray(xy, dtype=float)
     h, w = field.shape[:2]
     if min(h, w) < 1:
         raise ValueError("Empty lattice")
