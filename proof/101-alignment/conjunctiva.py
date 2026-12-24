@@ -43,12 +43,14 @@ def contact_zone(n, quads, rows, strength, width):
     return base
 
 
-def setup(body, params, gap, chord, until):
+def setup(body, params, gap, chord, until, travel=1.0, diffusion=0):
     """Shrink the air pocket. Slide along the evaluated ellipsoid as the
     pupil turns. Reduce influence before lid closure and on coarse polygons.
     """
     if (
         LAYER in body.modifiers
+        or not 0 <= diffusion <= 24
+        or not 0 < travel <= 1.0
         or not 0 < gap < 1
         or not 0 <= chord < 5
         or not 0.23 < until <= 1.0
@@ -57,7 +59,9 @@ def setup(body, params, gap, chord, until):
     g = Network(body, LAYER)
     obj = g.source.outputs[0]
     gain = g.knob(
-        "Contact", 1.0, "Fraction of the estimated closure. Values above one saturate."
+        "Contact",
+        travel,
+        "Fraction of the estimated closure. Values above one saturate.",
     )
     floor = g.knob(
         "Film in mm", gap, "Minimum residual space between points and the globe."
@@ -119,16 +123,41 @@ def setup(body, params, gap, chord, until):
     d = g.node("ShaderNodeVectorMath", 11.0, 5.6, operation="SCALE")
     g.plug(delta.outputs[0], d.inputs[0])
     g.plug(f, d.inputs["Scale"])
-    offset = g.node("GeometryNodeSetPosition", 12.3, 6.6)
+    move = d.outputs[0]
+    if diffusion:
+        # Spread the displacement, not the positions or sculpted detail.
+        # With twice the spatial resolution the same diffusion length
+        # takes four times as many steps.
+        depth = g.op(
+            "MULTIPLY",
+            size.outputs["Face Count"],
+            diffusion / (len(body.data.polygons) * 256.0),
+            9.45,
+            -2,
+            "Contact footprint",
+        )
+        rounds = g.op("ROUND", depth, 0.0, 10.65, -2, "Dense steps")
+        blur = g.node(
+            "GeometryNodeBlurAttribute",
+            12.35,
+            5.6,
+            data_type="FLOAT_VECTOR",
+            label="Share travel",
+        )
+        g.plug(rounds, blur.inputs["Iterations"])
+        g.plug(move, blur.inputs["Value"])
+        g.plug(1.0, blur.inputs["Weight"])
+        move = blur.outputs["Value"]
+    offset = g.node("GeometryNodeSetPosition", 13.7, 6.6)
     g.plug(obj, offset.inputs[0])
     g.plug(enable, offset.inputs["Selection"])
-    g.plug(d.outputs[0], offset.inputs["Offset"])
+    g.plug(move, offset.inputs["Offset"])
     g.plug(offset.outputs[0], g.dest.inputs[0])
-    g.dest.location = (13.6 * 196, 6.6 * 186)
+    g.dest.location = (15.1 * 196, 6.6 * 186)
     body.data.update()
 
 
-def run(master, label, strength, width, gap, chord, until):
+def run(master, label, strength, width, gap, chord, until, travel=1.0, diffusion=0):
     tic = monotonic()
     cfg, src, out = prepare(master, label, "conjunctiva")
     rec, opts, raw, _ = load_recipe(master)
@@ -139,7 +168,7 @@ def run(master, label, strength, width, gap, chord, until):
             params[side] = contact_zone(
                 len(body.data.vertices), raw["q"], bank[side + "rings"], strength, width
             )
-    setup(body, params, gap, chord, until)
+    setup(body, params, gap, chord, until, travel, diffusion)
     bpy.context.scene.frame_set(1)
     bpy.context.view_layer.update()
     out.mkdir()
@@ -154,6 +183,8 @@ def run(master, label, strength, width, gap, chord, until):
         gap=gap,
         chord=chord,
         until=until,
+        travel=travel,
+        diffusion=diffusion,
         seconds=round(monotonic() - tic, 2),
     )
     write(out / "master.json", dict(cfg, sha256=digest(file), conjunctiva=stats))
@@ -170,4 +201,6 @@ if __name__ == "__main__":
     cli.add_argument("--gap", type=float, default=0.014)
     cli.add_argument("--chord", type=float, default=0.42)
     cli.add_argument("--until", type=float, default=0.74)
+    cli.add_argument("--travel", type=float, default=1.0)
+    cli.add_argument("--diffusion", type=int, default=0)
     run(**vars(cli.parse_args()))

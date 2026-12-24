@@ -46,3 +46,33 @@ done
 ```
 
 Run [resolution and interval checks](RESOLUTION.md) on any promotion candidate. Costs on this machine for the first slide were 3.67 s to build, 16.8 s for ray labels, 18.83 s for photographs and 26.71 s for the two Cycles renders. Zero new paid work. Nessa only. This is development.
+
+## Full-resolution failure and layer stress
+
+The second slide failed despite all 50 static combinations and 2,640 lower-resolution gaze cases clearing. The complete level 0–4 passage on `glideeye2` took 1,397 s. At level four the original fixed diagonal crossed at frames 38, 39, 99 and 118. Swept checks also failed on 37, 40, 100 and 119. The live diagonal missed all of these. Right eyelid parents 853, 857, 888 and 892 were involved. These indices locate this failure. They are never inputs to the solution.
+
+`layer_strain.py` reopens one candidate, makes the same gesture with identical bones and keys twice, and switches off only the named modifier for the control. Keep the four vertices of every evaluated skin quad. Test all four oriented triangles so either diagonal can reveal a problem. Find the smallest and largest principal tangent stretches, area ratios and normal reversals relative to the unslid skin in the *same* pose. Count affected area just once per quad. Store numeric extremes, parents and corners in `layers.json`. A short stretch below 0.25, long above 3 or normal past 90° is a failure for an incremental slide. Short below 0.5 or long above 2 warrants inspection. This diagnostic cannot be applied to a large skeletal rotation as though it were a small edit. A fully inactive layer cannot clear its gate.
+
+Limiting slide travel to 72% left 1.54 mm² exposed in the right turn and made one photographic check worse. More rim weight with 70% travel left 1.35 mm² and two worse. Instead diffuse the **displacement** over adjacent vertices before applying it to the active patch. Keep the original skin and its detail. Set diffusion iterations by face count, rounded, so doubling resolution gives roughly four times the steps.
+
+| Variant | Shortest / longest at level four | Right / left turn risk mm² | Finding |
+|---|---:|---:|---|
+| Second slide | 0.00028 / 2.55 | 0.10 / 0.32 | Local reversals, swept contacts |
+| Eight iterations at level four, 96.5% travel | 0.446 / 2.15 | 0.16 / 0.35 | Clear contact sweep, some very compressed triangles |
+| Sixteen iterations at level four, 96.3% travel | 0.578 / 2.07 | 0.16 / 0.37 | Lower strain in the same windows |
+
+Extremes here are for the ten zero-based frames in the command below, both eyes, both diagonals. Reproduce the second and later slides using fresh copy names. The original second-slide diagnostic incorrectly wrote a boolean stop flag in the action field. Its frame indices and vertex measurements were correct. The script now writes the action name. The ten-frame comparisons took 77, 102 and 84 seconds. The solver did not use a list of failed frames or select a different setting for one eye.
+
+[Eight-step socket](http://127.0.0.1:5301/?study=seeorbitg6&case=smile%2FRight) · [Sixteen-step socket](http://127.0.0.1:5301/?study=seeorbitg7&case=smile%2FRight) · [Photo cross-check](http://127.0.0.1:5301/?study=seereyeg7&case=smile%2Ffront). Both retained eight improvements, 124 stable and 93 unmeasured versus the starting eye in the photographic assessment. Both still have 36 of 96 suspect exposure areas above 0.65 mm², down from 64. The eight-step master `glideeye6` cleared the 2,640 gaze cases, 50 static gates (101.72 s), level-two film (163.98 s) and the complete 650 frames and 645 linear intervals at levels 0 through 4 (1,571.88 s). These numbers cover contact, not appearance or anatomical fidelity. The sixteen-step master `glideeye7` cleared 50 static cases in 87.34 s and the six-frame high-resolution contact window in 51.73 s. Keep the longer tests separate. No new spend.
+
+```sh
+$p -m unittest tests/test_layer.py tests/test_eye_depth.py tests/test_contact_sites.py
+$p $s/conjunctiva.py bankrest slide6 --strength .46 --width 5.8 --until .94 --travel .965 --diffusion 8
+$p $s/conjunctiva.py bankrest slide7 --strength .46 --width 5.8 --until .94 --travel .963 --diffusion 16
+for k in slide2 slide6 slide7
+do
+  $p $s/layer_strain.py "$k" "stress$k" --levels 4 --frames 17 36 37 38 39 40 41 99 100 101
+done
+$p $s/layer_strain.py slide7 wholelayer --levels 4 --gate
+$p $s/intervals.py slide7 allfive --levels 1 2 0 3 4 --gate
+```
