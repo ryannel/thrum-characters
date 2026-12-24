@@ -8,7 +8,7 @@ from scipy import sparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))
 
-from harness.motion_guard import restore, Site
+from harness.motion_guard import restore, Site, coupled_site
 from harness.profile_anchor import elastic_shift, register, consensus
 
 
@@ -70,6 +70,25 @@ class Motion(unittest.TestCase):
             restore([site], d[:2])
         with self.assertRaises(ValueError):
             restore([site], d, times=(0, 1))
+
+    def test_coupled_measured_pose(self):
+        a = np.array([[-1, -1, 0], [1, -1, 0], [0, 2, 0]], float)
+        rest = np.vstack((a + [0.0, 0.0, 0.23], a))
+        A = sparse.vstack((sparse.eye(3), sparse.csr_matrix((3, 3))), format="csr")
+        site = Site(rest, A, np.arange(6).reshape(2, 3))
+        bias = np.zeros_like(rest)
+        bias[0, 2] = -0.46
+        joint = coupled_site(site, [0.5, 1, 0], bias)
+        d, report = restore([joint], np.zeros((9, 3)))
+        self.assertGreater(report["pairs"][0], 0)
+        self.assertEqual(report["pairs"][-1], 0)
+        np.testing.assert_allclose(d[:3] * 2, d[3:6], atol=5e-7)
+        np.testing.assert_array_equal(d[6:], 0)
+        self.assertGreater((rest + bias + joint.operator @ d)[0, 2], 0)
+        with self.assertRaises(ValueError):
+            coupled_site(site, [0.0, 0.0], bias)
+        with self.assertRaises(ValueError):
+            restore([coupled_site(site, [1.0], bias[:-1])], d[:3])
 
     def test_bad_origin(self):
         p = np.array(

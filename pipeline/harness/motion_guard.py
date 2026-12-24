@@ -20,6 +20,8 @@ class Site:
     rest: np.ndarray
     operator: sparse.csr_matrix
     triangles: np.ndarray
+    # Residual measured after applying modifiers in the destination rig.
+    bias: np.ndarray | None = None
 
     def check(self, delta):
         if (
@@ -27,6 +29,13 @@ class Site:
             or delta.shape != (self.operator.shape[1], 3)
             or not np.isfinite(self.rest).all()
             or not np.isfinite(self.operator.data).all()
+            or (
+                self.bias is not None
+                and (
+                    self.bias.shape != self.rest.shape
+                    or not np.isfinite(self.bias).all()
+                )
+            )
         ):
             raise ValueError("Check surface motion basis")
 
@@ -81,7 +90,10 @@ def restore(
         active = 0
         for site in sites:
             p, A, tri = site.rest, site.operator, site.triangles
-            move = A @ (delta + dx)
+            baseline = A @ delta
+            if site.bias is not None:
+                baseline += site.bias
+            move = baseline + A @ dx
             for t in times:
                 state = p + t * move
                 hit = crossings(state * 0.001, tri)
@@ -94,7 +106,7 @@ def restore(
                 directions = axis.repeat(9, axis=0)
                 c = A[x] - A[y]
                 goal = (margin - dot(p[x] - p[y], directions)) / t - dot(
-                    c @ delta, directions
+                    baseline[x] - baseline[y], directions
                 )
                 lin.add(c, directions, goal, 1200.0)
         report.append(active)
@@ -128,3 +140,19 @@ def restore(
         if not np.isfinite(peak) or peak > maximum:
             raise ValueError(f"Unstable change {peak} mm")
     raise ValueError(f"Motion still intersects {report}")
+
+
+def coupled_site(site, weights, neutral_motion):
+    """Expose one measured pose to a block of shared control adjustments.
+
+    The baseline is the measured displacement, including jaw, modifier and
+    other interactions. The local derivative is repeated in channel order.
+    """
+    w = np.asarray(weights, dtype=float)
+    if w.ndim != 1 or not np.isfinite(w).all() or not w.any():
+        raise ValueError("Check pose mixture")
+    operator = sparse.hstack(
+        [site.operator * x if x else sparse.csr_matrix(site.operator.shape) for x in w],
+        format="csr",
+    )
+    return Site(site.rest, operator, site.triangles, neutral_motion)

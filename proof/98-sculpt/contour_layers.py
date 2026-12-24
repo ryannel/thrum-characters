@@ -120,6 +120,7 @@ def run(
     membrane,
     bend,
     cap,
+    strain=0.0,
 ):
     start = time.monotonic()
     report = dict(options=locals().copy())
@@ -161,6 +162,10 @@ def run(
     samples = combine(cache, views, weight)
     field = gradients(v, q, samples)
     motion = field.solve(free, radius * 0.001, membrane, bend, scale, cap * 0.001)
+    if strain:
+        from harness.relieffit import bounded_relief
+
+        motion, report["strain"] = bounded_relief(v, q, motion, strain)
     d = np.linalg.norm(motion, axis=1) * 1e3
     r = ratio(v, v + motion, all_halves(q))
     count = len(crossings(v + motion, triangles(q)))
@@ -203,6 +208,7 @@ if __name__ == "__main__":
         membrane=0.037,
         bend=0.005,
         cap=2.8,
+        strain=0.0,
     ).items():
         cli.add_argument("--" + key, type=float, default=value)
     run(**vars(cli.parse_args()))

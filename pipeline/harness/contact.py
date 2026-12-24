@@ -90,7 +90,59 @@ def relax(v, q, limit=15, protected=None, trace=False):
     return cur, history
 
 
-def smooth_skin(v, q, w, names, sigma=0.026, influences=4):
+def budget_skin(x, influences=4, reduction="hard"):
+    """Keep up to k influences in the portable cage.
+
+    With falloff, subtract the first excluded weight before normalising.
+    A bone enters or leaves the active set at zero, even when two very
+    close points lie on opposite sides of a ranking change. Shrinkage
+    is shared by the remaining bones. Keep the historical hard cut
+    available for comparison with published studies.
+    """
+    if reduction not in ("hard", "falloff", "compact", "taper"):
+        raise ValueError(f"Unknown weight reduction {reduction}")
+    if influences < 0:
+        raise ValueError("A skin influence budget must be non-negative")
+    x = np.maximum(x, 0.0)
+    if not np.all(np.isfinite(x)) or np.any(x.max(axis=1) <= 0):
+        raise ValueError("Every vertex needs at least one finite positive weight")
+    if 0 < influences < x.shape[1]:
+        if reduction in ("falloff", "compact", "taper"):
+            cutoff = np.partition(x, -influences - 1, axis=1)[:, -influences - 1]
+            if reduction == "compact":
+                # Suppress the very long tails of diffusion. Keep at least
+                # half the strongest weight when setting this lower bound.
+                cutoff = np.maximum(cutoff, np.minimum(0.012, 0.5 * x.max(1)))
+            y = np.maximum(x - cutoff[:, None], 0.0)
+            if reduction == "compact":
+                # Smooth onset with zero derivative at the edge of support.
+                y = y * y / (y + 0.008)
+            if reduction == "taper":
+                # Keep the full set of strong influences at mobile folds.
+                # Truncate the diffused tails and ease the transition.
+                t = np.clip((y - 0.002) / 0.012, 0.0, 1.0)
+                y *= t * t * (3 - 2 * t)
+            # If the largest k+1 weights all tie no continuous k-sparse
+            # choice exists. Pick the first k maxima in bone order.
+            tied = y.max(axis=1) == 0
+            if np.any(tied):
+                take = np.argsort(-x[tied], axis=1, kind="stable")[:, :influences]
+                y[np.flatnonzero(tied)[:, None], take] = 1.0
+            x = y
+        else:
+            take = np.argpartition(-x, influences - 1, axis=1)[:, :influences]
+            active = np.zeros_like(x, dtype=bool)
+            np.put_along_axis(active, take, True, axis=1)
+            x[~active] = 0.0
+    if reduction == "hard":
+        x[x < 0.0008] = 0.0
+    norm = x.sum(axis=1, keepdims=True)
+    if np.any(norm <= 0):
+        raise ValueError("Skin reduction removed every weight at a vertex")
+    return x / norm
+
+
+def smooth_skin(v, q, w, names, sigma=0.026, influences=4, reduction="hard"):
     """Geodesic diffusion, shorter radius at small articulations. Preserve convex weights."""
     a, b, d = adjacency(q, len(v))
     area = surface_spacing(d, v)
@@ -123,11 +175,4 @@ def smooth_skin(v, q, w, names, sigma=0.026, influences=4):
     pin = area / (w @ radii) ** 2
     lu = splu((L + sparse.diags(pin)).tocsc())
     x = lu.solve(w * pin[:, None])
-    x = np.maximum(x, 0.0)
-    if influences:
-        take = np.argpartition(-x, influences - 1, axis=1)[:, :influences]
-        active = np.zeros_like(x, dtype=bool)
-        np.put_along_axis(active, take, True, axis=1)
-        x[~active] = 0.0
-    x[x < 0.0008] = 0.0
-    return x / x.sum(1, keepdims=True)
+    return budget_skin(x, influences, reduction)

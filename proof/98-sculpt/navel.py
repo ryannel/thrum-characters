@@ -4,7 +4,7 @@ import argparse
 import time
 import numpy as np
 import cv2
-from target import read, HOME, write, digest
+from target import SUBJECT, read, HOME, write, digest
 from tiles import make_frame
 from studio import save, board, image
 from bind import load
@@ -75,7 +75,7 @@ def estimate(rgb, pitch):
     )
 
 
-def crops(v, index):
+def crops(v, index, radius_mm=37):
     fit, x = load()
     all_views = {}
     bank = read(HOME / "lock.json")
@@ -87,13 +87,50 @@ def crops(v, index):
         factor = np.array(original.size) / s.view.size
         pos = (s.view.raw(v[[index]], s.cam)[0, :2] + 0.5) * factor - 0.5
         pitch = s.view.pitch * 1000 / float(factor.mean())
-        pad = round(37 / pitch)
+        pad = round(radius_mm / pitch)
         lo = np.rint(pos - pad).astype(int)
         box = (*lo, *(lo + 2 * pad))
         rgb = original.crop(box)
         lens = camera(s.view, box, original.size, rgb.size[::-1])
         all_views[key] = (lens, s.cam, rgb)
     return all_views
+
+
+def registered_site(v, index, views):
+    """Select an anatomical site with support in at least two fitted cameras."""
+    from raster import sample
+
+    delta = v - v[index]
+    # The body template provides a coarse location. Allow a larger vertical
+    # discrepancy within the continuous abdominal surface.
+    distance = np.sum((delta / [0.026, 0.058, 0.042]) ** 2, axis=1)
+    ids = np.flatnonzero(distance < 1)
+    scores = []
+    for key in VIEWS:
+        cam, pose, rgb = views[key]
+        y = luminance(rgb)
+        pitch = cam.pitch * 1000
+        high = cv2.GaussianBlur(y, (0, 0), 0.65 / pitch)
+        low = cv2.GaussianBlur(y, (0, 0), 5.2 / pitch)
+        # A crease darkens and then brightens across its short axis.
+        # A one-sided intensity step has a very different signature.
+        r = int(round(7 / pitch))
+        trough = np.minimum(np.roll(high, r, 1), np.roll(high, -r, 1)) - high
+        feature = cv2.GaussianBlur(
+            np.clip(np.minimum(low - high, trough), 0, 0.66), (0, 0), 2.8 / pitch
+        )
+        scores.append(sample(feature, cam.raw(v[ids], pose)[:, :2]))
+    values = np.sort(np.array(scores), axis=0)
+    # Reject isolated dark edges, prefer points with a third observation.
+    evidence = values[-2] + 0.6 * values[0] + 0.15 * values[-1]
+    pick = int(np.argmax(evidence / (1 + distance[ids] * 0.60)))
+    if values[-2, pick] < 0.034:
+        raise ValueError("Insufficient independent support for the central fold")
+    found = int(ids[pick])
+    return found, dict(
+        offset_mm=(delta[found] * 1000).round(3).tolist(),
+        scores=np.array(scores)[:, pick].round(5).tolist(),
+    )
 
 
 def basis(x, y):
@@ -166,22 +203,32 @@ def evidence(views, grids, q, out):
             )
 
         reference = darkness(rgb)
-        for surface in grids:
+        for i, surface in enumerate(grids):
             buf = draw((surface, triangles(q), normals(surface, q)), cam, c)
             im = image(buf, light=-14, up=46)
             images.append(im)
             a = darkness(im)
-            shift = centre(rgb, pitch) - centre(im, pitch)
-            shifts.append(shift.round(4).tolist())
-            offset = cv2.warpAffine(
-                a, np.c_[np.eye(2), shift / pitch], (a.shape[1], a.shape[0])
-            )
-            aligned.append(
-                float(
-                    np.sum(reference * offset)
-                    / (np.linalg.norm(reference) * np.linalg.norm(offset) + 1e-10)
+            ref_centre = centre(rgb, pitch)
+            try:
+                shift = ref_centre - centre(im, pitch)
+            except ValueError:
+                if i:
+                    raise
+                # A flat baseline has no measurable shift. Score raw contrast
+                # and leave alignment unobserved, never default to perfect.
+                shifts.append(None)
+                aligned.append(None)
+            else:
+                shifts.append(shift.round(4).tolist())
+                offset = cv2.warpAffine(
+                    a, np.c_[np.eye(2), shift / pitch], (a.shape[1], a.shape[0])
                 )
-            )
+                aligned.append(
+                    float(
+                        np.sum(reference * offset)
+                        / (np.linalg.norm(reference) * np.linalg.norm(offset) + 1e-10)
+                    )
+                )
             score.append(
                 float(
                     np.sum(reference * a)
@@ -193,7 +240,7 @@ def evidence(views, grids, q, out):
     save(
         board(
             rows,
-            title="E     /     Abdominal surface      •      fixed lens",
+            title=f"{SUBJECT.title}     /     Abdominal surface      •      fixed lens",
             labels=["Reference", "Prior", "Pocket and lip"],
         ),
         out / "arch.jpg",
@@ -251,7 +298,7 @@ def recenter(views, arc, make, q, iterations):
     return current(), trace
 
 
-def run(source, label, depth, rim, pinch, mix, iterations):
+def run(source, label, depth, rim, pinch, mix, iterations, register=False):
     opts = locals().copy()
     t0 = time.monotonic()
     src = HOME / source
@@ -262,6 +309,10 @@ def run(source, label, depth, rim, pinch, mix, iterations):
     layer = dict(np.load(src / "level3.npz"))
     index = seed()
     world = limit(layer["v"], layer["q"])
+    site = None
+    if register:
+        index, site = registered_site(world, index, crops(world, index, 74))
+        print("site", site, flush=True)
     views = crops(world, index)
     lens, cam, rgb = views["front"]
     arc = estimate(rgb, lens.pitch * 1000)
@@ -296,6 +347,7 @@ def run(source, label, depth, rim, pinch, mix, iterations):
     scores = evidence(views, [start, after], q, dest)
     report = dict(
         options=opts,
+        site=site,
         observed=arc,
         refined=fitted,
         trace=steps,
@@ -328,6 +380,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser()
     cli.add_argument("--source", default="photo7")
     cli.add_argument("--label", required=True)
+    cli.add_argument("--register", action="store_true")
     cli.add_argument("--iterations", type=int, default=3)
     for k, v in dict(depth=1.0, rim=1.0, pinch=0.28, mix=1.0).items():
         cli.add_argument("--" + k, type=float, default=v)

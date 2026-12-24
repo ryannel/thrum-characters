@@ -216,13 +216,15 @@ def stage(body, rig, source):
     )
 
 
-def reskin(body, space, v, q, amount, planted=False):
+def reskin(body, space, v, q, amount, planted=False, reduction="hard"):
     from harness.contact import smooth_skin
 
     if not amount and not planted:
         return space.skin
     weights = (
-        smooth_skin(v, q, space.skin, space.bones[:-2], amount * 0.001)
+        smooth_skin(
+            v, q, space.skin, space.bones[:-2], amount * 0.001, reduction=reduction
+        )
         if amount
         else space.skin
     )
@@ -301,6 +303,7 @@ def build(
     strain=0.0,
     sample=1,
     clearance=False,
+    reduction="hard",
 ):
     if strain and (sample > levels or not correctives or dual):
         raise ValueError(
@@ -337,7 +340,9 @@ def build(
     if (folder / "face.npz").is_file():
         with np.load(folder / "face.npz") as bank:
             set_deltas(body, v, bank)
-    weights = reskin(body, fit.space, v, q, sigma, planted="ground" in data)
+    weights = reskin(
+        body, fit.space, v, q, sigma, planted="ground" in data, reduction=reduction
+    )
     body.modifiers["Deformation"].use_deform_preserve_volume = dual
     rest = st.space.geometry(st.mix[0, 2:])
     has_jaw = (folder / "oral.npz").is_file()
@@ -430,6 +435,14 @@ def build(
             sha256=digest(path),
             triangles=len(actual) * 2 - 4,
             multires=result,
+            skin=dict(
+                sigma_mm=sigma,
+                reduction=reduction,
+                dual=dual,
+                strain=strain,
+                sample=sample,
+                radius_mm=correctives,
+            ),
             seconds=round(time.monotonic() - started, 3),
         ),
     )
@@ -445,6 +458,9 @@ if __name__ == "__main__":
     cli.add_argument("--dual", action="store_true")
     cli.add_argument("--correctives", type=float, default=0.0)
     cli.add_argument("--strain", type=float, default=0.0)
+    cli.add_argument(
+        "--reduction", choices=("hard", "falloff", "compact", "taper"), default="hard"
+    )
     cli.add_argument("--clearance", action="store_true")
     cli.add_argument("--sample", choices=[1, 2], type=int, default=1)
     args = cli.parse_args()

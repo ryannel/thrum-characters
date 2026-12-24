@@ -64,6 +64,58 @@ PHASES = {
         "perform.py --label sight --level 3 --full",
         "sweep.py --label sight --level 1",
     ),
+    "trunk": (
+        "tiles.py normal --views front rear left45 right45 left right",
+        "tiles.py pointmap --views front rear left45 right45 left right",
+        "contour_layers.py --source guardedeyes --label bounded4 --cache six --weight 1.25 --radius 10 --scale 1.68 --membrane .017 --bend .003 --cap 2.8 --strain .28",
+        "shading.py --source bounded4 --label shaded7 --cache strata --show --scale .55 --cavity 51 --area joints --power 1.65 --consensus .84 --tension .052",
+        "navel.py --label abdomen --source shaded7 --depth .65 --rim .68 --pinch .14 --mix .87 --register",
+        "hinges.py --label peaks --measure",
+    ),
+    "feet": (
+        "finish.py --source abdomen --label levelled --levels 4 --amount 1.18 --fold creaseSafe",
+        "soles.py --source levelled --label soles2",
+        "distal.py --label moon6 --source levelled --seed soles2 --align",
+        "soles.py --source levelled --label soles8 --level 2 --steps 19 --plant 4 --gap 1.65 --margin .12 --desired .51 --anchors moon6 --weight 6.8 --border 2.45 --slope 1.8 --relative --smooth 2.5",
+        "foot_layers.py --label plated --levels 4 --dome",
+    ),
+    "proposals": (
+        "prior.py lower lowerBack lowerTurn",
+        "anatomical_bank.py --source plated --label public2",
+        "anatomical_evidence.py --source plated --label litinput",
+        "anatomical_blend.py --label spectrum7 --width 18 --radius 26 --noise .008 --power 1.65 --bias .17 --upper 1.2 --cavity 58",
+        "patch_stack.py --label indicated --patch spectrum7 --key supported --index trial",
+        "regional_solid.py --label shank",
+        "regional_solid.py --label shankGuard --solids shank --width 31 --denoise 5.5 --cap 3.5",
+        "patch_stack.py --label united --patch shankGuard --key together --index trial",
+        "cartilage.py --label ventricle --search 122",
+    ),
+    "skin": (
+        "patch_stack.py --label atrium --patch ventricle --key estimate --index trial",
+        "@balance100.py --source atrium --label balanced --slope .32 --curvature .14",
+        "master.py --source balanced --label stonebase --levels 4 --sigma 30 --correctives 95 --strain 38 --reduction taper --clearance",
+        "order.py --source stonebase --label stonecage",
+        "fold_layer.py --source balanced --label stone --master stonecage --observed peaks --resolution .9 --gain .82 --response 1.24",
+        "inspect_master.py --label stone",
+    ),
+    "articulation": (
+        "@combinations100.py --label togetherD --keys jawOpen mouthFunnel noseSneerLeft",
+        "@rekey100.py --master stone --layer togetherD --label testedd",
+    ),
+    "exercise": (
+        "perform.py --label testedd --level 0 --full",
+        "perform.py --label testedd --level 1 --full",
+        "perform.py --label testedd --level 2 --full",
+        "perform.py --label testedd --level 3 --full",
+        "perform.py --label testedd --level 4 --full",
+        "sweep.py --label stone --level 1",
+        "sweep.py --label stone --level 2",
+        "sweep.py --label stone --level 3",
+        "sweep.py --label stone --level 4 --step 6",
+        "plant_check.py --label stone --level 2 --step 1",
+        "plant_check.py --label stone --level 4 --step 72",
+        "fold_check.py --label stone --level 4",
+    ),
 }
 
 
@@ -131,6 +183,7 @@ if __name__ == "__main__":
     cli.add_argument("--subject", default="nessa")
     cli.add_argument(
         "--run",
+        dest="execute",
         action="store_true",
         help="Write derived files in the selected private study",
     )

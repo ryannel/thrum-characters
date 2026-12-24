@@ -8,7 +8,7 @@ import argparse
 import time
 import numpy as np
 from bind import TurnFit, rig, cameras
-from target import HOME, FIT, digest, write, read
+from target import SUBJECT, HOME, FIT, digest, write, read
 from continuous import broad_only, coverage
 from volume import align, support
 from prior import generated
@@ -242,7 +242,7 @@ def run(
         board(
             rows,
             list(methods),
-            title="ORLA     /     E           •       Available to fit     /     "
+            title=f"{SUBJECT.title}           •       Available to fit     /     "
             + "   ".join(o.view.name for o in obs),
         ),
         out / (tag + ".jpg"),

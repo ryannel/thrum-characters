@@ -93,7 +93,13 @@ def run(label, level, frames):
                 sel = ids[valid]
                 factor = mag[sel] / neutral[sel]
                 if not len(sel):
-                    raise ValueError(f"No measured motion on {k} {side}")
+                    chart = cfg["charts"][f"{side}/{k}"]
+                    if chart["traces"] or any(chart["range_mm"]):
+                        raise ValueError(f"No measured motion on {k} {side}")
+                    # An unsupported camera side must be reported explicitly.
+                    # Never invent a crease or count it as a tested response.
+                    info["sides"][side] = dict(count=0, ratio=None, reason="no traces")
+                    continue
                 delta = abs(mag[sel] - neutral[sel])
                 info["sides"][side] = dict(
                     count=int(len(sel)),
@@ -125,7 +131,10 @@ def run(label, level, frames):
             round(row["max_mm"], 4),
             round(leak, 6),
             {
-                k: [round(s["ratio"], 3) for s in a["sides"].values()]
+                k: [
+                    round(s["ratio"], 3) if s["count"] else None
+                    for s in a["sides"].values()
+                ]
                 for k, a in row["parts"].items()
             },
             flush=True,

@@ -5,7 +5,7 @@ import time
 import numpy as np
 from PIL import Image
 import cv2
-from target import read, HOME, write, digest
+from target import SUBJECT, read, HOME, write, digest
 from tiles import make_frame
 from studio import save, board
 from bind import load
@@ -111,7 +111,7 @@ def measure(label, early_clip=False):
         board(
             rows,
             labels=["Front", "Selected", "Rear", "Selected"],
-            title="ORLA     /     E         •        Observed traces     /     native image",
+            title=f"{SUBJECT.title}         •        Observed traces     /     native image",
         ),
         out / "registration.jpg",
         w=1980,
@@ -225,7 +225,9 @@ def display(before, after, q, rig, dest, tag):
         save(
             board(
                 tiles,
-                title="ORLA   /   E       " + name + "      •      geometric relief",
+                title=f"{SUBJECT.title}       "
+                + name
+                + "      •      geometric relief",
                 labels=["Base", "Fold layer"],
             ),
             dest / f"{tag}-{name}.jpg",

@@ -99,3 +99,85 @@ class GradientField:
         out[active] = spsolve(mat.tocsc(), rhs)
         out = limit * np.tanh(amplitude * out / limit)
         return self.axis * (out * ramp(0.0, 0.5, free))[:, None]
+
+
+def bounded_relief(v, q, motion, budget=0.28, rounds=30, check=None):
+    """Retreat locally at large displacement gradients or self intersections.
+
+    Use material distances, not projected edge lengths. On either triangle
+    split, ||d(delta)/dx||_2 <= b bounds every in-plane stretch by 1 +/- b
+    through the entire additive edit. Contacts are tested at the endpoint.
+    No photograph, region label, or subject-specific parameter is needed.
+    """
+    from harness.elastic import all_halves, jacobian, stretches
+    from harness.contact import crossings
+
+    if not 0 < budget < 1 or motion.shape != v.shape or not np.isfinite(motion).all():
+        raise ValueError("Check displacement and strain budget")
+    test = crossings if check is None else check
+    t = all_halves(q)
+    f = triangles(q)
+    J, _ = jacobian(v, t)
+    D = abs(adjacency(q, len(v))[2])
+    A = D.T @ D
+    scale = np.maximum(1, np.asarray(A.sum(1)).ravel())
+    gain = np.ones(len(v))
+    trace = []
+    for _ in range(rounds):
+        d = motion * gain[:, None]
+        high = stretches(J @ d)[1]
+        bad = high > budget
+        pairs = test(v + d, f) if not bad.any() else None
+        trace.append(
+            dict(
+                slope=float(high.max()),
+                high=int(bad.sum()),
+                pairs=None if pairs is None else len(pairs),
+            )
+        )
+        if not bad.any() and not len(pairs):
+            return d, dict(
+                changed=int((gain < 0.999).sum()),
+                minimum=float(gain.min()),
+                history=trace,
+            )
+        drag = np.ones(len(v))
+        if bad.any():
+            np.minimum.at(
+                drag,
+                t[bad].ravel(),
+                np.clip(0.84 * budget / high[bad], 0.15, 0.66).repeat(3),
+            )
+        else:
+            drag[f[pairs].ravel()] = 0.5
+        # A regular taper prevents introducing a sharp step one ring away.
+        for _ in range(7):
+            drag = np.minimum(drag, (A @ drag) / scale)
+        gain *= drag
+    raise ValueError(f"Unable to bound displacement within {rounds} iterations")
+
+
+def curvature_gain(v, q, d, radius_fraction):
+    """Keep offsets small relative to the curvature radius of a skin fold.
+
+    A normal offset of radius 1/k collapses an osculating circle. Estimate
+    the maximum normal derivative on both triangulations, then diffuse a
+    local upper bound into neighbouring material. A flat patch is unchanged.
+    """
+    from harness.elastic import all_halves, jacobian, stretches
+
+    if not 0 < radius_fraction < 1:
+        raise ValueError("Check offset to curvature radius ratio")
+    t = all_halves(q)
+    J, _ = jacobian(v, t)
+    curvature = stretches(J @ normals(v, q))[1]
+    k = np.zeros(len(v))
+    np.maximum.at(k, t.ravel(), curvature.repeat(3))
+    risk = k * np.linalg.norm(d, axis=1)
+    gain = np.minimum(1, radius_fraction / np.maximum(risk, 1e-10))
+    D = abs(adjacency(q, len(v))[2])
+    A = D.T @ D
+    scale = np.maximum(1, np.asarray(A.sum(1)).ravel())
+    for _ in range(8):
+        gain = np.minimum(gain, (A @ gain) / scale)
+    return gain

@@ -2,7 +2,7 @@
 
 import argparse
 import numpy as np
-from target import HOME, write
+from target import SUBJECT, HOME, write
 from inspect_master import evaluated, open_file, render
 from studio import save, board
 from quality import strains, zones
@@ -75,7 +75,7 @@ def review(labels, name, sources=(), level=1):
         board(
             groups,
             ["Bind", "Reach", "Reverse reach", "Bend", "Knee"],
-            "ORLA     /     E        ·        " + "     /     ".join(labels),
+            f"{SUBJECT.title}        ·        " + "     /     ".join(labels),
         ),
         out / (name + ".jpg"),
         2080,
