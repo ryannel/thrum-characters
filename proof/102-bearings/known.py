@@ -28,8 +28,8 @@ def front(v, t, cam):
     return raster(cam.project(v), t, *[int(j) for j in cam.size])
 
 
-def render(v, t, part, n, camera, light):
-    c = scaled(camera, 2)
+def render(v, t, part, n, camera, light, *, divisor=2):
+    c = scaled(camera, divisor)
     hit, b, z = front(v, t, c)
     visible = hit >= 0
     normal = unit(interp(n, t, hit, b) @ c.R.T.astype("f")).astype("f")

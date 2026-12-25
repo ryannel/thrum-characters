@@ -57,6 +57,12 @@ Use observations to decide **where** to look, including outside the moving contr
 
 For a smile trace the corner, arch, lower cheek, fold, upper cheek, lower lid, temple, brow and forehead, then the chin and neck. Look for an area staying still or moving in the wrong direction even if the opening matches. Use [face review](../thrum-face-review/SKILL.md) for oral and ocular ambiguities. For a bend track pelvis, spine, knees, ankles, planted feet and balance together. For a reach include the clavicle, shoulder blade region, torso and opposite support. Compare the same action with the proposed mechanism enabled and disabled if the cause is uncertain. A named muscle or bone in a file does not establish that it moves the skin.
 
+## Test whether the instrument itself invents movement
+
+Use [the controlled relight](../../../proof/102-bearings/INSTRUMENT.md) before treating a change in normals as a wrinkle. On a head with known vertex motion, compare the same material under the same lighting through an action. Then reverse the light without changing the action. Record the false response by region and spatial scale beside the amplitude and direction errors. Check whether a tight crop improves one view but damages another. Require independent shape evidence where light changes alone produce a comparable response. Missing visibility, sparse topology, poor depth anchors and weak true motion stay unresolved.
+
+Use [the numbered tooth control](../../../proof/102-bearings/SENSOR.md) for a disputed crown. Hold the source query pixels fixed. Compare tooth order with and without the questioned angle in camera calibration and challenge the ranking under a deliberately wrong camera on known geometry. Keep absolute observations, unsupported rays and visibility errors. A winning order on the wrong camera, good mirror repeatability or more matching pixels cannot authorize a reassignment.
+
 ## Trace a failure between poses
 
 Use [the motion study](../../../proof/102-bearings/PATH.md) to check a second grid between the fitted control samples. If a collision appears, label both surfaces and their attachments. Keep opposite-arch gum contacts. Sweep the interval between consecutive poses and compare triangle orientation to the *same* pose with one suspected edit disabled. A fold can pass through itself and look collision-free at the endpoint. Test neighboring archived masters and ablate one layer at a time in memory to separate rig trajectory, static shape and skin deformation. Keep the affected slider values as permanent movement tests.
