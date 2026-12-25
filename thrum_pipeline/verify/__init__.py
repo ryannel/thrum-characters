@@ -20,6 +20,7 @@ from .glb_audit import (
     parse_glb_chunks,
     run_gltf_validator_and_three_inspect,
 )
+from .godot_audit import audit_godot_glb
 from .proof116_replay import is_proof116_cache_available, replay_proof116_candidate
 
 __all__ = [
@@ -27,6 +28,7 @@ __all__ = [
     "audit_blend_file",
     "audit_glb",
     "audit_glb_structure",
+    "audit_godot_glb",
     "build_proof116_regression_fixture",
     "dense_reload_error_mm",
     "evaluate_deformation_gate",

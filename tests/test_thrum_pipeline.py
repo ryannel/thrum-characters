@@ -12,6 +12,10 @@ from unittest import mock
 import numpy as np
 from scipy.sparse import eye as sparse_eye
 
+from thrum_pipeline.appearance import (
+    generate_calibrated_eye_texture,
+    generate_micro_skin_tiles,
+)
 from thrum_pipeline.body import BODY_VERTEX_COUNT, base_vertices, rig_data
 from thrum_pipeline.capture import (
     CaptureRequest,
@@ -34,9 +38,11 @@ from thrum_pipeline.verify import (
     audit_blend_file,
     audit_glb,
     audit_glb_structure,
+    audit_godot_glb,
     build_proof116_regression_fixture,
     evaluate_deformation_gate,
     evaluate_reload_gate,
+    find_godot_binary,
     is_proof116_cache_available,
     principal_stretch,
     replay_proof116_candidate,
@@ -462,6 +468,48 @@ class TestControlsAndAudits(unittest.TestCase):
             rep_udim = audit_glb_structure(udim_glb)
             self.assertFalse(rep_udim["passed"])
             self.assertEqual(len(rep_udim["uv_violations"]), 1)
+
+    def test_m0c_schema_and_appearance_generators(self):
+        import json
+        from PIL import Image
+
+        schema = json.loads((ROOT / "assets" / "contract" / "m0c_schema.json").read_text(encoding="utf-8"))
+        self.assertEqual(schema["skeleton"]["joint_count"], 78)
+        self.assertEqual(len(schema["skeleton"]["joint_names"]), 78)
+        self.assertEqual(len(schema["skeleton"]["parents"]), 78)
+        self.assertEqual(schema["foundations"]["head"]["license"], "MIT")
+        self.assertEqual(schema["foundations"]["body"]["license"], "Apache-2.0")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            tiles = generate_micro_skin_tiles(out, size=128, seed=1)
+            for key in ("normal", "cavity", "roughness"):
+                self.assertTrue(tiles[key].is_file())
+            n_img = np.asarray(Image.open(tiles["normal"]), dtype=float) / 255.0 * 2.0 - 1.0
+            lens = np.linalg.norm(n_img, axis=-1)
+            self.assertTrue(np.all((lens > 0.94) & (lens < 1.06)))
+            self.assertGreater(float(n_img[:, :, 2].min()), 0.5)
+
+            eye_p = generate_calibrated_eye_texture(out, size=256, seed=1)
+            self.assertTrue(eye_p.is_file())
+            eye_arr = np.asarray(Image.open(eye_p), dtype=float)
+            self.assertEqual(eye_arr.shape, (256, 256, 3))
+            # Pupil at anterior pole (u=0.7476, v=0.2512 -> x~191, y~192) should be much darker than sclera (x~191, y~140).
+            self.assertLess(float(eye_arr[192, 191].mean()), float(eye_arr[140, 191].mean()) - 80.0)
+
+    def test_godot_headless_audit_when_installed(self):
+        if find_godot_binary() is None:
+            self.skipTest("Local Godot 4.8 binary not installed")
+        import bpy
+
+        with tempfile.TemporaryDirectory() as tmp:
+            glb = Path(tmp) / "cube.glb"
+            bpy.ops.wm.read_factory_settings(use_empty=True)
+            bpy.ops.mesh.primitive_cube_add(size=0.3)
+            bpy.ops.export_scene.gltf(filepath=str(glb), export_format="GLB", export_yup=True)
+            rep = audit_godot_glb(glb)
+            self.assertTrue(rep["passed"], rep)
+            self.assertEqual(rep["mesh_count"], 1)
 
 
 if __name__ == "__main__":
