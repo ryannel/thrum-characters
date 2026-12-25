@@ -1,0 +1,44 @@
+:root{color-scheme:dark;font:15px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--mint:#7fdfc8;--rule:#303a41;--muted:#a0afb6}
+*{box-sizing:border-box}
+body{margin:0;background:#101519;color:#f5f4ed}
+main{width:min(1240px,96%);margin:18px auto 28px}
+header,.line,.selects,.overlay,.timeline,#beats,.line label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.line,header{justify-content:space-between}
+header{margin-bottom:14px}
+p,h1{margin:0}
+.eyebrow{font-size:.72rem;letter-spacing:.15em;font-weight:600;color:var(--mint)}
+h1{font-size:clamp(24px,2.4vw,36px);letter-spacing:-.03em;font-weight:510}
+button,select{font:inherit;padding:7px 12px;border:1px solid #485259;border-radius:6px;color:inherit;background:#182127;cursor:pointer}
+button:hover,select:hover{border-color:var(--mint)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #b6eed2}
+button[aria-pressed=true],#play{background:var(--mint);color:#112028;border-color:transparent}
+.stage{position:relative;background:#25323d;border-radius:12px;overflow:hidden}
+#canvas{height:clamp(300px,min(50vw,58vh),710px);width:100%;display:block;cursor:grab;touch-action:none}
+#canvas:active{cursor:grabbing}
+.overlay,#banner,.legend{position:absolute;pointer-events:none}
+#banner{left:50%;top:50%;transform:translate(-50%,-50%);background:#101519de;padding:12px}
+.overlay{top:0;width:100%;gap:0;align-items:start}
+.overlay div{width:50%;padding:11px 14px;background:linear-gradient(#0b1015b0,transparent)}
+strong{font-weight:550}
+.overlay output{display:block;color:#ffbe87;font:13px/1.8 ui-monospace,monospace}
+#score1{color:var(--mint)}
+.legend{bottom:8px;right:10px;font:12px ui-monospace,monospace;color:#e2ebed;background:#111719d9;padding:6px 10px;border-radius:3px}
+i{display:inline-block;width:90px;height:7px;background:linear-gradient(90deg,#838f9f,#24c5bc,#ffb04e,#ed3922)}
+.timeline{flex-wrap:nowrap;gap:15px;margin:9px 0 15px}
+.timeline>div{flex:1;min-width:0}
+#plot,#seek{display:block;width:100%}
+#plot{height:36px}
+#play{min-width:80px;font-weight:620}
+#stamp{text-align:right;font-size:.95rem;font-variant-numeric:tabular-nums;min-width:142px}
+input{cursor:pointer;accent-color:var(--mint);margin:0}
+.low,footer,.line label{color:var(--muted);font-size:.88rem}
+.low{margin:15px 0}
+footer{padding-top:12px;border-top:1px solid var(--rule)}
+.sr{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:680px){
+  main{margin-top:12px} header{gap:12px} #canvas{height:clamp(228px,68vw,390px)}
+  button,select{font-size:13px;padding:7px 9px}
+  .overlay div{padding:7px 9px;font-size:13px}.overlay output{font-size:11px}
+  .timeline{gap:7px} #play{min-width:55px} #stamp{min-width:68px;width:78px;font-size:12px}
+  #beats{gap:5px} #plot{height:26px} .line{gap:13px}
+}

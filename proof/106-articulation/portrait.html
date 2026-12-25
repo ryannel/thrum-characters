@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Face motion · Thrum</title>
+  <link rel="stylesheet" href="/portrait.css">
+  <script type="module" src="/portrait.mjs"></script>
+</head>
+<body>
+<main>
+<header>
+  <div><p class="eyebrow">THRUM &nbsp;/&nbsp; 106 &nbsp;·&nbsp; MOTION TRANSFER</p>
+  <h1>Portrait playback</h1></div>
+  <div class="selects">
+    <select aria-label="Region" id="region"><option value="face">Face</option><option value="mouth">Mouth</option><option value="eye">Upper face</option></select>
+    <button id="mode" aria-pressed="false">Map error</button>
+    <button id="reset">Reset view</button>
+  </div>
+</header>
+<section class="stage">
+  <canvas id="canvas" aria-label="Two matched angles on the imported portraits. Drag to turn."></canvas>
+  <div id="banner">Opening both local GLBs…</div>
+  <div class="overlay"><div><strong>Whole frames</strong><output id="score0"></output></div><div><strong>Adaptive samples</strong><output id="score1"></output></div></div>
+  <div class="legend" id="legend" hidden>0 <i></i> 0.25 mm</div>
+</section>
+<div class="timeline">
+  <button id="play" disabled>Play</button>
+  <div><label class="sr" for="seek">Frame</label><canvas id="plot" aria-hidden="true"></canvas><input type="range" min="0" max="516" id="seek" value="68" step="1"></div>
+  <output id="stamp"></output>
+</div>
+<div class="line"><div id="beats"></div><label>Light <input type="range" min="-96" max="96" step="1" value="-38" id="light"></label></div>
+<div class="line low"><span>Drag to turn · Scroll to zoom · Arrow keys step by ¼ frame</span><span id="status"></span></div>
+<footer>Both views show a coarse GLB with opaque eyes. The graph and map measure displacement from the live Blender cage. The upper jaw stays fixed. The neck ends at the portrait boundary. This test measures playback accuracy only.</footer>
+</main>
+</body></html>
