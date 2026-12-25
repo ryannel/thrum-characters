@@ -90,6 +90,7 @@ def run(
     focal=None,
     pupil=0.0,
     omit=(),
+    marker_source=None,
     **opts,
 ):
     tick = monotonic()
@@ -116,7 +117,8 @@ def run(
     if pupil:
         from pupils104 import targets
 
-        extra, provenance = targets(session, mesh, pupil, omit)
+        provider = marker_source if marker_source is not None else targets
+        extra, provenance = provider(session, mesh, pupil, omit)
     elif omit:
         raise ValueError("No eye observations")
 

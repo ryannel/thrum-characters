@@ -2,6 +2,8 @@
 
 25 December 2026. **A mark on the front of the globe turns into a sliver in profile. A pupil viewed through a refracting cornea stays visible.** This matters when using the eye to judge a camera for the whole head. In the two neutral profiles the change reduced apparent area errors. On the oblique image the error increased. There is also a clear light reflection across those pupils. The detector sees a dark component and cannot establish the true aperture on its own.
 
+See [the reflection and occlusion controls](REFLECTIONS.md) for what the pupil measurements can support and the effect on the withheld dental predictions.
+
 ## Optical control
 
 [Berard and colleagues](https://cgl.ethz.ch/publications/papers/paperPas14a.php) separate the sclera, iris and cornea when modelling a human eye. [Aguirre](https://pmc.ncbi.nlm.nih.gov/articles/PMC6597540/) models the apparent entrance pupil through refraction. [Mathur and colleagues](https://pubmed.ncbi.nlm.nih.gov/23648308/) measured a broader change with viewing angle than projecting a flat circle would predict. Their study involved dilated pupils, eye-specific offsets and a particular camera arrangement. Its curve width provides a sanity check, without determining a fictional subject's gaze.
