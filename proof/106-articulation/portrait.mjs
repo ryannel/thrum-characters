@@ -20,6 +20,27 @@ async function run(){
   let index=bound(Math.round(numeric('frame',17)*steps),0,end);
   let yaw=bound(numeric('yaw',-23),-93,93),pitch=bound(numeric('pitch',-1),-44,44),zoom=1;
   let mapped=ref.get('map')==='1';
+  const fields={};
+  let field='error', fieldSelect;
+  if(cfg.compare){
+    document.querySelectorAll('.overlay strong').forEach((el,i)=>{el.textContent=cfg.compare.labels[i];});
+    document.querySelector('.eyebrow').textContent='THRUM  /  SHAPE AND MOTION';
+    fieldSelect=document.createElement('select');
+    fieldSelect.setAttribute('aria-label','Measurement');
+    for(const [name,value] of [['Playback error','error'],['Shape change','form'],['Motion change','motion']]){
+      fieldSelect.add(new Option(name,value));
+    }
+    await Promise.all(['form','motion'].map(async name=>{
+      const values=new Uint8Array(await data('/'+name+'.bin','arrayBuffer'));
+      if(values.length!==cfg.actions.length*cfg.count)throw Error('Missing '+name+' samples');
+      fields[name]={...cfg.compare.fields[name],values};
+    }));
+    mode.before(fieldSelect);
+    mode.textContent='Map';
+    if(Object.hasOwn(fields,ref.get('field')))field=ref.get('field');
+    fieldSelect.value=field;
+    fieldSelect.onchange=()=>{field=fieldSelect.value;mapped=true;show();};
+  }
   if(Object.hasOwn(points,ref.get('region')))region.value=ref.get('region');
   seek.max=end;
   const renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
@@ -76,10 +97,11 @@ async function run(){
     const g=plot.getContext('2d');
     g.fillStyle='#192329';
     g.fillRect(0,0,w,h);
-    const limit=Math.max(.08,...cfg.versions.map(v=>v.scores.three.peak))*1.07;
-    for(const [i,v] of cfg.versions.entries()){
+    const series=fields[field]?[{sampled:fields[field].peak}]:cfg.versions;
+    const limit=Math.max(.08,...series.flatMap(v=>v.sampled))*1.07;
+    for(const [i,v] of series.entries()){
       g.beginPath();
-      g.strokeStyle=i?'#7fdfc8':'#ffb981';
+      g.strokeStyle=i||series.length===1?'#7fdfc8':'#ffb981';
       g.lineWidth=1.8;
       for(let j=0;j<=end;j++)g.lineTo(j/end*w,h-2-(h-3)*v.sampled[j]/limit);
       g.stroke();
@@ -109,7 +131,7 @@ async function run(){
       for(const {mesh,attr,ids,debug,clay} of P.meshes){
         if(mapped){
           for(let j=0;j<ids.length;j++){
-            const c=table[P.errors[index*cfg.count+ids[j]]];
+            const c=table[(fields[field]?.values??P.errors)[index*cfg.count+ids[j]]];
             attr.setXYZ(j,c.r,c.g,c.b);
           }
           attr.needsUpdate=true;
@@ -120,15 +142,30 @@ async function run(){
       renderer.setViewport(left,0,width,h);
       renderer.setScissor(left,0,width,h);
       renderer.render(P.scene,camera);
-      byId('score'+i).value=P.version.sampled[index].toFixed(4)+' mm';
+      byId('score'+i).value=fields[field]?
+        (i?'Peak  '+fields[field].peak[index].toFixed(3)+' mm':'Baseline'):
+        P.version.sampled[index].toFixed(4)+' mm';
     }
     byId('legend').hidden=!mapped;
+    if(cfg.compare){
+      const metric=fields[field];
+      byId('legend').lastChild.nodeValue=' '+(metric?metric.limit:.25)+' mm';
+      byId('status').textContent=metric?
+        'RMS  '+metric.rms[index].toFixed(3)+' mm  ·  Peak site  '+metric.site[index]:
+        'Peak error  '+cfg.versions.map(v=>v.scores.three.peak.toFixed(3)+' mm').join(' → ');
+      document.querySelector('footer').textContent='Coarse imported GLBs with opaque eyes. '+({
+        error:'Each map shows the distance from its own live Blender cage. The graph tracks the maximum error in each import.',
+        form:'Both maps show how far each point moved between sculpts in this pose. The graph tracks the largest change.',
+        motion:'Both maps compare how far and in what direction each point travelled from its own rest position. The graph tracks the largest difference in this movement.'
+      })[field];
+    }
     mode.setAttribute('aria-pressed',String(mapped));
     stamp.value=(index/steps).toFixed(2)+' · '+cfg.actions[index].replace('+',' / ');
     seek.value=index;
     chart();
     canvas.dataset.step=index;
     const u=new URLSearchParams({frame:index/steps,region:region.value,yaw:Math.round(yaw),pitch:Math.round(pitch),map:mapped?1:0});
+    if(field!=='error')u.set('field',field);
     if(!playing)history.replaceState(null,'','?'+u);
   }
   let playing=false,start,initial,raf;
@@ -160,7 +197,7 @@ async function run(){
   light.oninput=show;
   mode.onclick=()=>{mapped=!mapped;show();};
   region.onchange=()=>{zoom=1;show();};
-  byId('reset').onclick=()=>{zoom=1;pitch=yaw=0;light.value=-38;region.value='face';mapped=false;show();};
+  byId('reset').onclick=()=>{zoom=1;pitch=yaw=0;light.value=-38;region.value='face';mapped=false;field='error';if(fieldSelect)fieldSelect.value=field;show();};
   for(const [name,f,r] of [['Rest',0,'face'],['Smile',17,'mouth'],['Gaze',39,'eye'],['Release',55.5,'mouth'],['Open',64,'mouth'],['Round',74,'mouth'],['Blink',102.5,'eye']]){
     const b=document.createElement('button');
     b.textContent=name;
