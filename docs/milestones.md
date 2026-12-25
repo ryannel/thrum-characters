@@ -1,110 +1,111 @@
 # Thrum Characters — Milestone Plan & Teamwork Contract
 
-This document defines the Day-0 interface freeze, ordered milestones (`M0`–`M4`), and parallel `/teamwork` execution lanes for [docs/architecture.md](architecture.md). Every milestone has a hard visual and technical exit gate. Do not advance until the current gate passes.
+This document defines the minimal Day-0 interchange contract, the ordered milestones (`M0`–`M4`), and the balanced 4-lane `/teamwork` structure for [docs/architecture.md](architecture.md).
 
 ---
 
-## 0. Day-0 Gate (Mandatory Before Parallel Lanes Start Implementation)
+## 0. Minimal Day-0 Contract (Fast Start Without Premature Freeze)
 
-Before Lanes 2–4 write concrete stage I/O or shaders, freeze two lightweight artifacts on `main`:
+Before the four parallel lanes start M0, freeze **only** the minimal shared interchange contract (avoid prematurely locking final vertex indices, exact bone hierarchies, 33-point lip layouts, or binary pin formats until M0 trials pick the winning topologies):
 
-1. **`assets/master/schema.json` (v0 contract):** Exact mesh object names, `[0,1]²` material/UV slot names (`HeadSkin`, `BodySkin`, `Oral`, `Eyes`), skeleton bone names/parenting/axes + retarget table, the 52 public ARKit morph names + companion shader metadata (33-station lip contour & lid curve specs), soft-tissue vertex-group names, `Uint32` `roots.bin` binary header, and `asset.json` / `provenance.json` schemas.
-2. **Sealed Blind Holdout Designs (`01_design/`):** Pre-generate, approve, and SHA-256 lock full-body + wardrobe design sheets for **Sanaa**, **Lev**, and a **third unseen non-standard body build** (stored locally in private `sources/`, hash-locked in a manifest) *before* Stage 2–6 code begins, so M4 tests genuine blind transfer with zero human design-tuning leakage.
+1. **Interchange basics (`assets/contract/interchange.json` v0):** Units (metres), coordinate conventions (Blender Z-up ↔ glTF Y-up +Z forward), semantic anatomical landmark names, canonical part IDs (`Body`, `UpperTeeth`, `UpperGums`, `LowerTeeth`, `LowerGums`, `Tongue`, `EyeLeft`, `EyeRight`, `Hair`, `Garment`), immutable `stage.json` / `provenance.json` schemas, explicit topology version tags, and the initial evaluation fixtures (including `proof/116`'s rejected stretch failure as a mandatory negative regression test).
+2. **Known-Geometry Control Set & Sealed Holdouts:** Assemble 2–3 rights-cleared 3D control characters (rendered through known cameras/lights) for objective reconstruction benchmarking, and pre-generate/SHA-256-lock sealed full-body + wardrobe `01_design/` packs for **Sanaa**, **Lev**, and **2 completely unseen identities**, plus a reserved unseen dialogue/walk/wardrobe combo kept untouched until M4.
 
 ---
 
 ## 1. Milestone Ladder
 
-### M0 — Clean Base Master & Anatomical Rig (Foundation Gate)
-**Goal:** Build and visually verify the Option 1 unified open anatomical master (`assets/master/base_master.blend` + `schema.json`) on a generic neutral human before fitting any AI character.
+### M0 — Foundation Trials (Pick Winners on Evidence)
+**Goal:** Run head-to-head facial and body candidate trials on real development identities, establish acquisition/licensing clarity, and verify a minimal end-to-end master-to-runtime export.
 
-- **Deliverables:**
-  - `thrum_pipeline/` clean package skeleton + import-boundary unit test forbidding imports from quarantined legacy modules (`anatomy.py`, `conform.py`, `pipeline/{harness,inspection,depth,clay,turnaround,sculpt}`).
-  - Unified `Body` quad mesh (**USC ICT-FaceKit Light [MIT]** outer skin fused to **one** canonical **Blender Studio v1.4.1 [CC0]** quad body via clean neck seam) + **8–12 parametric body macro archetypes** (including opposite sex, tall, petite, curvy/heavy, muscular, elder) wrapped onto the **identical vertex/UV topology** with coupled joint-center regressors.
-  - **Oral surgery & portable eyes:** Welded ICT-FaceKit `GumsTongue` split into rigid `UpperGums` (`Head`), rigid `LowerGums` (`Jaw`), skinned retromolar/oral-floor sleeve, and retopologized pure-quad `Tongue` with authored `tongueOut`/speech shapes; single-primitive `[0,1]²` portable `EyeLeft`/`EyeRight` + optional refractive cornea overlay + `_WETLINE` strip.
-  - Full anatomical skeleton (TMJ `Jaw` hinge+glide, `EyeLeft/EyeRight`, `Tongue0–3`, forearm/upperarm/thigh twist, clavicle/scapula, toe roll) + Mixamo/glTF Humanoid retarget map + soft-tissue stiffness weight maps.
-  - Inverse-jaw-space hybrid FACS (52 public ARKit controls orthogonalized against `Jaw`, `jawOpen=0.5` arc corrective, lip-roll/blink/compound correctives) + 12+ body joint correctives.
-  - Clean non-destructive Blender export (`Armature` before `Multires`, `4^L` quad-UV stencils restricted strictly to `Body`, 60 Hz glTF, 4-weight reduction, `[0,1]²` UVs with zero UDIMs, LOD 0–2, Khronos validator = 0 errors).
-- **Exit Gate (all required):**
-  1. Plain grey clay turnaround (front, 3/4, profile, rear, low, high) under moving light shows clean anatomy across male, female, and 2 extreme body macro archetypes with zero neck-seam discontinuity.
-  2. Whole-mouth & face clay video/contact sheet across `neutral`, `smile`, `AA`, `OO`, `FF/VV`, `tongueOut`, `mouthClose` over open jaw, `blink`, `browUp/Down`, and **midpoints (`0.5`)** shows natural lip thickness/roll, rigid teeth tracking TMJ arc, zero oral-floor tears, zero sclera poke-through, zero inverted normals, and facial stretch `<= 1.8×`.
-  3. Full-body clay walk + chair-rise + arm-raise clip shows clean shoulder/forearm twist, zero candy-wrapping, body stretch `<= 2.5×`, and planted foot drift `<= 0.5 mm`.
-  4. Reloaded `lod0.glb`–`lod2.glb` pass **all-vertex dense readback** (`p99 <= 0.4 mm`, `peak <= 2.0 mm`, bone error `< 0.01 mm`) and **hard-seek first-frame visibility checks** (`custom_aabb`) in **Blender, Three.js, and Godot 4.8**, with opaque-safe eyes rendering visibly in zero-custom-shader glTF viewers.
-- **Non-Goals:** No AI character likeness fitting, no PBR skin textures, no hair, no clothing yet.
+- **Workstreams:**
+  - **Facial trial (ICT-FaceKit Light [MIT] vs. best existing baseline):** Perform oral surgery (rigid `UpperGums`/`LowerGums`, skinned retromolar/oral-floor sleeve, pure-quad `Tongue` + `tongueOut`) and opaque-safe portable eyes; build the 3-layer facial rig prototype (animator controls + ARKit adapter, TMJ jaw + bounded lip-to-tooth pressure, inverse-jaw-space FACS + correctives); fit **2 contrasting dev heads** and run demanding motion (relaxed asymmetric smile, smile → `AA`, `OO` → lip seal, lower-lip-on-upper-incisors, speech with visible tongue, look-down blink, neutral return).
+  - **Body trial (Evolved HM08/MPFB via `pipeline/harness/space.py` vs. Blender Studio v1.4.1 CC0 with transferred parameter space):** Compare on **2 contrasting body builds** performing chair-rise, overhead reach, forearm twist, walking, and sitting compression.
+  - **Minimal end-to-end vertical slice:** Assemble one provisional character in Blender, export one portable glTF (`[0,1]²` UVs, 60 Hz, `custom_aabb`), and verify independent reload in Blender, Three.js, and Godot 4.8 alongside the automated `proof/116` stretch-rejection test.
+- **Decisive Exit Evidence:**
+  1. Direct side-by-side clay & motion evidence on 2 contrasting heads and 2 contrasting bodies selecting the winning facial and body topologies (confirming each person keeps *their own* characteristic way of moving).
+  2. Verified upstream provenance & archive hashes for the chosen bases.
+  3. One editable master + one working runtime export reloading cleanly in Blender, Three.js, and Godot 4.8.
+- **Non-Goals:** Do not build 8–12 speculative archetypes, full 3-LOD baking, or finished wardrobe before picking the winning face and body foundations.
 
 ---
 
-### M1 — Neutral Identity Transfer in Clay (3 Dev Subjects)
-**Goal:** Prove that an approved original design sheet becomes a faithful, editable neutral clay sculpt across **3 varied development subjects** without per-subject hand-tuning.
+### M1 — Hero Ceiling (One Extraordinary Complete Character)
+**Goal:** Build the single best complete, editable, convincingly performing digital human the team can produce—establishing the true AAA quality bar in clay, surfaces, eyes, groom, wardrobe, and motion.
 
 - **Deliverables:**
-  - Stage 1 (`01_design/`): Scripted + interactive design capture (OpenAI ImageGen / Gemini) producing turnaround + dedicated face/ear/hand/foot close-ups + wardrobe sheet, with SHA-256 receipts, `--plan` preflight, and `--offline` replay.
-  - Stage 2 (`02_sculpt/`): 3-step neutral solve — (1) joint camera + skeleton stance + M0 head/body PCA fit; (2) posed Tripo paid 3D guide masked out on hands, feet, ears, facial apertures, and garment-covered zones (smooth M0 anatomical PCA infills covered torso/chest/pelvis skin); (3) close-up crop + Apache-2.0 consensus normal (`Marigold-Normals-v1.1` / `Depth-Anything-V2-Small`) clay detail integration → `neutral_master.blend`.
-  - Full-body viewer upgrade in `web/` (full-body + portrait camera/shadow frustums, moving light, clay A/B comparison, `Uint32` `roots.bin` support).
-- **Exit Gate:**
-  1. **3 varied dev subjects** (different builds, ages, sexes, facial structures — keeping sealed holdouts untouched) built with the **exact same frozen Stage 2 code**.
-  2. Plain grey clay holds up under moving light from **unfamiliar angles**: recognizable likeness, accurate body proportions, clean ears/eyelids/lips/hands/feet, continuous skin completely free of baked swimsuit/bra/garment ridges.
-  3. Editable `neutral_master.blend` preserves identical topology, `[0,1]²` UVs, and non-destructive `Identity`/`Sculpt` layers.
-- **Non-Goals:** No facial expression fitting, no PBR albedo, no wardrobe.
+  - Fuse the winning M0 head and body into one unified continuous quad master (`assets/master/base_master.blend` + versioned `schema.json`).
+  - Complete **one approved development hero character** end-to-end: neutral clay sculpt (verified against the known-geometry control benchmark), 3-layer facial + full-body motion, delit physically calibrated skin/roughness/pore microdetail, wet eyes (`cornea.js` + `_WETLINE`), jaw-aware oral aperture shading (`oral.js`), editable Blender hair curves + `Uint32` runtime cards/strands, and a real draped garment over the continuous hidden body.
+  - **Specialist craft rule:** Meticulously recorded specialist sculpts/correctives on the *reusable foundation* are explicitly allowed here to discover the true quality ceiling (and logged cleanly so M2 turns them into reusable/automated assets).
+- **Decisive Exit Evidence:**
+  1. **One uninterrupted moving-light take** (chair-rise → walk → eye contact → speech → smile → fade to neutral) with believable speech, eyes, skin, groom, and cloth under midday sun, overcast, raking, and dim warm lighting.
+  2. Independent visual review against a declared contemporary AAA reference bar — passes the whole-character visual veto (no disturbing defects in clay or shaded motion).
+  3. Plain grey clay holds up under moving light from unfamiliar angles with zero garment imprints on the bare body underneath.
 
 ---
 
-### M2 — Full-Body & Facial Motion Transfer in Clay (3 Dev Subjects)
-**Goal:** Prove that the M0 anatomical rig transfers cleanly onto all 3 M1 dev subjects so every character moves, speaks, blinks, and walks convincingly in grey clay.
+### M2 — Transfer (Repeatable Across a Varied Development Cast)
+**Goal:** Convert every M1 craft win into repeatable, automated construction across **3+ substantially different development characters** with zero per-character corrective sculpting.
 
 - **Deliverables:**
-  - Stage 3 (`03_rig/`): Automated joint repositioning via coupled regressors, rigid upper/lower dental arch + TMJ seating **first**, skin-weight & soft-tissue stiffness map transfer, inverse-jaw-space FACS deformation transfer, **posed-space inner-mucosa sliding contact projection** (clears crowns while preserving outer lip profiles), and optional low-DOF scalar expression calibration (zero unconstrained per-vertex mouth warping).
-  - Shared performance clip (chair-rise → walk → eye contact → spoken dialogue → smile → fade to neutral) applied identically to all 3 dev characters.
-- **Exit Gate:**
-  1. Whole-face and whole-body clay renders of all 3 dev characters performing the **exact same** speech + expression + walk take preserve each subject's likeness with natural `AA`/smile lip profiles, rigid teeth, clean tongue/eye clearance, and planted foot drift `<= 0.5 mm`.
-  2. Exported `lod0.glb`–`lod2.glb` pass Khronos validation, all-vertex dense readback (`p99 <= 0.4 mm`, `peak <= 2.0 mm`), and hard-seek visibility checks in Blender, Three.js, and Godot 4.8.
-  3. **Pre-wardrobe editability check:** Editing the neutral `Sculpt` layer in `rigged_master.blend` and re-exporting preserves the rig and facial motion cleanly.
+  - Frozen, scripted Stages 1–5 (`01_design/` → `05_accessories/`) with `--plan` cost dry-runs, SHA-256 receipts, and `THRUM_OFFLINE=1` replay.
+  - Complete Tripo-free production path benchmarked alongside optional masked Tripo prior (accepted only where it measurably beats independent views on the known-geometry control set and dev cast).
+  - Shared performance clip applied identically to all 3+ varied dev characters (different sexes, ages, facial structures, builds, complexions).
+- **Decisive Exit Evidence:**
+  1. All 3+ contrasting dev characters built by the same frozen code pass the M1 whole-character visual, clay, lighting, and motion bars without per-character hand-sculpted correctives.
+  2. Every remaining manual intervention is explicitly documented and bounded to creative sign-off only.
+  3. Swapping hairstyles and outfits across the dev cast works cleanly without re-rigging or re-baking the body.
 
 ---
 
-### M3 — Lifelike Surfaces, Eyes, Groom & Removable Wardrobe (3 Dev Subjects)
-**Goal:** Deliver AAA delit PBR materials, wet eyes, transferable hair/facial hair, and separate draped clothing over the continuous editable body.
+### M3 — Production Portability (3-Tier Runtime, Decoupled LODs & Edit Propagation)
+**Goal:** Make exported packages genuinely portable for external animators and engines while protecting artist editability in Blender.
 
 - **Deliverables:**
-  - Stage 4 (`04_materials/`): Delit `[0,1]²` PBR maps (`HeadSkin` 4K, `BodySkin` 4K, `Oral` 2K, `Eyes` 2K) passing synthetic relighting invariance checks (`proof/87` protocol), `_TISSUE` thinness map, updated `web/cornea.js` + `_WETLINE`, and morph-driven dynamic wrinkle/strain/blink/labial atlases using `schema.json` drivers.
-  - Stage 5 (`05_accessories/`): Dual-target groom (editable Blender curves → runtime LOD cards + `Uint32` `roots.bin`/`strands.bin` + collision envelope), optional `beard.bin`, and separate draped garments with sim cage, pin weights, collision proxies, skinned fallback, and reversible `Under outfit` body `MASK`.
-  - Complete companion package (`asset.json` + soft-tissue stiffness maps + sockets + physical surface tags + `custom_aabb` + `provenance.json`).
-- **Exit Gate:**
-  1. All 3 dev subjects hold up in close-up and full-body under **midday sun, overcast, raking light, and dim warm light** (no baked studio shadows).
-  2. Hair and clothing move cleanly in the test performance with **0 clipping/interpenetration**; toggling the `Under outfit` `MASK` off reveals a clean, continuous body underneath.
-  3. **Cross-cast swap check:** Swapping hairstyles and outfits between dev characters works without re-rigging or re-baking the body.
-  4. **Post-wardrobe editability check:** Editing the neutral `Body` sculpt layer in `hero_master.blend` cleanly propagates to garment clearances, collision proxies, `Under outfit` mask, and hair root pins on re-export without manual re-rigging.
+  - Region-optimized decoupled runtime LODs (`lod0.glb`–`lod2.glb` + LOD 3+ crowd/impostor hook) baked to strict `[0,1]²` UVs (zero UDIMs) with 4-weight joint-lever reduction and `Uint32` topology-resilient hair pins.
+  - **All 3 portability tiers** verified:
+    - **Tier 1 (Portable playback):** Baked 60 Hz clips match master (`p99 <= 0.4 mm`, `peak <= 2.0 mm`, bone error `< 0.01 mm`, planted foot drift `<= 0.5 mm`, zero hard-seek frustum culling).
+    - **Tier 2 (Portable animation):** Replacement walk and dialogue clips driven via standard humanoid skeleton + documented morph controls deform acceptably without Thrum tooling.
+    - **Tier 3 (Enhanced animation):** Redistributable companion evaluator restores nonlinear correctives, contact response, dynamic wrinkle/strain/blink/labial maps, cornea/oral shaders, strands, and soft-tissue/cloth sim data.
+  - Modular body-under-wardrobe runtime strategy (swapping a coat for a sleeveless outfit exposes intact body geometry cleanly).
+  - Post-wardrobe edit propagation: editing neutral `Body` clay in `hero_master.blend` automatically updates garment clearances, collision proxies, visibility masks, and hair root pins on re-export.
+- **Decisive Exit Evidence:**
+  1. Clean-project animator test: open *only* the exported runtime package (`lod*.glb` + `asset.json` + companion files) in a clean project with Thrum authoring tools closed, and swap both motion (walk + dialogue) and wardrobe cleanly.
+  2. Verified Tier 1–3 reload in **Blender, Three.js, and Godot 4.8** (plus **Thrum** integration check).
+  3. Post-wardrobe sculpt-edit roundtrip succeeds with zero manual re-rigging.
 
 ---
 
-### M4 — The Uninterrupted Take, Clean-Engine Swaps & Blind Holdout Proof
-**Goal:** Pass the decisive [vision.md](../vision.md) test on the dev cast, freeze the entire pipeline, and prove blind transfer on the pre-locked holdout subjects.
+### M4 — Blind Holdout Proof & Redistribution Readiness
+**Goal:** Freeze the entire pipeline and prove blind generalisation and clean commercial redistribution.
 
 - **Deliverables:**
-  - **One uninterrupted take** (chair-rise → walk toward camera → eye contact → speak into intimate close-up until the smile fades) rendered in **Three.js**, **Godot 4.8**, and **Thrum (Rust engine)** (plus a portable baseline import check in Blender and at least one additional standard engine if available).
-  - **Clean-project animator test:** Load only the exported runtime package (`lod*.glb` + `asset.json` + companion files) into a fresh project with Thrum authoring tools closed, and swap the walk cycle, dialogue clip, and outfit cleanly.
-  - **Frozen blind holdout run** on the pre-locked **Sanaa**, **Lev**, and **third unseen body-build** `01_design/` packs with zero per-subject code changes or hand-tuning.
-  - Verified `provenance.json` licence manifest per character (confirming USC-ICT MIT notice, CC0 body, paid OpenAI/Gemini receipts, and Tripo §3.2 release clearance or pure multi-view fallback).
-- **Exit Gate:**
-  1. All 3 pre-locked holdouts pass the M1–M3 visual, motion, lighting, and dense reload gates on the frozen pipeline.
-  2. Clean-project swap test succeeds in Three.js, Godot 4.8, and Thrum with zero broken rigs, clipping, frustum culling, or missing companion data.
+  - Blind run of the frozen pipeline on the sealed holdout cast (**Sanaa**, **Lev**, and **2 completely unseen identities**) plus the **reserved unseen dialogue, locomotion, and wardrobe combination**.
+  - Uninterrupted hero take rendered in **Three.js**, **Godot 4.8**, and **Thrum (Rust engine)**.
+  - Complete per-character `provenance.json`, recipient licence grant, and verified `THRUM_OFFLINE=1` replay archive.
+- **Decisive Exit Evidence:**
+  1. Every held-out identity and unseen motion/outfit combination passes the M1–M3 visual, motion, lighting, and dense reload gates with zero per-subject code changes or hand-tuning.
+  2. Clean-project swap test passes in Three.js, Godot 4.8, and Thrum.
+  3. Full provenance and licensing audit confirms clean commercial use, modification, and redistribution rights for every shipped file.
 
 ---
 
-## 2. Parallel `/teamwork` Lane Map
+## 2. Balanced Parallel `/teamwork` Lanes
 
-All four lanes align on the **Day-0 `schema.json` v0 freeze** before writing concrete cross-lane I/O:
+One lead role owns the **integrated visual result** with explicit veto authority to reject locally metric-passing work that degrades the whole character. Work starts across four balanced lanes (removing any single-lane bottleneck):
 
-| Lane | Owns | Starts On | Shared Contract / Handoff |
+| Lane | Owns | First Deliverable (M0) | Subsequent Ownership (M1–M3) |
 | --- | --- | --- | --- |
-| **Lane 1: Base Master, Rig & Transfer** | `assets/master/`, `thrum_pipeline/master/`, `thrum_pipeline/rig/`, `thrum_pipeline/rig_transfer/` (Stage 3), `thrum_pipeline/export/` | **Day-0 `schema.json` v0 + M0 immediately** (critical path), then M2 Stage 3 | Publishes frozen `schema.json` v0 on Day 0, then `base_master.blend` + verified M0 GLBs; owns Stage 3 per-character transfer & dental/mucosa contact projection |
-| **Lane 2: Design & Neutral Sculpt** | `thrum_pipeline/design/` (Stage 1), `thrum_pipeline/sculpt/` (Stage 2: posed PCA fit, masked Tripo prior, Apache-2.0 consensus normals) | Day-0 sealed holdout design packs + Stage 1/2 prototypes against `schema.json` v0; locks onto M0 `base_master.blend` once M0 passes | Consumes `base_master.blend` + `schema.json`; outputs `neutral_master.blend` matching identical `Body` topology |
-| **Lane 3: Full-Body Viewer, Native Kernels & Verification** | `web/` full-body upgrade (`Uint32` `roots.bin`, updated `cornea.js`/`oral.js`), `thrum_pipeline/native/` (packaged `swept.cpp`, `projector.cpp`, `hair_segments.cpp`), `thrum_pipeline/verify/` (Blender/Three.js/Godot/Thrum dense readback, hard-seek `custom_aabb`, stretch/contact/foot-drift/relighting gates) | Immediately against `schema.json` v0 | Runs automated visual & dense-metric exit gates for every lane and packages shared C++ kernels |
-| **Lane 4: Materials, Groom & Wardrobe** | `thrum_pipeline/materials/` (Stage 4), `thrum_pipeline/groom/` & `thrum_pipeline/wardrobe/` (Stage 5) | Interface & shader porting against `schema.json` v0 `[0,1]²` UV/scalp/socket spec; full integration on M1/M2 outputs | Consumes `schema.json` UV/scalp/socket spec; outputs `[0,1]²` companion maps, `Uint32` `strands.bin`/`roots.bin`, garments, and `hero_master.blend` |
+| **Lane 1: Facial Anatomy & Performance** | ICT-FaceKit oral surgery, portable eyes, 3-layer facial rig, inverse-jaw FACS, bounded lip/tooth contact, expression transfer | **2 fitted dev heads** performing the demanding facial/oral motion suite vs. existing baseline | Hero facial polish (M1), automated facial transfer (M2), Tier 2/3 facial portability (M3) |
+| **Lane 2: Body Anatomy & Motion** | Evolved HM08/MPFB (`space.py`) vs. Blender Studio v1.4.1 body trial, twist/scapula/toe skeleton, joint correctives, plantar foot lock, soft-tissue stiffness maps | **2 contrasting bodies** performing chair-rise, reach, twist, walk, and sitting | Neck fusion & unified body master (M1), automated body transfer (M2), modular body-under-wardrobe & edit propagation (M3) |
+| **Lane 3: Identity & Appearance** | OpenAI/Gemini design & pose-guided captures, known-geometry control set, calibrated neutral reconstruction, optional Tripo ablation, delit PBR skin/eye surface ceiling & relighting | **Known-geometry control benchmark + 1 signed dev identity** reconstructed in clay and shaded under multiple unfamiliar lights | Hero skin/eye/wrinkle/strain ceiling (M1), frozen Stages 1, 2 & 4 across 3+ dev cast (M2), `[0,1]²` runtime baking (M3) |
+| **Lane 4: Integration & Independent Verification** | Blender master assembly, decoupled runtime LODs, `thrum_pipeline/native/` C++ kernels (`swept.cpp`, `projector.cpp`, `hair_segments.cpp`), jaw-aware `web/` viewer (`oral.js`, `cornea.js`, `Uint32` `strands.js`), Blender/Three.js/Godot/Thrum dense reload & regression fixtures (`proof/116`) | **Minimal end-to-end exported character** + independent reload comparison + automated `proof/116` stretch-rejection gate | Full-body hero take verification (M1), cross-cast visual/metric gates (M2), 3-tier portability & clean-project swap tests (M3) |
+
+*Grooming & Wardrobe work spins up dedicated tasks as soon as the first provisional integrated body lands at the end of M0/early M1 so hair and cloth are built in continuous contact with the real moving character.*
 
 ### Rules for Every Worker
-- **Respect the Day-0 `schema.json` contract** — do not invent ad-hoc bone names, UV layouts, or private shader morph names outside `schema.json`.
-- **Never import quarantined legacy modules** (`anatomy.py`, `conform.py`, `pipeline/{harness,inspection,depth,clay,turnaround,sculpt}`).
-- **Never touch the sealed holdouts** (**Sanaa**, **Lev**, and the 3rd unseen body build) until M4 freeze.
-- **Cache paid API calls immediately** with SHA-256 receipts; every build step must replay with `THRUM_OFFLINE=1`.
-- **Attach real visual renders** (clay + moving light + unfamiliar angles + motion midpoints + dense reload report) to every milestone handoff.
+- **Respect the versioned interchange contract** — update `interchange.json` / `schema.json` explicitly rather than inventing private bone, UV, or shader names.
+- **No imports from quarantined HM08 patch modules** (`anatomy.py`, `conform.py`, `character_fit.py`); selectively extract and unit-test proven isolated utilities into `thrum_pipeline/`.
+- **Never touch the sealed holdouts** (**Sanaa**, **Lev**, 2 unseen identities, and unseen performance/outfit) until M4 freeze.
+- **Cache paid API calls immediately** with SHA-256 receipts under `workspace/characters/` (gitignored); every build step must replay with `THRUM_OFFLINE=1`.
+- **Whole-character visual proof required** — every milestone handoff includes real clay + shaded moving-light renders from unfamiliar angles, motion midpoints, and independent engine reload reports.
