@@ -61,7 +61,10 @@ async function run(){
   const panels=await Promise.all(cfg.versions.map(async (version,i)=>{
     const [glb,raw]=await Promise.all([loader.loadAsync('/'+i+'.glb'),data('/'+i+'.bin','arrayBuffer')]);
     const errors=new Uint8Array(raw);
-    if(errors.length!==cfg.actions.length*cfg.count)throw Error('Missing samples');
+    const count=version.count??cfg.count;
+    const remap=version.remap?new Uint32Array(await data(version.remap,'arrayBuffer')):null;
+    if(remap&&(remap.length!==count||remap.some(id=>id>=cfg.count)))throw Error('Missing material points');
+    if(errors.length!==cfg.actions.length*count)throw Error('Missing samples');
     const scene=new T.Scene();
     const mixer=new T.AnimationMixer(glb.scene);
     const action=mixer.clipAction(glb.animations[0]);
@@ -72,6 +75,7 @@ async function run(){
     glb.scene.traverse(mesh=>{
       if(!mesh.isMesh)return;
       const g=mesh.geometry, ids=g.getAttribute('_site').array;
+      if(ids.some(id=>!Number.isInteger(id)||id<0||id>=count))throw Error('Invalid site');
       const attr=new T.BufferAttribute(new Float32Array(ids.length*3),3);
       attr.setUsage(T.DynamicDrawUsage);
       g.setAttribute('color',attr);
@@ -90,7 +94,7 @@ async function run(){
     const edge=new T.DirectionalLight(0xc3e8ff,1.05);
     const sky=new T.HemisphereLight(0xd6e8fe,0x656060,1.20);
     scene.add(glb.scene,key,key.target,sky,edge);
-    return {scene,key,edge,sky,mixer,meshes,errors,version};
+    return {scene,key,edge,sky,mixer,meshes,errors,version,count,remap};
   }));
   function chart(){
     const w=plot.width=plot.clientWidth*2,h=plot.height=plot.clientHeight*2;
@@ -130,8 +134,10 @@ async function run(){
       P.edge.position.setFromSphericalCoords(1,radians(67),radians(yaw+140));
       for(const {mesh,attr,ids,debug,clay} of P.meshes){
         if(mapped){
+          const values=fields[field]?.values;
           for(let j=0;j<ids.length;j++){
-            const c=table[(fields[field]?.values??P.errors)[index*cfg.count+ids[j]]];
+            const id=ids[j];
+            const c=table[values?values[index*cfg.count+(P.remap?.[id]??id)]:P.errors[index*P.count+id]];
             attr.setXYZ(j,c.r,c.g,c.b);
           }
           attr.needsUpdate=true;
@@ -157,7 +163,7 @@ async function run(){
         error:'Each map shows the distance from its own live Blender cage. The graph tracks the maximum error in each import.',
         form:'Both maps show how far each point moved between sculpts in this pose. The graph tracks the largest change.',
         motion:'Both maps compare how far and in what direction each point travelled from its own rest position. The graph tracks the largest difference in this movement.'
-      })[field];
+      })[field]+(cfg.compare.note??'');
     }
     mode.setAttribute('aria-pressed',String(mapped));
     stamp.value=(index/steps).toFixed(2)+' · '+cfg.actions[index].replace('+',' / ');
