@@ -3,6 +3,7 @@
 import argparse
 from time import monotonic
 import numpy as np
+from compact106 import motion
 from export106 import (
     inputs,
     OUT,
@@ -30,7 +31,6 @@ def load(tag, reader):
         or report["clip"] != doc["clip"]
         or report["manifest"] != digest(path / "export.json")
         or report["reader"] != reader
-        or report["samples"] != digest(a)
         or report["triangles"] != digest(b)
         or not 0 <= report["seam"] < 0.0001
     ):
@@ -44,9 +44,10 @@ def load(tag, reader):
     )
     if not np.array_equal(tr, expected):
         raise ValueError("Unexpected topology")
-    if a.stat().st_size != x.size * 4:
+    data = motion(a, report["samples"])
+    if data.nbytes != x.size * 4:
         raise ValueError("Bad decoded length")
-    y = np.memmap(a, dtype="f", mode="r", shape=x.shape)
+    y = data.reshape(x.shape)
     if not np.isfinite(y).all():
         raise ValueError("Nonfinite motion")
     return doc, recipe, m, x, y

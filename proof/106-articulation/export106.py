@@ -4,6 +4,7 @@ import argparse
 from time import monotonic
 import numpy as np
 from glb import Document
+from compact106 import motion
 from cache100 import ROOT, valid, read, write, digest
 from harness.articulated_clip import rigid, keys, one_hot
 from inspection.contacts import Contacts, MATERIALS
@@ -25,13 +26,11 @@ PALETTE = [
 def inputs(tag):
     root = OUT / valid(tag)
     doc = read(root / "samples.json")
-    if doc["mesh"] != digest(root / "mesh.npz") or doc["samples"] != digest(
-        root / "samples.npy"
-    ):
+    if doc["mesh"] != digest(root / "mesh.npz"):
         raise ValueError("Check capture hashes")
     with np.load(root / "mesh.npz") as f:
         m = dict(f)
-    stack = np.load(root / "samples.npy", mmap_mode="r")
+    stack = motion(root / "samples.npy", doc["samples"])
     if (
         len(stack) != len(doc["frames"])
         or not np.array_equal(stack[0], m["neutral"])

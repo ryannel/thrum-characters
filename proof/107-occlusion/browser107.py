@@ -46,6 +46,9 @@ def run(tag, port=5303):
                 page.locator("#canvas").screenshot(path=out / (key + "_viewport.png"))
             print(key, page.locator("#stamp").inner_text(), flush=True)
 
+        readings = page.request.get(f"http://127.0.0.1:{port}/review.json").json()[
+            "compare"
+        ]["fields"]
         snap("turn")
         assert page.locator("#region").input_value() == "mouth"
         page.reload()
@@ -55,7 +58,23 @@ def run(tag, port=5303):
         metric = page.get_by_label("Measurement")
         metric.select_option("form")
         snap("shape")
-        assert "Peak" in page.locator("#score1").inner_text()
+
+        def verify(field):
+            which = int(page.locator("#canvas").get_attribute("data-step"))
+            score = "%.3f mm" % readings[field]["peak"][which]
+            shown = page.locator("#score1").inner_text().split()
+            if shown != ["Peak", *score.split()]:
+                raise ValueError(
+                    (
+                        "Measurement differs from decoded samples",
+                        which,
+                        field,
+                        shown,
+                        score,
+                    )
+                )
+
+        verify("form")
         assert "field=form" in page.url
         metric.select_option("motion")
         page.get_by_role("button", name="Rest", exact=True).click()
@@ -64,7 +83,8 @@ def run(tag, port=5303):
         page.get_by_role("button", name="Smile", exact=True).click()
         snap("lift")
         assert "field=motion" in page.url
-        assert "0.000 mm" not in page.locator("#score1").inner_text()
+        # An upper-only rest edit should have zero motion in every frame.
+        verify("motion")
         page.reload()
         snap("again")
         if metric.input_value() != "motion":
