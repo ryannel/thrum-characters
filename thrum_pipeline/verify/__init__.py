@@ -8,6 +8,7 @@ from .geometry import (
     evaluate_reload_gate,
     normal_orientation_dots,
     principal_stretch,
+    resolve_region_class,
     rigid_joint_error_mm,
 )
 
@@ -19,5 +20,6 @@ __all__ = [
     "evaluate_reload_gate",
     "normal_orientation_dots",
     "principal_stretch",
+    "resolve_region_class",
     "rigid_joint_error_mm",
 ]

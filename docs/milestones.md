@@ -1,112 +1,83 @@
-# Thrum Characters — Milestone Plan & Teamwork Contract
+# Thrum Characters — Milestone Plan & Execution Sequence
 
-This document defines the minimal Day-0 interchange contract, the ordered milestones (`M0`–`M4`), and the balanced 4-lane `/teamwork` structure for [docs/architecture.md](architecture.md).
-
----
-
-## 0. Minimal Day-0 Contract (Fast Start Without Premature Freeze)
-
-Before the four parallel lanes start M0, freeze **only** the minimal shared interchange contract (avoid prematurely locking final vertex indices, exact bone hierarchies, 33-point lip layouts, or binary pin formats until M0 trials pick the winning topologies):
-
-1. **Interchange basics (`assets/contract/interchange.json` v0):** Units (metres), coordinate conventions (Blender Z-up ↔ glTF Y-up +Z forward), semantic anatomical landmark names, canonical part IDs (`Body`, `UpperTeeth`, `UpperGums`, `LowerTeeth`, `LowerGums`, `Tongue`, `EyeLeft`, `EyeRight`, `Hair`, `Garment`), immutable `stage.json` / `provenance.json` schemas, explicit topology version tags, and the initial evaluation fixtures (including `proof/116`'s rejected stretch failure as a mandatory negative regression test).
-2. **Known-Geometry Control Set & Sealed Holdouts:** Assemble 2–3 rights-cleared 3D control characters (rendered through known cameras/lights) for objective reconstruction benchmarking, and pre-generate/SHA-256-lock sealed full-body + wardrobe `01_design/` packs for **Sanaa**, **Lev**, and **2 completely unseen identities**, plus a reserved unseen dialogue/walk/wardrobe combo kept untouched until M4.
+This document defines the lean, evidence-driven milestones (`M0-A` through `M4`) for [docs/architecture.md](architecture.md). Every milestone retires one dominant risk; optional tools stay outside the core stack until they win a bounded M0-D admission test.
 
 ---
 
-## 1. Milestone Ladder
+## M0 — Choose Foundations Without Building the Entire Production System
 
-### M0 — Foundation Trials (Pick Winners on Evidence)
-**Goal:** Run head-to-head facial and body candidate trials on real development identities, establish acquisition/licensing clarity, and verify a minimal end-to-end master-to-runtime export.
+### M0-A — Trustworthy Measurements & Clean Core (Local Mac, \$0)
+- Fix all Day-0 `thrum_pipeline/` validation defects (`NaN`/`Inf` rejection, min-stretch & area-collapse limits, explicit region IDs, strict relative-path & 64-char hex SHA-256 checks, holdout enforcement in capture, remove unsafe MiniMax H3 auto-fallback).
+- Add the genuine archived `proof/116` `band1` replay test alongside the synthetic fixture.
+- Extract proven core utilities (`thrum_pipeline/body/mpfb_space.py`, `thrum_pipeline/export/reduction.py`) cleanly with zero legacy imports.
+- Freeze minimal coordinate, space, landmark, and correspondence conventions in `assets/contract/interchange.json`, assemble 2–3 known-geometry 3D control characters, and seal holdout design packs.
 
-- **Workstreams:**
-  - **Facial trial (ICT-FaceKit Light [MIT] vs. best existing baseline):** Perform oral surgery (rigid `UpperGums`/`LowerGums`, skinned retromolar/oral-floor sleeve, pure-quad `Tongue` + `tongueOut`) and opaque-safe portable eyes (leveraging CC0 `Eye - Realistic` from `human-base.blend`); build the 3-layer facial rig prototype (animator controls + ARKit adapter, TMJ jaw + bounded lip-to-tooth pressure, inverse-jaw-space FACS + physics-baked/authored correctives); fit **2 contrasting dev heads** and drive demanding motion (relaxed asymmetric smile, smile → `AA`, `OO` → lip seal, lower-lip-on-upper-incisors, speech with visible tongue via **NVIDIA Audio2Face-3D** or real dialogue audio, look-down blink, neutral return).
-  - **Body trial (Evolved HM08/MPFB via `pipeline/harness/space.py` vs. Blender Studio v1.4.1 CC0 with transferred parameter space):** Assemble the 4-layer anatomy using existing open-source assets—**144 CC0 skeleton bones** in `.cache/sculpt98/library/human-base.blend`, **Blender Rigify** (twist bones, clavicle/shoulder, foot roll, IK/FK), **MyoSuite/OpenSim (Apache 2.0)** muscle-tendon paths & joint limits, and physics-baked pose-space correctives—and compare on **2 contrasting body builds** performing real **Quaternius (CC0) / CMU MoCap** chair-rise, overhead reach, forearm twist, walking, and sitting compression.
-  - **Minimal end-to-end vertical slice:** Assemble one provisional character in Blender, export one portable glTF (`[0,1]²` UVs via Blender `SLIM`/`xatlas`, 60 Hz, `custom_aabb`), and verify independent reload in Blender, Three.js, and Godot 4.8 alongside the automated `proof/116` stretch-rejection test.
-  - **Human checkpoint:** Plan a brief visual review (and optional 30-minute interactive Blender GUI pass for the one-time neck seam / master UV seams if headless `bmesh` stitching shows twist or UV distortion).
+### M0-B — Independent Foundation Trials (2 Contrasting Dev Identities)
+Run lean, fair comparisons on real development identities (never Sanaa or Lev) before fusing anything:
+1. **Face & Oral Trial:** Compare **Meta `MHR` (LOD 0/1, Apache 2.0)** vs. **USC `ICT-FaceKit` Light (MIT, with oral surgery + 24 mm single-shell portable eyes)** vs. our best existing baseline on **2 contrasting dev heads** across **5 demanding transitions**:
+   - Relaxed asymmetric smile → open vowel (`AA`)
+   - Rounded lips (`OO`) → complete bilabial seal
+   - Lower lip contacting upper incisors (`FF`/`VV`)
+   - Downward gaze → full blink → reopening
+   - Spoken phrase with visible tongue → relaxed neutral
+   *(Note: establish one authoritative internal jaw trajectory and inspect lip thickness, profile, teeth rigidity, oral darkness, and tongue silhouette simultaneously; keep pure-quad tongue optional if a clean skinned tongue articulates better.)*
+2. **Body Trial:** Compare **Meta `MHR` (Apache 2.0)** vs. **NVIDIA `SOMA-X` (Apache 2.0)** vs. **Blender Studio v1.4.1 (CC0)** vs. **HM08/MPFB (`mpfb_space.py`)** on **2 contrasting body builds** using an **equal, clean 1-segment deform skeleton** (no 20-muscle physics bloat confounding the topology choice!) performing chair-rise, overhead reach, forearm twist, walking, and sitting compression (using **Quaternius CC0** / internal **CMU MoCap** test clips).
+3. **Early Appearance Check (Before M0 Closes):** Run **1 face-to-neck moving-light material comparison + 24 mm portable eye/hairline check** testing the **Nano Banana macro skin-swatch & iris hybrid** (micro-normal/cavity/roughness tiles + delit macro pigment) so we measure the real close-up visual ceiling early.
+
+### M0-C — First Integrated Vertical Slice (1 Provisional Character)
+Assemble **1 complete provisional character** from the M0-B winners:
+- Continuous neck seam, editable neutral geometry, separate **Animator rig** (e.g. Rigify/controls) and **1-segment Deform rig**, calibrated skin & portable eye treatment, representative hairline, and 1 simple garment.
+- Export a portable 4-weight glTF (`[0,1]²` UVs, zero UDIMs, 60 Hz) with **1 authored performance AND 1 independently replaced motion clip**.
+- Reload in **Blender, Three.js, and Godot 4.8**, evaluating **Tier 1a (Stock playback)**, **Tier 1b (Configured playback with `custom_aabb`)**, and **Tier 2 (Portable replacement animation)** separately, and logging vertex counts (post-split), morph memory, texture residency, and draw calls.
+
+### M0-D — Bounded Admission Experiments (Optional Tools Must Earn Their Keep)
+Test optional tools one at a time against the working M0-C baseline; anything that fails its admission criterion stays out of the production dependency graph:
+
+| Experiment | Where It Runs | Admission Criterion |
+| --- | --- | --- |
+| **Meta `VGGT-1B-Commercial`** | RunPod CUDA | Improves unseen-view neutral reconstruction on known-geometry controls over fitted cameras |
+| **`Anny` (`topology="makehuman"`)** | Local Mac | Improves fit accuracy or speed without breaking correspondence |
+| **Regional Shoulder Anatomy (`Genesis` / `Newton` / `BodyParts3D` CC-BY-4.0)** | Mac Metal (`Genesis`) / RunPod CUDA (`Newton`) | Beats a specialist-authored shoulder corrective in motion & transfer across both body builds |
+| **`Newton` (`VBD + OGC`) / `Genesis` Cloth + `GarmentCode` (MIT patterns only)** | RunPod CUDA / Mac Metal | Produces demonstrably cleaner multi-layer drape & surviving skinned fallback with `layer_index`/`coupling_mode` metadata |
+| **NVIDIA `Audio2Face-3D`** | RunPod CUDA (cached JSON) | Improves speech believability over authored curves without double-applying jaw motion |
+| **`xatlas` / `libigl` / rights-cleared `Faceform Wrap`** | Local Mac | Measurably improves UV packing or registration with clean provenance |
+
+---
+
+## M1 — Hero Ceiling (One Extraordinary Complete Character)
+**Goal:** Build the single best complete, editable, convincingly performing digital human the team can produce.
+- Fuse the winning M0 head & body cleanly; allow **meticulously recorded specialist craft/correctives on the reusable foundation** (including face, shoulder, hands, micro-skin, groom, and garment) to establish the true AAA bar.
 - **Decisive Exit Evidence:**
-  1. Direct side-by-side clay & motion evidence on 2 contrasting heads and 2 contrasting bodies selecting the winning facial and body topologies (confirming each person keeps *their own* characteristic way of moving).
-  2. Verified upstream provenance & archive hashes for the chosen bases.
-  3. One editable master + one working runtime export reloading cleanly in Blender, Three.js, and Godot 4.8.
-- **Non-Goals:** Do not build 8–12 speculative archetypes, full 3-LOD baking, or finished wardrobe before picking the winning face and body foundations.
+  1. **One uninterrupted moving-light take** (chair-rise → walk → eye contact → speech → smile → fade to neutral) under midday sun, overcast, raking, and dim warm light, passing structured side-by-side visual review (whole-character visual veto active).
+  2. Survives a neutral sculpt edit, replacement motion clip, and independent reload in Blender, Three.js, and Godot 4.8.
 
 ---
 
-### M1 — Hero Ceiling (One Extraordinary Complete Character)
-**Goal:** Build the single best complete, editable, convincingly performing digital human the team can produce—establishing the true AAA quality bar in clay, surfaces, eyes, groom, wardrobe, and motion.
-
-- **Deliverables:**
-  - Fuse the winning M0 head and body into one unified continuous quad master (`assets/master/base_master.blend` + versioned `schema.json`).
-  - Complete **one approved development hero character** end-to-end: neutral clay sculpt (verified against the known-geometry control benchmark), 3-layer facial + full-body motion, delit physically calibrated skin/roughness/pore microdetail, wet eyes (`cornea.js` + `_WETLINE`), jaw-aware oral aperture shading (`oral.js`), editable Blender hair curves + `Uint32` runtime cards/strands, and a real draped garment over the continuous hidden body.
-  - **Specialist craft rule:** Meticulously recorded specialist sculpts/correctives on the *reusable foundation* are explicitly allowed here to discover the true quality ceiling (and logged cleanly so M2 turns them into reusable/automated assets).
+## M2 — Transfer (Repeatable Across 3+ Varied Development Characters)
+**Goal:** Convert every M1 craft win into frozen, automated Stages 1–5 across **3+ substantially different dev characters** with zero per-character corrective sculpting.
 - **Decisive Exit Evidence:**
-  1. **One uninterrupted moving-light take** (chair-rise → walk → eye contact → speech → smile → fade to neutral) with believable speech, eyes, skin, groom, and cloth under midday sun, overcast, raking, and dim warm lighting.
-  2. Independent visual review against a declared contemporary AAA reference bar — passes the whole-character visual veto (no disturbing defects in clay or shaded motion).
-  3. Plain grey clay holds up under moving light from unfamiliar angles with zero garment imprints on the bare body underneath.
+  1. All 3+ contrasting dev characters (varied builds, ages, sexes, complexions) pass M1 visual, clay, lighting, and motion gates on the same frozen code (`THRUM_OFFLINE=1` replayable).
+  2. Every remaining manual step is bounded to creative design sign-off only; hair and outfit swaps work cleanly across the cast.
 
 ---
 
-### M2 — Transfer (Repeatable Across a Varied Development Cast)
-**Goal:** Convert every M1 craft win into repeatable, automated construction across **3+ substantially different development characters** with zero per-character corrective sculpting.
-
-- **Deliverables:**
-  - Frozen, scripted Stages 1–5 (`01_design/` → `05_accessories/`) with `--plan` cost dry-runs, SHA-256 receipts, and `THRUM_OFFLINE=1` replay.
-  - Complete Tripo-free production path benchmarked alongside optional masked Tripo prior (accepted only where it measurably beats independent views on the known-geometry control set and dev cast).
-  - Shared performance clip applied identically to all 3+ varied dev characters (different sexes, ages, facial structures, builds, complexions).
+## M3 — Production Portability (4-Tier Runtime, Decoupled LODs & Edit Propagation)
+**Goal:** Deliver genuinely portable runtime packages, volumetric-flesh/NeDO-ready companion data, and full post-wardrobe edit propagation.
+- Region-optimized decoupled runtime LODs (`lod0`–`lod2` + LOD 3+ crowd hook), canonical-scalp hair attachments across LODs, jaw-aware `web/oral.js`, `[0,1]²` `web/cornea.js`, modular body-under-wardrobe visibility, and solver-agnostic garment/soft-tissue companion exports (`layer_index`, `coupling_mode`, physical energy params, watertight collision proxies + tetrahedral flesh readiness).
 - **Decisive Exit Evidence:**
-  1. All 3+ contrasting dev characters built by the same frozen code pass the M1 whole-character visual, clay, lighting, and motion bars without per-character hand-sculpted correctives.
-  2. Every remaining manual intervention is explicitly documented and bounded to creative sign-off only.
-  3. Swapping hairstyles and outfits across the dev cast works cleanly without re-rigging or re-baking the body.
+  1. **Clean-project animator swap test:** Open *only* the exported runtime package (`lod*.glb` + `asset.json` + companion files) in a clean project with Thrum tools closed; swap both motion (walk + dialogue) and wardrobe cleanly in Blender, Three.js, Godot 4.8, and **Thrum** (plus verify Unity/Unreal import if targeting Tier 1a parity).
+  2. **Post-wardrobe edit propagation:** Editing neutral `Body` clay in `hero_master.blend` updates garment clearances, collision proxies, visibility regions, and hair root pins automatically on re-export.
 
 ---
 
-### M3 — Production Portability (3-Tier Runtime, Decoupled LODs & Edit Propagation)
-**Goal:** Make exported packages genuinely portable for external animators and engines while protecting artist editability in Blender.
-
-- **Deliverables:**
-  - Region-optimized decoupled runtime LODs (`lod0.glb`–`lod2.glb` + LOD 3+ crowd/impostor hook) baked to strict `[0,1]²` UVs (zero UDIMs) with 4-weight joint-lever reduction and `Uint32` topology-resilient hair pins.
-  - **All 3 portability tiers** verified:
-    - **Tier 1 (Portable playback):** Baked 60 Hz clips match master (`p99 <= 0.4 mm`, `peak <= 2.0 mm`, bone error `< 0.01 mm`, planted foot drift `<= 0.5 mm`, zero hard-seek frustum culling).
-    - **Tier 2 (Portable animation):** Replacement walk and dialogue clips driven via standard humanoid skeleton + documented morph controls deform acceptably without Thrum tooling.
-    - **Tier 3 (Enhanced animation):** Redistributable companion evaluator restores nonlinear correctives, contact response, dynamic wrinkle/strain/blink/labial maps, cornea/oral shaders, strands, and soft-tissue/cloth sim data.
-  - Modular body-under-wardrobe runtime strategy (swapping a coat for a sleeveless outfit exposes intact body geometry cleanly).
-  - Post-wardrobe edit propagation: editing neutral `Body` clay in `hero_master.blend` automatically updates garment clearances, collision proxies, visibility masks, and hair root pins on re-export.
-- **Decisive Exit Evidence:**
-  1. Clean-project animator test: open *only* the exported runtime package (`lod*.glb` + `asset.json` + companion files) in a clean project with Thrum authoring tools closed, and swap both motion (walk + dialogue) and wardrobe cleanly.
-  2. Verified Tier 1–3 reload in **Blender, Three.js, and Godot 4.8** (plus **Thrum** integration check).
-  3. Post-wardrobe sculpt-edit roundtrip succeeds with zero manual re-rigging.
-
----
-
-### M4 — Blind Holdout Proof & Redistribution Readiness
+## M4 — Blind Holdout Proof & Redistribution Readiness
 **Goal:** Freeze the entire pipeline and prove blind generalisation and clean commercial redistribution.
-
-- **Deliverables:**
-  - Blind run of the frozen pipeline on the sealed holdout cast (**Sanaa**, **Lev**, and **2 completely unseen identities**) plus the **reserved unseen dialogue, locomotion, and wardrobe combination**.
-  - Uninterrupted hero take rendered in **Three.js**, **Godot 4.8**, and **Thrum (Rust engine)**.
-  - Complete per-character `provenance.json`, recipient licence grant, and verified `THRUM_OFFLINE=1` replay archive.
-- **Decisive Exit Evidence:**
-  1. Every held-out identity and unseen motion/outfit combination passes the M1–M3 visual, motion, lighting, and dense reload gates with zero per-subject code changes or hand-tuning.
-  2. Clean-project swap test passes in Three.js, Godot 4.8, and Thrum.
-  3. Full provenance and licensing audit confirms clean commercial use, modification, and redistribution rights for every shipped file.
+- Blind run on sealed **Sanaa**, **Lev**, **2 completely unseen identities**, AND a **reserved unseen dialogue + walk + wardrobe combination**.
+- Uninterrupted hero take rendered in **Three.js**, **Godot 4.8**, and **Thrum (Rust engine)** with verified `provenance.json`, recipient commercial grants, and offline replay archives.
 
 ---
 
-## 2. Balanced Parallel `/teamwork` Lanes
+## Team Division (Lean Parallel Execution)
 
-One lead role owns the **integrated visual result** with explicit veto authority to reject locally metric-passing work that degrades the whole character. Work starts across four balanced lanes (removing any single-lane bottleneck):
-
-| Lane | Owns | First Deliverable (M0) | Subsequent Ownership (M1–M3) |
-| --- | --- | --- | --- |
-| **Lane 1: Facial Anatomy & Performance** | ICT-FaceKit oral surgery, portable eyes, 3-layer facial rig, inverse-jaw FACS, bounded lip/tooth contact, expression transfer | **2 fitted dev heads** performing the demanding facial/oral motion suite vs. existing baseline | Hero facial polish (M1), automated facial transfer (M2), Tier 2/3 facial portability (M3) |
-| **Lane 2: Body Anatomy & Motion** | Evolved HM08/MPFB (`space.py`) vs. Blender Studio v1.4.1 body trial, twist/scapula/toe skeleton, joint correctives, plantar foot lock, soft-tissue stiffness maps | **2 contrasting bodies** performing chair-rise, reach, twist, walk, and sitting | Neck fusion & unified body master (M1), automated body transfer (M2), modular body-under-wardrobe & edit propagation (M3) |
-| **Lane 3: Identity & Appearance** | OpenAI/Gemini design & pose-guided captures, known-geometry control set, calibrated neutral reconstruction, optional Tripo ablation, delit PBR skin/eye surface ceiling & relighting | **Known-geometry control benchmark + 1 signed dev identity** reconstructed in clay and shaded under multiple unfamiliar lights | Hero skin/eye/wrinkle/strain ceiling (M1), frozen Stages 1, 2 & 4 across 3+ dev cast (M2), `[0,1]²` runtime baking (M3) |
-| **Lane 4: Integration & Independent Verification** | Blender master assembly, decoupled runtime LODs, `thrum_pipeline/native/` C++ kernels (`swept.cpp`, `projector.cpp`, `hair_segments.cpp`), jaw-aware `web/` viewer (`oral.js`, `cornea.js`, `Uint32` `strands.js`), Blender/Three.js/Godot/Thrum dense reload & regression fixtures (`proof/116`) | **Minimal end-to-end exported character** + independent reload comparison + automated `proof/116` stretch-rejection gate | Full-body hero take verification (M1), cross-cast visual/metric gates (M2), 3-tier portability & clean-project swap tests (M3) |
-
-*Grooming & Wardrobe work spins up dedicated tasks as soon as the first provisional integrated body lands at the end of M0/early M1 so hair and cloth are built in continuous contact with the real moving character.*
-
-### Rules for Every Worker
-- **Respect the versioned interchange contract** — update `interchange.json` / `schema.json` explicitly rather than inventing private bone, UV, or shader names.
-- **No imports from quarantined HM08 patch modules** (`anatomy.py`, `conform.py`, `character_fit.py`); selectively extract and unit-test proven isolated utilities into `thrum_pipeline/`.
-- **Never touch the sealed holdouts** (**Sanaa**, **Lev**, 2 unseen identities, and unseen performance/outfit) until M4 freeze.
-- **Cache paid API calls immediately** with SHA-256 receipts under `workspace/characters/` (gitignored); every build step must replay with `THRUM_OFFLINE=1`.
-- **Whole-character visual proof required** — every milestone handoff includes real clay + shaded moving-light renders from unfamiliar angles, motion midpoints, and independent engine reload reports.
+- **Modeling & Anatomy Track (Astra — M0-B):** Owns the M0-B facial trial (`MHR` vs. `ICT-FaceKit` vs. baseline) and body trial (`MHR` vs. `SOMA-X` vs. `Blender Studio` vs. `HM08`) under `spikes/m0-anatomy/` + `workspace/m0-anatomy/`, producing clay contact sheets, 5-transition motion clips, and a clear foundation recommendation.
+- **Pipeline, Logic, Appearance & Verification Track (Coordinator / Pipeline — M0-A → M0-C):** Owns `thrum_pipeline/`, `assets/contract/interchange.json`, extracted `mpfb_space` & `reduction`, known-geometry controls, Nano Banana macro skin-swatch / eye prototype, jaw-aware `web/` viewer upgrades, and Blender/Three.js/Godot dense reload & `proof/116` regression gates.

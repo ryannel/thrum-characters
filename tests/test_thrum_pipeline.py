@@ -1,4 +1,4 @@
-"""Unit tests for the clean Day-0 thrum_pipeline foundation."""
+"""Unit and adversarial regression tests for the clean M0-A thrum_pipeline foundation."""
 
 from __future__ import annotations
 
@@ -10,12 +10,15 @@ from pathlib import Path
 from unittest import mock
 
 import numpy as np
+from scipy.sparse import eye as sparse_eye
 
+from thrum_pipeline.body import BODY_VERTEX_COUNT, base_vertices, rig_data
 from thrum_pipeline.capture import (
     CaptureRequest,
     PolicyRejectionError,
+    TransientProviderError,
     build_default_registry,
-    execute_with_fallback,
+    execute_capture,
     plan_capture,
 )
 from thrum_pipeline.contract import (
@@ -24,12 +27,14 @@ from thrum_pipeline.contract import (
     validate_provenance_manifest,
     validate_stage_manifest,
 )
+from thrum_pipeline.export import hierarchy, reduced, skin
 from thrum_pipeline.receipts import atomic_write_json, sha256_file
 from thrum_pipeline.verify import (
     build_proof116_regression_fixture,
     evaluate_deformation_gate,
     evaluate_reload_gate,
     principal_stretch,
+    resolve_region_class,
     rigid_joint_error_mm,
 )
 
@@ -42,7 +47,7 @@ class TestImportBoundary(unittest.TestCase):
         banned = tuple(contract["quarantined_legacy_prefixes"])
         pkg_root = ROOT / "thrum_pipeline"
         py_files = sorted(pkg_root.rglob("*.py"))
-        self.assertGreaterEqual(len(py_files), 5)
+        self.assertGreaterEqual(len(py_files), 8)
 
         for path in py_files:
             tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
@@ -61,15 +66,14 @@ class TestImportBoundary(unittest.TestCase):
                             )
 
 
-class TestContractAndHoldouts(unittest.TestCase):
+class TestContractAndManifestSecurity(unittest.TestCase):
     def test_contract_loads_and_enforces_rules(self):
         cfg = load_contract()
         self.assertEqual(cfg["units"]["length"], "metre")
         self.assertEqual(cfg["units"]["animation_fps"], 60)
         self.assertFalse(cfg["runtime_uv_rules"]["udims_allowed_in_gltf"])
-        self.assertEqual(len(cfg["anatomy_layers"]["body_layers"]), 4)
-        self.assertEqual(len(cfg["anatomy_layers"]["face_layers"]), 3)
-        self.assertEqual(cfg["capture_providers"]["primary"], "nano_banana_pigment")
+        self.assertEqual(len(cfg["portability_tiers"]), 4)
+        self.assertFalse(cfg["capture_providers"]["providers"]["minimax_h3"]["eligible_for_production"])
 
     def test_holdout_guardrail_blocks_sanaa_and_lev_in_dev(self):
         for subject in ("sanaa", "Sanaa", "lev", "LEV"):
@@ -78,63 +82,131 @@ class TestContractAndHoldouts(unittest.TestCase):
             assert_not_holdout(subject, allow_frozen_holdout=True)
         assert_not_holdout("dev_actor_01")
 
-    def test_stage_and_provenance_validation(self):
-        digest = "a" * 64
+    def test_stage_manifest_rejects_traversal_and_non_hex_sha(self):
+        good_sha = "0123456789abcdef" * 4
         validate_stage_manifest(
             {
+                "contract_version": "0.2.0",
                 "character_id": "dev_actor_01",
                 "stage": "01_design",
-                "topology_version": "m0-trial-v0",
-                "inputs": {"brief.txt": digest},
-                "outputs": {"front.png": digest},
+                "topology_version": "m0b-v0",
+                "inputs": {"brief.txt": good_sha},
+                "outputs": {"views/front.png": good_sha},
             }
         )
-        validate_provenance_manifest(
-            {
-                "character_id": "dev_actor_01",
-                "release_tier": "MIT-Open-Compatible",
-                "base_licenses": ["MIT (USC ICT-FaceKit)", "CC0-1.0 (Blender Studio)"],
-                "assets": [
-                    {
-                        "path": "hero_master.blend",
-                        "source": "thrum_pipeline",
-                        "license": "MIT+CC0",
-                        "sha256": digest,
-                    }
-                ],
-            }
-        )
+        # Path traversal must fail
+        with self.assertRaises(ValueError):
+            validate_stage_manifest(
+                {
+                    "contract_version": "0.2.0",
+                    "character_id": "dev_actor_01",
+                    "stage": "01_design",
+                    "topology_version": "m0b-v0",
+                    "inputs": {"../escape.txt": good_sha},
+                    "outputs": {},
+                }
+            )
+        # Non-hex 64-char string must fail
+        with self.assertRaises(ValueError):
+            validate_stage_manifest(
+                {
+                    "contract_version": "0.2.0",
+                    "character_id": "dev_actor_01",
+                    "stage": "01_design",
+                    "topology_version": "m0b-v0",
+                    "inputs": {"brief.txt": "z" * 64},
+                    "outputs": {},
+                }
+            )
+
+    def test_provenance_manifest_rejects_short_sha_and_missing_rights(self):
+        good_sha = "abcdef0123456789" * 4
+        base_manifest = {
+            "contract_version": "0.2.0",
+            "character_id": "dev_actor_01",
+            "release_tier": "Apache-2.0-Open-Compatible",
+            "rights": {
+                "development": "allowed",
+                "editable_delivery": "Apache-2.0+CC0",
+                "runtime_delivery": "Apache-2.0+CC0",
+                "replay_distribution": "private_inputs_excluded",
+            },
+            "base_licenses": ["Apache-2.0 (Meta MHR)", "CC0-1.0 (Blender Studio)"],
+            "assets": [
+                {
+                    "path": "hero_master.blend",
+                    "source": "thrum_pipeline",
+                    "license": "Apache-2.0+CC0",
+                    "sha256": good_sha,
+                }
+            ],
+        }
+        validate_provenance_manifest(base_manifest)
+
+        bad = dict(base_manifest)
+        bad["assets"] = [{**base_manifest["assets"][0], "sha256": "x"}]
+        with self.assertRaises(ValueError):
+            validate_provenance_manifest(bad)
 
 
-class TestModularCaptureAndReceipts(unittest.TestCase):
-    def test_dry_run_plan_and_offline_block(self):
-        req = CaptureRequest("dev_actor_01", "front_bare_pigment", "prompt", 2048, 3072)
-        plan = plan_capture([req])
-        self.assertEqual(plan["primary_provider"], "nano_banana_pigment")
-        self.assertEqual(plan["fallback_order"][:2], ["nano_banana_pigment", "minimax_h3"])
+class TestCaptureGuardrails(unittest.TestCase):
+    def test_holdout_blocked_in_plan_and_execute(self):
+        req = CaptureRequest("sanaa", "front", "prompt", 1024, 1536)
+        with self.assertRaises(PermissionError):
+            plan_capture([req])
+        reg = build_default_registry({"nano_banana_pigment": lambda _: b"png"})
+        with mock.patch.dict(os.environ, {"THRUM_OFFLINE": "0"}):
+            with self.assertRaises(PermissionError):
+                execute_capture(req, reg)
 
-        registry = build_default_registry({"nano_banana_pigment": lambda _: b"png"})
-        with mock.patch.dict(os.environ, {"THRUM_OFFLINE": "1"}):
-            with self.assertRaises(RuntimeError):
-                execute_with_fallback(req, registry)
+    def test_minimax_h3_blocked_without_written_grant_and_policy_refusal_halts(self):
+        req = CaptureRequest("dev_actor_01", "front", "prompt", 1024, 1536)
+        with self.assertRaises(PermissionError):
+            plan_capture([req], provider="minimax_h3")
 
-    def test_nano_banana_rejection_falls_back_to_h3(self):
-        req = CaptureRequest("dev_actor_01", "front_bare_pigment", "prompt", 2048, 3072)
+        # Policy refusal must halt rather than auto-routing to restricted H3
+        h3_called = False
+
+        def h3_runner(_: CaptureRequest) -> bytes:
+            nonlocal h3_called
+            h3_called = True
+            return b"h3-bytes"
 
         def reject_nb(_: CaptureRequest) -> bytes:
-            raise PolicyRejectionError("safety filter blocked bare torso prompt")
+            raise PolicyRejectionError("safety filter rejected prompt")
 
-        registry = build_default_registry(
-            {
-                "nano_banana_pigment": reject_nb,
-                "minimax_h3": lambda _: b"h3-16mp-png",
-            }
+        reg = build_default_registry(
+            {"nano_banana_pigment": reject_nb, "minimax_h3": h3_runner}
         )
         with mock.patch.dict(os.environ, {"THRUM_OFFLINE": "0"}):
-            result = execute_with_fallback(req, registry, max_rejections_per_provider=2)
-        self.assertEqual(result.provider, "minimax_h3")
-        self.assertEqual(result.release_tier, "Conditional-Territory-Waiver-Required")
-        self.assertEqual(len(result.metadata["prior_rejections"]), 2)
+            with self.assertRaises(PolicyRejectionError):
+                execute_capture(req, reg, provider="nano_banana_pigment")
+        self.assertFalse(h3_called)
+
+    def test_transient_retry_cache_write_and_offline_replay(self):
+        req = CaptureRequest("dev_actor_01", "front", "prompt", 1024, 1536, seed=7)
+        attempts = {"n": 0}
+
+        def flaky(_: CaptureRequest) -> bytes:
+            attempts["n"] += 1
+            if attempts["n"] == 1:
+                raise TransientProviderError("503 temporary")
+            return b"fake-png-bytes"
+
+        reg = build_default_registry({"openai_imagegen": flaky})
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_dir = Path(tmp)
+            with mock.patch.dict(os.environ, {"THRUM_OFFLINE": "0"}):
+                live = execute_capture(req, reg, provider="openai_imagegen", cache_dir=cache_dir)
+            self.assertFalse(live.replayed_from_cache)
+            self.assertEqual(attempts["n"], 2)
+
+            # Now offline replay must succeed from verified cache without calling runner
+            with mock.patch.dict(os.environ, {"THRUM_OFFLINE": "1"}):
+                replayed = execute_capture(req, reg, provider="openai_imagegen", cache_dir=cache_dir)
+            self.assertTrue(replayed.replayed_from_cache)
+            self.assertEqual(replayed.digest, live.digest)
+            self.assertEqual(attempts["n"], 2)
 
     def test_atomic_write_and_hash(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -143,12 +215,57 @@ class TestModularCaptureAndReceipts(unittest.TestCase):
             self.assertEqual(digest, sha256_file(p))
 
 
-class TestGeometryAndProof116Regression(unittest.TestCase):
-    def test_rigid_rotation_is_invariant_and_zero_error(self):
-        rest = np.array(
+class TestGeometryAdversarialGates(unittest.TestCase):
+    def setUp(self):
+        self.rest = np.array(
             [[0.0, 0.0, 0.0], [0.02, 0.0, 0.0], [0.01, 0.02, 0.0]], dtype=float
         )
-        tri = np.array([[0, 1, 2]], dtype=int)
+        self.tri = np.array([[0, 1, 2]], dtype=int)
+
+    def test_nan_and_inf_rejected_in_deformation_and_reload(self):
+        nan_mesh = self.rest.copy()
+        nan_mesh[0, 0] = np.nan
+        with self.assertRaises(ValueError):
+            evaluate_deformation_gate(self.rest, nan_mesh, self.tri, region="lip")
+        with self.assertRaises(ValueError):
+            evaluate_reload_gate(self.rest, nan_mesh)
+
+        inf_mesh = self.rest.copy()
+        inf_mesh[1, 2] = np.inf
+        with self.assertRaises(ValueError):
+            evaluate_deformation_gate(self.rest, inf_mesh, self.tri, region="body")
+
+    def test_extreme_one_axis_compression_rejected(self):
+        squashed = self.rest.copy()
+        squashed[:, 1] *= 0.0001
+        report = evaluate_deformation_gate(self.rest, squashed, self.tri, region="face")
+        self.assertFalse(report.passed)
+        self.assertLess(report.min_stretch, 0.001)
+
+    def test_explicit_region_ids_prevent_mouth_leak(self):
+        self.assertEqual(resolve_region_class("mouth"), "facial")
+        self.assertEqual(resolve_region_class("lip"), "facial")
+        with self.assertRaises(ValueError):
+            resolve_region_class("unknown_region_xyz")
+
+        stretched = self.rest.copy()
+        stretched[:, 0] *= 2.0  # > 1.8 facial limit, < 2.5 body limit
+        self.assertFalse(
+            evaluate_deformation_gate(self.rest, stretched, self.tri, region="mouth").passed
+        )
+        self.assertFalse(
+            evaluate_deformation_gate(self.rest, stretched, self.tri, region="lip").passed
+        )
+        self.assertTrue(
+            evaluate_deformation_gate(self.rest, stretched, self.tri, region="shoulder").passed
+        )
+
+    def test_improper_rotation_rejected(self):
+        reflection = np.diag([-1.0, 1.0, 1.0])
+        with self.assertRaises(ValueError):
+            rigid_joint_error_mm(self.rest, self.rest, np.zeros(3), reflection)
+
+    def test_rigid_rotation_and_local_rotations_pass(self):
         theta = np.deg2rad(25.0)
         rot = np.array(
             [
@@ -158,19 +275,20 @@ class TestGeometryAndProof116Regression(unittest.TestCase):
             ]
         )
         pivot = np.array([0.0, 0.05, -0.04])
-        posed = (rest - pivot) @ rot.T + pivot
+        posed = (self.rest - pivot) @ rot.T + pivot
 
-        s = principal_stretch(rest, posed, tri)
+        s = principal_stretch(self.rest, posed, self.tri)
         np.testing.assert_allclose(s, [[1.0, 1.0, 1.0]], atol=1.0e-12)
-        self.assertAlmostEqual(rigid_joint_error_mm(rest, posed, pivot, rot), 0.0, places=9)
-        report = evaluate_deformation_gate(
-            rest, posed, tri, region="face_lip", rigid_rotation=rot
+        self.assertAlmostEqual(rigid_joint_error_mm(self.rest, posed, pivot, rot), 0.0, places=9)
+        self.assertTrue(
+            evaluate_deformation_gate(
+                self.rest, posed, self.tri, region="lip", local_rotations=rot[None]
+            ).passed
         )
-        self.assertTrue(report.passed)
 
     def test_proof116_band1_regression_is_rejected(self):
         rest, deformed, tri = build_proof116_regression_fixture()
-        report = evaluate_deformation_gate(rest, deformed, tri, region="lip_cage", stage="cage")
+        report = evaluate_deformation_gate(rest, deformed, tri, region="lip", stage="cage")
         self.assertFalse(report.passed)
         self.assertGreaterEqual(report.max_stretch, 2.95)
         self.assertGreaterEqual(report.inverted_triangles, 1)
@@ -179,14 +297,52 @@ class TestGeometryAndProof116Regression(unittest.TestCase):
     def test_dense_reload_gate(self):
         ref = np.zeros((1000, 3), dtype=float)
         good = ref.copy()
-        good[:, 0] = 0.0002  # 0.2 mm
+        good[:, 0] = 0.0002
         self.assertTrue(evaluate_reload_gate(ref, good)["passed"])
 
         bad = good.copy()
-        bad[0, 0] = 0.0025  # 2.5 mm peak > 2.0 mm limit
+        bad[0, 0] = 0.0025
         res = evaluate_reload_gate(ref, bad)
         self.assertFalse(res["passed"])
         self.assertAlmostEqual(res["peak_mm"], 2.5, places=6)
+
+
+class TestExtractedBodyAndReduction(unittest.TestCase):
+    def test_mpfb_rig_and_base_vertices_load_cleanly(self):
+        v = base_vertices()
+        self.assertEqual(v.shape[1], 3)
+        self.assertGreaterEqual(len(v), BODY_VERTEX_COUNT)
+        names, parent, reg, skin_w, faces = rig_data()
+        self.assertEqual(len(names), 54)
+        self.assertEqual(skin_w.shape, (BODY_VERTEX_COUNT, 52))
+        np.testing.assert_allclose(skin_w.sum(axis=1), 1.0, atol=1.0e-6)
+        self.assertGreater(len(faces), 20000)
+
+    def test_reduction_preserves_4_weight_budget_and_identity(self):
+        v = np.array(
+            [
+                [0.0, 0.0, 0.0],
+                [0.1, 0.0, 0.0],
+                [0.0, 0.1, 0.0],
+                [0.1, 0.1, 0.0],
+            ],
+            dtype=float,
+        )
+        parent = [-1, 0, 1, 2, 3]
+        h = hierarchy(parent)
+        self.assertEqual(h.shape, (5, 5))
+        cage = np.full((4, 5), 0.2, dtype=float)
+        pivot = np.array(
+            [[0, 0, 0], [0.02, 0, 0], [0.05, 0, 0], [0.08, 0, 0], [0.1, 0, 0]],
+            dtype=float,
+        )
+        op = sparse_eye(4, format="csr")
+        out = reduced(op, v, cage, v, pivot, parent, budget=4)
+        self.assertEqual(out.shape, (4, 5))
+        np.testing.assert_allclose(out.sum(axis=1), 1.0, atol=1.0e-6)
+        self.assertTrue(np.all((out > 0).sum(axis=1) <= 4))
+        ident = np.broadcast_to(np.hstack([np.eye(3), np.zeros((3, 1))]), (5, 3, 4)).copy()
+        np.testing.assert_allclose(skin(v, out, ident), v, atol=1.0e-12)
 
 
 if __name__ == "__main__":

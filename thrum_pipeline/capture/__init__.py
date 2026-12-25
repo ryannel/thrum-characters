@@ -5,8 +5,9 @@ from .providers import (
     CaptureRequest,
     CaptureResult,
     PolicyRejectionError,
+    TransientProviderError,
     build_default_registry,
-    execute_with_fallback,
+    execute_capture,
     plan_capture,
 )
 
@@ -15,7 +16,8 @@ __all__ = [
     "CaptureRequest",
     "CaptureResult",
     "PolicyRejectionError",
+    "TransientProviderError",
     "build_default_registry",
-    "execute_with_fallback",
+    "execute_capture",
     "plan_capture",
 ]

@@ -1,11 +1,12 @@
 {
-  "contract_version": "0.1.0",
-  "status": "day0_minimal",
-  "notes": "Minimal Day-0 interchange contract. Exact vertex indices, final bone hierarchies, and binary pin layouts remain provisional until M0 foundation trials select the winning head and body topologies.",
+  "contract_version": "0.2.0",
+  "status": "m0a_minimal_interchange",
+  "notes": "Minimal shared interchange conventions. Experimental solver names, exact vertex indices, final bone hierarchies, and binary pin layouts remain out of this contract until M0-B/M0-C select the winning master.",
   "units": {
     "length": "metre",
     "angle": "radian",
-    "animation_fps": 60
+    "animation_fps": 60,
+    "displacement_unit": "metre"
   },
   "coordinates": {
     "blender": {
@@ -17,81 +18,100 @@
       "handedness": "right",
       "up": "+Y",
       "forward": "+Z"
-    }
+    },
+    "blender_to_gltf_matrix_3x3": [
+      [1.0, 0.0, 0.0],
+      [0.0, 0.0, 1.0],
+      [0.0, -1.0, 0.0]
+    ],
+    "subject_laterality": "anatomical_subject_left_right",
+    "normal_map_convention": "opengl_y_up_mikktspace",
+    "albedo_color_space": "srgb_decoded_linear_in_shader"
   },
+  "deformation_spaces": [
+    "rest_neutral",
+    "bind_pose",
+    "posed_skeleton",
+    "post_corrective",
+    "evaluated_runtime"
+  ],
   "parts": {
     "Body": {
-      "mesh_type": "pure_quad_continuous_skin",
-      "multires_quad_stencils": true,
+      "watertight": true,
       "uv_slot": "HeadSkin+BodySkin",
       "required": true
     },
     "UpperTeeth": {
-      "parent_bone": "Head",
       "rigid": true,
       "uv_slot": "Oral",
       "required": true
     },
     "UpperGums": {
-      "parent_bone": "Head",
       "rigid": true,
       "uv_slot": "Oral",
       "required": true
     },
     "LowerTeeth": {
-      "parent_bone": "Jaw",
       "rigid": true,
       "uv_slot": "Oral",
       "required": true
     },
     "LowerGums": {
-      "parent_bone": "Jaw",
       "rigid": true,
       "uv_slot": "Oral",
       "required": true
     },
     "OralFloor": {
-      "mesh_type": "skinned_retromolar_sleeve",
       "uv_slot": "Oral",
-      "required": true
+      "required": false
     },
     "Tongue": {
-      "mesh_type": "pure_quad_cage",
       "uv_slot": "Oral",
       "required": true
     },
     "EyeLeft": {
-      "parent_bone": "EyeLeft",
       "portable_single_primitive": true,
       "uv_slot": "Eyes",
       "required": true
     },
     "EyeRight": {
-      "parent_bone": "EyeRight",
       "portable_single_primitive": true,
       "uv_slot": "Eyes",
       "required": true
     },
     "CorneaLeft": {
-      "parent_bone": "EyeLeft",
       "optional_companion": true,
       "uv_slot": "Eyes",
       "required": false
     },
     "CorneaRight": {
-      "parent_bone": "EyeRight",
       "optional_companion": true,
       "uv_slot": "Eyes",
       "required": false
     },
     "Hair": {
-      "dual_representation": ["blender_curves", "lod_cards", "uint32_strands"],
+      "canonical_scalp_binding": true,
       "required": false
     },
     "Garment": {
-      "pattern_based_drape": true,
-      "sim_blueprint": "newton_vbd_ogc",
       "skinned_fallback": true,
+      "physics_companion_fields": [
+        "layer_index",
+        "coupling_mode",
+        "density_kg_m2",
+        "stretch_stiffness",
+        "poisson_ratio",
+        "bend_stiffness",
+        "thickness_mm",
+        "friction",
+        "pin_weights",
+        "seam_edges"
+      ],
+      "required": false
+    },
+    "SoftTissueVolume": {
+      "optional_companion": true,
+      "element_material_tags": ["bone_pinned", "muscle", "adipose", "skin"],
       "required": false
     }
   },
@@ -100,19 +120,6 @@
     "uv_bounds": [0.0, 1.0],
     "authoring_udims_allowed_in_blender": true,
     "canonical_slots": ["HeadSkin", "BodySkin", "Oral", "Eyes"]
-  },
-  "anatomy_layers": {
-    "face_layers": [
-      "animator_controls_with_arkit52_adapter",
-      "anatomical_motion_tmj_dental_ocular_bounded_lip_pressure",
-      "deformation_response_inverse_jaw_facs_correctives_strain"
-    ],
-    "body_layers": [
-      "rigid_bone_proxies_and_sliding_landmarks",
-      "mechanical_ligament_and_joint_travel_limits",
-      "surface_shaping_muscle_and_tendon_groups",
-      "subcutaneous_fat_thickness_stiffness_damping_sliding_maps"
-    ]
   },
   "semantic_landmarks": {
     "head": [
@@ -166,39 +173,78 @@
     ]
   },
   "portability_tiers": [
-    "tier1_portable_playback",
+    "tier1a_stock_playback",
+    "tier1b_configured_playback",
     "tier2_portable_animation",
     "tier3_enhanced_companion_animation"
   ],
   "capture_providers": {
     "primary": "nano_banana_pigment",
-    "fallback_order": ["nano_banana_pigment", "minimax_h3", "qwen_image"],
-    "bare_figure_policy": "non_compressive_feathered_matte_blue_pigment_or_unstrained_bare_anatomy",
+    "eligible_production_order": ["nano_banana_pigment", "openai_imagegen", "qwen_image"],
+    "coverage_note": "Covered areas are treated as uncertainty masks infilled by the anatomical model, never assumed geometrically neutral.",
     "providers": {
       "nano_banana_pigment": {
         "vendor": "google_gemini",
-        "coverage_mode": "feathered_matte_blue_pigment",
-        "release_tier": "Permissive-Commercial-With-Attribution-Check",
-        "rejection_fallback": "minimax_h3"
+        "eligible_for_production": true,
+        "coverage_mode": "feathered_matte_blue_pigment_uncertainty_masked",
+        "release_tier": "Conditional-Google-Attribution-Review"
       },
-      "minimax_h3": {
-        "vendor": "minimax_local_or_runpod",
-        "coverage_mode": "unstrained_anatomical_figure_or_feathered_pigment",
-        "recommended_megapixels": [16, 48],
-        "release_tier": "Conditional-Territory-Waiver-Required"
+      "openai_imagegen": {
+        "vendor": "openai",
+        "eligible_for_production": true,
+        "coverage_mode": "compliant_minimal_coverage_uncertainty_masked",
+        "release_tier": "Commercial-Customer-Assigned-Output"
       },
       "qwen_image": {
         "vendor": "alibaba_open_weights",
         "license": "Apache-2.0",
-        "coverage_mode": "unstrained_anatomical_figure_or_feathered_pigment",
-        "release_tier": "MIT-Open-Compatible"
+        "eligible_for_production": true,
+        "coverage_mode": "unstrained_anatomical_figure_or_masked",
+        "release_tier": "Apache-2.0-Open-Compatible"
+      },
+      "minimax_h3": {
+        "vendor": "minimax_local_or_runpod",
+        "eligible_for_production": false,
+        "requires_written_grant": true,
+        "excluded_territories": ["EU", "UK", "US", "KR"],
+        "coverage_mode": "private_rd_only",
+        "release_tier": "Restricted-Territory-RD-Only"
       }
     }
   },
+  "region_classes": {
+    "face": "facial",
+    "lip": "facial",
+    "mouth": "facial",
+    "lid": "facial",
+    "oral": "facial",
+    "cheek": "facial",
+    "brow": "facial",
+    "nose": "facial",
+    "ear": "facial",
+    "neck": "body",
+    "torso": "body",
+    "shoulder": "body",
+    "arm": "body",
+    "hand": "body",
+    "hip": "body",
+    "leg": "body",
+    "foot": "body",
+    "body": "body"
+  },
   "verification_thresholds": {
-    "facial_max_stretch": 1.8,
-    "body_joint_max_stretch": 2.5,
-    "min_normal_dot": 0.0,
+    "facial": {
+      "max_stretch": 1.8,
+      "min_stretch": 0.35,
+      "min_area_ratio": 0.25,
+      "min_normal_dot": 0.0
+    },
+    "body": {
+      "max_stretch": 2.5,
+      "min_stretch": 0.25,
+      "min_area_ratio": 0.15,
+      "min_normal_dot": 0.0
+    },
     "planted_foot_drift_mm": 0.5,
     "dense_reload_p99_mm": 0.4,
     "dense_reload_peak_mm": 2.0,
@@ -206,6 +252,7 @@
   },
   "holdouts": {
     "reserved_ids": ["sanaa", "lev", "holdout_unseen_a", "holdout_unseen_b"],
+    "reserved_performance_ids": ["holdout_dialogue_01", "holdout_walk_01", "holdout_outfit_01"],
     "rule": "Never fit, tune, or inspect holdouts during development; run frozen M4 pipeline only."
   },
   "quarantined_legacy_prefixes": [
