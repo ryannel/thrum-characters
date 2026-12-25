@@ -13,6 +13,13 @@ export const lights={
   Raking:[3.9,.18,1.3,.28,.40,1.20],
   Soft:[1.65,1.05,.82,.95,1.42,1.10]
 }
+export function shadowFrustumForMode(mode='portrait',height=1.72){
+  if(mode==='fullbody'){
+    const half=Math.max(1.15,height*.68)
+    return {left:-half,right:half,top:half,bottom:-half,near:2.0,far:10.5,targetOffsetY:height*.5}
+  }
+  return {left:-.29,right:.29,top:.27,bottom:-.31,near:3.85,far:7.8,targetOffsetY:0}
+}
 const rad=Math.PI/180
 const zero=new T.Vector3()
 
@@ -193,8 +200,24 @@ export class Studio {
     })
     this.bounce=new T.HemisphereLight(0xfffaf7,0xf7f5fa)
     this.stage.add(this.bounce)
+    this.shadowMode='portrait'
     this.light('Studio',0)
     this.resize()
+  }
+  setShadowMode(mode='portrait',height=this.active?.info.subject.height||1.72){
+    this.shadowMode=mode
+    const key=this.lamps[0]
+    const f=shadowFrustumForMode(mode,height)
+    Object.assign(key.shadow.camera,{left:f.left,right:f.right,top:f.top,bottom:f.bottom,near:f.near,far:f.far})
+    key.shadow.camera.updateProjectionMatrix()
+    if(this.active){
+      if(mode==='fullbody'){
+        this.rig.position.set(this.active.eyes.x,f.targetOffsetY,this.active.eyes.z)
+      }else{
+        this.rig.position.copy(this.active.eyes)
+      }
+    }
+    return f
   }
   light(style,angle){
     const capture=style==='Capture',study=style==='Study'
@@ -390,6 +413,7 @@ export class Studio {
       target.y=.5*(upper+lower+distance*(beta-alpha))
     }
     this.fly(target,offset,animate)
+    this.setShadowMode?.(key==='Full'?'fullbody':'portrait',height)
     this.onPreset=true
   }
   skinView(study){

@@ -27,13 +27,19 @@ from thrum_pipeline.contract import (
     validate_provenance_manifest,
     validate_stage_manifest,
 )
+from thrum_pipeline.controls.known_geometry import camera_matrices_from_orbit
 from thrum_pipeline.export import hierarchy, reduced, skin
 from thrum_pipeline.receipts import atomic_write_json, sha256_file
 from thrum_pipeline.verify import (
+    audit_blend_file,
+    audit_glb,
+    audit_glb_structure,
     build_proof116_regression_fixture,
     evaluate_deformation_gate,
     evaluate_reload_gate,
+    is_proof116_cache_available,
     principal_stretch,
+    replay_proof116_candidate,
     resolve_region_class,
     rigid_joint_error_mm,
 )
@@ -343,6 +349,119 @@ class TestExtractedBodyAndReduction(unittest.TestCase):
         self.assertTrue(np.all((out > 0).sum(axis=1) <= 4))
         ident = np.broadcast_to(np.hstack([np.eye(3), np.zeros((3, 1))]), (5, 3, 4)).copy()
         np.testing.assert_allclose(skin(v, out, ident), v, atol=1.0e-12)
+
+
+class TestControlsAndAudits(unittest.TestCase):
+    def test_camera_matrices_projection_and_gltf_frame(self):
+        cfg = load_contract()
+        b2g = np.asarray(cfg["coordinates"]["blender_to_gltf_matrix_3x3"], dtype=float)
+        target = np.array([0.0, 0.0, 0.85], dtype=float)
+        cam = camera_matrices_from_orbit(
+            target=target,
+            azimuth_deg=45.0,
+            elevation_deg=15.0,
+            distance_m=3.2,
+            focal_mm=85.0,
+            sensor_width_mm=36.0,
+            width=384,
+            height=576,
+            blender_to_gltf_3x3=b2g,
+        )
+        c2w_bl = np.asarray(cam["cam_to_world_blender_4x4"])
+        w2c_bl = np.asarray(cam["world_to_cam_blender_4x4"])
+        c2w_gl = np.asarray(cam["cam_to_world_gltf_4x4"])
+        np.testing.assert_allclose(c2w_bl @ w2c_bl, np.eye(4), atol=1.0e-9)
+        self.assertAlmostEqual(float(np.linalg.det(c2w_bl[:3, :3])), 1.0, places=6)
+        self.assertAlmostEqual(float(np.linalg.det(c2w_gl[:3, :3])), 1.0, places=6)
+        # Target must lie on the -Z optical axis at distance -3.2 m in camera space.
+        t_cam = (w2c_bl @ np.array([*target, 1.0]))[:3]
+        np.testing.assert_allclose(t_cam, [0.0, 0.0, -3.2], atol=1.0e-9)
+
+    def test_archived_proof116_band1_replay_rejected(self):
+        if not is_proof116_cache_available():
+            self.skipTest("Local .cache/review116/band1 archive not present")
+        reports = replay_proof116_candidate("band1")
+        self.assertIn("aa", reports)
+        self.assertFalse(reports["aa"].passed)
+        self.assertGreaterEqual(reports["aa"].max_stretch, 2.9)
+        self.assertLess(reports["aa"].min_normal_dot, 0.0)
+        for act, rep in reports.items():
+            self.assertFalse(rep.passed, f"Expected archived band1/{act} to fail gate")
+
+    def test_blend_hygiene_audit_catches_gpl_negative_scale_and_bendy_bones(self):
+        import bpy
+
+        with tempfile.TemporaryDirectory() as tmp:
+            clean_blend = Path(tmp) / "clean.blend"
+            dirty_blend = Path(tmp) / "dirty.blend"
+
+            # Clean .blend with 1-segment deform bone and positive scale mesh.
+            bpy.ops.wm.read_factory_settings(use_empty=True)
+            bpy.ops.mesh.primitive_cube_add()
+            arm_data = bpy.data.armatures.new("DeformRig")
+            arm_obj = bpy.data.objects.new("DeformRig", arm_data)
+            bpy.context.scene.collection.objects.link(arm_obj)
+            bpy.context.view_layer.objects.active = arm_obj
+            bpy.ops.object.mode_set(mode="EDIT")
+            b = arm_data.edit_bones.new("Hips")
+            b.head = (0.0, 0.0, 0.9)
+            b.tail = (0.0, 0.0, 1.0)
+            b.use_deform = True
+            b.bbone_segments = 1
+            bpy.ops.object.mode_set(mode="OBJECT")
+            bpy.ops.wm.save_as_mainfile(filepath=str(clean_blend))
+
+            clean_rep = audit_blend_file(clean_blend)
+            self.assertTrue(clean_rep["passed"], clean_rep)
+
+            # Dirty .blend adding GPL rig_ui script, negative scale, and 8-segment Bendy Bone.
+            bpy.ops.wm.open_mainfile(filepath=str(clean_blend), load_ui=False)
+            cube = [o for o in bpy.data.objects if o.type == "MESH"][0]
+            cube.scale = (-1.0, 1.0, 1.0)
+            arm_obj = bpy.data.objects["DeformRig"]
+            arm_obj.data.bones["Hips"].bbone_segments = 8
+            txt = bpy.data.texts.new("rig_ui.py")
+            txt.write("# GNU General Public License\n")
+            bpy.ops.wm.save_as_mainfile(filepath=str(dirty_blend))
+
+            dirty_rep = audit_blend_file(dirty_blend)
+            self.assertFalse(dirty_rep["passed"])
+            self.assertEqual(dirty_rep["gpl_text_datablocks"], ["rig_ui.py"])
+            self.assertEqual(len(dirty_rep["negative_scale_objects"]), 1)
+            self.assertEqual(len(dirty_rep["bendy_deform_bones"]), 1)
+
+    def test_glb_audit_passes_clean_uv_and_rejects_udim(self):
+        import bpy
+
+        with tempfile.TemporaryDirectory() as tmp:
+            clean_glb = Path(tmp) / "clean.glb"
+            udim_glb = Path(tmp) / "udim.glb"
+
+            bpy.ops.wm.read_factory_settings(use_empty=True)
+            bpy.ops.mesh.primitive_cube_add(size=0.4)
+            bpy.ops.export_scene.gltf(
+                filepath=str(clean_glb),
+                export_format="GLB",
+                export_yup=True,
+            )
+            rep_clean = audit_glb(clean_glb, check_blender_three_reload=True)
+            self.assertTrue(rep_clean["passed"], rep_clean)
+            self.assertTrue(rep_clean["validator"]["passed"])
+            self.assertTrue(rep_clean["reload"]["passed"])
+            self.assertLess(rep_clean["reload"]["peak_mm"], 0.01)
+
+            # Shift cube UVs to UDIM tile 1002 (u in [1, 2]) and verify audit rejects it.
+            cube = [o for o in bpy.data.objects if o.type == "MESH"][0]
+            for loop_uv in cube.data.uv_layers.active.data:
+                loop_uv.uv.x += 1.5
+            bpy.ops.export_scene.gltf(
+                filepath=str(udim_glb),
+                export_format="GLB",
+                export_yup=True,
+            )
+            rep_udim = audit_glb_structure(udim_glb)
+            self.assertFalse(rep_udim["passed"])
+            self.assertEqual(len(rep_udim["uv_violations"]), 1)
 
 
 if __name__ == "__main__":

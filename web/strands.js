@@ -15,28 +15,58 @@ function texture(buffer,unsigned=true){
 }
 
 export function decodeRoots(face,bone,profile,bytes){
-  const {guides,strands}=profile.anchors
+  const {guides,strands,format=1}=profile.anchors
   const g=face.geometry,index=g.index.array
-  if(!Number.isInteger(guides)||!Number.isInteger(strands)||guides<1||strands<1||
-    bytes.byteLength!==8*(guides+strands))throw new AssetMismatch('Incorrect root count')
-  const pins=new Uint16Array(bytes)
+  if((format!==1&&format!==2)||!Number.isInteger(guides)||!Number.isInteger(strands)||guides<1||strands<1)
+    throw new AssetMismatch('Incorrect root count')
+  const total=guides+strands
+  const strideBytes=format===2?12:8
+  if(bytes.byteLength!==strideBytes*total)throw new AssetMismatch('Incorrect root count')
+  let pins,triIndex,bary
+  if(format===1){
+    pins=new Uint16Array(bytes)
+  }else{
+    const view=new DataView(bytes instanceof ArrayBuffer?bytes:bytes.buffer,
+      bytes instanceof ArrayBuffer?0:bytes.byteOffset,bytes.byteLength)
+    triIndex=new Uint32Array(total)
+    bary=new Uint16Array(total*3)
+    for(let i=0;i<total;i++){
+      const o=i*12
+      triIndex[i]=view.getUint32(o,true)
+      bary[i*3]=view.getUint16(o+4,true)
+      bary[i*3+1]=view.getUint16(o+6,true)
+      bary[i*3+2]=view.getUint16(o+8,true)
+    }
+    pins={tri:triIndex,bary}
+  }
   const rest=face.skeleton.boneInverses[face.skeleton.bones.indexOf(bone)].clone().multiply(face.bindMatrix)
   const vertices=new Float32Array(g.attributes.position.count*3)
   const q=new T.Vector3()
   for(let i=0;i<g.attributes.position.count;i++)
     q.fromBufferAttribute(g.attributes.position,i).applyMatrix4(rest).toArray(vertices,i*3)
-  const base=new Float32Array((guides+strands)*3)
+  const base=new Float32Array(total*3)
   function apply(out,values,offset=0){
-    for(let i=0,j=offset*4;i<out.length;i+=3,j+=4){
-      const k=pins[j]*3
-      const x=pins[j+1],y=pins[j+2],z=pins[j+3],sum=x+y+z
+    const count=out.length/3
+    for(let idx=0;idx<count;idx++){
+      const r=offset+idx
+      let k,x,y,z
+      if(format===1){
+        const j=r*4
+        k=pins[j]*3
+        x=pins[j+1];y=pins[j+2];z=pins[j+3]
+      }else{
+        k=triIndex[r]*3
+        x=bary[r*3];y=bary[r*3+1];z=bary[r*3+2]
+      }
+      const sum=x+y+z
       if(k+2>=index.length||sum<65534||sum>65536)throw new AssetMismatch('Invalid strand attachment')
       const a=3*index[k],b=3*index[k+1],c=3*index[k+2]
+      const i=idx*3
       for(let d=0;d<3;d++)out[i+d]=(values[a+d]*x+values[b+d]*y+values[c+d]*z)/sum
     }
   }
   apply(base,vertices)
-  return {pins,base,apply,guides,strands}
+  return {pins,base,apply,guides,strands,format}
 }
 
 export function rootPositions(anchors,kind,delta,target){

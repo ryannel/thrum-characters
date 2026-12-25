@@ -3,12 +3,28 @@
 // move freely. An arbitrary camera still sees the same field on each surface.
 import * as T from 'three'
 
+// Compute the inverse of a Head bone's mesh-local skinning matrix so post-skinning
+// vertices can be mapped back into the Head rest frame (cancelling neck/torso/head
+// rotation while preserving Jaw and Tongue bone skinning).
+export function headSpaceInverse(mesh,headBone,out=new T.Matrix4()){
+  const idx=mesh.skeleton.bones.indexOf(headBone)
+  if(idx<0)throw new Error('Head bone not found in mesh skeleton')
+  const skinHead=new T.Matrix4()
+    .multiplyMatrices(mesh.bindMatrixInverse,headBone.matrixWorld)
+    .multiply(mesh.skeleton.boneInverses[idx])
+    .multiply(mesh.bindMatrix)
+  return out.copy(skinHead).invert()
+}
+
 export function oralProfile(data){
   if(!data)return null
   const rest=Float32Array.from(data.rest),pose=rest.slice(),line=new Float32Array(33*4)
   const frame=new T.Vector4(...data.originMeters,data.unit)
   const samples={value:line},origin={value:frame}
   const seal={value:new T.Vector3(...(data.contactContrast||[1,1,1]))}
+  const headInverse={value:new T.Matrix4()}
+  const postSkinning=!!data.postSkinning
+  const lowerJawWeights=data.lowerJawWeights?Float32Array.from(data.lowerJawWeights):null
   // The last part of the lip turns through almost ninety degrees.
   // Several points can share an x coordinate. Parameterize each turn
   // by arc length, separately on the upper and lower margins.
@@ -36,7 +52,8 @@ export function oralProfile(data){
     return pose[j+axis]+b*(pose[j+3+axis]-pose[j+axis])
   }
   const wide={value:0},articulated={value:0},smiling={value:0}
-  function update(w){
+  const tmpPt=new T.Vector3(),tmpJaw=new T.Vector3()
+  function update(w,jawRelativeMatrix=null){
     // Both vowels lift the same tissue under the arch. Follow its motion
     // through the hand-off, including the two early approaches. Lighting
     // must not jump to the exposed cheek colour on the spread vowel.
@@ -48,6 +65,20 @@ export function oralProfile(data){
     for(const [k,d] of deltas){
       const amount=w[k]||0
       if(amount)for(let i=0;i<pose.length;i++)pose[i]+=amount*d[i]
+    }
+    // Optional jaw-bone skinning contribution in Head rest space (metres).
+    if(jawRelativeMatrix&&lowerJawWeights){
+      const invUnit=1/frame.w
+      for(let p=0,i=0;p<lowerJawWeights.length;p++,i+=3){
+        const jw=lowerJawWeights[p]
+        if(!jw)continue
+        tmpPt.set(pose[i]*invUnit+frame.x,pose[i+1]*invUnit+frame.y,pose[i+2]*invUnit+frame.z)
+        tmpJaw.copy(tmpPt).applyMatrix4(jawRelativeMatrix)
+        tmpPt.lerp(tmpJaw,jw)
+        pose[i]=(tmpPt.x-frame.x)*frame.w
+        pose[i+1]=(tmpPt.y-frame.y)*frame.w
+        pose[i+2]=(tmpPt.z-frame.z)*frame.w
+      }
     }
     const split=data.split*3
     for(let side=0;side<2;side++){
@@ -81,7 +112,7 @@ export function oralProfile(data){
   const roll={value:new T.Vector4(...(data.tongueShade||[1.,1.,1.,1.]))}
   const blade={value:new T.Vector2(...(data.tongueLight||[.39,.45]))}
   const cleft={value:new T.Vector3(...(data.cleft||[0,1.24,.15]))}
-  return {update,wide,articulated,smiling,samples,turns,origin,seal,shade,roll,blade,cleft,paired:{value:data.singleRowLight?1:0},key:{value:new T.Vector3(0,0,1)}}
+  return {update,wide,articulated,smiling,samples,turns,origin,seal,shade,roll,blade,cleft,headInverse,postSkinning,paired:{value:data.singleRowLight?1:0},key:{value:new T.Vector3(0,0,1)}}
 }
 
 const common=`
@@ -150,8 +181,14 @@ export function applyOral(shader,data,name){
   shader.uniforms.smileLining=data.smiling
   shader.uniforms.sealContrast=data.seal
   shader.uniforms.mouthFrame=data.origin
-  shader.vertexShader='varying vec3 vMouth; uniform vec4 mouthFrame;\n'+shader.vertexShader
-    .replace('#include <morphtarget_vertex>','#include <morphtarget_vertex>\n vMouth=(transformed-mouthFrame.xyz)*mouthFrame.w;')
+  if(data.postSkinning){
+    shader.uniforms.mouthHeadInverse=data.headInverse
+    shader.vertexShader='varying vec3 vMouth; uniform vec4 mouthFrame; uniform mat4 mouthHeadInverse;\n'+shader.vertexShader
+      .replace('#include <skinning_vertex>','#include <skinning_vertex>\n vMouth=((mouthHeadInverse*vec4(transformed,1.)).xyz-mouthFrame.xyz)*mouthFrame.w;')
+  }else{
+    shader.vertexShader='varying vec3 vMouth; uniform vec4 mouthFrame;\n'+shader.vertexShader
+      .replace('#include <morphtarget_vertex>','#include <morphtarget_vertex>\n vMouth=(transformed-mouthFrame.xyz)*mouthFrame.w;')
+  }
   const enamel=name==='Teeth',gum=name==='Gingiva'
   const headKey='varying vec3 mouthKey;\n'
   if(name!=='Skin'){
