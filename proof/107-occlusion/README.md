@@ -4,7 +4,7 @@
 
 The important comparisons are [the overhead diagram](../../.cache/review107/gated1/arch.png), [reference against complete mouth](../../.cache/review107/gated1/full.jpg), [the same views with just the upper arch](../../.cache/review107/gated1/isolated.jpg) and [the detector disagreement](../../.cache/review107/audit2/audit.jpg). All are private. In the isolated maps, blue means the projected crown has the expected provisional number, amber means a neighbouring crown, white means a miss, mint means enamel without an assignment and red means an intrusion. The numbers exclude the mint pixels. A bright white specular patch on a tooth is not itself a tooth boundary.
 
-For the next controlled experiment see [linked crowns, lower arch and the moving bite](CHAIN.md), then [the coupled tissue response, projection errors and playback checks](RESPONSE.md).
+For the next controlled experiment see [linked crowns, lower arch and the moving bite](CHAIN.md), then [the coupled tissue response, projection errors and playback checks](RESPONSE.md) and [lip closure under oblique viewing](CLOSURE.md).
 
 ## Question and method
 
