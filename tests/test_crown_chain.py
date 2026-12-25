@@ -11,6 +11,7 @@ from scipy.spatial.transform import Rotation
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))
 from harness.crown_chain import Chain, Layout, Spacing, split
 from harness.paired_bite import support, transfer, separate, contact_pairs
+from harness.opposing_arch import Bearing, Opponent
 from harness.dental_surface import Arch
 from inspection.contacts import Contacts
 
@@ -91,6 +92,55 @@ class CrownTests(unittest.TestCase):
             + 3 * b[:3]
         )
         np.testing.assert_allclose(transfer(m, b, low), predicted, atol=1.0e-8)
+
+    def test_reorient_lower_independently_at_bind(self):
+        from scipy.spatial.distance import pdist
+
+        low = Layout.from_mesh(
+            (self.v - self.v.mean(0)) * [0.84, 0.77, 0.94]
+            + self.v.mean(0)
+            + [0.0, -9.0, -1.0],
+            self.t,
+            self.lab,
+        )
+        b = np.linspace(-0.9, 1.8, len(self.m.names))
+        b[6] = 2.0
+        before = transfer(self.m, b, low) + [0.23, -0.33, 0.15]
+        solver = Opponent(low, before, self.m, b)
+        baseline, g = solver.solve(Bearing())
+        np.testing.assert_allclose(baseline, before, atol=1.0e-8)
+        np.testing.assert_allclose(g, solver.support.gap, atol=1.0e-7)
+        for exact in (False, True):
+            q, gaps = solver.solve(Bearing(0.5, 0.8, 0.025, 0.045, 0.27, 1.3, exact))
+            self.assertTrue(np.all(gaps >= solver.support.gap - 3.0e-6))
+            if exact:
+                np.testing.assert_allclose(gaps, solver.support.gap, atol=1.0e-8)
+            self.assertGreater(abs(q - before).max(), 0.05)
+            self.assertGreater(abs((q - before)[low.owners == 0]).max(), 0.01)
+            for k in low.slots:
+                mask = low.owners == k
+                np.testing.assert_allclose(
+                    pdist(q[mask]), pdist(before[mask]), atol=1.0e-9
+                )
+            for i, j, margin in zip(
+                solver.support.left, solver.support.right, gaps, strict=True
+            ):
+                x, y = [q[low.owners == low.slots[t]] for t in (i, j)]
+                self.assertGreaterEqual(split(x, y)[1] + 1.0e-6, margin)
+        np.testing.assert_allclose(
+            transfer(self.m, b, low) + [0.23, -0.33, 0.15], before
+        )
+
+    def test_changed_lower_crown_needs_separate_fit(self):
+        low = Layout.from_mesh(self.v, self.t, self.lab)
+        b = self.m.coefficients()
+        p = transfer(self.m, b, low)
+        p[0, 2] += 0.01
+        with self.assertRaisesRegex(ValueError, "baseline"):
+            Opponent(low, p, self.m, b)
+        for d in (dict(central=1.2), dict(tip=np.nan), dict(depth=0), dict(exact=1)):
+            with self.assertRaises(ValueError):
+                Bearing(**d)
 
     def test_reject_overlaps_and_bad_layout(self):
         x = self.v.copy()

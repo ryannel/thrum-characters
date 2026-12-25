@@ -54,3 +54,79 @@ def difference(x, y, *, relative=False, limit=4.0, chunk=12):
         site.extend(u.argmax(1).tolist())
         rms.extend(np.sqrt(np.mean(u**2, axis=1)).tolist())
     return result, dict(peak=peak, site=site, rms=rms, limit=limit)
+
+
+def jaw_error(first, second, index, roots):
+    """Check that the edit is rigidly attached and isolated to the given area.
+
+    The independent reference sites define a proper rotation and translation
+    per frame. Check each take in mm, not just the difference between them.
+    """
+    index, roots = np.asarray(index), np.asarray(roots)
+    if (
+        first.ndim != 3
+        or first.shape != second.shape
+        or first.shape[2] != 3
+        or any(
+            k.ndim != 1
+            or k.dtype.kind not in "ui"
+            or np.any(k < 0)
+            or np.any(k >= first.shape[1])
+            or len(np.unique(k)) != len(k)
+            for k in [index, roots]
+        )
+        or np.intersect1d(index, roots).size
+        or len(roots) < 3
+        or not len(index)
+        or not len(first)
+    ):
+        raise ValueError("Check jaw data")
+    # Estimate the mandible from unchanged gingiva. The new teeth have no
+    # vote in the alignment which tests their movement.
+    f = first[:, roots].astype(float)
+    if not np.isfinite(f).all():
+        raise ValueError("Invalid moving reference")
+    center = f.mean(axis=1, keepdims=True)
+    centred = f - center
+    u, s, vt = np.linalg.svd(centred[0].T @ centred)
+    if np.min(s[:, 1]) < 1.0e-7:
+        raise ValueError("Degenerate jaw reference")
+    u[:, :, 2] *= np.linalg.det(u @ vt)[:, None]
+    rotation = u @ vt
+    outside = np.ones(first.shape[1], bool)
+    outside[index] = False
+    d0 = second[0, index].astype(float) - first[0, index]
+    original = first[0, index].astype(float) - center[0]
+    prior = edited = 0.0
+    peak = root = local = other = world = 0.0
+    for i in range(0, len(first), 12):
+        sl = slice(i, i + 12)
+        d = second[sl].astype(float) - first[sl]
+        if not np.isfinite(d).all():
+            raise ValueError("Bad take")
+        moving = d[:, index]
+
+        def norm(t):
+            return float(np.linalg.norm(t, axis=2).max())
+
+        expected = original @ rotation[sl] + center[sl]
+        prior = max(prior, norm(first[sl][:, index] - expected))
+        edited = max(edited, norm(second[sl][:, index] - expected - d0 @ rotation[sl]))
+        peak = max(peak, norm(moving))
+        root = max(root, norm(centred[sl] - centred[0] @ rotation[sl]))
+        local = max(local, norm(moving - d0 @ rotation[sl]))
+        other = max(other, norm(d[:, outside]))
+        world = max(world, norm(moving - d0))
+    n = int((np.linalg.norm(d0, axis=1) > 0.0005).sum())
+    return dict(
+        samples=len(first),
+        sites=n,
+        max_change=peak,
+        motion_in_head=world,
+        local_error=local,
+        other=other,
+        reference_error=root,
+        before_slip=prior,
+        after_slip=edited,
+        ok=n > 0 and max(local, other, root, prior, edited) < 0.0005,
+    )
