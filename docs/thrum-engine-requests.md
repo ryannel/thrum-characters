@@ -19,13 +19,14 @@ Capabilities already present in Thrum that align directly with our interchange c
 | **Locomotion & Footing** | `crates/thrum-cook/src/figure.rs`, `crates/thrum-animation` (gaits, inertialisation, analytical leg IK / planted feet, look-at, ragdoll) | Directly supports our chair-rise / walk / planted-foot (`<= 0.5 mm` drift) verification goals |
 | **Cloth Simulation** | `crates/thrum-deformables`, `crates/thrum-cook/src/cloth.rs` (deterministic point-net cloth, capsule `Limb` collision, 240/480 Hz substeps) | Great deterministic foundation for garment simulation |
 | **PBR Material Maps** | `crates/thrum-cook/src/material.rs` (`Colour` sRGB + alpha cutoff, `Normal` tangent-space, `Surface` ORM, `Emissive`) | Covers opaque Tier 1a base PBR cleanly |
-| **Agent Inspection** | `thrum mcp` (starts scene, steps simulation, inspects world, photographs frames) | Directly aligns with visual verification & automated regression checks |
+| **Agent Inspection** | `thrum view --offscreen`, `thrum inspect --json`, `thrum mcp` (offscreen renders, `Appraisal` findings, scene stepping & photography) | Directly aligns with visual verification & automated regression checks |
 
 ---
 
 ## Active Feature Requests (`TER-001` – `TER-007`)
 
 ### `TER-001` — Unified Multi-Mesh Full-Body + Face Character Cooking
+- **GitHub Issue:** [ryannel/Thrum#6](https://github.com/ryannel/Thrum/issues/6)
 - **Priority / Milestone:** P0 (blocks **M0-C** first vertical slice in Thrum)
 - **Observed Gap in Thrum:** `crates/thrum-cook/src/face.rs` requires a `*.face.glb` filename convention and assumes `"The scene holds one skinned mesh"`, keeping facial morph cooking separate from full-body locomotion (`crates/thrum-cook/src/figure.rs`) and multi-part character assemblies.
 - **Why Digital Humans Need It:** A single hero character `.glb` contains multiple semantic meshes sharing one skeleton (`Body`, rigid `UpperTeeth` / `UpperGums` / `LowerTeeth` / `LowerGums`, deformable `Tongue`, `EyeLeft` / `EyeRight`, optional `CorneaLeft` / `CorneaRight`, `Hair`, and `Garment` layers) plus both body locomotion clips and facial morph targets.
@@ -35,6 +36,7 @@ Capabilities already present in Thrum that align directly with our interchange c
 ---
 
 ### `TER-002` — GPU Sparse Morph Target Evaluation in `skin/compute.wgsl`
+- **GitHub Issue:** [ryannel/Thrum#7](https://github.com/ryannel/Thrum/issues/7)
 - **Priority / Milestone:** P0 (blocks **M0-C** / **M1** real-time speech & facial animation in Thrum)
 - **Observed Gap in Thrum:** `crates/thrum-asset/src/animation/face.rs` and `crates/thrum-animation/src/face.rs` evaluate sparse `ShapeOffset` deltas on CPU, while `crates/thrum-asset-gpu/src/skin/compute.wgsl` skins `SourceSkinVertex` directly without accumulating morph position/normal deltas on GPU prior to skeletal skinning.
 - **Why Digital Humans Need It:** Simultaneous facial speech + expressions (50–150 active shapes) + pose-space correctives across a hero head/body must compose in **pre-skinning bind space** before bone matrix skinning, updating both deformed positions, vertex normals, and previous-frame motion vectors (`old_pos`).
@@ -44,6 +46,7 @@ Capabilities already present in Thrum that align directly with our interchange c
 ---
 
 ### `TER-003` — Pose-Space Correctives Driven by Joint Rotations (Not Only Morph Products)
+- **GitHub Issue:** [ryannel/Thrum#8](https://github.com/ryannel/Thrum/issues/8)
 - **Priority / Milestone:** P0 (blocks **M1** anatomical shoulder/elbow/hip/jaw deformation in Thrum)
 - **Observed Gap in Thrum:** `crates/thrum-cook/src/face.rs` currently evaluates `extras.correctives` strictly as the product of named morph driver weights (`{"shape": "smileJawOpen", "drivers": ["smile", "jawOpen"]}`).
 - **Why Digital Humans Need It:** Realistic anatomy (shoulder/clavicle elevation, deltoid/pectoral volume, elbow/knee creasing, forearm twist, and jaw-open lip-corner tension) requires **joint-rotation / swing-twist pose-space corrective drivers** (both linear/RBF pose-space shapes and Tier 3 sparse neural pose correctives such as MHR/SOMA-X).
@@ -53,6 +56,7 @@ Capabilities already present in Thrum that align directly with our interchange c
 ---
 
 ### `TER-004` — Human PBR Material Extensions (Skin SSS, Wet Cornea Clearcoat, Alpha-Blended Anisotropic Hair, Wrinkle/Strain Maps)
+- **GitHub Issue:** [ryannel/Thrum#9](https://github.com/ryannel/Thrum/issues/9)
 - **Priority / Milestone:** P1 (blocks **M1** AAA close-up visual ceiling in Thrum)
 - **Observed Gap in Thrum:** `crates/thrum-cook/src/material.rs` currently cooks only 4 roles (`Colour` with alpha cutoff, `Normal`, `Surface` ORM, `Emissive`) and `crates/thrum-cook/README.md` notes that `"blended alpha"` is left out. No dedicated skin SSS, clearcoat/wetness, anisotropic hair, or dynamic wrinkle/strain normal blending exists yet.
 - **Why Digital Humans Need It:** Close-up realism under moving light breaks immediately without translucent skin shading (especially ears, nostrils, lips, eyelids), wet reflective corneas (`KHR_materials_clearcoat` / separate cornea refraction), smooth alpha-to-coverage / alpha-blended anisotropic hair cards & strands, and expression-driven dynamic wrinkle/strain micro-normal blending.
@@ -65,6 +69,7 @@ Capabilities already present in Thrum that align directly with our interchange c
 ---
 
 ### `TER-005` — Layered Cloth-on-Cloth & Coupled Soft-Tissue Support in `thrum-deformables`
+- **GitHub Issue:** [ryannel/Thrum#10](https://github.com/ryannel/Thrum/issues/10)
 - **Priority / Milestone:** P1 (blocks **M1/M3** layered wardrobe & soft-tissue realism in Thrum)
 - **Observed Gap in Thrum:** `crates/thrum-deformables` currently steps a single point-net `Cloth` (`6–10 cm` point spacing) colliding against rigid capsule `Limb` proxies.
 - **Why Digital Humans Need It:** Hero wardrobes require finer drape resolution (`< 1 cm`), multi-layer garment stacking (shirt under jacket, tight activewear over soft tissue) without interpenetration, and soft-tissue/cloth coupling so adipose/muscle deformation pushes fabric rather than clipping through it.
@@ -75,16 +80,18 @@ Capabilities already present in Thrum that align directly with our interchange c
 
 ---
 
-### `TER-006` — Standalone Headless Character Verification CLI (`cook` + `step` + Vertex/Joint Readback + Contract Cameras)
+### `TER-006` — Extend `thrum view` / `thrum inspect` for Contract Camera Renders & Posed Vertex/Joint Readback
+- **GitHub Issue:** [ryannel/Thrum#11](https://github.com/ryannel/Thrum/issues/11)
 - **Priority / Milestone:** P1 (accelerates **M0-C → M4** automated CI & dense reload checks)
-- **Observed Gap in Thrum:** `thrum-cook cook --json` and `thrum mcp` exist, but verifying an exported `.glb` from `Thrum-Characters` currently requires booting a full game project rather than invoking a single headless verification command.
-- **Why Digital Humans Need It:** Our automated verification harness (`thrum_pipeline/verify/glb_audit.py`) checks every exported `.glb` offline for dense vertex/joint reload parity (`p99 <= 0.4 mm`, `peak <= 2.0 mm`, bone `< 0.01 mm`) and deterministic camera renders across lighting presets (`cameras.json`).
-- **Requested Capability:** Provide a headless CLI command (or `thrum-cook` / `thrum mcp` subcommand) that loads a `.glb` (or cooked asset), evaluates a specified animation clip + timestamp/frame, outputs evaluated world-space bone transforms + deformed vertex buffer (`.f32`) for reload error checks, and renders PNGs from a JSON camera/light list.
+- **Observed Gap in Thrum:** `tools/thrum-cli/src/view.rs` (`thrum view --offscreen`) and `tools/thrum-cli/src/inspect.rs` (`thrum inspect --json`) already render fixed preview panels and report `Appraisal` findings, but neither accepts caller-specified pinhole cameras (`cameras.json`) or dumps evaluated world-space vertex positions (`.f32`) and joint transforms at a specified `(clip, time)` for quantitative reload parity.
+- **Why Digital Humans Need It:** Our automated verification harness (`thrum_pipeline/verify/glb_audit.py`) checks every exported `.glb` offline for dense vertex/joint reload parity (`p99 <= 0.4 mm`, `peak <= 2.0 mm`, bone `< 0.01 mm`) and deterministic pixel-aligned camera renders across lighting presets (`cameras.json`).
+- **Requested Capability:** Extend `thrum view` / `thrum inspect` to accept a contract camera/light JSON list (`cameras.json`) and export evaluated world-space vertex buffers (`.f32`) and named bone transforms at specified `(clip, time)` or morph weight states, completely offscreen.
 - **Acceptance Criterion:** `thrum_pipeline/verify/glb_audit.py` can invoke Thrum headlessly on macOS in `< 5 s` per character to verify dense reload parity and generate visual inspection contact sheets alongside Three.js and Godot 4.8.
 
 ---
 
 ### `TER-007` — Explicit Animated Bounds (`custom_aabb`) & `Uint32` Scalp Root Attachments
+- **GitHub Issue:** [ryannel/Thrum#12](https://github.com/ryannel/Thrum/issues/12)
 - **Priority / Milestone:** P2 (**M2–M3** production portability & full-body hero hair)
 - **Observed Gap in Thrum:** Large locomotion displacements or hard-seek animation jumps can clip against rest-pose culling bounds (as seen in `proof/95-engine`), and hero full-body meshes exceed `65,535` triangles so hair root attachments require 32-bit triangle indices (`Uint32`).
 - **Requested Capability:** Consume GLB-hashed `custom_aabb` per-mesh envelopes (or compute conservative animated skin+morph bounds during `thrum-cook`) so hard-seek / first-frame visibility never pops, and support `Uint32` barycentric scalp triangle attachments (`format v2` in `web/strands.js`) for hero hair.
