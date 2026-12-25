@@ -229,8 +229,10 @@ function renderTable() {
   const table = $("metrics");
   const headers=table.closest("table").tHead.rows[0].cells;
   const interaction=study.kind==="interactions", sight=study.kind==="sight";
-  const source = study.kind==="source";
-  const titles = study.kind==="projection" ? ["Yaw (°)", "Tested px", "Earlier %", "New %"]
+  const crossed = data[stage].rules==="neutral-projection-v1";
+  const source = study.kind==="source" && !crossed;
+  const titles = crossed ? ["Target", "Tested px", "Earlier miss", "Trial miss"]
+    : study.kind==="projection" ? ["Yaw (°)", "Tested px", "Earlier %", "New %"]
     : study.kind==="support" ? ["Photo signal", "Mesh signal", "Old offset", "Max offset"]
     : source ? ["Rigid min", "Rigid max", "Recorded", "Trial"]
     : interaction ? ["Isolated RMS", "Combined RMS", "Earlier effect", "New effect"]
@@ -244,8 +246,8 @@ function renderTable() {
     const meta = displayed || r.current || r.previous, detail = displayed?.details;
     const paired = r.comparison?.common!==undefined ? r.comparison : null;
     const series = [human(r.zone),words(r.channel)+(meta.unit?" · "+meta.unit:""),
-      numeric(source?detail?.low:interaction?detail?.isolated_rms:sight?detail?.blocked_frames:detail?.observed),
-      numeric(source?detail?.high:interaction?detail?.combined_rms:sight?detail?.yaw:detail?.mesh),numeric(paired?paired.old:r.previous?.error),numeric(paired?paired.new:r.current?.error),
+      numeric(crossed?(r.channel==="cavity"?0:100):source?detail?.low:interaction?detail?.isolated_rms:sight?detail?.blocked_frames:detail?.observed),
+      numeric(crossed?displayed?.positive_px:source?detail?.high:interaction?detail?.combined_rms:sight?detail?.yaw:detail?.mesh),numeric(paired?paired.old:r.previous?.error),numeric(paired?paired.new:r.current?.error),
       displayed ? Math.round(displayed.coverage*100)+"%" : "—", human(displayed?.status || "unavailable"),human(r.change || "—")];
     for (const value of series) row.insertCell().textContent=value;
     row.cells[7].className = alerts.has(displayed?.status) ? "warn" : gaps.has(displayed?.status)?"muted":"";
@@ -272,7 +274,9 @@ function renderTable() {
     cell.colSpan=9;
     cell.textContent="No measurements match these filters.";
   }
-  $("notes").textContent=source
+  $("notes").textContent=crossed
+    ? "Visible uses the first surface along each ray. Arch removes other tissue from the depth test. Enamel and Same give the percentage of reference pixels missed by any upper tooth and the assigned upper tooth respectively. Cavity counts projected enamel pixels inside the apparent opening. Lower misses are better. The labels are provisional. Both factors crosses cameras and shapes after bringing both heads into a common frame. The final column uses both changes."
+    : source
     ? "Recorded and Trial use the same photographs. Projection measures the miss with each camera fixed. Predict view withholds that observation. Removing a common shift uses the other seams to test sensitivity. No shift is applied to the sculpt. Rigid min and max cover the same observations on two known meshes. Hover for offsets, tooth assignments and exclusions."
     : study.kind==="arch" ? "Green marks measured gaps. Orange marks projections with a single camera for the head and teeth. Each row on the right withholds all smile gaps at that angle. Lens saw view is a diagnostic with the original joint calibration retained. Omit contact estimates the curve without that gap in any image and locates it on the curve from the other angles. Predict uses a bite image at the same angle. The centre column changes one camera with fixed geometry. The last refits everything. Rows over the provisional six-pixel RMS target are marked for review. These are development tests. No camera or sculpt has been replaced."
     : study.kind==="pupil" ? "Green marks the dark core of a photographed pupil. Gold marks the centre of visible pupil pixels on the same eye in the reopened build. Camera angles are absolute yaw. Precam uses the earlier head. Fixedcam refines that trial with neutral surface fields. Postcam estimates a lens on the later head with fitted ears. Only the camera changes across columns. A hidden pupil fails visibility and has no centre measurement. Distances are in the image plane. Gaze, lid shape, head shape and camera can all affect this test."
@@ -304,7 +308,8 @@ function view(side) {
   for (const x of ["before","after"]) {
     $(x).hidden=!data[x]?.cases[selected];
     $(x).setAttribute("aria-pressed",x===stage);
-    $(x).textContent=study.kind==="source" ? (x==="before"?"Recorded cameras":"Trial cameras")
+    $(x).textContent=data[stage].rules==="neutral-projection-v1" ? (data[x]?.meta?.group||x)
+      : study.kind==="source" ? (x==="before"?"Recorded cameras":"Trial cameras")
       : (x==="before"?"Earlier · ":"Candidate · ")+(data[x]?.stage||"");
   }
   $("scaleChoice").hidden=!sample.detail;
@@ -329,7 +334,7 @@ function view(side) {
   const metrics = rows.filter(r=>r.sample===selected);
   const number=change=>metrics.filter(r=>r.change===change).length;
   const trace=$("trace");
-  trace.hidden=study.kind!=="source";
+  trace.hidden=study.kind!=="source" || data[stage].rules==="neutral-projection-v1";
   if (!trace.hidden) {
     const verdict=data[stage].meta.decision;
     const here=row=>row.path.startsWith(selected+"/");

@@ -68,3 +68,5 @@ do
   $p $s/trial104.py "mixeda$((2*i))" instrument --distortion "$i" --points 32 --sigma 32 --spread 3 --iters 18
 done
 ```
+
+Continue with [the omitted smile views and crossed camera tests](PREDICTION.md).
