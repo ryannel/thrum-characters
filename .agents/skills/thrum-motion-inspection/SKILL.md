@@ -23,6 +23,8 @@ A signed normal change, a change in depth along a camera ray and the movement of
 
 If two **angles** conflict, run the [known surface control](../../../proof/102-bearings/README.md) before trusting a correspondence. Follow original and reflected inputs both directly and by an intermediate angle. Check point error, tooth ID, visibility and support at the same locations. A good round trip can still land on the wrong tooth.
 
+When an upper tooth is missing in profile, run [the fixed-camera arch test](../../../proof/107-occlusion/README.md#offline-replay). Compare any enamel and numbered crowns on the same rays. Read the detector disagreement, then fit without that angle. Inspect the omitted view, the control with known cameras and the full mouth next to the isolated arch. A zoom or turn that helps only the teeth is a diagnostic. Check the head anchors before touching the camera. Run `show107.py fresh --fit-name real2 --gate` before using a candidate. Reject new intersections even if every view's agreement rises. Keep teeth rigid in motion and compare the starting bite as well.
+
 For three or more **poses** seen in fixed cameras, [test projection across motion](../../../proof/102-bearings/MOTION.md) with `ray_check.py fresh --gate` and inspect the texture check. An off-line match flags a problem somewhere in correspondence, registration or the images. For upper teeth, [test visible enamel against open space](../../../proof/102-bearings/ENAMEL.md) with `gap_check.py fresh --gate`. Confirm the marked spot, motion sensitivity and injected control. This compares expressions at the same bearing. Keep it separate from testing several bearings of one smile. Never convert weak coverage to approval.
 
 ## Trace the missing response
