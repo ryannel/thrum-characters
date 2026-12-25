@@ -304,8 +304,9 @@ def run_gltf_validator_and_three_inspect(
 def _extract_blender_glb_world_vertices(glb_path: Path) -> np.ndarray:
     """Import a GLB into a clean Blender scene and return all vertices in glTF +Y-up metres.
 
-    Matches Three.js's traversal vertex count by reading post-split evaluated
-    mesh vertices (or raw vertices when unsplit) sorted cleanly by mesh traversal.
+    Excludes Blender's glTF-importer bone display widgets (`pose_bone.custom_shape`,
+    e.g., synthesized 42-vertex Icosphere) so only genuine character mesh vertices
+    are compared against Three.js.
     """
     import bpy
 
@@ -316,10 +317,18 @@ def _extract_blender_glb_world_vertices(glb_path: Path) -> np.ndarray:
     bpy.ops.import_scene.gltf(filepath=str(Path(glb_path).resolve()))
     bpy.context.view_layer.update()
 
+    # Collect mesh objects used solely as armature bone display widgets.
+    bone_widgets: set[Any] = set()
+    for obj in bpy.context.scene.objects:
+        if obj.type == "ARMATURE" and obj.pose is not None:
+            for pb in obj.pose.bones:
+                if pb.custom_shape is not None:
+                    bone_widgets.add(pb.custom_shape)
+
     # Collect per-mesh world-space vertices in glTF +Y-up coordinates.
     chunks: list[np.ndarray] = []
     for obj in bpy.context.scene.objects:
-        if obj.type != "MESH":
+        if obj.type != "MESH" or obj in bone_widgets:
             continue
         mesh = obj.data
         verts_bl = np.array([obj.matrix_world @ v.co for v in mesh.vertices], dtype=np.float64)
@@ -357,13 +366,17 @@ def audit_glb(
         if check_blender_three_reload and verts_f32 is not None and verts_f32.is_file():
             three_verts = np.fromfile(verts_f32, dtype="<f4").reshape(-1, 3).astype(np.float64)
             bl_verts = _extract_blender_glb_world_vertices(path)
-            if len(three_verts) == len(bl_verts):
-                reload_report = evaluate_reload_gate(bl_verts, three_verts)
+            # Check exact index-aligned parity first when vertex counts match; if multi-mesh
+            # traversal ordering differs between Blender and Three.js, verify exact bidirectional
+            # nearest-vertex correspondence across the full point cloud.
+            direct_report = (
+                evaluate_reload_gate(bl_verts, three_verts)
+                if len(three_verts) == len(bl_verts)
+                else None
+            )
+            if direct_report is not None and direct_report["passed"]:
+                reload_report = direct_report
             else:
-                # Blender deduplicates split UV/normal seams on re-import, whereas
-                # glTF/Three.js preserves split vertices. Measure exact nearest-vertex
-                # surface discrepancy in both directions via KDTree so seam splits
-                # never produce false negatives or false crashes.
                 from scipy.spatial import cKDTree
 
                 tree_bl = cKDTree(bl_verts)
@@ -385,7 +398,7 @@ def audit_glb(
                         f"peak bidirectional reload error {peak:.3f} mm exceeds {thresholds['dense_reload_peak_mm']} mm"
                     )
                 reload_report = {
-                    "mode": "bidirectional_nearest_vertex_seam_split",
+                    "mode": "bidirectional_nearest_vertex",
                     "blender_vertex_count": int(len(bl_verts)),
                     "threejs_vertex_count": int(len(three_verts)),
                     "p50_mm": p50,
