@@ -41,6 +41,8 @@ Use observations to decide **where** to look, including outside the moving contr
 
 ## Use the specialist checks
 
+* [Separate the chin from the jaw](../../../proof/103-mouth/CHIN.md). Compare paired outline travel and absolute position with one registration, then transport the neutral surface using the lower arch and check individual keys at fixed skin sites. A correct head-relative movement can worsen a posed outline if the neutral shape or camera is wrong. Report lost samples, test the other side and do not infer a bone transform from a single silhouette.
+
 * When tooth exposure changes, compare [the same image columns](../../../proof/103-mouth/README.md) through the reference, the unobstructed arches and the first visible surface. Check detector confidence, material IDs, hidden versus missing teeth, alternate lenses and individual muted drivers before changing a crown. Test the opposing views and lip thickness on the same poses. An improved frontal opening can hide a worse profile.
 * A clean motion clip can miss a crossing. Use [the dense path check](../../../proof/103-mouth/PATHS.md) on the reopened master at all three resolutions. Sweep between evaluations, include transitions directly between expressions and run the same failing times on the parent. Confirm that endpoint and rigid-part positions are unchanged for path-only edits. Report the sampling limit.
 

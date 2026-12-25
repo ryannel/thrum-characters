@@ -59,4 +59,4 @@ $p $a/history.py publish sliptest1 openout1 --before openinput1 --gate
 
 The last command intentionally exits 2. For the other three comparisons replace `slip2` with `travel1`, use `crestinput1`, `wallinput1` and `crownsinput1` respectively, then publish in the same order. Serve via `$p $a/history.py serve` only if the existing viewer is offline. The browser check `desk_check.py slipbrowser1 --study sliptest1 --sample smile/front` passed at both layouts. The first stack took 9.94, 27.98 and 51.03 s by level. The fit took 41.46 s and the verified install took 15.81 s. The first install attempt compared a cage delta to a changed displacement normal. Check stored raw keys directly, record the evaluated modifier change (maximum component 0.0494 mm here) and compare the entire evaluated mesh before and after reload. Across 22 probes the reload and rigid component differences were zero. Full exposure history took 138.95 s. Per-run timings include contention with simultaneous local verification.
 
-Continue with [between-pose contact](PATHS.md).
+Continue with [between-pose contact](PATHS.md) and [the chin and mandible](CHIN.md).
