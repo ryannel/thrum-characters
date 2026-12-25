@@ -1,0 +1,227 @@
+{
+  "contract_version": "0.1.0",
+  "status": "day0_minimal",
+  "notes": "Minimal Day-0 interchange contract. Exact vertex indices, final bone hierarchies, and binary pin layouts remain provisional until M0 foundation trials select the winning head and body topologies.",
+  "units": {
+    "length": "metre",
+    "angle": "radian",
+    "animation_fps": 60
+  },
+  "coordinates": {
+    "blender": {
+      "handedness": "right",
+      "up": "+Z",
+      "forward": "-Y"
+    },
+    "gltf": {
+      "handedness": "right",
+      "up": "+Y",
+      "forward": "+Z"
+    }
+  },
+  "parts": {
+    "Body": {
+      "mesh_type": "pure_quad_continuous_skin",
+      "multires_quad_stencils": true,
+      "uv_slot": "HeadSkin+BodySkin",
+      "required": true
+    },
+    "UpperTeeth": {
+      "parent_bone": "Head",
+      "rigid": true,
+      "uv_slot": "Oral",
+      "required": true
+    },
+    "UpperGums": {
+      "parent_bone": "Head",
+      "rigid": true,
+      "uv_slot": "Oral",
+      "required": true
+    },
+    "LowerTeeth": {
+      "parent_bone": "Jaw",
+      "rigid": true,
+      "uv_slot": "Oral",
+      "required": true
+    },
+    "LowerGums": {
+      "parent_bone": "Jaw",
+      "rigid": true,
+      "uv_slot": "Oral",
+      "required": true
+    },
+    "OralFloor": {
+      "mesh_type": "skinned_retromolar_sleeve",
+      "uv_slot": "Oral",
+      "required": true
+    },
+    "Tongue": {
+      "mesh_type": "pure_quad_cage",
+      "uv_slot": "Oral",
+      "required": true
+    },
+    "EyeLeft": {
+      "parent_bone": "EyeLeft",
+      "portable_single_primitive": true,
+      "uv_slot": "Eyes",
+      "required": true
+    },
+    "EyeRight": {
+      "parent_bone": "EyeRight",
+      "portable_single_primitive": true,
+      "uv_slot": "Eyes",
+      "required": true
+    },
+    "CorneaLeft": {
+      "parent_bone": "EyeLeft",
+      "optional_companion": true,
+      "uv_slot": "Eyes",
+      "required": false
+    },
+    "CorneaRight": {
+      "parent_bone": "EyeRight",
+      "optional_companion": true,
+      "uv_slot": "Eyes",
+      "required": false
+    },
+    "Hair": {
+      "dual_representation": ["blender_curves", "lod_cards", "uint32_strands"],
+      "required": false
+    },
+    "Garment": {
+      "pattern_based_drape": true,
+      "sim_blueprint": "newton_vbd_ogc",
+      "skinned_fallback": true,
+      "required": false
+    }
+  },
+  "runtime_uv_rules": {
+    "udims_allowed_in_gltf": false,
+    "uv_bounds": [0.0, 1.0],
+    "authoring_udims_allowed_in_blender": true,
+    "canonical_slots": ["HeadSkin", "BodySkin", "Oral", "Eyes"]
+  },
+  "anatomy_layers": {
+    "face_layers": [
+      "animator_controls_with_arkit52_adapter",
+      "anatomical_motion_tmj_dental_ocular_bounded_lip_pressure",
+      "deformation_response_inverse_jaw_facs_correctives_strain"
+    ],
+    "body_layers": [
+      "rigid_bone_proxies_and_sliding_landmarks",
+      "mechanical_ligament_and_joint_travel_limits",
+      "surface_shaping_muscle_and_tendon_groups",
+      "subcutaneous_fat_thickness_stiffness_damping_sliding_maps"
+    ]
+  },
+  "semantic_landmarks": {
+    "head": [
+      "vertex_crown",
+      "glabella",
+      "nasion",
+      "pronasale",
+      "subnasale",
+      "labiale_superius",
+      "stomion",
+      "labiale_inferius",
+      "pogonion",
+      "menton",
+      "left_exocanthion",
+      "left_endocanthion",
+      "right_endocanthion",
+      "right_exocanthion",
+      "left_chelion",
+      "right_chelion",
+      "left_tragion",
+      "right_tragion",
+      "left_gonion",
+      "right_gonion",
+      "left_tmj",
+      "right_tmj"
+    ],
+    "body": [
+      "suprasternal_notch",
+      "c7_spinous",
+      "left_acromion",
+      "right_acromion",
+      "left_scapula_inferior",
+      "right_scapula_inferior",
+      "xiphoid",
+      "navel",
+      "left_asis",
+      "right_asis",
+      "pubic_symphysis",
+      "left_olecranon",
+      "right_olecranon",
+      "left_wrist_center",
+      "right_wrist_center",
+      "left_patella_center",
+      "right_patella_center",
+      "left_lateral_malleolus",
+      "right_lateral_malleolus",
+      "left_heel_contact",
+      "right_heel_contact",
+      "left_hallux_tip",
+      "right_hallux_tip"
+    ]
+  },
+  "portability_tiers": [
+    "tier1_portable_playback",
+    "tier2_portable_animation",
+    "tier3_enhanced_companion_animation"
+  ],
+  "capture_providers": {
+    "primary": "nano_banana_pigment",
+    "fallback_order": ["nano_banana_pigment", "minimax_h3", "qwen_image"],
+    "bare_figure_policy": "non_compressive_feathered_matte_blue_pigment_or_unstrained_bare_anatomy",
+    "providers": {
+      "nano_banana_pigment": {
+        "vendor": "google_gemini",
+        "coverage_mode": "feathered_matte_blue_pigment",
+        "release_tier": "Permissive-Commercial-With-Attribution-Check",
+        "rejection_fallback": "minimax_h3"
+      },
+      "minimax_h3": {
+        "vendor": "minimax_local_or_runpod",
+        "coverage_mode": "unstrained_anatomical_figure_or_feathered_pigment",
+        "recommended_megapixels": [16, 48],
+        "release_tier": "Conditional-Territory-Waiver-Required"
+      },
+      "qwen_image": {
+        "vendor": "alibaba_open_weights",
+        "license": "Apache-2.0",
+        "coverage_mode": "unstrained_anatomical_figure_or_feathered_pigment",
+        "release_tier": "MIT-Open-Compatible"
+      }
+    }
+  },
+  "verification_thresholds": {
+    "facial_max_stretch": 1.8,
+    "body_joint_max_stretch": 2.5,
+    "min_normal_dot": 0.0,
+    "planted_foot_drift_mm": 0.5,
+    "dense_reload_p99_mm": 0.4,
+    "dense_reload_peak_mm": 2.0,
+    "bone_reload_error_mm": 0.01
+  },
+  "holdouts": {
+    "reserved_ids": ["sanaa", "lev", "holdout_unseen_a", "holdout_unseen_b"],
+    "rule": "Never fit, tune, or inspect holdouts during development; run frozen M4 pipeline only."
+  },
+  "quarantined_legacy_prefixes": [
+    "anatomy",
+    "conform",
+    "character_fit",
+    "articulation",
+    "pipeline.anatomy",
+    "pipeline.conform",
+    "pipeline.character_fit",
+    "pipeline.articulation",
+    "pipeline.harness",
+    "pipeline.inspection",
+    "pipeline.depth",
+    "pipeline.clay",
+    "pipeline.turnaround",
+    "pipeline.sculpt"
+  ]
+}
