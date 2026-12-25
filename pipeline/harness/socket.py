@@ -161,7 +161,11 @@ def stop(v, closed, q, center, radius, ring, lining, margin=0.00042, steps=11):
 
 
 def adapt(v, q, shapes, eyes, charts, frame, margin=0.38, amount=0.96, depth=1.0):
-    """Pose-coupled rest and blink socket, in metric coordinates."""
+    """Pose-coupled rest and blink socket, in metric coordinates.
+
+    If the input scaffold already provides the opening and globe centres,
+    pass frame=None to apply the clearance solve without a new registration.
+    """
     reports = {}
     for side, (c, r) in eyes.items():
         name = "eyeBlink" + side
@@ -170,16 +174,18 @@ def adapt(v, q, shapes, eyes, charts, frame, margin=0.38, amount=0.96, depth=1.0
         back = lining(q, rows[0])
         base = v.copy()
         closed = v + shapes[name]
-        project_margin(v, rows, frame, left, amount)
+        if frame is not None:
+            project_margin(v, rows, frame, left, amount)
         scale = r[2] / 0.01245
         r[:] = np.array([0.01354, 0.01249, 0.01240]) * scale
-        pm = EYE[int(left)][2]
-        s, off = frame.fitted()
-        apex = c + [0, 0, r[2]]
-        aim = projection_delta(
-            s.view, s.cam, (apex + off)[None], frame.marks[[pm], :2]
-        )[0]
-        c[:2] += np.clip(aim[:2] * 0.63, -0.00128, 0.00128)
+        if frame is not None:
+            pm = EYE[int(left)][2]
+            s, off = frame.fitted()
+            apex = c + [0, 0, r[2]]
+            aim = projection_delta(
+                s.view, s.cam, (apex + off)[None], frame.marks[[pm], :2]
+            )[0]
+            c[:2] += np.clip(aim[:2] * 0.63, -0.00128, 0.00128)
         c[2] -= 0.001 * depth
         # The upper and lower lid tips taper into a shared corner.
         u = np.arange(28)

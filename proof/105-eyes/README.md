@@ -4,6 +4,8 @@
 
 See [the reflection and occlusion controls](REFLECTIONS.md) for what the pupil measurements can support and the effect on the withheld dental predictions.
 
+See also [the editable master and motion test](MASTERS.md), [transfer to two more heads](SOCKETS.md), [the camera diagnostic](REGISTRATION.md) and [the exported motion study](../106-articulation/README.md).
+
 ## Optical control
 
 [Berard and colleagues](https://cgl.ethz.ch/publications/papers/paperPas14a.php) separate the sclera, iris and cornea when modelling a human eye. [Aguirre](https://pmc.ncbi.nlm.nih.gov/articles/PMC6597540/) models the apparent entrance pupil through refraction. [Mathur and colleagues](https://pubmed.ncbi.nlm.nih.gov/23648308/) measured a broader change with viewing angle than projecting a flat circle would predict. Their study involved dilated pupils, eye-specific offsets and a particular camera arrangement. Its curve width provides a sanity check, without determining a fictional subject's gaze.
