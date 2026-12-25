@@ -9,6 +9,7 @@ from scipy.spatial import ConvexHull
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))
 from harness.articulator import Blade, search
 from harness.lingual_volume import volume
+from harness.lingual_shape import TonguePose
 
 
 def tongue():
@@ -73,3 +74,40 @@ class Articulation(unittest.TestCase):
             search(b, self.cameras[:1], lambda p: True)
         with self.assertRaises(ValueError):
             search(b, self.cameras, lambda p: False, n=2, refine=0)
+
+
+class MobileBlade(unittest.TestCase):
+    def setUp(self):
+        p, t = tongue()
+        g = np.c_[p[:, 0] * 0, np.exp(-np.square(p[:, 0] / 4)), p[:, 2] * 0]
+        self.p = p
+        self.t = t
+        self.g = g
+        self.w = np.array([0.5, 0.9, -1.0, -0.3, 1.0, 0.4, 0.15, -0.6, 0.01, 0.3])
+        self.b = TonguePose(p, p, p, t, g)
+
+    def test_conserves_both_poses_and_fixes_root(self):
+        q = self.b.fit(self.w)
+        half = 0.5 * (self.p + q) + self.b.between(self.p, q - self.p)
+        for a in (q, half):
+            self.assertAlmostEqual(volume(a, self.t), volume(self.p, self.t), places=7)
+            np.testing.assert_array_equal(a[:3], self.p[:3])
+        self.assertGreater(np.max(abs(q - self.p)), 0.5)
+
+    def test_scale_and_translation(self):
+        expected = self.b.fit(self.w)
+        for s in (0.84, 1.2):
+            shift = [8.0, 1389.0, 33.0]
+            a = self.p * s + shift
+            b = TonguePose(a, a, a, self.t, self.g * s)
+            np.testing.assert_allclose(b.fit(self.w), expected * s + shift, atol=1.0e-8)
+
+    def test_bad_geometry_or_weight(self):
+        for a in (self.w[:8], self.w * 100, self.w * np.nan):
+            with self.assertRaises(ValueError):
+                self.b.fit(a)
+        for q in (self.p * 0.2, self.p * np.nan, self.p[:-1]):
+            with self.assertRaises(ValueError):
+                TonguePose(self.p, q, self.p, self.t, self.g)
+        with self.assertRaises(ValueError):
+            TonguePose(self.p, self.p, self.p, self.t[::-1, ::-1], self.g)

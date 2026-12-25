@@ -77,8 +77,12 @@ def arches(folder, depth=12.4, wear=0.31, lod=0, root=0.42, enable=True):
     return fit, parts
 
 
-def blade(native, width=0.702, level=1.0, backset=28.0, depth=0.57):
+def blade(
+    native, width=0.702, level=1.0, backset=28.0, depth=0.57, *, sides=1.0, midline=1.0
+):
     """Rounded tongue following the inner arch, with a central dorsal groove."""
+    if not (0 <= sides <= 1 and 0 <= midline <= 1):
+        raise ValueError("Check tongue relief fractions")
     p = native.copy() * 1000
     p[:, 0] -= 0.5 * (p[:, 0].min() + p[:, 0].max())
     p[:, 2] -= p[:, 2].max() + backset
@@ -87,7 +91,7 @@ def blade(native, width=0.702, level=1.0, backset=28.0, depth=0.57):
     y[:] = (y - np.percentile(y, 98)) * depth + level
     groove = np.exp(-(((x + 0.48 * np.sin(z * 0.12)) / 2.9) ** 2)) * ramp(-24, -37, z)
     ridge = np.exp(-(((abs(x) - 6.4) / 6.7) ** 2)) * np.exp(-(((z + 31) / 15.0) ** 2))
-    y += 1.51 * ridge - 1.83 * groove - 0.76 * ramp(9, 17, abs(x))
+    y += 1.51 * sides * ridge - 1.83 * midline * groove - 0.76 * ramp(9, 17, abs(x))
     # Blend the tip into the wider root over a smooth contact envelope.
     thick = abs(x)
     limit = 11.2 + 3.33 * ramp(-33, -56, z)
