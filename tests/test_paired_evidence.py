@@ -5,7 +5,7 @@ import unittest
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))
-from inspection.paired_evidence import compare, source_alerts
+from inspection.paired_evidence import compare, source_alerts, refusal
 from inspection.visibility import dice
 
 
@@ -80,3 +80,29 @@ class Paired(unittest.TestCase):
             source_alerts(q, m, "failed", {}, 0.2)
         with self.assertRaises(ValueError):
             source_alerts(m, m, "failed", dict(hole=(m, q)), 0.2)
+
+    def test_one_weaker_region_bars_the_entire_step(self):
+        gain = dict(lower=0.15, likely=0.2, upper=0.3, reason=None)
+        loss = dict(lower=-0.011, likely=0.01, upper=0.08, reason=None)
+        records = dict(
+            front=dict(regions={"lids": gain}), turn=dict(regions={"canine": loss})
+        )
+        self.assertEqual(refusal(records), [("turn", "canine")])
+        self.assertEqual(refusal(records, 0.012), [])
+        loss["reason"] = "missing support"
+        self.assertEqual(refusal(records), [])
+        self.assertEqual(refusal(dict(turn=records["turn"])), [("*", "unmeasured")])
+        records["front"]["profile"] = [0.23, 0.29]
+        records["turn"]["loss"] = {"incisor": 0.12}
+        self.assertEqual(refusal(records), [("front", "profile"), ("turn", "incisor")])
+
+    def test_corrupt_readings_are_errors(self):
+        for row in [
+            dict(profile=[0.26, np.nan]),
+            dict(loss={"9": 1.1}),
+            dict(regions={"x": dict(lower=0.1, likely=0.05, upper=0.1, reason=None)}),
+        ]:
+            with self.assertRaises(ValueError):
+                refusal(dict(view={"regions": {}, **row}))
+        with self.assertRaises(ValueError):
+            refusal({})

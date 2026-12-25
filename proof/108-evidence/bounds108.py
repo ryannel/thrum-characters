@@ -123,9 +123,10 @@ def plot(src, z, ref, traces, scores, display):
         if src.profile == -1:
             trace = [img.shape[1] - 1 - q for q in trace]
         key = "posed_offset" if i else "rest_offset"
-        fmt = lambda row: (
-            "%.2f" % row["all"][key]["rms"] if key in row["all"] else "n/a"
-        )
+
+        def fmt(row):
+            return "%.2f" % row["all"][key]["rms"] if key in row["all"] else "n/a"
+
         text = (
             ("Rest" if not i else src.action.upper())
             + "  /  "

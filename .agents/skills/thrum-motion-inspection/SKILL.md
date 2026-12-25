@@ -104,6 +104,14 @@ For teeth, inspect the first visible surface as well as the entire arch. Record 
 
 When a profile tooth changes identity, compare [the biting edges](../../../proof/101-alignment/OUTLINES.md) at the same time as the gaps. Inspect lines inside a merged segment, including the thin far incisor. Compare absolute placement with changes in height between neighbors. Inspect the witnesses on the raw photo and report how many adjacent pairs survive the lip and lower-tooth checks. A rank preference that reverses with these choices or depends on a hidden edge cannot select a tooth. Keep the original label hypothesis for review and leave it out of new hard constraints.
 
+## Preserve each view through installation
+
+Use [the reopening procedure](../../../proof/108-evidence/ACCEPT.md). Compare area, centroid, width, height, median and tail boundary error, projected profile, first visible material and each supported crown on the same cameras before and after the edit. Keep the paired uncertainty bounds and flag anything that became unmeasurable. A better overlap can hide a worse edge. Rerun the comparison on the installed Blender file even when the predicted change passes. Keep the absolute readings visible.
+
+Exercise rest and every pair of active actions at all supported detail levels. Check the evaluated poses and sweep between them. Use a second sample spacing for verification. A correction that vanishes at both endpoints can still alter a third combined pose. Check the performance and both imports separately. Record the worst local stretch and compression even on a collision-free path.
+
+For [speech](../../../proof/109-mandible/README.md), separate lower-jaw rotation from motion of the lip and tongue. At the same registered columns measure the lower edge of the upper enamel, the space between the rows, the exposed lower height and the lip floor. When the upper row leaves insufficient space, tracing that error comes before further jaw changes. A hidden edge, a disputed label or a weak pose estimate gives no reliable placement.
+
 ## Catch regressions and test transfer
 
 Use [the cast procedure](../../../proof/101-alignment/TRANSFER.md). Publish individual pairs first, then run `cohort.py freshcast firstpair secondpair --gate`. Follow a cell to inspect the geometry and sources. Inspect absolute errors as well as revisions. A gain can still leave the action far from the reference. Keep every rejection and newly lost area. Never pool held people with development averages or count correlated regions as independent votes.

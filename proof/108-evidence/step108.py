@@ -230,6 +230,8 @@ def optimize(model, guard, H, action, options, exposure=None):
     d = np.zeros((len(active), 3))
     log = []
     for j in range(options["rounds"] + 1):
+        if hasattr(exposure, "blocks"):
+            exposure.blocks.clear()
         eq, stats = rows(
             model,
             action,
@@ -261,9 +263,12 @@ def optimize(model, guard, H, action, options, exposure=None):
             break
         J = sparse.vstack([a for a, _ in eq], format="csr")
         rhs = np.concatenate([b for _, b in eq])
-        chosen = spsolve((J.T @ J + H * options["hold"]).tocsc(), J.T @ rhs).reshape(
-            -1, 3
-        )
+        if hasattr(exposure, "solve"):
+            chosen = exposure.solve(H * options["hold"], J, rhs).reshape(-1, 3)
+        else:
+            chosen = spsolve(
+                (J.T @ J + H * options["hold"]).tocsc(), J.T @ rhs
+            ).reshape(-1, 3)
         chosen[active == 0] = 0
         entry["desired"] = float(np.linalg.norm(chosen, axis=1).max())
         d, contact, factor = guard.adjust(chosen, d)

@@ -130,3 +130,48 @@ def source_alerts(cue, missed, state, supports, step):
             blocked=bool(blocked),
         )
     return result
+
+
+def refusal(views, tolerance=0.01, outline=0.05, identity=0.01):
+    """Reject the proposal if any protected view could regress beyond tolerance.
+
+    Inputs hold paired region readings for one proposed change. Missing
+    source support must carry a reason. Missing *render* support never
+    excuses a lost region. Thresholds on outlines use the declared units.
+    """
+    limits = np.asarray([tolerance, outline, identity])
+    if not views or not np.isfinite(limits).all() or np.any(limits < 0):
+        raise ValueError("Check evidence limits")
+    failures = []
+    used = 0
+    for name, q in views.items():
+        valid = 0
+        for key, z in q["regions"].items():
+            if z["reason"]:
+                continue
+            if (
+                not np.isfinite([z["lower"], z["likely"], z["upper"]]).all()
+                or not z["lower"] - 1.0e-9 <= z["likely"] <= z["upper"] + 1.0e-9
+            ):
+                raise ValueError("Check paired evidence")
+            if z["lower"] < -tolerance:
+                failures.append((name, key))
+            valid += 1
+        if "profile" in q:
+            old, new = q["profile"]
+            if not np.isfinite([old, new]).all() or min(old, new) < 0.0:
+                raise ValueError("Missing profile")
+            if new - old > outline:
+                failures.append((name, "profile"))
+            valid += 1
+        for part, loss in q.get("loss", {}).items():
+            if not np.isfinite(loss) or abs(loss) > 1.0 + 1.0e-9:
+                raise ValueError("Check material loss")
+            if loss > identity:
+                failures.append((name, part))
+            valid += 1
+        if valid:
+            used += 1
+    if not used:
+        failures.append(("*", "unmeasured"))
+    return failures
