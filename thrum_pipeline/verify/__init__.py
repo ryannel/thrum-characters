@@ -16,6 +16,7 @@ from .glb_audit import (
     audit_glb,
     audit_glb_structure,
     find_godot_binary,
+    find_thrum_cook_binary,
     parse_glb_chunks,
     run_gltf_validator_and_three_inspect,
 )
@@ -31,6 +32,7 @@ __all__ = [
     "evaluate_deformation_gate",
     "evaluate_reload_gate",
     "find_godot_binary",
+    "find_thrum_cook_binary",
     "is_proof116_cache_available",
     "normal_orientation_dots",
     "parse_glb_chunks",

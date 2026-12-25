@@ -12,6 +12,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import shutil
 import struct
 import subprocess
 import tempfile
@@ -46,6 +47,19 @@ _TYPE_COUNTS: dict[str, int] = {
     "MAT3": 9,
     "MAT4": 16,
 }
+
+
+def find_thrum_cook_binary() -> Path | None:
+    """Return local Thrum cooker binary (`thrum-cook` or `thrum`) if installed."""
+    for env_key in ("THRUM_COOK_BIN", "THRUM_BIN"):
+        env = os.environ.get(env_key, "").strip()
+        if env and Path(env).is_file():
+            return Path(env)
+    for name in ("thrum-cook", "thrum"):
+        found = shutil.which(name)
+        if found:
+            return Path(found)
+    return None
 
 
 def find_godot_binary() -> Path | None:
@@ -391,6 +405,7 @@ def audit_glb(
         "validator": node_report["validator"],
         "threejs": node_report["threejs"],
         "reload": reload_report,
+        "thrum_available": find_thrum_cook_binary() is not None,
         "godot_available": find_godot_binary() is not None,
     }
 

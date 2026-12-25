@@ -28,7 +28,7 @@ Run lean, fair comparisons on real development identities (never Sanaa or Lev) b
 Assemble **1 complete provisional character** from the M0-B winners:
 - Continuous neck seam, editable neutral geometry, separate **Animator rig** (e.g. Rigify/controls) and **1-segment Deform rig**, calibrated skin & portable eye treatment, representative hairline, and 1 simple garment.
 - Export a portable 4-weight glTF (`[0,1]²` UVs, zero UDIMs, 60 Hz) with **1 authored performance AND 1 independently replaced motion clip**.
-- Reload in **Blender, Three.js, and Godot 4.8**, evaluating **Tier 1a (Stock playback)**, **Tier 1b (Configured playback with `custom_aabb`)**, and **Tier 2 (Portable replacement animation)** separately, and logging vertex counts (post-split), morph memory, texture residency, and draw calls.
+- Cook and reload in **Thrum** (primary target via `thrum-cook --json` + `thrum mcp` / runtime inspection) and verify portability in **Blender, Three.js, and Godot 4.8**, evaluating **Tier 1a (Stock playback)**, **Tier 1b (Configured playback with `custom_aabb`)**, and **Tier 2 (Portable replacement animation)** separately, logging vertex counts (post-split), morph memory, texture residency, draw calls, and filing any Thrum engine gaps in [docs/thrum-engine-requests.md](thrum-engine-requests.md).
 
 ### M0-D — Bounded Admission Experiments (Optional Tools Must Earn Their Keep)
 Test optional tools one at a time against the working M0-C baseline; anything that fails its admission criterion stays out of the production dependency graph:
@@ -49,7 +49,7 @@ Test optional tools one at a time against the working M0-C baseline; anything th
 - Fuse the winning M0 head & body cleanly; allow **meticulously recorded specialist craft/correctives on the reusable foundation** (including face, shoulder, hands, micro-skin, groom, and garment) to establish the true AAA bar.
 - **Decisive Exit Evidence:**
   1. **One uninterrupted moving-light take** (chair-rise → walk → eye contact → speech → smile → fade to neutral) under midday sun, overcast, raking, and dim warm light, passing structured side-by-side visual review (whole-character visual veto active).
-  2. Survives a neutral sculpt edit, replacement motion clip, and independent reload in Blender, Three.js, and Godot 4.8.
+  2. Survives a neutral sculpt edit, replacement motion clip, and independent reload in **Thrum** (primary) plus **Blender, Three.js, and Godot 4.8** (portability checks), with any remaining Thrum rendering/animation gaps tracked in [docs/thrum-engine-requests.md](thrum-engine-requests.md).
 
 ---
 
@@ -65,7 +65,7 @@ Test optional tools one at a time against the working M0-C baseline; anything th
 **Goal:** Deliver genuinely portable runtime packages, volumetric-flesh/NeDO-ready companion data, and full post-wardrobe edit propagation.
 - Region-optimized decoupled runtime LODs (`lod0`–`lod2` + LOD 3+ crowd hook), canonical-scalp hair attachments across LODs, jaw-aware `web/oral.js`, `[0,1]²` `web/cornea.js`, modular body-under-wardrobe visibility, and solver-agnostic garment/soft-tissue companion exports (`layer_index`, `coupling_mode`, physical energy params, watertight collision proxies + tetrahedral flesh readiness).
 - **Decisive Exit Evidence:**
-  1. **Clean-project animator swap test:** Open *only* the exported runtime package (`lod*.glb` + `asset.json` + companion files) in a clean project with Thrum tools closed; swap both motion (walk + dialogue) and wardrobe cleanly in Blender, Three.js, Godot 4.8, and **Thrum** (plus verify Unity/Unreal import if targeting Tier 1a parity).
+  1. **Clean-project animator swap test:** Open *only* the exported runtime package (`lod*.glb` + `asset.json` + companion files) in a clean project with Thrum-Characters build tools closed; swap both motion (walk + dialogue) and wardrobe cleanly in **Thrum** (primary) plus **Blender, Three.js, and Godot 4.8** (portability checks, plus optional Unity/Unreal Tier 1a spot-check).
   2. **Post-wardrobe edit propagation:** Editing neutral `Body` clay in `hero_master.blend` updates garment clearances, collision proxies, visibility regions, and hair root pins automatically on re-export.
 
 ---
@@ -73,11 +73,11 @@ Test optional tools one at a time against the working M0-C baseline; anything th
 ## M4 — Blind Holdout Proof & Redistribution Readiness
 **Goal:** Freeze the entire pipeline and prove blind generalisation and clean commercial redistribution.
 - Blind run on sealed **Sanaa**, **Lev**, **2 completely unseen identities**, AND a **reserved unseen dialogue + walk + wardrobe combination**.
-- Uninterrupted hero take rendered in **Three.js**, **Godot 4.8**, and **Thrum (Rust engine)** with verified `provenance.json`, recipient commercial grants, and offline replay archives.
+- Uninterrupted hero take rendered in **Thrum (primary Rust engine)** and verified for portability in **Three.js** and **Godot 4.8**, with verified `provenance.json`, recipient commercial grants, and offline replay archives.
 
 ---
 
 ## Team Division (Lean Parallel Execution)
 
 - **Modeling & Anatomy Track (Astra — M0-B):** Owns the M0-B facial trial (`MHR` vs. `ICT-FaceKit` vs. baseline) and body trial (`MHR` vs. `SOMA-X` vs. `Blender Studio` vs. `HM08`) under `spikes/m0-anatomy/` + `workspace/m0-anatomy/`, producing clay contact sheets, 5-transition motion clips, and a clear foundation recommendation.
-- **Pipeline, Logic, Appearance & Verification Track (Coordinator / Pipeline — M0-A → M0-C):** Owns `thrum_pipeline/`, `assets/contract/interchange.json`, extracted `mpfb_space` & `reduction`, known-geometry controls, Nano Banana macro skin-swatch / eye prototype, jaw-aware `web/` viewer upgrades, and Blender/Three.js/Godot dense reload & `proof/116` regression gates.
+- **Pipeline, Logic, Appearance & Verification Track (Coordinator / Pipeline — M0-A → M0-C):** Owns `thrum_pipeline/`, `assets/contract/interchange.json`, extracted `mpfb_space` & `reduction`, known-geometry controls, Nano Banana macro skin-swatch / eye prototype, jaw-aware `web/` viewer upgrades, **Thrum-first verification + engine feature-request ledger (`docs/thrum-engine-requests.md`)**, and Blender/Three.js/Godot dense reload & `proof/116` regression gates.
