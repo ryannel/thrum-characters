@@ -57,6 +57,12 @@ Use observations to decide **where** to look, including outside the moving contr
 
 For a smile trace the corner, arch, lower cheek, fold, upper cheek, lower lid, temple, brow and forehead, then the chin and neck. Look for an area staying still or moving in the wrong direction even if the opening matches. Use [face review](../thrum-face-review/SKILL.md) for oral and ocular ambiguities. For a bend track pelvis, spine, knees, ankles, planted feet and balance together. For a reach include the clavicle, shoulder blade region, torso and opposite support. Compare the same action with the proposed mechanism enabled and disabled if the cause is uncertain. A named muscle or bone in a file does not establish that it moves the skin.
 
+## Trace a failure between poses
+
+Use [the motion study](../../../proof/102-bearings/PATH.md) to check a second grid between the fitted control samples. If a collision appears, label both surfaces and their attachments. Keep opposite-arch gum contacts. Sweep the interval between consecutive poses and compare triangle orientation to the *same* pose with one suspected edit disabled. A fold can pass through itself and look collision-free at the endpoint. Test neighboring archived masters and ablate one layer at a time in memory to separate rig trajectory, static shape and skin deformation. Keep the affected slider values as permanent movement tests.
+
+After a correction reopen the actual Blender file, compare every locked pose vertex for vertex, and repeat the independent samples on the cage and smoothed surfaces with both triangulation policies. Hold the dental shape fixed during motion. Report the pose interval, worst triangle change, measured clearance, relit replay and any unsupported controls. A linearly swept test only covers its chosen chords.
+
 ## Add cameras without losing earlier evidence
 
 For an ordered fit use [the five-camera test](../../../proof/101-alignment/SEQUENCE.md). Keep a ledger for each protected measurement at its own camera, scale, subdivision, action and occlusion state. When adding a view, re-render every earlier one. Require the previous cutoffs even after reopening. Missing evidence, a renamed slot and a changed prior all invalidate a comparison. Check whether solving the first view already damaged a later one, whether a step simply did nothing and whether the same shape fails in other expressions. Keep unseen cameras outside this process.

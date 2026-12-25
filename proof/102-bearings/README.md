@@ -10,6 +10,7 @@
 * [Vowel edits](VOWELS.md) retests the source contradiction in three subjects, including a two-angle sheet and an explicit upper-jaw instruction. It exposes a trade between arch placement and copying the wrong expression.
 * [Optical closure](SEAL.md) traces a leak through seven reopened Blender files and adds closed expressions and early transitions to the contact checks.
 * [Rolling the lip margin](ROLL.md) measures actual section gaps and tests a two-key correction under steep oblique views and on moving geometry. A denser movement check exposes two earlier regressions.
+* [Jaw and lip travel](PATH.md) isolates the layers responsible for both, then tests the corrected master between poses after reopening.
 
 ## Put known teeth through the same procedure
 
