@@ -459,34 +459,56 @@ def _symmetric_pose_rotvecs(
     names = diff_body.adapter.control_joint_names
     # Clamp limits (radians) per joint group
     limits = {
-        "arm": 0.65,       # ~37 deg shoulder adduction/abduction
-        "elbow": 0.35,     # <= 20 deg neutral elbow + forearm pronation without wrist candy-wrapper pinch
-        "hand": 0.28,      # <= 16 deg gentle wrist alignment (avoid single-bone LBS wrist collapse!)
+        "shoulder": 0.22,  # <= 12.5 deg clavicle shrug / anterior-posterior armpit alignment
+        "arm": 1.25,       # <= 72 deg shoulder abduction + humerus axial roll (rotates forearm+palm cleanly!)
+        "elbow": 0.42,     # <= 24 deg gentle elbow / forearm pronation
+        "hand": 0.28,      # <= 16 deg gentle wrist alignment (no LBS candy-wrapper pinch!)
         "leg": 0.30,       # <= 17 deg hip stance width
         "knee": 0.08,      # <= 4.5 deg knee straightness
-        "foot": 0.32,      # <= 18 deg ankle/toe-out alignment
+        "foot": 0.36,      # <= 21 deg ankle/toe-out alignment
+        "toe_base": 0.35,  # <= 20 deg toe pitch/spread
         "spine_1": 0.12,
         "neck": 0.15,
         "head": 0.18,
     }
     pairs = [
+        ("shoulder", "left_shoulder", "right_shoulder"),
         ("arm", "left_arm", "right_arm"),
         ("elbow", "left_elbow", "right_elbow"),
         ("hand", "left_hand", "right_hand"),
         ("leg", "left_leg", "right_leg"),
         ("knee", "left_knee", "right_knee"),
         ("foot", "left_foot", "right_foot"),
+        ("toe_base", "left_toe_base", "right_toe_base"),
     ]
     for key, lname, rname in pairs:
-        if key in pose_params:
+        if key in pose_params and lname in names and rname in names:
             lim = limits[key]
             p = lim * torch.tanh(pose_params[key] / max(lim, 1e-4))
             # Mirror Y and Z rotations across the sagittal plane; keep X pitch identical.
             p_mirror = torch.stack([p[0], -p[1], -p[2]])
             rv[names.index(lname)] = p
             rv[names.index(rname)] = p_mirror
+    # Compact shared anatomical hand pose (thumb + 4-finger curl/splay) so palms & fingers match front.png!
+    if "thumb" in pose_params and "left_hand_thumb_1" in names and "right_hand_thumb_1" in names:
+        pt = 0.65 * torch.tanh(pose_params["thumb"] / 0.65)
+        pt_m = torch.stack([pt[0], -pt[1], -pt[2]])
+        for suffix, gain in (("1", 1.0), ("2", 0.55)):
+            ln, rn = f"left_hand_thumb_{suffix}", f"right_hand_thumb_{suffix}"
+            if ln in names and rn in names:
+                rv[names.index(ln)] = pt * gain
+                rv[names.index(rn)] = pt_m * gain
+    if "fingers" in pose_params:
+        pf = 0.55 * torch.tanh(pose_params["fingers"] / 0.55)
+        pf_m = torch.stack([pf[0], -pf[1], -pf[2]])
+        for fname in ("index", "middle", "ring", "pinky"):
+            for suffix, gain in (("1", 1.0), ("2", 0.60)):
+                ln, rn = f"left_hand_{fname}_{suffix}", f"right_hand_{fname}_{suffix}"
+                if ln in names and rn in names:
+                    rv[names.index(ln)] = pf * gain
+                    rv[names.index(rn)] = pf_m * gain
     for single in ("spine_1", "neck", "head"):
-        if single in pose_params:
+        if single in pose_params and single in names:
             lim = limits[single]
             rv[names.index(single)] = lim * torch.tanh(pose_params[single] / max(lim, 1e-4))
     return rv
@@ -603,11 +625,11 @@ def fit_whole_body_and_head_sculpt(
     root_trans = torch.zeros(3, dtype=torch.float32, requires_grad=True)
     pose_params: dict[str, torch.Tensor] = {}
     if cfg.fit_pose_alignment and has_full_views:
-        for k in ("arm", "elbow", "hand", "leg", "knee", "foot", "spine_1", "neck", "head"):
+        for k in ("shoulder", "arm", "elbow", "hand", "thumb", "fingers", "leg", "knee", "foot", "toe_base", "spine_1", "neck", "head"):
             pose_params[k] = torch.zeros(3, dtype=torch.float32, requires_grad=True)
 
-        # Coarse 1D sweep over symmetric shoulder adduction (`arm_z`) and hip stance (`leg_z`)
-        # against the front silhouette so arms & legs start cleanly inside the right corridor!
+        # Coarse sweep over symmetric shoulder adduction (`arm_z`), hip stance (`leg_z`),
+        # and humerus axial roll (`arm_x`) so forearms and palms start aligned cleanly with front.png!
         front_full = [o for o in obs_list if o["region_mode"] == "full" and o["view_kind"] == "front"]
         if front_full:
             fobs = front_full[0]
@@ -637,6 +659,29 @@ def fit_whole_body_and_head_sculpt(
                             best_score = val
                             best_arm_z = math.radians(arm_deg)
                             best_leg_z = math.radians(leg_deg)
+                # 1D sweep over humerus axial roll (`arm_x` in [-60..+60 deg]) to orient palms/forearms cleanly
+                best_arm_x = 0.0
+                best_roll_score = best_score
+                for roll_deg in (-55.0, -35.0, -18.0, 0.0, 18.0, 35.0, 55.0):
+                    test_p = {
+                        "arm": torch.tensor([math.radians(roll_deg), 0.0, best_arm_z], dtype=torch.float32),
+                        "leg": torch.tensor([0.0, 0.0, best_leg_z], dtype=torch.float32),
+                    }
+                    rv_t = _symmetric_pose_rotvecs(diff_body, test_p)
+                    vp_bl = gnm_yup_to_blender_zup_torch(diff_body.pose_lbs(v0_rest, j0_rest, rv_t))
+                    sv = _extract_occluding_silhouette_vertices(
+                        vp_bl.cpu().numpy(),
+                        diff_body.skin_triangles_np,
+                        diff_body.skin_int_edges,
+                        diff_body.skin_adj_faces,
+                        fobs["cam_pos_t"].cpu().numpy(),
+                    )
+                    ls, _ = _view_bidirectional_silhouette_loss(vp_bl, fobs, sv)
+                    val = float(ls.item())
+                    if val < best_roll_score:
+                        best_roll_score = val
+                        best_arm_x = math.radians(roll_deg)
+                pose_params["arm"].data[0] = best_arm_x
                 pose_params["arm"].data[2] = best_arm_z
                 pose_params["leg"].data[2] = best_leg_z
 

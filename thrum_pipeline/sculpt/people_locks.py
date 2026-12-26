@@ -139,6 +139,10 @@ def rigid_reattach_interior_parts(
             continue
         R, t = _kabsch_rigid(ref_full_yup[a_mask], out[a_mask])
         out[p_mask] = ref_full_yup[p_mask] @ R.T + t[None, :]
+        # Safety posterior recess (2.5 mm along -Z in glTF Y-up) on dental/tongue parts so
+        # fine L1/L2 lip sculpting never exposes teeth through closed lips!
+        if part_key in ("upper_teeth_and_gums", "lower_teeth_and_gums", "tongue"):
+            out[p_mask, 2] -= 0.0025
     return out
 
 
@@ -441,12 +445,12 @@ def compute_people_freedom_mask(
         # Smooth ramp across lower neck so torso/shoulders remain pure smooth parametric GNM
         free *= smooth_ramp(cut_z - 0.045, cut_z + 0.015, skin_verts_bl[:, 2])
     else:
-        # Full body: mild damping on distal finger/toe crevices so thin digits don't bridge while still carving cleanly
+        # Full body: very light damping on distal finger/toe crevices (along-ray Front Lock cannot bridge digits sideways)
         distal = np.zeros(n, dtype=np.float64)
         for k in ("left_hand", "right_hand", "feet_bases"):
             if k in skin_groups:
                 distal = np.maximum(distal, skin_groups[k])
-        free *= 1.0 - 0.20 * smooth_ramp(0.25, 0.85, distal)
+        free *= 1.0 - 0.06 * smooth_ramp(0.25, 0.85, distal)
 
     return np.clip(free, 0.0, 1.0)
 
@@ -1260,16 +1264,8 @@ def solve_gnm_multires_sculpt(
     # -----------------------------------------------------------------------
     head_cut_z = float(v_skin_start[:, 2].max()) - 0.265 if scope == "head" else None
     freedom = compute_people_freedom_mask(v_skin_start, sub.groups, scope=scope, head_cut_z=head_cut_z)
-    if scope == "whole_body":
-        # Gently stabilize the sharp axilla (armpit) fold where A-pose arm lowering meets the lateral chest wall
-        # so silhouette contour pull never yanks a triangular web out of the underarm crease.
-        axilla_crease = (
-            smooth_ramp(0.08, 0.30, arm_w_skin)
-            * smooth_ramp(0.62, 0.35, arm_w_skin)
-            * smooth_ramp(0.68, 0.72, z_frac)
-            * smooth_ramp(0.81, 0.77, z_frac)
-        )
-        freedom *= 1.0 - 0.65 * axilla_crease
+    # Keep armpit freely sculptable during Front Lock (along-ray Front stamping + cumulative foldover guard
+    # prevent triangular webbing without freezing the anterior axillary fold!).
     observe_mask = np.clip(sub.groups.get("skin_exterior", np.ones(len(v_skin_start), dtype=np.float64)), 0.0, 1.0)
 
     def _people_extra_constraints(lvl: int, cur_v: np.ndarray, n0: np.ndarray, _q: np.ndarray):

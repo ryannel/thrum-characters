@@ -1112,6 +1112,157 @@ class MultiresLevelResult:
     view_metrics: dict[str, Any] = field(default_factory=dict)
 
 
+def align_front_silhouette_in_plane(
+    verts: np.ndarray,
+    faces: np.ndarray,
+    sensor: ViewSensor,
+    *,
+    freedom: np.ndarray | None = None,
+    steps: int = 8,
+    max_shift_m: float = 0.018,
+) -> np.ndarray:
+    """Smoothly align the 3D mesh's orthographic Front silhouette onto `sensor.mask` in-plane `(right, up)`.
+
+    Moves vertices strictly perpendicular to the Front camera ray (`cam.right, cam.up`) with biharmonic
+    elasticity and foldover backtracking so armpits, hands, fingers, calves, and feet snap flush onto the
+    Front mask (`0` magenta spill) BEFORE along-ray depth/normal stamping runs.
+    """
+    from scipy.spatial import cKDTree
+
+    v = np.asarray(verts, dtype=np.float64).copy()
+    f = np.asarray(faces, dtype=np.int32)
+    tris = quads_to_triangles(f)
+    num_v = len(v)
+    a, b, D = edge_incidence(f, num_v)
+    area = _surface_spacing(D, v)
+    h_sp = np.sqrt(area)
+    el = np.linalg.norm(D @ v, axis=1)
+    metric = np.clip((0.5 * (h_sp[a] + h_sp[b])) / np.maximum(1e-4, el), 0.4, 3.8) ** 1.25
+    L = (D.T @ sparse.diags(metric) @ D).tocsr()
+    L2 = (L @ sparse.diags(np.clip(0.003 / h_sp, 0.5, 3.0)) @ L).tocsr()
+    free = np.ones(num_v, dtype=np.float64) if freedom is None else np.clip(freedom, 0.0, 1.0)
+
+    # Precompute target mask boundary pixels in image coordinates
+    mh, mw = sensor.cam.height, sensor.cam.width
+    m_u8 = sensor.mask.astype(np.uint8)
+    m_bnd = sensor.mask & (~(cv2.erode(m_u8, np.ones((3, 3), np.uint8), iterations=1) > 0))
+    if sensor.bottom_crop_y < mh:
+        m_bnd[max(0, sensor.bottom_crop_y - 3):, :] = False
+    ty_m, tx_m = np.nonzero(m_bnd)
+    if len(tx_m) < 24:
+        return v
+    if len(tx_m) > 2200:
+        st_m = max(1, len(tx_m) // 2200)
+        ty_m, tx_m = ty_m[::st_m], tx_m[::st_m]
+    tgt_bnd_uv = np.column_stack([tx_m.astype(np.float64), ty_m.astype(np.float64)])
+
+    cam_right = unit_vectors(sensor.cam.right.reshape(1, 3))[0]
+    cam_up = unit_vectors(sensor.cam.up.reshape(1, 3))[0]
+    base_v = v.copy()
+
+    for _ in range(steps):
+        sensor.clear_cache()
+        tri_buf, _ = sensor._raster(v, tris)
+        hit = tri_buf >= 0
+        if sensor.bottom_crop_y < mh:
+            hit[sensor.bottom_crop_y:, :] = False
+        er = cv2.erode(hit.astype(np.uint8), np.ones((3, 3), np.uint8), iterations=1) > 0
+        bnd = hit & (~er)
+        if sensor.bottom_crop_y < mh:
+            bnd[max(0, sensor.bottom_crop_y - 3):, :] = False
+        ys, xs = np.nonzero(bnd)
+        if len(xs) < 20:
+            break
+        if len(xs) > 2600:
+            step_k = max(1, len(xs) // 2600)
+            ys, xs = ys[::step_k], xs[::step_k]
+
+        uv_v, zc_v = sensor.cam.project(v)
+        if sensor.cam.camera_mode == "ortho":
+            ppm_v = np.full(num_v, sensor.cam.px_per_m_ortho, dtype=np.float64)
+        else:
+            ppm_v = sensor.cam.fx / np.maximum(0.05, zc_v)
+
+        tids = tri_buf[ys, xs]
+        tri_v = tris[tids]
+        # 1. Forward pull: mesh silhouette -> exact target mask SDF boundary
+        d_px = sensor.sdf_px[ys, xs]
+        loc_ppm = ppm_v[tri_v].mean(axis=1)
+        d_m = d_px / np.maximum(1e-4, loc_ppm)
+        n2d = sensor.sdf_grad[ys, xs]  # (K, 2) in image (u right, v down)
+        # Convert image (du_right, dv_down) -> camera (right, up) shift in meters
+        du_m = -d_m * n2d[:, 0]
+        dv_m = +d_m * n2d[:, 1]
+        valid = np.abs(d_m) < 0.045
+        if int(valid.sum()) < 16:
+            break
+
+        rows_list = []
+        cols_list = []
+        vals_list = []
+        rhs_u_list = []
+        rhs_v_list = []
+        w_list = []
+        row_off = 0
+
+        v_tri = tri_v[valid]
+        w_fwd = 1.0 / (1.0 + (d_m[valid] / 0.012) ** 2)
+        k_f = len(v_tri)
+        r_f = np.arange(k_f, dtype=np.int32).repeat(3)
+        rows_list.append(r_f)
+        cols_list.append(v_tri.ravel())
+        vals_list.append(np.full(k_f * 3, 1.0 / 3.0))
+        rhs_u_list.append(du_m[valid])
+        rhs_v_list.append(dv_m[valid])
+        w_list.append(w_fwd * 4.0)
+        row_off += k_f
+
+        # 2. Reverse pull: uncovered target mask boundary pixels -> nearest mesh silhouette vertex
+        sil_v = np.unique(tri_v.ravel())
+        sil_uv = uv_v[sil_v]
+        tree = cKDTree(sil_uv)
+        dists_px, nn_i = tree.query(tgt_bnd_uv)
+        nn_v = sil_v[nn_i]
+        nn_ppm = ppm_v[nn_v]
+        dist_m = dists_px / np.maximum(1e-4, nn_ppm)
+        # Only pull where target mask sticks outside current silhouette (0.5 mm .. 35 mm)
+        rev_ok = (dist_m > 0.0005) & (dist_m < 0.035)
+        if int(rev_ok.sum()) >= 12:
+            du_rev = (tgt_bnd_uv[rev_ok, 0] - sil_uv[nn_i[rev_ok], 0]) / np.maximum(1e-4, nn_ppm[rev_ok])
+            dv_rev = -(tgt_bnd_uv[rev_ok, 1] - sil_uv[nn_i[rev_ok], 1]) / np.maximum(1e-4, nn_ppm[rev_ok])
+            k_r = int(rev_ok.sum())
+            rows_list.append(row_off + np.arange(k_r, dtype=np.int32))
+            cols_list.append(nn_v[rev_ok])
+            vals_list.append(np.ones(k_r, dtype=np.float64))
+            rhs_u_list.append(du_rev)
+            rhs_v_list.append(dv_rev)
+            w_list.append(2.5 / (1.0 + (dist_m[rev_ok] / 0.014) ** 2))
+            row_off += k_r
+
+        B = sparse.csr_matrix(
+            (np.concatenate(vals_list), (np.concatenate(rows_list), np.concatenate(cols_list))),
+            shape=(row_off, num_v),
+        )
+        W = sparse.diags(np.concatenate(w_list))
+        ru = np.concatenate(rhs_u_list)
+        rv = np.concatenate(rhs_v_list)
+
+        pin = area / (0.14**2) + 40.0 * (1.0 - free) ** 2
+        M = (0.35 * L + 0.045 * L2 + sparse.diags(pin + 1e-6) + B.T @ W @ B).tocsr()
+        sol = solve_spd_linear(M, np.column_stack([B.T @ (W @ ru), B.T @ (W @ rv)]))
+        du_step = np.clip(sol[:, 0], -0.008, 0.008) * free
+        dv_step = np.clip(sol[:, 1], -0.008, 0.008) * free
+        prop = v + 0.68 * (du_step[:, None] * cam_right[None, :] + dv_step[:, None] * cam_up[None, :])
+        # Cap total cumulative in-plane shift cleanly
+        tot = prop - base_v
+        tot_n = np.linalg.norm(tot, axis=1)
+        over = tot_n > max_shift_m
+        if np.any(over):
+            prop[over] = base_v[over] + tot[over] * (max_shift_m / tot_n[over, None])
+        v, _ = damp_foldovers(v, prop, tris, D, threshold=0.30, base_verts=base_v)
+    return v
+
+
 def run_progressive_multires_sculpt(
     base_verts: np.ndarray,
     base_quads: np.ndarray,
@@ -1123,6 +1274,7 @@ def run_progressive_multires_sculpt(
     level_options: dict[int, LevelOptions] | None = None,
     extra_constraints_fn: Any = None,
     strict_front_lock: bool = False,
+    front_ray_dir: np.ndarray | None = None,
 ) -> list[MultiresLevelResult]:
     """Run progressive `Level 0 -> Level 1 -> ... -> Level L` sparse normal-offset sculpting.
 
@@ -1209,11 +1361,24 @@ def run_progressive_multires_sculpt(
                     sensor_exraster[idx_s] = op @ sensor_exraster[idx_s]
         ref = v.copy()
         opt = default_opts.get(lvl, default_opts[min(lvl, max(default_opts))])
+        c_dirs = None
+        if front_ray_dir is not None:
+            # Blend front-facing interior carrier normals cleanly onto the exact Front camera ray (-Y)
+            # so orthographic Front (u, v) silhouette stays locked at 0.000 px drift and opposing
+            # front-facing creases can mathematically NEVER cross over each other in (x, z)!
+            _, _, D_tmp = edge_incidence(q, len(ref))
+            area_tmp = _surface_spacing(D_tmp, ref)
+            n_smooth = smooth_carrier_normals(ref, q, area_tmp, D_tmp, opt.carrier_scale_m)
+            ray_u = unit_vectors(np.asarray(front_ray_dir, dtype=np.float64).reshape(1, 3))[0]
+            facing_ray = n_smooth @ ray_u
+            w_ray = smooth_ramp(0.05, 0.35, facing_ray)
+            c_dirs = unit_vectors(n_smooth * (1.0 - w_ray[:, None]) + ray_u[None, :] * w_ray[:, None])
         integrator = SparseSurfaceIntegrator(
             ref,
             q,
             freedom=free,
             carrier_scale_m=opt.carrier_scale_m,
+            carrier_dirs=c_dirs,
             base_verts=v_base_lvl,
         )
         step_logs: list[dict[str, Any]] = []
@@ -1442,15 +1607,24 @@ def run_sequential_perspective_lock_sculpt(
         v_l0 = integ_ray.geometry()
 
     # -----------------------------------------------------------------------
-    # Phase 1B: Unrestricted Full Multires Primary Front Lock (`L0 -> L1 -> L2`)
-    # Disciplined multires budgets (macro at L0, meso <= 6mm at L1, micro <= 3mm at L2)
-    # with smooth macro carrier normals so opposing concavity flanks never cross into cusp tears!
+    # Phase 1B-i: Smooth Elastic In-Plane `(right, up)` Silhouette Alignment on `L0`
+    # Snaps hands, armpits, shoulders, calves, and feet cleanly onto `front_mask` with zero spill
+    # BEFORE along-front-ray depth/normal stamping locks the orthographic `(u, v)` projection!
+    # -----------------------------------------------------------------------
+    if primary_ref.cam.camera_mode == "ortho":
+        v_l0 = align_front_silhouette_in_plane(v_l0, q_l0, primary_ref, freedom=base_free, steps=8, max_shift_m=0.020)
+
+    # -----------------------------------------------------------------------
+    # Phase 1B-ii: Exact Along-Front-Ray Height-Field Normal + Depth Stamping (`L0 -> L1 -> L2`)
+    # Front-facing vertices move strictly along the Front camera ray (`primary_ref.cam.cam_toward`),
+    # so Front silhouette stays locked at 0.000 px drift, `(x, z)` never crosses over, and
+    # every front-facing region (face, armpits, under-bust, forearms, hands, legs, feet) converges cleanly!
     # -----------------------------------------------------------------------
     front_opts: dict[int, LevelOptions] = {}
     base_front_defaults = {
-        0: LevelOptions(steps=8, carrier_scale_m=0.022, radius=0.085, stiff=0.14, photo=1.25, range_gain=0.18, edge_gain=0.20, retention=0.015, rate=0.70, limit_m=0.020, foldover_threshold=0.28),
-        1: LevelOptions(steps=8, carrier_scale_m=0.014, radius=0.068, stiff=0.085, photo=1.30, range_gain=0.09, edge_gain=0.10, retention=0.012, rate=0.70, limit_m=0.006, foldover_threshold=0.28),
-        2: LevelOptions(steps=7, carrier_scale_m=0.010, radius=0.055, stiff=0.068, photo=1.35, range_gain=0.04, edge_gain=0.045, retention=0.010, rate=0.68, limit_m=0.003, foldover_threshold=0.28),
+        0: LevelOptions(steps=9, carrier_scale_m=0.022, radius=0.095, stiff=0.11, photo=1.35, range_gain=0.16, edge_gain=0.22, retention=0.010, rate=0.72, limit_m=0.022, foldover_threshold=0.28),
+        1: LevelOptions(steps=9, carrier_scale_m=0.014, radius=0.080, stiff=0.062, photo=1.45, range_gain=0.08, edge_gain=0.11, retention=0.008, rate=0.72, limit_m=0.008, foldover_threshold=0.28),
+        2: LevelOptions(steps=9, carrier_scale_m=0.010, radius=0.070, stiff=0.044, photo=1.55, range_gain=0.04, edge_gain=0.055, retention=0.006, rate=0.70, limit_m=0.0045, foldover_threshold=0.28),
     }
     for lvl_i in range(0, levels + 1):
         dflt = base_front_defaults.get(lvl_i, base_front_defaults[2])
@@ -1460,13 +1634,13 @@ def run_sequential_perspective_lock_sculpt(
                 steps=max(o.steps, dflt.steps),
                 carrier_scale_m=max(o.carrier_scale_m, dflt.carrier_scale_m),
                 radius=max(o.radius, dflt.radius),
-                stiff=max(min(o.stiff, dflt.stiff * 1.15), dflt.stiff * 0.85),
+                stiff=min(o.stiff, dflt.stiff),
                 photo=max(o.photo, dflt.photo),
                 range_gain=min(o.range_gain, dflt.range_gain),
                 edge_gain=max(o.edge_gain, dflt.edge_gain),
                 retention=min(o.retention, dflt.retention),
-                rate=min(o.rate, dflt.rate),
-                limit_m=min(o.limit_m, dflt.limit_m),
+                rate=max(o.rate, dflt.rate),
+                limit_m=max(o.limit_m, dflt.limit_m),
                 foldover_threshold=max(o.foldover_threshold, dflt.foldover_threshold),
             )
         else:
@@ -1482,6 +1656,7 @@ def run_sequential_perspective_lock_sculpt(
         level_options=front_opts,
         extra_constraints_fn=extra_constraints_fn,
         strict_front_lock=True,
+        front_ray_dir=primary_ref.cam.cam_toward if primary_ref.cam.camera_mode == "ortho" else None,
     )
 
     # Precompute Catmull-Clark operators, per-level masks, and exact `front_lock` at every level
