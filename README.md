@@ -2,7 +2,7 @@
 
 I’m building [Thrum](https://github.com/ryannel/Thrum), a 3D game engine in Rust. [The vision](vision.md) is a shared pipeline for creating exceptionally detailed, editable game assets, from buildings and trees to dragons and people. Thrum is the primary target. The assets should be useful in any engine.
 
-People are our [first production focus](docs/roadmap.md#what-we-want-to-achieve). I started by asking how far I could get with a single portrait and no manual sculpting.
+People are our [first production focus](vision.md#our-proving-ground-people). I started by asking how far I could get with a single portrait and no manual sculpting.
 
 <img src="docs/images/orla-turn.jpg" width="49%" alt="Orla in three-quarter view, with light catching the loose curls beside her cheek"> <img src="docs/images/orla-smile.jpg" width="49%" alt="Orla smiling at the camera, with raised cheeks and creases under her eyes">
 
@@ -26,7 +26,7 @@ The current focus is full-body characters. The earlier head pipeline exports an 
 
 The GLB carries joint and facial animation. To match the viewer’s dynamic wrinkles, eye reflections, skin lighting and hair motion, an engine also needs the companion data and equivalent rendering and simulation code. See the [integration notes](docs/faces.md) and [hair guide](docs/hair.md).
 
-The [roadmap](docs/roadmap.md) starts with a [general sculpting pipeline](docs/sculpt-pipeline.md) that can replay saved references without new AI calls. The [first humanoid milestone](docs/playable-character.md) follows one character standing up, walking and speaking as the camera moves in. See the [whole-body capture study](docs/full-character.md) and [engine targets](docs/character-portability.md) for the proposed checks.
+See [vision.md](vision.md) for the full-body pipeline direction, asset-side physics and portability goals, and how we prove transfer across held-out subjects. The notes below cover the earlier portrait-head pipeline and historical studies.
 
 [The first sculpting trials](proof/81-sculpt/README.md) compare a full body, a gatehouse and a dragon. You can [replay the public reel example](proof/81-sculpt/HANDOFF.md#public-replay) offline and use the same local viewer to discover how two different interiors produce the same ten images. No portrait, credentials or character templates are needed for that example.
 
