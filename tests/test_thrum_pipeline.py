@@ -666,6 +666,41 @@ class TestGNMPipelineAndAppearance(unittest.TestCase):
             np.savez(hr_bad, tri_indices=np.array([1, 2], dtype=np.uint16))
             self.assertFalse(validate_hair_roots_npz(hr_bad)["passed"])
 
+    def test_m3_lod_packager_and_clean_project_verifier(self):
+        import bpy
+        from thrum_pipeline.export.lod_packager import (
+            build_m3_runtime_package,
+            verify_clean_project_package,
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            src_dir = Path(tmp) / "src"
+            out_dir = Path(tmp) / "pkg"
+            src_dir.mkdir()
+            src_glb = src_dir / "hero.glb"
+
+            bpy.ops.wm.read_factory_settings(use_empty=True)
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=12, radius=0.4)
+            bpy.context.active_object.name = "Body"
+            bpy.ops.export_scene.gltf(
+                filepath=str(src_glb), export_format="GLB", export_yup=True, export_tangents=True
+            )
+            (src_dir / "NOTICE.txt").write_text("Apache-2.0\n", encoding="utf-8")
+
+            pkg = build_m3_runtime_package(
+                "test_subject",
+                src_dir=src_dir,
+                src_glb_name="hero.glb",
+                out_dir=out_dir,
+            )
+            self.assertEqual(set(pkg["asset"]["lods"].keys()), {"lod0", "lod1", "lod2"})
+            self.assertTrue((out_dir / "provenance.json").is_file())
+            rep = verify_clean_project_package(out_dir)
+            self.assertTrue(rep["passed"], rep)
+            self.assertLessEqual(
+                rep["lods"]["lod2"]["triangles"], rep["lods"]["lod0"]["triangles"]
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

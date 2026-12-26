@@ -334,7 +334,15 @@ def verify_clean_project_package(package_dir: Path) -> dict[str, Any]:
                 reasons.append(f"{lname}: SHA-256 mismatch ({actual_sha} != {meta['sha256']})")
             glb_rep = audit_glb(lp, check_blender_three_reload=(lname == "lod0"))
             bud_rep = audit_glb_textures_and_morph_budget(lp, max_texture_size=2048, max_body_morphs=96)
-            god_rep = audit_godot_glb(lp) if find_godot_binary() is not None else None
+            use_bounds: Path | None = None
+            aabb_path = iso / "custom_aabb.json"
+            if lname == "lod0" and aabb_path.is_file():
+                try:
+                    if json.loads(aabb_path.read_text(encoding="utf-8")).get("assetSHA256") == actual_sha:
+                        use_bounds = aabb_path
+                except Exception:
+                    use_bounds = None
+            god_rep = audit_godot_glb(lp, bounds_path=use_bounds) if find_godot_binary() is not None else None
             if not glb_rep["passed"]:
                 reasons.extend([f"{lname}.glb: {r}" for r in glb_rep["reasons"]])
             if not bud_rep["passed"]:

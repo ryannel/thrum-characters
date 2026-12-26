@@ -195,7 +195,16 @@ def audit_runtime_package(
 
     godot_rep: dict[str, Any] | None = None
     if find_godot_binary() is not None:
-        godot_rep = audit_godot_glb(glb_path)
+        aabb_path = pkg / "custom_aabb.json"
+        use_bounds: Path | None = None
+        if aabb_path.is_file():
+            try:
+                aabb_meta = json.loads(aabb_path.read_text(encoding="utf-8"))
+                if aabb_meta.get("assetSHA256") == glb_rep["structure"]["sha256"]:
+                    use_bounds = aabb_path
+            except Exception:
+                use_bounds = None
+        godot_rep = audit_godot_glb(glb_path, bounds_path=use_bounds)
         if not godot_rep["passed"]:
             reasons.extend([f"godot: {r}" for r in godot_rep.get("reasons", [])])
 
