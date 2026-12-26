@@ -32,6 +32,8 @@ const els = {
   deltaLegend: document.getElementById('deltaLegend'),
   lockLegend: document.getElementById('lockLegend'),
   snapCamBtn: document.getElementById('snapCamBtn'),
+  resetViewBtn: document.getElementById('resetViewBtn'),
+  syncToggle: document.getElementById('syncToggle'),
   regionFocusBtns: document.getElementById('regionFocusBtns'),
   wireToggle: document.getElementById('wireToggle'),
   l2ToggleWrap: document.getElementById('l2ToggleWrap'),
@@ -52,7 +54,6 @@ const state = {
   subjectId: null,
   viewIdx: 0,
   refChannel: 'photo',
-  refZoomed: false,
   sculptMode: 'clay', // clay | gloss | normal | depth | delta | lock
   stageIdx: 0,
   stageBlend: 1.0,
@@ -66,6 +67,17 @@ const state = {
   gtRoot: null,
   morphKeys: [],
   bbox: { minY: 0, maxY: 1.71, cx: 0, cz: 0 },
+  // Shared 2D <-> 3D synced framing state in normalized reference image coords:
+  // (panU, panV) = (0, 0) is reference center; u in [-0.5, 0.5] across width, v in [-0.5, 0.5] up height.
+  syncEnabled: true,
+  zoom: 1.0,
+  panU: 0.0,
+  panV: 0.0,
+  // Independent 2D state used when syncEnabled=false OR when viewing multi-panel collages (plate / detail_audit)
+  ref2d: { zoom: 1.0, panU: 0.0, panV: 0.0 },
+  // Saved reference camera basis for exact 1:1 2D <-> 3D projection
+  camRef: null,
+  isApplyingSync: false,
 };
 
 // ---------------------------------------------------------------------------
@@ -80,14 +92,18 @@ renderer.toneMappingExposure = 1.04;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x181d23);
 
-const camera = new THREE.PerspectiveCamera(26, 1, 0.04, 60);
-camera.position.set(0, 0.9, 3.2);
+const perspCamera = new THREE.PerspectiveCamera(26, 1, 0.04, 60);
+perspCamera.position.set(0, 0.9, 3.2);
+const orthoCamera = new THREE.OrthographicCamera(-0.8, 0.8, 1.0, -1.0, 0.01, 60);
+orthoCamera.position.set(0, 0.9, 3.2);
+let activeCamera = orthoCamera;
 
-const controls = new OrbitControls(camera, renderer.domElement);
+const controls = new OrbitControls(activeCamera, renderer.domElement);
 controls.enableDamping = true;
-controls.dampingFactor = 0.08;
-controls.minDistance = 0.22;
-controls.maxDistance = 9.0;
+controls.dampingFactor = 0.1;
+controls.enableZoom = false; // Handled directly by our Mac trackpad pinch & wheel gesture controller
+controls.minDistance = 0.08;
+controls.maxDistance = 12.0;
 
 // Three-point studio clay lighting (key raking light rotates interactively with slider)
 const hemiLight = new THREE.HemisphereLight(0xd4e0ec, 0x222730, 0.58);
@@ -362,78 +378,271 @@ function applySculptMaterial() {
   }
 }
 
-function snapCameraToCurrentView() {
-  if (!state.manifest) return;
+// ---------------------------------------------------------------------------
+// Exact Shared 2D <-> 3D Camera Framing & Mac Trackpad Sync Engine
+// ---------------------------------------------------------------------------
+const MIN_ZOOM = 0.55;
+const MAX_ZOOM = 14.0;
+const MAX_PAN = 0.85;
+
+function isSingleViewRefChannel() {
+  return state.refChannel !== 'plate' && state.refChannel !== 'detail_audit';
+}
+
+function computeRefCameraSpec() {
+  if (!state.manifest) return null;
   const view = state.manifest.views[state.viewIdx];
-  if (!view || !view.camera) return;
+  if (!view || !view.camera) return null;
   const c = view.camera;
+  const mode = String(c.camera_mode || c.mode || 'pinhole').toLowerCase();
   const [tx, ty, tz] = c.target_gltf_m || [0, 0.85, 0];
   const az = ((c.azimuth_deg || 0) * Math.PI) / 180;
   const el = ((c.elevation_deg || 0) * Math.PI) / 180;
   const dist = Number(c.distance_m) > 0 ? Number(c.distance_m) : 3.6;
 
-  const dx = Math.sin(az) * Math.cos(el) * dist;
-  const dy = Math.sin(el) * dist;
-  const dz = Math.cos(az) * Math.cos(el) * dist;
+  // Unit vector from target toward camera
+  const backDir = new THREE.Vector3(
+    Math.sin(az) * Math.cos(el),
+    Math.sin(el),
+    Math.cos(az) * Math.cos(el)
+  ).normalize();
+  const worldUp = new THREE.Vector3(0, 1, 0);
+  const forward = backDir.clone().negate();
+  let right = new THREE.Vector3().crossVectors(forward, worldUp);
+  if (right.lengthSq() < 1e-8) {
+    right = new THREE.Vector3(1, 0, 0);
+  } else {
+    right.normalize();
+  }
+  const up = new THREE.Vector3().crossVectors(right, forward).normalize();
 
-  const rect = els.glContainer.getBoundingClientRect();
-  const glAspect = Math.max(0.2, rect.width / Math.max(1, rect.height));
-  const refAspect = Math.max(0.2, (c.width || 512) / Math.max(1, c.height || 768));
+  const imgW = Number(c.width) > 0 ? Number(c.width) : 512;
+  const imgH = Number(c.height) > 0 ? Number(c.height) : 768;
+  const refAspect = imgW / imgH;
 
-  let vfovDeg = 28;
-  if (c.camera_mode === 'ortho' && Number(c.ortho_scale_m) > 0) {
-    // Match orthographic vertical height cleanly using perspective camera at `dist`
-    const orthoH = Number(c.ortho_scale_m) / refAspect;
-    vfovDeg = THREE.MathUtils.radToDeg(2 * Math.atan((orthoH * 0.52) / Math.max(0.3, dist)));
+  let refWorldW;
+  let refWorldH;
+  if (mode === 'ortho' && Number(c.ortho_scale_m) > 0) {
+    // Matches Blender camera.sensor_fit = 'HORIZONTAL' exactly
+    refWorldW = Number(c.ortho_scale_m);
+    refWorldH = refWorldW / refAspect;
   } else {
     const focal = Number(c.focal_mm) > 0 ? Number(c.focal_mm) : 85.0;
-    const hfov = 2 * Math.atan(18.0 / Math.max(10.0, focal));
-    const vfov = 2 * Math.atan(Math.tan(hfov * 0.5) / refAspect);
-    vfovDeg = (vfov * 180) / Math.PI;
+    const sensorW = Number(c.sensor_width_mm) > 0 ? Number(c.sensor_width_mm) : 36.0;
+    refWorldW = dist * (sensorW / Math.max(10.0, focal));
+    refWorldH = refWorldW / refAspect;
   }
 
-  camera.fov = THREE.MathUtils.clamp(vfovDeg, 12, 62);
-  camera.aspect = glAspect;
-  camera.updateProjectionMatrix();
+  return {
+    mode,
+    baseTarget: new THREE.Vector3(tx, ty, tz),
+    backDir,
+    right,
+    up,
+    dist,
+    refAspect,
+    refWorldW,
+    refWorldH,
+  };
+}
 
-  controls.target.set(tx, ty, tz);
-  camera.position.set(tx + dx, ty + dy, tz + dz);
-  controls.update();
+function getRefImageFitSize() {
+  const rect = els.refViewport.getBoundingClientRect();
+  const vw = Math.max(1, rect.width);
+  const vh = Math.max(1, rect.height);
+  const img = els.refImage;
+  const natW = img.naturalWidth || (state.manifest?.views?.[state.viewIdx]?.camera?.width || 512);
+  const natH = img.naturalHeight || (state.manifest?.views?.[state.viewIdx]?.camera?.height || 768);
+  const scale = Math.min(vw / natW, vh / natH);
+  return { vw, vh, fitW: natW * scale, fitH: natH * scale };
+}
 
-  const span = dist < 1.5 ? 0.22 : 0.60;
-  depthUniforms.uNear.value = Math.max(0.08, dist - span);
-  depthUniforms.uFar.value = dist + span;
+function getGlViewWorldSize(zoom = state.zoom) {
+  const spec = state.camRef;
+  const rect = els.glContainer.getBoundingClientRect();
+  const gw = Math.max(1, rect.width);
+  const gh = Math.max(1, rect.height);
+  const glAspect = gw / gh;
+  if (!spec) return { gw, gh, glAspect, viewW: 1.6 / zoom, viewH: 1.6 / (zoom * glAspect) };
+
+  // Fit reference rectangle (refWorldW x refWorldH) identically to object-fit: contain!
+  let baseH;
+  let baseW;
+  if (glAspect >= spec.refAspect) {
+    baseH = spec.refWorldH;
+    baseW = baseH * glAspect;
+  } else {
+    baseW = spec.refWorldW;
+    baseH = baseW / glAspect;
+  }
+  return {
+    gw,
+    gh,
+    glAspect,
+    viewW: baseW / Math.max(MIN_ZOOM, zoom),
+    viewH: baseH / Math.max(MIN_ZOOM, zoom),
+  };
+}
+
+function updateZoomReadouts() {
+  const active2d = (state.syncEnabled && isSingleViewRefChannel())
+    ? { zoom: state.zoom, panU: state.panU, panV: state.panV }
+    : state.ref2d;
+  const zTxt = `${state.zoom.toFixed(1)}×`;
+  els.resetViewBtn.textContent = zTxt;
+  const z2dTxt = `${active2d.zoom.toFixed(1)}×`;
+  if (!isSingleViewRefChannel()) {
+    els.refZoomHint.textContent = `${z2dTxt} · Pinch zoom · 2-finger pan`;
+  } else if (state.syncEnabled) {
+    els.refZoomHint.textContent = active2d.zoom > 1.05
+      ? `${z2dTxt} · Synced · Dbl-click reset`
+      : `${z2dTxt} · Synced · Pinch zoom · 2-finger pan`;
+  } else {
+    els.refZoomHint.textContent = `${z2dTxt} · Unsynced · Pinch zoom · 2-finger pan`;
+  }
+}
+
+function apply2DTransform() {
+  const active = (state.syncEnabled && isSingleViewRefChannel())
+    ? { zoom: state.zoom, panU: state.panU, panV: state.panV }
+    : state.ref2d;
+  const { fitW, fitH } = getRefImageFitSize();
+  // Point (panU, panV) moves to viewport center:
+  // CSS +X is right (+u), CSS +Y is down (-v).
+  const tx = -active.panU * fitW * active.zoom;
+  const ty = active.panV * fitH * active.zoom;
+  els.refImage.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${active.zoom.toFixed(4)})`;
+  updateZoomReadouts();
+}
+
+function apply3DCameraFromShared({ snapOrientation = false } = {}) {
+  const spec = state.camRef;
+  if (!spec) return;
+
+  state.isApplyingSync = true;
+  try {
+    const desiredCam = spec.mode === 'ortho' ? orthoCamera : perspCamera;
+    if (activeCamera !== desiredCam) {
+      activeCamera = desiredCam;
+      controls.object = activeCamera;
+    }
+
+    const { glAspect, viewW, viewH } = getGlViewWorldSize(state.zoom);
+    const target3D = spec.baseTarget.clone()
+      .addScaledVector(spec.right, state.panU * spec.refWorldW)
+      .addScaledVector(spec.up, state.panV * spec.refWorldH);
+
+    // Keep current orbit direction unless explicitly snapping back to the reference angle
+    let dir;
+    if (snapOrientation) {
+      dir = spec.backDir.clone();
+    } else {
+      dir = activeCamera.position.clone().sub(controls.target);
+      if (dir.lengthSq() < 1e-8) {
+        dir = spec.backDir.clone();
+      } else {
+        dir.normalize();
+      }
+    }
+
+    controls.target.copy(target3D);
+    activeCamera.position.copy(target3D).addScaledVector(dir, spec.dist);
+
+    if (activeCamera.isOrthographicCamera) {
+      activeCamera.left = -viewW * 0.5;
+      activeCamera.right = viewW * 0.5;
+      activeCamera.top = viewH * 0.5;
+      activeCamera.bottom = -viewH * 0.5;
+      activeCamera.zoom = 1.0;
+      activeCamera.updateProjectionMatrix();
+    } else {
+      const vfovDeg = THREE.MathUtils.radToDeg(2 * Math.atan((viewH * 0.5) / Math.max(0.1, spec.dist)));
+      activeCamera.fov = THREE.MathUtils.clamp(vfovDeg, 2.5, 72);
+      activeCamera.aspect = glAspect;
+      activeCamera.updateProjectionMatrix();
+    }
+
+    controls.update();
+
+    const span = spec.dist < 1.5 ? 0.22 : 0.60;
+    depthUniforms.uNear.value = Math.max(0.05, spec.dist - span);
+    depthUniforms.uFar.value = spec.dist + span;
+  } finally {
+    state.isApplyingSync = false;
+  }
+}
+
+function syncBothViews({ snapOrientation = false } = {}) {
+  apply3DCameraFromShared({ snapOrientation });
+  apply2DTransform();
+}
+
+function resetViewFraming({ snapOrientation = true } = {}) {
+  state.zoom = 1.0;
+  state.panU = 0.0;
+  state.panV = 0.0;
+  state.ref2d = { zoom: 1.0, panU: 0.0, panV: 0.0 };
+  syncBothViews({ snapOrientation });
+}
+
+function snapCameraToCurrentView({ resetZoom = false } = {}) {
+  state.camRef = computeRefCameraSpec();
+  if (!state.camRef) return;
+  if (resetZoom) {
+    state.zoom = 1.0;
+    state.panU = 0.0;
+    state.panV = 0.0;
+    state.ref2d = { zoom: 1.0, panU: 0.0, panV: 0.0 };
+  }
+  syncBothViews({ snapOrientation: true });
 }
 
 function focusBodyRegion(regionKey) {
+  if (regionKey === 'full') {
+    resetViewFraming({ snapOrientation: true });
+    return;
+  }
+  // If user clicked 'back' and we have a back reference angle, switch cleanly to it!
+  if (regionKey === 'back' && state.manifest) {
+    const backIdx = state.manifest.views.findIndex((v) => v.view_name === 'back');
+    if (backIdx >= 0 && backIdx !== state.viewIdx) {
+      selectView(backIdx);
+      return;
+    }
+  }
+
   const { minY, maxY, cx, cz } = state.bbox;
   const h = Math.max(0.3, maxY - minY);
   const presets = {
-    full: { zf: 0.50, dist: h * 2.1, az: 0, el: 2 },
-    head: { zf: 0.915, dist: 0.58, az: 10, el: 2 },
-    clavicles: { zf: 0.80, dist: 0.82, az: 6, el: 4 },
-    bust: { zf: 0.70, dist: 0.88, az: 16, el: 3 },
-    abdomen_navel: { zf: 0.58, dist: 0.92, az: 12, el: 2 },
-    pelvis_hips: { zf: 0.48, dist: 1.05, az: 15, el: 2 },
-    knees: { zf: 0.29, dist: 0.95, az: 14, el: 2 },
-    calves_ankles: { zf: 0.14, dist: 0.95, az: 10, el: 2 },
-    back: { zf: 0.65, dist: 1.30, az: 170, el: 3 },
+    head:          { zf: 0.915, spanH: 0.32 },
+    clavicles:     { zf: 0.80,  spanH: 0.42 },
+    bust:          { zf: 0.70,  spanH: 0.44 },
+    abdomen_navel: { zf: 0.58,  spanH: 0.46 },
+    pelvis_hips:   { zf: 0.48,  spanH: 0.50 },
+    knees:         { zf: 0.29,  spanH: 0.48 },
+    calves_ankles: { zf: 0.14,  spanH: 0.48 },
+    back:          { zf: 0.65,  spanH: 0.72, azOverride: 180 },
   };
-  const p = presets[regionKey] || presets.full;
-  const ty = minY + p.zf * h;
-  const az = (p.az * Math.PI) / 180;
-  const el = (p.el * Math.PI) / 180;
-  camera.fov = 26;
-  camera.updateProjectionMatrix();
-  controls.target.set(cx, ty, cz);
-  camera.position.set(
-    cx + Math.sin(az) * Math.cos(el) * p.dist,
-    ty + Math.sin(el) * p.dist,
-    cz + Math.cos(az) * Math.cos(el) * p.dist
-  );
-  controls.update();
-  depthUniforms.uNear.value = Math.max(0.08, p.dist - 0.35);
-  depthUniforms.uFar.value = p.dist + 0.35;
+  const p = presets[regionKey];
+  if (!p || !state.camRef) return;
+
+  const spec = state.camRef;
+  const worldPt = new THREE.Vector3(cx, minY + p.zf * h, cz);
+  const rel = worldPt.clone().sub(spec.baseTarget);
+  state.panU = THREE.MathUtils.clamp(rel.dot(spec.right) / spec.refWorldW, -MAX_PAN, MAX_PAN);
+  state.panV = THREE.MathUtils.clamp(rel.dot(spec.up) / spec.refWorldH, -MAX_PAN, MAX_PAN);
+  state.zoom = THREE.MathUtils.clamp(spec.refWorldH / p.spanH, 1.0, MAX_ZOOM);
+
+  syncBothViews({ snapOrientation: !p.azOverride });
+  if (p.azOverride != null) {
+    const az = (p.azOverride * Math.PI) / 180;
+    activeCamera.position.set(
+      controls.target.x + Math.sin(az) * spec.dist,
+      controls.target.y,
+      controls.target.z + Math.cos(az) * spec.dist
+    );
+    controls.update();
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -482,6 +691,7 @@ function updateReferencePane() {
     els.refImage.hidden = true;
     els.refEmpty.hidden = false;
   }
+  apply2DTransform();
 
   const viewLabel = view.label || view.view_name || `View ${state.viewIdx + 1}`;
   const srcKey = `${state.refChannel}_source`;
@@ -533,7 +743,7 @@ function selectView(idx) {
     els.viewNav.children[i].classList.toggle('active', i === state.viewIdx);
   }
   updateReferencePane();
-  snapCameraToCurrentView();
+  snapCameraToCurrentView({ resetZoom: true });
   renderDiagnostics();
 }
 
@@ -939,42 +1149,237 @@ async function loadSubject(subjectId) {
   }
 
   updateReferencePane();
-  snapCameraToCurrentView();
+  snapCameraToCurrentView({ resetZoom: true });
   renderDiagnostics();
 }
 
 // ---------------------------------------------------------------------------
-// Wire UI Event Listeners
+// Wire UI & Mac Trackpad Gesture Listeners (2D <-> 3D Synced)
 // ---------------------------------------------------------------------------
+els.refImage.addEventListener('load', () => {
+  apply2DTransform();
+});
+
 els.refChannelTabs.addEventListener('click', (e) => {
   const btn = e.target.closest('button');
   if (!btn || btn.disabled) return;
+  const prevSingle = isSingleViewRefChannel();
   state.refChannel = btn.dataset.channel;
+  if (prevSingle !== isSingleViewRefChannel()) {
+    state.ref2d = { zoom: 1.0, panU: 0.0, panV: 0.0 };
+  }
   updateReferencePane();
 });
 
-// Interactive 2.2x click-to-zoom + cursor pan on the 2D Reference Pane
-els.refViewport.addEventListener('click', (e) => {
-  if (els.refImage.hidden) return;
-  state.refZoomed = !state.refZoomed;
-  els.refViewport.classList.toggle('zoomed', state.refZoomed);
-  els.refZoomHint.textContent = state.refZoomed ? 'Zoomed 2.2× (click to reset)' : 'Click to zoom 2.2×';
-  if (state.refZoomed) {
-    const r = els.refViewport.getBoundingClientRect();
-    const px = ((e.clientX - r.left) / Math.max(1, r.width)) * 100;
-    const py = ((e.clientY - r.top) / Math.max(1, r.height)) * 100;
-    els.refImage.style.transformOrigin = `${px.toFixed(1)}% ${py.toFixed(1)}%`;
-    els.refImage.style.transform = 'scale(2.2)';
+// Helper: cursor-anchored zoom & pan on the 2D Reference Pane
+function zoom2DAt(clientX, clientY, factor) {
+  const rect = els.refViewport.getBoundingClientRect();
+  const mx = clientX - (rect.left + rect.width * 0.5);
+  const my = clientY - (rect.top + rect.height * 0.5);
+  const { fitW, fitH } = getRefImageFitSize();
+
+  const useShared = state.syncEnabled && isSingleViewRefChannel();
+  const target = useShared ? state : state.ref2d;
+  const oldZoom = target.zoom;
+  const newZoom = THREE.MathUtils.clamp(oldZoom * factor, MIN_ZOOM, MAX_ZOOM);
+  if (Math.abs(newZoom - oldZoom) < 1e-6) return;
+
+  // Image coordinate under cursor stays pinned
+  const uCur = target.panU + mx / (fitW * oldZoom);
+  const vCur = target.panV - my / (fitH * oldZoom);
+  target.zoom = newZoom;
+  target.panU = THREE.MathUtils.clamp(uCur - mx / (fitW * newZoom), -MAX_PAN, MAX_PAN);
+  target.panV = THREE.MathUtils.clamp(vCur + my / (fitH * newZoom), -MAX_PAN, MAX_PAN);
+
+  if (useShared) {
+    syncBothViews();
   } else {
-    els.refImage.style.transform = 'scale(1)';
+    apply2DTransform();
+  }
+}
+
+function pan2DByPixels(dx, dy) {
+  const { fitW, fitH } = getRefImageFitSize();
+  const useShared = state.syncEnabled && isSingleViewRefChannel();
+  const target = useShared ? state : state.ref2d;
+  target.panU = THREE.MathUtils.clamp(target.panU + dx / (fitW * target.zoom), -MAX_PAN, MAX_PAN);
+  target.panV = THREE.MathUtils.clamp(target.panV - dy / (fitH * target.zoom), -MAX_PAN, MAX_PAN);
+  if (useShared) {
+    syncBothViews();
+  } else {
+    apply2DTransform();
+  }
+}
+
+// Mac trackpad pinch (ctrlKey/metaKey wheel) & two-finger pan (regular wheel) on 2D Reference
+els.refViewport.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  if (els.refImage.hidden) return;
+  if (e.ctrlKey || e.metaKey) {
+    const factor = THREE.MathUtils.clamp(Math.exp(-e.deltaY * 0.012), 0.72, 1.38);
+    zoom2DAt(e.clientX, e.clientY, factor);
+  } else {
+    // Two-finger trackpad scroll pans naturally in X and Y
+    pan2DByPixels(e.deltaX, e.deltaY);
+  }
+}, { passive: false });
+
+// Safari native trackpad pinch gestures on 2D Reference
+let refGestureLastScale = 1.0;
+els.refViewport.addEventListener('gesturestart', (e) => {
+  e.preventDefault();
+  refGestureLastScale = e.scale || 1.0;
+}, { passive: false });
+els.refViewport.addEventListener('gesturechange', (e) => {
+  e.preventDefault();
+  const s = e.scale || 1.0;
+  const factor = THREE.MathUtils.clamp(s / Math.max(0.01, refGestureLastScale), 0.72, 1.38);
+  refGestureLastScale = s;
+  zoom2DAt(e.clientX, e.clientY, factor);
+}, { passive: false });
+els.refViewport.addEventListener('gestureend', (e) => {
+  e.preventDefault();
+}, { passive: false });
+
+// Left-click drag to pan on 2D Reference
+let refDrag = null;
+els.refViewport.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0 || els.refImage.hidden) return;
+  refDrag = { x: e.clientX, y: e.clientY };
+  els.refViewport.classList.add('dragging');
+  els.refViewport.setPointerCapture(e.pointerId);
+});
+els.refViewport.addEventListener('pointermove', (e) => {
+  if (!refDrag) return;
+  const dx = e.clientX - refDrag.x;
+  const dy = e.clientY - refDrag.y;
+  refDrag.x = e.clientX;
+  refDrag.y = e.clientY;
+  // Dragging image right moves viewport center left
+  pan2DByPixels(-dx, -dy);
+});
+function endRefDrag(e) {
+  if (!refDrag) return;
+  refDrag = null;
+  els.refViewport.classList.remove('dragging');
+  try { els.refViewport.releasePointerCapture(e.pointerId); } catch (_) {}
+}
+els.refViewport.addEventListener('pointerup', endRefDrag);
+els.refViewport.addEventListener('pointercancel', endRefDrag);
+
+els.refViewport.addEventListener('dblclick', () => {
+  if (state.syncEnabled && isSingleViewRefChannel()) {
+    resetViewFraming({ snapOrientation: true });
+  } else {
+    state.ref2d = { zoom: 1.0, panU: 0.0, panV: 0.0 };
+    apply2DTransform();
   }
 });
-els.refViewport.addEventListener('mousemove', (e) => {
-  if (!state.refZoomed) return;
-  const r = els.refViewport.getBoundingClientRect();
-  const px = ((e.clientX - r.left) / Math.max(1, r.width)) * 100;
-  const py = ((e.clientY - r.top) / Math.max(1, r.height)) * 100;
-  els.refImage.style.transformOrigin = `${px.toFixed(1)}% ${py.toFixed(1)}%`;
+
+// Helper: cursor-anchored zoom & two-finger pan on 3D Sculpt Pane (synced 1:1 to 2D Reference!)
+function getActiveCameraBasis() {
+  activeCamera.updateMatrixWorld();
+  const right = new THREE.Vector3().setFromMatrixColumn(activeCamera.matrixWorld, 0).normalize();
+  const up = new THREE.Vector3().setFromMatrixColumn(activeCamera.matrixWorld, 1).normalize();
+  return { right, up };
+}
+
+function zoom3DAt(clientX, clientY, factor) {
+  const spec = state.camRef;
+  if (!spec) return;
+  const oldZoom = state.zoom;
+  const newZoom = THREE.MathUtils.clamp(oldZoom * factor, MIN_ZOOM, MAX_ZOOM);
+  const actualFactor = newZoom / Math.max(1e-6, oldZoom);
+  if (Math.abs(actualFactor - 1.0) < 1e-6) return;
+
+  const rect = els.glContainer.getBoundingClientRect();
+  const fx = (clientX - (rect.left + rect.width * 0.5)) / Math.max(1, rect.width);
+  const fy = -((clientY - (rect.top + rect.height * 0.5)) / Math.max(1, rect.height));
+  const { viewW, viewH } = getGlViewWorldSize(oldZoom);
+  const { right, up } = getActiveCameraBasis();
+
+  // Shift target toward cursor world point so that exact point stays pinned under cursor
+  const shiftWorld = new THREE.Vector3()
+    .addScaledVector(right, fx * viewW * (1 - 1 / actualFactor))
+    .addScaledVector(up, fy * viewH * (1 - 1 / actualFactor));
+
+  state.zoom = newZoom;
+  state.panU = THREE.MathUtils.clamp(state.panU + shiftWorld.dot(spec.right) / spec.refWorldW, -MAX_PAN, MAX_PAN);
+  state.panV = THREE.MathUtils.clamp(state.panV + shiftWorld.dot(spec.up) / spec.refWorldH, -MAX_PAN, MAX_PAN);
+
+  apply3DCameraFromShared({ snapOrientation: false });
+  if (state.syncEnabled && isSingleViewRefChannel()) {
+    apply2DTransform();
+  } else {
+    updateZoomReadouts();
+  }
+}
+
+function pan3DByPixels(dx, dy) {
+  const spec = state.camRef;
+  if (!spec) return;
+  const { gw, gh, viewW, viewH } = getGlViewWorldSize(state.zoom);
+  const { right, up } = getActiveCameraBasis();
+  // Natural scroll: deltaX > 0 moves camera right, deltaY > 0 moves camera down
+  const shiftWorld = new THREE.Vector3()
+    .addScaledVector(right, (dx / Math.max(1, gw)) * viewW)
+    .addScaledVector(up, -(dy / Math.max(1, gh)) * viewH);
+
+  state.panU = THREE.MathUtils.clamp(state.panU + shiftWorld.dot(spec.right) / spec.refWorldW, -MAX_PAN, MAX_PAN);
+  state.panV = THREE.MathUtils.clamp(state.panV + shiftWorld.dot(spec.up) / spec.refWorldH, -MAX_PAN, MAX_PAN);
+
+  apply3DCameraFromShared({ snapOrientation: false });
+  if (state.syncEnabled && isSingleViewRefChannel()) {
+    apply2DTransform();
+  }
+}
+
+// Mac trackpad pinch (ctrlKey/metaKey wheel) & two-finger pan (regular wheel) on 3D Sculpt
+els.glCanvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  if (e.ctrlKey || e.metaKey) {
+    const factor = THREE.MathUtils.clamp(Math.exp(-e.deltaY * 0.012), 0.72, 1.38);
+    zoom3DAt(e.clientX, e.clientY, factor);
+  } else {
+    pan3DByPixels(e.deltaX, e.deltaY);
+  }
+}, { passive: false });
+
+// Safari native trackpad pinch gestures on 3D Sculpt
+let glGestureLastScale = 1.0;
+els.glCanvas.addEventListener('gesturestart', (e) => {
+  e.preventDefault();
+  glGestureLastScale = e.scale || 1.0;
+}, { passive: false });
+els.glCanvas.addEventListener('gesturechange', (e) => {
+  e.preventDefault();
+  const s = e.scale || 1.0;
+  const factor = THREE.MathUtils.clamp(s / Math.max(0.01, glGestureLastScale), 0.72, 1.38);
+  glGestureLastScale = s;
+  zoom3DAt(e.clientX, e.clientY, factor);
+}, { passive: false });
+els.glCanvas.addEventListener('gestureend', (e) => {
+  e.preventDefault();
+}, { passive: false });
+
+els.glCanvas.addEventListener('dblclick', () => {
+  resetViewFraming({ snapOrientation: true });
+});
+
+// When user right-drags / Shift-drags to pan in OrbitControls, mirror target offset back to 2D!
+controls.addEventListener('change', () => {
+  if (state.isApplyingSync || !state.camRef) return;
+  const spec = state.camRef;
+  const rel = controls.target.clone().sub(spec.baseTarget);
+  const nextU = THREE.MathUtils.clamp(rel.dot(spec.right) / spec.refWorldW, -MAX_PAN, MAX_PAN);
+  const nextV = THREE.MathUtils.clamp(rel.dot(spec.up) / spec.refWorldH, -MAX_PAN, MAX_PAN);
+  if (Math.abs(nextU - state.panU) > 1e-4 || Math.abs(nextV - state.panV) > 1e-4) {
+    state.panU = nextU;
+    state.panV = nextV;
+    if (state.syncEnabled && isSingleViewRefChannel()) {
+      apply2DTransform();
+    }
+  }
 });
 
 els.sculptModeTabs.addEventListener('click', (e) => {
@@ -997,7 +1402,19 @@ els.autoAngleToggle.addEventListener('change', () => {
   state.autoFollowAngle = els.autoAngleToggle.checked;
 });
 
-els.snapCamBtn.addEventListener('click', snapCameraToCurrentView);
+els.snapCamBtn.addEventListener('click', () => snapCameraToCurrentView({ resetZoom: false }));
+
+els.resetViewBtn.addEventListener('click', () => resetViewFraming({ snapOrientation: true }));
+
+els.syncToggle.addEventListener('change', () => {
+  state.syncEnabled = els.syncToggle.checked;
+  if (state.syncEnabled) {
+    syncBothViews({ snapOrientation: false });
+  } else {
+    state.ref2d = { zoom: state.zoom, panU: state.panU, panV: state.panV };
+    updateZoomReadouts();
+  }
+});
 
 els.regionFocusBtns.addEventListener('click', (e) => {
   const btn = e.target.closest('button[data-region]');
@@ -1034,9 +1451,18 @@ els.lightAngle.addEventListener('input', updateKeyLight);
 
 window.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
-  if (e.key === 'c' || e.key === 'C') snapCameraToCurrentView();
+  if (e.key === 'c' || e.key === 'C') snapCameraToCurrentView({ resetZoom: false });
+  if (e.key === '0' || e.key === 'r' || e.key === 'R') resetViewFraming({ snapOrientation: true });
   if (e.key === '[') selectStage(state.stageIdx - 1);
   if (e.key === ']') selectStage(state.stageIdx + 1);
+  if (e.key === '=' || e.key === '+') {
+    const r = els.glContainer.getBoundingClientRect();
+    zoom3DAt(r.left + r.width * 0.5, r.top + r.height * 0.5, 1.25);
+  }
+  if (e.key === '-' || e.key === '_') {
+    const r = els.glContainer.getBoundingClientRect();
+    zoom3DAt(r.left + r.width * 0.5, r.top + r.height * 0.5, 0.8);
+  }
 });
 
 // ---------------------------------------------------------------------------
@@ -1047,16 +1473,22 @@ function resize() {
   const w = Math.max(1, Math.floor(rect.width));
   const h = Math.max(1, Math.floor(rect.height));
   renderer.setSize(w, h, false);
-  camera.aspect = w / h;
-  camera.updateProjectionMatrix();
+  if (state.camRef) {
+    apply3DCameraFromShared({ snapOrientation: false });
+  } else {
+    perspCamera.aspect = w / h;
+    perspCamera.updateProjectionMatrix();
+  }
+  apply2DTransform();
 }
 const ro = new ResizeObserver(resize);
 ro.observe(els.glContainer);
+ro.observe(els.refViewport);
 
 function animate() {
   requestAnimationFrame(animate);
   controls.update();
-  renderer.render(scene, camera);
+  renderer.render(scene, activeCamera);
 }
 animate();
 

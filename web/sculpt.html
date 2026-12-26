@@ -77,9 +77,9 @@
           <button data-channel="detail_audit">Detail Audit</button>
         </div>
       </div>
-      <div id="refViewport" class="ref-viewport" title="Click image to toggle 2.2x zoom and move cursor to pan">
-        <img id="refImage" alt="Reference image">
-        <div id="refZoomHint" class="zoom-hint">Click to zoom 2.2×</div>
+      <div id="refViewport" class="ref-viewport" title="Pinch to zoom · Two-finger swipe or drag to pan · Double-click to reset">
+        <img id="refImage" alt="Reference image" draggable="false">
+        <div id="refZoomHint" class="zoom-hint">1.0× · Pinch zoom · 2-finger pan</div>
         <div id="refEmpty" class="empty-msg" hidden>No map cached for this angle</div>
       </div>
       <div class="pane-foot">
@@ -117,7 +117,11 @@
         <div id="glStatus" class="gl-status">Loading…</div>
       </div>
       <div class="pane-foot gl-controls">
-        <button id="snapCamBtn" class="tool-btn" title="Snap 3D camera to exact reference angle (C)">Snap (C)</button>
+        <button id="snapCamBtn" class="tool-btn" title="Snap 3D angle to exact reference view (C)">Snap (C)</button>
+        <button id="resetViewBtn" class="tool-btn" title="Reset zoom and pan to full frame (0 or double-click)">1.0×</button>
+        <label class="toggle-chip" title="Sync zoom and pan 1:1 between 2D Reference and 3D Sculpt">
+          <input id="syncToggle" type="checkbox" checked><span>Sync</span>
+        </label>
         <div id="regionFocusBtns" class="region-btns" aria-label="Focus Body Region">
           <button class="tool-btn" data-region="full">Full</button>
           <button class="tool-btn" data-region="head">Head</button>
