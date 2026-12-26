@@ -43,8 +43,15 @@ def extract_foreground_mask(
     """Extract clean boolean foreground silhouette mask from RGBA, explicit mask, or studio RGB."""
     if explicit_mask is not None:
         m = np.asarray(explicit_mask)
+        if m.dtype == bool:
+            return m
         if m.ndim == 3:
-            m = m[:, :, 0]
+            m = m[:, :, :3].max(axis=2)
+        # Support both binary/alpha [0, 255] masks and multi-class semantic masks on black background
+        corners = np.array([m[0, 0], m[0, -1], m[-1, 0], m[-1, -1]], dtype=np.float32)
+        mid_frac = float(((m > 15) & (m < 240)).mean())
+        if float(np.median(corners)) < 10.0 and mid_frac > 0.05:
+            return m > 15
         return m > 127
 
     arr = np.asarray(image_rgb_or_rgba)

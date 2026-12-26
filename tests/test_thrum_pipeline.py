@@ -973,5 +973,123 @@ class TestSculptFidelitySuite(unittest.TestCase):
         self.assertEqual(len(diff_bad["regressions"]), 4)
 
 
+class TestSparseMultiresAndEyeLocks(unittest.TestCase):
+    def test_catmull_clark_multires_uv_and_synthetic_bump_recovery(self):
+        from thrum_pipeline.sculpt.multires_transfer import (
+            match_multires_vertex_order,
+            quad_corner_uv_grid,
+        )
+        from thrum_pipeline.sculpt.sparse_multires import (
+            CameraModel,
+            ViewSensor,
+            catmull_clark_limit,
+            catmull_clark_operator,
+            compute_vertex_normals,
+            quads_to_triangles,
+            rasterize_triangle_id_and_depth,
+            run_progressive_multires_sculpt,
+            unit_vectors,
+        )
+        from thrum_pipeline.verify.likeness.camera_solve import extract_foreground_mask
+
+        # 1. Closed quad sphere via 3x Catmull-Clark
+        v = np.array(
+            [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]],
+            dtype=np.float64,
+        )
+        q = np.array(
+            [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [2, 3, 7, 6], [1, 2, 6, 5], [3, 0, 4, 7]],
+            dtype=np.int32,
+        )
+        for _ in range(3):
+            S, q = catmull_clark_operator(len(v), q, smooth=True)
+            v = S @ v
+        v = unit_vectors(v) * 0.12
+        self.assertEqual(len(v), 386)
+        self.assertEqual(len(q), 384)
+
+        # Catmull-Clark limit preserves radial symmetry on sphere
+        v_lim = catmull_clark_limit(v, q)
+        self.assertEqual(v_lim.shape, v.shape)
+        self.assertTrue(np.isfinite(v_lim).all())
+
+        # Multires quad-corner UV roundtrip matches exact subdivided vertex IDs
+        S1, q1 = catmull_clark_operator(len(v), q, smooth=True)
+        uv_l1 = quad_corner_uv_grid(len(q), 1, cols=32).reshape(-1, 2).astype(np.float64) / 2.0
+        mapped = match_multires_vertex_order(q, q1, 1, q1.ravel(), uv_l1, S1.shape[0], cols=32)
+        np.testing.assert_array_equal(mapped, np.arange(S1.shape[0], dtype=np.int32))
+
+        # 2. Synthetic 3D bump recovery with 0 inverted triangles
+        n_sp = unit_vectors(v)
+        bump = 0.012 * np.exp(-((v[:, 0] / 0.045) ** 2 + ((v[:, 2] - 0.01) / 0.045) ** 2)) * (v[:, 1] < -0.02)
+        v_gt = v + n_sp * bump[:, None]
+        sensors = []
+        tris = quads_to_triangles(q)
+        vn_gt = compute_vertex_normals(v_gt, q)
+        for name, az in (("front", 0.0), ("right", -90.0), ("left", 90.0)):
+            cam = CameraModel.from_orbit_dict(
+                {"target_blender_m": [0, 0, 0], "azimuth_deg": az, "elevation_deg": 0.0, "distance_m": 0.9, "focal_mm": 85.0},
+                width=192,
+                height=192,
+            )
+            tbuf, zbuf = rasterize_triangle_id_and_depth(v_gt, tris, cam)
+            mask = tbuf >= 0
+            n_img = np.zeros((192, 192, 3), dtype=np.float64)
+            n_img[..., 2] = 1.0
+            ys, xs = np.nonzero(mask)
+            tv = tris[tbuf[ys, xs]]
+            nw = unit_vectors(vn_gt[tv[:, 0]] + vn_gt[tv[:, 1]] + vn_gt[tv[:, 2]])
+            n_img[ys, xs] = unit_vectors(cam.world_normals_to_cam(nw))
+            sensors.append(ViewSensor(name, cam, mask, normal_cam=n_img, depth_near=np.where(mask, -zbuf, -2.0)))
+
+        bump_mask = bump > 0.002
+        err_before = float(np.median(np.linalg.norm(v[bump_mask] - v_gt[bump_mask], axis=1) * 1000.0))
+        res = run_progressive_multires_sculpt(v, q, sensors, levels=1)
+        err_after = float(np.median(np.linalg.norm(res[0].vertices[bump_mask] - v_gt[bump_mask], axis=1) * 1000.0))
+        self.assertLess(err_after, err_before * 0.70)
+        self.assertEqual(res[0].inverted_tris, 0)
+        self.assertEqual(res[1].inverted_tris, 0)
+        self.assertGreater(res[0].view_metrics["front"]["iou"], 0.97)
+        self.assertLess(res[0].view_metrics["front"]["normal_deg_p50"], 4.0)
+
+        # 3. Semantic multi-class mask extraction (non-binary class IDs on black background)
+        sem_mask = np.zeros((64, 64), dtype=np.uint8)
+        sem_mask[12:52, 16:48] = 80  # class ID < 127!
+        sem_mask[20:30, 24:40] = 110
+        dummy_rgb = np.zeros((64, 64, 3), dtype=np.uint8)
+        fg = extract_foreground_mask(dummy_rgb, explicit_mask=sem_mask)
+        self.assertGreater(float(fg.mean()), 0.25)
+
+    def test_eye_globe_sphere_fit_and_wet_edge_strip_on_gnm(self):
+        from thrum_pipeline.gnm.body_adapter import DEFAULT_GNM_BODY_NPZ, GNMBodyAdapter
+        from thrum_pipeline.sculpt.eye_locks import (
+            build_lacrimal_wet_edge_strip,
+            extract_ordered_eyelid_rim,
+            fit_eye_globe_sphere,
+        )
+        from thrum_pipeline.sculpt.people_locks import extract_gnm_skin_submesh, gnm_yup_to_blender_zup_np
+
+        if not DEFAULT_GNM_BODY_NPZ.is_file():
+            self.skipTest("GNM Body v4 NPZ not cached")
+        adapter = GNMBodyAdapter(DEFAULT_GNM_BODY_NPZ)
+        full_bl = gnm_yup_to_blender_zup_np(adapter.template_vertices)
+        sub = extract_gnm_skin_submesh(adapter, adapter.template_vertices)
+
+        e_mask = (adapter.vertex_groups["left_eye"] > 0.5) & (adapter.vertex_groups["eye_interiors"] > 0.5)
+        center, radius = fit_eye_globe_sphere(full_bl[e_mask])
+        self.assertGreater(radius, 0.009)
+        self.assertLess(radius, 0.015)
+
+        rim = extract_ordered_eyelid_rim(sub.verts_bl, sub.quads, sub.groups, center, side="left")
+        self.assertGreaterEqual(len(rim), 16)
+
+        strip = build_lacrimal_wet_edge_strip(sub.verts_bl[rim], center, radius, side="left")
+        self.assertEqual(strip["vertices_bl"].shape, (4 * len(rim), 3))
+        self.assertEqual(strip["quads"].shape, (3 * len(rim), 4))
+        self.assertTrue(np.isfinite(strip["vertices_bl"]).all())
+        self.assertGreaterEqual(float(strip["uvs"].min()), 0.0)
+        self.assertLessEqual(float(strip["uvs"].max()), 1.0)
+
+
 if __name__ == "__main__":
     unittest.main()
