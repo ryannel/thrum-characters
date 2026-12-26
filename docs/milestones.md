@@ -24,14 +24,15 @@ Run lean, fair comparisons on real development identities (never Sanaa or Lev) b
 2. **Body Trial:** Compare **Meta `MHR` (Apache 2.0)** vs. **NVIDIA `SOMA-X` (Apache 2.0)** vs. **Blender Studio v1.4.1 (CC0)** vs. **HM08/MPFB (`mpfb_space.py`)** on **2 contrasting body builds** using an **equal, clean 1-segment deform skeleton** (no 20-muscle physics bloat confounding the topology choice!) performing chair-rise, overhead reach, forearm twist, walking, and sitting compression (using **Quaternius CC0** / internal **CMU MoCap** test clips).
 3. **Early Appearance Check (Before M0 Closes):** Run **1 face-to-neck moving-light material comparison + 24 mm portable eye/hairline check** testing the **Nano Banana macro skin-swatch & iris hybrid** (micro-normal/cavity/roughness tiles + delit macro pigment) so we measure the real close-up visual ceiling early.
 
-### M0-C — First Integrated Vertical Slice (1 Provisional Character)
-Assemble **1 complete provisional character** from the M0-B winners:
-- Continuous neck seam, editable neutral geometry, separate **Animator rig** (e.g. Rigify/controls) and **1-segment Deform rig**, calibrated skin & portable eye treatment, representative hairline, and 1 simple garment.
-- Export a portable 4-weight glTF (`[0,1]²` UVs, zero UDIMs, 60 Hz) with **1 authored performance AND 1 independently replaced motion clip**.
-- Cook and reload in **Thrum** (primary target via `thrum-cook --json` + `thrum mcp` / runtime inspection) and verify portability in **Blender, Three.js, and Godot 4.8**, evaluating **Tier 1a (Stock playback)**, **Tier 1b (Configured playback with `custom_aabb`)**, and **Tier 2 (Portable replacement animation)** separately, logging vertex counts (post-split), morph memory, texture residency, draw calls, and filing any Thrum engine gaps in [docs/thrum-engine-requests.md](thrum-engine-requests.md).
+### M0-C — First Integrated Vertical Slice (Completed — Mara Baseline)
+Completed and archived in `spikes/m0c-vertical-slice/` (`mara_m0c.glb` SHA-256 `4fd6c69d...`, `ICT-FaceKit Light + SOMA-X + 24mm eyes`, 78-joint 1-segment deform rig, 7-band welded neck loops, 72 independent pose-space shapes, skinned training suit, 1,571 curl hair cards with 32-bit `hair_roots.npz`, 421-frame `Arrival` + 163-frame replacement `Signal` clips). Passed `audit_blend_file`, `audit_glb` (`p99 = 0.00039 mm` Blender↔Three.js), `audit_godot_glb` (Godot 4.8-stable, `11/11` `custom_aabb`), and `deformation.json` (`0.928%` seated volume loss, 0 crossings). Logged 7 Thrum engine feature requests (`#6`–`#12`) in [docs/thrum-engine-requests.md](thrum-engine-requests.md).
 
-### M0-D — Bounded Admission Experiments (Optional Tools Must Earn Their Keep)
-Test optional tools one at a time against the working M0-C baseline; anything that fails its admission criterion stays out of the production dependency graph:
+### M0-D — GNM Body v4 Admission & Bounded Experiments (Active)
+**Primary M0-D Admission (Approved):** Evaluate **Google `GNM Body v4` + `GNM Prediction`** (`assets/contract/gnm_schema.json`, Apache 2.0) directly against the archived Mara M0-C baseline:
+1. **Modeling Track (Astra on Codex — `spikes/m0d-gnm-master/`):** Build `mara_gnm_master.blend` + `mara_gnm.glb` on `GNM Body v4` + 1 rigid `jaw` bone (89 deform joints), eliminating the welded neck seam, fixing raw armpit/hip reach via general pose-space correctives, cutting `Body` morph budget (`<= 96` targets, power-of-two `<= 2048²` textures), upgrading hero hair/eyebrows/eyelashes (eliminating scalp-cap gaps), and replacing the painted-on bodysuit with a real **draped multi-piece cloth garment** carrying solver-agnostic companion physics metadata (`layer_index`, `coupling_mode`, pin weights, sim cage).
+2. **Pipeline Track (Coordinator — `thrum_pipeline/gnm/` + `thrum_pipeline/appearance/`):** Build the Stage 2 `GNM Prediction` (`GLR` + `GMR` + `FirstOrderFitter`) head-to-body adapter benchmarked on our CC0 `control_female`/`control_male` known-geometry set, Stage 4 `OpenXRConversion` facial/tongue driver, and upgraded Stage 5 multi-view delit albedo + physical-mm micro-pore/eye appearance pipeline targeting GNM's native `[0,1]²` UVs.
+
+Optional secondary tools remain outside the core until they beat our working baseline:
 
 | Experiment | Where It Runs | Admission Criterion |
 | --- | --- | --- |

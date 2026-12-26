@@ -26,7 +26,7 @@ We avoid both traps—and avoid Frankenstack tool bloat—with a **lean Mac-firs
 
 | Tier | Components | Notes |
 | --- | --- | --- |
-| **Core Mac Stack (M0-A → M0-C)** | **Blender 5.3.1**, **Meta `MHR`** (Apache 2.0, cached locally), **NVIDIA `SOMA-X`** (Apache 2.0, cached locally), **USC `ICT-FaceKit` Light** (MIT), **Blender Studio v1.4.1** (CC0, cached locally), **MPFB2 CC0 data** (`thrum_pipeline/body/mpfb_space.py`), **clean 1-segment Deform Rig** (Rigify authoring isolated from shipped assets), **`NumPy`/`SciPy`**, extracted **`reduction.py`**, Blender UV tools, **Thrum** (`ryannel/Thrum`, primary engine target), **Three.js** + **Godot 4.8** (portability checks) | 100% locally runnable on Apple Silicon Mac + Python 3.13, zero CUDA requirement, clean commercial output licences |
+| **Core Mac Stack (M0-D → M4)** | **Blender 5.3.1**, **Google `GNM Body v4` + `GNM Prediction`** (`GLR` 729-landmark detector, `GMR` 3D regressor, `FirstOrderFitter` with eyelid/lip collision, `OpenXRConversion`, Apache 2.0, cached locally in `.cache/gnm/`), **clean 89-joint 1-segment Deform Rig** (`88` GNM swing-twist joints + `1` rigid TMJ `jaw` bone, Rigify authoring isolated from shipped assets), **`NumPy`/`SciPy`**, extracted **`reduction.py`**, Blender UV tools, **Thrum** (`ryannel/Thrum`, primary engine target), **Three.js** + **Godot 4.8** (portability checks). *(M0-C baseline `ICT-FaceKit Light` [MIT] + `SOMA-X` [Apache 2.0] + Blender Studio 24 mm eyes [CC0] remains archived as our benchmarked baseline.)* | 100% locally runnable on Apple Silicon Mac + Python 3.13, zero CUDA requirement, clean commercial output licences |
 | **Design Acquisition (Stage 1)** | **OpenAI ImageGen** & **Google Gemini / Nano Banana** (original fictional adults, compliant coverage, retained receipts & attribution) | Never silently mix providers or auto-fallback on policy refusal; treat covered regions as **uncertainty masks** (not geometrically neutral) |
 | **Optional Local Experiments (M0-D+)** | **`Depth-Anything-V2-Small`** (Apache 2.0, relative depth), **`Anny`** (Apache 2.0, pinned `topology="makehuman"`), **`xatlas`** (MIT, UV packing only with preserved vertex map), **`libigl`** (MPL-2.0), **`Genesis World`** (Apache 2.0, native Apple Silicon Metal + CUDA multi-physics: FEM/MPM/PBD/cloth/muscles) | Admitted only after passing an M0-D benchmark against the M0-C baseline |
 | **Optional RunPod CUDA Experiments (M0-D+ / M1+)** | **Meta `VGGT-1B-Commercial`** (commercial licence, non-military + AUP), **NVIDIA `Audio2Face-3D`** (Open Model Licence, batch-cached ARKit-52/jaw/tongue JSON curves), **NVIDIA `Newton` + `Warp`** (Apache 2.0, `VBD + OGC` cloth & soft-body contact), **standalone `GarmentCode`** (`pygarment` MIT patterns *only* — never its noncommercial Warp fork) | Batched on warm CUDA pods and shut down immediately after each block; cached outputs replay offline on Mac |
@@ -34,9 +34,18 @@ We avoid both traps—and avoid Frankenstack tool bloat—with a **lean Mac-firs
 
 ---
 
-## 3. Anatomical Foundations (Verified Local Assets for M0-B)
+## 3. Anatomical Foundations (Verified Local Assets)
 
-### 3.1 Full-Body & Facial Candidates Already Cached Locally (Apache 2.0 / CC0)
+### 3.1 Primary Production Foundation (M0-D → M4): Google `GNM Body v4` + `GNM Prediction` (Apache 2.0)
+- **Google `GNM Body v4` (Apache 2.0, `.cache/gnm/models/gnm_body_v4.npz`, SHA-256 `262c7a3f...`):**
+  - **37,105 verts / 37,000 pure quads / 74,000 tris**, with a **single watertight `SKIN` shell** (`31,750` verts / `31,748` quads, Euler characteristic `2`, `0` boundary edges, `0` nonmanifold edges — **zero neck seam forever**).
+  - Native `[0, 1]²` UVs per component matching our part contract (`SKIN`, `LEFT_EYE_INTERIOR`, `LEFT_EYE_EXTERIOR`, `RIGHT_EYE_INTERIOR`, `RIGHT_EYE_EXTERIOR`, `TEETH_AND_GUMS` [1,440 upper + 1,440 lower], `TONGUE` [933 v / 912 quads]), plus **53 anatomical vertex groups** (forehead/brow/orbital/nose/cheek/lip/chin/ear/iris/pupil/sclera/mouth-sock).
+  - **352 decoupled identity dims** (`61` skeletal bone-length + `291` soft-tissue/face/teeth/hand/eye), **383 facial expression dims**, and **88 swing-twist deform joints** (`max 5` weights, only 480 verts > 4 weights; `-1.24%` raw seated volume loss).
+  - **Contract extensions locked in `assets/contract/gnm_schema.json`:** add **1 rigid TMJ `jaw` bone** driving `lower_teeth_and_gums` (`89` 1-segment deform joints total, `0.000 mm` non-rigid tooth shear) with inverse-jaw expression factorization; reduce to 4 weights via `thrum_pipeline/export/reduction.py`; add general pose-space body correctives (fixing raw 159° armpit/hip stretch); and keep `eye_interiors` opaque-safe for Tier 1a with `eye_exteriors` as optional clearcoat corneas.
+- **Google `GNM Prediction` (Apache 2.0, `.cache/gnm/gnm/prediction/`):**
+  - `GLR` (729 dense facial + intraoral 2D landmarks with uncertainty `sigma`), `GMR` (feed-forward 3D head identity/expression/pose regressor), `FirstOrderFitter` (multi-view shared-identity optimizer with `eyeball_collision.py` and `sticky_lips.py`), and `OpenXRConversion` (bidirectional `383 PCA <-> 68 OpenXR blendshapes` + tongue/wink postprocessors).
+
+### 3.2 Prior M0-B / M0-C Foundation Archive (Verified Apache 2.0 / MIT / CC0)
 1. **Meta `MHR` (Momentum Human Rig — Apache 2.0, `.cache/sculpt98/library/mhr-assets-v1-{common,lod0}.zip`):**
    - Verified `Apache License 2.0` (`LICENSE.txt` inside archives).
    - **127 anatomical joints** (`c_jaw`, `c_teeth`, 5-joint tongue `c_tongue0`–`4`, `l_eye`/`r_eye`, clavicles, multi-segment twist bones on upper/lower arms, wrists, legs, and neck, plus 3-joint anatomical ankles `talocrural`/`subtalar`/`transversetarsal` + `ball`), **198 joint limits**, **45 identity parameters**, **72 artist-sculpted FACS-following expressions**, **built-in sparse neural pose correctives** (`posedirs_sparse_mask (3000, 750)`), **7 built-in LODs (`LOD 0`–`6`)**, differentiable PyTorch on Apple Silicon, and built-in `.glb` export.
@@ -51,7 +60,7 @@ We avoid both traps—and avoid Frankenstack tool bloat—with a **lean Mac-firs
 5. **HM08 / MPFB2 CC0 Incumbent (`thrum_pipeline/body/mpfb_space.py`):**
    - 13,380-vert continuous quad body with 29+ adult parametric axes and coupled skeletal landmarks.
 
-### 3.2 Three-Layer Facial Architecture & Three-Rig Body Separation
+### 3.3 Three-Layer Facial Architecture & Three-Rig Body Separation
 - **Three facial layers:** (1) Animator controls (semantic actions + ARKit-52 adapter—never treat ARKit as the internal deformation model), (2) Anatomical motion (single authoritative TMJ jaw trajectory, rigid upper/lower dental arches, optical globe/lid tracking, tongue articulation, bounded anatomically plausible lip-to-tooth tissue pressure, preserving asymmetry), (3) Deformation response (joint skinning + inverse-jaw-space FACS + authored/calibrated compound correctives + moving folds/strain).
 - **Three distinct body rigs (preventing Rigify Bendy Bone / glTF / GPL traps):**
   1. **Animator rig:** Optional Rigify / facial control board inside authoring sessions (keep Rigify's GPL UI Python scripts cleanly separated from redistributable masters).
