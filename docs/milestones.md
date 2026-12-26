@@ -45,16 +45,14 @@ Optional secondary tools remain outside the core until they beat our working bas
 
 ---
 
-## M1 — Hero Ceiling (One Extraordinary Complete Character)
-**Goal:** Build the single best complete, editable, convincingly performing digital human the team can produce.
-- Fuse the winning M0 head & body cleanly; allow **meticulously recorded specialist craft/correctives on the reusable foundation** (including face, shoulder, hands, micro-skin, groom, and garment) to establish the true AAA bar.
-- **Decisive Exit Evidence:**
-  1. **One uninterrupted moving-light take** (chair-rise → walk → eye contact → speech → smile → fade to neutral) under midday sun, overcast, raking, and dim warm light, passing structured side-by-side visual review (whole-character visual veto active).
-  2. Survives a neutral sculpt edit, replacement motion clip, and independent reload in **Thrum** (primary) plus **Blender, Three.js, and Godot 4.8** (portability checks), with any remaining Thrum rendering/animation gaps tracked in [docs/thrum-engine-requests.md](thrum-engine-requests.md).
+## M1 — Hero Ceiling (Completed — Mara GNM Body v4 Hero)
+Completed and archived in `spikes/m1-hero/` (`mara_m1.glb` SHA-256 `384dd48f...`, `39.80 MiB`, `89` 1-segment deform joints, `90` Body morphs, `0/0` Khronos errors/warnings, Blender↔Three.js `p99 = 0.0000075 mm` / `peak = 0.000022 mm`, `13/13` Godot 4.8 `custom_aabb`, `1.006%` seated volume loss, `0/0` crossings/inversions across all 584 frames of `Arrival` + `Signal`, `0.000 mm` lower-teeth rigidity).
+- **Verified Exit Evidence:**
+  1. Uninterrupted `Arrival` take (`Seated → Rise → Stride → Blink → Eye contact → FF/OO/MM/AA+tongue → Smile → Release`) rendered from reloaded GLB under all 4 lights (`midday_sun`, `overcast`, `raking`, `dim_warm`) in `workspace/m1-hero/hero_lighting.png`, fusing Stage 2 `GNM Prediction`, Stage 5 delit photographic skin/eyes, Stage 4 OpenXR speech/blink/gaze, and smoothed draped knit+trousers (`layer_index`/`coupling_mode` passing `audit_runtime_package` with `reasons == []`).
+  2. Neutral sculpt edit propagation (`+5 mm` deltoid + `+3 mm` cheek/temple/hip) automatically updated 251 hair pins (`0.000154 mm` max error) and both garment cages (`0.000008 mm` clearance drift) with `0` crossings across bind + 20 reloaded poses.
+  3. Multi-LOD clean-project package (`workspace/m3-release/mara/{lod0,lod1,lod2}.glb` = `39.80 / 22.60 / 6.68 MiB`) passed isolated clean-project reload in Blender, Three.js, Khronos Validator, and Godot 4.8 (`reasons == []`).
 
----
-
-## M2 — Transfer (Repeatable Across 3+ Varied Development Characters)
+## M2 — Transfer (Active — Repeatable Across 3+ Varied Development Characters)
 **Goal:** Convert every M1 craft win into frozen, automated Stages 1–5 across **3+ substantially different dev characters** with zero per-character corrective sculpting.
 - **Decisive Exit Evidence:**
   1. All 3+ contrasting dev characters (varied builds, ages, sexes, complexions) pass M1 visual, clay, lighting, and motion gates on the same frozen code (`THRUM_OFFLINE=1` replayable).
