@@ -216,6 +216,7 @@ def damp_foldovers(
     *,
     threshold: float = 0.28,
     max_edge_stretch: float | None = None,
+    base_verts: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Locally backtrack neighbourhoods where oriented area drops or edges over-stretch."""
     diff = proposal_verts - ref_verts
@@ -233,6 +234,9 @@ def damp_foldovers(
         v = ref_verts + w[:, None] * diff
         r = oriented_area_ratio(ref_verts, v, tris)
         bad_tri = r < threshold
+        if base_verts is not None:
+            r_base = oriented_area_ratio(base_verts, v, tris)
+            bad_tri = bad_tri | (r_base < min(threshold, 0.18))
         bad_pins_list = [np.unique(tris[bad_tri])] if np.any(bad_tri) else []
         if ref_el is not None:
             cur_el = np.linalg.norm(D @ v, axis=1)
@@ -249,11 +253,12 @@ def damp_foldovers(
             accept = np.minimum(accept, (A @ accept) / np.maximum(mass, 1.0))
         w *= accept
     # Smooth fallback (NEVER hard-snap isolated vertices to 0.0, which causes vertical knife-slash tears!):
-    # Smoothly damp a broad 4-ring around any remaining folded triangles until zero inversions remain.
     for _ in range(24):
         v = ref_verts + w[:, None] * diff
         r = oriented_area_ratio(ref_verts, v, tris)
         bad = r < min(threshold, 0.12)
+        if base_verts is not None:
+            bad = bad | (oriented_area_ratio(base_verts, v, tris) < 0.08)
         if not np.any(bad):
             break
         pins = np.unique(tris[bad])
@@ -958,8 +963,10 @@ class SparseSurfaceIntegrator:
         freedom: np.ndarray | None = None,
         carrier_scale_m: float = 0.010,
         carrier_dirs: np.ndarray | None = None,
+        base_verts: np.ndarray | None = None,
     ) -> None:
         self.ref = np.asarray(ref_verts, dtype=np.float64).copy()
+        self.base_ref = None if base_verts is None else np.asarray(base_verts, dtype=np.float64).copy()
         self.faces = np.asarray(faces, dtype=np.int32)
         self.tris = quads_to_triangles(self.faces)
         self.a, self.b, self.D = edge_incidence(self.faces, len(self.ref))
@@ -1076,6 +1083,7 @@ class SparseSurfaceIntegrator:
             self.D,
             threshold=opt.foldover_threshold,
             max_edge_stretch=opt.max_edge_stretch,
+            base_verts=self.base_ref,
         )
         self.current = trial * alpha
         if not np.isfinite(self.current).all():
@@ -1164,6 +1172,7 @@ def run_progressive_multires_sculpt(
         default_opts.update(level_options)
 
     v = np.asarray(base_verts, dtype=np.float64).copy()
+    v_base_lvl = v.copy()
     q = np.asarray(base_quads, dtype=np.int32).copy()
     free = (
         np.ones(len(v), dtype=np.float64)
@@ -1189,6 +1198,7 @@ def run_progressive_multires_sculpt(
         if lvl > 0:
             op, q = catmull_clark_operator(len(v), q, smooth=True)
             v = op @ v
+            v_base_lvl = op @ v_base_lvl
             free = op @ free
             if obs_m is not None:
                 obs_m = op @ obs_m
@@ -1199,7 +1209,13 @@ def run_progressive_multires_sculpt(
                     sensor_exraster[idx_s] = op @ sensor_exraster[idx_s]
         ref = v.copy()
         opt = default_opts.get(lvl, default_opts[min(lvl, max(default_opts))])
-        integrator = SparseSurfaceIntegrator(ref, q, freedom=free, carrier_scale_m=opt.carrier_scale_m)
+        integrator = SparseSurfaceIntegrator(
+            ref,
+            q,
+            freedom=free,
+            carrier_scale_m=opt.carrier_scale_m,
+            base_verts=v_base_lvl,
+        )
         step_logs: list[dict[str, Any]] = []
 
         for _ in range(opt.steps):
@@ -1427,14 +1443,14 @@ def run_sequential_perspective_lock_sculpt(
 
     # -----------------------------------------------------------------------
     # Phase 1B: Unrestricted Full Multires Primary Front Lock (`L0 -> L1 -> L2`)
-    # Zero multi-view conflict: drop template retention, lift steep-crease cos_sim/facing
-    # handbrakes, and give Front strong contour pull + enough steps to truly converge!
+    # Disciplined multires budgets (macro at L0, meso <= 6mm at L1, micro <= 3mm at L2)
+    # with smooth macro carrier normals so opposing concavity flanks never cross into cusp tears!
     # -----------------------------------------------------------------------
     front_opts: dict[int, LevelOptions] = {}
     base_front_defaults = {
-        0: LevelOptions(steps=8, carrier_scale_m=0.011, radius=0.090, stiff=0.14, photo=1.25, range_gain=0.22, edge_gain=0.22, retention=0.012, rate=0.72, limit_m=0.025, foldover_threshold=0.28),
-        1: LevelOptions(steps=9, carrier_scale_m=0.0055, radius=0.075, stiff=0.075, photo=1.35, range_gain=0.14, edge_gain=0.12, retention=0.008, rate=0.72, limit_m=0.015, foldover_threshold=0.28),
-        2: LevelOptions(steps=8, carrier_scale_m=0.0032, radius=0.065, stiff=0.058, photo=1.40, range_gain=0.08, edge_gain=0.06, retention=0.006, rate=0.72, limit_m=0.009, foldover_threshold=0.28),
+        0: LevelOptions(steps=8, carrier_scale_m=0.022, radius=0.085, stiff=0.14, photo=1.25, range_gain=0.18, edge_gain=0.20, retention=0.015, rate=0.70, limit_m=0.020, foldover_threshold=0.28),
+        1: LevelOptions(steps=8, carrier_scale_m=0.014, radius=0.068, stiff=0.085, photo=1.30, range_gain=0.09, edge_gain=0.10, retention=0.012, rate=0.70, limit_m=0.006, foldover_threshold=0.28),
+        2: LevelOptions(steps=7, carrier_scale_m=0.010, radius=0.055, stiff=0.068, photo=1.35, range_gain=0.04, edge_gain=0.045, retention=0.010, rate=0.68, limit_m=0.003, foldover_threshold=0.28),
     }
     for lvl_i in range(0, levels + 1):
         dflt = base_front_defaults.get(lvl_i, base_front_defaults[2])
@@ -1442,16 +1458,16 @@ def run_sequential_perspective_lock_sculpt(
             o = level_options[lvl_i]
             front_opts[lvl_i] = LevelOptions(
                 steps=max(o.steps, dflt.steps),
-                carrier_scale_m=o.carrier_scale_m,
+                carrier_scale_m=max(o.carrier_scale_m, dflt.carrier_scale_m),
                 radius=max(o.radius, dflt.radius),
-                stiff=min(o.stiff, dflt.stiff),
+                stiff=max(min(o.stiff, dflt.stiff * 1.15), dflt.stiff * 0.85),
                 photo=max(o.photo, dflt.photo),
-                range_gain=max(o.range_gain, dflt.range_gain),
-                edge_gain=max(o.edge_gain * 2.0, dflt.edge_gain),
+                range_gain=min(o.range_gain, dflt.range_gain),
+                edge_gain=max(o.edge_gain, dflt.edge_gain),
                 retention=min(o.retention, dflt.retention),
-                rate=max(o.rate, dflt.rate),
-                limit_m=max(o.limit_m, dflt.limit_m),
-                foldover_threshold=min(o.foldover_threshold, dflt.foldover_threshold),
+                rate=min(o.rate, dflt.rate),
+                limit_m=min(o.limit_m, dflt.limit_m),
+                foldover_threshold=max(o.foldover_threshold, dflt.foldover_threshold),
             )
         else:
             front_opts[lvl_i] = dflt
