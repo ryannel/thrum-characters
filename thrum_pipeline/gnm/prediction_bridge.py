@@ -66,6 +66,9 @@ class MultiViewFitResult:
     projection_metrics: dict[str, Any]
     detected_view_count: int
     used_gmr: bool
+    projected_uv_px: np.ndarray | None = None  # (V, 17821, 2) exact sub-pixel coordinates
+    posed_cam_vertices: np.ndarray | None = None  # (V, 17821, 3) exact camera-space vertices
+    fit_image_wh: tuple[int, int] | None = None
 
 
 def _load_rgb_uint8(path: Path) -> np.ndarray:
@@ -204,10 +207,25 @@ def fit_multiview_gnm_head_to_body(
     procs.extend([pnp_initializer.GNMPnPInitializer(gnm_np=gnm_np), fitter])
 
     pipe = pipeline_module.ProcessorPipeline(processors=tuple(procs))
-    _, fitted = pipe.process(
+    obs_out, fitted = pipe.process(
         collection_module.Collection(),
         parameters_module.FittingParameters(),
     )
+
+    # Compute exact forward 3D posed vertices and sub-pixel 2D camera projections.
+    fwd = forward.landmark_fitting_forward(
+        gnm_jnp=gnm_jnp, parameters=fitted, collection=obs_out
+    )
+    proj_2d = np.asarray(fwd.camera.project(fwd.vertices), dtype=np.float64).reshape(
+        len(norm_images), -1, 2
+    )
+    posed_world = np.asarray(fwd.vertices, dtype=np.float64).reshape(
+        len(norm_images), -1, 3
+    )
+    w2c = np.asarray(fwd.camera.world_to_camera_matrix, dtype=np.float64).reshape(-1, 4, 4)
+    if w2c.shape[0] == 1 and len(norm_images) > 1:
+        w2c = np.repeat(w2c, len(norm_images), axis=0)
+    posed_cam = np.einsum("vij,vnj->vni", w2c[:, :3, :3], posed_world) + w2c[:, None, :3, 3]
 
     # Extract shared identity (253,) and per-view pose/expression from fitted.gnm.
     gnm_p = fitted.gnm
@@ -241,6 +259,9 @@ def fit_multiview_gnm_head_to_body(
         },
         detected_view_count=len(valid_paths),
         used_gmr=gmr_model is not None,
+        projected_uv_px=proj_2d,
+        posed_cam_vertices=posed_cam,
+        fit_image_wh=(int(w0), int(h0)),
     )
 
     if out_dir is not None:
@@ -254,6 +275,9 @@ def fit_multiview_gnm_head_to_body(
             head_translations=result.head_translations,
             head_neutral_vertices=result.head_neutral_vertices,
             body_identity=result.body_identity,
+            projected_uv_px=result.projected_uv_px,
+            posed_cam_vertices=result.posed_cam_vertices,
+            fit_image_wh=np.asarray(result.fit_image_wh, dtype=np.int32),
         )
         atomic_write_json(
             out / f"{character_id}_gnm_fit.json",

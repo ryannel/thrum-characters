@@ -83,7 +83,7 @@ def _make_skin_material(tex_dir: Path):
 
     nrm_node = nt.nodes.new("ShaderNodeNormalMap")
     nrm_node.location = (-260, -300)
-    nrm_node.inputs["Strength"].default_value = 0.55
+    nrm_node.inputs["Strength"].default_value = 0.28
 
     nt.links.new(tex_col.outputs["Color"], bsdf.inputs["Base Color"])
     nt.links.new(tex_rgh.outputs["Color"], bsdf.inputs["Roughness"])
@@ -227,7 +227,7 @@ def render_gnm_appearance_sheet(
 
     # 4 views/lighting presets: neutral 3/4 + midday_sun front + raking_left 3/4 + overcast close-up.
     shots = [
-        ("overcast", 0.0, 2.0, 0.85, "front_overcast"),
+        ("neutral_soft", 0.0, 2.0, 0.85, "front_neutral"),
         ("overhead_sun", -28.0, 3.0, 0.85, "3q_midday"),
         ("raking_left", 24.0, 2.0, 0.80, "3q_raking"),
         ("raking_right", 0.0, 0.0, 0.62, "closeup_eyes_lips"),
@@ -248,9 +248,23 @@ def render_gnm_appearance_sheet(
                 obj.data.materials.append(textured_map[name])
 
         for preset, az_deg, el_deg, dist, label in shots:
-            _build_lighting(scene, preset)
-            c2w = camera_matrices_from_orbit(target, dist, az_deg, el_deg)
-            cam_obj.matrix_world = Matrix(c2w.tolist())
+            # Remove previous lights before building the next lighting preset.
+            for o in list(scene.objects):
+                if o.type == "LIGHT":
+                    bpy.data.objects.remove(o, do_unlink=True)
+            _build_lighting(bpy, scene, target, preset)
+            cam_info = camera_matrices_from_orbit(
+                target=target,
+                azimuth_deg=az_deg,
+                elevation_deg=el_deg,
+                distance_m=dist,
+                focal_mm=85.0,
+                sensor_width_mm=36.0,
+                width=res,
+                height=res,
+                blender_to_gltf_3x3=np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], dtype=float),
+            )
+            cam_obj.matrix_world = Matrix(cam_info["cam_to_world_blender_4x4"])
             fpath = out / f"{mode}_{label}.png"
             scene.render.filepath = str(fpath)
             bpy.ops.render.render(write_still=True)

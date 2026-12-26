@@ -138,7 +138,7 @@ def validate_hair_roots_npz(npz_path: Path) -> dict[str, Any]:
     raw = np.load(Path(npz_path), allow_pickle=False)
     keys = set(raw.files)
 
-    tri_key = next((k for k in ("tri_indices", "triangle_indices", "triangles", "tri_idx", "face_indices") if k in keys), None)
+    tri_key = next((k for k in ("tri_indices", "triangle_indices", "triangles", "triangle", "tri_idx", "face_indices") if k in keys), None)
     bary_key = next((k for k in ("barycentric", "bary", "bary_coords", "weights") if k in keys), None)
     if tri_key is None:
         reasons.append(f"hair_roots.npz missing triangle index array (found keys: {sorted(keys)})")
@@ -183,7 +183,7 @@ def audit_runtime_package(
     glb_path = pkg / glb_name
     reasons: list[str] = []
 
-    glb_rep = audit_glb(glb_path, run_reload=run_reload)
+    glb_rep = audit_glb(glb_path, check_blender_three_reload=run_reload)
     if not glb_rep["passed"]:
         reasons.extend([f"audit_glb: {r}" for r in glb_rep["reasons"]])
 

@@ -143,22 +143,23 @@ def project_multiview_delit_albedo(
     head_translations: np.ndarray,
     head_identity: np.ndarray | None = None,
     body_identity: np.ndarray | None = None,
+    projected_uv_px: np.ndarray | None = None,
+    posed_cam_vertices: np.ndarray | None = None,
+    fit_image_wh: tuple[int, int] | None = None,
     size: int = 2048,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Project multi-view portraits onto GNM `Body` `[0,1]^2` UV space with delighting.
 
-    Projects each view's fitted head mesh (using GNM Prediction's pinhole camera convention:
-    focal length `max(H, W)` centered at `(W/2, H/2)`), weights pixels by `max(0, cos(theta))^3`
-    on the anterior face (`hockey_mask` + `ears`), removes smooth shading illumination via a
-    normal-based Lambertian harmonic fit, and seamlessly extends the matched skin undertone
-    across the cranium, neck, and full body with zero seam discontinuity.
+    When `projected_uv_px` and `posed_cam_vertices` from `GNM Prediction` are supplied,
+    samples directly at the exact sub-pixel camera projections produced by the fitter
+    (with camera-space normals and Z-buffer self-occlusion rejection), removes smooth
+    illumination bias via a normal-based harmonic fit, and seamlessly extends the matched
+    skin undertone across the cranium, neck, and full body.
     """
-    # Map body part vertices to their global indices and compute neutral positions/normals.
     verts_all, _ = adapter.evaluate_neutral(body_identity)
     body_verts = verts_all[body_part.vertex_indices]
     body_normals = _compute_vertex_normals(body_verts, body_part.quads)
 
-    # Match head-space neutral vertices to body part vertices via exact template correspondence.
     head_matched, body_matched_global = adapter.compute_head_correspondence()
     global_to_local = np.full(adapter.num_vertices, -1, dtype=np.int32)
     global_to_local[body_part.vertex_indices] = np.arange(len(body_part.vertex_indices), dtype=np.int32)
@@ -168,8 +169,8 @@ def project_multiview_delit_albedo(
     head_matched = head_matched[in_body]
     body_local = valid_body_local[in_body]
 
-    # Load GNM Head neutral for exact pose-space camera projection.
     head_npz = np.load(adapter.npz_path.parent / "gnm_head_v4.npz", allow_pickle=True)
+    h_quads = np.asarray(head_npz["quads"], dtype=np.int32)
     h_verts = np.asarray(head_npz["template_vertex_positions"], dtype=np.float64)
     if head_identity is not None:
         h_verts = h_verts + np.tensordot(
@@ -177,46 +178,54 @@ def project_multiview_delit_albedo(
             np.asarray(head_npz["vertex_identity_basis"], dtype=np.float64),
             axes=(0, 0),
         )
-    # Build per-vertex color accumulation across views on matched body-local vertices.
     accum_rgb = np.zeros((len(body_part.vertices), 3), dtype=np.float64)
     accum_w = np.zeros((len(body_part.vertices),), dtype=np.float64)
 
+    # Project onto interior face (`hockey_mask` minus mouth_sock and eye_sockets) for clean skin.
+    vi = body_part.vertex_indices
     face_mask_local = (
-        (adapter.vertex_groups["hockey_mask"][body_part.vertex_indices] > 0.5)
-        | (adapter.vertex_groups["ears"][body_part.vertex_indices] > 0.5)
+        (adapter.vertex_groups["hockey_mask"][vi] > 0.5)
+        & (adapter.vertex_groups["mouth_sock"][vi] < 0.5)
+        & (adapter.vertex_groups["eye_sockets"][vi] < 0.5)
     )
 
     n_views = min(len(image_paths), len(head_rotations), len(head_translations))
-    for vi in range(n_views):
-        img = Image.open(image_paths[vi]).convert("RGB")
+    for vi_idx in range(n_views):
+        img = Image.open(image_paths[vi_idx]).convert("RGB")
+        if fit_image_wh is not None and img.size != (int(fit_image_wh[0]), int(fit_image_wh[1])):
+            img = img.resize((int(fit_image_wh[0]), int(fit_image_wh[1])), Image.Resampling.LANCZOS)
         rgb = np.asarray(img, dtype=np.float64) / 255.0
-        # Convert sRGB -> linear light for physically accurate multi-view blending & delighting.
         lin_rgb = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
         ih, iw = rgb.shape[:2]
-        focal = float(max(ih, iw))
-        cx, cy = iw * 0.5, ih * 0.5
 
-        # Root head rotation & translation from GNM Prediction (joint 0 = head root).
-        rvec = np.asarray(head_rotations[vi, 0], dtype=np.float64)
-        tvec = np.asarray(head_translations[vi], dtype=np.float64)
-        rmat = Rotation.from_rotvec(rvec).as_matrix()
+        if projected_uv_px is not None and posed_cam_vertices is not None:
+            pts_cam_full = np.asarray(posed_cam_vertices[vi_idx], dtype=np.float64)
+            nrm_cam_full = _compute_vertex_normals(pts_cam_full, h_quads)
+            pts_cam = pts_cam_full[head_matched]
+            nrm_cam = nrm_cam_full[head_matched]
+            uv_px = np.asarray(projected_uv_px[vi_idx], dtype=np.float64)[head_matched]
+            u_px = uv_px[:, 0]
+            v_px = uv_px[:, 1]
+            # OpenCV camera convention in GNM Camera: +Z forward into scene, camera at origin.
+            depth = pts_cam[:, 2]
+            valid_z = depth > 0.05
+        else:
+            focal = float(max(ih, iw))
+            cx, cy = iw * 0.5, ih * 0.5
+            rvec = np.asarray(head_rotations[vi_idx, 0], dtype=np.float64)
+            tvec = np.asarray(head_translations[vi_idx], dtype=np.float64)
+            rmat = Rotation.from_rotvec(rvec).as_matrix()
+            pts_cam = h_verts[head_matched] @ rmat.T + tvec[None, :]
+            nrm_cam = body_normals[body_local] @ rmat.T
+            z_sign = -1.0 if np.median(pts_cam[:, 2]) < 0.0 else 1.0
+            depth = pts_cam[:, 2] * z_sign
+            valid_z = depth > 0.05
+            u_px = focal * (pts_cam[:, 0] / np.maximum(depth, 1e-6)) + cx
+            v_px = -focal * (pts_cam[:, 1] / np.maximum(depth, 1e-6)) + cy
 
-        pts_cam = h_verts[head_matched] @ rmat.T + tvec[None, :]
-        nrm_cam = body_normals[body_local] @ rmat.T
-
-        # GNM camera convention: camera looks along -Z or +Z depending on sign of median Z.
-        z_vals = pts_cam[:, 2]
-        z_sign = -1.0 if np.median(z_vals) < 0.0 else 1.0
-        depth = z_vals * z_sign
-        valid_z = depth > 0.05
         if not np.any(valid_z):
             continue
 
-        # Standard pinhole projection (flip Y for image coordinates).
-        u_px = focal * (pts_cam[:, 0] / np.maximum(depth, 1e-6)) + cx
-        v_px = -focal * (pts_cam[:, 1] / np.maximum(depth, 1e-6)) + cy
-
-        # View vector from vertex toward camera origin (0, 0, 0).
         view_dir = -pts_cam / np.maximum(np.linalg.norm(pts_cam, axis=1, keepdims=True), 1e-8)
         cos_theta = np.sum(nrm_cam * view_dir, axis=1)
 
@@ -226,25 +235,24 @@ def project_multiview_delit_albedo(
             & (u_px <= iw - 3.0)
             & (v_px >= 2.0)
             & (v_px <= ih - 3.0)
-            & (cos_theta > 0.28)
+            & (cos_theta > 0.35)
             & face_mask_local[body_local]
         )
         if not np.any(in_bounds):
             continue
 
-        # Simple Z-buffer visibility check in screen space to reject self-occluded back faces.
-        ui = np.rint(u_px[in_bounds]).astype(int)
-        vi_px = np.rint(v_px[in_bounds]).astype(int)
+        # Screen-space Z-buffer occlusion check on coarse 2px grid to reject back-facing overlaps.
+        ui = np.rint(u_px[in_bounds] * 0.5).astype(int)
+        vi_px = np.rint(v_px[in_bounds] * 0.5).astype(int)
         d_in = depth[in_bounds]
-        zbuf = np.full((ih, iw), np.inf, dtype=np.float64)
+        zbuf = np.full((ih // 2 + 2, iw // 2 + 2), np.inf, dtype=np.float64)
         np.minimum.at(zbuf, (vi_px, ui), d_in)
-        vis = d_in <= (zbuf[vi_px, ui] + 0.012)  # 12 mm tolerance for smooth mesh discretization
+        vis = d_in <= (zbuf[vi_px, ui] + 0.015)
 
         idx_vis = np.flatnonzero(in_bounds)[vis]
         if len(idx_vis) == 0:
             continue
 
-        # Bilinear sample from linear-RGB photograph.
         ux = u_px[idx_vis]
         vy = v_px[idx_vis]
         x0 = np.floor(ux).astype(int)
@@ -257,7 +265,7 @@ def project_multiview_delit_albedo(
         c11 = lin_rgb[y0 + 1, x0 + 1]
         sampled = (1 - fx) * (1 - fy) * c00 + fx * (1 - fy) * c10 + (1 - fx) * fy * c01 + fx * fy * c11
 
-        w = (cos_theta[idx_vis] ** 3)
+        w = cos_theta[idx_vis] ** 3
         bl = body_local[idx_vis]
         np.add.at(accum_rgb, bl, sampled * w[:, None])
         np.add.at(accum_w, bl, w)
@@ -442,16 +450,16 @@ def generate_gnm_regional_skin_maps(
         axis=-1,
     ).astype(np.uint8)
 
-    # Calibrated non-waxy roughness: body dermis ~0.55, cheeks ~0.49, T-zone ~0.42, lips ~0.30, mouth_sock ~0.78.
+    # Calibrated non-waxy roughness: body dermis ~0.55, cheeks ~0.50, T-zone ~0.44, lips ~0.38, mouth_sock ~0.78.
     rough_base = (
         0.55
-        - 0.13 * tzone_uv
-        - 0.06 * cheek_uv
-        - 0.25 * lip_uv
-        - 0.07 * orbital_uv
+        - 0.11 * tzone_uv
+        - 0.05 * cheek_uv
+        - 0.17 * lip_uv
+        - 0.06 * orbital_uv
         + 0.23 * msock_uv
     )
-    rough = np.clip(rough_base + 0.06 * (0.5 - eff_relief), 0.24, 0.85)
+    rough = np.clip(rough_base + 0.05 * (0.5 - eff_relief), 0.30, 0.85)
     rough_u8 = np.clip(np.rint(rough * 255.0), 0, 255).astype(np.uint8)
     cavity_u8 = np.clip(np.rint((0.82 + 0.18 * eff_relief) * 255.0), 0, 255).astype(np.uint8)
 
@@ -611,6 +619,9 @@ def build_gnm_appearance_pack(
         head_translations=head_trans,
         head_identity=head_id,
         body_identity=body_id,
+        projected_uv_px=np.asarray(fit["projected_uv_px"], dtype=np.float64) if "projected_uv_px" in fit else None,
+        posed_cam_vertices=np.asarray(fit["posed_cam_vertices"], dtype=np.float64) if "posed_cam_vertices" in fit else None,
+        fit_image_wh=tuple(int(x) for x in fit["fit_image_wh"]) if "fit_image_wh" in fit else None,
         size=skin_size,
     )
     skin_micro = generate_gnm_regional_skin_maps(adapter, parts["Body"], size=skin_size)
