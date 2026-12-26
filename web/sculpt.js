@@ -10,8 +10,9 @@ const els = {
   sculptSelect: document.getElementById('sculptSelect'),
   backToMainBtn: document.getElementById('backToMainBtn'),
   viewNav: document.getElementById('viewNav'),
+  focusLabel: document.getElementById('focusLabel'),
   stageGroup: document.getElementById('stageGroup'),
-  stageNav: document.getElementById('stageNav'),
+  stageSelect: document.getElementById('stageSelect'),
   prevStepBtn: document.getElementById('prevStepBtn'),
   nextStepBtn: document.getElementById('nextStepBtn'),
   stageBlend: document.getElementById('stageBlend'),
@@ -29,6 +30,7 @@ const els = {
   glContainer: document.getElementById('glContainer'),
   glCanvas: document.getElementById('glCanvas'),
   glStatus: document.getElementById('glStatus'),
+  errorLegend: document.getElementById('errorLegend'),
   deltaLegend: document.getElementById('deltaLegend'),
   lockLegend: document.getElementById('lockLegend'),
   snapCamBtn: document.getElementById('snapCamBtn'),
@@ -42,6 +44,11 @@ const els = {
   gtToggle: document.getElementById('gtToggle'),
   lightAngle: document.getElementById('lightAngle'),
   overallStatus: document.getElementById('overallStatus'),
+  openSheetsBtn: document.getElementById('openSheetsBtn'),
+  sheetModal: document.getElementById('sheetModal'),
+  sheetTabs: document.getElementById('sheetTabs'),
+  sheetModalImg: document.getElementById('sheetModalImg'),
+  closeSheetBtn: document.getElementById('closeSheetBtn'),
   diagBody: document.getElementById('diagBody'),
 };
 
@@ -54,7 +61,10 @@ const state = {
   subjectId: null,
   viewIdx: 0,
   refChannel: 'photo',
-  sculptMode: 'clay', // clay | gloss | normal | depth | delta | lock
+  sculptMode: 'clay', // clay | gloss | error | normal | depth | delta | lock
+  activeSheetTab: 'plate',
+  texCache: new Map(),
+  errorLoadSeq: 0,
   stageIdx: 0,
   stageBlend: 1.0,
   autoFollowAngle: false,
@@ -213,6 +223,254 @@ const vertexColorMaterial = new THREE.MeshStandardMaterial({
   roughness: 0.50,
   metalness: 0.02,
 });
+
+// Direct GPU On-Sculpt Error Map shader (0°..35° normal angular error + silhouette spill painted onto 3D mesh!)
+const texLoader = new THREE.TextureLoader();
+const dummyWhiteTex = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+dummyWhiteTex.needsUpdate = true;
+
+const errorUniforms = {
+  uRefNormalTex: { value: dummyWhiteTex },
+  uRefMaskTex: { value: dummyWhiteTex },
+  uHasNormal: { value: 0.0 },
+  uHasMask: { value: 0.0 },
+  uBaseTarget: { value: new THREE.Vector3() },
+  uRefRight: { value: new THREE.Vector3(1, 0, 0) },
+  uRefUp: { value: new THREE.Vector3(0, 1, 0) },
+  uRefBack: { value: new THREE.Vector3(0, 0, 1) },
+  uRefWorldW: { value: 1.3 },
+  uRefWorldH: { value: 1.95 },
+  uIsOrtho: { value: 1.0 },
+  uCamDist: { value: 4.0 },
+  uNormalSign: { value: new THREE.Vector2(-1.0, 1.0) },
+};
+
+const errorMapMaterial = new THREE.ShaderMaterial({
+  uniforms: errorUniforms,
+  vertexShader: `
+    varying vec3 vWorldPos;
+    varying vec3 vWorldNorm;
+    void main() {
+      vec4 wp = modelMatrix * vec4(position, 1.0);
+      vWorldPos = wp.xyz;
+      vWorldNorm = normalize(mat3(modelMatrix) * normal);
+      gl_Position = projectionMatrix * viewMatrix * wp;
+    }
+  `,
+  fragmentShader: `
+    uniform sampler2D uRefNormalTex;
+    uniform sampler2D uRefMaskTex;
+    uniform float uHasNormal;
+    uniform float uHasMask;
+    uniform vec3 uBaseTarget;
+    uniform vec3 uRefRight;
+    uniform vec3 uRefUp;
+    uniform vec3 uRefBack;
+    uniform float uRefWorldW;
+    uniform float uRefWorldH;
+    uniform float uIsOrtho;
+    uniform float uCamDist;
+    uniform vec2 uNormalSign;
+    varying vec3 vWorldPos;
+    varying vec3 vWorldNorm;
+
+    vec3 errorRamp(float t) {
+      vec3 c0 = vec3(0.11, 0.62, 0.53); // 0 deg: clean teal-emerald
+      vec3 c1 = vec3(0.22, 0.79, 0.42); // ~8 deg: soft green
+      vec3 c2 = vec3(0.90, 0.81, 0.22); // ~17 deg: warm yellow
+      vec3 c3 = vec3(0.94, 0.51, 0.16); // ~26 deg: orange
+      vec3 c4 = vec3(0.90, 0.20, 0.20); // 35+ deg: vivid red
+      if (t < 0.24) return mix(c0, c1, t / 0.24);
+      if (t < 0.50) return mix(c1, c2, (t - 0.24) / 0.26);
+      if (t < 0.76) return mix(c2, c3, (t - 0.50) / 0.26);
+      return mix(c3, c4, clamp((t - 0.76) / 0.24, 0.0, 1.0));
+    }
+
+    void main() {
+      vec3 N = normalize(vWorldNorm);
+      vec3 lightDir = normalize(vec3(0.42, 0.72, 0.62));
+      float shade = 0.74 + 0.26 * clamp(dot(N, lightDir), 0.0, 1.0);
+
+      vec3 rel = vWorldPos - uBaseTarget;
+      float rx = dot(rel, uRefRight);
+      float ry = dot(rel, uRefUp);
+      float rz = dot(rel, uRefBack);
+      float pScale = uIsOrtho > 0.5 ? 1.0 : (uCamDist / max(0.05, uCamDist - rz));
+      float u = 0.5 + (rx * pScale) / max(1e-4, uRefWorldW);
+      float v = 0.5 + (ry * pScale) / max(1e-4, uRefWorldH);
+
+      vec3 nRen = normalize(vec3(dot(N, uRefRight), dot(N, uRefUp), dot(N, uRefBack)));
+
+      // Unseen surface (facing away from active reference camera or outside frame)
+      if (u < 0.0 || u > 1.0 || v < 0.0 || v > 1.0 || nRen.z < 0.06) {
+        vec3 unseenCol = vec3(0.20, 0.24, 0.28) * (0.65 + 0.35 * clamp(dot(N, normalize(cameraPosition - vWorldPos)), 0.0, 1.0));
+        gl_FragColor = vec4(unseenCol, 1.0);
+        return;
+      }
+
+      // Silhouette spill check: 3D surface poking outside the 2D reference silhouette mask
+      if (uHasMask > 0.5) {
+        float mVal = texture2D(uRefMaskTex, vec2(u, v)).r;
+        if (mVal < 0.45) {
+          vec3 spillCol = vec3(0.95, 0.28, 0.62) * shade;
+          gl_FragColor = vec4(spillCol, 1.0);
+          return;
+        }
+      }
+
+      if (uHasNormal < 0.5) {
+        gl_FragColor = vec4(vec3(0.55, 0.58, 0.62) * shade, 1.0);
+        return;
+      }
+
+      vec3 refRgb = texture2D(uRefNormalTex, vec2(u, v)).rgb;
+      vec3 nRef = normalize(vec3(
+        (refRgb.r * 2.0 - 1.0) * uNormalSign.x,
+        (refRgb.g * 2.0 - 1.0) * uNormalSign.y,
+        max(0.02, refRgb.b * 2.0 - 1.0)
+      ));
+      float errDeg = degrees(acos(clamp(dot(nRen, nRef), -1.0, 1.0)));
+      float t = clamp(errDeg / 35.0, 0.0, 1.0);
+      vec3 col = errorRamp(t) * shade;
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `,
+});
+
+function loadLinearTexture(url) {
+  if (state.texCache.has(url)) {
+    return state.texCache.get(url);
+  }
+  const p = new Promise((resolve, reject) => {
+    texLoader.load(
+      url,
+      (tex) => {
+        tex.colorSpace = THREE.NoColorSpace;
+        tex.minFilter = THREE.LinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.wrapS = THREE.ClampToEdgeWrapping;
+        tex.wrapT = THREE.ClampToEdgeWrapping;
+        tex.needsUpdate = true;
+        resolve(tex);
+      },
+      undefined,
+      reject
+    );
+  });
+  state.texCache.set(url, p);
+  return p;
+}
+
+function detectNormalMapSign(normalTex, spec) {
+  const img = normalTex?.image;
+  if (!img || state.sculptMeshes.length === 0 || !spec) return new THREE.Vector2(-1, 1);
+  const w = 128;
+  const h = 128;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, w, h);
+  const data = ctx.getImageData(0, 0, w, h).data;
+
+  // Sample up to ~500 well-facing vertices on the body mesh to auto-match polarity (Lotus vs Nano Banana)
+  const mesh = state.sculptMeshes[0];
+  const pos = mesh.geometry.attributes.position.array;
+  const norm = mesh.geometry.attributes.normal.array;
+  const nVerts = pos.length / 3;
+  const stride = Math.max(1, Math.floor(nVerts / 700));
+  const scores = [0, 0, 0, 0];
+  const combos = [
+    [-1, 1],
+    [1, 1],
+    [-1, -1],
+    [1, -1],
+  ];
+  const wp = new THREE.Vector3();
+  const wn = new THREE.Vector3();
+  const rel = new THREE.Vector3();
+
+  for (let i = 0; i < nVerts; i += stride) {
+    wn.set(norm[i * 3], norm[i * 3 + 1], norm[i * 3 + 2]).normalize();
+    const nz = wn.dot(spec.backDir);
+    if (nz < 0.45) continue;
+    wp.set(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]);
+    rel.copy(wp).sub(spec.baseTarget);
+    const rx = rel.dot(spec.right);
+    const ry = rel.dot(spec.up);
+    const rz = rel.dot(spec.backDir);
+    const ps = spec.mode === 'ortho' ? 1.0 : spec.dist / Math.max(0.05, spec.dist - rz);
+    const u = 0.5 + (rx * ps) / spec.refWorldW;
+    const v = 0.5 + (ry * ps) / spec.refWorldH;
+    if (u <= 0.05 || u >= 0.95 || v <= 0.05 || v >= 0.95) continue;
+    const px = Math.min(w - 1, Math.max(0, Math.floor(u * w)));
+    const py = Math.min(h - 1, Math.max(0, Math.floor((1 - v) * h)));
+    const off = (py * w + px) * 4;
+    const rr = data[off] / 127.5 - 1.0;
+    const gg = data[off + 1] / 127.5 - 1.0;
+    const bb = Math.max(0.02, data[off + 2] / 127.5 - 1.0);
+    const inv = 1.0 / Math.max(1e-6, Math.sqrt(rr * rr + gg * gg + bb * bb));
+    const nxRen = wn.dot(spec.right);
+    const nyRen = wn.dot(spec.up);
+    for (let k = 0; k < 4; k++) {
+      const [sx, sy] = combos[k];
+      scores[k] += (sx * rr * nxRen + sy * gg * nyRen + bb * nz) * inv;
+    }
+  }
+  let best = 0;
+  for (let k = 1; k < 4; k++) {
+    if (scores[k] > scores[best]) best = k;
+  }
+  return new THREE.Vector2(combos[best][0], combos[best][1]);
+}
+
+async function refreshErrorMapUniforms() {
+  const m = state.manifest;
+  const spec = state.camRef;
+  if (!m || !spec) return;
+  const view = m.views[state.viewIdx];
+  if (!view) return;
+  const ch = view.channels || {};
+
+  errorUniforms.uBaseTarget.value.copy(spec.baseTarget);
+  errorUniforms.uRefRight.value.copy(spec.right);
+  errorUniforms.uRefUp.value.copy(spec.up);
+  errorUniforms.uRefBack.value.copy(spec.backDir);
+  errorUniforms.uRefWorldW.value = spec.refWorldW;
+  errorUniforms.uRefWorldH.value = spec.refWorldH;
+  errorUniforms.uIsOrtho.value = spec.mode === 'ortho' ? 1.0 : 0.0;
+  errorUniforms.uCamDist.value = spec.dist;
+
+  const seq = ++state.errorLoadSeq;
+  const normUrl = ch.normal ? `${BASE_URL}/${state.subjectId}/${ch.normal}` : null;
+  const maskUrl = ch.mask ? `${BASE_URL}/${state.subjectId}/${ch.mask}` : null;
+
+  try {
+    const [normTex, maskTex] = await Promise.all([
+      normUrl ? loadLinearTexture(normUrl) : Promise.resolve(null),
+      maskUrl ? loadLinearTexture(maskUrl) : Promise.resolve(null),
+    ]);
+    if (seq !== state.errorLoadSeq) return;
+    if (normTex) {
+      errorUniforms.uRefNormalTex.value = normTex;
+      errorUniforms.uHasNormal.value = 1.0;
+      errorUniforms.uNormalSign.value.copy(detectNormalMapSign(normTex, spec));
+    } else {
+      errorUniforms.uHasNormal.value = 0.0;
+    }
+    if (maskTex) {
+      errorUniforms.uRefMaskTex.value = maskTex;
+      errorUniforms.uHasMask.value = 1.0;
+    } else {
+      errorUniforms.uHasMask.value = 0.0;
+    }
+  } catch (_) {
+    if (seq === state.errorLoadSeq) {
+      errorUniforms.uHasNormal.value = 0.0;
+      errorUniforms.uHasMask.value = 0.0;
+    }
+  }
+}
 
 const gtMaterial = new THREE.MeshBasicMaterial({
   color: 0x4ecdc4,
@@ -487,6 +745,7 @@ function applySculptMaterial() {
   const matMap = {
     clay: clayMaterial,
     gloss: glossClayMaterial,
+    error: errorMapMaterial,
     normal: normalMaterial,
     depth: depthMaterial,
     delta: vertexColorMaterial,
@@ -495,6 +754,7 @@ function applySculptMaterial() {
   const labelMap = {
     clay: 'Studio Clay',
     gloss: 'Gloss Chavant Clay',
+    error: 'On-Sculpt Error Map',
     normal: 'Camera Normals',
     depth: 'Linear Z-Depth',
     delta: 'Step Δ Heatmap (mm)',
@@ -505,16 +765,26 @@ function applySculptMaterial() {
   for (const m of state.sculptMeshes) {
     m.material = mat;
   }
-  if (state.sculptMode === 'delta') {
+  if (state.sculptMode === 'error') {
+    refreshErrorMapUniforms();
+  } else if (state.sculptMode === 'delta') {
     recomputeStageDeltaColors();
   } else if (state.sculptMode === 'lock') {
     applyLockMaskColors();
   }
+  els.errorLegend.hidden = state.sculptMode !== 'error';
   els.deltaLegend.hidden = state.sculptMode !== 'delta';
   els.lockLegend.hidden = state.sculptMode !== 'lock';
   els.glModeBadge.textContent = labelMap[state.sculptMode] || 'Clay';
   for (const btn of els.sculptModeTabs.querySelectorAll('button')) {
     btn.classList.toggle('active', btn.dataset.mode === state.sculptMode);
+  }
+  const ctaBtn = document.getElementById('toggleErrorOverlayBtn');
+  if (ctaBtn) {
+    ctaBtn.classList.toggle('active', state.sculptMode === 'error');
+    ctaBtn.textContent = state.sculptMode === 'error'
+      ? 'Hide Errors on 3D Sculpt (Back to Clay)'
+      : 'Highlight Errors on 3D Sculpt';
   }
 }
 
@@ -797,18 +1067,9 @@ function updateReferencePane() {
   if (!state.manifest) return;
   const view = state.manifest.views[state.viewIdx];
   if (!view) return;
-  const ch = { ...(view.channels || {}) };
-  const curStage = getActiveStage();
-  const vn = view.view_name;
+  const ch = view.channels || {};
 
-  // Prefer the ACTIVE STEP's 6-panel plate & detail audit plate so stepping 0->1->2->3->4 updates left pane too!
-  if (curStage && curStage.plates && vn && curStage.plates[vn]) {
-    ch.plate = curStage.plates[vn];
-  }
-  if (curStage && curStage.detail_audit_plate) {
-    ch.detail_audit = curStage.detail_audit_plate;
-  }
-
+  // Pure 2D reference channels only (no mixed sculpt comparison collages here!)
   for (const btn of els.refChannelTabs.querySelectorAll('button')) {
     const k = btn.dataset.channel;
     const avail = Boolean(ch[k]);
@@ -835,12 +1096,59 @@ function updateReferencePane() {
 
   const viewLabel = view.label || view.view_name || `View ${state.viewIdx + 1}`;
   const srcKey = `${state.refChannel}_source`;
-  const srcLabel =
-    state.refChannel === 'plate' || state.refChannel === 'detail_audit'
-      ? (curStage ? curStage.label : state.refChannel)
-      : (ch[srcKey] ? ch[srcKey].replace(/_/g, ' ') : state.refChannel);
+  const srcLabel = ch[srcKey] ? ch[srcKey].replace(/_/g, ' ') : state.refChannel;
   els.refSourceTag.textContent = srcLabel;
   els.refCaption.textContent = `${viewLabel}${view.holdout ? ' [Holdout]' : ''} · ${view.camera.width}×${view.camera.height} · ${view.camera.mode || view.camera.camera_mode} (az ${(view.camera.azimuth_deg || 0).toFixed(0)}°)`;
+
+  // Update Sheet Modal button availability
+  const sheets = getActiveSheets();
+  els.openSheetsBtn.hidden = !sheets.plate && !sheets.detail_audit;
+  if (!els.sheetModal.hidden) {
+    renderSheetModal();
+  }
+}
+
+function getActiveSheets() {
+  const m = state.manifest;
+  if (!m) return { plate: null, detail_audit: null };
+  const view = m.views[state.viewIdx];
+  const vn = view?.view_name;
+  const curStage = getActiveStage();
+  const plate = (curStage?.plates && vn && curStage.plates[vn]) || view?.channels?.plate || null;
+  const detail_audit = curStage?.detail_audit_plate || view?.channels?.detail_audit || null;
+  return { plate, detail_audit };
+}
+
+function renderSheetModal() {
+  const sheets = getActiveSheets();
+  for (const btn of els.sheetTabs.querySelectorAll('button')) {
+    const k = btn.dataset.sheet;
+    const avail = Boolean(sheets[k]);
+    btn.disabled = !avail;
+    btn.classList.toggle('active', k === state.activeSheetTab && avail);
+  }
+  if (!sheets[state.activeSheetTab]) {
+    state.activeSheetTab = sheets.plate ? 'plate' : 'detail_audit';
+  }
+  const rel = sheets[state.activeSheetTab];
+  if (rel) {
+    els.sheetModalImg.src = `${BASE_URL}/${state.subjectId}/${rel}`;
+  }
+}
+
+function shortViewLabel(v) {
+  const map = {
+    front: 'Front',
+    face: 'Front',
+    west: 'West',
+    east: 'East',
+    back: 'Back',
+    obliqueLeft: 'Left ¾',
+    obliqueRight: 'Right ¾',
+    left_45: 'Left 45°',
+    right_45: 'Right 45°',
+  };
+  return map[v.view_name] || (v.label || v.view_name).replace(/\s*\(.*?\)/g, '');
 }
 
 function fmtClass(val, goodMax, warnMax, invert = false) {
@@ -861,8 +1169,8 @@ function selectStage(idx) {
   state.stageBlend = 1.0;
   els.stageBlend.value = '1';
   els.stageBlendOut.textContent = '100%';
-  for (let i = 0; i < els.stageNav.children.length; i++) {
-    els.stageNav.children[i].classList.toggle('active', i === state.stageIdx);
+  if (els.stageSelect) {
+    els.stageSelect.value = String(state.stageIdx);
   }
 
   const curStage = stages[state.stageIdx];
@@ -884,59 +1192,103 @@ function selectView(idx) {
   }
   updateReferencePane();
   snapCameraToCurrentView({ resetZoom: true });
+  if (state.sculptMode === 'error') {
+    refreshErrorMapUniforms();
+  }
   renderDiagnostics();
 }
 
 // ---------------------------------------------------------------------------
-// Step-by-Step Timeline & Diagnostics Sidebar
+// Clean, Actionable Diagnostics Sidebar
 // ---------------------------------------------------------------------------
+function summarizeRegionStatus(r) {
+  const flags = r.flags || [];
+  if (flags.length === 0) {
+    return { cls: 'ok', text: 'Clean' };
+  }
+  if (r.sawtooth_px_pct > 2.5) {
+    return { cls: 'bad', text: `Sawtooth ${r.sawtooth_px_pct.toFixed(0)}%` };
+  }
+  if (r.sawtooth_px_pct > 1.2) {
+    return { cls: 'warn', text: `Sawtooth ${r.sawtooth_px_pct.toFixed(1)}%` };
+  }
+  if (r.relief_retention_ratio < 0.65) {
+    return { cls: 'bad', text: `Flat (${Math.round(r.relief_retention_ratio * 100)}%)` };
+  }
+  return { cls: 'warn', text: `Low match (r=${r.relief_corr.toFixed(2)})` };
+}
+
 function renderDiagnostics() {
   const m = state.manifest;
   if (!m) return;
   const view = m.views[state.viewIdx];
   const vn = view?.view_name;
-  const viewLabel = view?.label || vn || 'Angle';
+  const viewLabel = shortViewLabel(view || { view_name: 'Angle' });
   const d = view?.diagnostics;
   const dg = m.deformation_gate;
   const gt3d = m.ground_truth_3d_mm;
   const stages = m.stages || [];
   const curStage = stages[state.stageIdx];
-  const prevStage = state.stageIdx > 0 ? stages[state.stageIdx - 1] : null;
   const lockStage = stages.length > 1 ? stages[1] : null;
 
   // Overall status badge
   const la = m.lock_audit;
   if (la && la.mode === 'sequential_perspective_lock') {
-    els.overallStatus.textContent = la.lock_preserved
-      ? `LOCK HELD (${la.front_normal_drift_deg >= 0 ? '+' : ''}${la.front_normal_drift_deg}°)`
-      : `DRIFT ${la.front_normal_drift_deg}°`;
+    els.overallStatus.textContent = la.lock_preserved ? 'LOCK HELD' : `DRIFT ${la.front_normal_drift_deg}°`;
     els.overallStatus.className = `badge ${la.lock_preserved ? 'ok' : 'bad'}`;
-  } else if (dg && dg.inverted_triangles === 0) {
-    els.overallStatus.textContent = `0 INV · ${m.scope === 'whole_body' ? 'WHOLE BODY' : 'HEAD'}`;
-    els.overallStatus.className = 'badge ok';
+  } else if (dg) {
+    els.overallStatus.textContent = dg.inverted_triangles === 0 ? 'CLEAN MESH' : `${dg.inverted_triangles} INV`;
+    els.overallStatus.className = `badge ${dg.inverted_triangles === 0 ? 'ok' : 'warn'}`;
   }
 
   const parts = [];
 
-  // 1. Step-by-Step Progression Timeline (instant visibility of WHEN anything went wrong!)
+  // 1. Active Angle Fit Summary (3 clean KPIs + 1-click Highlight Errors on Sculpt button!)
+  const stepVm = curStage?.per_view_metrics?.[vn];
+  const sil = d?.silhouette || {};
+  const norm = d?.normal || {};
+  const iouVal = stepVm ? stepVm.sil_iou : (sil.iou ?? sil.sil_iou);
+  const cMedVal = stepVm ? stepVm.contour_med_mm : (sil.contour_median_mm ?? sil.contour_med_mm);
+  const normVal = stepVm ? stepVm.normal_med_deg : norm.calibrated_normal_deg;
+  const isErrorOn = state.sculptMode === 'error';
+
+  parts.push(`
+    <div class="card">
+      <h3>${viewLabel} Fit</h3>
+      <div class="kpi-strip">
+        <div class="kpi-box">
+          <span class="kpi-label">Normal</span>
+          <span class="kpi-val ${fmtClass(normVal, 8.0, 14.0)}">${normVal != null ? `${normVal.toFixed(1)}°` : '—'}</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">Silhouette</span>
+          <span class="kpi-val ${fmtClass(iouVal, 0.92, 0.85, true)}">${iouVal != null ? iouVal.toFixed(3) : '—'}</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">Contour</span>
+          <span class="kpi-val ${fmtClass(cMedVal, 2.5, 4.5)}">${cMedVal != null ? `${cMedVal.toFixed(1)}mm` : '—'}</span>
+        </div>
+      </div>
+      <button id="toggleErrorOverlayBtn" class="error-cta-btn ${isErrorOn ? 'active' : ''}">
+        ${isErrorOn ? 'Hide Errors on 3D Sculpt (Back to Clay)' : 'Highlight Errors on 3D Sculpt'}
+      </button>
+    </div>
+  `);
+
+  // 2. Build Progression Timeline (click any row to jump directly to that stage!)
   if (stages.length > 1 && stages[0].per_view_metrics) {
     const fBase = lockStage?.per_view_metrics?.front;
     const rows = stages.map((st, idx) => {
       const fm = st.per_view_metrics?.front;
       const wm = st.per_view_metrics?.west;
       const bm = st.per_view_metrics?.back;
-      const saw = st.detail_audit?.global_sawtooth_px_pct;
-      const fTxt = fm ? `${fm.contour_med_mm.toFixed(1)}mm/${fm.normal_med_deg?.toFixed(1)}°` : '—';
-      const wTxt = wm ? `${wm.normal_med_deg?.toFixed(1)}°` : '—';
-      const bTxt = bm ? `${bm.normal_med_deg?.toFixed(1)}°` : '—';
-      const sTxt = saw != null ? `${saw.toFixed(1)}%` : '—';
+      const shortName = st.label.replace(/^\d+\.\s*/, '');
       return `
         <tr class="${idx === state.stageIdx ? 'active' : ''}" data-step-idx="${idx}">
-          <td>${st.label}</td>
-          <td>${fTxt}</td>
-          <td>${wTxt}</td>
-          <td>${bTxt}</td>
-          <td>${sTxt}</td>
+          <td>${idx}. ${shortName}</td>
+          <td>${fm?.normal_med_deg != null ? `${fm.normal_med_deg.toFixed(1)}°` : '—'}</td>
+          <td>${wm?.normal_med_deg != null ? `${wm.normal_med_deg.toFixed(1)}°` : '—'}</td>
+          <td>${bm?.normal_med_deg != null ? `${bm.normal_med_deg.toFixed(1)}°` : '—'}</td>
         </tr>
       `;
     }).join('');
@@ -949,7 +1301,7 @@ function renderDiagnostics() {
       const ok = dNorm <= 1.2 && dIou >= -0.012;
       lockBanner = `
         <div class="lock-banner ${ok ? 'ok' : 'bad'}">
-          <span>vs Step 1 Front Lock: ${dNorm >= 0 ? '+' : ''}${dNorm.toFixed(2)}° · IoU ${dIou >= 0 ? '+' : ''}${dIou.toFixed(3)}</span>
+          <span>Front Lock: ${dNorm >= 0 ? '+' : ''}${dNorm.toFixed(2)}° · IoU ${dIou >= 0 ? '+' : ''}${dIou.toFixed(3)}</span>
           <strong>${ok ? 'HELD' : 'DRIFT'}</strong>
         </div>
       `;
@@ -957,10 +1309,10 @@ function renderDiagnostics() {
 
     parts.push(`
       <div class="card">
-        <h3>Step Progression (Click to Inspect)</h3>
+        <h3>Build Progression <small style="font-weight:400">(click to step)</small></h3>
         <table class="timeline-table">
           <thead>
-            <tr><th>Step</th><th>Front</th><th>West</th><th>Back</th><th>Saw%</th></tr>
+            <tr><th>Stage</th><th>Front</th><th>West</th><th>Back</th></tr>
           </thead>
           <tbody>${rows}</tbody>
         </table>
@@ -969,113 +1321,57 @@ function renderDiagnostics() {
     `);
   }
 
-  // 2. Active Step Summary
-  if (curStage) {
-    const dv = curStage.delta_vs_prev_mm;
-    parts.push(`
-      <div class="card">
-        <h3>Active Step <span class="badge">${curStage.label}</span></h3>
-        <div class="stage-note">${curStage.description || ''}</div>
-        ${dv ? `
-        <div class="kv-grid" style="margin-top:6px">
-          <span class="k">Move vs prev (med)</span><span class="v">${dv.median} mm</span>
-          <span class="k">p95 / Max move</span><span class="v">${dv.p95} / ${dv.max} mm</span>
-          <span class="k">Vertices updated</span><span class="v">${dv.moved_vertices.toLocaleString()}</span>
-        </div>` : ''}
-      </div>
-    `);
-  }
-
-  // 3. Active Angle Fit Metrics (Step-Aware!)
-  const stepVm = curStage?.per_view_metrics?.[vn];
-  const prevVm = prevStage?.per_view_metrics?.[vn];
-  if (stepVm) {
-    const dNorm = prevVm && prevVm.normal_med_deg != null && stepVm.normal_med_deg != null
-      ? stepVm.normal_med_deg - prevVm.normal_med_deg
-      : null;
-    const dNormStr = dNorm != null ? ` (${dNorm >= 0 ? '+' : ''}${dNorm.toFixed(1)}°)` : '';
-    parts.push(`
-      <div class="card">
-        <h3>Angle: ${viewLabel} <span class="badge ${stepVm.passed ? 'ok' : 'warn'}">${stepVm.passed ? 'PASS' : 'CHECK'}</span></h3>
-        <div class="kv-grid">
-          <span class="k">Silhouette IoU</span><span class="v ${fmtClass(stepVm.sil_iou, 0.92, 0.85, true)}">${stepVm.sil_iou?.toFixed(3) ?? '—'}</span>
-          <span class="k">Contour med / p90</span><span class="v ${fmtClass(stepVm.contour_med_mm, 2.5, 4.5)}">${stepVm.contour_med_mm?.toFixed(2)} / ${stepVm.contour_p90_mm?.toFixed(1)} mm</span>
-          <span class="k">Calibrated Normal</span><span class="v ${fmtClass(stepVm.normal_med_deg, 8.0, 14.0)}">${stepVm.normal_med_deg?.toFixed(2) ?? '—'}°${dNormStr}</span>
-          ${stepVm.glr_shape_mm != null ? `
-            <span class="k">Face GLR Shape</span><span class="v ${fmtClass(stepVm.glr_shape_mm, 2.2, 4.0)}">${stepVm.glr_shape_mm.toFixed(2)} mm</span>
-          ` : ''}
-        </div>
-      </div>
-    `);
-  } else if (d) {
-    const sil = d.silhouette || {};
-    const norm = d.normal || {};
-    const iou = sil.iou ?? sil.sil_iou;
-    const cMed = sil.contour_median_mm ?? sil.contour_med_mm;
-    const cP90 = sil.contour_p90_mm;
-    parts.push(`
-      <div class="card">
-        <h3>Angle: ${viewLabel} <span class="badge ${d.passed ? 'ok' : 'warn'}">${d.passed ? 'PASS' : 'CHECK'}</span></h3>
-        <div class="kv-grid">
-          <span class="k">Silhouette IoU</span><span class="v ${fmtClass(iou, 0.90, 0.82, true)}">${iou?.toFixed(3) ?? '—'}</span>
-          <span class="k">Contour med / p90</span><span class="v">${cMed?.toFixed(2) ?? '—'} / ${cP90?.toFixed(1) ?? '—'} mm</span>
-          ${norm.calibrated_normal_deg != null ? `
-            <span class="k">Calibrated Normal</span><span class="v ${fmtClass(norm.calibrated_normal_deg, 8.0, 14.0)}">${norm.calibrated_normal_deg.toFixed(2)}°</span>
-          ` : ''}
-        </div>
-      </div>
-    `);
-  }
-
-  // 4. Regional Body Relief & Sawtooth Audit (Step-Aware & Click-to-Focus!)
+  // 3. Regional Surface Check (clean scannable dots — click to zoom BOTH panes!)
   const da = curStage?.detail_audit || m.detail_audit;
   if (da && da.regions) {
-    const regRows = Object.entries(da.regions).map(([k, r]) => {
-      const bad = (r.flags || []).length > 0;
-      const retCls = r.relief_retention_ratio >= 0.65 && r.relief_corr >= 0.55 ? 'ok' : (r.relief_retention_ratio >= 0.5 ? 'warn' : 'bad');
-      const sawCls = r.sawtooth_px_pct <= 1.2 ? 'ok' : (r.sawtooth_px_pct <= 2.5 ? 'warn' : 'bad');
+    const items = Object.entries(da.regions).map(([k, r]) => {
+      const st = summarizeRegionStatus(r);
+      const tip = `Relief retention ${r.relief_retention_ratio.toFixed(2)}x · correlation ${r.relief_corr.toFixed(2)} · sawtooth ${r.sawtooth_px_pct.toFixed(1)}% · click to zoom both panes`;
       return `
-        <span class="k clickable-row" data-focus-region="${k}" title="Click to focus 3D camera on ${r.label || k}">${r.label || k} ⌖</span>
-        <span class="v ${bad ? 'bad' : retCls}">ret ${r.relief_retention_ratio.toFixed(2)}× · r=${r.relief_corr.toFixed(2)} · <span class="${sawCls}">saw ${r.sawtooth_px_pct.toFixed(1)}%</span></span>
+        <div class="region-item" data-focus-region="${k}" title="${tip}">
+          <span class="region-name"><span class="status-dot ${st.cls}"></span>${r.label || k}</span>
+          <span class="badge ${st.cls}">${st.text}</span>
+        </div>
       `;
     }).join('');
     parts.push(`
       <div class="card">
-        <h3>Regional Relief &amp; Sawtooth <small style="font-weight:400">(click to zoom)</small></h3>
-        <div class="kv-grid">${regRows}</div>
+        <h3>Regional Surface <small style="font-weight:400">(click to inspect)</small></h3>
+        <div class="region-list">${items}</div>
       </div>
     `);
-    const hsList = da.top_hotspots || [];
-    if (hsList.length > 0) {
-      const hsRows = hsList.slice(0, 5).map((h) => `
-        <span class="k">${h.zone}</span>
-        <span class="v warn">${h.kind.replace(/_/g, ' ')} (${h.peak_val}${h.unit})</span>
-      `).join('');
-      parts.push(`
-        <div class="card">
-          <h3>Top Defect Hotspots</h3>
-          <div class="kv-grid">${hsRows}</div>
-        </div>
-      `);
-    }
   }
 
-  // 5. Mesh Nyquist Resolution
+  // 4. Technical Details (collapsed by default to keep the workspace clean & calm)
+  const techParts = [];
+  if (curStage?.delta_vs_prev_mm) {
+    const dv = curStage.delta_vs_prev_mm;
+    techParts.push(`
+      <div>
+        <div class="tech-subhead">Active Stage Movement</div>
+        <div class="kv-grid">
+          <span class="k">Median / p95</span><span class="v">${dv.median} / ${dv.p95} mm</span>
+          <span class="k">Max / Vertices</span><span class="v">${dv.max} mm · ${dv.moved_vertices.toLocaleString()}</span>
+        </div>
+      </div>
+    `);
+  }
+  const hsList = da?.top_hotspots || [];
+  if (hsList.length > 0) {
+    const hsRows = hsList.slice(0, 5).map((h) => `
+      <span class="k">${h.zone}</span>
+      <span class="v warn">${h.kind.replace(/_/g, ' ')} (${h.peak_val}${h.unit})</span>
+    `).join('');
+    techParts.push(`<div><div class="tech-subhead">Defect Hotspots</div><div class="kv-grid">${hsRows}</div></div>`);
+  }
   const nyq = m.mesh_nyquist;
   if (nyq && nyq.regions) {
     const nyqRows = Object.entries(nyq.regions).map(([k, r]) => `
       <span class="k">${r.label || k}</span>
-      <span class="v ${r.coarse_warning ? 'bad' : 'ok'}">${r.est_quad_edge_mm} mm <small style="color:var(--muted)">(min ${r.min_resolvable_feature_mm}mm)</small></span>
+      <span class="v ${r.coarse_warning ? 'bad' : 'ok'}">${r.est_quad_edge_mm} mm</span>
     `).join('');
-    parts.push(`
-      <div class="card">
-        <h3>Mesh Nyquist (${(nyq.skin_vertex_count / 1000).toFixed(0)}k verts)</h3>
-        <div class="kv-grid">${nyqRows}</div>
-      </div>
-    `);
+    techParts.push(`<div><div class="tech-subhead">Mesh Spacing (${(nyq.skin_vertex_count / 1000).toFixed(0)}k verts)</div><div class="kv-grid">${nyqRows}</div></div>`);
   }
-
-  // 6. Ground Truth 3D & Deformation Gate
   if (gt3d) {
     const order = [
       ['whole_body_skin', 'Whole Body'],
@@ -1088,30 +1384,41 @@ function renderDiagnostics() {
     ];
     const rows = order
       .filter(([k]) => gt3d[k])
-      .map(([k, lbl]) => {
-        const r = gt3d[k];
-        return `<span class="k">${lbl}</span><span class="v ${fmtClass(r.median_mm, 3.5, 7.0)}">${r.median_mm} mm</span>`;
-      })
+      .map(([k, lbl]) => `<span class="k">${lbl}</span><span class="v ${fmtClass(gt3d[k].median_mm, 3.5, 7.0)}">${gt3d[k].median_mm} mm</span>`)
       .join('');
-    parts.push(`<div class="card"><h3>Exact 3D Ground-Truth Error</h3><div class="kv-grid">${rows}</div></div>`);
+    techParts.push(`<div><div class="tech-subhead">Ground-Truth 3D Error</div><div class="kv-grid">${rows}</div></div>`);
   }
-
   if (dg) {
-    parts.push(`
-      <div class="card">
-        <h3>Mesh Health</h3>
+    techParts.push(`
+      <div>
+        <div class="tech-subhead">Mesh Health</div>
         <div class="kv-grid">
           <span class="k">Inverted triangles</span><span class="v ${dg.inverted_triangles === 0 ? 'ok' : 'bad'}">${dg.inverted_triangles}</span>
           <span class="k">Min normal dot</span><span class="v ${fmtClass(dg.min_normal_dot, 0.3, 0.0, true)}">${Number(dg.min_normal_dot).toFixed(3)}</span>
-          <span class="k">Max / Min stretch</span><span class="v">${Number(dg.max_stretch).toFixed(2)}× / ${Number(dg.min_stretch).toFixed(2)}×</span>
+          <span class="k">Stretch (max / min)</span><span class="v">${Number(dg.max_stretch).toFixed(2)}× / ${Number(dg.min_stretch).toFixed(2)}×</span>
         </div>
       </div>
+    `);
+  }
+  if (techParts.length > 0) {
+    parts.push(`
+      <details class="tech-details">
+        <summary>Technical Details</summary>
+        <div class="tech-inner">${techParts.join('')}</div>
+      </details>
     `);
   }
 
   els.diagBody.innerHTML = parts.join('');
 
-  // Wire clickable timeline rows & region zoom links
+  // Wire interactive sidebar actions
+  const errBtn = document.getElementById('toggleErrorOverlayBtn');
+  if (errBtn) {
+    errBtn.addEventListener('click', () => {
+      state.sculptMode = state.sculptMode === 'error' ? 'clay' : 'error';
+      applySculptMaterial();
+    });
+  }
   for (const tr of els.diagBody.querySelectorAll('tr[data-step-idx]')) {
     tr.addEventListener('click', () => selectStage(Number(tr.dataset.stepIdx)));
   }
@@ -1272,29 +1579,34 @@ async function loadSubject(subjectId) {
   els.stageBlendOut.textContent = '100%';
   els.l2ToggleWrap.hidden = !manifest.sculpt_l2_glb;
 
-  // Build View Pills
+  // Build concise Camera Angle Pills
   els.viewNav.innerHTML = '';
   manifest.views.forEach((v, i) => {
     const b = document.createElement('button');
-    b.textContent = v.label || v.view_name;
+    b.textContent = shortViewLabel(v);
+    b.title = v.label || v.view_name;
     if (v.holdout) b.classList.add('holdout');
     if (i === state.viewIdx) b.classList.add('active');
     b.addEventListener('click', () => selectView(i));
     els.viewNav.appendChild(b);
   });
 
-  // Build Stage Pills (hide step bar cleanly for single-stage sculpts)
+  // Show body region focus presets only on whole-body sculpts
+  const isBody = manifest.scope === 'whole_body';
+  els.focusLabel.hidden = !isBody;
+  els.regionFocusBtns.hidden = !isBody;
+
+  // Build concise Build Stage selector (cleanly distinct from Camera pills!)
   const stages = manifest.stages || [];
   els.stageGroup.hidden = stages.length <= 1;
-  els.stageNav.innerHTML = '';
+  els.stageSelect.innerHTML = '';
   stages.forEach((s, i) => {
-    const b = document.createElement('button');
-    b.textContent = s.label;
-    b.title = s.description || '';
-    if (i === state.stageIdx) b.classList.add('active');
-    b.addEventListener('click', () => selectStage(i));
-    els.stageNav.appendChild(b);
+    const opt = document.createElement('option');
+    opt.value = String(i);
+    opt.textContent = `${i}/${stages.length - 1} · ${s.label.replace(/^\d+\.\s*/, '')}`;
+    els.stageSelect.appendChild(opt);
   });
+  els.stageSelect.value = String(state.stageIdx);
 
   if (state.gtRoot) {
     scene.remove(state.gtRoot);
@@ -1323,6 +1635,9 @@ async function loadSubject(subjectId) {
 
   updateReferencePane();
   snapCameraToCurrentView({ resetZoom: true });
+  if (state.sculptMode === 'error') {
+    refreshErrorMapUniforms();
+  }
   renderDiagnostics();
 }
 
@@ -1564,6 +1879,24 @@ els.sculptModeTabs.addEventListener('click', (e) => {
 
 els.prevStepBtn.addEventListener('click', () => selectStage(state.stageIdx - 1));
 els.nextStepBtn.addEventListener('click', () => selectStage(state.stageIdx + 1));
+els.stageSelect.addEventListener('change', () => selectStage(Number(els.stageSelect.value)));
+
+els.openSheetsBtn.addEventListener('click', () => {
+  renderSheetModal();
+  els.sheetModal.hidden = false;
+});
+els.closeSheetBtn.addEventListener('click', () => {
+  els.sheetModal.hidden = true;
+});
+els.sheetModal.addEventListener('click', (e) => {
+  if (e.target === els.sheetModal) els.sheetModal.hidden = true;
+});
+els.sheetTabs.addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if (!btn || btn.disabled) return;
+  state.activeSheetTab = btn.dataset.sheet;
+  renderSheetModal();
+});
 
 els.stageBlend.addEventListener('input', () => {
   state.stageBlend = Number(els.stageBlend.value);
@@ -1623,8 +1956,16 @@ els.backToMainBtn.addEventListener('click', () => {
 els.lightAngle.addEventListener('input', updateKeyLight);
 
 window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !els.sheetModal.hidden) {
+    els.sheetModal.hidden = true;
+    return;
+  }
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
   if (e.key === 'c' || e.key === 'C') snapCameraToCurrentView({ resetZoom: false });
+  if (e.key === 'e' || e.key === 'E') {
+    state.sculptMode = state.sculptMode === 'error' ? 'clay' : 'error';
+    applySculptMaterial();
+  }
   if (e.key === '0' || e.key === 'r' || e.key === 'R') resetViewFraming({ snapOrientation: true });
   if (e.key === '[') selectStage(state.stageIdx - 1);
   if (e.key === ']') selectStage(state.stageIdx + 1);

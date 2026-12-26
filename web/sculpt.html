@@ -3,14 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Thrum — Sequential Sculpt Inspector</title>
+  <title>Thrum — Sculpt Inspector</title>
   <link rel="icon" href="/mark.svg">
   <link rel="stylesheet" href="/sculpt.css">
 </head>
 <body>
+  <!-- Row 1: Global Character & Sculpt Context -->
   <header class="topbar">
     <div class="brand">
-      <img src="/mark.svg" alt="" width="26" height="26">
+      <img src="/mark.svg" alt="" width="24" height="24">
       <div>
         <strong>THRUM</strong>
         <span>Sculpt Inspector</span>
@@ -36,36 +37,51 @@
     </div>
   </header>
 
+  <!-- Row 2: Unified Camera, Focus & Build Stage Toolbar (drives both synced viewports) -->
   <section class="control-strip">
     <div class="strip-group">
-      <span class="strip-label">Angle</span>
+      <span class="strip-label">Camera</span>
       <div id="viewNav" class="pill-row"></div>
-    </div>
-    <div id="stageGroup" class="strip-group stage-group">
-      <span class="strip-label">Step</span>
-      <div class="step-arrows">
-        <button id="prevStepBtn" class="tool-btn" title="Previous sculpt step ([)">←</button>
-        <button id="nextStepBtn" class="tool-btn" title="Next sculpt step (])">→</button>
+      <div class="nav-divider" aria-hidden="true"></div>
+      <span id="focusLabel" class="strip-label">Focus</span>
+      <div id="regionFocusBtns" class="pill-row compact-pills" aria-label="Focus Body Region">
+        <button data-region="full">Full</button>
+        <button data-region="head">Head</button>
+        <button data-region="bust">Bust</button>
+        <button data-region="knees">Knees</button>
       </div>
-      <div id="stageNav" class="pill-row"></div>
-      <label class="scrub-wrap" title="Blend smoothly between previous step and selected step">
+      <button id="resetViewBtn" class="tool-btn mono-btn" title="Reset zoom & pan to full frame (0 or double-click)">1.0×</button>
+      <button id="snapCamBtn" class="tool-btn" title="Snap 3D angle back to exact reference camera (C)">Snap (C)</button>
+      <label class="toggle-chip" title="Sync zoom and pan 1:1 between Reference and 3D Sculpt">
+        <input id="syncToggle" type="checkbox" checked><span>Sync</span>
+      </label>
+    </div>
+
+    <div id="stageGroup" class="strip-group stage-group">
+      <span class="strip-label">Build Stage</span>
+      <div class="step-arrows">
+        <button id="prevStepBtn" class="tool-btn" title="Previous build stage ([)">←</button>
+        <select id="stageSelect" class="stage-select" aria-label="Select build stage"></select>
+        <button id="nextStepBtn" class="tool-btn" title="Next build stage (])">→</button>
+      </div>
+      <label class="scrub-wrap" title="Blend smoothly between previous stage and current stage">
         <span>Blend</span>
         <input id="stageBlend" type="range" min="0" max="1" step="0.01" value="1">
         <output id="stageBlendOut">100%</output>
       </label>
-      <label class="toggle-chip" title="Automatically switch reference angle to match each step">
+      <label class="toggle-chip" title="Automatically switch Camera to match the active build stage">
         <input id="autoAngleToggle" type="checkbox">
-        <span>Follow Angle</span>
+        <span>Follow</span>
       </label>
     </div>
   </section>
 
   <main class="workspace">
-    <!-- Left: 2D Reference & Diagnostic Plates -->
+    <!-- Left: Pure 2D Reference Inputs Only -->
     <section class="pane ref-pane">
       <div class="pane-head">
         <div class="pane-title">
-          <h2>2D Reference</h2>
+          <h2>Reference</h2>
           <span id="refSourceTag" class="badge muted">—</span>
         </div>
         <div id="refChannelTabs" class="seg-tabs" role="tablist">
@@ -73,13 +89,11 @@
           <button data-channel="normal">Normals</button>
           <button data-channel="depth">Depth</button>
           <button data-channel="mask">Mask</button>
-          <button data-channel="plate">6-Panel Plate</button>
-          <button data-channel="detail_audit">Detail Audit</button>
         </div>
       </div>
       <div id="refViewport" class="ref-viewport" title="Pinch to zoom · Two-finger swipe or drag to pan · Double-click to reset">
         <img id="refImage" alt="Reference image" draggable="false">
-        <div id="refZoomHint" class="zoom-hint">1.0× · Pinch zoom · 2-finger pan</div>
+        <div id="refZoomHint" class="zoom-hint">1.0× · Synced</div>
         <div id="refEmpty" class="empty-msg" hidden>No map cached for this angle</div>
       </div>
       <div class="pane-foot">
@@ -87,71 +101,94 @@
       </div>
     </section>
 
-    <!-- Center: Interactive 3D Sculpt Pane -->
+    <!-- Center: Interactive 3D Sculpt + Direct On-Sculpt Error Map -->
     <section class="pane gl-pane">
       <div class="pane-head">
         <div class="pane-title">
-          <h2>Interactive 3D Sculpt</h2>
+          <h2>3D Sculpt</h2>
           <span id="glModeBadge" class="badge">Clay</span>
         </div>
         <div id="sculptModeTabs" class="seg-tabs" role="tablist">
           <button data-mode="clay" class="active">Clay</button>
-          <button data-mode="gloss">Gloss Clay</button>
+          <button data-mode="gloss">Gloss</button>
+          <button data-mode="error" title="Project normal error &amp; silhouette spill directly onto the 3D sculpt">Errors</button>
           <button data-mode="normal">Normals</button>
           <button data-mode="depth">Depth</button>
-          <button data-mode="delta">Step Δ (mm)</button>
-          <button data-mode="lock">Lock Mask</button>
+          <button data-mode="delta">Step Δ</button>
+          <button data-mode="lock">Lock</button>
         </div>
       </div>
       <div id="glContainer" class="gl-viewport">
-        <canvas id="glCanvas" aria-label="Interactive 3D sculpt. Drag to orbit, scroll to zoom, right-drag to pan."></canvas>
+        <canvas id="glCanvas" aria-label="Interactive 3D sculpt. Drag to orbit, pinch to zoom, two-finger swipe to pan."></canvas>
+
+        <div id="errorLegend" class="delta-legend" hidden>
+          <span>0°</span>
+          <div class="error-bar"></div>
+          <span>35°+</span>
+          <span class="legend-sep">·</span>
+          <span style="color:#f24ea2">■ Spill</span>
+          <span style="color:#6d7c8a">■ Unseen</span>
+        </div>
+
         <div id="deltaLegend" class="delta-legend" hidden>
           <span>0 mm</span>
           <div class="delta-bar"></div>
           <span>12+ mm</span>
         </div>
+
         <div id="lockLegend" class="delta-legend" hidden>
-          <span style="color:#45d9a8">● Front-Locked (Frozen)</span>
+          <span style="color:#45d9a8">● Locked (Frozen)</span>
           <span style="color:#f0a830">● Unlocked (Free)</span>
         </div>
+
         <div id="glStatus" class="gl-status">Loading…</div>
       </div>
       <div class="pane-foot gl-controls">
-        <button id="snapCamBtn" class="tool-btn" title="Snap 3D angle to exact reference view (C)">Snap (C)</button>
-        <button id="resetViewBtn" class="tool-btn" title="Reset zoom and pan to full frame (0 or double-click)">1.0×</button>
-        <label class="toggle-chip" title="Sync zoom and pan 1:1 between 2D Reference and 3D Sculpt">
-          <input id="syncToggle" type="checkbox" checked><span>Sync</span>
-        </label>
-        <div id="regionFocusBtns" class="region-btns" aria-label="Focus Body Region">
-          <button class="tool-btn" data-region="full">Full</button>
-          <button class="tool-btn" data-region="head">Head</button>
-          <button class="tool-btn" data-region="bust">Bust</button>
-          <button class="tool-btn" data-region="knees">Knees</button>
-          <button class="tool-btn" data-region="back">Back</button>
-        </div>
-        <label class="toggle-chip"><input id="wireToggle" type="checkbox"><span>Wire</span></label>
-        <label id="l2ToggleWrap" class="toggle-chip" hidden title="Switch to final 508k-quad L2 master mesh (disables step morphing)">
+        <label class="toggle-chip"><input id="wireToggle" type="checkbox"><span>Wireframe</span></label>
+        <label id="l2ToggleWrap" class="toggle-chip" hidden title="Switch to final 508k-quad L2 master mesh">
           <input id="l2Toggle" type="checkbox"><span>L2 508k</span>
         </label>
         <label id="gtToggleWrap" class="toggle-chip" hidden><input id="gtToggle" type="checkbox"><span>GT Ghost</span></label>
-        <label class="light-slider" title="Rotate key raking light around the clay sculpt">
+        <label class="light-slider" title="Rotate key raking light around the sculpt">
           <span>Light</span>
           <input id="lightAngle" type="range" min="-180" max="180" step="1" value="38">
         </label>
       </div>
     </section>
 
-    <!-- Right: Step-by-Step Timeline & Fit Diagnostics -->
+    <!-- Right: Clean, Actionable Fit & Progression Diagnostics -->
     <aside class="pane diag-pane">
       <div class="pane-head">
-        <h2>Process &amp; Fit Diagnostics</h2>
-        <span id="overallStatus" class="badge muted">—</span>
+        <div class="pane-title">
+          <h2>Diagnostics</h2>
+          <span id="overallStatus" class="badge muted">—</span>
+        </div>
+        <button id="openSheetsBtn" class="tool-btn" hidden title="Open full static Blender comparison sheets (6-Panel Plate &amp; Detail Audit)">Sheets</button>
       </div>
       <div id="diagBody" class="diag-body">
         <div class="empty-msg">Loading diagnostics…</div>
       </div>
     </aside>
   </main>
+
+  <!-- Separate Comparison Sheet Lightbox (keeps Reference pane 100% pure!) -->
+  <div id="sheetModal" class="sheet-modal" hidden>
+    <div class="sheet-modal-card">
+      <div class="sheet-modal-head">
+        <div class="pane-title">
+          <h2>Comparison Sheets</h2>
+          <div id="sheetTabs" class="seg-tabs">
+            <button data-sheet="plate" class="active">6-Panel Plate</button>
+            <button data-sheet="detail_audit">Detail Microscope</button>
+          </div>
+        </div>
+        <button id="closeSheetBtn" class="tool-btn">Close (Esc)</button>
+      </div>
+      <div class="sheet-modal-body">
+        <img id="sheetModalImg" alt="Comparison diagnostic sheet">
+      </div>
+    </div>
+  </div>
 
   <script type="module" src="/sculpt.js"></script>
 </body>
