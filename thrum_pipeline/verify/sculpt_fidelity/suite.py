@@ -19,6 +19,12 @@ from PIL import Image, ImageDraw
 
 from ...receipts import atomic_write_json
 from ..likeness.camera_solve import extract_foreground_mask
+from .body_diagnostics import (
+    audit_reference_normals,
+    measure_detail_and_artifact_fidelity,
+    measure_mesh_nyquist_by_region,
+    render_detail_audit_plate,
+)
 from .metrics import (
     compare_scorecards,
     measure_contour_fidelity,
@@ -146,6 +152,15 @@ def evaluate_sculpt_fidelity(
     depth_errs: list[float] = []
     gate_failures: list[str] = []
 
+    mesh_nyquist: dict[str, Any] | None = (
+        measure_mesh_nyquist_by_region(Path(glb_path), scope=scope)
+        if scope in ("whole_body", "head")
+        else None
+    )
+    detail_audit: dict[str, Any] | None = None
+    ref_audit: dict[str, Any] | None = None
+    detail_plate_path: str | None = None
+
     bottom_crop = 0.82 if scope == "head" else 1.0
 
     for vspec in view_specs:
@@ -185,6 +200,7 @@ def evaluate_sculpt_fidelity(
         # Axis 2: Normal fidelity (when reference normal map exists)
         normal_m: dict[str, Any] | None = None
         norm_heat = np.full((h, w, 3), [30, 38, 44], dtype=np.uint8)
+        n_ref_rgb: np.ndarray | None = None
         if vspec.get("normal_path") and Path(vspec["normal_path"]).is_file():
             n_ref_rgb = np.asarray(Image.open(vspec["normal_path"]).convert("RGB"), dtype=np.uint8)
             normal_m, norm_heat = measure_normal_fidelity(
@@ -192,6 +208,35 @@ def evaluate_sculpt_fidelity(
             )
             if normal_m["valid_pixels"] >= 50:
                 cal_normals.append(normal_m["calibrated_normal_deg"])
+
+            # Regional high-frequency relief retention, mesh aliasing/sawtooth, paint-edge & hotspot audit
+            if vkind == "front" and detail_audit is None:
+                ref_audit = audit_reference_normals(ref_rgb, n_ref_rgb, ref_mask, px_per_mm=px_per_mm)
+                detail_audit, d_maps = measure_detail_and_artifact_fidelity(
+                    ref_rgb,
+                    n_ref_rgb,
+                    clay_rgb,
+                    ren_norm,
+                    ref_mask,
+                    ren_mask,
+                    px_per_mm=px_per_mm,
+                    scope=scope,
+                )
+                if scope == "whole_body":
+                    dp = render_detail_audit_plate(
+                        subject_id,
+                        ref_rgb,
+                        n_ref_rgb,
+                        clay_rgb,
+                        d_maps["clay_normal_rgb"],
+                        d_maps["defect_overlay_rgb"],
+                        ref_mask,
+                        detail_audit,
+                        out_dir / f"plate_{subject_id}_detail_audit.png",
+                        nyquist=mesh_nyquist,
+                        ref_audit=ref_audit,
+                    )
+                    detail_plate_path = str(dp)
 
         # Axis 3: Depth fidelity (when reference depth map exists)
         depth_m: dict[str, Any] | None = None
@@ -280,16 +325,22 @@ def evaluate_sculpt_fidelity(
             "plate_path": str(plate_path),
         }
 
-    # Axis 5: Mesh health check
+    # Axis 5: Mesh health check + Regional detail/sawtooth/hotspot audit
     geom = render_out["geometry"]
     if geom["non_finite_values"] > 0:
         gate_failures.append(f"geometry: {geom['non_finite_values']} non-finite vertices")
+    if detail_audit is not None:
+        for fl in detail_audit.get("flags", []):
+            gate_failures.append(f"detail ({fl})")
 
     summary = {
         "solve_contour_med_mm": round(float(np.median(solve_contours)), 3) if solve_contours else None,
         "holdout_contour_med_mm": round(float(np.median(holdout_contours)), 3) if holdout_contours else None,
         "calibrated_normal_med_deg": round(float(np.median(cal_normals)), 2) if cal_normals else None,
         "depth_med_mm": round(float(np.median(depth_errs)), 2) if depth_errs else None,
+        "detail_flags_count": len(detail_audit.get("flags", [])) if detail_audit else 0,
+        "global_sawtooth_px_pct": detail_audit.get("global_sawtooth_px_pct") if detail_audit else None,
+        "contour_max_spill_mm": detail_audit.get("contour_max_spill_mm") if detail_audit else None,
         "views_passed": sum(1 for v in view_results.values() if v["passed"]),
         "views_total": len(view_results),
         "all_gates_passed": len(gate_failures) == 0,
@@ -302,6 +353,10 @@ def evaluate_sculpt_fidelity(
         "asset_class": asset_class,
         "gates": active_gates,
         "geometry": geom,
+        "mesh_nyquist": mesh_nyquist,
+        "ref_audit": ref_audit,
+        "detail_audit": detail_audit,
+        "detail_plate_path": detail_plate_path,
         "summary": summary,
         "gate_failures": gate_failures,
         "views": view_results,

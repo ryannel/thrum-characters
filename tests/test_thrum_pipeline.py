@@ -972,6 +972,72 @@ class TestSculptFidelitySuite(unittest.TestCase):
         self.assertFalse(diff_bad["passed_vs_baseline"])
         self.assertEqual(len(diff_bad["regressions"]), 4)
 
+    def test_body_detail_aliasing_paint_edge_and_hotspot_diagnostics(self):
+        import cv2
+        from thrum_pipeline.verify.sculpt_fidelity import (
+            audit_reference_normals,
+            measure_detail_and_artifact_fidelity,
+        )
+
+        # Synthetic 300x500 full-body torso/knees silhouette (px_per_mm = 0.30)
+        h, w = 500, 300
+        yy, xx = np.indices((h, w), dtype=np.float32)
+        mask = (yy >= 20) & (yy <= 480) & (np.abs(xx - 150.0) <= 65.0)
+        # Smooth cylindrical normal + sharp anatomical patella bump in knee band (y in [320..380])
+        nx = np.clip((xx - 150.0) / 80.0, -0.8, 0.8)
+        bump = 0.38 * np.exp(-(((xx - 130.0) / 4.5) ** 2 + ((yy - 350.0) / 4.5) ** 2))
+        nx_k = np.clip(nx + bump * (xx - 130.0) / 4.5, -0.95, 0.95)
+        ny_k = np.clip(bump * (yy - 350.0) / 4.5, -0.95, 0.95)
+        nz_k = np.sqrt(np.maximum(0.05, 1.0 - nx_k**2 - ny_k**2))
+        n_ref = np.stack([nx_k, ny_k, nz_k], axis=-1)
+        n_ref_rgb = np.clip(
+            np.stack([(1.0 - n_ref[..., 0]) * 127.5, (1.0 + n_ref[..., 1]) * 127.5, (1.0 + n_ref[..., 2]) * 127.5], axis=-1),
+            0,
+            255,
+        ).astype(np.uint8)
+        n_ref_rgb[~mask] = 0
+
+        # Reference RGB with cobalt-blue pelvic patch (y in [245..295]) and a sharp normal crease on its top edge
+        ref_rgb = np.full((h, w, 3), [175, 130, 100], dtype=np.uint8)
+        blue_zone = mask & (yy >= 245) & (yy <= 295)
+        ref_rgb[blue_zone] = [55, 85, 210]
+        n_contam = n_ref.copy()
+        n_contam[mask & (yy >= 243) & (yy <= 247), 1] += 0.45
+        n_contam /= np.maximum(1e-6, np.linalg.norm(n_contam, axis=-1, keepdims=True))
+        n_contam_rgb = np.clip(
+            np.stack([(1.0 - n_contam[..., 0]) * 127.5, (1.0 + n_contam[..., 1]) * 127.5, (1.0 + n_contam[..., 2]) * 127.5], axis=-1),
+            0,
+            255,
+        ).astype(np.uint8)
+        audit_bad = audit_reference_normals(ref_rgb, n_contam_rgb, mask, px_per_mm=0.30)
+        self.assertTrue(audit_bad["pigment_audit"]["blue_pigment_detected"])
+        self.assertTrue(audit_bad["pigment_audit"]["pelvic_crease_contaminated"])
+
+        clay = np.full((h, w, 3), 160, dtype=np.uint8)
+
+        # Case 1: Soapy washed-out mesh (no knee patella bump) -> caught as UNDER_CARVED on knees!
+        n_soapy = np.stack([nx, np.zeros_like(nx), np.sqrt(np.maximum(0.05, 1.0 - nx**2))], axis=-1).astype(np.float32)
+        det_soapy, _ = measure_detail_and_artifact_fidelity(
+            ref_rgb, n_ref_rgb, clay, n_soapy, mask, mask, px_per_mm=0.30, scope="whole_body"
+        )
+        self.assertLess(det_soapy["regions"]["knees"]["relief_retention_ratio"], 0.62)
+        self.assertTrue(any("UNDER_CARVED" in fl for fl in det_soapy["regions"]["knees"]["flags"]))
+
+        # Case 2: Sawtooth aliasing ripple on bust + extra contour flap in axilla -> both caught immediately!
+        n_saw = n_ref.copy().astype(np.float32)
+        bust_strip = mask & (yy >= 145) & (yy <= 165) & (np.abs(xx - 150.0) < 40)
+        checker = (((xx.astype(np.int32) + yy.astype(np.int32)) % 2) * 2 - 1).astype(np.float32)
+        n_saw[bust_strip, 1] += 0.35 * checker[bust_strip]
+        n_saw /= np.maximum(1e-6, np.linalg.norm(n_saw, axis=-1, keepdims=True))
+        mask_flap = mask.copy()
+        mask_flap[(yy >= 135) & (yy <= 170) & (xx >= 215) & (xx <= 228)] = True  # ~43 mm extra axilla flap
+        det_saw, _ = measure_detail_and_artifact_fidelity(
+            ref_rgb, n_ref_rgb, clay, n_saw, mask, mask_flap, px_per_mm=0.30, scope="whole_body"
+        )
+        self.assertTrue(any("SAWTOOTH_ALIASING" in fl for fl in det_saw["regions"]["bust"]["flags"]))
+        self.assertGreater(det_saw["contour_max_spill_mm"], 20.0)
+        self.assertTrue(any(h_["kind"] == "contour_extra_flap" for h_ in det_saw["top_contour_hotspots"]))
+
 
 class TestSparseMultiresAndEyeLocks(unittest.TestCase):
     def test_catmull_clark_multires_uv_and_synthetic_bump_recovery(self):

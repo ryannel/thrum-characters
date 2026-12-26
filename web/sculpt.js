@@ -480,7 +480,54 @@ function renderDiagnostics() {
     parts.push(`<div class="card"><h3>Exact 3D Ground-Truth Error</h3><div class="kv-grid">${rows}</div></div>`);
   }
 
-  // 4. Mesh Deformation Gate
+  // 4. Regional Body Detail, Sawtooth & Hotspot Audit (whole_body & head)
+  const da = state.manifest.detail_audit;
+  if (da && da.regions) {
+    const regRows = Object.entries(da.regions).map(([k, r]) => {
+      const bad = (r.flags || []).length > 0;
+      const retCls = r.relief_retention_ratio >= 0.65 && r.relief_corr >= 0.55 ? 'ok' : (r.relief_retention_ratio >= 0.5 ? 'warn' : 'bad');
+      const sawCls = r.sawtooth_px_pct <= 1.2 ? 'ok' : (r.sawtooth_px_pct <= 3.0 ? 'warn' : 'bad');
+      return `
+        <span class="k">${r.label || k}</span>
+        <span class="v ${bad ? 'bad' : retCls}">ret ${r.relief_retention_ratio.toFixed(2)}× · r=${r.relief_corr.toFixed(2)} · <span class="${sawCls}">saw ${r.sawtooth_px_pct.toFixed(1)}%</span></span>
+      `;
+    }).join('');
+    parts.push(`
+      <div class="card">
+        <h3>Regional Relief &amp; Sawtooth Audit</h3>
+        <div class="kv-grid">${regRows}</div>
+      </div>
+    `);
+    if (da.top_hotspots && da.top_hotspots.length > 0) {
+      const hsRows = da.top_hotspots.slice(0, 5).map((h) => `
+        <span class="k">${h.zone}</span>
+        <span class="v warn">${h.kind.replace(/_/g, ' ')} (${h.peak_val}${h.unit}, ${h.area_mm2}mm²)</span>
+      `).join('');
+      parts.push(`
+        <div class="card">
+          <h3>Top Defect Hotspots</h3>
+          <div class="kv-grid">${hsRows}</div>
+        </div>
+      `);
+    }
+  }
+
+  // 4b. Mesh Nyquist Resolution by Region
+  const nyq = state.manifest.mesh_nyquist;
+  if (nyq && nyq.regions) {
+    const nyqRows = Object.entries(nyq.regions).map(([k, r]) => `
+      <span class="k">${r.label || k}</span>
+      <span class="v ${r.coarse_warning ? 'bad' : 'ok'}">${r.est_quad_edge_mm} mm <small style="color:var(--muted)">(min feat ${r.min_resolvable_feature_mm}mm)</small></span>
+    `).join('');
+    parts.push(`
+      <div class="card">
+        <h3>Mesh Nyquist Resolution (${(nyq.skin_vertex_count / 1000).toFixed(0)}k verts)</h3>
+        <div class="kv-grid">${nyqRows}</div>
+      </div>
+    `);
+  }
+
+  // 5. Mesh Deformation Gate
   if (dg) {
     parts.push(`
       <div class="card">

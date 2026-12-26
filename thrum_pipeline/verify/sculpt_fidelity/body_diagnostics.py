@@ -1,0 +1,557 @@
+"""Regional anatomical detail, mesh-aliasing/sawtooth, paint-edge, Nyquist, and hotspot diagnostics.
+
+Designed to eliminate every blind spot where global median contour/normal scores pass while
+localized anatomical failures remain visible under raking light:
+1. Missing high-frequency relief (soapy knees, flat clavicles, missing nipples) -> `relief_retention_ratio` & `relief_corr`
+2. Mesh-grid aliasing / diagonal sawtooth along steep creases -> `aliasing_excess_ratio` & `sawtooth_px_pct`
+3. Localized silhouette flaps / pinches (armpit webs, hip lumps) -> `top_hotspots` (peak mm + anatomical zone)
+4. Reference pigment-edge normal contamination (phantom panty lines in predicted normals) -> `audit_reference_normals`
+5. Physical mesh Nyquist resolution ceiling per body region -> `measure_mesh_nyquist_by_region`
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import cv2
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy.ndimage import distance_transform_edt
+
+from ...sculpt.normal_depth import decode_normal_map
+from .metrics import _auto_align_normal_sign, _optimal_small_rotation
+
+
+# Standard vertical-band body regions (fractions of foreground height from crown=0.0 to sole=1.0,
+# and x bounds as half-widths around foreground horizontal midpoint in units of foreground height).
+BODY_REGIONS: list[tuple[str, str, float, float, float]] = [
+    # (key, label, y0_frac, y1_frac, half_width_frac_of_h)
+    ("head", "Head & Face", 0.00, 0.14, 0.12),
+    ("clavicles", "Clavicles & Neck", 0.13, 0.24, 0.20),
+    ("bust", "Bust & Nipples", 0.22, 0.36, 0.19),
+    ("abdomen_navel", "Abdomen & Navel", 0.35, 0.47, 0.18),
+    ("pelvis_hips", "Pelvis & Hips", 0.46, 0.60, 0.22),
+    ("knees", "Knees & Patella", 0.65, 0.78, 0.18),
+    ("calves_ankles", "Calves & Ankles", 0.78, 0.94, 0.18),
+]
+
+
+def _foreground_bbox(mask: np.ndarray) -> tuple[int, int, int, int, float]:
+    ys, xs = np.nonzero(mask)
+    if len(xs) < 64:
+        h, w = mask.shape[:2]
+        return 0, h, 0, w, float(w) * 0.5
+    y0, y1 = int(ys.min()), int(ys.max())
+    x0, x1 = int(xs.min()), int(xs.max())
+    return y0, y1, x0, x1, 0.5 * (x0 + x1)
+
+
+def _region_slice(
+    h: int, w: int, y0: int, y1: int, cx: float, yf0: float, yf1: float, hwf: float
+) -> tuple[int, int, int, int]:
+    bh = max(1, y1 - y0)
+    r0 = max(0, int(round(y0 + yf0 * bh)))
+    r1 = min(h, int(round(y0 + yf1 * bh)))
+    c0 = max(0, int(round(cx - hwf * bh)))
+    c1 = min(w, int(round(cx + hwf * bh)))
+    return r0, r1, c0, c1
+
+
+def _classify_body_point(y_frac: float, x_off_frac: float) -> str:
+    """Map normalized `(y_frac from crown, signed x_off / body_h)` to a human-readable anatomical zone."""
+    side = "left" if x_off_frac > 0.03 else ("right" if x_off_frac < -0.03 else "center")
+    if y_frac < 0.14:
+        return "head_face"
+    if 0.14 <= y_frac < 0.22:
+        return "shoulders_clavicles" if abs(x_off_frac) < 0.16 else f"upper_arm_{side}"
+    if 0.22 <= y_frac < 0.34:
+        if 0.10 <= abs(x_off_frac) <= 0.18:
+            return f"axilla_{side}"
+        if abs(x_off_frac) > 0.18:
+            return f"arm_{side}"
+        return f"bust_{side}"
+    if 0.34 <= y_frac < 0.47:
+        if abs(x_off_frac) > 0.14:
+            return f"forearm_hand_{side}"
+        return "abdomen_navel"
+    if 0.47 <= y_frac < 0.60:
+        if abs(x_off_frac) > 0.18:
+            return f"hand_{side}"
+        return f"pelvis_hip_{side}"
+    if 0.60 <= y_frac < 0.66:
+        return f"thigh_{side}"
+    if 0.66 <= y_frac < 0.78:
+        return f"knee_{side}"
+    if 0.78 <= y_frac < 0.93:
+        return f"calf_shin_{side}"
+    return f"foot_ankle_{side}"
+
+
+# ---------------------------------------------------------------------------
+# 1. Pre-Sculpt Reference Normal & Pigment-Edge Contamination Audit
+# ---------------------------------------------------------------------------
+
+
+def audit_reference_normals(
+    ref_rgb: np.ndarray,
+    ref_normal_rgb: np.ndarray,
+    ref_mask: np.ndarray,
+    *,
+    px_per_mm: float = 1.0,
+) -> dict[str, Any]:
+    """Audit predicted reference normals BEFORE sculpting:
+    - Measures regional anatomical signal strength (so weak input normals are caught upfront)
+    - Detects spurious normal discontinuities aligned with cobalt-blue privacy-pigment borders
+      (phantom panty-line / patch-ring artifacts).
+    """
+    h, w = ref_mask.shape[:2]
+    rgb = cv2.resize(ref_rgb, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32)
+    n_rgb = cv2.resize(ref_normal_rgb, (w, h), interpolation=cv2.INTER_AREA)
+    n_ref = decode_normal_map(n_rgb, blur_sigma=0.0).astype(np.float32)
+    mask = ref_mask.astype(bool)
+    interior = cv2.erode(mask.astype(np.uint8), np.ones((7, 7), np.uint8), iterations=1) > 0
+
+    y0, y1, _, _, cx = _foreground_bbox(mask)
+    bh = max(1, y1 - y0)
+
+    # Physical high-pass band (~1.8 mm .. ~9.5 mm) isolating true anatomical relief (nipples, patella, clavicles, navel)
+    # without being diluted by the 60 mm macro limb/torso cylinder!
+    sig_lo = max(0.9, 1.8 * float(px_per_mm))
+    sig_hi = max(3.0, 9.5 * float(px_per_mm))
+    n_band = cv2.GaussianBlur(n_ref, (0, 0), sig_lo) - cv2.GaussianBlur(n_ref, (0, 0), sig_hi)
+    band_mag = np.linalg.norm(n_band, axis=-1)
+
+    regions_out: dict[str, Any] = {}
+    weak_regions: list[str] = []
+    for key, label, yf0, yf1, hwf in BODY_REGIONS:
+        r0, r1, c0, c1 = _region_slice(h, w, y0, y1, cx, yf0, yf1, hwf)
+        m_sub = interior[r0:r1, c0:c1]
+        if int(m_sub.sum()) < 40:
+            continue
+        vals = band_mag[r0:r1, c0:c1][m_sub]
+        rms = float(np.sqrt(np.mean(vals * vals)))
+        p95_deg = float(np.degrees(np.arcsin(np.clip(np.percentile(vals, 95), 0.0, 1.0))))
+        # Flag unexpectedly flat input normal regions on key anatomical landmarks
+        weak = key in ("knees", "bust", "clavicles") and p95_deg < 4.5
+        if weak:
+            weak_regions.append(key)
+        regions_out[key] = {
+            "label": label,
+            "relief_rms": round(rms, 4),
+            "relief_p95_deg": round(p95_deg, 2),
+            "signal_weak": bool(weak),
+        }
+
+    # Pigment-edge contamination audit (checks if |grad(n_ref)| spikes right along blue-pigment borders!)
+    blue_excess = np.clip((rgb[..., 2] - np.maximum(rgb[..., 0], rgb[..., 1])) / 40.0, 0.0, 1.0)
+    has_blue_pigment = bool(float((blue_excess > 0.35).sum()) > 50)
+    pigment_audit: dict[str, Any] = {"blue_pigment_detected": has_blue_pigment}
+
+    if has_blue_pigment:
+        b_sm = cv2.GaussianBlur(blue_excess, (0, 0), max(1.5, 2.0 * px_per_mm))
+        gy_b, gx_b = np.gradient(b_sm)
+        b_grad = np.hypot(gx_b, gy_b)
+        b_edge = (b_grad > np.percentile(b_grad[interior], 92) * 0.65) & (b_grad > 0.012) & interior
+
+        # Compute high-frequency normal gradient magnitude (deg across 2*px_per_mm)
+        dn = np.zeros((h, w), dtype=np.float32)
+        for ch in range(3):
+            gy_n, gx_n = np.gradient(cv2.GaussianBlur(n_ref[..., ch], (0, 0), max(0.8, 1.0 * px_per_mm)))
+            dn += gx_n * gx_n + gy_n * gy_n
+        dn_deg = np.degrees(np.sqrt(np.maximum(0.0, dn)))
+
+        # Evaluate pelvic blue border specifically (y in [0.43, 0.62] of body height)
+        py0, py1 = max(0, int(round(y0 + 0.43 * bh))), min(h, int(round(y0 + 0.62 * bh)))
+        pelvic_box = np.zeros((h, w), dtype=bool)
+        pelvic_box[py0:py1, :] = True
+        p_edge = b_edge & pelvic_box
+        p_bg = interior & pelvic_box & (~cv2.dilate(b_edge.astype(np.uint8), np.ones((11, 11), np.uint8)).astype(bool))
+        if int(p_edge.sum()) >= 20 and int(p_bg.sum()) >= 50:
+            edge_p90 = float(np.percentile(dn_deg[p_edge], 90))
+            bg_p90 = float(np.percentile(dn_deg[p_bg], 90))
+            ratio = edge_p90 / max(0.25, bg_p90)
+            pigment_audit["pelvic_border_grad_p90_deg"] = round(edge_p90, 2)
+            pigment_audit["pelvic_skin_grad_p90_deg"] = round(bg_p90, 2)
+            pigment_audit["pelvic_border_spike_ratio"] = round(ratio, 2)
+            pigment_audit["pelvic_crease_contaminated"] = bool(ratio > 1.75 and edge_p90 > 2.0)
+
+    return {
+        "regions": regions_out,
+        "weak_signal_regions": weak_regions,
+        "pigment_audit": pigment_audit,
+    }
+
+
+# ---------------------------------------------------------------------------
+# 2. Regional High-Frequency Relief Retention, Sawtooth Aliasing & Defect Hotspots
+# ---------------------------------------------------------------------------
+
+
+def measure_detail_and_artifact_fidelity(
+    ref_rgb: np.ndarray,
+    ref_normal_rgb: np.ndarray,
+    ren_clay_rgb: np.ndarray,
+    ren_normal_cam: np.ndarray,
+    ref_mask: np.ndarray,
+    ren_mask: np.ndarray,
+    *,
+    px_per_mm: float,
+    scope: str = "whole_body",
+) -> tuple[dict[str, Any], dict[str, np.ndarray]]:
+    """Measure regional anatomical relief retention/correlation, mesh sawtooth/aliasing, and top defect hotspots."""
+    h, w = ren_normal_cam.shape[:2]
+    n_ref_rgb = cv2.resize(ref_normal_rgb, (w, h), interpolation=cv2.INTER_AREA)
+    n_obs = decode_normal_map(n_ref_rgb, blur_sigma=0.0).astype(np.float64)
+
+    overlap = ref_mask.astype(bool) & ren_mask.astype(bool)
+    interior = cv2.erode(overlap.astype(np.uint8), np.ones((7, 7), np.uint8), iterations=1) > 0
+    well_facing = interior & (ren_normal_cam[..., 2] > 0.30)
+
+    n_obs, _ = _auto_align_normal_sign(n_obs.astype(np.float32), ren_normal_cam.astype(np.float32), well_facing)
+    n_obs = n_obs.astype(np.float64)
+    n_ren = ren_normal_cam.astype(np.float64)
+
+    if int(well_facing.sum()) >= 80:
+        R_cal, _ = _optimal_small_rotation(n_obs[well_facing], n_ren[well_facing])
+        n_obs = n_obs @ R_cal.T
+
+    # Two physical frequency bands scaled by px_per_mm:
+    # 1) Anatomical relief band: ~1.8 mm .. ~9.5 mm (nipples, patella, knee dimples, clavicles, navel, ribs)
+    # 2) Mesh-grid aliasing / sawtooth band: < 2.2 mm (diagonal quad ripples, crease spikes, pinches)
+    sig_vf = max(0.8, 2.2 * float(px_per_mm))
+    sig_lo = max(0.9, 1.8 * float(px_per_mm))
+    sig_hi = max(3.0, 9.5 * float(px_per_mm))
+
+    obs_f = n_obs.astype(np.float32)
+    ren_f = n_ren.astype(np.float32)
+
+    ref_band = cv2.GaussianBlur(obs_f, (0, 0), sig_lo) - cv2.GaussianBlur(obs_f, (0, 0), sig_hi)
+    ren_band = cv2.GaussianBlur(ren_f, (0, 0), sig_lo) - cv2.GaussianBlur(ren_f, (0, 0), sig_hi)
+
+    ref_vf = obs_f - cv2.GaussianBlur(obs_f, (0, 0), sig_vf)
+    ren_vf = ren_f - cv2.GaussianBlur(ren_f, (0, 0), sig_vf)
+    ref_vf_mag = np.linalg.norm(ref_vf, axis=-1)
+    ren_vf_mag = np.linalg.norm(ren_vf, axis=-1)
+
+    # Sawtooth mask: very-fine normal jitter on rendered clay far exceeding the reference normal map
+    sawtooth_mask = well_facing & (ren_vf_mag > 0.12) & (ren_vf_mag > 2.2 * np.maximum(0.035, ref_vf_mag))
+
+    # Missing relief mask: strong anatomical relief in reference that was washed out in clay
+    ref_band_mag = np.linalg.norm(ref_band, axis=-1)
+    ren_band_mag = np.linalg.norm(ren_band, axis=-1)
+    missing_relief_mask = well_facing & (ref_band_mag > 0.075) & (ren_band_mag < 0.45 * ref_band_mag)
+
+    # Full-view normal error angle (deg)
+    ang_err = np.degrees(np.arccos(np.clip(np.sum(obs_f * ren_f, axis=-1), -1.0, 1.0)))
+
+    y0, y1, _, _, cx = _foreground_bbox(ref_mask.astype(bool))
+    bh = max(1, y1 - y0)
+
+    regions_to_scan = BODY_REGIONS if scope == "whole_body" else [("head", "Head & Face", 0.0, 0.85, 0.45)]
+    regional: dict[str, Any] = {}
+    for key, label, yf0, yf1, hwf in regions_to_scan:
+        r0, r1, c0, c1 = _region_slice(h, w, y0, y1, cx, yf0, yf1, hwf)
+        m_sub = well_facing[r0:r1, c0:c1]
+        if int(m_sub.sum()) < 30:
+            continue
+        rb = ref_band[r0:r1, c0:c1][m_sub]
+        cb = ren_band[r0:r1, c0:c1][m_sub]
+        ref_rms = float(np.sqrt(np.mean(rb * rb)))
+        ren_rms = float(np.sqrt(np.mean(cb * cb)))
+        ret_ratio = ren_rms / max(1e-5, ref_rms)
+
+        # Zero-mean vector Pearson correlation of anatomical relief band
+        rb0 = rb - rb.mean(axis=0, keepdims=True)
+        cb0 = cb - cb.mean(axis=0, keepdims=True)
+        den = float(np.sqrt(np.sum(rb0 * rb0) * np.sum(cb0 * cb0)))
+        corr = float(np.sum(rb0 * cb0) / max(1e-8, den))
+
+        # Sawtooth / aliasing check
+        rvf = ref_vf_mag[r0:r1, c0:c1][m_sub]
+        cvf = ren_vf_mag[r0:r1, c0:c1][m_sub]
+        alias_excess = float(np.percentile(cvf, 95) / max(0.035, float(np.percentile(rvf, 95))))
+        saw_pct = float(sawtooth_mask[r0:r1, c0:c1][m_sub].mean() * 100.0)
+        norm_med = float(np.median(ang_err[r0:r1, c0:c1][m_sub]))
+        norm_p95 = float(np.percentile(ang_err[r0:r1, c0:c1][m_sub], 95))
+
+        flags: list[str] = []
+        if ret_ratio < 0.62:
+            flags.append(f"UNDER_CARVED (retention {ret_ratio:.2f}x < 0.62)")
+        if corr < 0.55 and ref_rms > 0.025:
+            flags.append(f"LOW_RELIEF_MATCH (corr {corr:.2f} < 0.55)")
+        if alias_excess > 1.85 and saw_pct > 1.2:
+            flags.append(f"SAWTOOTH_ALIASING ({alias_excess:.2f}x, {saw_pct:.1f}% px)")
+
+        regional[key] = {
+            "label": label,
+            "normal_med_deg": round(norm_med, 2),
+            "normal_p95_deg": round(norm_p95, 2),
+            "ref_relief_rms": round(ref_rms, 4),
+            "ren_relief_rms": round(ren_rms, 4),
+            "relief_retention_ratio": round(ret_ratio, 3),
+            "relief_corr": round(corr, 3),
+            "aliasing_excess_ratio": round(alias_excess, 3),
+            "sawtooth_px_pct": round(saw_pct, 2),
+            "flags": flags,
+        }
+
+    # Localized Defect Hotspot Detector:
+    # 1) Silhouette contour spill blobs > 4.5 mm (catches armpit webs, hip bulges, arm lumps!)
+    rm = ref_mask.astype(bool)
+    gm = ren_mask.astype(bool)
+    dt_ref_mm = distance_transform_edt(~rm) / max(1e-4, float(px_per_mm))
+    dt_ren_mm = distance_transform_edt(~gm) / max(1e-4, float(px_per_mm))
+    extra_mm = np.where(gm & (~rm), dt_ref_mm, 0.0)
+    missing_mm = np.where(rm & (~gm), dt_ren_mm, 0.0)
+    spill_mm = np.maximum(extra_mm, missing_mm)
+
+    hotspots: list[dict[str, Any]] = []
+    min_blob_px = max(12, int(round(18.0 * (px_per_mm**2))))
+    for kind, field, thresh in (
+        ("contour_extra_flap", extra_mm, 4.5),
+        ("contour_missing_bite", missing_mm, 4.5),
+        ("normal_error_spike", np.where(well_facing, ang_err, 0.0), 22.0),
+        ("sawtooth_crease", np.where(sawtooth_mask, ren_vf_mag * 100.0, 0.0), 12.0),
+    ):
+        bw = (field >= thresh).astype(np.uint8)
+        num_l, labels, stats, centroids = cv2.connectedComponentsWithStats(bw, connectivity=8)
+        for li in range(1, num_l):
+            area_px = int(stats[li, cv2.CC_STAT_AREA])
+            if area_px < min_blob_px:
+                continue
+            bm = labels == li
+            peak = float(field[bm].max())
+            mx, my = float(centroids[li, 0]), float(centroids[li, 1])
+            yf = (my - y0) / float(bh)
+            xf = (mx - cx) / float(bh)
+            zone = _classify_body_point(yf, xf) if scope == "whole_body" else "head"
+            area_mm2 = float(area_px / max(1e-4, px_per_mm**2))
+            hotspots.append(
+                {
+                    "kind": kind,
+                    "zone": zone,
+                    "peak_val": round(peak, 2),
+                    "unit": "mm" if "contour" in kind else ("deg" if "normal" in kind else "vf%"),
+                    "area_mm2": round(area_mm2, 1),
+                    "centroid_norm": [round(mx / max(1, w), 3), round(my / max(1, h), 3)],
+                    "severity": round(peak * np.sqrt(area_mm2), 1),
+                }
+            )
+
+    hotspots.sort(key=lambda d: -d["severity"])
+    contour_hotspots = [h_ for h_ in hotspots if "contour" in h_["kind"]][:4]
+    surface_hotspots = [h_ for h_ in hotspots if "contour" not in h_["kind"]][:6]
+    # Interleave so localized contour flaps (e.g. armpit webs) are never buried under hand normal spikes
+    top_hotspots = (contour_hotspots[:3] + surface_hotspots[:5])[:8]
+
+    # Build color-coded Defect Overlay image on top of rendered clay
+    overlay = ren_clay_rgb.astype(np.float32) * 0.72
+    overlay[missing_relief_mask] = overlay[missing_relief_mask] * 0.45 + np.array([195.0, 75.0, 235.0]) * 0.55  # Magenta = washed-out detail
+    overlay[sawtooth_mask] = overlay[sawtooth_mask] * 0.25 + np.array([255.0, 48.0, 48.0]) * 0.75              # Bright Red = sawtooth aliasing
+    overlay[extra_mm >= 4.5] = overlay[extra_mm >= 4.5] * 0.30 + np.array([255.0, 165.0, 35.0]) * 0.70        # Orange = extra contour flap
+    overlay[missing_mm >= 4.5] = overlay[missing_mm >= 4.5] * 0.30 + np.array([45.0, 165.0, 255.0]) * 0.70    # Cyan = missing contour bite
+    defect_overlay_rgb = np.clip(overlay, 0, 255).astype(np.uint8)
+
+    # Also produce aligned clay normal RGB (matching Lotus visual palette) for the detail plate
+    n_ren_vis = np.clip((ren_f + 1.0) * 127.5, 0, 255).astype(np.uint8)
+    n_ren_vis[..., 0] = 255 - n_ren_vis[..., 0]  # visual parity with Lotus R=1-nx
+    n_ren_vis[~ren_mask.astype(bool)] = 0
+
+    summary_flags = []
+    for key, rv in regional.items():
+        for fl in rv["flags"]:
+            summary_flags.append(f"{key}: {fl}")
+
+    metrics = {
+        "regions": regional,
+        "global_sawtooth_px_pct": round(float(sawtooth_mask[well_facing].mean() * 100.0), 2) if well_facing.any() else 0.0,
+        "global_missing_relief_px_pct": round(float(missing_relief_mask[well_facing].mean() * 100.0), 2) if well_facing.any() else 0.0,
+        "contour_max_spill_mm": round(float(spill_mm.max()), 2),
+        "contour_p98_spill_mm": round(float(np.percentile(spill_mm[rm | gm], 98)), 2) if (rm | gm).any() else 0.0,
+        "top_hotspots": top_hotspots,
+        "top_contour_hotspots": contour_hotspots,
+        "top_surface_hotspots": surface_hotspots,
+        "flags": summary_flags,
+    }
+    maps = {
+        "defect_overlay_rgb": defect_overlay_rgb,
+        "clay_normal_rgb": n_ren_vis,
+    }
+    return metrics, maps
+
+
+# ---------------------------------------------------------------------------
+# 3. Physical Mesh Nyquist Resolution Audit (per body region from GLB)
+# ---------------------------------------------------------------------------
+
+
+def measure_mesh_nyquist_by_region(glb_path: Path, *, scope: str = "whole_body") -> dict[str, Any]:
+    """Measure median & p90 edge length (mm) and Nyquist resolvable feature size per body region."""
+    import trimesh
+
+    loaded = trimesh.load(str(glb_path), force=None)
+    if isinstance(loaded, trimesh.Scene):
+        # Pick the primary body skin geometry (largest vertex count)
+        geoms = list(loaded.geometry.values())
+        mesh = max(geoms, key=lambda g: len(g.vertices))
+    else:
+        mesh = loaded
+
+    verts = np.asarray(mesh.vertices, dtype=np.float64)
+    faces = np.asarray(mesh.faces, dtype=np.int32)
+    edges = np.unique(
+        np.sort(
+            np.vstack([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]]),
+            axis=1,
+        ),
+        axis=0,
+    )
+    el_mm = np.linalg.norm(verts[edges[:, 1]] - verts[edges[:, 0]], axis=1) * 1000.0
+    # glTF Y-up: height is Y, crown = ymax, sole = ymin
+    ey = 0.5 * (verts[edges[:, 0], 1] + verts[edges[:, 1], 1])
+    ymin, ymax = float(verts[:, 1].min()), float(verts[:, 1].max())
+    bh = max(0.2, ymax - ymin)
+    # Fraction from crown=0.0 down to sole=1.0
+    efrac = (ymax - ey) / bh
+
+    regions_to_scan = BODY_REGIONS if scope == "whole_body" else [("head", "Head & Face", 0.0, 1.0, 0.5)]
+    out: dict[str, Any] = {
+        "skin_vertex_count": int(len(verts)),
+        "skin_triangle_count": int(len(faces)),
+        "height_mm": round(bh * 1000.0, 1),
+        "regions": {},
+    }
+    for key, label, yf0, yf1, _ in regions_to_scan:
+        m = (efrac >= yf0) & (efrac <= yf1)
+        if int(m.sum()) < 20:
+            continue
+        med = float(np.median(el_mm[m]))
+        p90 = float(np.percentile(el_mm[m], 90))
+        # Accounting for triangle diagonals (~sqrt(2) longer than quad edge), quad edge ~ med / 1.12
+        quad_est = med / 1.12
+        nyquist_feature = 2.5 * quad_est
+        out["regions"][key] = {
+            "label": label,
+            "est_quad_edge_mm": round(quad_est, 2),
+            "edge_p90_mm": round(p90, 2),
+            "min_resolvable_feature_mm": round(nyquist_feature, 2),
+            "coarse_warning": bool(key in ("bust", "knees", "clavicles", "abdomen_navel") and quad_est > 4.0),
+        }
+    return out
+
+
+# ---------------------------------------------------------------------------
+# 4. Automatic 4-Region Detail & Defect Microscope Plate
+# ---------------------------------------------------------------------------
+
+
+def render_detail_audit_plate(
+    subject_id: str,
+    ref_rgb: np.ndarray,
+    ref_normal_rgb: np.ndarray,
+    ren_clay_rgb: np.ndarray,
+    clay_normal_rgb: np.ndarray,
+    defect_overlay_rgb: np.ndarray,
+    ref_mask: np.ndarray,
+    detail_metrics: dict[str, Any],
+    out_path: Path,
+    *,
+    nyquist: dict[str, Any] | None = None,
+    ref_audit: dict[str, Any] | None = None,
+) -> Path:
+    """Render a labelled 4-row x 5-column microscope plate exposing relief loss, sawtooth, and hotspots."""
+    h, w = ren_clay_rgb.shape[:2]
+    ref_rs = cv2.resize(ref_rgb, (w, h), interpolation=cv2.INTER_AREA)
+    nref_rs = cv2.resize(ref_normal_rgb, (w, h), interpolation=cv2.INTER_AREA)
+    y0, y1, _, _, cx = _foreground_bbox(ref_mask.astype(bool))
+
+    focus_keys = ["clavicles", "bust", "abdomen_navel", "knees"]
+    region_map = {r[0]: r for r in BODY_REGIONS}
+
+    tile_w, tile_h = 260, 220
+    pad = 6
+    header_h = 24
+    row_footer_h = 20
+    cols = [
+        ("1. Ref Photo", ref_rs),
+        ("2. Ref Normal", nref_rs),
+        ("3. Rendered Clay", ren_clay_rgb),
+        ("4. Clay Normal", clay_normal_rgb),
+        ("5. Defects (Red=Saw, Mag=Flat, Org=Flap)", defect_overlay_rgb),
+    ]
+    n_cols = len(cols)
+    n_rows = len(focus_keys)
+    total_w = n_cols * tile_w + (n_cols + 1) * pad
+    top_banner = 28
+    bottom_banner = 66
+    row_block_h = tile_h + row_footer_h + pad
+    total_h = top_banner + header_h + n_rows * row_block_h + bottom_banner
+
+    canvas = Image.new("RGB", (total_w, total_h), (18, 22, 26))
+    draw = ImageDraw.Draw(canvas)
+    draw.rectangle([0, 0, total_w, top_banner - 2], fill=(26, 32, 40))
+    draw.text(
+        (pad + 4, 7),
+        f"{subject_id} - Automated Regional Detail, Aliasing & Defect Audit",
+        fill=(235, 240, 246),
+    )
+
+    for ci, (cname, _) in enumerate(cols):
+        x0 = pad + ci * (tile_w + pad)
+        draw.rectangle([x0, top_banner, x0 + tile_w, top_banner + header_h - 2], fill=(30, 36, 44))
+        draw.text((x0 + 6, top_banner + 5), cname, fill=(220, 228, 236))
+
+    for ri, rkey in enumerate(focus_keys):
+        _, label, yf0, yf1, hwf = region_map[rkey]
+        # Slightly wider crop for visual context
+        r0, r1, c0, c1 = _region_slice(h, w, y0, y1, cx, max(0.0, yf0 - 0.01), min(1.0, yf1 + 0.02), hwf + 0.04)
+        ry = top_banner + header_h + ri * row_block_h
+        for ci, (_, img) in enumerate(cols):
+            x0 = pad + ci * (tile_w + pad)
+            crop = img[r0:r1, c0:c1]
+            if crop.size > 0:
+                im = Image.fromarray(crop).resize((tile_w, tile_h), Image.Resampling.LANCZOS)
+                canvas.paste(im, (x0, ry))
+
+        rm = detail_metrics.get("regions", {}).get(rkey, {})
+        nyq_r = (nyquist or {}).get("regions", {}).get(rkey, {})
+        edge_txt = f" | quad~{nyq_r['est_quad_edge_mm']}mm" if "est_quad_edge_mm" in nyq_r else ""
+        flags = rm.get("flags", [])
+        stat_col = (248, 118, 108) if flags else (122, 232, 168)
+        line = (
+            f"{label}: norm={rm.get('normal_med_deg', 'n/a')}deg (p95 {rm.get('normal_p95_deg', 'n/a')}) | "
+            f"relief_ret={rm.get('relief_retention_ratio', 'n/a')}x corr={rm.get('relief_corr', 'n/a')} | "
+            f"sawtooth={rm.get('aliasing_excess_ratio', 'n/a')}x ({rm.get('sawtooth_px_pct', 0)}%){edge_txt}"
+            + (f"  !! {'; '.join(flags)}" if flags else "  OK")
+        )
+        draw.text((pad + 4, ry + tile_h + 3), line, fill=stat_col)
+
+    by = top_banner + header_h + n_rows * row_block_h + 6
+    hs = detail_metrics.get("top_hotspots", [])[:4]
+    hs_str = ", ".join(f"{h_['zone']} ({h_['kind']}: {h_['peak_val']}{h_['unit']}, {h_['area_mm2']}mm2)" for h_ in hs) or "None"
+    draw.text((pad + 4, by), f"Top Defect Hotspots: {hs_str}", fill=(242, 204, 118))
+
+    pa = (ref_audit or {}).get("pigment_audit", {})
+    pa_str = (
+        f"Pelvic paint-edge spike={pa.get('pelvic_border_spike_ratio', 'n/a')}x "
+        f"({'CONTAMINATED' if pa.get('pelvic_crease_contaminated') else 'CLEAN'})"
+        if pa.get("blue_pigment_detected")
+        else "No privacy pigment detected"
+    )
+    draw.text(
+        (pad + 4, by + 20),
+        f"Reference Audit: {pa_str} | Max contour spill={detail_metrics.get('contour_max_spill_mm')}mm "
+        f"(p98={detail_metrics.get('contour_p98_spill_mm')}mm) | Global sawtooth={detail_metrics.get('global_sawtooth_px_pct')}%",
+        fill=(210, 220, 230),
+    )
+    all_flags = detail_metrics.get("flags", [])
+    draw.text(
+        (pad + 4, by + 40),
+        "DETAIL GATE: PASS" if not all_flags else f"DETAIL FLAGS: {' | '.join(all_flags[:3])}",
+        fill=(122, 232, 168) if not all_flags else (248, 118, 108),
+    )
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(out_path)
+    return out_path
