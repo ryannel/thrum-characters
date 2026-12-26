@@ -215,36 +215,58 @@ def audit_reference_depth(
     ref_depth_u8: np.ndarray,
     ref_mask: np.ndarray,
     *,
+    ref_normal_rgb: np.ndarray | None = None,
     px_per_mm: float = 1.0,
 ) -> dict[str, Any]:
-    """Pre-sculpt depth clarity check: flags blurry/balloon depth maps before sculpting starts."""
+    """Pre-sculpt depth clarity & normal-consistency check: rejects blurry/inconsistent depth maps."""
     h, w = ref_mask.shape[:2]
     d = cv2.resize(ref_depth_u8, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32)
     if d.ndim == 3:
         d = d.mean(axis=-1)
     mask = ref_mask.astype(bool)
-    interior = cv2.erode(mask.astype(np.uint8), np.ones((7, 7), np.uint8), iterations=1) > 0
+    # Erode generously so silhouette step edges never masquerade as anatomical detail
+    interior = cv2.erode(mask.astype(np.uint8), np.ones((15, 15), np.uint8), iterations=1) > 0
     if int(interior.sum()) < 100:
         return {"clarity_passed": False, "reason": "empty_mask"}
-    sig_lo = max(1.0, 2.0 * float(px_per_mm))
-    sig_hi = max(4.0, 12.0 * float(px_per_mm))
-    hp = np.abs(cv2.GaussianBlur(d, (0, 0), sig_lo) - cv2.GaussianBlur(d, (0, 0), sig_hi))
-    y0, y1, _, _, cx = _foreground_bbox(mask)
-    reg_hp: dict[str, float] = {}
-    for key in ("head", "bust", "knees"):
-        spec = next(r for r in BODY_REGIONS if r[0] == key)
-        r0, r1, c0, c1 = _region_slice(h, w, y0, y1, cx, spec[2], spec[3], spec[4])
-        m_sub = interior[r0:r1, c0:c1]
-        if int(m_sub.sum()) >= 30:
-            reg_hp[key] = round(float(np.percentile(hp[r0:r1, c0:c1][m_sub], 90)), 2)
+
     fg_std = float(d[interior].std())
-    blurry = (reg_hp.get("head", 0.0) < 1.8) or (reg_hp.get("knees", 0.0) < 1.2)
-    return {
-        "fg_std": round(fg_std, 2),
-        "regional_detail_p90": reg_hp,
-        "blurry_balloon_detected": bool(blurry),
-        "clarity_passed": not blurry,
-    }
+    out: dict[str, Any] = {"fg_std": round(fg_std, 2)}
+
+    if ref_normal_rgb is not None:
+        n_rgb = cv2.resize(ref_normal_rgb, (w, h), interpolation=cv2.INTER_AREA)
+        n_ref = decode_normal_map(n_rgb, blur_sigma=0.6).astype(np.float32)
+        d_sm = cv2.GaussianBlur(d, (0, 0), max(1.0, 1.5 * float(px_per_mm)))
+        gy_d, gx_d = np.gradient(d_sm)
+        nz = np.maximum(0.30, n_ref[..., 2])
+        px_n = np.clip(-n_ref[..., 0] / nz, -2.5, 2.5)
+        py_n = np.clip(n_ref[..., 1] / nz, -2.5, 2.5)
+        valid = interior & (n_ref[..., 2] > 0.35)
+        if int(valid.sum()) >= 100:
+            cx = float(np.corrcoef(gx_d[valid], px_n[valid])[0, 1])
+            cy = float(np.corrcoef(gy_d[valid], py_n[valid])[0, 1])
+            # Also check specifically inside head/face & knees where blurry depth fails hardest
+            y0, y1, _, _, cx_mid = _foreground_bbox(mask)
+            reg_corr: dict[str, float] = {}
+            for key in ("head", "bust", "knees"):
+                spec = next(r for r in BODY_REGIONS if r[0] == key)
+                r0, r1, c0, c1 = _region_slice(h, w, y0, y1, cx_mid, spec[2], spec[3], spec[4])
+                m_sub = valid[r0:r1, c0:c1]
+                if int(m_sub.sum()) >= 40:
+                    rx = float(np.corrcoef(gx_d[r0:r1, c0:c1][m_sub], px_n[r0:r1, c0:c1][m_sub])[0, 1])
+                    ry = float(np.corrcoef(gy_d[r0:r1, c0:c1][m_sub], py_n[r0:r1, c0:c1][m_sub])[0, 1])
+                    reg_corr[key] = round(0.5 * (rx + ry), 3)
+            mean_corr = 0.5 * (cx + cy)
+            out["slope_corr_xy"] = [round(cx, 3), round(cy, 3)]
+            out["slope_corr_mean"] = round(mean_corr, 3)
+            out["regional_slope_corr"] = reg_corr
+            inconsistent = (mean_corr < 0.55) or (reg_corr.get("head", 1.0) < 0.45)
+            out["blurry_or_inconsistent_depth"] = bool(inconsistent)
+            out["clarity_passed"] = not inconsistent
+            return out
+
+    out["blurry_or_inconsistent_depth"] = bool(fg_std < 8.0)
+    out["clarity_passed"] = fg_std >= 8.0
+    return out
 
 
 # ---------------------------------------------------------------------------
