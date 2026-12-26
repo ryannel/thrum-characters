@@ -176,10 +176,74 @@ def audit_reference_normals(
             pigment_audit["pelvic_border_spike_ratio"] = round(ratio, 2)
             pigment_audit["pelvic_crease_contaminated"] = bool(ratio > 1.75 and edge_p90 > 2.0)
 
+    # Horizontal tile-seam detector across torso/pelvis (catches zero-overlap tile boundaries!)
+    gy_abs = np.zeros((h, w), dtype=np.float32)
+    for ch in range(3):
+        gy_n, _ = np.gradient(n_ref[..., ch])
+        gy_abs += gy_n * gy_n
+    gy_deg = np.degrees(np.sqrt(np.maximum(0.0, gy_abs)))
+    ty0, ty1 = max(0, int(round(y0 + 0.20 * bh))), min(h, int(round(y0 + 0.62 * bh)))
+    row_means = np.zeros(max(0, ty1 - ty0), dtype=np.float32)
+    for ri, row_y in enumerate(range(ty0, ty1)):
+        m_row = interior[row_y]
+        if int(m_row.sum()) >= 20:
+            row_means[ri] = float(np.median(gy_deg[row_y, m_row]))
+    seam_ratio = 1.0
+    seam_y_frac = None
+    if len(row_means) > 25:
+        from scipy.ndimage import median_filter
+
+        base_row = median_filter(row_means, size=15, mode="nearest")
+        ratios = row_means / np.maximum(0.12, base_row)
+        best_i = int(np.argmax(ratios))
+        seam_ratio = float(ratios[best_i])
+        seam_y_frac = round(float((ty0 + best_i - y0) / max(1, bh)), 3)
+
     return {
         "regions": regions_out,
         "weak_signal_regions": weak_regions,
         "pigment_audit": pigment_audit,
+        "tile_seam_audit": {
+            "max_row_spike_ratio": round(seam_ratio, 2),
+            "peak_y_frac": seam_y_frac,
+            "horizontal_seam_detected": bool(seam_ratio > 2.1),
+        },
+    }
+
+
+def audit_reference_depth(
+    ref_depth_u8: np.ndarray,
+    ref_mask: np.ndarray,
+    *,
+    px_per_mm: float = 1.0,
+) -> dict[str, Any]:
+    """Pre-sculpt depth clarity check: flags blurry/balloon depth maps before sculpting starts."""
+    h, w = ref_mask.shape[:2]
+    d = cv2.resize(ref_depth_u8, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32)
+    if d.ndim == 3:
+        d = d.mean(axis=-1)
+    mask = ref_mask.astype(bool)
+    interior = cv2.erode(mask.astype(np.uint8), np.ones((7, 7), np.uint8), iterations=1) > 0
+    if int(interior.sum()) < 100:
+        return {"clarity_passed": False, "reason": "empty_mask"}
+    sig_lo = max(1.0, 2.0 * float(px_per_mm))
+    sig_hi = max(4.0, 12.0 * float(px_per_mm))
+    hp = np.abs(cv2.GaussianBlur(d, (0, 0), sig_lo) - cv2.GaussianBlur(d, (0, 0), sig_hi))
+    y0, y1, _, _, cx = _foreground_bbox(mask)
+    reg_hp: dict[str, float] = {}
+    for key in ("head", "bust", "knees"):
+        spec = next(r for r in BODY_REGIONS if r[0] == key)
+        r0, r1, c0, c1 = _region_slice(h, w, y0, y1, cx, spec[2], spec[3], spec[4])
+        m_sub = interior[r0:r1, c0:c1]
+        if int(m_sub.sum()) >= 30:
+            reg_hp[key] = round(float(np.percentile(hp[r0:r1, c0:c1][m_sub], 90)), 2)
+    fg_std = float(d[interior].std())
+    blurry = (reg_hp.get("head", 0.0) < 1.8) or (reg_hp.get("knees", 0.0) < 1.2)
+    return {
+        "fg_std": round(fg_std, 2),
+        "regional_detail_p90": reg_hp,
+        "blurry_balloon_detected": bool(blurry),
+        "clarity_passed": not blurry,
     }
 
 

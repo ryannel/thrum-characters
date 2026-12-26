@@ -830,6 +830,7 @@ class ViewSensor:
         tris: np.ndarray,
         *,
         exclude_raster_verts: np.ndarray | None = None,
+        include_rim: bool = True,
     ) -> np.ndarray:
         """Per-vertex `[0, 1]` lock weight for vertices cleanly observed by this locked perspective."""
         uv, zc = self.cam.project(verts)
@@ -849,15 +850,17 @@ class ViewSensor:
             & (uv[:, 1] >= 1.0)
             & (uv[:, 1] < float(self.bottom_crop_y - 2))
         )
-        # Lock BOTH front-facing interior vertices AND the grazing silhouette rim (facing >= -0.22)
-        # against normal-direction drift in later side/back passes! (Along-front-ray depth adjustments
-        # in Phase 2A remain strictly parallel to front.fwd so orthographic front silhouette cannot move.)
+        # Lock front-facing interior vertices, plus optional grazing silhouette rim protection
+        # (enabled for primary Front Lock; disabled for side profiles so profiles don't freeze Back!).
+        f_lo, f_hi = (0.05, 0.40) if include_rim else (0.22, 0.55)
         lock_front_vis = (
             inside.astype(np.float64)
             * smooth_ramp(self.z_tol_m * 1.4, self.z_tol_m * 0.25, dz_vis)
-            * smooth_ramp(0.05, 0.40, facing)
+            * smooth_ramp(f_lo, f_hi, facing)
             * _bilinear_sample(self.mask.astype(np.float64), uv)
         )
+        if not include_rim:
+            return np.clip(lock_front_vis, 0.0, 1.0)
         # Rim protection band: vertices near the occluding front contour (|facing| <= 0.25)
         lock_rim = (
             inside.astype(np.float64)
@@ -1028,7 +1031,7 @@ class SparseSurfaceIntegrator:
         e_steep = smooth_ramp(0.86, 0.45, edge_cos)
         np.maximum.at(v_fold, a, e_steep)
         np.maximum.at(v_fold, b, e_steep)
-        fold_mult = 1.4 if strict_front_lock else 3.0
+        fold_mult = 2.6 if strict_front_lock else 3.0
         reg = opt.stiff * np.clip(0.003 / self.h, 0.55, 3.2) * (1.0 + fold_mult * v_fold)
         M = (
             D.T @ sparse.diags(edge_w + keep_w) @ D
@@ -1421,9 +1424,9 @@ def run_sequential_perspective_lock_sculpt(
     # -----------------------------------------------------------------------
     front_opts: dict[int, LevelOptions] = {}
     base_front_defaults = {
-        0: LevelOptions(steps=8, carrier_scale_m=0.011, radius=0.090, stiff=0.12, photo=1.25, range_gain=0.22, edge_gain=0.22, retention=0.012, rate=0.72, limit_m=0.025, foldover_threshold=0.26),
-        1: LevelOptions(steps=9, carrier_scale_m=0.0055, radius=0.075, stiff=0.065, photo=1.35, range_gain=0.14, edge_gain=0.12, retention=0.008, rate=0.72, limit_m=0.015, foldover_threshold=0.25),
-        2: LevelOptions(steps=8, carrier_scale_m=0.0032, radius=0.065, stiff=0.045, photo=1.40, range_gain=0.08, edge_gain=0.06, retention=0.006, rate=0.72, limit_m=0.009, foldover_threshold=0.24),
+        0: LevelOptions(steps=8, carrier_scale_m=0.011, radius=0.090, stiff=0.14, photo=1.25, range_gain=0.22, edge_gain=0.22, retention=0.012, rate=0.72, limit_m=0.025, foldover_threshold=0.28),
+        1: LevelOptions(steps=9, carrier_scale_m=0.0055, radius=0.075, stiff=0.075, photo=1.35, range_gain=0.14, edge_gain=0.12, retention=0.008, rate=0.72, limit_m=0.015, foldover_threshold=0.28),
+        2: LevelOptions(steps=8, carrier_scale_m=0.0032, radius=0.065, stiff=0.058, photo=1.40, range_gain=0.08, edge_gain=0.06, retention=0.006, rate=0.72, limit_m=0.009, foldover_threshold=0.28),
     }
     for lvl_i in range(0, levels + 1):
         dflt = base_front_defaults.get(lvl_i, base_front_defaults[2])
@@ -1602,6 +1605,7 @@ def run_sequential_perspective_lock_sculpt(
                         vn_l,
                         tris_l,
                         exclude_raster_verts=None if p_ex_lvls[lvl][idx_s] is None else (p_ex_lvls[lvl][idx_s] > 0.5),
+                        include_rim=False,
                     )
                     if p_vm_lvls[lvl][idx_s] is not None:
                         pl = pl * np.clip(p_vm_lvls[lvl][idx_s], 0.0, 1.0)
