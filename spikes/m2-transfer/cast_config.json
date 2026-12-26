@@ -1,0 +1,28 @@
+{
+  "subjects": {
+    "mara": {
+      "stature": 1.640, "body": {"body_000": 0, "body_001": 0, "shoulder_span": 0, "waist": 0, "neck": 0},
+      "hair": {"style": "curls", "color": [0.049,0.016,0.009]},
+      "wardrobe": "lagoon",
+      "fit": "workspace/m2-transfer/mara/fit/mara_gnm_fit.npz", "textures": "workspace/m2-transfer/mara/textures"
+    },
+    "ivar": {
+      "stature": 1.790, "body": {"body_000": 0.37, "body_001": -1.32, "shoulder_span": 0.048, "waist": 0.094, "neck": 0.13},
+      "hair": {"style": "swept_short", "color": [0.188,0.153,0.125]},
+      "wardrobe": "slate",
+      "fit": "workspace/m2-transfer/ivar/fit/ivar_gnm_fit.npz", "textures": "workspace/m2-transfer/ivar/textures"
+    },
+    "arun": {
+      "stature": 1.740, "body": {"body_000": 0.23, "body_001": -1.14, "shoulder_span": 0.032, "waist": 0.073, "neck": 0.11},
+      "hair": {"style": "short_crop", "color": [0.016,0.011,0.009]},
+      "wardrobe": "madder",
+      "fit": "workspace/m2-transfer/arun/fit/arun_gnm_fit.npz", "textures": "workspace/m2-transfer/arun/textures"
+    }
+  },
+  "wardrobes": {
+    "lagoon": {"cut":"sleeveless_crop", "top":[0.017,0.102,0.11], "trim":[0.36,0.097,0.038], "legs":[0.047,0.063,0.094]},
+    "slate": {"cut":"crew_tailored", "top":[0.052,0.112,0.218], "trim":[0.085,0.123,0.179], "legs":[0.129,0.091,0.063]},
+    "madder": {"cut":"crew_tailored", "top":[0.285,0.046,0.027], "trim":[0.299,0.128,0.039], "legs":[0.034,0.042,0.054]}
+  },
+  "wardrobe_swap": {"subject":"ivar","donor":"mara"}
+}
