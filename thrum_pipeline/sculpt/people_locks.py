@@ -1211,6 +1211,16 @@ def solve_gnm_multires_sculpt(
     # -----------------------------------------------------------------------
     head_cut_z = float(v_skin_start[:, 2].max()) - 0.265 if scope == "head" else None
     freedom = compute_people_freedom_mask(v_skin_start, sub.groups, scope=scope, head_cut_z=head_cut_z)
+    if scope == "whole_body":
+        # Gently stabilize the sharp axilla (armpit) fold where A-pose arm lowering meets the lateral chest wall
+        # so silhouette contour pull never yanks a triangular web out of the underarm crease.
+        axilla_crease = (
+            smooth_ramp(0.08, 0.30, arm_w_skin)
+            * smooth_ramp(0.62, 0.35, arm_w_skin)
+            * smooth_ramp(0.68, 0.72, z_frac)
+            * smooth_ramp(0.81, 0.77, z_frac)
+        )
+        freedom *= 1.0 - 0.65 * axilla_crease
     observe_mask = np.clip(sub.groups.get("skin_exterior", np.ones(len(v_skin_start), dtype=np.float64)), 0.0, 1.0)
 
     def _people_extra_constraints(lvl: int, cur_v: np.ndarray, n0: np.ndarray, _q: np.ndarray):

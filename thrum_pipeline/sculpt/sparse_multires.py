@@ -959,7 +959,14 @@ class SparseSurfaceIntegrator:
             pin = pin + weight
             bvec = bvec + weight * hint
 
-        reg = opt.stiff * np.clip(0.008 / self.h, 0.35, 1.6)
+        # Scale-normalized biharmonic stiffness + fold-adaptive crease stabilizer:
+        # Keeps coarse body quads (knees/bust/clavicles) unlocked while preventing fine-quad noise
+        # on the face and diagonal quad sawtooth inside steep >35-deg folds (inframammary crease, axilla).
+        v_fold = np.zeros(len(self.ref), dtype=np.float64)
+        e_steep = smooth_ramp(0.86, 0.45, edge_cos)
+        np.maximum.at(v_fold, a, e_steep)
+        np.maximum.at(v_fold, b, e_steep)
+        reg = opt.stiff * np.clip(0.003 / self.h, 0.55, 3.2) * (1.0 + 3.0 * v_fold)
         M = (
             D.T @ sparse.diags(edge_w + keep_w) @ D
             + self._L @ sparse.diags(reg * 0.10) @ self._L
