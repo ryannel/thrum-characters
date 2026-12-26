@@ -641,3 +641,284 @@ def render_detail_audit_plate(
     out_path.parent.mkdir(parents=True, exist_ok=True)
     canvas.save(out_path)
     return out_path
+
+
+# ---------------------------------------------------------------------------
+# 5. Strict Front-Lock Gate (Zero-Excuse Integrity, Anatomy, GLR & Tail Errors)
+# ---------------------------------------------------------------------------
+
+STRICT_FRONT_LOCK_TARGETS: dict[str, float] = {
+    "max_total_inverted_tris": 0,
+    "max_head_inverted_tris": 0,
+    "max_teeth_exposed_px": 0,
+    "max_eyeball_lid_clip_verts": 0,
+    "max_glr_front_med_mm": 1.2,
+    "max_glr_front_p90_mm": 2.5,
+    "min_front_iou": 0.980,
+    "max_body_normal_med_deg": 4.5,
+    "max_body_normal_p95_deg": 23.0,
+    "max_body_pct_gt_30deg": 3.5,
+    "max_head_normal_med_deg": 5.0,
+    "max_head_normal_p90_deg": 14.0,
+    "max_head_pct_gt_30deg": 4.5,
+    "max_lips_pct_gt_30deg": 4.0,
+    "max_chin_pct_gt_30deg": 2.5,
+}
+
+
+def audit_front_lock_strict(
+    base_glb_path: Path,
+    sculpt_glb_path: Path,
+    front_photo_path: Path,
+    front_normal_path: Path,
+    front_mask_path: Path,
+    front_camera: dict[str, Any],
+    *,
+    work_res: int = 1200,
+    targets: dict[str, float] | None = None,
+) -> dict[str, Any]:
+    """Strict, zero-excuse Front-Lock pass/fail gate covering EVERY visible defect class.
+
+    Unlike whole-body medians alone (where the entire face is < 5% of all pixels), this gate
+    explicitly audits and fails on:
+      1. Inverted triangles on `Body` (total AND head) vs the base template GLB (`== 0`)
+      2. Exposed dental pixels (`UpperTeethGums`, `LowerTeethGums`, `Tongue`) through closed lips (`== 0`)
+      3. Exterior eyelid skin clipping behind `EyeLeft`/`EyeRight` spheres (`== 0`)
+      4. Facial 2D landmark alignment (`GLR vit_large` 534 points: `med <= 1.2 mm`, `p90 <= 2.5 mm`)
+      5. Whole-body AND per-face-subregion (`Head`, `Eyes`, `Nose`, `Lips`, `Chin`, `Ears`)
+         tail normal errors (`p90`, `p95`, `% > 20°`, `% > 30°`) rendered across ALL meshes
+         (ZERO shader exclusions!).
+    """
+    import trimesh
+    from ...gnm.body_adapter import DEFAULT_GNM_BODY_NPZ, GNMBodyAdapter
+    from ...sculpt.normal_depth import decode_normal_map
+    from ...sculpt.people_locks import auto_orient_normal_map, gnm_yup_to_blender_zup_np
+    from ...sculpt.ray_lock_solver import _build_glr_to_body_index_map
+    from ...sculpt.sparse_multires import (
+        CameraModel,
+        compute_vertex_normals,
+        oriented_area_ratio,
+        rasterize_triangle_id_and_depth,
+        unit_vectors,
+    )
+    from ..likeness.metrics import detect_glr_landmarks
+
+    tgt = dict(STRICT_FRONT_LOCK_TARGETS)
+    if targets:
+        tgt.update(targets)
+
+    s0 = trimesh.load(str(base_glb_path), force="scene")
+    s1 = trimesh.load(str(sculpt_glb_path), force="scene")
+    m0 = s0.geometry["Body"]
+    m1 = s1.geometry["Body"]
+    v0_yup = np.asarray(m0.vertices, dtype=np.float64)
+    v1_yup = np.asarray(m1.vertices, dtype=np.float64)
+    faces = np.asarray(m1.faces, dtype=np.int32)
+    v0_bl = gnm_yup_to_blender_zup_np(v0_yup)
+    v1_bl = gnm_yup_to_blender_zup_np(v1_yup)
+
+    # 1. Mesh integrity (total + head inverted triangles vs base template)
+    ratios = oriented_area_ratio(v0_bl, v1_bl, faces)
+    z_max = float(v1_bl[:, 2].max())
+    fc = v1_bl[faces].mean(axis=1)
+    head_t = (z_max - fc[:, 2]) < 0.28
+    total_inv = int((ratios <= 0.0).sum())
+    head_inv = int(((ratios <= 0.0) & head_t).sum())
+
+    # Load front reference maps at work_res
+    rgb_full = np.asarray(Image.open(front_photo_path).convert("RGB"), dtype=np.uint8)
+    m_full = np.asarray(Image.open(front_mask_path).convert("L"), dtype=np.uint8) > 127
+    rh, rw = rgb_full.shape[:2]
+    sc = float(work_res) / float(max(rh, rw))
+    w, h = max(256, int(round(rw * sc))), max(256, int(round(rh * sc)))
+    mask = cv2.resize(m_full.astype(np.uint8) * 255, (w, h), interpolation=cv2.INTER_NEAREST) > 127
+    cam = CameraModel.from_orbit_dict(dict(front_camera), width=w, height=h)
+    n_rgb = cv2.resize(
+        np.asarray(Image.open(front_normal_path).convert("RGB"), dtype=np.uint8),
+        (w, h),
+        interpolation=cv2.INTER_AREA,
+    )
+    n_cam, _, _ = auto_orient_normal_map(decode_normal_map(n_rgb, blur_sigma=0.20), v1_bl, faces, cam, mask)
+
+    # 2. Full-scene Front rasterization (Body + Eyes + Teeth + Tongue — ZERO exclusions!)
+    body_tb, body_z = rasterize_triangle_id_and_depth(v1_bl, faces, cam)
+    vn_body = compute_vertex_normals(v1_bl, faces)
+    scene_z = body_z.copy()
+    scene_n = np.zeros((h, w, 3), dtype=np.float32)
+    scene_hit = body_tb >= 0
+    ys_b, xs_b = np.nonzero(scene_hit)
+    if len(xs_b) > 0:
+        tv = faces[body_tb[ys_b, xs_b]]
+        nw = unit_vectors(vn_body[tv[:, 0]] + vn_body[tv[:, 1]] + vn_body[tv[:, 2]])
+        scene_n[ys_b, xs_b] = unit_vectors(cam.world_normals_to_cam(nw)).astype(np.float32)
+
+    teeth_exposed_px = 0
+    part_vis_px: dict[str, int] = {}
+    for pname, geom in s1.geometry.items():
+        if pname == "Body":
+            continue
+        pv_bl = gnm_yup_to_blender_zup_np(np.asarray(geom.vertices, dtype=np.float64))
+        pf = np.asarray(geom.faces, dtype=np.int32)
+        if len(pf) == 0:
+            continue
+        ptb, pz = rasterize_triangle_id_and_depth(pv_bl, pf, cam)
+        in_front = (ptb >= 0) & (pz < scene_z - 0.00015)
+        cnt = int(in_front.sum())
+        part_vis_px[pname] = cnt
+        if any(k in pname.lower() for k in ("teeth", "tongue")):
+            teeth_exposed_px += cnt
+        if cnt > 0:
+            pvn = compute_vertex_normals(pv_bl, pf)
+            py, px = np.nonzero(in_front)
+            ptv = pf[ptb[py, px]]
+            pnw = unit_vectors(pvn[ptv[:, 0]] + pvn[ptv[:, 1]] + pvn[ptv[:, 2]])
+            scene_n[py, px] = unit_vectors(cam.world_normals_to_cam(pnw)).astype(np.float32)
+            scene_z[py, px] = pz[py, px]
+            scene_hit[py, px] = True
+
+    # 3. Eyeball-vs-exterior-eyelid penetration check
+    adapter = GNMBodyAdapter(DEFAULT_GNM_BODY_NPZ)
+    skin_mask = adapter.vertex_groups["skin"] > 0.5
+    n_l0 = int(skin_mask.sum())
+    skin_vidx = np.flatnonzero(skin_mask).astype(np.int32)
+    ext_l0 = adapter.vertex_groups["skin_exterior"][skin_vidx] > 0.85
+    v1_l0_bl = v1_bl[:n_l0]
+    eyeball_clip_verts = 0
+    for pname in ("EyeLeft", "EyeRight"):
+        if pname not in s1.geometry:
+            continue
+        e_pts = gnm_yup_to_blender_zup_np(np.asarray(s1.geometry[pname].vertices, dtype=np.float64))
+        A = np.column_stack([2.0 * e_pts, np.ones(len(e_pts))])
+        sol, _, _, _ = np.linalg.lstsq(A, np.einsum("ij,ij->i", e_pts, e_pts), rcond=None)
+        center = sol[:3]
+        rad = float(np.sqrt(max(1e-6, float(sol[3] + np.dot(center, center)))))
+        if not (0.008 <= rad <= 0.015):
+            continue
+        d = np.linalg.norm(v1_l0_bl - center[None, :], axis=1)
+        # Exterior anterior eyelid skin strictly inside the eyeball globe (beyond 0.1 mm tolerance)
+        clipped = ext_l0 & (v1_l0_bl[:, 1] < center[1] + 0.001) & (d < rad - 0.0001)
+        eyeball_clip_verts += int(clipped.sum())
+
+    # 4. GLR 534 facial landmark 2D alignment on Front
+    glr_med_mm = 0.0
+    glr_p90_mm = 0.0
+    glr_regions: dict[str, float] = {}
+    ys_f, xs_f = np.nonzero(m_full)
+    if len(xs_f) > 200:
+        fy0, fy1, fx0, fx1 = int(ys_f.min()), int(ys_f.max()), int(xs_f.min()), int(xs_f.max())
+        fbh = max(1, fy1 - fy0)
+        fcx = 0.5 * (fx0 + fx1)
+        cy0, cy1 = max(0, int(round(fy0 - 0.03 * fbh))), min(rh, int(round(fy0 + 0.22 * fbh)))
+        hw_c = int(round(0.14 * fbh))
+        cx0, cx1 = max(0, int(round(fcx - hw_c))), min(rw, int(round(fcx + hw_c)))
+        coords, _, _ = detect_glr_landmarks(rgb_full[cy0:cy1, cx0:cx1], preset="vit_large")
+        if coords is not None:
+            glr_slots, body_lidx = _build_glr_to_body_index_map(adapter, "vit_large")
+            full_to_skin = np.full(adapter.num_vertices, -1, dtype=np.int32)
+            full_to_skin[skin_vidx] = np.arange(n_l0, dtype=np.int32)
+            skin_lidx = full_to_skin[body_lidx]
+            ok_lm = skin_lidx >= 0
+            glr_slots, skin_lidx = glr_slots[ok_lm], skin_lidx[ok_lm]
+            c_m = coords[glr_slots].astype(np.float64)
+            c_m[:, 0] = (c_m[:, 0] + cx0) * (w / float(rw))
+            c_m[:, 1] = (c_m[:, 1] + cy0) * (h / float(rh))
+            uv_p, _ = cam.project(v1_l0_bl[skin_lidx])
+            ppm = cam.px_per_m_ortho if cam.camera_mode == "ortho" else (cam.fx / max(0.5, float(np.median(np.linalg.norm(v1_l0_bl[skin_lidx] - cam.cam_pos[None, :], axis=1)))))
+            err_mm = np.linalg.norm(c_m - uv_p, axis=1) / max(1e-4, ppm) * 1000.0
+            glr_med_mm = float(np.median(err_mm))
+            glr_p90_mm = float(np.percentile(err_mm, 90))
+            for gkey in ("left_orbital_region", "right_orbital_region", "upper_lip_region", "lower_lip_region", "ears"):
+                if gkey in adapter.vertex_groups:
+                    gm = adapter.vertex_groups[gkey][skin_vidx][skin_lidx] > 0.5
+                    if gm.any():
+                        glr_regions[gkey] = round(float(np.median(err_mm[gm])), 2)
+
+    # 5. Whole-body + per-subregion Front IoU and tail normal error
+    front_iou = float((scene_hit & mask).sum()) / max(1, int((scene_hit | mask).sum()))
+    spill_px = int((scene_hit & (~mask)).sum())
+    valid = scene_hit & mask
+    err_deg = np.full((h, w), np.nan, dtype=np.float32)
+    if valid.any():
+        dots = np.clip(np.sum(scene_n[valid] * n_cam[valid], axis=1), -1.0, 1.0)
+        err_deg[valid] = np.rad2deg(np.arccos(dots))
+
+    def _stats(arr: np.ndarray) -> dict[str, float]:
+        v = arr[np.isfinite(arr)]
+        if len(v) == 0:
+            return {"med": 0.0, "p90": 0.0, "p95": 0.0, "pct_gt_20": 0.0, "pct_gt_30": 0.0}
+        return {
+            "med": round(float(np.median(v)), 2),
+            "p90": round(float(np.percentile(v, 90)), 2),
+            "p95": round(float(np.percentile(v, 95)), 2),
+            "pct_gt_20": round(float((v > 20.0).mean() * 100.0), 2),
+            "pct_gt_30": round(float((v > 30.0).mean() * 100.0), 2),
+        }
+
+    ym, xm = np.nonzero(mask)
+    y0m, y1m = int(ym.min()), int(ym.max())
+    hm = max(1, y1m - y0m)
+    cxm = 0.5 * (float(xm.min()) + float(xm.max()))
+
+    def _box(yf0: float, yf1: float, xw_frac: float, x_off_frac: float = 0.0) -> np.ndarray:
+        r0 = max(0, int(round(y0m + yf0 * hm)))
+        r1 = min(h, int(round(y0m + yf1 * hm)))
+        c0 = max(0, int(round(cxm + (x_off_frac - xw_frac) * hm)))
+        c1 = min(w, int(round(cxm + (x_off_frac + xw_frac) * hm)))
+        return err_deg[r0:r1, c0:c1]
+
+    body_st = _stats(err_deg)
+    head_st = _stats(_box(0.00, 0.165, 0.11))
+    sub_regions = {
+        "head": head_st,
+        "eyes": _stats(_box(0.055, 0.082, 0.065)),
+        "nose": _stats(_box(0.078, 0.105, 0.035)),
+        "lips": _stats(_box(0.105, 0.128, 0.045)),
+        "chin_jaw": _stats(_box(0.125, 0.160, 0.065)),
+        "ears": _stats(np.concatenate([_box(0.065, 0.115, 0.025, -0.062).ravel(), _box(0.065, 0.115, 0.025, +0.062).ravel()])),
+        "torso": _stats(_box(0.18, 0.52, 0.18)),
+        "knees": _stats(_box(0.68, 0.80, 0.14)),
+    }
+
+    checks = [
+        ("total_inverted_tris", total_inv, f"<= {int(tgt['max_total_inverted_tris'])}", total_inv <= tgt["max_total_inverted_tris"]),
+        ("head_inverted_tris", head_inv, f"<= {int(tgt['max_head_inverted_tris'])}", head_inv <= tgt["max_head_inverted_tris"]),
+        ("teeth_exposed_px", teeth_exposed_px, f"<= {int(tgt['max_teeth_exposed_px'])}", teeth_exposed_px <= tgt["max_teeth_exposed_px"]),
+        ("eyeball_lid_clip_verts", eyeball_clip_verts, f"<= {int(tgt['max_eyeball_lid_clip_verts'])}", eyeball_clip_verts <= tgt["max_eyeball_lid_clip_verts"]),
+        ("glr_front_med_mm", round(glr_med_mm, 2), f"<= {tgt['max_glr_front_med_mm']}", glr_med_mm <= tgt["max_glr_front_med_mm"]),
+        ("glr_front_p90_mm", round(glr_p90_mm, 2), f"<= {tgt['max_glr_front_p90_mm']}", glr_p90_mm <= tgt["max_glr_front_p90_mm"]),
+        ("front_iou", round(front_iou, 4), f">= {tgt['min_front_iou']}", front_iou >= tgt["min_front_iou"]),
+        ("body_normal_med_deg", body_st["med"], f"<= {tgt['max_body_normal_med_deg']}", body_st["med"] <= tgt["max_body_normal_med_deg"]),
+        ("body_normal_p95_deg", body_st["p95"], f"<= {tgt['max_body_normal_p95_deg']}", body_st["p95"] <= tgt["max_body_normal_p95_deg"]),
+        ("body_pct_gt_30deg", body_st["pct_gt_30"], f"<= {tgt['max_body_pct_gt_30deg']}", body_st["pct_gt_30"] <= tgt["max_body_pct_gt_30deg"]),
+        ("head_normal_med_deg", head_st["med"], f"<= {tgt['max_head_normal_med_deg']}", head_st["med"] <= tgt["max_head_normal_med_deg"]),
+        ("head_normal_p90_deg", head_st["p90"], f"<= {tgt['max_head_normal_p90_deg']}", head_st["p90"] <= tgt["max_head_normal_p90_deg"]),
+        ("head_pct_gt_30deg", head_st["pct_gt_30"], f"<= {tgt['max_head_pct_gt_30deg']}", head_st["pct_gt_30"] <= tgt["max_head_pct_gt_30deg"]),
+        ("lips_pct_gt_30deg", sub_regions["lips"]["pct_gt_30"], f"<= {tgt['max_lips_pct_gt_30deg']}", sub_regions["lips"]["pct_gt_30"] <= tgt["max_lips_pct_gt_30deg"]),
+        ("chin_pct_gt_30deg", sub_regions["chin_jaw"]["pct_gt_30"], f"<= {tgt['max_chin_pct_gt_30deg']}", sub_regions["chin_jaw"]["pct_gt_30"] <= tgt["max_chin_pct_gt_30deg"]),
+    ]
+    failed = [f"{name}={val} (target {rule})" for name, val, rule, ok in checks if not ok]
+
+    return {
+        "passed": len(failed) == 0,
+        "failed_checks": failed,
+        "checks": [{"name": n, "value": v, "target": r, "passed": bool(ok)} for n, v, r, ok in checks],
+        "mesh_integrity": {
+            "total_inverted_tris": total_inv,
+            "head_inverted_tris": head_inv,
+            "min_area_ratio": round(float(ratios.min()), 4),
+            "head_min_area_ratio": round(float(ratios[head_t].min()), 4) if head_t.any() else 1.0,
+        },
+        "anatomy_clearance": {
+            "teeth_exposed_px": teeth_exposed_px,
+            "eyeball_lid_clip_verts": eyeball_clip_verts,
+            "part_visible_px": part_vis_px,
+        },
+        "glr_alignment_mm": {
+            "med": round(glr_med_mm, 2),
+            "p90": round(glr_p90_mm, 2),
+            "regions": glr_regions,
+        },
+        "front_silhouette": {"iou": round(front_iou, 5), "spill_px": spill_px},
+        "body_normal": body_st,
+        "regions": sub_regions,
+    }

@@ -184,8 +184,55 @@ const glossClayMaterial = new THREE.MeshPhysicalMaterial({
   clearcoatRoughness: 0.22,
 });
 
-const normalMaterial = new THREE.MeshNormalMaterial({
-  flatShading: false,
+// Direct GPU On-Sculpt Error Map shader (0°..35° normal angular error + silhouette spill painted onto 3D mesh!)
+const texLoader = new THREE.TextureLoader();
+const dummyWhiteTex = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+dummyWhiteTex.needsUpdate = true;
+
+const errorUniforms = {
+  uRefNormalTex: { value: dummyWhiteTex },
+  uRefMaskTex: { value: dummyWhiteTex },
+  uHasNormal: { value: 0.0 },
+  uHasMask: { value: 0.0 },
+  uBaseTarget: { value: new THREE.Vector3() },
+  uRefRight: { value: new THREE.Vector3(1, 0, 0) },
+  uRefUp: { value: new THREE.Vector3(0, 1, 0) },
+  uRefBack: { value: new THREE.Vector3(0, 0, 1) },
+  uRefWorldW: { value: 1.3 },
+  uRefWorldH: { value: 1.95 },
+  uIsOrtho: { value: 1.0 },
+  uCamDist: { value: 4.0 },
+  uNormalSign: { value: new THREE.Vector2(-1.0, 1.0) },
+};
+
+const normalMaterial = new THREE.ShaderMaterial({
+  uniforms: {
+    uNormalSign: errorUniforms.uNormalSign,
+  },
+  vertexShader: `
+    #include <common>
+    #include <morphtarget_pars_vertex>
+    varying vec3 vViewNorm;
+    void main() {
+      #include <beginnormal_vertex>
+      #include <morphnormal_vertex>
+      #include <begin_vertex>
+      #include <morphtarget_vertex>
+      vViewNorm = normalize(normalMatrix * objectNormal);
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(transformed, 1.0);
+    }
+  `,
+  fragmentShader: `
+    uniform vec2 uNormalSign;
+    varying vec3 vViewNorm;
+    void main() {
+      vec3 n = normalize(vViewNorm);
+      // Match the loaded Reference Normal map's (X, Y) axis convention so identical
+      // surfaces show identical RGB colors side by side in Reference vs 3D Normals!
+      vec3 vis = vec3(n.x * uNormalSign.x, n.y * uNormalSign.y, n.z);
+      gl_FragColor = vec4(clamp(vis * 0.5 + 0.5, 0.0, 1.0), 1.0);
+    }
+  `,
 });
 
 const depthUniforms = {
@@ -223,27 +270,6 @@ const vertexColorMaterial = new THREE.MeshStandardMaterial({
   roughness: 0.50,
   metalness: 0.02,
 });
-
-// Direct GPU On-Sculpt Error Map shader (0°..35° normal angular error + silhouette spill painted onto 3D mesh!)
-const texLoader = new THREE.TextureLoader();
-const dummyWhiteTex = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
-dummyWhiteTex.needsUpdate = true;
-
-const errorUniforms = {
-  uRefNormalTex: { value: dummyWhiteTex },
-  uRefMaskTex: { value: dummyWhiteTex },
-  uHasNormal: { value: 0.0 },
-  uHasMask: { value: 0.0 },
-  uBaseTarget: { value: new THREE.Vector3() },
-  uRefRight: { value: new THREE.Vector3(1, 0, 0) },
-  uRefUp: { value: new THREE.Vector3(0, 1, 0) },
-  uRefBack: { value: new THREE.Vector3(0, 0, 1) },
-  uRefWorldW: { value: 1.3 },
-  uRefWorldH: { value: 1.95 },
-  uIsOrtho: { value: 1.0 },
-  uCamDist: { value: 4.0 },
-  uNormalSign: { value: new THREE.Vector2(-1.0, 1.0) },
-};
 
 const errorMapMaterial = new THREE.ShaderMaterial({
   uniforms: errorUniforms,
@@ -765,7 +791,7 @@ function applySculptMaterial() {
   for (const m of state.sculptMeshes) {
     m.material = mat;
   }
-  if (state.sculptMode === 'error') {
+  if (state.sculptMode === 'error' || state.sculptMode === 'normal') {
     refreshErrorMapUniforms();
   } else if (state.sculptMode === 'delta') {
     recomputeStageDeltaColors();

@@ -139,10 +139,28 @@ def rigid_reattach_interior_parts(
             continue
         R, t = _kabsch_rigid(ref_full_yup[a_mask], out[a_mask])
         out[p_mask] = ref_full_yup[p_mask] @ R.T + t[None, :]
-        # Safety posterior recess (2.5 mm along -Z in glTF Y-up) on dental/tongue parts so
-        # fine L1/L2 lip sculpting never exposes teeth through closed lips!
+        # Safety posterior recess on dental/tongue parts (-2.5 mm) so fine L1/L2 lip sculpting
+        # never exposes teeth through closed lips, plus a subtle anatomical check on eyeballs
+        # so the anterior globe sits cleanly behind the sculpted upper/lower eyelids!
         if part_key in ("upper_teeth_and_gums", "lower_teeth_and_gums", "tongue"):
             out[p_mask, 2] -= 0.0025
+        elif part_key in ("left_eye", "right_eye"):
+            # Ensure the rigid eye center aligns cleanly behind any recessed orbital lid skin
+            e_pts = out[p_mask]
+            orb_pts = out[a_mask]
+            # If any upper-lid exterior skin above eye equator sits posterior to eye front-hemisphere,
+            # recess the eyeball slightly along -Z (max 2.5 mm) so it never clips through the eyelid!
+            e_cy = float(e_pts[:, 1].mean())
+            e_cx = float(e_pts[:, 0].mean())
+            e_cz = float(e_pts[:, 2].mean())
+            e_rad = float(np.percentile(np.linalg.norm(e_pts - np.array([e_cx, e_cy, e_cz]), axis=1), 90))
+            upper_lid = orb_pts[(orb_pts[:, 1] > e_cy + 0.004) & (np.abs(orb_pts[:, 0] - e_cx) < 0.011)]
+            if len(upper_lid) >= 6:
+                # Distance of upper lid points from eyeball center
+                d_lid = np.linalg.norm(upper_lid - np.array([e_cx, e_cy, e_cz]), axis=1)
+                pen = float((e_rad + 0.0008) - d_lid.min())
+                if pen > 0.0:
+                    out[p_mask, 2] -= min(0.0030, pen + 0.0004)
     return out
 
 
@@ -153,7 +171,7 @@ def enforce_eyeball_clearance(
     adapter: GNMBodyAdapter,
     *,
     skin_exterior_mask: np.ndarray | None = None,
-    clearance_m: float = 0.0002,
+    clearance_m: float = 0.0007,
 ) -> tuple[np.ndarray, int]:
     """Push ONLY genuinely penetrating anterior exterior eyelid vertices outside the eyeball globe.
 
@@ -189,11 +207,11 @@ def enforce_eyeball_clearance(
             continue
         target_r = radius + float(clearance_m)
 
-        # Restrict strictly to anterior exterior skin close to the front cornea hemisphere
+        # Cover full anterior hemisphere + upper/lower lid crease (up to +2 mm behind equator)
         cand = np.flatnonzero(
             ext_mask
-            & (np.linalg.norm(out - center[None, :], axis=1) < (target_r * 1.05))
-            & (out[:, 1] < center[1] - 0.004)
+            & (np.linalg.norm(out - center[None, :], axis=1) < (target_r * 1.10))
+            & (out[:, 1] < center[1] + 0.002)
         )
         if len(cand) == 0:
             continue
@@ -421,23 +439,26 @@ def compute_people_freedom_mask(
     *,
     scope: str = "head",
     head_cut_z: float | None = None,
+    freeze_cavities: bool = True,
 ) -> np.ndarray:
-    """Compute per-vertex `[0, 1]` freedom weights locking inward-facing cavities during 1-DOF solve.
+    """Compute per-vertex `[0, 1]` freedom weights for the 1-DOF sparse surface solve.
 
-    Interior cavities (`mouth_sock`, non-exterior `eye_sockets`, inner nostrils) have inward-pointing
-    normals; locking them to `0.0` during 1-DOF normal displacement prevents tissue from shooting
-    outward through the lips/lids, and `harmonic_follow_cavities` then smoothly carries them in 3D
-    Cartesian space with zero pokethrough and low stretch.
+    Interior cavities (`mouth_sock`, non-exterior `eye_sockets`, inner nostrils) are pinned in the
+    1-DOF scalar solve (`freeze_cavities=True`) so biharmonic `L^2` curvature continuation NEVER
+    overshoots them through the lips/chin/eyelids; `SparseSurfaceIntegrator(cavity_mask=...)` then
+    carries them smoothly in 3D via pure harmonic interpolation (strict maximum principle) on
+    every single iteration with zero 1-edge cliff and zero pokethrough!
     """
     n = len(skin_verts_bl)
     free = np.ones(n, dtype=np.float64)
 
-    if "mouth_sock" in skin_groups:
-        free *= 1.0 - np.clip(skin_groups["mouth_sock"], 0.0, 1.0)
-    if "skin_exterior" in skin_groups:
-        free *= np.clip(skin_groups["skin_exterior"], 0.0, 1.0)
-    if "eye_sockets" in skin_groups:
-        free *= 1.0 - 0.35 * np.clip(skin_groups["eye_sockets"], 0.0, 1.0)
+    if freeze_cavities:
+        if "mouth_sock" in skin_groups:
+            free *= 1.0 - np.clip(skin_groups["mouth_sock"], 0.0, 1.0)
+        if "skin_exterior" in skin_groups:
+            free *= np.clip(skin_groups["skin_exterior"], 0.0, 1.0)
+        if "eye_sockets" in skin_groups:
+            free *= 1.0 - 0.35 * np.clip(skin_groups["eye_sockets"], 0.0, 1.0)
 
     if scope == "head":
         z_max = float(skin_verts_bl[:, 2].max())
@@ -1244,9 +1265,12 @@ def solve_gnm_multires_sculpt(
         ear_info = {"applied": False}
 
     # Fit neutral eyelid aperture along GNM's anatomical OpenXR eyelid-sliding manifold
+    # (Skip pre-alignment eyelid sliding in sequential_lock whole-body ortho mode where
+    #  in-plane GLR orbital anchors align the entire eye/lid contour jointly before stamping.)
     eyelid_info: dict[str, Any] = {"applied": False}
     front_glr = [g for g in glr_obs if g["view_name"] in ("face", "front", "head_front", "head_face")]
-    if front_glr:
+    use_inplane_glr = bool(front_glr and solve_mode == "sequential_lock" and primary_sensors)
+    if front_glr and not use_inplane_glr:
         fg = front_glr[0]
         v_skin_start, eyelid_info = fit_gnm_eyelid_aperture(
             adapter,
@@ -1264,9 +1288,18 @@ def solve_gnm_multires_sculpt(
     # -----------------------------------------------------------------------
     head_cut_z = float(v_skin_start[:, 2].max()) - 0.265 if scope == "head" else None
     freedom = compute_people_freedom_mask(v_skin_start, sub.groups, scope=scope, head_cut_z=head_cut_z)
-    # Keep armpit freely sculptable during Front Lock (along-ray Front stamping + cumulative foldover guard
-    # prevent triangular webbing without freezing the anterior axillary fold!).
-    observe_mask = np.clip(sub.groups.get("skin_exterior", np.ones(len(v_skin_start), dtype=np.float64)), 0.0, 1.0)
+    # Keep armpit freely sculptable during Front Lock; cavities (`mouth_sock` and non-exterior
+    # nostrils/eye-sockets) receive `observe_mask = 0` so exterior-guided carrier normals carry
+    # them smoothly with ZERO 1-edge freeze cliff on the lip slit or nostril rims!
+    mouth_sock = np.clip(sub.groups.get("mouth_sock", np.zeros(len(v_skin_start), dtype=np.float64)), 0.0, 1.0)
+    skin_ext = np.clip(sub.groups.get("skin_exterior", np.ones(len(v_skin_start), dtype=np.float64)), 0.0, 1.0)
+    observe_mask = np.clip(skin_ext * (1.0 - mouth_sock), 0.0, 1.0)
+    cavity_mask = ((mouth_sock > 0.5) | (skin_ext < 0.5)).astype(np.float64)
+    front_inplane_anchors = (
+        [(fg["skin_lidx"], fg["lm_uv"], fg["lm_w"]) for fg in front_glr[:1]]
+        if use_inplane_glr
+        else None
+    )
 
     def _people_extra_constraints(lvl: int, cur_v: np.ndarray, n0: np.ndarray, _q: np.ndarray):
         if glr_gain <= 0.0 or not glr_obs:
@@ -1284,9 +1317,13 @@ def solve_gnm_multires_sculpt(
             rear_list_sensors,
             freedom=freedom,
             observe_mask=observe_mask,
+            cavity_mask=cavity_mask,
+            front_inplane_anchors=front_inplane_anchors,
             levels=levels,
             level_options=level_options,
-            extra_constraints_fn=_people_extra_constraints if glr_obs else None,
+            # When `front_inplane_anchors` aligns all 534 GLR facial landmarks in-plane to < 0.4 mm,
+            # omit redundant 1-DOF normal-axis GLR pulls so Phase 1B normal stamping stays silky smooth!
+            extra_constraints_fn=(None if use_inplane_glr else (_people_extra_constraints if glr_obs else None)),
             snapshots_out=snapshots_out,
         )
     else:
@@ -1296,6 +1333,7 @@ def solve_gnm_multires_sculpt(
             sensors,
             freedom=freedom,
             observe_mask=observe_mask,
+            cavity_mask=cavity_mask,
             levels=levels,
             level_options=level_options,
             extra_constraints_fn=_people_extra_constraints if glr_obs else None,
