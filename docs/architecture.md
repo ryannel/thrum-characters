@@ -8,9 +8,9 @@ This document is the technical contract implementing [vision.md](../vision.md) f
 
 Following [vision.md](../vision.md) §3 (*"One shared backbone, specialist craft per asset class — proven on people first"*), `thrum_pipeline/` separates **asset-agnostic surface craft** from **human-specific anatomy**:
 
-- **Generic Surface Backbone (works on a house, car, prop, creature, or human):**
+- **Generic Surface Backbone (works on a house, car, prop, creature, or human):** *(See [docs/sculpt-architecture.md](sculpt-architecture.md) for the full two-layer multi-level `spsolve` + `Armature → Multires` technical contract.)*
   - Calibrated multi-view cameras (telephoto/orthographic and pinhole) and exact foreground SDF / normal / relative-depth decoding (`thrum_pipeline/sculpt/normal_depth.py`).
-  - Direct sparse Gauss-Newton (`spsolve`) surface refinement lifted from our proven Dec 18 POC (`archive/dec18-head-poc`, `pipeline/multifit.py`): 1-DOF surface-normal vertex motion, linear Poisson edge-normal tangency `(v_a - v_h) · n_obs = 0`, sub-pixel contour SDF, and IRLS-calibrated depth — requiring **zero human landmarks** inside the core solver (only any rough starting topology).
+  - Progressive multi-level sparse normal-offset surface refinement (`thrum_pipeline/sculpt/sparse_multires.py` + `thrum_pipeline/sculpt/multires_transfer.py`) unifying our Dec 18–24 proven methods (`proof/98-sculpt`, `proof/100-cast`): 1-DOF smooth-carrier normal motion, linear Poisson edge-normal tangency, sub-pixel contour SDF, IRLS-calibrated depth, oriented-area backtracking, and exact Catmull-Clark quad-UV transfer onto Blender's `Armature → Multires` stack — requiring **zero human landmarks** inside the core solver.
   - **Sculpt Fidelity Test Suite** (`thrum_pipeline/verify/sculpt_fidelity/`): asset-agnostic sub-pixel contour error (`mm`), camera-space normal error (`°` + per-pixel error heatmap), calibrated depth error (`mm`), mesh health (`0` inverted triangles, `max_stretch`, reload parity), and held-out camera / 3D ground-truth checks.
   - Interactive multi-stage **Sculpt Inspector** (`web/sculpt.html`) and portable multi-LOD glTF + **Thrum** runtime packager (`thrum_pipeline/export/`).
 - **People Specialist Fork (our current production focus):**
