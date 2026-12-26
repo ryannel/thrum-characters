@@ -45,28 +45,27 @@ Optional secondary tools remain outside the core until they beat our working bas
 
 ---
 
-## M1 — Hero Ceiling (Completed — Mara GNM Body v4 Hero)
-Completed and archived in `spikes/m1-hero/` (`mara_m1.glb` SHA-256 `384dd48f...`, `39.80 MiB`, `89` 1-segment deform joints, `90` Body morphs, `0/0` Khronos errors/warnings, Blender↔Three.js `p99 = 0.0000075 mm` / `peak = 0.000022 mm`, `13/13` Godot 4.8 `custom_aabb`, `1.006%` seated volume loss, `0/0` crossings/inversions across all 584 frames of `Arrival` + `Signal`, `0.000 mm` lower-teeth rigidity).
-- **Verified Exit Evidence:**
-  1. Uninterrupted `Arrival` take (`Seated → Rise → Stride → Blink → Eye contact → FF/OO/MM/AA+tongue → Smile → Release`) rendered from reloaded GLB under all 4 lights (`midday_sun`, `overcast`, `raking`, `dim_warm`) in `workspace/m1-hero/hero_lighting.png`, fusing Stage 2 `GNM Prediction`, Stage 5 delit photographic skin/eyes, Stage 4 OpenXR speech/blink/gaze, and smoothed draped knit+trousers (`layer_index`/`coupling_mode` passing `audit_runtime_package` with `reasons == []`).
-  2. Neutral sculpt edit propagation (`+5 mm` deltoid + `+3 mm` cheek/temple/hip) automatically updated 251 hair pins (`0.000154 mm` max error) and both garment cages (`0.000008 mm` clearance drift) with `0` crossings across bind + 20 reloaded poses.
-  3. Multi-LOD clean-project package (`workspace/m3-release/mara/{lod0,lod1,lod2}.glb` = `39.80 / 22.60 / 6.68 MiB`) passed isolated clean-project reload in Blender, Three.js, Khronos Validator, and Godot 4.8 (`reasons == []`).
+## M1 — Hero Ceiling (Reopened — Visual Realism & POC Floor Gate)
+> **Status:** Rig, animation, multi-LOD, reload, and crossing plumbing verified in `spikes/m1-hero/` (`mara_m1.glb` SHA-256 `384dd48f...`, `89` 1-segment deform joints, `0/0` Khronos errors/warnings, Blender↔Three.js `p99 = 0.0000075 mm`, `13/13` Godot 4.8 `custom_aabb`, `0/0` crossings across 584 frames). **Reopened under Visual Realism Veto:** failed human visual inspection and `thrum_pipeline/verify/likeness/` against the earlier POC head floor (`web/public/characters/mara/lod0.glb`).
+- **Measured Gaps Blocking M1 Sign-Off (`workspace/likeness-audit/floor_comparison_mara.json`):**
+  1. **Face UV Texel Density:** `2.15 px/mm` (single shared `2048²` body atlas sampled per-vertex at `~67×67`) vs. POC floor `7.09 px/mm` (`3072²` dedicated face atlas). Must upgrade to dedicated per-texel `HeadSkin` (`4096²` / `>= 4.5 px/mm`) + `BodySkin` (`2048²`) baking with photometric normal/roughness/pore micro-detail.
+  2. **Multi-View Likeness & Ears:** Front `GLR vit_large` 729-landmark error `2.43 mm` (vs. POC `1.20 mm`), cheek/jaw puffiness (`+16.6 mm` / `+9.6 mm`), oblique silhouette `IoU = 0.685` / `p90 = 26.95%H` (vs. POC `0.903` / `4.59%H`), and washed-out ears (`profile_ear_relief_ratio = 0.301` vs. POC `0.733`). Must replace single-view PCA average with progressive ray-locked multi-view head+body fitting (with calibrated wiggle room).
+  3. **Hair, Facial Hair & Draped Cloth:** Must replace procedural tube hair cards, painted-on stubble, and Python-cylinder garments with real strand/layered-card grooms, 3D facial hair, and patterned/simulated draped cloth.
+- **Verified Plumbing Retained:**
+  1. Neutral sculpt edit propagation (`+5 mm` deltoid + `+3 mm` cheek/temple/hip) automatically updated 251 hair pins (`0.000154 mm` max error) and garment cages (`0.000008 mm` clearance drift) with `0` crossings.
+  2. Clean-project reload in Blender, Three.js, Khronos Validator, and Godot 4.8.
 
-## M2 — Transfer (Completed — Frozen Cast Transfer Across 3 Contrasting Dev Characters)
-Completed and archived in `spikes/m2-transfer/` (frozen builder SHA-256 `ac2e2a54...`) across **`mara` (1.640 m female)**, **`ivar` (1.790 m older fair male)**, and **`arun` (1.740 m South Asian male)** plus a **Mara-to-Ivar cross-character wardrobe swap**, with zero per-character corrective sculpting and zero holdout access (`sanaa`, `lev` untouched):
-- **Verified Exit Evidence:**
-  1. All 4 builds (`mara_m2.glb`, `ivar_m2.glb`, `arun_m2.glb`, `ivar_swapped.glb`) passed 4/4 automated gates (`audit_blend_file`, `audit_runtime_package` with `reasons == []`, `audit_godot_bounds` `13/13`, `deformation.json` across all 584 frames with `0/0` crossings/inversions, `0.000 mm` lower-teeth rigidity, `< 1.0%` seated volume loss, Blender↔Three.js reload peak `0.000015 mm`).
-  2. Binary swap proof confirmed `364` non-clothing animation channels, joints, inverse binds, and body morphs remained bit-identical when refitting Mara's sleeveless knit + cropped trousers onto Ivar's `413.5 mm` male shoulder frame (`0/0` cloth crossings across all 584 frames).
-  3. Full visual inspection of `workspace/m2-full/m2_full_cast_sheet.png` and `workspace/m2-full/wardrobe_swap/swap_comparison.png` confirmed distinct identities, male/female proportions, blinks, speech/tongue articulation, and zero clipping.
+## M2 — Transfer (Reopened — Blocked on M1 Visual Realism Recovery)
+> **Status:** Transfer plumbing and cross-character wardrobe swap verified in `spikes/m2-transfer/` across `mara`, `ivar`, `arun`, and `ivar_swapped` (4/4 automated rig/reload/crossing gates green, `0/0` crossings across 584 frames, `sanaa`/`lev` untouched). **Reopened:** must re-run the upgraded M1 visual pipeline (ray-locked fitting + per-texel 4K `HeadSkin` + real hair/beard + draped cloth) frozen across `mara`, `ivar`, and `arun` and clear `thrum_pipeline/verify/likeness/` + visual veto on all 3 dev characters.
 
-## M3 — Production Portability (Completed — Multi-LOD Clean-Project Packages & Edit Propagation)
-Completed in `thrum_pipeline/export/lod_packager.py`, `thrum_pipeline/verify/package_audit.py`, and `spikes/m1-hero/edit.py`:
+## M3 — Production Portability (Plumbing Verified — Final Package Pending M1/M2 Visual Recovery)
+Verified in `thrum_pipeline/export/lod_packager.py`, `thrum_pipeline/verify/package_audit.py`, and `thrum_pipeline/verify/likeness/`:
 - **Verified Exit Evidence:**
-  1. **Clean-project multi-LOD verification:** All 12 exported LOD GLBs (`lod0`/`lod1`/`lod2` across `mara`, `ivar`, `arun`, and `ivar_swapped`, plus `workspace/m3-release/mara/` = `39.80 / 22.60 / 6.68 MiB`) passed isolated clean-project reload in Blender, Three.js, Khronos Validator (`0/0`), and Godot 4.8 (`13/13` `custom_aabb`), alongside validated `asset.json`, `provenance.json`, `garment_physics.json`, `soft_tissue.json`, and 32-bit `hair_roots.npz`.
-  2. **Post-wardrobe neutral edit propagation:** Proven in `spikes/m1-hero/edit.py` (`+5 mm` deltoid + `+3 mm` cheek/temple/hip clay edit propagated cleanly to 251 hair anchors and both garments with `0` crossings across bind + 20 reloaded poses).
+  1. **Clean-project multi-LOD verification:** `lod0`/`lod1`/`lod2` clean-project reload in Blender, Three.js, Khronos Validator (`0/0`), and Godot 4.8 (`13/13` `custom_aabb`), alongside `asset.json`, `provenance.json`, `garment_physics.json`, `soft_tissue.json`, and 32-bit `hair_roots.npz`.
+  2. **Automated Likeness & Realism Gate:** `thrum_pipeline/verify/likeness/` enforces whole-body + head + ear contour/landmark/relief/sharpness/texel-density checks with pluggable camera pose solving and calibrated wiggle room against the POC anchor floor.
   3. **Thrum engine integration tracking:** 7 engine feature requests (`#6`–`#12`, `TER-001`–`TER-007`) remain tracked on `ryannel/Thrum` and in [docs/thrum-engine-requests.md](thrum-engine-requests.md) for direct Rust runtime cooking once merged.
 
-## M4 — Blind Holdout Proof & Redistribution Readiness (Ready to Unseal on Approval)
+## M4 — Blind Holdout Proof & Redistribution Readiness (Blocked Until M1/M2 Clear Visual Realism + POC Floor)
 **Goal:** Freeze the entire pipeline and prove blind generalisation and clean commercial redistribution.
 - Blind run on sealed **Sanaa**, **Lev**, **2 completely unseen identities**, AND a **reserved unseen dialogue + walk + wardrobe combination**.
 - Uninterrupted hero take rendered in **Thrum (primary Rust engine)** and verified for portability in **Three.js** and **Godot 4.8**, with verified `provenance.json`, recipient commercial grants, and offline replay archives.

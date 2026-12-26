@@ -702,5 +702,104 @@ class TestGNMPipelineAndAppearance(unittest.TestCase):
             )
 
 
+class TestLikenessVerificationSuite(unittest.TestCase):
+    def test_foreground_mask_and_silhouette_contour(self):
+        from thrum_pipeline.verify.likeness import extract_foreground_mask, measure_silhouette_contour
+
+        img = np.full((256, 256, 3), 230, dtype=np.uint8)
+        yy, xx = np.ogrid[:256, :256]
+        circle = (xx - 128) ** 2 + (yy - 128) ** 2 <= 64**2
+        img[circle] = [145, 105, 85]
+        mask = extract_foreground_mask(img)
+        self.assertGreater(float(np.logical_and(mask, circle).sum() / circle.sum()), 0.96)
+
+        perfect = measure_silhouette_contour(circle, circle, reference_height_mm=240.0)
+        self.assertAlmostEqual(perfect["iou"], 1.0, places=4)
+        self.assertAlmostEqual(perfect["contour_p90_mm"], 0.0, places=4)
+
+        shifted = (xx - 140) ** 2 + (yy - 128) ** 2 <= 64**2
+        off = measure_silhouette_contour(circle, shifted, reference_height_mm=240.0)
+        self.assertLess(off["iou"], 0.85)
+        self.assertGreater(off["contour_p90_mm"], 10.0)
+
+    def test_ray_lock_wiggle_room_and_drift_rejection(self):
+        from thrum_pipeline.verify.likeness import evaluate_ray_lock_step
+
+        before = {
+            "front": {"silhouette": {"contour_median_mm": 0.4, "contour_p95_mm": 1.2}},
+            "obliqueLeft": {"silhouette": {"contour_p90_mm": 8.5}},
+        }
+        # Small drift within calibrated wiggle room (<= 1.0 mm med, <= 2.5 mm p95) + real new-view gain passes
+        after_good = {
+            "front": {"silhouette": {"contour_median_mm": 0.9, "contour_p95_mm": 2.4}},
+            "obliqueLeft": {"silhouette": {"contour_p90_mm": 3.2}},
+        }
+        good = evaluate_ray_lock_step(before, after_good, locked_views=["front"], new_view="obliqueLeft")
+        self.assertTrue(good["passed"], good)
+        self.assertGreater(good["new_view_p90_gain"], 5.0)
+
+        # Breaking a locked front view beyond wiggle room (> 1.0 mm med or > 2.5 mm p95) fails
+        after_broken = {
+            "front": {"silhouette": {"contour_median_mm": 2.4, "contour_p95_mm": 5.9}},
+            "obliqueLeft": {"silhouette": {"contour_p90_mm": 2.0}},
+        }
+        broken = evaluate_ray_lock_step(before, after_broken, locked_views=["front"], new_view="obliqueLeft")
+        self.assertFalse(broken["passed"])
+        self.assertGreaterEqual(len(broken["reasons"]), 2)
+
+    def test_compare_against_poc_floor_catches_regression(self):
+        from thrum_pipeline.verify.likeness import compare_against_floor
+
+        poc = {
+            "texel_density": {"face_px_per_mm_median": 7.09},
+            "views": {
+                "front": {
+                    "landmarks": {"overall_shape_median_mm": 1.20},
+                    "ear": {"glr_ear_shape_median_mm": 13.08},
+                    "surface": {"fine_sharpness_ratio_median": 1.10},
+                    "identity": {"perceptual_score": 0.82},
+                }
+            },
+        }
+        good_cand = {
+            "texel_density": {"face_px_per_mm_median": 5.50},
+            "views": {
+                "front": {
+                    "landmarks": {"overall_shape_median_mm": 1.45},
+                    "ear": {"glr_ear_shape_median_mm": 13.20},
+                    "surface": {"fine_sharpness_ratio_median": 1.02},
+                    "identity": {"perceptual_score": 0.80},
+                }
+            },
+        }
+        bad_cand = {
+            "texel_density": {"face_px_per_mm_median": 2.15},
+            "views": {
+                "front": {
+                    "landmarks": {"overall_shape_median_mm": 2.43},
+                    "ear": {"glr_ear_shape_median_mm": 14.50},
+                    "surface": {"fine_sharpness_ratio_median": 0.85},
+                    "identity": {"perceptual_score": 0.71},
+                }
+            },
+        }
+        self.assertTrue(compare_against_floor(good_cand, poc)["passed_poc_floor"])
+        bad_res = compare_against_floor(bad_cand, poc)
+        self.assertFalse(bad_res["passed_poc_floor"])
+        self.assertGreaterEqual(len(bad_res["reasons"]), 3)
+
+    def test_glb_texel_density_distinguishes_poc_and_m2(self):
+        from thrum_pipeline.verify.likeness import measure_glb_texel_density
+
+        poc_glb = ROOT / "web" / "public" / "characters" / "mara" / "lod0.glb"
+        m2_glb = ROOT / "workspace" / "m2-full" / "mara" / "mara_m2.glb"
+        if not (poc_glb.is_file() and m2_glb.is_file()):
+            self.skipTest("Local POC or M2 Mara GLB not present")
+        poc_td = measure_glb_texel_density(poc_glb)
+        m2_td = measure_glb_texel_density(m2_glb)
+        self.assertGreater(poc_td["face_px_per_mm_median"], 6.0)
+        self.assertLess(m2_td["face_px_per_mm_median"], 2.5)
+
+
 if __name__ == "__main__":
     unittest.main()
