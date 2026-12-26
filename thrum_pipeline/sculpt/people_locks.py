@@ -40,6 +40,12 @@ from ..receipts import atomic_write_json
 from ..verify.geometry import evaluate_deformation_gate
 from ..verify.likeness.camera_solve import extract_foreground_mask, solve_orbit_camera_from_silhouette
 from ..verify.likeness.metrics import detect_glr_landmarks
+from .eye_locks import (
+    build_lacrimal_wet_edge_strip,
+    extract_ordered_eyelid_rim,
+    fit_eye_globe_sphere,
+    fit_gnm_eyelid_aperture,
+)
 from .lbs_torch import DifferentiableGNMBody, gnm_yup_to_blender_zup_torch, rodrigues_batch
 from .normal_depth import decode_depth_map, decode_normal_map
 from .ray_lock_solver import (
@@ -411,18 +417,21 @@ def compute_people_freedom_mask(
     scope: str = "head",
     head_cut_z: float | None = None,
 ) -> np.ndarray:
-    """Compute per-vertex `[0, 1]` freedom weights protecting interior oral/socket cavities."""
+    """Compute per-vertex `[0, 1]` freedom weights locking inward-facing cavities during 1-DOF solve.
+
+    Interior cavities (`mouth_sock`, non-exterior `eye_sockets`, inner nostrils) have inward-pointing
+    normals; locking them to `0.0` during 1-DOF normal displacement prevents tissue from shooting
+    outward through the lips/lids, and `harmonic_follow_cavities` then smoothly carries them in 3D
+    Cartesian space with zero pokethrough and low stretch.
+    """
     n = len(skin_verts_bl)
     free = np.ones(n, dtype=np.float64)
 
-    # Always lock interior mouth sock & non-exterior eye sockets so lips/lids stay watertight,
-    # while tapering 2 edge rings smoothly so zero boundary quads stretch at the lip/lid seam.
     if "mouth_sock" in skin_groups:
         free *= 1.0 - np.clip(skin_groups["mouth_sock"], 0.0, 1.0)
     if "skin_exterior" in skin_groups:
         free *= np.clip(skin_groups["skin_exterior"], 0.0, 1.0)
     if "eye_sockets" in skin_groups:
-        # Keep delicate eyelid margin smooth & gently damped so thin lid rims never over-stretch
         free *= 1.0 - 0.35 * np.clip(skin_groups["eye_sockets"], 0.0, 1.0)
 
     if scope == "head":
@@ -439,6 +448,35 @@ def compute_people_freedom_mask(
         free *= 1.0 - 0.55 * smooth_ramp(0.25, 0.85, distal)
 
     return np.clip(free, 0.0, 1.0)
+
+
+def harmonic_follow_cavities(
+    ref_verts: np.ndarray,
+    sculpted_verts: np.ndarray,
+    quads: np.ndarray,
+    interior_mask: np.ndarray,
+) -> np.ndarray:
+    """Carry interior cavity vertices (`mouth_sock`, `eye_sockets`, inner nostrils) smoothly in 3D.
+
+    Solves the 3D discrete harmonic equation `L_ii dV_i = -L_ie dV_e` so interior cavities translate
+    smoothly with the exterior lip/eyelid/nostril boundary without any inward-normal pokethrough
+    or boundary edge stretching!
+    """
+    from .sparse_multires import edge_incidence, solve_spd_linear
+
+    interior = np.asarray(interior_mask, dtype=bool)
+    if not np.any(interior) or np.all(interior):
+        return sculpted_verts.copy()
+    _, _, D = edge_incidence(quads, len(ref_verts))
+    L = (D.T @ D).tocsr()
+    dv = sculpted_verts - ref_verts
+    ext = ~interior
+    L_ii = L[interior, :][:, interior] + sparse.eye(int(interior.sum()), format="csr") * 1e-6
+    rhs = -(L[interior, :][:, ext] @ dv[ext])
+    dv_int = solve_spd_linear(L_ii, rhs)
+    out = sculpted_verts.copy()
+    out[interior] = ref_verts[interior] + dv_int
+    return out
 
 
 def auto_orient_normal_map(
@@ -536,8 +574,9 @@ def export_multires_clay_glb(
     full_verts_yup: np.ndarray,
     *,
     apply_limit_surface: bool = False,
+    include_wet_edge: bool = True,
 ) -> Path:
-    """Export clean bare-clay GLB (glTF Y-up) with Multires skin + rigid eyes/teeth/tongue."""
+    """Export clean bare-clay GLB (glTF Y-up) with Multires skin, wet-edge meniscus, and rigid eyes/teeth."""
     import trimesh
 
     v_skin_bl = catmull_clark_limit(skin_verts_bl, skin_quads) if apply_limit_surface else skin_verts_bl
@@ -573,6 +612,37 @@ def export_multires_clay_glb(
         m.visual = trimesh.visual.TextureVisuals(material=mat_eye if "Eye" in pname else mat_skin)
         scene.add_geometry(m, node_name=pname, geom_name=pname)
 
+    # Physical 3-strip lacrimal wet-edge / tear meniscus bridging eyelid rim flush onto eyeballs
+    if include_wet_edge:
+        sub0 = extract_gnm_skin_submesh(adapter, full_verts_yup)
+        full_bl = gnm_yup_to_blender_zup_np(full_verts_yup)
+        mat_wet = trimesh.visual.material.PBRMaterial(
+            name="ClayWetEdge",
+            baseColorFactor=[192, 184, 182, 255],
+            metallicFactor=0.0,
+            roughnessFactor=0.22,
+        )
+        for side, ekey in (("left", "left_eye"), ("right", "right_eye")):
+            em = (adapter.vertex_groups[ekey] > 0.5) & (adapter.vertex_groups["eye_interiors"] > 0.5)
+            if int(em.sum()) < 16:
+                continue
+            center, rad = fit_eye_globe_sphere(full_bl[em])
+            if not (0.008 <= rad <= 0.015):
+                continue
+            rim = extract_ordered_eyelid_rim(sub0.verts_bl, sub0.quads, sub0.groups, center, side=side)
+            if len(rim) < 12:
+                continue
+            # Use the sculpted base-level positions (indices 0..N_0-1 live at the front of v_skin_bl!)
+            strip = build_lacrimal_wet_edge_strip(v_skin_bl[rim], center, rad, side=side)
+            wm = trimesh.Trimesh(
+                vertices=blender_zup_to_gnm_yup_np(strip["vertices_bl"]),
+                faces=quads_to_triangles(strip["quads"]),
+                process=False,
+            )
+            wm.visual = trimesh.visual.TextureVisuals(material=mat_wet)
+            node = f"LidMargin{side.capitalize()}"
+            scene.add_geometry(wm, node_name=node, geom_name=node)
+
     out_glb_path = Path(out_glb_path)
     out_glb_path.parent.mkdir(parents=True, exist_ok=True)
     scene.export(str(out_glb_path), file_type="glb")
@@ -596,6 +666,7 @@ class MultiresSculptResult:
     level_results: list[MultiresLevelResult]
     cameras: dict[str, dict[str, Any]]
     ear_alignment: dict[str, Any]
+    eyelid_aperture: dict[str, Any]
     eyeball_clearance_pushed: dict[str, int]
     deformation_gate: dict[str, Any]
     pose_rotvecs: dict[str, list[float]] = field(default_factory=dict)
@@ -654,6 +725,31 @@ def _solve_ortho_head_cameras(
         if spec.get("known_camera"):
             cameras[vname] = dict(spec["known_camera"])
             continue
+        if bool(spec.get("independent_ortho", False)) and str(spec.get("view_kind", "")) == "front":
+            im2 = Image.open(spec["image_path"])
+            rgb2 = cv2.resize(np.asarray(im2.convert("RGB"), dtype=np.uint8), (work_res, work_res), interpolation=cv2.INTER_AREA)
+            c2, s2, _ = detect_glr_landmarks(rgb2, preset=glr_preset)
+            if c2 is not None:
+                uv2 = c2[glr_slots].astype(np.float64)
+                w2 = np.clip(1.0 / np.maximum(s2[glr_slots].astype(np.float64), 1.5), 0.05, 0.70)
+                wn2 = w2 / np.maximum(1e-8, w2.sum())
+                xb2, zb2 = float(np.sum(wn2 * p3[:, 0])), float(np.sum(wn2 * p3[:, 2]))
+                ub2, vb2 = float(np.sum(wn2 * uv2[:, 0])), float(np.sum(wn2 * uv2[:, 1]))
+                dx2, dz2 = p3[:, 0] - xb2, p3[:, 2] - zb2
+                du2, dv2 = uv2[:, 0] - ub2, -(uv2[:, 1] - vb2)
+                ppm2 = float(np.sum(wn2 * (dx2 * du2 + dz2 * dv2)) / max(1e-8, np.sum(wn2 * (dx2 * dx2 + dz2 * dz2))))
+                os2 = float(work_res) / max(1e-3, ppm2)
+                tx2 = xb2 - (ub2 - cx) / ppm2
+                tz2 = zb2 + (vb2 - cy) / ppm2
+                cameras[vname] = {
+                    "camera_mode": "ortho",
+                    "azimuth_deg": 0.0,
+                    "elevation_deg": 0.0,
+                    "distance_m": 1.2,
+                    "ortho_scale_m": round(os2, 5),
+                    "target_blender_m": [round(tx2, 5), round(ty, 5), round(tz2, 5)],
+                }
+                continue
         cameras[vname] = {
             "camera_mode": "ortho",
             "azimuth_deg": float(spec.get("nominal_azimuth_deg", 0.0)),
@@ -934,7 +1030,7 @@ def solve_gnm_multires_sculpt(
                 )
 
     # -----------------------------------------------------------------------
-    # Stage B0: People Pre-Lock — Elastic Profile Ear Alignment
+    # Stage B0: People Pre-Locks — Elastic Profile Ear Alignment & Eyelid Aperture Fit
     # -----------------------------------------------------------------------
     v_skin_start = sub.verts_bl.copy()
     if enable_ear_align and profile_sensors and scope == "head":
@@ -942,11 +1038,28 @@ def solve_gnm_multires_sculpt(
     else:
         ear_info = {"applied": False}
 
+    # Fit neutral eyelid aperture along GNM's anatomical OpenXR eyelid-sliding manifold
+    eyelid_info: dict[str, Any] = {"applied": False}
+    front_glr = [g for g in glr_obs if g["view_name"] in ("face", "front", "head_front")]
+    if front_glr:
+        fg = front_glr[0]
+        v_skin_start, eyelid_info = fit_gnm_eyelid_aperture(
+            adapter,
+            sub.skin_vidx,
+            v_skin_start,
+            sub.groups,
+            fg["cam"],
+            fg["skin_lidx"],
+            fg["lm_uv"],
+            fg["lm_w"],
+        )
+
     # -----------------------------------------------------------------------
     # Stage B1..BL: Generic Multi-Level Sparse Normal-Offset Backbone
     # -----------------------------------------------------------------------
     head_cut_z = float(v_skin_start[:, 2].max()) - 0.265 if scope == "head" else None
     freedom = compute_people_freedom_mask(v_skin_start, sub.groups, scope=scope, head_cut_z=head_cut_z)
+    observe_mask = np.clip(sub.groups.get("skin_exterior", np.ones(len(v_skin_start), dtype=np.float64)), 0.0, 1.0)
 
     def _people_extra_constraints(lvl: int, cur_v: np.ndarray, n0: np.ndarray, _q: np.ndarray):
         if glr_gain <= 0.0 or not glr_obs:
@@ -960,12 +1073,15 @@ def solve_gnm_multires_sculpt(
         sub.quads,
         sensors,
         freedom=freedom,
+        observe_mask=observe_mask,
         levels=levels,
         level_options=level_options,
         extra_constraints_fn=_people_extra_constraints if glr_obs else None,
     )
 
     # Reconstruct full 37,105-vert Level-0 posed mesh + enforce eyeball clearance + rigid interior parts
+    from .sparse_multires import catmull_clark_operator
+
     v_full_posed_yup = v_solve_init_yup.copy()
     v_full_posed_yup[sub.skin_vidx] = blender_zup_to_gnm_yup_np(lvl_results[0].vertices)
     v_full_posed_yup = rigid_reattach_interior_parts(adapter, v_solve_init_yup, v_full_posed_yup)
@@ -975,8 +1091,6 @@ def solve_gnm_multires_sculpt(
     q_cur = sub.quads
     for res in lvl_results:
         if res.level > 0:
-            from .sparse_multires import catmull_clark_operator
-
             op_ext, q_cur = catmull_clark_operator(len(ext_lvl), q_cur, smooth=False)
             ext_lvl = op_ext @ ext_lvl
         v_clamped, n_push = enforce_eyeball_clearance(
@@ -1018,6 +1132,7 @@ def solve_gnm_multires_sculpt(
         level_results=lvl_results,
         cameras=cameras,
         ear_alignment=ear_info,
+        eyelid_aperture=eyelid_info,
         eyeball_clearance_pushed=pushed_map,
         deformation_gate=gate,
         pose_rotvecs=pose_rotvecs,

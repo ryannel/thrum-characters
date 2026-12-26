@@ -215,25 +215,40 @@ def damp_foldovers(
     D: sparse.csr_matrix,
     *,
     threshold: float = 0.28,
+    max_edge_stretch: float | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Locally backtrack neighbourhoods where oriented triangle area drops below `threshold`."""
+    """Locally backtrack neighbourhoods where oriented area drops or edges over-stretch."""
     diff = proposal_verts - ref_verts
     A = abs(D).T @ abs(D)
     mass = np.asarray(A.sum(axis=1)).reshape(-1)
     w = np.ones(len(ref_verts), dtype=np.float64)
+    ref_el = None
+    if max_edge_stretch is not None and max_edge_stretch > 1.0:
+        ref_el = np.maximum(1e-7, np.linalg.norm(D @ ref_verts, axis=1))
+        edges_coo = D.tocoo()
+        # Extract (a, b) edge endpoints directly from D rows
+        e_a = edges_coo.col[edges_coo.data < 0]
+        e_b = edges_coo.col[edges_coo.data > 0]
     for _ in range(28):
         v = ref_verts + w[:, None] * diff
         r = oriented_area_ratio(ref_verts, v, tris)
-        bad = r < threshold
-        if not np.any(bad):
+        bad_tri = r < threshold
+        bad_pins_list = [np.unique(tris[bad_tri])] if np.any(bad_tri) else []
+        if ref_el is not None:
+            cur_el = np.linalg.norm(D @ v, axis=1)
+            el_ratio = cur_el / ref_el
+            bad_edge = (el_ratio > max_edge_stretch) | (el_ratio < (1.0 / max_edge_stretch))
+            if np.any(bad_edge):
+                bad_pins_list.append(np.unique(np.concatenate([e_a[bad_edge], e_b[bad_edge]])))
+        if not bad_pins_list:
             return v, w
-        pins = np.unique(tris[bad])
+        pins = np.unique(np.concatenate(bad_pins_list))
         accept = np.ones(len(w), dtype=np.float64)
         accept[pins] = 0.56
         for _ in range(3):
             accept = np.minimum(accept, (A @ accept) / np.maximum(mass, 1.0))
         w *= accept
-    # Final safety fallback: zero out any still-bad vertices completely
+    # Final safety fallback: zero out any still-bad triangles
     v = ref_verts + w[:, None] * diff
     r = oriented_area_ratio(ref_verts, v, tris)
     bad = r < threshold
@@ -622,6 +637,8 @@ class ViewSensor:
         verts: np.ndarray,
         v_normals: np.ndarray,
         tris: np.ndarray,
+        *,
+        observe_mask: np.ndarray | None = None,
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, dict[str, Any] | None]:
         """Sample visible normal + calibrated depth signals onto every vertex."""
         uv, zc = self.cam.project(verts)
@@ -653,6 +670,8 @@ class ViewSensor:
             * (1.0 - 0.55 * _bilinear_sample(self.exclude, uv))
             * self.view_weight
         )
+        if observe_mask is not None:
+            vis_w *= np.clip(observe_mask, 0.0, 1.0)
 
         # Normal observation
         if self.normal_cam is not None and self.normal_weight > 0.0:
@@ -830,6 +849,7 @@ class LevelOptions:
     rate: float = 0.65
     limit_m: float = 0.018
     foldover_threshold: float = 0.28
+    max_edge_stretch: float | None = None
 
 
 class SparseSurfaceIntegrator:
@@ -939,6 +959,7 @@ class SparseSurfaceIntegrator:
             self.tris,
             self.D,
             threshold=opt.foldover_threshold,
+            max_edge_stretch=opt.max_edge_stretch,
         )
         self.current = trial * alpha
         if not np.isfinite(self.current).all():
@@ -973,6 +994,7 @@ def run_progressive_multires_sculpt(
     sensors: list[ViewSensor],
     *,
     freedom: np.ndarray | None = None,
+    observe_mask: np.ndarray | None = None,
     levels: int = 1,
     level_options: dict[int, LevelOptions] | None = None,
     extra_constraints_fn: Any = None,
@@ -1031,6 +1053,11 @@ def run_progressive_multires_sculpt(
         if freedom is None
         else np.clip(np.asarray(freedom, dtype=np.float64), 0.0, 1.0)
     )
+    obs_m = (
+        None
+        if observe_mask is None
+        else np.clip(np.asarray(observe_mask, dtype=np.float64), 0.0, 1.0)
+    )
 
     results: list[MultiresLevelResult] = []
     for lvl in range(0, levels + 1):
@@ -1039,6 +1066,8 @@ def run_progressive_multires_sculpt(
             op, q = catmull_clark_operator(len(v), q, smooth=True)
             v = op @ v
             free = op @ free
+            if obs_m is not None:
+                obs_m = op @ obs_m
         ref = v.copy()
         opt = default_opts.get(lvl, default_opts[min(lvl, max(default_opts))])
         integrator = SparseSurfaceIntegrator(ref, q, freedom=free, carrier_scale_m=opt.carrier_scale_m)
@@ -1049,7 +1078,7 @@ def run_progressive_multires_sculpt(
             n_cur = compute_vertex_normals(cur, q)
             for s in sensors:
                 s.clear_cache()
-            sigs = [s.scatter(cur, n_cur, integrator.tris) for s in sensors]
+            sigs = [s.scatter(cur, n_cur, integrator.tris, observe_mask=obs_m) for s in sensors]
             conts = [s.contours(cur, integrator.n0, integrator.tris) for s in sensors]
             extras = (
                 extra_constraints_fn(lvl, cur, integrator.n0, q)

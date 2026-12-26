@@ -261,3 +261,143 @@ def measure_iris_and_pupil_radius_mm(
         "limbus_contrast": round(best_score, 2),
         "refined_center_uv": [round(best_center[0], 2), round(best_center[1], 2)],
     }
+
+
+def fit_gnm_eyelid_aperture(
+    adapter: Any,
+    skin_vidx: np.ndarray,
+    skin_verts_bl: np.ndarray,
+    skin_groups: dict[str, np.ndarray],
+    front_cam: Any,
+    skin_lidx: np.ndarray,
+    lm_uv: np.ndarray,
+    lm_w: np.ndarray,
+    *,
+    regular: float = 0.30,
+    tie: float = 0.55,
+) -> tuple[np.ndarray, dict[str, Any]]:
+    """Fit neutral open eyelid aperture along GNM's anatomical eyelid-sliding OpenXR manifold.
+
+    Solves bounded least-squares (`bvls`, ported from `eyelid_fit.py`) for
+    `eyes_closed_{l,r}`, `upper_lid_raiser_{l,r}`, and `lid_tightener_{l,r}` against
+    front `GLR` orbital landmarks, treating `eyes_closed` vs `upper_lid_raiser` as
+    mutually exclusive alternatives per eye so the eyelids match the subject's exact
+    almond opening while sliding cleanly over the 3D eyeball hemisphere.
+    """
+    from itertools import product
+    from scipy.optimize import lsq_linear
+    from ..gnm.openxr_drive import OpenXRBodyDriver
+
+    try:
+        driver = OpenXRBodyDriver()
+    except FileNotFoundError:
+        return skin_verts_bl.copy(), {"applied": False, "reason": "openxr_mapper_missing"}
+
+    # Select GLR landmarks lying strictly on left/right orbital regions
+    l_orb = skin_groups.get("left_orbital_region", np.zeros(len(skin_verts_bl))) > 0.5
+    r_orb = skin_groups.get("right_orbital_region", np.zeros(len(skin_verts_bl))) > 0.5
+    l_sel = np.flatnonzero(l_orb[skin_lidx])
+    r_sel = np.flatnonzero(r_orb[skin_lidx])
+    if len(l_sel) < 8 or len(r_sel) < 8:
+        return skin_verts_bl.copy(), {"applied": False, "reason": "insufficient_orbital_landmarks"}
+
+    # Precompute 3 linear basis deltas per side in Blender Z-up metres
+    ch_names = [
+        ("eyes_closed_l", "upper_lid_raiser_l", "lid_tightener_l"),
+        ("eyes_closed_r", "upper_lid_raiser_r", "lid_tightener_r"),
+    ]
+    basis_bl = []
+    for side_chs in ch_names:
+        side_d = []
+        for cname in side_chs:
+            w_vec = driver.make_openxr_vector({cname: 1.0})
+            pca = driver.openxr_to_pca(w_vec)
+            # Linear expression delta in GNM Y-up -> Blender Z-up on skin vertices
+            dv_yup = np.tensordot(pca, adapter.expression_basis[:, skin_vidx, :], axes=([0], [0]))
+            dv_bl = np.stack([dv_yup[:, 0], -dv_yup[:, 2], dv_yup[:, 1]], axis=-1)
+            side_d.append(dv_bl)
+        basis_bl.append(side_d)  # 2 x 3 x (N_skin, 3)
+
+    # Project current orbital landmarks & finite-difference 2D screen Jacobians
+    uv0, _ = front_cam.project(skin_verts_bl[skin_lidx])
+    _, ppm = front_cam.uv_derivative_along_dir(skin_verts_bl[skin_lidx], np.tile([1.0, 0.0, 0.0], (len(skin_lidx), 1)))
+    ppm = np.maximum(1e-3, ppm)
+
+    rows_A = []
+    rows_r = []
+    rows_w = []
+    for side_i, sel in enumerate((l_sel, r_sel)):
+        s_idx = skin_lidx[sel]
+        res_mm = ((lm_uv[sel] - uv0[sel]) / ppm[sel, None]) * 1000.0  # (K, 2) target shift in mm
+        w_s = np.sqrt(np.clip(lm_w[sel], 0.05, 1.0))
+        # Evaluate 2D Jacobian of all 3 controls for this eye (mm per unit weight)
+        J_side = np.zeros((len(sel) * 2, 6), dtype=np.float64)
+        for c_i in range(3):
+            eps = 0.5
+            uv_p, _ = front_cam.project(skin_verts_bl[s_idx] + eps * basis_bl[side_i][c_i][s_idx])
+            duv_mm = ((uv_p - uv0[sel]) / (eps * ppm[sel, None])) * 1000.0
+            J_side[:, side_i * 3 + c_i] = duv_mm.reshape(-1)
+        # Weight vertical (Y) opening 2x stronger than horizontal (X) since lid channels move vertically
+        axis_w = np.tile(np.array([0.5, 1.5]), len(sel))
+        w_flat = np.repeat(w_s, 2) * axis_w
+        rows_A.append(J_side * w_flat[:, None])
+        rows_r.append(res_mm.reshape(-1) * w_flat)
+        rows_w.append(w_flat)
+
+    A = np.vstack(rows_A)
+    r = np.concatenate(rows_r)
+    scale_n = math.sqrt(2.0 / max(1.0, float(len(r))))
+    # Regularization + bilateral symmetry tie (favoring shared opening while allowing natural asymmetry)
+    sides_tie = np.hstack([np.eye(3), -np.eye(3)])
+    M = np.vstack([A * scale_n, regular * np.eye(6), tie * sides_tie])
+    y = np.concatenate([r * scale_n, np.zeros(6), np.zeros(3)])
+
+    # Resolve eyes_closed vs upper_lid_raiser as mutually exclusive alternatives per eye
+    best: tuple[float, np.ndarray] | None = None
+    upper_bounds = np.array([0.45, 0.85, 0.55, 0.45, 0.85, 0.55], dtype=np.float64)
+    for signs in product((0, 1), repeat=2):
+        active = np.array([signs[0], 2, signs[1] + 3, 5], dtype=int)
+        sol = lsq_linear(M[:, active], y, bounds=(np.zeros(4), upper_bounds[active]), method="bvls", tol=1e-8)
+        if not sol.success:
+            continue
+        x = np.zeros(6, dtype=np.float64)
+        x[active] = np.clip(sol.x, 0.0, upper_bounds[active])
+        loss = float(np.linalg.norm(M @ x - y))
+        if best is None or loss < best[0]:
+            best = (loss, x)
+
+    if best is None:
+        return skin_verts_bl.copy(), {"applied": False, "reason": "solver_failed"}
+
+    x_opt = best[1]
+    # Measure orbital error before vs after
+    dv_total = np.zeros_like(skin_verts_bl)
+    weights_out: dict[str, float] = {}
+    for side_i in range(2):
+        for c_i in range(3):
+            w_val = float(x_opt[side_i * 3 + c_i])
+            cname = ch_names[side_i][c_i]
+            weights_out[cname] = round(w_val, 4)
+            if w_val > 1e-5:
+                dv_total += w_val * basis_bl[side_i][c_i]
+
+    cand = skin_verts_bl + dv_total
+    sel_all = np.concatenate([l_sel, r_sel])
+    uv_after, _ = front_cam.project(cand[skin_lidx[sel_all]])
+    err_before_mm = float(np.median(np.linalg.norm(lm_uv[sel_all] - uv0[sel_all], axis=1) / ppm[sel_all]) * 1000.0)
+    err_after_mm = float(np.median(np.linalg.norm(lm_uv[sel_all] - uv_after, axis=1) / ppm[sel_all]) * 1000.0)
+
+    if err_after_mm >= err_before_mm:
+        return skin_verts_bl.copy(), {
+            "applied": False,
+            "reason": "no_improvement",
+            "before_mm": round(err_before_mm, 3),
+            "after_mm": round(err_after_mm, 3),
+        }
+
+    return cand, {
+        "applied": True,
+        "weights": weights_out,
+        "orbital_med_before_mm": round(err_before_mm, 3),
+        "orbital_med_after_mm": round(err_after_mm, 3),
+    }
