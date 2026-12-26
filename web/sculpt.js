@@ -64,6 +64,9 @@ const state = {
   sculptRoot: null,
   sculptMeshes: [],
   origLockColors: new Map(), // mesh.uuid -> Float32Array (saved COLOR_0 from GLB)
+  baseMorphData: new Map(),  // mesh.uuid -> { basePos, targets: Map<key, Float32Array>, relative }
+  stepGlbCache: new Map(),   // glbPath -> Promise<Array<{ pos, norm }>>
+  stepLoadSeq: 0,
   gtRoot: null,
   morphKeys: [],
   bbox: { minY: 0, maxY: 1.71, cx: 0, cz: 0 },
@@ -87,7 +90,9 @@ const renderer = new THREE.WebGLRenderer({ canvas: els.glCanvas, antialias: true
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.04;
+renderer.toneMappingExposure = 1.02;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x181d23);
@@ -105,30 +110,59 @@ controls.enableZoom = false; // Handled directly by our Mac trackpad pinch & whe
 controls.minDistance = 0.08;
 controls.maxDistance = 12.0;
 
-// Three-point studio clay lighting (key raking light rotates interactively with slider)
-const hemiLight = new THREE.HemisphereLight(0xd4e0ec, 0x222730, 0.58);
+// Sculptural studio lighting calibrated to match Blender Cycles clay renders (with real soft self-shadows)
+const hemiLight = new THREE.HemisphereLight(0xdce6f0, 0x1e242c, 0.36);
 scene.add(hemiLight);
-const keyLight = new THREE.DirectionalLight(0xfff6eb, 2.35);
+
+const keyLight = new THREE.DirectionalLight(0xfff7ee, 2.55);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.bias = -0.00018;
+keyLight.shadow.normalBias = 0.0022;
+keyLight.shadow.radius = 2.5;
 scene.add(keyLight);
-const fillLight = new THREE.DirectionalLight(0xb2cce8, 0.65);
-fillLight.position.set(-2.6, 1.4, 1.8);
+scene.add(keyLight.target);
+
+const fillLight = new THREE.DirectionalLight(0xa8c4e0, 0.42);
+fillLight.position.set(-2.6, 1.1, 1.8);
 scene.add(fillLight);
-const rimLight = new THREE.DirectionalLight(0xeef6ff, 0.95);
-rimLight.position.set(-0.4, 2.2, -3.0);
+
+const rimLight = new THREE.DirectionalLight(0xeef5ff, 0.82);
+rimLight.position.set(-0.5, 2.3, -3.0);
 scene.add(rimLight);
+
+function fitShadowCameraToBbox() {
+  const { minY, maxY, cx, cz } = state.bbox;
+  const h = Math.max(0.25, maxY - minY);
+  const cy = 0.5 * (minY + maxY);
+  const half = Math.max(0.26, h * 0.62);
+  keyLight.target.position.set(cx, cy, cz);
+  keyLight.target.updateMatrixWorld();
+  keyLight.shadow.camera.left = -half;
+  keyLight.shadow.camera.right = half;
+  keyLight.shadow.camera.top = half;
+  keyLight.shadow.camera.bottom = -half;
+  keyLight.shadow.camera.near = 0.2;
+  keyLight.shadow.camera.far = 8.0;
+  keyLight.shadow.camera.updateProjectionMatrix();
+}
 
 function updateKeyLight() {
   const deg = Number(els.lightAngle.value);
   const rad = (deg * Math.PI) / 180;
-  const r = 3.1;
-  keyLight.position.set(Math.sin(rad) * r, 2.05, Math.cos(rad) * r);
+  const { minY, maxY, cx, cz } = state.bbox;
+  const cy = 0.5 * (minY + maxY);
+  const h = Math.max(0.3, maxY - minY);
+  const r = Math.max(1.8, h * 1.9);
+  keyLight.position.set(cx + Math.sin(rad) * r, cy + h * 0.85, cz + Math.cos(rad) * r);
+  fitShadowCameraToBbox();
 }
 updateKeyLight();
 
 const clayMaterial = new THREE.MeshStandardMaterial({
-  color: 0xb6aea5,
-  roughness: 0.54,
-  metalness: 0.02,
+  color: 0xbdbab5,
+  roughness: 0.62,
+  metalness: 0.0,
 });
 
 // High-contrast glossy Chavant sculptor clay — makes subtle micro-relief & sawtooth pop immediately
@@ -213,35 +247,91 @@ function heatmapColor(mm) {
   return stops[stops.length - 1][1];
 }
 
-function getStagePositions(geom, stageKey) {
-  const baseAttr = geom.attributes.position;
-  const n = baseAttr.count;
-  const out = new Float32Array(n * 3);
-  for (let i = 0; i < n * 3; i++) out[i] = baseAttr.array[i];
+function hasPerStepGlbs() {
+  const stages = state.manifest?.stages || [];
+  return stages.length > 0 && stages.every((s) => Boolean(s.glb));
+}
+
+function loadStepGlbArrays(glbRelPath) {
+  if (state.stepGlbCache.has(glbRelPath)) {
+    return state.stepGlbCache.get(glbRelPath);
+  }
+  const p = loader.loadAsync(`${BASE_URL}/${state.subjectId}/${glbRelPath}`).then((gltf) => {
+    const meshes = [];
+    gltf.scene.traverse((obj) => {
+      if (obj.isMesh) {
+        if (!obj.geometry.attributes.normal) {
+          obj.geometry.computeVertexNormals();
+        }
+        meshes.push({
+          pos: new Float32Array(obj.geometry.attributes.position.array),
+          norm: new Float32Array(obj.geometry.attributes.normal.array),
+        });
+      }
+    });
+    return meshes;
+  });
+  state.stepGlbCache.set(glbRelPath, p);
+  return p;
+}
+
+function getStagePositions(mesh, stageKey) {
+  const bm = state.baseMorphData.get(mesh.uuid);
+  if (!bm) {
+    return new Float32Array(mesh.geometry.attributes.position.array);
+  }
+  const n3 = bm.basePos.length;
+  const out = new Float32Array(bm.basePos);
   if (stageKey === 'template') return out;
-  const morphIdx = state.morphKeys.indexOf(stageKey);
-  if (morphIdx >= 0 && geom.morphAttributes.position && geom.morphAttributes.position[morphIdx]) {
-    const mArr = geom.morphAttributes.position[morphIdx].array;
-    const isRel = geom.morphTargetsRelative !== false;
-    for (let i = 0; i < n * 3; i++) {
-      out[i] = isRel ? out[i] + mArr[i] : mArr[i];
+  const targetArr = bm.targets.get(stageKey);
+  if (targetArr) {
+    for (let i = 0; i < n3; i++) {
+      out[i] = bm.relative ? out[i] + targetArr[i] : targetArr[i];
     }
   }
   return out;
 }
 
-function recomputeStageDeltaColors() {
+async function recomputeStageDeltaColors() {
   if (!state.manifest || state.sculptMeshes.length === 0) return;
   const stages = state.manifest.stages || [];
   const curStage = stages[state.stageIdx];
   const prevStage = stages[Math.max(0, state.stageIdx - 1)];
   if (!curStage) return;
 
+  if (hasPerStepGlbs()) {
+    const [curArrs, prevArrs] = await Promise.all([
+      loadStepGlbArrays(curStage.glb),
+      loadStepGlbArrays(prevStage.glb),
+    ]);
+    for (let mi = 0; mi < state.sculptMeshes.length; mi++) {
+      const mesh = state.sculptMeshes[mi];
+      const geom = mesh.geometry;
+      const curPos = curArrs[mi]?.pos;
+      const prevPos = prevArrs[mi]?.pos;
+      if (!curPos || !prevPos || curPos.length !== geom.attributes.position.array.length) continue;
+      const n = curPos.length / 3;
+      const colors = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) {
+        const dx = (curPos[i * 3] - prevPos[i * 3]) * state.stageBlend;
+        const dy = (curPos[i * 3 + 1] - prevPos[i * 3 + 1]) * state.stageBlend;
+        const dz = (curPos[i * 3 + 2] - prevPos[i * 3 + 2]) * state.stageBlend;
+        const mm = Math.sqrt(dx * dx + dy * dy + dz * dz) * 1000.0;
+        const [r, g, b] = heatmapColor(mm);
+        colors[i * 3] = r;
+        colors[i * 3 + 1] = g;
+        colors[i * 3 + 2] = b;
+      }
+      geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    }
+    return;
+  }
+
   for (const mesh of state.sculptMeshes) {
     const geom = mesh.geometry;
     const n = geom.attributes.position.count;
-    const curPos = getStagePositions(geom, curStage.key);
-    const prevPos = getStagePositions(geom, prevStage.key);
+    const curPos = getStagePositions(mesh, curStage.key);
+    const prevPos = getStagePositions(mesh, prevStage.key);
     const colors = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) {
       const dx = (curPos[i * 3] - prevPos[i * 3]) * state.stageBlend;
@@ -288,7 +378,7 @@ function applyLockMaskColors() {
   }
 }
 
-function applyStageMorphs() {
+async function applyStageMorphs() {
   if (!state.manifest || state.sculptMeshes.length === 0) return;
   const stages = state.manifest.stages || [];
   const curStage = stages[state.stageIdx];
@@ -305,23 +395,73 @@ function applyStageMorphs() {
   const wCur = state.stageBlend;
   const wPrev = 1.0 - state.stageBlend;
 
-  for (const mesh of state.sculptMeshes) {
-    if (!mesh.morphTargetInfluences || !mesh.morphTargetDictionary) continue;
-    mesh.morphTargetInfluences.fill(0);
-    if (curStage.key !== 'template' && curStage.key in mesh.morphTargetDictionary) {
-      mesh.morphTargetInfluences[mesh.morphTargetDictionary[curStage.key]] = wCur;
-    }
-    if (state.stageIdx > 0 && prevStage.key !== 'template' && prevStage.key in mesh.morphTargetDictionary) {
-      if (prevStage.key === curStage.key) {
-        mesh.morphTargetInfluences[mesh.morphTargetDictionary[curStage.key]] = 1.0;
+  if (hasPerStepGlbs()) {
+    // True full-resolution per-step L2 GLBs with exact per-step vertex normals!
+    const seq = ++state.stepLoadSeq;
+    const needPrev = state.stageIdx > 0 && (wPrev > 1e-4 || state.sculptMode === 'delta');
+    const [curArrs, prevArrs] = await Promise.all([
+      loadStepGlbArrays(curStage.glb),
+      needPrev ? loadStepGlbArrays(prevStage.glb) : Promise.resolve(null),
+    ]);
+    if (seq !== state.stepLoadSeq) return; // superseded by newer click/scrub
+
+    for (let mi = 0; mi < state.sculptMeshes.length; mi++) {
+      const mesh = state.sculptMeshes[mi];
+      const geom = mesh.geometry;
+      const c = curArrs[mi];
+      if (!c || c.pos.length !== geom.attributes.position.array.length) continue;
+      const posArr = geom.attributes.position.array;
+      const normArr = geom.attributes.normal.array;
+      if (needPrev && prevArrs && prevArrs[mi] && wPrev > 1e-4) {
+        const p = prevArrs[mi];
+        const n3 = posArr.length;
+        for (let i = 0; i < n3; i += 3) {
+          posArr[i]     = p.pos[i] * wPrev     + c.pos[i] * wCur;
+          posArr[i + 1] = p.pos[i + 1] * wPrev + c.pos[i + 1] * wCur;
+          posArr[i + 2] = p.pos[i + 2] * wPrev + c.pos[i + 2] * wCur;
+          const nx = p.norm[i] * wPrev     + c.norm[i] * wCur;
+          const ny = p.norm[i + 1] * wPrev + c.norm[i + 1] * wCur;
+          const nz = p.norm[i + 2] * wPrev + c.norm[i + 2] * wCur;
+          const inv = 1.0 / Math.max(1e-8, Math.sqrt(nx * nx + ny * ny + nz * nz));
+          normArr[i]     = nx * inv;
+          normArr[i + 1] = ny * inv;
+          normArr[i + 2] = nz * inv;
+        }
       } else {
-        mesh.morphTargetInfluences[mesh.morphTargetDictionary[prevStage.key]] = wPrev;
+        posArr.set(c.pos);
+        normArr.set(c.norm);
       }
+      geom.attributes.position.needsUpdate = true;
+      geom.attributes.normal.needsUpdate = true;
+    }
+  } else {
+    // Morph-target GLB: apply exact morphed positions AND recompute true vertex normals
+    // (fixes stale Step-0 template normals when GLB omits morphAttributes.normal!)
+    for (const mesh of state.sculptMeshes) {
+      const bm = state.baseMorphData.get(mesh.uuid);
+      if (!bm) continue;
+      const geom = mesh.geometry;
+      const curPos = getStagePositions(mesh, curStage.key);
+      const prevPos = state.stageIdx > 0 ? getStagePositions(mesh, prevStage.key) : curPos;
+      const posArr = geom.attributes.position.array;
+      const n3 = posArr.length;
+      if (state.stageIdx > 0 && wPrev > 1e-4) {
+        for (let i = 0; i < n3; i++) {
+          posArr[i] = prevPos[i] * wPrev + curPos[i] * wCur;
+        }
+      } else {
+        posArr.set(curPos);
+      }
+      if (mesh.morphTargetInfluences) {
+        mesh.morphTargetInfluences.fill(0);
+      }
+      geom.attributes.position.needsUpdate = true;
+      geom.computeVertexNormals();
     }
   }
 
   if (state.sculptMode === 'delta') {
-    recomputeStageDeltaColors();
+    await recomputeStageDeltaColors();
   } else if (state.sculptMode === 'lock') {
     applyLockMaskColors();
   }
@@ -986,7 +1126,11 @@ function renderDiagnostics() {
 async function loadActiveGlb() {
   const m = state.manifest;
   if (!m) return;
-  const glbFile = state.useL2 && m.sculpt_l2_glb ? m.sculpt_l2_glb : m.sculpt_glb;
+  const stages = m.stages || [];
+  const curStage = stages[state.stageIdx];
+  const glbFile = hasPerStepGlbs() && curStage?.glb
+    ? curStage.glb
+    : (state.useL2 && m.sculpt_l2_glb ? m.sculpt_l2_glb : m.sculpt_glb);
   els.glStatus.textContent = `Loading ${glbFile}…`;
 
   if (state.sculptRoot) {
@@ -994,6 +1138,7 @@ async function loadActiveGlb() {
     state.sculptRoot = null;
     state.sculptMeshes = [];
     state.origLockColors.clear();
+    state.baseMorphData.clear();
   }
 
   const gltf = await loader.loadAsync(`${BASE_URL}/${state.subjectId}/${glbFile}`);
@@ -1002,20 +1147,45 @@ async function loadActiveGlb() {
   state.morphKeys = [];
 
   const box = new THREE.Box3();
+  const cachedMeshes = [];
   gltf.scene.traverse((obj) => {
     if (obj.isMesh) {
-      obj.geometry.computeVertexNormals();
+      if (!obj.geometry.attributes.normal) {
+        obj.geometry.computeVertexNormals();
+      }
+      obj.castShadow = true;
+      obj.receiveShadow = true;
       if (obj.geometry.attributes.color) {
         state.origLockColors.set(obj.uuid, new Float32Array(obj.geometry.attributes.color.array));
       }
-      state.sculptMeshes.push(obj);
-      if (obj.morphTargetDictionary && state.morphKeys.length === 0) {
+      // Cache base positions & morph targets so we can evaluate true morphed normals on every step
+      if (obj.morphTargetDictionary && obj.geometry.morphAttributes?.position) {
         const entries = Object.entries(obj.morphTargetDictionary).sort((a, b) => a[1] - b[1]);
-        state.morphKeys = entries.map(([k]) => k);
+        if (state.morphKeys.length === 0) {
+          state.morphKeys = entries.map(([k]) => k);
+        }
+        const targets = new Map();
+        for (const [k, idx] of entries) {
+          const attr = obj.geometry.morphAttributes.position[idx];
+          if (attr) targets.set(k, new Float32Array(attr.array));
+        }
+        state.baseMorphData.set(obj.uuid, {
+          basePos: new Float32Array(obj.geometry.attributes.position.array),
+          targets,
+          relative: obj.geometry.morphTargetsRelative !== false,
+        });
       }
+      cachedMeshes.push({
+        pos: new Float32Array(obj.geometry.attributes.position.array),
+        norm: new Float32Array(obj.geometry.attributes.normal.array),
+      });
+      state.sculptMeshes.push(obj);
       box.expandByObject(obj);
     }
   });
+  if (hasPerStepGlbs() && curStage?.glb) {
+    state.stepGlbCache.set(curStage.glb, Promise.resolve(cachedMeshes));
+  }
   if (!box.isEmpty()) {
     state.bbox = {
       minY: box.min.y,
@@ -1023,10 +1193,11 @@ async function loadActiveGlb() {
       cx: 0.5 * (box.min.x + box.max.x),
       cz: 0.5 * (box.min.z + box.max.z),
     };
+    updateKeyLight();
   }
   scene.add(gltf.scene);
 
-  applyStageMorphs();
+  await applyStageMorphs();
   applySculptMaterial();
   updateGlStatus();
 }
@@ -1086,6 +1257,8 @@ async function selectCharacter(charId, explicitSubjectId = null) {
 async function loadSubject(subjectId) {
   state.subjectId = subjectId;
   state.useL2 = false;
+  state.stepGlbCache.clear();
+  state.stepLoadSeq++;
   els.l2Toggle.checked = false;
   els.glStatus.textContent = `Loading ${state.character?.name || subjectId}…`;
 
