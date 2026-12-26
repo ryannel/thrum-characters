@@ -430,9 +430,14 @@ class GNMBodyAdapter:
         identity: np.ndarray | None = None,
         *,
         rig: Rig89Bundle | None = None,
+        vertices_override: np.ndarray | None = None,
     ) -> dict[str, GNMPartMesh]:
         """Split GNM Body into contract parts with native [0, 1]^2 UVs (zero UDIMs)."""
-        verts, _ = self.evaluate_neutral(identity)
+        verts = (
+            np.asarray(vertices_override, dtype=np.float64)
+            if vertices_override is not None
+            else self.evaluate_neutral(identity)[0]
+        )
         bundle = rig if rig is not None else self.build_89_joint_rig(identity)
 
         skin_v = self.vertex_groups["skin"] > 0.5

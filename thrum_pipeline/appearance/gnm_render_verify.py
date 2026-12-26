@@ -168,6 +168,7 @@ def render_gnm_appearance_sheet(
     out_dir: Path,
     res: int = 512,
     samples: int = 32,
+    neutral_vertices_override: np.ndarray | None = None,
 ) -> Path:
     """Render a 2-row (clay vs textured) x 4-lighting moving-light close-up sheet in Cycles."""
     import bpy
@@ -190,11 +191,15 @@ def render_gnm_appearance_sheet(
     scene.view_settings.view_transform = "AgX"
 
     ad = GNMBodyAdapter()
-    parts = ad.split_parts(identity=body_identity)
+    parts = ad.split_parts(identity=body_identity, vertices_override=neutral_vertices_override)
     objs = {name: _create_blender_mesh(name, part, scene.collection) for name, part in parts.items()}
 
     # Compute exact face center in Blender Z-up from hockey_mask.
-    verts_all, _ = ad.evaluate_neutral(body_identity)
+    verts_all = (
+        np.asarray(neutral_vertices_override, dtype=np.float64)
+        if neutral_vertices_override is not None
+        else ad.evaluate_neutral(body_identity)[0]
+    )
     hm_bl = _yup_to_blender_zup(verts_all[ad.vertex_groups["hockey_mask"] > 0.5])
     face_center = hm_bl.mean(axis=0)
     # Aim slightly below eye midpoint to frame head, eyes, lips, and seamless neck-to-clavicle.

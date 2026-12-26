@@ -255,7 +255,7 @@ def fit_multiview_gnm_head_to_body(
         head_neutral_vertices=head_neutral,
         body_identity=proj["body_identity"],
         projection_metrics={
-            k: v for k, v in proj.items() if k != "body_identity"
+            k: v for k, v in proj.items() if k not in ("body_identity", "blended_neutral_vertices")
         },
         detected_view_count=len(valid_paths),
         used_gmr=gmr_model is not None,
@@ -298,6 +298,7 @@ def evaluate_head_surface_against_ground_truth(
     ground_truth_npz: Path,
     *,
     adapter: GNMBodyAdapter | None = None,
+    neutral_vertices_override: np.ndarray | None = None,
 ) -> dict[str, float]:
     """Measure surface accuracy (mm) of a fitted GNM Body face against a CC0 known-geometry control.
 
@@ -306,7 +307,11 @@ def evaluate_head_surface_against_ground_truth(
     and p95 point-to-surface distances in millimetres.
     """
     ad = adapter if adapter is not None else GNMBodyAdapter()
-    verts, _ = ad.evaluate_neutral(fitted_body_identity)
+    verts = (
+        np.asarray(neutral_vertices_override, dtype=np.float64)
+        if neutral_vertices_override is not None
+        else ad.evaluate_neutral(fitted_body_identity)[0]
+    )
     hm_pts = verts[ad.vertex_groups["hockey_mask"] > 0.5]
 
     gt = np.load(Path(ground_truth_npz), allow_pickle=True)
