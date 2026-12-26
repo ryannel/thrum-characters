@@ -55,24 +55,51 @@ def extract_foreground_mask(
 
     rgb = arr[:, :, :3].astype(np.float32)
     h, w = rgb.shape[:2]
-    # Sample 12 px border strip to estimate studio backdrop color robustly.
-    border = np.concatenate(
+    # Fit a robust per-channel linear studio-backdrop plane from the top/left/right border strips
+    # so horizontal/vertical studio lighting gradients (vignetting) never leak into the foreground mask!
+    by_l, bx_l = np.mgrid[0 : int(h * 0.85), 0:10]
+    by_r, bx_r = np.mgrid[0 : int(h * 0.85), max(0, w - 10) : w]
+    by_t, bx_t = np.mgrid[0:10, 0:w]
+    xs_b = np.concatenate([bx_l.ravel(), bx_r.ravel(), bx_t.ravel()]).astype(np.float32) / max(1, w)
+    ys_b = np.concatenate([by_l.ravel(), by_r.ravel(), by_t.ravel()]).astype(np.float32) / max(1, h)
+    cols_b = np.concatenate(
         [
-            rgb[:12, :, :].reshape(-1, 3),
-            rgb[-12:, :, :].reshape(-1, 3),
-            rgb[:, :12, :].reshape(-1, 3),
-            rgb[:, -12:, :].reshape(-1, 3),
+            rgb[: int(h * 0.85), :10, :].reshape(-1, 3),
+            rgb[: int(h * 0.85), max(0, w - 10) :, :].reshape(-1, 3),
+            rgb[:10, :, :].reshape(-1, 3),
         ],
         axis=0,
     )
-    bg_med = np.median(border, axis=0)
-    dist = np.linalg.norm(rgb - bg_med[None, None, :], axis=2)
+    # Trim outlier border pixels (e.g. if shoulders touch lower side strip) using median distance
+    med0 = np.median(cols_b, axis=0)
+    inlier = np.linalg.norm(cols_b - med0[None, :], axis=1) < 42.0
+    if int(inlier.sum()) >= 30:
+        A = np.column_stack([xs_b[inlier], ys_b[inlier], np.ones(int(inlier.sum()), dtype=np.float32)])
+        coef, _, _, _ = np.linalg.lstsq(A, cols_b[inlier], rcond=None)
+        gy, gx = np.mgrid[0:h, 0:w]
+        bg_model = (
+            (gx.astype(np.float32) / max(1, w))[:, :, None] * coef[0][None, None, :]
+            + (gy.astype(np.float32) / max(1, h))[:, :, None] * coef[1][None, None, :]
+            + coef[2][None, None, :]
+        )
+    else:
+        bg_model = np.broadcast_to(med0[None, None, :], rgb.shape)
 
-    # Flood-fill background from corners so interior bright areas (sclera, highlights) stay foreground.
+    dist = np.linalg.norm(rgb - bg_model, axis=2)
+
+    # Flood-fill background from all border background pixels so gradient backdrops clear completely
+    # while interior highlights (sclera, forehead sheen) stay foreground.
     bg_cand = (dist < bg_tol).astype(np.uint8)
     ff = bg_cand.copy()
     mask_pad = np.zeros((h + 2, w + 2), dtype=np.uint8)
-    for sy, sx in ((0, 0), (0, w - 1), (h - 1, 0), (h - 1, w - 1), (0, w // 2)):
+    seeds: list[tuple[int, int]] = []
+    for sx in range(0, w, max(1, w // 16)):
+        seeds.append((0, sx))
+    for sy in range(0, h, max(1, h // 16)):
+        seeds.append((sy, 0))
+        seeds.append((sy, w - 1))
+    seeds.extend([(0, w - 1), (h - 1, 0), (h - 1, w - 1)])
+    for sy, sx in seeds:
         if ff[sy, sx] == 1:
             cv2.floodFill(ff, mask_pad, (sx, sy), 2)
     bg = ff == 2

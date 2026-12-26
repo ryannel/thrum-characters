@@ -801,5 +801,55 @@ class TestLikenessVerificationSuite(unittest.TestCase):
         self.assertLess(m2_td["face_px_per_mm_median"], 2.5)
 
 
+class TestRayLockedSculptPrimitives(unittest.TestCase):
+    def test_differentiable_gnm_lbs_identity_diffusion_and_camera_parity(self):
+        import torch
+        from thrum_pipeline.sculpt.lbs_torch import (
+            DifferentiableGNMBody,
+            orbit_camera_basis,
+            orbit_camera_basis_torch,
+            rodrigues_batch,
+        )
+
+        # Rodrigues smooth near zero and orthogonal at large angles
+        rv = torch.tensor([[0.0, 0.0, 0.0], [0.3, -0.5, 0.2]], dtype=torch.float32)
+        R = rodrigues_batch(rv)
+        np.testing.assert_allclose(R[0].numpy(), np.eye(3), atol=1e-6)
+        np.testing.assert_allclose((R[1] @ R[1].T).numpy(), np.eye(3), atol=1e-5)
+
+        # Differentiable torch orbit camera matches NumPy Blender orbit camera exactly
+        tgt = np.array([0.02, -0.04, 1.55])
+        np_cam = orbit_camera_basis(tgt, 45.0, 5.0, 0.80, 85.0, 384, 384)
+        cpos, rv_c, uv_c, fv_c, fx, cx, cy = orbit_camera_basis_torch(
+            torch.tensor(tgt, dtype=torch.float32),
+            torch.tensor(np.deg2rad(45.0), dtype=torch.float32),
+            torch.tensor(np.deg2rad(5.0), dtype=torch.float32),
+            torch.tensor(0.80, dtype=torch.float32),
+            85.0,
+            384,
+            384,
+        )
+        np.testing.assert_allclose(cpos.numpy(), np_cam["cam_pos"], atol=1e-5)
+        np.testing.assert_allclose(rv_c.numpy(), np_cam["right"], atol=1e-5)
+        np.testing.assert_allclose(uv_c.numpy(), np_cam["up"], atol=1e-5)
+        np.testing.assert_allclose(fv_c.numpy(), np_cam["fwd"], atol=1e-5)
+
+        # Differentiable GNMBody identity LBS + brush diffusion
+        db = DifferentiableGNMBody()
+        beta0 = torch.zeros(db.adapter.identity_dim, dtype=torch.float32)
+        v0, j0 = db.evaluate_neutral(beta0)
+        rv0 = torch.zeros((db.num_joints, 3), dtype=torch.float32)
+        vp = db.pose_lbs(v0, j0, rv0)
+        np.testing.assert_allclose(vp.numpy(), v0.numpy(), atol=1e-5)
+
+        # Impulse diffusion reduces peak amplitude smoothly (cannot spike)
+        imp = torch.zeros_like(v0)
+        skin_idx = int(np.flatnonzero(db.skin_mask_np)[0])
+        imp[skin_idx, 0] = 1.0
+        sm = db.diffuse(imp, steps=8)
+        self.assertLess(float(sm[skin_idx, 0].item()), 0.35)
+        self.assertGreater(float(sm[:, 0].sum().item()), 0.5)
+
+
 if __name__ == "__main__":
     unittest.main()
