@@ -768,38 +768,48 @@ def _refine_ortho_profile_target_y(
     view_specs: list[dict[str, Any]],
     *,
     work_res: int = 512,
+    bottom_crop_frac: float = 0.82,
 ) -> dict[str, dict[str, Any]]:
     """Align shared turntable center Y (front-back depth) using profile masks (`west`/`east`)."""
     prof = [s for s in view_specs if str(s.get("view_kind", "")) == "profile"]
     if not prof:
         return cameras
     tris = quads_to_triangles(skin_quads)
-    # 1D grid search over delta_y in [-35 mm, +35 mm] to maximize profile silhouette IoU
     base_ty = float(cameras[str(prof[0]["view_name"])]["target_blender_m"][1])
     masks = {}
+    dims = {}
     for s in prof:
         vn = str(s["view_name"])
         raw = np.asarray(Image.open(s["image_path"]), dtype=np.uint8)
         exp = np.asarray(Image.open(s["mask_path"]).convert("L"), dtype=np.uint8) if s.get("mask_path") and Path(s["mask_path"]).is_file() else None
         m = extract_foreground_mask(raw, explicit_mask=exp)
-        m = cv2.resize(m.astype(np.uint8) * 255, (work_res, work_res), interpolation=cv2.INTER_NEAREST) > 127
-        m[int(round(work_res * 0.82)):, :] = False
+        rh, rw = m.shape[:2]
+        sc = work_res / float(max(rh, rw))
+        w = max(128, int(round(rw * sc)))
+        h = max(128, int(round(rh * sc)))
+        m = cv2.resize(m.astype(np.uint8) * 255, (w, h), interpolation=cv2.INTER_NEAREST) > 127
+        cut_y = int(round(h * bottom_crop_frac))
+        if cut_y < h:
+            m[cut_y:, :] = False
         masks[vn] = m
+        dims[vn] = (w, h, cut_y)
 
     best_dy = 0.0
     best_iou = -1.0
-    for dy in np.linspace(-0.035, 0.035, 29):
+    for dy in np.linspace(-0.08, 0.08, 33):
         ious = []
         for s in prof:
             vn = str(s["view_name"])
+            w, h, cut_y = dims[vn]
             cs = dict(cameras[vn])
             tgt = list(cs["target_blender_m"])
             tgt[1] = base_ty + float(dy)
             cs["target_blender_m"] = tgt
-            cam = CameraModel.from_orbit_dict(cs, width=work_res, height=work_res)
+            cam = CameraModel.from_orbit_dict(cs, width=w, height=h)
             tbuf, _ = rasterize_triangle_id_and_depth(v_bl, tris, cam)
             hit = tbuf >= 0
-            hit[int(round(work_res * 0.82)):, :] = False
+            if cut_y < h:
+                hit[cut_y:, :] = False
             m = masks[vn]
             ious.append(float((hit & m).sum()) / max(1, int((hit | m).sum())))
         score = float(np.mean(ious))
@@ -818,6 +828,64 @@ def _refine_ortho_profile_target_y(
     return out
 
 
+def _solve_ortho_body_cameras(
+    v_posed_bl: np.ndarray,
+    skin_quads: np.ndarray,
+    view_specs: list[dict[str, Any]],
+    *,
+    work_res: int = 512,
+) -> dict[str, dict[str, Any]]:
+    """Calibrate a shared orthographic full-body turntable camera from front/profile masks."""
+    front_specs = [s for s in view_specs if str(s.get("view_kind", "")) == "front"]
+    if not front_specs:
+        raise ValueError("Ortho body camera calibration requires a `front` view")
+    fspec = front_specs[0]
+    raw = np.asarray(Image.open(fspec["image_path"]), dtype=np.uint8)
+    exp = (
+        np.asarray(Image.open(fspec["mask_path"]).convert("L"), dtype=np.uint8)
+        if fspec.get("mask_path") and Path(fspec["mask_path"]).is_file()
+        else None
+    )
+    m_full = extract_foreground_mask(raw, explicit_mask=exp)
+    rh, rw = m_full.shape[:2]
+    sc = work_res / float(max(rh, rw))
+    w = max(128, int(round(rw * sc)))
+    h = max(128, int(round(rh * sc)))
+    m = cv2.resize(m_full.astype(np.uint8) * 255, (w, h), interpolation=cv2.INTER_NEAREST) > 127
+    ys, xs = np.nonzero(m)
+    y_top, y_bot = float(ys.min()), float(ys.max())
+    x_mid = 0.5 * (float(xs.min()) + float(xs.max()))
+    y_mid = 0.5 * (y_top + y_bot)
+
+    z_min, z_max = float(v_posed_bl[:, 2].min()), float(v_posed_bl[:, 2].max())
+    x_3d_mid = 0.5 * (float(v_posed_bl[:, 0].min()) + float(v_posed_bl[:, 0].max()))
+    z_3d_mid = 0.5 * (z_min + z_max)
+    y_3d_mid = float(np.median(v_posed_bl[:, 1]))
+
+    px_per_m = (y_bot - y_top) / max(0.2, z_max - z_min)
+    ortho_scale_m = float(w) / max(1e-3, px_per_m)
+    tx = x_3d_mid - (x_mid - w * 0.5) / px_per_m
+    tz = z_3d_mid + (y_mid - h * 0.5) / px_per_m
+
+    cameras: dict[str, dict[str, Any]] = {}
+    for spec in view_specs:
+        vn = str(spec["view_name"])
+        if spec.get("known_camera"):
+            cameras[vn] = dict(spec["known_camera"])
+            continue
+        cameras[vn] = {
+            "camera_mode": "ortho",
+            "azimuth_deg": float(spec.get("nominal_azimuth_deg", 0.0)),
+            "elevation_deg": float(spec.get("nominal_elevation_deg", 0.0)),
+            "distance_m": 4.0,
+            "ortho_scale_m": round(ortho_scale_m, 5),
+            "target_blender_m": [round(tx, 5), round(y_3d_mid, 5), round(tz, 5)],
+        }
+    return _refine_ortho_profile_target_y(
+        v_posed_bl, skin_quads, cameras, view_specs, work_res=work_res, bottom_crop_frac=1.0
+    )
+
+
 def solve_gnm_multires_sculpt(
     subject_id: str,
     view_specs: list[dict[str, Any]],
@@ -830,12 +898,25 @@ def solve_gnm_multires_sculpt(
     enable_ear_align: bool = True,
     glr_gain: float = 0.014,
     level_options: dict[int, LevelOptions] | None = None,
+    normal_blur_sigma: float = 0.75,
     stage_a_steps: int = 130,
     allow_frozen_holdout: bool = False,
 ) -> MultiresSculptResult:
     """Run unified Stage A (GNM parametric) + Stage B (Generic Sparse Multires + People locks)."""
     assert_not_holdout(subject_id, allow_frozen_holdout=allow_frozen_holdout)
     adapter = GNMBodyAdapter(DEFAULT_GNM_BODY_NPZ)
+
+    # Separate body views from optional dedicated close-up head views (`region_mode == "head"`)
+    head_specs_extra = (
+        [s for s in view_specs if str(s.get("region_mode", "")) == "head"]
+        if scope == "whole_body"
+        else []
+    )
+    body_stage_a_specs = (
+        [s for s in view_specs if str(s.get("region_mode", "")) != "head"]
+        if (scope == "whole_body" and camera_mode == "ortho" and head_specs_extra)
+        else view_specs
+    )
 
     # -----------------------------------------------------------------------
     # Stage A: Parametric GNM Body v4 identity + A-pose + camera initialization
@@ -871,6 +952,13 @@ def solve_gnm_multires_sculpt(
         )
         cameras = _refine_ortho_profile_target_y(sub.verts_bl, sub.quads, cameras, view_specs, work_res=work_res)
     else:
+        run_specs = []
+        for s in body_stage_a_specs:
+            s2 = dict(s)
+            if camera_mode == "ortho" and not s2.get("known_camera"):
+                s2.setdefault("focal_mm", 350.0)
+                s2.setdefault("initial_distance_m", 10.5)
+            run_specs.append(s2)
         stage_a_cfg = SculptConfig(
             work_res=min(384, work_res),
             stage_a_steps=stage_a_steps,
@@ -882,12 +970,12 @@ def solve_gnm_multires_sculpt(
             glr_preset=glr_preset,
         )
         stage_a_res = fit_whole_body_and_head_sculpt(
-            subject_id, view_specs, config=stage_a_cfg, allow_frozen_holdout=allow_frozen_holdout
+            subject_id, run_specs, config=stage_a_cfg, allow_frozen_holdout=allow_frozen_holdout
         )
         v_param_yup = stage_a_res.neutral_parametric_vertices.copy()
         sub = extract_gnm_skin_submesh(adapter, v_param_yup)
         cameras = {}
-        for s in view_specs:
+        for s in body_stage_a_specs:
             vn = str(s["view_name"])
             if s.get("known_camera"):
                 cameras[vn] = dict(s["known_camera"])
@@ -900,6 +988,11 @@ def solve_gnm_multires_sculpt(
     # evaluate the Stage A posed mesh so all multi-view sensors match the reference pose!
     # Then transfer the sculpted neutral delta cleanly back to neutral space.
     pose_rotvecs = dict(stage_a_res.pose_rotvecs)
+    if camera_mode == "ortho" and scope == "whole_body":
+        # Calibrated orthographic turnarounds are upright & level; keep limb A-pose alignment
+        # while preventing spurious head/neck/spine twists from sparse full-body landmarks.
+        for k_up in ("head", "neck", "spine_1"):
+            pose_rotvecs.pop(k_up, None)
     diff_body = DifferentiableGNMBody(adapter)
     with torch.no_grad():
         rt_vec = pose_rotvecs.get("root_translation")
@@ -943,6 +1036,47 @@ def solve_gnm_multires_sculpt(
             r_skin_yup = None
 
     sub = extract_gnm_skin_submesh(adapter, v_solve_init_yup)
+    if camera_mode == "ortho" and scope == "whole_body":
+        cameras = _solve_ortho_body_cameras(sub.verts_bl, sub.quads, body_stage_a_specs, work_res=work_res)
+        if head_specs_extra:
+            head_cams, glr_map = _solve_ortho_head_cameras(
+                adapter,
+                gnm_yup_to_blender_zup_np(v_solve_init_yup),
+                sub.quads,
+                head_specs_extra,
+                work_res=min(512, work_res),
+                glr_preset=glr_preset,
+            )
+            head_cams = _refine_ortho_profile_target_y(
+                sub.verts_bl, sub.quads, head_cams, head_specs_extra, work_res=min(512, work_res)
+            )
+            cameras.update(head_cams)
+
+    # Precompute anatomical region masks for clean whole-body + head / arm-occluded-profile fusion
+    z_skin_max = float(sub.verts_bl[:, 2].max())
+    z_skin_min = float(sub.verts_bl[:, 2].min())
+    body_h = max(0.3, z_skin_max - z_skin_min)
+    head_cut_z_bl = z_skin_max - 0.255
+    head_ramp = smooth_ramp(head_cut_z_bl - 0.045, head_cut_z_bl + 0.015, sub.verts_bl[:, 2])
+    arm_joint_ids = [
+        i
+        for i, jn in enumerate(adapter.deform_joint_names)
+        if any(k in jn for k in ("_arm", "_elbow", "_hand"))
+    ]
+    arm_w_full = adapter.deform_weights_88[:, arm_joint_ids].sum(axis=1) if arm_joint_ids else np.zeros(len(v_solve_init_yup))
+    arm_w_skin = np.clip(arm_w_full[sub.skin_vidx].astype(np.float64), 0.0, 1.0)
+    arm_exclude_raster = arm_w_skin > 0.62
+    # Lateral torso flank band covered by hanging arms in side-profile turnarounds
+    skin_vn0 = compute_vertex_normals(sub.verts_bl, sub.quads)
+    z_frac = (sub.verts_bl[:, 2] - z_skin_min) / body_h
+    y_rel = sub.verts_bl[:, 1] - float(np.median(sub.verts_bl[:, 1]))
+    flank_under_arm = (
+        smooth_ramp(0.38, 0.45, z_frac)
+        * smooth_ramp(0.76, 0.68, z_frac)
+        * smooth_ramp(0.45, 0.75, np.abs(skin_vn0[:, 0]))
+        * smooth_ramp(0.085, 0.045, np.abs(y_rel))
+    )
+    has_dedicated_head_views = bool(head_specs_extra)
 
     # -----------------------------------------------------------------------
     # Build calibrated ViewSensors (with auto normal-map axis sign verification!)
@@ -960,6 +1094,7 @@ def solve_gnm_multires_sculpt(
     for spec in view_specs:
         vname = str(spec["view_name"])
         vkind = str(spec.get("view_kind", "front"))
+        rmode = str(spec.get("region_mode", "head" if scope == "head" else "full"))
         if bool(spec.get("holdout", False)):
             continue
         cam_spec = cameras[vname]
@@ -974,19 +1109,20 @@ def solve_gnm_multires_sculpt(
         mask_full = extract_foreground_mask(raw, explicit_mask=exp_mask)
 
         rh, rw = rgb_full.shape[:2]
-        sc = work_res / float(max(rh, rw))
+        eff_res = min(512, work_res) if (scope == "whole_body" and rmode == "head") else work_res
+        sc = eff_res / float(max(rh, rw))
         w = max(128, int(round(rw * sc)))
         h = max(128, int(round(rh * sc)))
         rgb = cv2.resize(rgb_full, (w, h), interpolation=cv2.INTER_AREA)
         mask = cv2.resize(mask_full.astype(np.uint8) * 255, (w, h), interpolation=cv2.INTER_NEAREST) > 127
         cam = CameraModel.from_orbit_dict(cam_spec, width=w, height=h)
-        bottom_crop_y = int(round(h * float(spec.get("bottom_crop_frac", 0.82 if scope == "head" else 1.0))))
+        bottom_crop_y = int(round(h * float(spec.get("bottom_crop_frac", 0.82 if rmode == "head" else 1.0))))
 
         n_cam = None
         if spec.get("normal_path") and Path(spec["normal_path"]).is_file():
             n_rgb = np.asarray(Image.open(spec["normal_path"]).convert("RGB"), dtype=np.uint8)
             n_rgb = cv2.resize(n_rgb, (w, h), interpolation=cv2.INTER_AREA)
-            n_dec = decode_normal_map(n_rgb, blur_sigma=0.75)
+            n_dec = decode_normal_map(n_rgb, blur_sigma=float(normal_blur_sigma))
             n_cam, signs, sign_sc = auto_orient_normal_map(n_dec, sub.verts_bl, sub.quads, cam, mask)
             cameras[vname]["normal_sign"] = [float(signs[0]), float(signs[1]), round(sign_sc, 3)]
 
@@ -997,6 +1133,20 @@ def solve_gnm_multires_sculpt(
             d_near, _ = decode_depth_map(d_rgb, blur_sigma=0.65)
 
         v_w = float(spec.get("view_weight", 1.35 if vkind == "front" else 1.0))
+
+        # Per-sensor anatomical vertex routing (seamless head/body blend + arm-occluded side profiles)
+        sensor_vmask: np.ndarray | None = None
+        sensor_ex_raster: np.ndarray | None = None
+        if scope == "whole_body":
+            vm = np.ones(len(sub.verts_bl), dtype=np.float64)
+            if has_dedicated_head_views:
+                vm *= head_ramp if rmode == "head" else (1.0 - head_ramp)
+            if rmode != "head" and vkind == "profile" and bool(spec.get("profile_arm_occluded", False)):
+                vm *= 1.0 - smooth_ramp(0.28, 0.80, arm_w_skin)
+                vm *= 1.0 - 0.90 * flank_under_arm
+                sensor_ex_raster = arm_exclude_raster
+            sensor_vmask = vm
+
         sensor = ViewSensor(
             vname,
             cam,
@@ -1005,18 +1155,20 @@ def solve_gnm_multires_sculpt(
             depth_near=d_near,
             bottom_crop_y=bottom_crop_y,
             view_weight=v_w,
-            z_tol_m=0.0032 if scope == "head" else 0.0065,
+            z_tol_m=0.0032 if rmode == "head" else 0.0065,
+            vertex_mask=sensor_vmask,
+            exclude_raster_verts=sensor_ex_raster,
         )
         sensors.append(sensor)
 
-        if vkind == "profile":
+        if vkind == "profile" and (scope == "head" or rmode == "head"):
             az = float(cam_spec.get("azimuth_deg", 0.0))
             if az > 45.0:
                 profile_sensors["left"] = sensor
             elif az < -45.0:
                 profile_sensors["right"] = sensor
 
-        if glr_gain > 0.0 and scope == "head" and vkind in ("front", "oblique"):
+        if glr_gain > 0.0 and (scope == "head" or rmode == "head") and vkind in ("front", "oblique"):
             coords, sigmas, _ = detect_glr_landmarks(rgb, preset=glr_preset)
             if coords is not None:
                 glr_obs.append(
@@ -1033,14 +1185,14 @@ def solve_gnm_multires_sculpt(
     # Stage B0: People Pre-Locks — Elastic Profile Ear Alignment & Eyelid Aperture Fit
     # -----------------------------------------------------------------------
     v_skin_start = sub.verts_bl.copy()
-    if enable_ear_align and profile_sensors and scope == "head":
+    if enable_ear_align and profile_sensors and (scope == "head" or has_dedicated_head_views):
         v_skin_start, ear_info = align_profile_ears(v_skin_start, sub.quads, sub.groups, profile_sensors)
     else:
         ear_info = {"applied": False}
 
     # Fit neutral eyelid aperture along GNM's anatomical OpenXR eyelid-sliding manifold
     eyelid_info: dict[str, Any] = {"applied": False}
-    front_glr = [g for g in glr_obs if g["view_name"] in ("face", "front", "head_front")]
+    front_glr = [g for g in glr_obs if g["view_name"] in ("face", "front", "head_front", "head_face")]
     if front_glr:
         fg = front_glr[0]
         v_skin_start, eyelid_info = fit_gnm_eyelid_aperture(

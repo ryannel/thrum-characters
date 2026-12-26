@@ -294,8 +294,17 @@ def render_glb_fidelity_passes(
     rendered_views: dict[str, Any] = {}
     for vspec in views:
         vname = str(vspec["view_name"])
-        w = int(vspec.get("render_width", render_res))
-        h = int(vspec.get("render_height", render_res))
+        if "render_width" in vspec and "render_height" in vspec:
+            w = int(vspec["render_width"])
+            h = int(vspec["render_height"])
+        elif vspec.get("image_path") and Path(vspec["image_path"]).is_file():
+            rw, rh = Image.open(vspec["image_path"]).size
+            sc = float(render_res) / float(max(rw, rh))
+            w = max(128, int(round(rw * sc)))
+            h = max(128, int(round(rh * sc)))
+        else:
+            w = int(render_res)
+            h = int(render_res)
         scene.render.resolution_x = w
         scene.render.resolution_y = h
         scene.render.resolution_percentage = 100

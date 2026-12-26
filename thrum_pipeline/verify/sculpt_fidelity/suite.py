@@ -75,21 +75,29 @@ def _compose_six_panel_plate(
     pad = 8
     header_h = 26
     footer_h = 22 * len(footer_lines) + 18
-    total_w = n * panel_size + (n + 1) * pad
-    total_h = header_h + panel_size + footer_h + pad
+    # Preserve native aspect ratio of the rendered panels (square stays 448x448, portrait 2:3 renders 299x448)
+    ref_h, ref_w = panels[0][1].shape[:2] if panels else (panel_size, panel_size)
+    if ref_h >= ref_w:
+        panel_h = panel_size
+        panel_w = max(180, int(round(panel_size * float(ref_w) / float(max(1, ref_h)))))
+    else:
+        panel_w = panel_size
+        panel_h = max(180, int(round(panel_size * float(ref_h) / float(max(1, ref_w)))))
+    total_w = n * panel_w + (n + 1) * pad
+    total_h = header_h + panel_h + footer_h + pad
 
     canvas = Image.new("RGB", (total_w, total_h), (18, 22, 26))
     draw = ImageDraw.Draw(canvas)
 
     for i, (label, img_arr) in enumerate(panels):
-        x0 = pad + i * (panel_size + pad)
+        x0 = pad + i * (panel_w + pad)
         y0 = header_h
-        im = Image.fromarray(img_arr).resize((panel_size, panel_size), Image.Resampling.LANCZOS)
+        im = Image.fromarray(img_arr).resize((panel_w, panel_h), Image.Resampling.LANCZOS)
         canvas.paste(im, (x0, y0))
-        draw.rectangle([x0, 2, x0 + panel_size, header_h - 2], fill=(28, 34, 40))
+        draw.rectangle([x0, 2, x0 + panel_w, header_h - 2], fill=(28, 34, 40))
         draw.text((x0 + 8, 6), label, fill=(230, 236, 240))
 
-    fy = header_h + panel_size + 10
+    fy = header_h + panel_h + 10
     for j, line in enumerate(footer_lines):
         col = (120, 230, 170) if "PASS" in line else ((245, 115, 105) if "FAIL" in line else (210, 218, 226))
         draw.text((pad + 6, fy + j * 22), line, fill=col)

@@ -564,6 +564,8 @@ class ViewSensor:
         contour_weight: float = 1.0,
         depth_weight: float = 1.0,
         z_tol_m: float = 0.0035,
+        vertex_mask: np.ndarray | None = None,
+        exclude_raster_verts: np.ndarray | None = None,
     ) -> None:
         self.name = str(name)
         self.cam = cam
@@ -572,6 +574,12 @@ class ViewSensor:
         self.contour_weight = float(contour_weight)
         self.depth_weight = float(depth_weight)
         self.z_tol_m = float(z_tol_m)
+        self.vertex_mask: np.ndarray | None = (
+            None if vertex_mask is None else np.clip(np.asarray(vertex_mask, dtype=np.float64), 0.0, 1.0)
+        )
+        self.exclude_raster_verts: np.ndarray | None = (
+            None if exclude_raster_verts is None else np.asarray(exclude_raster_verts, dtype=bool)
+        )
 
         h, w = cam.height, cam.width
         m = np.asarray(mask, dtype=bool)
@@ -621,11 +629,24 @@ class ViewSensor:
 
         self._last_raster: tuple[int, np.ndarray, np.ndarray] | None = None
 
-    def _raster(self, verts: np.ndarray, tris: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        key = id(verts)
+    def _raster(
+        self,
+        verts: np.ndarray,
+        tris: np.ndarray,
+        exclude_raster_verts: np.ndarray | None = None,
+    ) -> tuple[np.ndarray, np.ndarray]:
+        ex = exclude_raster_verts if exclude_raster_verts is not None else self.exclude_raster_verts
+        key = (id(verts), id(ex) if ex is not None else 0)
         if self._last_raster is not None and self._last_raster[0] == key:
             return self._last_raster[1], self._last_raster[2]
-        tri_buf, z_buf = rasterize_triangle_id_and_depth(verts, tris, self.cam)
+        if ex is not None and len(ex) == len(verts) and np.any(ex):
+            keep_t = ~np.any(ex[tris], axis=1)
+            sub_tris = tris[keep_t]
+            keep_idx = np.flatnonzero(keep_t)
+            sub_buf, z_buf = rasterize_triangle_id_and_depth(verts, sub_tris, self.cam)
+            tri_buf = np.where(sub_buf >= 0, keep_idx[np.maximum(0, sub_buf)], -1).astype(np.int32)
+        else:
+            tri_buf, z_buf = rasterize_triangle_id_and_depth(verts, tris, self.cam)
         self._last_raster = (key, tri_buf, z_buf)
         return tri_buf, z_buf
 
@@ -639,10 +660,12 @@ class ViewSensor:
         tris: np.ndarray,
         *,
         observe_mask: np.ndarray | None = None,
+        vertex_mask: np.ndarray | None = None,
+        exclude_raster_verts: np.ndarray | None = None,
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, dict[str, Any] | None]:
         """Sample visible normal + calibrated depth signals onto every vertex."""
         uv, zc = self.cam.project(verts)
-        _, z_buf = self._raster(verts, tris)
+        _, z_buf = self._raster(verts, tris, exclude_raster_verts=exclude_raster_verts)
         h, w = self.cam.height, self.cam.width
 
         # Min-filter z_buf in 3x3 to tolerate 1-px raster discretization at ridges
@@ -672,6 +695,9 @@ class ViewSensor:
         )
         if observe_mask is not None:
             vis_w *= np.clip(observe_mask, 0.0, 1.0)
+        vm = vertex_mask if vertex_mask is not None else self.vertex_mask
+        if vm is not None and len(vm) == len(verts):
+            vis_w *= np.clip(vm, 0.0, 1.0)
 
         # Normal observation
         if self.normal_cam is not None and self.normal_weight > 0.0:
@@ -704,13 +730,15 @@ class ViewSensor:
         tris: np.ndarray,
         *,
         max_samples: int = 1800,
+        vertex_mask: np.ndarray | None = None,
+        exclude_raster_verts: np.ndarray | None = None,
     ) -> tuple[sparse.csr_matrix, np.ndarray, np.ndarray]:
         """Build exact analytical sub-pixel silhouette contour Jacobian `(B, dd_m, weights)`."""
         num_v = len(verts)
         if self.contour_weight <= 0.0:
             return sparse.csr_matrix((0, num_v)), np.zeros(0), np.zeros(0)
 
-        tri_buf, _ = self._raster(verts, tris)
+        tri_buf, _ = self._raster(verts, tris, exclude_raster_verts=exclude_raster_verts)
         h, w = self.cam.height, self.cam.width
         hit_mask = tri_buf >= 0
         if self.bottom_crop_y < h:
@@ -763,17 +791,24 @@ class ViewSensor:
 
         # Filter out pathological samples where silhouette normal disagrees with target gradient or huge jump
         row_mag = np.abs(sens).sum(axis=1)
-        valid_c = (row_mag > 0.08) & (np.abs(d_m) < 0.065)
+        vm = vertex_mask if vertex_mask is not None else self.vertex_mask
+        if vm is not None and len(vm) == num_v:
+            row_vm = (bary * np.clip(vm[tri_v], 0.0, 1.0)).sum(axis=1)
+        else:
+            row_vm = np.ones(len(tri_v), dtype=np.float64)
+        valid_c = (row_mag > 0.08) & (np.abs(d_m) < 0.065) & (row_vm > 0.05)
         if int(valid_c.sum()) < 8:
             return sparse.csr_matrix((0, num_v)), np.zeros(0), np.zeros(0)
 
         tri_v = tri_v[valid_c]
         sens = sens[valid_c]
         d_m = d_m[valid_c]
+        row_vm = row_vm[valid_c]
 
         # Robust Cauchy weighting matching surface.py (9 mm scale)
         w_c = (
-            self.view_weight
+            row_vm
+            * self.view_weight
             * self.contour_weight
             * (1.0 / (1.0 + (d_m / 0.009) ** 2))
             * (1.0 - 0.55 * self.exclude[ys[valid_c], xs[valid_c]])
@@ -1059,6 +1094,13 @@ def run_progressive_multires_sculpt(
         else np.clip(np.asarray(observe_mask, dtype=np.float64), 0.0, 1.0)
     )
 
+    sensor_vmasks: list[np.ndarray | None] = [
+        None if s.vertex_mask is None else s.vertex_mask.copy() for s in sensors
+    ]
+    sensor_exraster: list[np.ndarray | None] = [
+        None if s.exclude_raster_verts is None else s.exclude_raster_verts.astype(np.float64) for s in sensors
+    ]
+
     results: list[MultiresLevelResult] = []
     for lvl in range(0, levels + 1):
         t0 = time.monotonic()
@@ -1068,6 +1110,11 @@ def run_progressive_multires_sculpt(
             free = op @ free
             if obs_m is not None:
                 obs_m = op @ obs_m
+            for idx_s in range(len(sensors)):
+                if sensor_vmasks[idx_s] is not None:
+                    sensor_vmasks[idx_s] = np.clip(op @ sensor_vmasks[idx_s], 0.0, 1.0)
+                if sensor_exraster[idx_s] is not None:
+                    sensor_exraster[idx_s] = op @ sensor_exraster[idx_s]
         ref = v.copy()
         opt = default_opts.get(lvl, default_opts[min(lvl, max(default_opts))])
         integrator = SparseSurfaceIntegrator(ref, q, freedom=free, carrier_scale_m=opt.carrier_scale_m)
@@ -1078,8 +1125,31 @@ def run_progressive_multires_sculpt(
             n_cur = compute_vertex_normals(cur, q)
             for s in sensors:
                 s.clear_cache()
-            sigs = [s.scatter(cur, n_cur, integrator.tris, observe_mask=obs_m) for s in sensors]
-            conts = [s.contours(cur, integrator.n0, integrator.tris) for s in sensors]
+            sigs = [
+                s.scatter(
+                    cur,
+                    n_cur,
+                    integrator.tris,
+                    observe_mask=obs_m,
+                    vertex_mask=sensor_vmasks[idx_s],
+                    exclude_raster_verts=(
+                        None if sensor_exraster[idx_s] is None else (sensor_exraster[idx_s] > 0.5)
+                    ),
+                )
+                for idx_s, s in enumerate(sensors)
+            ]
+            conts = [
+                s.contours(
+                    cur,
+                    integrator.n0,
+                    integrator.tris,
+                    vertex_mask=sensor_vmasks[idx_s],
+                    exclude_raster_verts=(
+                        None if sensor_exraster[idx_s] is None else (sensor_exraster[idx_s] > 0.5)
+                    ),
+                )
+                for idx_s, s in enumerate(sensors)
+            ]
             extras = (
                 extra_constraints_fn(lvl, cur, integrator.n0, q)
                 if extra_constraints_fn is not None
