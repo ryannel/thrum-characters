@@ -229,7 +229,7 @@ def damp_foldovers(
         # Extract (a, b) edge endpoints directly from D rows
         e_a = edges_coo.col[edges_coo.data < 0]
         e_b = edges_coo.col[edges_coo.data > 0]
-    for _ in range(28):
+    for _ in range(48):
         v = ref_verts + w[:, None] * diff
         r = oriented_area_ratio(ref_verts, v, tris)
         bad_tri = r < threshold
@@ -244,17 +244,25 @@ def damp_foldovers(
             return v, w
         pins = np.unique(np.concatenate(bad_pins_list))
         accept = np.ones(len(w), dtype=np.float64)
-        accept[pins] = 0.56
-        for _ in range(3):
+        accept[pins] = 0.58
+        for _ in range(4):
             accept = np.minimum(accept, (A @ accept) / np.maximum(mass, 1.0))
         w *= accept
-    # Final safety fallback: zero out any still-bad triangles
-    v = ref_verts + w[:, None] * diff
-    r = oriented_area_ratio(ref_verts, v, tris)
-    bad = r < threshold
-    if np.any(bad):
-        w[np.unique(tris[bad])] = 0.0
+    # Smooth fallback (NEVER hard-snap isolated vertices to 0.0, which causes vertical knife-slash tears!):
+    # Smoothly damp a broad 4-ring around any remaining folded triangles until zero inversions remain.
+    for _ in range(24):
         v = ref_verts + w[:, None] * diff
+        r = oriented_area_ratio(ref_verts, v, tris)
+        bad = r < min(threshold, 0.12)
+        if not np.any(bad):
+            break
+        pins = np.unique(tris[bad])
+        accept = np.ones(len(w), dtype=np.float64)
+        accept[pins] = 0.45
+        for _ in range(5):
+            accept = np.minimum(accept, (A @ accept) / np.maximum(mass, 1.0))
+        w *= accept
+    v = ref_verts + w[:, None] * diff
     return v, w
 
 

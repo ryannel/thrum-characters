@@ -460,11 +460,11 @@ def _symmetric_pose_rotvecs(
     # Clamp limits (radians) per joint group
     limits = {
         "arm": 0.65,       # ~37 deg shoulder adduction/abduction
-        "elbow": 0.35,     # <= 20 deg neutral elbow + forearm pronation toward thighs
+        "elbow": 0.78,     # <= 45 deg elbow + forearm pronation toward thighs so wrists don't over-twist
         "hand": 0.95,      # <= 54 deg wrist/palm inward pronation so palms can face thighs cleanly
         "leg": 0.30,       # <= 17 deg hip stance width
         "knee": 0.08,      # <= 4.5 deg knee straightness
-        "foot": 0.18,      # <= 10 deg ankle/toe-out
+        "foot": 0.35,      # <= 20 deg ankle/toe-out alignment
         "spine_1": 0.12,
         "neck": 0.15,
         "head": 0.18,

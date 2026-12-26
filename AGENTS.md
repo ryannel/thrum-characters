@@ -5,6 +5,8 @@ building, our quality and motion bars, the asset-versus-engine physics boundary,
 our licensing and provenance rules, and how we prove capabilities.
 
 Apply the `prompting-agents` skill before you hand a prompt to another agent.
+Apply the `thrum-visual-inspection` skill before reporting any sculpt, reference
+map, or viewer build as ready.
 
 ## How we build
 
