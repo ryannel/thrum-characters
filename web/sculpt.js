@@ -5,15 +5,18 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const BASE_URL = '/sculpt-inspector';
 
 const els = {
-  subjectNav: document.getElementById('subjectNav'),
+  characterNav: document.getElementById('characterNav'),
+  sculptKindBadge: document.getElementById('sculptKindBadge'),
+  sculptSelect: document.getElementById('sculptSelect'),
+  backToMainBtn: document.getElementById('backToMainBtn'),
   viewNav: document.getElementById('viewNav'),
+  stageGroup: document.getElementById('stageGroup'),
   stageNav: document.getElementById('stageNav'),
   prevStepBtn: document.getElementById('prevStepBtn'),
   nextStepBtn: document.getElementById('nextStepBtn'),
   stageBlend: document.getElementById('stageBlend'),
   stageBlendOut: document.getElementById('stageBlendOut'),
   autoAngleToggle: document.getElementById('autoAngleToggle'),
-  stageDeltaBadge: document.getElementById('stageDeltaBadge'),
   refChannelTabs: document.getElementById('refChannelTabs'),
   refViewport: document.getElementById('refViewport'),
   refImage: document.getElementById('refImage'),
@@ -41,7 +44,10 @@ const els = {
 };
 
 const state = {
-  index: null,
+  characters: [],
+  character: null,
+  sculptEntry: null,
+  isExperiment: false,
   manifest: null,
   subjectId: null,
   viewIdx: 0,
@@ -277,8 +283,6 @@ function applyStageMorphs() {
   els.stageBlend.disabled = state.useL2 || stages.length <= 1;
 
   if (!curStage) {
-    els.stageDeltaBadge.textContent = 'Single-Stage Mesh';
-    els.stageDeltaBadge.className = 'badge muted';
     return;
   }
 
@@ -306,17 +310,21 @@ function applyStageMorphs() {
     applyLockMaskColors();
   }
 
-  const d = curStage.delta_vs_prev_mm;
-  if (state.useL2) {
-    els.stageDeltaBadge.textContent = 'Final L2 Master (508k quads)';
-    els.stageDeltaBadge.className = 'badge ok';
-  } else if (d) {
-    els.stageDeltaBadge.textContent = `Δ vs prev: med ${d.median} mm · p95 ${d.p95} mm · max ${d.max} mm`;
-    els.stageDeltaBadge.className = 'badge';
-  } else {
-    els.stageDeltaBadge.textContent = 'Stage A Base (0 mm sculpt)';
-    els.stageDeltaBadge.className = 'badge muted';
-  }
+  updateGlStatus();
+}
+
+function updateGlStatus() {
+  const charName = state.character?.name || state.manifest?.title || state.subjectId || '';
+  const kindLabel = state.isExperiment
+    ? `Experiment · ${state.sculptEntry?.label || ''}`
+    : `Main · ${state.sculptEntry?.label || ''}`;
+  const stages = state.manifest?.stages || [];
+  const curStage = stages[state.stageIdx];
+  const stepTxt = state.useL2
+    ? 'L2 508k Master'
+    : (curStage && stages.length > 1 ? curStage.label : '');
+  const parts = [charName, kindLabel, stepTxt, '[ / ] step · C snap'].filter(Boolean);
+  els.glStatus.textContent = parts.join('  ·  ');
 }
 
 function applySculptMaterial() {
@@ -810,18 +818,66 @@ async function loadActiveGlb() {
 
   applyStageMorphs();
   applySculptMaterial();
-  els.glStatus.textContent = `${m.title} · ${state.useL2 ? 'L2 508k' : 'Interactive Steps'} · [ / ] to step · C to snap`;
+  updateGlStatus();
+}
+
+function updateSculptSelectorUI() {
+  const ch = state.character;
+  if (!ch) return;
+
+  for (const btn of els.characterNav.querySelectorAll('button')) {
+    btn.classList.toggle('active', btn.dataset.charId === ch.id);
+  }
+
+  els.sculptSelect.innerHTML = '';
+  const mainOpt = document.createElement('option');
+  mainOpt.value = ch.main.subject_id;
+  mainOpt.textContent = `Main — ${ch.main.label}`;
+  els.sculptSelect.appendChild(mainOpt);
+
+  const exps = ch.experiments || [];
+  if (exps.length > 0) {
+    const grp = document.createElement('optgroup');
+    grp.label = 'Experiments';
+    for (const exp of exps) {
+      const opt = document.createElement('option');
+      opt.value = exp.subject_id;
+      opt.textContent = `Experiment — ${exp.label}`;
+      grp.appendChild(opt);
+    }
+    els.sculptSelect.appendChild(grp);
+  }
+
+  els.sculptSelect.value = state.subjectId;
+  els.sculptKindBadge.textContent = state.isExperiment ? 'EXPERIMENT' : 'MAIN';
+  els.sculptKindBadge.className = `badge ${state.isExperiment ? 'warn' : 'ok'}`;
+  els.backToMainBtn.hidden = !state.isExperiment;
+  document.body.classList.toggle('is-experiment', state.isExperiment);
+}
+
+async function selectCharacter(charId, explicitSubjectId = null) {
+  const ch = state.characters.find((c) => c.id === charId) || state.characters[0];
+  if (!ch) return;
+  state.character = ch;
+  const targetId = explicitSubjectId || ch.main.subject_id;
+  if (targetId === ch.main.subject_id) {
+    state.sculptEntry = ch.main;
+    state.isExperiment = false;
+  } else {
+    const foundExp = (ch.experiments || []).find((e) => e.subject_id === targetId);
+    state.sculptEntry = foundExp || ch.main;
+    state.isExperiment = Boolean(foundExp);
+  }
+  state.subjectId = state.sculptEntry.subject_id;
+  updateSculptSelectorUI();
+  await loadSubject(state.subjectId);
 }
 
 async function loadSubject(subjectId) {
   state.subjectId = subjectId;
   state.useL2 = false;
   els.l2Toggle.checked = false;
-  els.glStatus.textContent = `Loading ${subjectId}…`;
-
-  for (const btn of els.subjectNav.querySelectorAll('button')) {
-    btn.classList.toggle('active', btn.dataset.id === subjectId);
-  }
+  els.glStatus.textContent = `Loading ${state.character?.name || subjectId}…`;
 
   const res = await fetch(`${BASE_URL}/${subjectId}/manifest.json`);
   const manifest = await res.json();
@@ -844,9 +900,11 @@ async function loadSubject(subjectId) {
     els.viewNav.appendChild(b);
   });
 
-  // Build Stage Pills
+  // Build Stage Pills (hide step bar cleanly for single-stage sculpts)
+  const stages = manifest.stages || [];
+  els.stageGroup.hidden = stages.length <= 1;
   els.stageNav.innerHTML = '';
-  (manifest.stages || []).forEach((s, i) => {
+  stages.forEach((s, i) => {
     const b = document.createElement('button');
     b.textContent = s.label;
     b.title = s.description || '';
@@ -962,10 +1020,20 @@ els.gtToggle.addEventListener('change', () => {
   if (state.gtRoot) state.gtRoot.visible = state.showGt;
 });
 
+els.sculptSelect.addEventListener('change', () => {
+  if (!state.character) return;
+  selectCharacter(state.character.id, els.sculptSelect.value);
+});
+
+els.backToMainBtn.addEventListener('click', () => {
+  if (!state.character) return;
+  selectCharacter(state.character.id, state.character.main.subject_id);
+});
+
 els.lightAngle.addEventListener('input', updateKeyLight);
 
 window.addEventListener('keydown', (e) => {
-  if (e.target.tagName === 'INPUT') return;
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
   if (e.key === 'c' || e.key === 'C') snapCameraToCurrentView();
   if (e.key === '[') selectStage(state.stageIdx - 1);
   if (e.key === ']') selectStage(state.stageIdx + 1);
@@ -995,23 +1063,56 @@ animate();
 // ---------------------------------------------------------------------------
 // Boot
 // ---------------------------------------------------------------------------
+function normalizeCharacters(idx) {
+  if (Array.isArray(idx.characters) && idx.characters.length > 0) {
+    return idx.characters;
+  }
+  // Fallback for legacy flat index.json format
+  return (idx.subjects || []).map((s) => ({
+    id: s.subject_id,
+    name: s.title,
+    main: {
+      subject_id: s.subject_id,
+      label: s.scope === 'whole_body' ? 'Full Body' : 'Head',
+      scope: s.scope,
+      manifest: s.manifest,
+    },
+    experiments: [],
+  }));
+}
+
 async function boot() {
   try {
     const res = await fetch(`${BASE_URL}/index.json`);
     const idx = await res.json();
-    state.index = idx;
-    els.subjectNav.innerHTML = '';
-    for (const item of idx.subjects || []) {
+    state.characters = normalizeCharacters(idx);
+
+    els.characterNav.innerHTML = '';
+    for (const ch of state.characters) {
       const b = document.createElement('button');
-      b.textContent = item.title;
-      b.dataset.id = item.subject_id;
-      b.addEventListener('click', () => loadSubject(item.subject_id));
-      els.subjectNav.appendChild(b);
+      b.textContent = ch.name;
+      b.dataset.charId = ch.id;
+      b.addEventListener('click', () => selectCharacter(ch.id));
+      els.characterNav.appendChild(b);
     }
+
     const params = new URLSearchParams(window.location.search);
-    const wanted = params.get('subject') || (idx.subjects?.[0]?.subject_id);
-    if (wanted) {
-      await loadSubject(wanted);
+    const wantedChar = params.get('character');
+    const wantedSubject = params.get('subject');
+    if (wantedSubject) {
+      const owner = state.characters.find(
+        (c) =>
+          c.main.subject_id === wantedSubject ||
+          (c.experiments || []).some((e) => e.subject_id === wantedSubject)
+      );
+      if (owner) {
+        await selectCharacter(owner.id, wantedSubject);
+        return;
+      }
+    }
+    const firstId = wantedChar || state.characters[0]?.id;
+    if (firstId) {
+      await selectCharacter(firstId);
     }
   } catch (err) {
     els.glStatus.textContent = `Failed to load inspector index: ${err.message}`;

@@ -10,13 +10,27 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <img src="/mark.svg" alt="" width="28" height="28">
+      <img src="/mark.svg" alt="" width="26" height="26">
       <div>
         <strong>THRUM</strong>
-        <span>Sequential Sculpt Inspector</span>
+        <span>Sculpt Inspector</span>
       </div>
     </div>
-    <nav id="subjectNav" class="pill-row" aria-label="Subjects"></nav>
+
+    <div class="nav-cluster">
+      <div class="nav-group">
+        <span class="strip-label">Character</span>
+        <nav id="characterNav" class="pill-row" aria-label="Characters"></nav>
+      </div>
+      <div class="nav-divider" aria-hidden="true"></div>
+      <div class="nav-group sculpt-picker-group">
+        <span class="strip-label">Sculpt</span>
+        <span id="sculptKindBadge" class="badge ok">MAIN</span>
+        <select id="sculptSelect" class="sculpt-select" aria-label="Select sculpt version"></select>
+        <button id="backToMainBtn" class="tool-btn accent-btn" hidden title="Return to this character's Main sculpt">Back to Main</button>
+      </div>
+    </div>
+
     <div class="top-actions">
       <a href="/" class="ghost-link" title="Back to main character viewer">Main Viewer</a>
     </div>
@@ -24,14 +38,14 @@
 
   <section class="control-strip">
     <div class="strip-group">
-      <span class="strip-label">Reference Angle</span>
+      <span class="strip-label">Angle</span>
       <div id="viewNav" class="pill-row"></div>
     </div>
-    <div class="strip-group stage-group">
-      <span class="strip-label">Step Through Process</span>
+    <div id="stageGroup" class="strip-group stage-group">
+      <span class="strip-label">Step</span>
       <div class="step-arrows">
-        <button id="prevStepBtn" class="tool-btn" title="Previous sculpt step ([)">← Prev</button>
-        <button id="nextStepBtn" class="tool-btn" title="Next sculpt step (])">Next →</button>
+        <button id="prevStepBtn" class="tool-btn" title="Previous sculpt step ([)">←</button>
+        <button id="nextStepBtn" class="tool-btn" title="Next sculpt step (])">→</button>
       </div>
       <div id="stageNav" class="pill-row"></div>
       <label class="scrub-wrap" title="Blend smoothly between previous step and selected step">
@@ -43,7 +57,6 @@
         <input id="autoAngleToggle" type="checkbox">
         <span>Follow Angle</span>
       </label>
-      <span id="stageDeltaBadge" class="badge muted">—</span>
     </div>
   </section>
 
