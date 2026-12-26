@@ -850,6 +850,46 @@ class TestRayLockedSculptPrimitives(unittest.TestCase):
         self.assertLess(float(sm[skin_idx, 0].item()), 0.35)
         self.assertGreater(float(sm[:, 0].sum().item()), 0.5)
 
+    def test_normal_depth_decoders_and_irls_calibration(self):
+        from thrum_pipeline.sculpt.normal_depth import (
+            calibrate_depth_irls,
+            decode_depth_map,
+            decode_normal_map,
+        )
+
+        # Flat front-facing normal map in Nano Banana convention (128, 128, 255) -> (0, 0, +1)
+        flat_rgb = np.full((32, 32, 3), [128, 128, 255], dtype=np.uint8)
+        n_flat = decode_normal_map(flat_rgb, blur_sigma=0.0)
+        np.testing.assert_allclose(n_flat[16, 16], [0.0, 0.0, 1.0], atol=0.02)
+
+        # Left-facing surface in Nano Banana convention (255, 128, 128) -> (-1, 0, 0)
+        left_rgb = np.full((32, 32, 3), [255, 128, 128], dtype=np.uint8)
+        n_left = decode_normal_map(left_rgb, blur_sigma=0.0)
+        np.testing.assert_allclose(n_left[16, 16], [-1.0, 0.0, 0.0], atol=0.02)
+
+        # Rainbow depth decode: red (0.8 m) is closer (larger value) than green (3.23 m)
+        rain = np.zeros((16, 16, 3), dtype=np.uint8)
+        rain[:, :8] = [255, 0, 0]
+        rain[:, 8:] = [0, 255, 0]
+        d_rain, is_gray = decode_depth_map(rain, blur_sigma=0.0)
+        self.assertFalse(is_gray)
+        self.assertGreater(float(d_rain[8, 4]), float(d_rain[8, 12]) + 2.0)
+
+        # Grayscale depth decode + IRLS calibration recovers exact affine relation despite outliers
+        rng = np.random.default_rng(42)
+        d_obs = np.linspace(-2.0, -0.5, 400)
+        z_true = 0.08 * d_obs - 0.72
+        z_noisy = z_true.copy()
+        z_noisy[:15] += 0.25  # 15 gross outliers
+        a, b, q = calibrate_depth_irls(d_obs, z_noisy)
+        self.assertGreater(q, 0.90)
+        self.assertAlmostEqual(a, 0.08, delta=0.005)
+        self.assertAlmostEqual(b, -0.72, delta=0.01)
+
+        # Inverted depth map rejected when allow_negative_slope=False
+        _, _, q_inv = calibrate_depth_irls(-d_obs, z_true, allow_negative_slope=False)
+        self.assertEqual(q_inv, 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()

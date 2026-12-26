@@ -36,6 +36,15 @@ from .lbs_torch import (
     orbit_camera_basis_torch,
     project_blender_pinhole_torch,
 )
+from .normal_depth import (
+    calibrate_depth_irls,
+    compute_skin_vertex_normals_torch,
+    compute_visible_skin_vertices,
+    decode_depth_map,
+    decode_normal_map,
+    verify_normal_map_sign,
+    view_normal_and_depth_loss,
+)
 
 
 @dataclass
@@ -44,15 +53,18 @@ class SculptConfig:
     glr_preset: str = "vit_large"
     work_res: int = 384
     stage_a_steps: int = 160
-    stage_b1_front_steps: int = 90
-    stage_b2_profile_steps: int = 90
-    stage_b3_oblique_steps: int = 80
+    stage_b1_front_steps: int = 100
+    stage_b2_profile_steps: int = 100
+    stage_b3_oblique_steps: int = 85
     fit_pose_alignment: bool = True
-    ray_lock_wiggle_px: float = 1.6  # ~0.7-1.0 mm on face / ~4 mm on full body
+    ray_lock_wiggle_px: float = 1.4  # ~0.6-0.9 mm on face / ~4 mm on full body
     laplacian_weight: float = 28.0
     ear_hand_foot_detail_weight: float = 65.0
     edge_length_weight: float = 12.0
     pca_prior_weight: float = 0.015
+    normal_weight: float = 24.0
+    depth_weight: float = 9.0
+    enable_fine_brush: bool = True
 
 
 @dataclass
@@ -196,9 +208,23 @@ def _prepare_view_observations(
         if bottom_crop_y < h:
             mask_fit[bottom_crop_y:, :] = False
         sdf_np, bnd_np = _compute_mask_sdf_and_boundary(mask_fit)
+        interior_mask_np = cv2.erode(mask_fit.astype(np.uint8), np.ones((7, 7), np.uint8), iterations=1) > 0
         # Drop artificial horizontal cut line pixels at bottom_crop_y - 1
         if bottom_crop_y < h and len(bnd_np) > 0:
             bnd_np = bnd_np[bnd_np[:, 1] < bottom_crop_y - 2]
+
+        # Optional dense camera-space normal map & relative depth map for this view
+        normal_np = None
+        if spec.get("normal_path") and Path(spec["normal_path"]).is_file():
+            n_rgb = np.asarray(Image.open(spec["normal_path"]).convert("RGB"), dtype=np.uint8)
+            n_rgb = cv2.resize(n_rgb, (w, h), interpolation=cv2.INTER_AREA)
+            normal_np = decode_normal_map(n_rgb, blur_sigma=0.85)
+        depth_np = None
+        depth_is_gray = False
+        if spec.get("depth_path") and Path(spec["depth_path"]).is_file():
+            d_rgb = np.asarray(Image.open(spec["depth_path"]).convert("RGB"), dtype=np.uint8)
+            d_rgb = cv2.resize(d_rgb, (w, h), interpolation=cv2.INTER_AREA)
+            depth_np, depth_is_gray = decode_depth_map(d_rgb, blur_sigma=0.7)
 
         # Resolve camera: exact known_camera OR automatic silhouette solver.
         if spec.get("known_camera"):
@@ -335,6 +361,20 @@ def _prepare_view_observations(
                 "width": w,
                 "height": h,
                 "bottom_crop_y": bottom_crop_y,
+                "interior_mask_np": interior_mask_np,
+                "normal_np": normal_np,
+                "normal_t": (
+                    torch.tensor(normal_np.transpose(2, 0, 1), dtype=torch.float32, device=diff_body.device)
+                    if normal_np is not None
+                    else None
+                ),
+                "depth_np": depth_np,
+                "depth_is_gray": depth_is_gray,
+                "depth_t": (
+                    torch.tensor(depth_np[None, :, :], dtype=torch.float32, device=diff_body.device)
+                    if depth_np is not None
+                    else None
+                ),
                 "sdf_t": torch.tensor(sdf_np, dtype=torch.float32, device=diff_body.device),
                 "bnd_t": torch.tensor(bnd_np, dtype=torch.float32, device=diff_body.device),
                 "cam_pos_t": torch.tensor(cam_basis["cam_pos"], dtype=torch.float32, device=diff_body.device),
@@ -675,7 +715,75 @@ def fit_whole_body_and_head_sculpt(
     )
 
     cached_sil: dict[str, np.ndarray] = {}
+    cached_vis_a: dict[str, np.ndarray] = {}
+    cached_depth_aff_a: dict[str, tuple[float, float, float]] = {}
+    normal_signs_verified = False
+    has_normal_depth = any(o["normal_t"] is not None or o["depth_t"] is not None for o in obs_list)
+    tris_t_all = torch.tensor(diff_body.skin_triangles_np, dtype=torch.long, device=diff_body.device)
     stage_a_log: dict[str, float] = {}
+
+    def _refresh_visibility_and_depth(
+        v_np: np.ndarray,
+        views: list[dict[str, Any]],
+        vis_store: dict[str, np.ndarray],
+        aff_store: dict[str, tuple[float, float, float]],
+        *,
+        verify_signs: bool = False,
+    ) -> None:
+        head_cut_z = float(v_np[diff_body.skin_mask_np, 2].max()) - 0.28
+        for obs in views:
+            if obs["normal_t"] is None and obs["depth_t"] is None:
+                continue
+            vn = obs["view_name"]
+            cpos = obs["cam_pos_t"].detach().cpu().numpy()
+            rv = obs["right_t"].detach().cpu().numpy()
+            uv_ax = obs["up_t"].detach().cpu().numpy()
+            fv = obs["fwd_t"].detach().cpu().numpy()
+            vis = compute_visible_skin_vertices(
+                v_np,
+                diff_body.skin_triangles_np,
+                diff_body.skin_mask_np,
+                cam_pos=cpos,
+                right=rv,
+                up=uv_ax,
+                fwd=fv,
+                fx=obs["fx"],
+                cx=obs["cx"],
+                cy=obs["cy"],
+                width=obs["width"],
+                height=obs["height"],
+                interior_mask_np=obs["interior_mask_np"],
+                bottom_cut_z=head_cut_z if obs["region_mode"] == "head" else None,
+            )
+            vis_store[vn] = vis
+            if verify_signs and obs["normal_np"] is not None and len(vis) >= 40:
+                fixed_n, signs, score = verify_normal_map_sign(
+                    obs["normal_np"],
+                    v_np,
+                    diff_body.skin_triangles_np,
+                    vis,
+                    cam_pos=cpos,
+                    right=rv,
+                    up=uv_ax,
+                    fwd=fv,
+                    fx=obs["fx"],
+                    cx=obs["cx"],
+                    cy=obs["cy"],
+                )
+                obs["normal_np"] = fixed_n
+                obs["normal_t"] = torch.tensor(fixed_n.transpose(2, 0, 1), dtype=torch.float32, device=diff_body.device)
+                obs["normal_sign"] = [float(signs[0]), float(signs[1]), round(score, 3)]
+            if obs["depth_np"] is not None and len(vis) >= 80:
+                rel = v_np[vis] - cpos[None, :]
+                zc = np.maximum(rel @ fv, 1e-4)
+                u_px = np.clip(np.rint(obs["fx"] * ((rel @ rv) / zc) + obs["cx"]).astype(np.int32), 0, obs["width"] - 1)
+                v_px = np.clip(np.rint(-obs["fx"] * ((rel @ uv_ax) / zc) + obs["cy"]).astype(np.int32), 0, obs["height"] - 1)
+                d_samples = obs["depth_np"][v_px, u_px]
+                aff_store[vn] = calibrate_depth_irls(
+                    d_samples,
+                    -zc,
+                    allow_negative_slope=bool(obs["depth_is_gray"]),
+                )
 
     for step in range(cfg.stage_a_steps):
         opt_a.zero_grad()
@@ -691,9 +799,11 @@ def fit_whole_body_and_head_sculpt(
             vn = obs["view_name"]
             if vn in cam_opt_params:
                 cp = cam_opt_params[vn]
-                # Clamp elevation within +-10 deg and azimuth within +-16 deg of nominal
-                az_span = math.radians(5.0 if obs["view_kind"] == "front" else 16.0)
-                el_span = math.radians(8.0)
+                # Clamp elevation within +-6 deg and azimuth tightly around calibrated turntable angles
+                az_span = math.radians(
+                    4.0 if obs["view_kind"] in ("front", "profile", "back") else 7.0
+                )
+                el_span = math.radians(6.0)
                 az_eff = cp["az0"] + az_span * torch.tanh((cp["az"] - cp["az0"]) / az_span)
                 el_eff = cp["el0"] + el_span * torch.tanh((cp["el"] - cp["el0"]) / el_span)
                 dist_eff = torch.exp(cp["log_dist"])
@@ -721,9 +831,19 @@ def fit_whole_body_and_head_sculpt(
                     obs["cam_pos_t"].detach().cpu().numpy(),
                     bottom_cut_z=head_cut_z if obs["region_mode"] == "head" else None,
                 )
+        # After cameras & landmarks settle (step >= 36), turn on dense Normal + Depth supervision for Stage A!
+        if has_normal_depth and step >= 36 and step % 24 == 12:
+            v_np = v_posed_bl.detach().cpu().numpy()
+            _refresh_visibility_and_depth(
+                v_np, obs_list, cached_vis_a, cached_depth_aff_a, verify_signs=(not normal_signs_verified)
+            )
+            normal_signs_verified = True
 
         loss_sil_total = torch.tensor(0.0)
         loss_lm_total = torch.tensor(0.0)
+        loss_nd_total = torch.tensor(0.0)
+        vn_bl_a = compute_skin_vertex_normals_torch(v_posed_bl, tris_t_all) if (has_normal_depth and cached_vis_a) else None
+
         for obs in obs_list:
             ls, med_px = _view_bidirectional_silhouette_loss(v_posed_bl, obs, cached_sil[obs["view_name"]])
             w_view = 1.8 if obs["view_kind"] == "front" else 1.0
@@ -737,6 +857,21 @@ def fit_whole_body_and_head_sculpt(
                 loss_lm_total = loss_lm_total + (2.5 if obs["view_kind"] == "front" else 1.8) * llm
                 stage_a_log[f"{obs['view_name']}_lm_med_px"] = round(lm_med, 2)
 
+            if vn_bl_a is not None and obs["view_name"] in cached_vis_a:
+                ln, ld, n_deg, d_mm = view_normal_and_depth_loss(
+                    v_posed_bl,
+                    vn_bl_a,
+                    obs,
+                    cached_vis_a[obs["view_name"]],
+                    depth_affine=cached_depth_aff_a.get(obs["view_name"]),
+                )
+                w_nd = 1.5 if obs["view_kind"] == "front" else 0.9
+                loss_nd_total = loss_nd_total + w_nd * (cfg.normal_weight * 0.65 * ln + cfg.depth_weight * 0.65 * ld)
+                if n_deg > 0:
+                    stage_a_log[f"{obs['view_name']}_norm_med_deg"] = round(n_deg, 2)
+                if d_mm > 0:
+                    stage_a_log[f"{obs['view_name']}_depth_med_mm"] = round(d_mm, 2)
+
         # Progressive mode-weighted PCA prior (keeps shapes clean and anatomical)
         loss_prior = cfg.pca_prior_weight * (beta_prior_w * (eff_beta * eff_beta)).mean()
         if pose_params:
@@ -745,7 +880,7 @@ def fit_whole_body_and_head_sculpt(
         else:
             loss_pose = torch.tensor(0.0)
 
-        loss = loss_sil_total + loss_lm_total + loss_prior + loss_pose + loss_cam_prior
+        loss = loss_sil_total + loss_lm_total + loss_nd_total + loss_prior + loss_pose + loss_cam_prior
         loss.backward()
         opt_a.step()
 
@@ -763,8 +898,10 @@ def fit_whole_body_and_head_sculpt(
             vn = obs["view_name"]
             if vn in cam_opt_params:
                 cp = cam_opt_params[vn]
-                az_span = math.radians(5.0 if obs["view_kind"] == "front" else 16.0)
-                el_span = math.radians(8.0)
+                az_span = math.radians(
+                    4.0 if obs["view_kind"] in ("front", "profile", "back") else 7.0
+                )
+                el_span = math.radians(6.0)
                 az_eff = cp["az0"] + az_span * torch.tanh((cp["az"] - cp["az0"]) / az_span)
                 el_eff = cp["el0"] + el_span * torch.tanh((cp["el"] - cp["el0"]) / el_span)
                 dist_eff = torch.exp(cp["log_dist"])
@@ -831,17 +968,32 @@ def fit_whole_body_and_head_sculpt(
         sculpt_mask[torch.tensor(hands_np, dtype=torch.bool, device=diff_body.device)] = 0.0
 
         mid_mask = sculpt_mask.clone()
-        mid_mask[diff_body.ears_mask] = mid_mask[diff_body.ears_mask] * 0.25
+        fine_mask = sculpt_mask.clone()
+        if not has_normal_depth:
+            mid_mask[diff_body.ears_mask] = mid_mask[diff_body.ears_mask] * 0.25
         mid_mask[diff_body.feet_mask] = mid_mask[diff_body.feet_mask] * 0.20
+        fine_mask[diff_body.feet_mask] = fine_mask[diff_body.feet_mask] * 0.15
+        # Keep fine brush focused on head/face/ears (or skin with dense normal supervision)
+        if not has_full_views:
+            fine_mask = fine_mask * diff_body.head_mask.float().unsqueeze(-1)
 
         detail_w = torch.ones(diff_body.num_verts, dtype=torch.float32, device=diff_body.device)
-        detail_w[diff_body.ears_mask] = 6.0
-        detail_w[diff_body.head_mask] = 4.0
+        # When dense normal+depth maps supervise face & ears, allow crisp anatomical relief instead of over-damping!
+        detail_w[diff_body.ears_mask] = 2.2 if has_normal_depth else 6.0
+        detail_w[diff_body.head_mask] = 1.6 if has_normal_depth else 4.0
 
     u_coarse = torch.zeros_like(v_param_yup, requires_grad=True)
     u_mid = torch.zeros_like(v_param_yup, requires_grad=True)
+    u_fine = torch.zeros_like(v_param_yup, requires_grad=True)
+    use_fine = bool(has_normal_depth and cfg.enable_fine_brush)
 
     def _current_delta_v() -> torch.Tensor:
+        if use_fine:
+            # 3-scale anatomical clay brush: macro (22-ring), mid features (7-ring), fine creases/alae/ears (3-ring)
+            d_c = diff_body.diffuse(u_coarse * sculpt_mask, steps=22) * sculpt_mask
+            d_m = diff_body.diffuse(u_mid * mid_mask, steps=7) * mid_mask
+            d_f = diff_body.diffuse(u_fine * fine_mask, steps=3) * fine_mask
+            return d_c + d_m + d_f
         # Band-limited multi-scale clay brush: broad 28-ring macro shape + 12-ring anatomical features
         d_c = diff_body.diffuse(u_coarse * sculpt_mask, steps=28) * sculpt_mask
         d_m = diff_body.diffuse(u_mid * mid_mask, steps=12) * mid_mask
@@ -864,10 +1016,19 @@ def fit_whole_body_and_head_sculpt(
         n_steps: int,
         lr: float,
     ) -> None:
+        nonlocal normal_signs_verified
         if not active_obs or n_steps <= 0:
             return
-        opt = torch.optim.Adam([{"params": [u_coarse], "lr": lr * 1.8}, {"params": [u_mid], "lr": lr * 0.7}])
+        param_groups = [
+            {"params": [u_coarse], "lr": lr * 1.8},
+            {"params": [u_mid], "lr": lr * 0.9},
+        ]
+        if use_fine:
+            param_groups.append({"params": [u_fine], "lr": lr * 0.55})
+        opt = torch.optim.Adam(param_groups)
         phase_sil: dict[str, np.ndarray] = {}
+        phase_vis: dict[str, np.ndarray] = {}
+        phase_aff: dict[str, tuple[float, float, float]] = {}
         phase_metrics: dict[str, float] = {}
 
         for st in range(n_steps):
@@ -889,9 +1050,18 @@ def fit_whole_body_and_head_sculpt(
                         obs["cam_pos_t"].cpu().numpy(),
                         bottom_cut_z=head_cut_z if obs["region_mode"] == "head" else None,
                     )
+            if has_normal_depth and st % 20 == 0:
+                v_np = v_posed_bl.detach().cpu().numpy()
+                _refresh_visibility_and_depth(
+                    v_np, active_obs, phase_vis, phase_aff, verify_signs=(not normal_signs_verified)
+                )
+                normal_signs_verified = True
 
             loss_sil = torch.tensor(0.0)
             loss_lm = torch.tensor(0.0)
+            loss_nd = torch.tensor(0.0)
+            vn_bl = compute_skin_vertex_normals_torch(v_posed_bl, tris_t_all) if has_normal_depth else None
+
             for obs in active_obs:
                 ls, med_px = _view_bidirectional_silhouette_loss(v_posed_bl, obs, phase_sil[obs["view_name"]])
                 loss_sil = loss_sil + ls
@@ -900,6 +1070,19 @@ def fit_whole_body_and_head_sculpt(
                     llm, lm_med = _view_landmark_loss(v_posed_bl, obs)
                     loss_lm = loss_lm + 1.2 * llm
                     phase_metrics[f"{obs['view_name']}_lm_med_px"] = round(lm_med, 2)
+                if vn_bl is not None and obs["view_name"] in phase_vis:
+                    ln, ld, n_deg, d_mm = view_normal_and_depth_loss(
+                        v_posed_bl,
+                        vn_bl,
+                        obs,
+                        phase_vis[obs["view_name"]],
+                        depth_affine=phase_aff.get(obs["view_name"]),
+                    )
+                    loss_nd = loss_nd + (cfg.normal_weight * ln + cfg.depth_weight * ld)
+                    if n_deg > 0:
+                        phase_metrics[f"{obs['view_name']}_norm_med_deg"] = round(n_deg, 2)
+                    if d_mm > 0:
+                        phase_metrics[f"{obs['view_name']}_depth_med_mm"] = round(d_mm, 2)
 
             # Ray-lock constraint on previously locked views (free along depth ray, deadzone wiggle room in 2D!)
             loss_ray_lock = torch.tensor(0.0)
@@ -922,27 +1105,32 @@ def fit_whole_body_and_head_sculpt(
                 loss_ray_lock = loss_ray_lock + (excess * excess).mean()
 
             # 1. Latent brush L2 penalty (prevents Adam from deconvolving the smooth filter!)
-            loss_u_reg = ((u_coarse * 100.0) ** 2).mean() * 0.25 + ((u_mid * 100.0) ** 2).mean() * 1.2
+            loss_u_reg = ((u_coarse * 100.0) ** 2).mean() * 0.25 + ((u_mid * 100.0) ** 2).mean() * 0.85
+            if use_fine:
+                loss_u_reg = loss_u_reg + ((u_fine * 100.0) ** 2).mean() * 2.2
 
             # 2. Local curvature (Laplacian) preservation
             lap_now = torch.sparse.mm(diff_body.laplacian, v_curr_yup)
             lap_diff = (lap_now - lap_ref) * 1000.0
-            loss_lap = ((lap_diff * lap_diff).sum(dim=-1) * detail_w * diff_body.skin_mask.float()).sum() / 250.0
+            lap_scale = 420.0 if has_normal_depth else 250.0
+            loss_lap = ((lap_diff * lap_diff).sum(dim=-1) * detail_w * diff_body.skin_mask.float()).sum() / lap_scale
 
             # 3. Face normal orientation guard (hard barrier against triangle flips / creases!)
             fn_now = _unit_face_normals(v_curr_yup)
             ndot = (fn_now * fn_ref).sum(dim=-1)
-            loss_normal = (1.0 - ndot).mean() * 25.0 + (F.relu(0.70 - ndot) ** 2).mean() * 1500.0
+            ndot_w = 10.0 if has_normal_depth else 25.0
+            loss_normal = (1.0 - ndot).mean() * ndot_w + (F.relu(0.72 - ndot) ** 2).mean() * 8000.0
 
             # 4. Edge-stretch & compression guard (keeps max_stretch cleanly inside deformation gate!)
             elen_now = torch.linalg.norm(v_curr_yup[e_idx[:, 0]] - v_curr_yup[e_idx[:, 1]], dim=-1)
             rel_e = (elen_now - edge_len_ref) / torch.clamp(edge_len_ref, min=1e-4)
-            loss_edge = (rel_e * rel_e).mean() * 140.0 + (F.relu(torch.abs(rel_e) - 0.16) ** 2).mean() * 4000.0
+            loss_edge = (rel_e * rel_e).mean() * 220.0 + (F.relu(torch.abs(rel_e) - 0.12) ** 2).mean() * 12000.0
 
             total = (
                 loss_sil
                 + loss_lm
-                + 2.2 * loss_ray_lock
+                + loss_nd
+                + 2.4 * loss_ray_lock
                 + loss_u_reg
                 + loss_lap
                 + loss_normal
@@ -951,7 +1139,7 @@ def fit_whole_body_and_head_sculpt(
             total.backward()
             opt.step()
 
-        # Lock 2D screen-plane ray coordinates of this phase's silhouette & landmarks
+        # Lock 2D screen-plane ray coordinates of this phase's silhouette, landmarks, AND visible interior surface!
         with torch.no_grad():
             v_curr_yup = v_param_yup + _current_delta_v()
             v_posed_yup = diff_body.pose_lbs(v_curr_yup, j_param_yup, rv_pose_fixed, root_translation=root_trans_fixed)
@@ -967,9 +1155,12 @@ def fit_whole_body_and_head_sculpt(
                     obs["cam_pos_t"].cpu().numpy(),
                     bottom_cut_z=head_cut_z if obs["region_mode"] == "head" else None,
                 )
-                lock_idx = sv
+                parts = [sv]
                 if obs["lm_body_idx"] is not None:
-                    lock_idx = np.unique(np.concatenate([sv, obs["lm_body_idx"].cpu().numpy()]))
+                    parts.append(obs["lm_body_idx"].cpu().numpy())
+                if obs["view_name"] in phase_vis and len(phase_vis[obs["view_name"]]) > 0:
+                    parts.append(phase_vis[obs["view_name"]])
+                lock_idx = np.unique(np.concatenate(parts))
                 if len(lock_idx) > 10:
                     idx_t = torch.tensor(lock_idx, dtype=torch.long, device=diff_body.device)
                     uv_l, _ = project_blender_pinhole_torch(
