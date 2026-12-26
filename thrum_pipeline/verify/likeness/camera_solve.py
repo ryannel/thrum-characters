@@ -42,17 +42,21 @@ def extract_foreground_mask(
 ) -> np.ndarray:
     """Extract clean boolean foreground silhouette mask from RGBA, explicit mask, or studio RGB."""
     if explicit_mask is not None:
+        arr_ref = np.asarray(image_rgb_or_rgba)
+        ref_h, ref_w = int(arr_ref.shape[0]), int(arr_ref.shape[1])
         m = np.asarray(explicit_mask)
         if m.dtype == bool:
-            return m
-        if m.ndim == 3:
-            m = m[:, :, :3].max(axis=2)
-        # Support both binary/alpha [0, 255] masks and multi-class semantic masks on black background
-        corners = np.array([m[0, 0], m[0, -1], m[-1, 0], m[-1, -1]], dtype=np.float32)
-        mid_frac = float(((m > 15) & (m < 240)).mean())
-        if float(np.median(corners)) < 10.0 and mid_frac > 0.05:
-            return m > 15
-        return m > 127
+            out_m = m
+        else:
+            if m.ndim == 3:
+                m = m[:, :, :3].max(axis=2)
+            # Support both binary/alpha [0, 255] masks and multi-class semantic masks on black background
+            corners = np.array([m[0, 0], m[0, -1], m[-1, 0], m[-1, -1]], dtype=np.float32)
+            mid_frac = float(((m > 15) & (m < 240)).mean())
+            out_m = (m > 15) if (float(np.median(corners)) < 10.0 and mid_frac > 0.05) else (m > 127)
+        if out_m.shape[:2] != (ref_h, ref_w):
+            out_m = cv2.resize(out_m.astype(np.uint8) * 255, (ref_w, ref_h), interpolation=cv2.INTER_NEAREST) > 127
+        return out_m
 
     arr = np.asarray(image_rgb_or_rgba)
     if arr.ndim == 3 and arr.shape[2] == 4:

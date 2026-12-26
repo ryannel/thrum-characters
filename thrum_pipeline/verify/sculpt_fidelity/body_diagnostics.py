@@ -727,8 +727,13 @@ def audit_front_lock_strict(
 
     # Load front reference maps at work_res
     rgb_full = np.asarray(Image.open(front_photo_path).convert("RGB"), dtype=np.uint8)
-    m_full = np.asarray(Image.open(front_mask_path).convert("L"), dtype=np.uint8) > 127
     rh, rw = rgb_full.shape[:2]
+    m_raw = np.asarray(Image.open(front_mask_path).convert("L"), dtype=np.uint8) > 127
+    m_full = (
+        cv2.resize(m_raw.astype(np.uint8) * 255, (rw, rh), interpolation=cv2.INTER_NEAREST) > 127
+        if m_raw.shape[:2] != (rh, rw)
+        else m_raw
+    )
     sc = float(work_res) / float(max(rh, rw))
     w, h = max(256, int(round(rw * sc))), max(256, int(round(rh * sc)))
     mask = cv2.resize(m_full.astype(np.uint8) * 255, (w, h), interpolation=cv2.INTER_NEAREST) > 127

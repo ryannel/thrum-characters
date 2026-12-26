@@ -330,8 +330,13 @@ def _prepare_view_observations(
                         c_full[:, 0] = (c_full[:, 0] + cx0) * sx_to_w
                         c_full[:, 1] = (c_full[:, 1] + cy0) * sy_to_h
                         lm_uv = c_full.astype(np.float32)
-                        sig = sigmas[glr_slots].astype(np.float32) * float(sx_to_w)
-                        lm_weights = np.clip(1.0 / np.maximum(sig, 0.75), 0.05, 0.70).astype(np.float32)
+                        sig_raw = sigmas[glr_slots].astype(np.float32)
+                        sig = sig_raw * float(sx_to_w)
+                        lm_weights = np.where(
+                            sig_raw > 3.5,
+                            0.0,
+                            np.clip(1.0 / np.maximum(sig, 0.75), 0.10, 0.70),
+                        ).astype(np.float32)
 
         if lm_uv is not None and vkind in ("front", "oblique") and region == "head":
                 # refine orbit distance & target via exact closed-form pinhole alignment on
@@ -457,12 +462,12 @@ def _symmetric_pose_rotvecs(
     """
     rv = torch.zeros((diff_body.num_joints, 3), dtype=torch.float32, device=diff_body.device)
     names = diff_body.adapter.control_joint_names
-    # Clamp limits (radians) per joint group
+    # Clamp limits (radians) per joint group — supports both straight A-pose AND raised bent-elbow scanning poses!
     limits = {
-        "shoulder": 0.22,  # <= 12.5 deg clavicle shrug / anterior-posterior armpit alignment
-        "arm": 1.25,       # <= 72 deg shoulder abduction + humerus axial roll (rotates forearm+palm cleanly!)
-        "elbow": 0.42,     # <= 24 deg gentle elbow / forearm pronation
-        "hand": 0.28,      # <= 16 deg gentle wrist alignment (no LBS candy-wrapper pinch!)
+        "shoulder": 0.30,  # <= 17 deg clavicle elevation / anterior-posterior armpit alignment
+        "arm": 1.85,       # <= 106 deg shoulder abduction + humerus axial roll
+        "elbow": 2.05,     # <= 117 deg elbow flexion + forearm pronation/supination (supports bent-elbow poses!)
+        "hand": 0.65,      # <= 37 deg wrist alignment (supports open raised palms without LBS pinch)
         "leg": 0.30,       # <= 17 deg hip stance width
         "knee": 0.08,      # <= 4.5 deg knee straightness
         "foot": 0.36,      # <= 21 deg ankle/toe-out alignment
@@ -489,9 +494,9 @@ def _symmetric_pose_rotvecs(
             p_mirror = torch.stack([p[0], -p[1], -p[2]])
             rv[names.index(lname)] = p
             rv[names.index(rname)] = p_mirror
-    # Compact shared anatomical hand pose (thumb + 4-finger curl/splay) so palms & fingers match front.png!
+    # Compact shared anatomical hand pose (gentle thumb + 4-finger spread; never curl into a fist!)
     if "thumb" in pose_params and "left_hand_thumb_1" in names and "right_hand_thumb_1" in names:
-        pt = 0.65 * torch.tanh(pose_params["thumb"] / 0.65)
+        pt = 0.28 * torch.tanh(pose_params["thumb"] / 0.28)
         pt_m = torch.stack([pt[0], -pt[1], -pt[2]])
         for suffix, gain in (("1", 1.0), ("2", 0.55)):
             ln, rn = f"left_hand_thumb_{suffix}", f"right_hand_thumb_{suffix}"
@@ -499,7 +504,7 @@ def _symmetric_pose_rotvecs(
                 rv[names.index(ln)] = pt * gain
                 rv[names.index(rn)] = pt_m * gain
     if "fingers" in pose_params:
-        pf = 0.55 * torch.tanh(pose_params["fingers"] / 0.55)
+        pf = 0.22 * torch.tanh(pose_params["fingers"] / 0.22)
         pf_m = torch.stack([pf[0], -pf[1], -pf[2]])
         for fname in ("index", "middle", "ring", "pinky"):
             for suffix, gain in (("1", 1.0), ("2", 0.60)):
@@ -638,33 +643,73 @@ def fit_whole_body_and_head_sculpt(
             best_leg_z = 0.0
             with torch.no_grad():
                 v0_rest, j0_rest = diff_body.evaluate_neutral(beta)
-                for arm_deg in (-28.0, -20.0, -14.0, -8.0, 0.0, 10.0, 20.0):
-                    for leg_deg in (-10.0, -5.0, 0.0, 5.0):
-                        test_p = {
-                            "arm": torch.tensor([0.0, 0.0, math.radians(arm_deg)], dtype=torch.float32),
-                            "leg": torch.tensor([0.0, 0.0, math.radians(leg_deg)], dtype=torch.float32),
-                        }
-                        rv_t = _symmetric_pose_rotvecs(diff_body, test_p)
-                        vp_bl = gnm_yup_to_blender_zup_torch(diff_body.pose_lbs(v0_rest, j0_rest, rv_t))
-                        sv = _extract_occluding_silhouette_vertices(
-                            vp_bl.cpu().numpy(),
-                            diff_body.skin_triangles_np,
-                            diff_body.skin_int_edges,
-                            diff_body.skin_adj_faces,
-                            fobs["cam_pos_t"].cpu().numpy(),
-                        )
-                        ls, _ = _view_bidirectional_silhouette_loss(vp_bl, fobs, sv)
-                        val = float(ls.item())
-                        if val < best_score:
-                            best_score = val
-                            best_arm_z = math.radians(arm_deg)
-                            best_leg_z = math.radians(leg_deg)
-                # 1D sweep over humerus axial roll (`arm_x` in [-60..+60 deg]) to orient palms/forearms cleanly
-                best_arm_x = 0.0
-                best_roll_score = best_score
-                for roll_deg in (-55.0, -35.0, -18.0, 0.0, 18.0, 35.0, 55.0):
+                # Coarse sweep supporting BOTH straight A-pose AND raised/bent-elbow poses!
+                best_elbow_vec = torch.zeros(3, dtype=torch.float32)
+                best_arm_vec = torch.zeros(3, dtype=torch.float32)
+                arm_candidates = [
+                    # Straight A-pose candidates
+                    ([0.0, 0.0, math.radians(ad)], [0.0, 0.0, 0.0])
+                    for ad in (-28.0, -18.0, -8.0, 0.0, 12.0, 24.0)
+                ] + [
+                    # Raised bent-elbow W-pose / goalpost candidates (including forearm supination `ex` for open forward palms!)
+                    ([math.radians(rx), 0.0, math.radians(az)], [math.radians(ex), math.radians(ey), math.radians(ez)])
+                    for az in (-30.0, -12.0, 5.0)
+                    for rx in (-35.0, 0.0, 35.0)
+                    for ex in (-75.0, 0.0, 85.0)
+                    for ey, ez in ((0.0, 85.0), (0.0, 105.0), (0.0, -85.0))
+                ]
+                for arm_r, elb_r in arm_candidates:
                     test_p = {
-                        "arm": torch.tensor([math.radians(roll_deg), 0.0, best_arm_z], dtype=torch.float32),
+                        "arm": torch.tensor(arm_r, dtype=torch.float32),
+                        "elbow": torch.tensor(elb_r, dtype=torch.float32),
+                        "leg": torch.tensor([0.0, 0.0, -0.05], dtype=torch.float32),
+                    }
+                    rv_t = _symmetric_pose_rotvecs(diff_body, test_p)
+                    vp_bl = gnm_yup_to_blender_zup_torch(diff_body.pose_lbs(v0_rest, j0_rest, rv_t))
+                    sv = _extract_occluding_silhouette_vertices(
+                        vp_bl.cpu().numpy(),
+                        diff_body.skin_triangles_np,
+                        diff_body.skin_int_edges,
+                        diff_body.skin_adj_faces,
+                        fobs["cam_pos_t"].cpu().numpy(),
+                    )
+                    ls, _ = _view_bidirectional_silhouette_loss(vp_bl, fobs, sv)
+                    val = float(ls.item())
+                    if val < best_score:
+                        best_score = val
+                        best_arm_vec = torch.tensor(arm_r, dtype=torch.float32)
+                        best_elbow_vec = torch.tensor(elb_r, dtype=torch.float32)
+
+                # Refine leg stance and humerus axial roll around best coarse arm/elbow pose
+                for leg_deg in (-10.0, -5.0, 0.0, 5.0):
+                    test_p = {
+                        "arm": best_arm_vec,
+                        "elbow": best_elbow_vec,
+                        "leg": torch.tensor([0.0, 0.0, math.radians(leg_deg)], dtype=torch.float32),
+                    }
+                    rv_t = _symmetric_pose_rotvecs(diff_body, test_p)
+                    vp_bl = gnm_yup_to_blender_zup_torch(diff_body.pose_lbs(v0_rest, j0_rest, rv_t))
+                    sv = _extract_occluding_silhouette_vertices(
+                        vp_bl.cpu().numpy(),
+                        diff_body.skin_triangles_np,
+                        diff_body.skin_int_edges,
+                        diff_body.skin_adj_faces,
+                        fobs["cam_pos_t"].cpu().numpy(),
+                    )
+                    ls, _ = _view_bidirectional_silhouette_loss(vp_bl, fobs, sv)
+                    val = float(ls.item())
+                    if val < best_score:
+                        best_score = val
+                        best_leg_z = math.radians(leg_deg)
+
+                best_roll_score = best_score
+                best_arm_x = float(best_arm_vec[0].item())
+                for roll_deg in (-75.0, -45.0, -20.0, 0.0, 20.0, 45.0, 75.0):
+                    cand_arm = best_arm_vec.clone()
+                    cand_arm[0] = math.radians(roll_deg)
+                    test_p = {
+                        "arm": cand_arm,
+                        "elbow": best_elbow_vec,
                         "leg": torch.tensor([0.0, 0.0, best_leg_z], dtype=torch.float32),
                     }
                     rv_t = _symmetric_pose_rotvecs(diff_body, test_p)
@@ -681,8 +726,9 @@ def fit_whole_body_and_head_sculpt(
                     if val < best_roll_score:
                         best_roll_score = val
                         best_arm_x = math.radians(roll_deg)
-                pose_params["arm"].data[0] = best_arm_x
-                pose_params["arm"].data[2] = best_arm_z
+                best_arm_vec[0] = best_arm_x
+                pose_params["arm"].data.copy_(best_arm_vec)
+                pose_params["elbow"].data.copy_(best_elbow_vec)
                 pose_params["leg"].data[2] = best_leg_z
 
     # Mask which identity dimensions are active AND enforce anatomical symmetry/bounds:
@@ -945,8 +991,9 @@ def fit_whole_body_and_head_sculpt(
         # Progressive mode-weighted PCA prior (keeps shapes clean and anatomical)
         loss_prior = cfg.pca_prior_weight * (beta_prior_w * (eff_beta * eff_beta)).mean()
         if pose_params:
-            loss_pose = 0.25 * sum((p * p).sum() for k, p in pose_params.items() if k in ("elbow", "knee", "spine_1", "neck"))
-            loss_pose = loss_pose + 0.02 * sum((p * p).sum() for k, p in pose_params.items() if k not in ("elbow", "knee", "spine_1", "neck"))
+            loss_pose = 0.25 * sum((p * p).sum() for k, p in pose_params.items() if k in ("knee", "spine_1", "neck"))
+            loss_pose = loss_pose + 0.35 * sum((p * p).sum() for k, p in pose_params.items() if k in ("thumb", "fingers"))
+            loss_pose = loss_pose + 0.015 * sum((p * p).sum() for k, p in pose_params.items() if k not in ("knee", "spine_1", "neck", "thumb", "fingers"))
         else:
             loss_pose = torch.tensor(0.0)
 

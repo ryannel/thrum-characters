@@ -809,10 +809,8 @@ class ViewSensor:
             & (uv[:, 1] >= 1.0)
             & (uv[:, 1] < float(self.bottom_crop_y - 2))
         )
-        # During unrestricted primary Front Lock there is zero cross-view conflict, so accept
-        # steeper visible creases (ears, alar rims, under-bust, armpits) while keeping grazing
-        # < 0.14 inward cavity walls protected from paper-flat collapse!
-        face_lo, face_hi = (0.14, 0.46) if strict_front_lock else (0.18, 0.67)
+        # Smooth grazing taper (0.22..0.58) avoids pulling grazing temples/flanks into a vertical step cliff
+        face_lo, face_hi = (0.22, 0.58) if strict_front_lock else (0.22, 0.65)
         vis_w = (
             inside.astype(np.float64)
             * smooth_ramp(self.z_tol_m, self.z_tol_m * 0.16, dz_vis)
@@ -976,7 +974,7 @@ class ViewSensor:
         )
         # Lock front-facing interior vertices, plus optional grazing silhouette rim protection
         # (enabled for primary Front Lock; disabled for side profiles so profiles don't freeze Back!).
-        f_lo, f_hi = (0.05, 0.40) if include_rim else (0.22, 0.55)
+        f_lo, f_hi = (0.10, 0.48) if include_rim else (0.24, 0.58)
         lock_front_vis = (
             inside.astype(np.float64)
             * smooth_ramp(self.z_tol_m * 1.4, self.z_tol_m * 0.25, dz_vis)
@@ -985,11 +983,12 @@ class ViewSensor:
         )
         if not include_rim:
             return np.clip(lock_front_vis, 0.0, 1.0)
-        # Rim protection band: vertices near the occluding front contour (|facing| <= 0.25)
+        # Gentle rim protection band: preserves exact front silhouette without creating a vertical step cliff
         lock_rim = (
-            inside.astype(np.float64)
-            * smooth_ramp(-0.28, -0.05, facing)
-            * smooth_ramp(0.45, 0.15, facing)
+            0.78
+            * inside.astype(np.float64)
+            * smooth_ramp(-0.18, 0.02, facing)
+            * smooth_ramp(0.38, 0.14, facing)
             * _bilinear_sample(self.mask.astype(np.float64), uv)
         )
         return np.clip(np.maximum(lock_front_vis, lock_rim), 0.0, 1.0)
@@ -1381,7 +1380,7 @@ def align_front_silhouette_in_plane(
         row_off = 0
 
         v_tri = tri_v[valid]
-        w_fwd = 1.0 / (1.0 + (d_m[valid] / 0.012) ** 2)
+        w_fwd = (1.0 / (1.0 + (d_m[valid] / 0.014) ** 2)) * np.clip(free[v_tri].mean(axis=1), 0.0, 1.0)
         k_f = len(v_tri)
         r_f = np.arange(k_f, dtype=np.int32).repeat(3)
         rows_list.append(r_f)
@@ -1389,7 +1388,7 @@ def align_front_silhouette_in_plane(
         vals_list.append(np.full(k_f * 3, 1.0 / 3.0))
         rhs_u_list.append(du_m[valid])
         rhs_v_list.append(dv_m[valid])
-        w_list.append(w_fwd * 4.0)
+        w_list.append(w_fwd * 1.35)
         row_off += k_f
 
         # 2. Reverse pull: uncovered target mask boundary pixels -> nearest mesh silhouette vertex
@@ -1411,17 +1410,17 @@ def align_front_silhouette_in_plane(
             vals_list.append(np.ones(k_r, dtype=np.float64))
             rhs_u_list.append(du_rev)
             rhs_v_list.append(dv_rev)
-            w_list.append(2.5 / (1.0 + (dist_m[rev_ok] / 0.014) ** 2))
+            w_list.append(1.0 * np.clip(free[nn_v[rev_ok]], 0.0, 1.0) / (1.0 + (dist_m[rev_ok] / 0.015) ** 2))
             row_off += k_r
 
         # 3. Interior 2D-to-3D anchors (e.g. facial eyes/nostrils/lips/jawline/ears) solved jointly
-        # with the outer silhouette so interior features align to < 0.5 mm before normal stamping!
+        # with the outer silhouette so interior features align to < 0.6 mm before normal stamping!
         if inplane_anchors:
             for anc_idx, anc_uv, anc_w in inplane_anchors:
                 a_i = np.asarray(anc_idx, dtype=np.int32)
                 a_uv = np.asarray(anc_uv, dtype=np.float64)
                 a_w = np.asarray(anc_w, dtype=np.float64)
-                in_b = (a_i >= 0) & (a_i < num_v) & (free[np.clip(a_i, 0, num_v - 1)] > 0.1)
+                in_b = (a_i >= 0) & (a_i < num_v) & (a_w > 0.05) & (free[np.clip(a_i, 0, num_v - 1)] > 0.1)
                 if int(in_b.sum()) < 4:
                     continue
                 a_i = a_i[in_b]
@@ -1439,9 +1438,9 @@ def align_front_silhouette_in_plane(
                 vals_list.append(np.ones(k_a, dtype=np.float64))
                 rhs_u_list.append(du_a[ok_a])
                 rhs_v_list.append(dv_a[ok_a])
-                # Gentle weight paired with strong biharmonic elasticity keeps lip-slit, eyelid,
-                # and nostril quads pristine with 0 subdivision inversions while aligning to < 0.4 mm!
-                w_anc = 0.85 * np.clip(a_w[ok_a], 0.15, 1.0) / (1.0 + (err_a[ok_a] / 0.015) ** 2)
+                # Smooth anchor pull paired with long-wavelength biharmonic elasticity keeps cranium
+                # 100% round (zero coronal pinch groove) while snapping facial landmarks cleanly!
+                w_anc = 0.65 * np.clip(a_w[ok_a], 0.05, 1.0) / (1.0 + (err_a[ok_a] / 0.015) ** 2)
                 w_list.append(w_anc)
                 row_off += k_a
 
@@ -1453,13 +1452,14 @@ def align_front_silhouette_in_plane(
         ru = np.concatenate(rhs_u_list)
         rv = np.concatenate(rhs_v_list)
 
-        # Allow cavities to glide seamlessly inside the same biharmonic field (zero 1-edge cliff!)
-        pin = area / (0.14**2)
-        M = (1.8 * L + 0.35 * L2 + sparse.diags(pin + 1e-6) + B.T @ W @ B).tocsr()
+        # Long-wavelength biharmonic stiffness (`14*L + 12*L2`) distributes silhouette shifts smoothly
+        # across the whole cranium and limbs instead of pinching a rubber-band groove at the horizon!
+        pin = area / (0.18**2)
+        M = (14.0 * L + 12.0 * L2 + sparse.diags(pin + 1e-6) + B.T @ W @ B).tocsr()
         sol = solve_spd_linear(M, np.column_stack([B.T @ (W @ ru), B.T @ (W @ rv)]))
-        du_step = np.clip(sol[:, 0], -0.008, 0.008)
-        dv_step = np.clip(sol[:, 1], -0.008, 0.008)
-        prop = v + 0.68 * (du_step[:, None] * cam_right[None, :] + dv_step[:, None] * cam_up[None, :])
+        du_step = np.clip(sol[:, 0], -0.007, 0.007)
+        dv_step = np.clip(sol[:, 1], -0.007, 0.007)
+        prop = v + 0.72 * (du_step[:, None] * cam_right[None, :] + dv_step[:, None] * cam_up[None, :])
         # Cap total cumulative in-plane shift cleanly
         tot = prop - base_v
         tot_n = np.linalg.norm(tot, axis=1)
@@ -1593,7 +1593,7 @@ def run_progressive_multires_sculpt(
             n_smooth = smooth_carrier_normals(ref, q, area_tmp, D_tmp, opt.carrier_scale_m)
             ray_u = unit_vectors(np.asarray(front_ray_dir, dtype=np.float64).reshape(1, 3))[0]
             facing_ray = n_smooth @ ray_u
-            w_ray = smooth_ramp(0.05, 0.35, facing_ray)
+            w_ray = smooth_ramp(0.18, 0.52, facing_ray)
             c_dirs = unit_vectors(n_smooth * (1.0 - w_ray[:, None]) + ray_u[None, :] * w_ray[:, None])
         integrator = SparseSurfaceIntegrator(
             ref,
@@ -1684,7 +1684,9 @@ def run_sequential_perspective_lock_sculpt(
     profile_sensors: list[ViewSensor],
     rear_sensors: list[ViewSensor],
     *,
+    oblique_sensors: list[ViewSensor] | None = None,
     freedom: np.ndarray | None = None,
+    inplane_freedom: np.ndarray | None = None,
     observe_mask: np.ndarray | None = None,
     cavity_mask: np.ndarray | None = None,
     front_inplane_anchors: list[tuple[np.ndarray, np.ndarray, np.ndarray]] | None = None,
@@ -1768,15 +1770,20 @@ def run_sequential_perspective_lock_sculpt(
     # BEFORE any depth/normal stamping runs!
     # -----------------------------------------------------------------------
     if primary_ref.cam.camera_mode == "ortho" or front_inplane_anchors:
+        ip_free = (
+            base_free
+            if inplane_freedom is None
+            else np.clip(np.asarray(inplane_freedom, dtype=np.float64), 0.0, 1.0)
+        )
         v_aligned = align_front_silhouette_in_plane(
             base_verts,
             q_l0,
             primary_ref,
-            freedom=base_free,
+            freedom=ip_free,
             inplane_anchors=front_inplane_anchors,
             cavity_mask=cav_l0_bool,
-            steps=10,
-            max_shift_m=0.022,
+            steps=14,
+            max_shift_m=0.028,
         )
     else:
         l0_front_res = run_progressive_multires_sculpt(
@@ -1793,17 +1800,17 @@ def run_sequential_perspective_lock_sculpt(
         v_aligned = l0_front_res[0].vertices.copy()
     v_l0 = v_aligned.copy()
 
-    # Phase 1A-post: Apply Dec 18th feathered cavity lock + opposed-surface clearance on the aligned mesh
-    # so opposing thin walls (closed lip slit, nostril rims, eyelid margins, finger webs) are smoothly
-    # protected with ZERO 1-edge cliff BEFORE normal-offset relief integration runs!
+    # Phase 1A-post: Tight Dec 18th feathered cavity lock + opposed-surface clearance on the aligned mesh
+    # Protects ONLY the inner <2.4 mm closed lip-slit contact, nostril tubes, eyelid margins, and finger webs
+    # while leaving the FULL outer upper/lower lip vermilion, Cupid's bow, alar wings, and ears free to sculpt!
     phase1b_free = base_free.copy()
     phase1b_obs = None if base_obs is None else base_obs.copy()
     if cav_l0 is not None and np.any(cav_l0 > 0.5):
-        guard_l0 = feather_protection_mask(cav_l0, q_l0, rings=3, decay=0.74)
+        guard_l0 = feather_protection_mask(cav_l0, q_l0, rings=2, decay=0.68)
         phase1b_free = phase1b_free * (1.0 - guard_l0)
         if phase1b_obs is not None:
-            phase1b_obs = phase1b_obs * (1.0 - 0.85 * guard_l0)
-    clear_l0 = opposed_surface_clearance(v_aligned, q_l0, width_lo=0.0018, width_hi=0.0050)
+            phase1b_obs = phase1b_obs * (1.0 - 0.90 * guard_l0)
+    clear_l0 = opposed_surface_clearance(v_aligned, q_l0, width_lo=0.0012, width_hi=0.0034)
     phase1b_free = np.clip(phase1b_free * clear_l0, 0.0, 1.0)
 
     # -----------------------------------------------------------------------
@@ -1813,10 +1820,13 @@ def run_sequential_perspective_lock_sculpt(
     # foldover checks anchored to `v_aligned`!
     # -----------------------------------------------------------------------
     front_opts: dict[int, LevelOptions] = {}
+    # Keep L0 macro retention firm (`retention=0.26, limit_m=0.0055, stiff=0.22`) so monocular
+    # front normal bas-relief bias NEVER flattens the round 3D skull/forehead into a vertical wall,
+    # while L1/L2 stay fully free to stamp crisp facial & anatomical relief (nose, lips, eyes, knees)!
     base_front_defaults = {
-        0: LevelOptions(steps=8, carrier_scale_m=0.016, radius=0.085, stiff=0.14, photo=1.25, range_gain=0.16, edge_gain=0.18, retention=0.018, rate=0.70, limit_m=0.020, foldover_threshold=0.32),
-        1: LevelOptions(steps=8, carrier_scale_m=0.009, radius=0.065, stiff=0.10, photo=1.35, range_gain=0.08, edge_gain=0.09, retention=0.018, rate=0.70, limit_m=0.006, foldover_threshold=0.32),
-        2: LevelOptions(steps=7, carrier_scale_m=0.006, radius=0.055, stiff=0.085, photo=1.40, range_gain=0.04, edge_gain=0.045, retention=0.016, rate=0.68, limit_m=0.003, foldover_threshold=0.32),
+        0: LevelOptions(steps=8, carrier_scale_m=0.014, radius=0.048, stiff=0.18, photo=1.32, range_gain=0.0, edge_gain=0.05, retention=0.14, rate=0.68, limit_m=0.008, foldover_threshold=0.34),
+        1: LevelOptions(steps=8, carrier_scale_m=0.008, radius=0.038, stiff=0.10, photo=1.40, range_gain=0.0, edge_gain=0.025, retention=0.045, rate=0.68, limit_m=0.0045, foldover_threshold=0.34),
+        2: LevelOptions(steps=7, carrier_scale_m=0.0055, radius=0.032, stiff=0.082, photo=1.42, range_gain=0.0, edge_gain=0.018, retention=0.025, rate=0.66, limit_m=0.0028, foldover_threshold=0.34),
     }
     for lvl_i in range(0, levels + 1):
         dflt = base_front_defaults.get(lvl_i, base_front_defaults[2])
@@ -1825,11 +1835,11 @@ def run_sequential_perspective_lock_sculpt(
             front_opts[lvl_i] = LevelOptions(
                 steps=max(o.steps, dflt.steps),
                 carrier_scale_m=dflt.carrier_scale_m,
-                radius=max(o.radius, dflt.radius),
+                radius=min(o.radius, dflt.radius),
                 stiff=max(o.stiff, dflt.stiff),
                 photo=max(o.photo, dflt.photo),
                 range_gain=min(o.range_gain, dflt.range_gain),
-                edge_gain=max(o.edge_gain, dflt.edge_gain),
+                edge_gain=min(o.edge_gain, dflt.edge_gain),
                 retention=max(o.retention, dflt.retention),
                 rate=min(o.rate, dflt.rate),
                 limit_m=min(o.limit_m, dflt.limit_m),
@@ -2103,6 +2113,21 @@ def run_sequential_perspective_lock_sculpt(
             d_lvl = integ_r.geometry() - ref_l
             verts_by_lvl[lvl] = ref_l + d_lvl
             d_prev_rear = d_lvl
+            # Accumulate Rear lock so optional Stage 4 oblique polish never drifts Back!
+            tris_l = quads_to_triangles(quads_by_lvl[lvl])
+            vn_l = compute_vertex_normals(verts_by_lvl[lvl], quads_by_lvl[lvl])
+            for idx_s, s_r in enumerate(rear_sensors):
+                s_r.clear_cache()
+                rl = s_r.front_lock_weights(
+                    verts_by_lvl[lvl],
+                    vn_l,
+                    tris_l,
+                    exclude_raster_verts=None if r_ex_lvls[lvl][idx_s] is None else (r_ex_lvls[lvl][idx_s] > 0.5),
+                    include_rim=False,
+                )
+                if r_vm_lvls[lvl][idx_s] is not None:
+                    rl = rl * np.clip(r_vm_lvls[lvl][idx_s], 0.0, 1.0)
+                cumulative_locks[lvl] = np.clip(np.maximum(cumulative_locks[lvl], rl), 0.0, 1.0)
 
         primary_ref.clear_cache()
         m_after_back = primary_ref.evaluate_quick_metrics(verts_by_lvl[-1], quads_by_lvl[-1])
@@ -2118,8 +2143,96 @@ def run_sequential_perspective_lock_sculpt(
                 }
             )
 
+    # -----------------------------------------------------------------------
+    # Phase 4: Optional 3/4 Oblique Transition Polish (strictly on unlocked 3/4 strips!)
+    # Runs AFTER Front + Profiles + Back so orthogonal primary surfaces stay seamless.
+    # -----------------------------------------------------------------------
+    oblique_list = list(oblique_sensors or [])
+    if oblique_list:
+        o_vm_lvls, o_ex_lvls = _prop_sensor_masks(oblique_list)
+        d_prev_ob: np.ndarray | None = None
+        for lvl in range(0, levels + 1):
+            if d_prev_ob is not None:
+                d_prev_ob = cc_ops[lvl - 1] @ d_prev_ob
+                _, _, D_up = edge_incidence(quads_by_lvl[lvl], len(verts_by_lvl[lvl]))
+                verts_by_lvl[lvl], _ = damp_foldovers(
+                    verts_by_lvl[lvl],
+                    verts_by_lvl[lvl] + d_prev_ob,
+                    quads_to_triangles(quads_by_lvl[lvl]),
+                    D_up,
+                    threshold=0.30,
+                    base_verts=lvl_base[lvl],
+                )
+            opt_o = (level_options or {}).get(lvl, LevelOptions(steps=3, carrier_scale_m=0.011 / (2**lvl), radius=0.050, stiff=0.14))
+            opt_o = LevelOptions(
+                steps=min(opt_o.steps, 3 if lvl < 2 else 2),
+                carrier_scale_m=opt_o.carrier_scale_m,
+                radius=opt_o.radius,
+                stiff=max(opt_o.stiff, 0.10 if lvl == 2 else 0.14),
+                photo=opt_o.photo,
+                range_gain=min(opt_o.range_gain, 0.02),
+                edge_gain=min(opt_o.edge_gain, 0.04),
+                retention=max(opt_o.retention, 0.08),
+                rate=min(opt_o.rate, 0.60),
+                limit_m=min(opt_o.limit_m, 0.008 if lvl == 0 else (0.004 if lvl == 1 else 0.002)),
+                foldover_threshold=max(opt_o.foldover_threshold, 0.30),
+            )
+            ob_free = lvl_free[lvl] * np.power(np.clip(1.0 - cumulative_locks[lvl], 0.0, 1.0), 1.8)
+            ref_l = verts_by_lvl[lvl].copy()
+            integ_o = SparseSurfaceIntegrator(
+                ref_l,
+                quads_by_lvl[lvl],
+                freedom=ob_free,
+                carrier_scale_m=opt_o.carrier_scale_m,
+                base_verts=lvl_base[lvl],
+                observe_mask=lvl_obs[lvl],
+            )
+            for _ in range(opt_o.steps):
+                cur = integ_o.geometry()
+                n_cur = compute_vertex_normals(cur, quads_by_lvl[lvl])
+                for s in oblique_list:
+                    s.clear_cache()
+                sigs = [
+                    s.scatter(
+                        cur,
+                        n_cur,
+                        integ_o.tris,
+                        observe_mask=lvl_obs[lvl],
+                        vertex_mask=o_vm_lvls[lvl][idx_s],
+                        exclude_raster_verts=None if o_ex_lvls[lvl][idx_s] is None else (o_ex_lvls[lvl][idx_s] > 0.5),
+                    )
+                    for idx_s, s in enumerate(oblique_list)
+                ]
+                conts = [
+                    s.contours(
+                        cur,
+                        integ_o.n0,
+                        integ_o.tris,
+                        vertex_mask=ob_free if o_vm_lvls[lvl][idx_s] is None else (ob_free * o_vm_lvls[lvl][idx_s]),
+                        exclude_raster_verts=None if o_ex_lvls[lvl][idx_s] is None else (o_ex_lvls[lvl][idx_s] > 0.5),
+                    )
+                    for idx_s, s in enumerate(oblique_list)
+                ]
+                integ_o.step(sigs, conts, options=opt_o)
+            d_lvl = integ_o.geometry() - ref_l
+            verts_by_lvl[lvl] = ref_l + d_lvl
+            d_prev_ob = d_lvl
+        primary_ref.clear_cache()
+        m_after_back = primary_ref.evaluate_quick_metrics(verts_by_lvl[-1], quads_by_lvl[-1])
+        if snapshots_out is not None:
+            snapshots_out.append(
+                {
+                    "key": f"step_{len(snapshots_out)}_obliques",
+                    "label": f"{len(snapshots_out)}. + 3/4 Obliques",
+                    "view_name": oblique_list[0].name,
+                    "description": "Polished unlocked 3/4 transition strips across front-west, front-east, back-west, and back-east (orthogonal locks frozen).",
+                    "verts_by_lvl": [v.copy() for v in verts_by_lvl],
+                    "front_metrics": dict(m_after_back),
+                }
+            )
+
     # Assemble final MultiresLevelResult chain + explicit lock audit!
-    all_sensors = primary_sensors + profile_sensors + rear_sensors
+    all_sensors = primary_sensors + profile_sensors + rear_sensors + oblique_list
     final_results: list[MultiresLevelResult] = []
     for lvl in range(0, levels + 1):
         v_l = verts_by_lvl[lvl]

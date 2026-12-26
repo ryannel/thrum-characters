@@ -466,12 +466,14 @@ def compute_people_freedom_mask(
         # Smooth ramp across lower neck so torso/shoulders remain pure smooth parametric GNM
         free *= smooth_ramp(cut_z - 0.045, cut_z + 0.015, skin_verts_bl[:, 2])
     else:
-        # Full body: very light damping on distal finger/toe crevices (along-ray Front Lock cannot bridge digits sideways)
-        distal = np.zeros(n, dtype=np.float64)
-        for k in ("left_hand", "right_hand", "feet_bases"):
+        # Full body: protect delicate open fingers from thin-web inversion while keeping palms/feet crisp
+        hand_d = np.zeros(n, dtype=np.float64)
+        for k in ("left_hand", "right_hand"):
             if k in skin_groups:
-                distal = np.maximum(distal, skin_groups[k])
-        free *= 1.0 - 0.06 * smooth_ramp(0.25, 0.85, distal)
+                hand_d = np.maximum(hand_d, skin_groups[k])
+        foot_d = skin_groups["feet_bases"] if "feet_bases" in skin_groups else np.zeros(n, dtype=np.float64)
+        free *= 1.0 - 0.55 * smooth_ramp(0.25, 0.85, hand_d)
+        free *= 1.0 - 0.08 * smooth_ramp(0.25, 0.85, foot_d)
 
     return np.clip(free, 0.0, 1.0)
 
@@ -908,9 +910,62 @@ def _solve_ortho_body_cameras(
             "ortho_scale_m": round(ortho_scale_m, 5),
             "target_blender_m": [round(tx, 5), round(y_3d_mid, 5), round(tz, 5)],
         }
-    return _refine_ortho_profile_target_y(
-        v_posed_bl, skin_quads, cameras, view_specs, work_res=work_res, bottom_crop_frac=1.0
+    cameras = _refine_ortho_profile_target_y(
+        v_posed_bl, skin_quads, cameras, view_specs, work_res=min(384, work_res), bottom_crop_frac=1.0
     )
+
+    # For oblique 3/4 views (`±45°`, `±135°`), refine exact azimuth (±24°) and horizontal centering
+    # along the camera's right vector so slight AI turntable angle drift never causes silhouette ghosting!
+    obliques = [s for s in view_specs if str(s.get("view_kind", "")) == "oblique" and not s.get("known_camera")]
+    if obliques:
+        tris = quads_to_triangles(skin_quads)
+        r_w = min(256, w)
+        r_h = max(128, int(round(h * (r_w / float(w)))))
+        for s in obliques:
+            vn = str(s["view_name"])
+            raw_o = np.asarray(Image.open(s["image_path"]), dtype=np.uint8)
+            exp_o = (
+                np.asarray(Image.open(s["mask_path"]).convert("L"), dtype=np.uint8)
+                if s.get("mask_path") and Path(s["mask_path"]).is_file()
+                else None
+            )
+            mo_full = extract_foreground_mask(raw_o, explicit_mask=exp_o)
+            mo = cv2.resize(mo_full.astype(np.uint8) * 255, (r_w, r_h), interpolation=cv2.INTER_NEAREST) > 127
+            ys_o, xs_o = np.nonzero(mo)
+            if len(xs_o) < 50:
+                continue
+            cx_obs = float(xs_o.mean())
+            nom_az = float(s.get("nominal_azimuth_deg", cameras[vn]["azimuth_deg"]))
+            base_tgt = np.asarray(cameras[vn]["target_blender_m"], dtype=np.float64)
+            best_iou = -1.0
+            best_az = nom_az
+            best_tgt = base_tgt.copy()
+            ppm_r = float(r_w) / float(cameras[vn]["ortho_scale_m"])
+            for daz in np.linspace(-24.0, 24.0, 25):
+                az_try = nom_az + float(daz)
+                cs = dict(cameras[vn])
+                cs["azimuth_deg"] = az_try
+                cam_try = CameraModel.from_orbit_dict(cs, width=r_w, height=r_h)
+                tbuf, _ = rasterize_triangle_id_and_depth(v_posed_bl, tris, cam_try)
+                hit = tbuf >= 0
+                if not hit.any():
+                    continue
+                _, xs_h = np.nonzero(hit)
+                # Closed-form horizontal centering shift along cam_try.right
+                shift_m = (float(xs_h.mean()) - cx_obs) / max(1e-3, ppm_r)
+                tgt_try = base_tgt + cam_try.right * shift_m
+                cs["target_blender_m"] = tgt_try.tolist()
+                cam_c = CameraModel.from_orbit_dict(cs, width=r_w, height=r_h)
+                tbuf2, _ = rasterize_triangle_id_and_depth(v_posed_bl, tris, cam_c)
+                hit2 = tbuf2 >= 0
+                iou = float((hit2 & mo).sum()) / max(1, int((hit2 | mo).sum()))
+                if iou > best_iou:
+                    best_iou = iou
+                    best_az = az_try
+                    best_tgt = tgt_try
+            cameras[vn]["azimuth_deg"] = round(best_az, 2)
+            cameras[vn]["target_blender_m"] = [round(float(x), 5) for x in best_tgt]
+    return cameras
 
 
 def solve_gnm_multires_sculpt(
@@ -941,10 +996,26 @@ def solve_gnm_multires_sculpt(
         if scope == "whole_body"
         else []
     )
-    body_stage_a_specs = (
+    body_all_specs = (
         [s for s in view_specs if str(s.get("region_mode", "")) != "head"]
         if (scope == "whole_body" and camera_mode == "ortho" and head_specs_extra)
         else view_specs
+    )
+    # In ortho whole-body mode, fit Stage A identity + pose strictly on the exact orthogonal
+    # turntable views (`front`, `profile`, `back`) when available so uncalibrated oblique
+    # azimuths (`±33°..±45°`) never pull forearms outward before `_solve_ortho_body_cameras`!
+    ortho_core_specs = [
+        s for s in body_all_specs if str(s.get("view_kind", "")) in ("front", "profile", "back")
+    ]
+    body_stage_a_specs = (
+        ortho_core_specs
+        if (
+            scope == "whole_body"
+            and camera_mode == "ortho"
+            and any(str(s.get("view_kind", "")) == "front" for s in ortho_core_specs)
+            and any(str(s.get("view_kind", "")) == "profile" for s in ortho_core_specs)
+        )
+        else body_all_specs
     )
 
     # -----------------------------------------------------------------------
@@ -1066,7 +1137,7 @@ def solve_gnm_multires_sculpt(
 
     sub = extract_gnm_skin_submesh(adapter, v_solve_init_yup)
     if camera_mode == "ortho" and scope == "whole_body":
-        cameras = _solve_ortho_body_cameras(sub.verts_bl, sub.quads, body_stage_a_specs, work_res=work_res)
+        cameras = _solve_ortho_body_cameras(sub.verts_bl, sub.quads, body_all_specs, work_res=work_res)
         if head_specs_extra:
             head_cams, glr_map = _solve_ortho_head_cameras(
                 adapter,
@@ -1114,6 +1185,7 @@ def solve_gnm_multires_sculpt(
     primary_sensors: list[ViewSensor] = []
     profile_list_sensors: list[ViewSensor] = []
     rear_list_sensors: list[ViewSensor] = []
+    oblique_list_sensors: list[ViewSensor] = []
     profile_sensors: dict[str, ViewSensor] = {}
     glr_obs: list[dict[str, Any]] = []
     glr_slots = glr_map["glr_slots"]
@@ -1196,6 +1268,8 @@ def solve_gnm_multires_sculpt(
             primary_sensors.append(sensor)
         elif vkind == "back":
             rear_list_sensors.append(sensor)
+        elif vkind == "oblique" and scope == "whole_body":
+            oblique_list_sensors.append(sensor)
         else:
             profile_list_sensors.append(sensor)
 
@@ -1241,17 +1315,26 @@ def solve_gnm_multires_sculpt(
                             c_mapped = coords[glr_slots].astype(np.float64)
                             c_mapped[:, 0] = (c_mapped[:, 0] + cx0) * sx_to_w
                             c_mapped[:, 1] = (c_mapped[:, 1] + cy0) * sy_to_h
+                            sig_scaled = sigmas[glr_slots].astype(np.float64) * sx_to_w
+                            sig_raw = sigmas[glr_slots].astype(np.float64)
+                            # Keep ONLY high-confidence facial landmarks (eyes, brows, nose, lips, jaw, ears).
+                            # On bald/shaved heads, uncertain hairline/scalp/neck landmarks (sigma_raw > 3.5 px
+                            # or upper forehead_region) drift onto the top skull silhouette and would drag the
+                            # anterior forehead vertically into a flat wall if anchored!
+                            forehead_g = sub.groups.get("forehead_region", np.zeros(len(sub.verts_bl)))
+                            is_scalp_or_uncertain = (sig_raw > 3.5) | (forehead_g[skin_lidx] > 0.5)
+                            w_clean = np.where(
+                                is_scalp_or_uncertain,
+                                0.0,
+                                np.clip(1.0 / np.maximum(sig_scaled, 1.0), 0.10, 0.70),
+                            )
                             glr_obs.append(
                                 {
                                     "view_name": vname,
                                     "cam": cam,
                                     "skin_lidx": skin_lidx,
                                     "lm_uv": c_mapped,
-                                    "lm_w": np.clip(
-                                        1.0 / np.maximum(sigmas[glr_slots].astype(np.float64) * sx_to_w, 1.0),
-                                        0.05,
-                                        0.70,
-                                    ),
+                                    "lm_w": w_clean,
                                 }
                             )
 
@@ -1288,6 +1371,12 @@ def solve_gnm_multires_sculpt(
     # -----------------------------------------------------------------------
     head_cut_z = float(v_skin_start[:, 2].max()) - 0.265 if scope == "head" else None
     freedom = compute_people_freedom_mask(v_skin_start, sub.groups, scope=scope, head_cut_z=head_cut_z)
+    # Keep open fingers/hands gliding smoothly as a unit during in-plane alignment (prevents thin finger-web folds!)
+    hand_m_ip = np.zeros(len(v_skin_start), dtype=np.float64)
+    for k_h in ("left_hand", "right_hand"):
+        if k_h in sub.groups:
+            hand_m_ip = np.maximum(hand_m_ip, sub.groups[k_h])
+    inplane_freedom = freedom * (1.0 - 0.85 * smooth_ramp(0.25, 0.85, hand_m_ip)) if scope == "whole_body" else freedom
     # Keep armpit freely sculptable during Front Lock; cavities (`mouth_sock` and non-exterior
     # nostrils/eye-sockets) receive `observe_mask = 0` so exterior-guided carrier normals carry
     # them smoothly with ZERO 1-edge freeze cliff on the lip slit or nostril rims!
@@ -1315,7 +1404,9 @@ def solve_gnm_multires_sculpt(
             primary_sensors,
             profile_list_sensors,
             rear_list_sensors,
+            oblique_sensors=oblique_list_sensors,
             freedom=freedom,
+            inplane_freedom=inplane_freedom,
             observe_mask=observe_mask,
             cavity_mask=cavity_mask,
             front_inplane_anchors=front_inplane_anchors,
