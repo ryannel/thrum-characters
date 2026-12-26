@@ -662,6 +662,7 @@ class ViewSensor:
         observe_mask: np.ndarray | None = None,
         vertex_mask: np.ndarray | None = None,
         exclude_raster_verts: np.ndarray | None = None,
+        strict_front_lock: bool = False,
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, dict[str, Any] | None]:
         """Sample visible normal + calibrated depth signals onto every vertex."""
         uv, zc = self.cam.project(verts)
@@ -685,10 +686,13 @@ class ViewSensor:
             & (uv[:, 1] >= 1.0)
             & (uv[:, 1] < float(self.bottom_crop_y - 2))
         )
+        # During unrestricted primary Front Lock there is zero cross-view conflict, so accept steeper
+        # creases (under-bust, armpits, eyelids, nostrils) instead of shutting down normal fitting.
+        face_lo, face_hi = (0.06, 0.34) if strict_front_lock else (0.18, 0.67)
         vis_w = (
             inside.astype(np.float64)
             * smooth_ramp(self.z_tol_m, self.z_tol_m * 0.16, dz_vis)
-            * smooth_ramp(0.18, 0.67, facing)
+            * smooth_ramp(face_lo, face_hi, facing)
             * _bilinear_sample(self.valid, uv)
             * (1.0 - 0.55 * _bilinear_sample(self.exclude, uv))
             * self.view_weight
@@ -704,7 +708,8 @@ class ViewSensor:
             obs_cam = unit_vectors(_bilinear_sample(self.normal_cam, uv))
             target_world = unit_vectors(self.cam.cam_normals_to_world(obs_cam))
             cos_sim = np.einsum("ij,ij->i", v_normals, target_world)
-            n_w = vis_w * self.normal_weight * smooth_ramp(0.25, 0.78, cos_sim)
+            cos_lo, cos_hi = (-0.15, 0.25) if strict_front_lock else (0.25, 0.78)
+            n_w = vis_w * self.normal_weight * smooth_ramp(cos_lo, cos_hi, cos_sim)
         else:
             target_world = v_normals.copy()
             n_w = np.zeros(len(verts), dtype=np.float64)
@@ -984,6 +989,7 @@ class SparseSurfaceIntegrator:
         options: LevelOptions | None = None,
         extra_linear_terms: list[tuple[sparse.csr_matrix, np.ndarray, np.ndarray]] | None = None,
         prior: tuple[np.ndarray, np.ndarray] | None = None,
+        strict_front_lock: bool = False,
     ) -> dict[str, Any]:
         opt = options if options is not None else LevelOptions()
         v = self.geometry()
@@ -996,9 +1002,14 @@ class SparseSurfaceIntegrator:
         delta = g - n
         slope = -np.einsum("ij,ij->i", 0.5 * (delta[a] + delta[b]), D @ v)
         edge_cos = np.einsum("ij,ij->i", n[a], n[b])
-        confidence = np.sqrt(trust[a] * trust[b]) * smooth_ramp(0.22, 0.91, edge_cos)
-        edge_w = opt.photo * confidence * self.metric
-        keep_w = (opt.retention + 0.18 * (1.0 - np.minimum(confidence, 1.0))) * self.metric
+        if strict_front_lock:
+            confidence = np.sqrt(trust[a] * trust[b]) * smooth_ramp(0.14, 0.68, edge_cos)
+            edge_w = opt.photo * confidence * self.metric
+            keep_w = (opt.retention + 0.055 * (1.0 - np.minimum(confidence, 1.0))) * self.metric
+        else:
+            confidence = np.sqrt(trust[a] * trust[b]) * smooth_ramp(0.22, 0.91, edge_cos)
+            edge_w = opt.photo * confidence * self.metric
+            keep_w = (opt.retention + 0.18 * (1.0 - np.minimum(confidence, 1.0))) * self.metric
 
         pin = self.area / (opt.radius**2) + 25.0 * (1.0 - self.free) ** 2
         w_depth = dtrust * opt.range_gain * self.area / (0.029**2)
@@ -1012,12 +1023,13 @@ class SparseSurfaceIntegrator:
 
         # Scale-normalized biharmonic stiffness + fold-adaptive crease stabilizer:
         # Keeps coarse body quads (knees/bust/clavicles) unlocked while preventing fine-quad noise
-        # on the face and diagonal quad sawtooth inside steep >35-deg folds (inframammary crease, axilla).
+        # on the face and diagonal quad sawtooth inside steep folds (inframammary crease, axilla).
         v_fold = np.zeros(len(self.ref), dtype=np.float64)
         e_steep = smooth_ramp(0.86, 0.45, edge_cos)
         np.maximum.at(v_fold, a, e_steep)
         np.maximum.at(v_fold, b, e_steep)
-        reg = opt.stiff * np.clip(0.003 / self.h, 0.55, 3.2) * (1.0 + 3.0 * v_fold)
+        fold_mult = 1.4 if strict_front_lock else 3.0
+        reg = opt.stiff * np.clip(0.003 / self.h, 0.55, 3.2) * (1.0 + fold_mult * v_fold)
         M = (
             D.T @ sparse.diags(edge_w + keep_w) @ D
             + self._L @ sparse.diags(reg * 0.10) @ self._L
@@ -1091,6 +1103,7 @@ def run_progressive_multires_sculpt(
     levels: int = 1,
     level_options: dict[int, LevelOptions] | None = None,
     extra_constraints_fn: Any = None,
+    strict_front_lock: bool = False,
 ) -> list[MultiresLevelResult]:
     """Run progressive `Level 0 -> Level 1 -> ... -> Level L` sparse normal-offset sculpting.
 
@@ -1193,6 +1206,7 @@ def run_progressive_multires_sculpt(
                     exclude_raster_verts=(
                         None if sensor_exraster[idx_s] is None else (sensor_exraster[idx_s] > 0.5)
                     ),
+                    strict_front_lock=strict_front_lock,
                 )
                 for idx_s, s in enumerate(sensors)
             ]
@@ -1201,6 +1215,7 @@ def run_progressive_multires_sculpt(
                     cur,
                     integrator.n0,
                     integrator.tris,
+                    max_samples=3200 if strict_front_lock else 1800,
                     vertex_mask=sensor_vmasks[idx_s],
                     exclude_raster_verts=(
                         None if sensor_exraster[idx_s] is None else (sensor_exraster[idx_s] > 0.5)
@@ -1213,7 +1228,13 @@ def run_progressive_multires_sculpt(
                 if extra_constraints_fn is not None
                 else None
             )
-            log = integrator.step(sigs, conts, options=opt, extra_linear_terms=extras)
+            log = integrator.step(
+                sigs,
+                conts,
+                options=opt,
+                extra_linear_terms=extras,
+                strict_front_lock=strict_front_lock,
+            )
             step_logs.append(log)
 
         v = integrator.geometry()
@@ -1394,25 +1415,36 @@ def run_sequential_perspective_lock_sculpt(
         v_l0 = integ_ray.geometry()
 
     # -----------------------------------------------------------------------
-    # Phase 1B: Full Multires Primary Front Lock (`L0` fine-polish -> `L1` -> `L2`)
-    # Stamps exact crisp front relief onto the profile-depth-locked L0 carrier!
+    # Phase 1B: Unrestricted Full Multires Primary Front Lock (`L0 -> L1 -> L2`)
+    # Zero multi-view conflict: drop template retention, lift steep-crease cos_sim/facing
+    # handbrakes, and give Front strong contour pull + enough steps to truly converge!
     # -----------------------------------------------------------------------
-    front_opts = dict(level_options) if level_options else {}
-    if 0 in front_opts:
-        o0 = front_opts[0]
-        front_opts[0] = LevelOptions(
-            steps=max(2, o0.steps // 2),
-            carrier_scale_m=o0.carrier_scale_m,
-            radius=o0.radius,
-            stiff=o0.stiff,
-            photo=o0.photo,
-            range_gain=o0.range_gain,
-            edge_gain=o0.edge_gain,
-            retention=o0.retention,
-            rate=o0.rate,
-            limit_m=min(o0.limit_m, 0.012),
-            foldover_threshold=o0.foldover_threshold,
-        )
+    front_opts: dict[int, LevelOptions] = {}
+    base_front_defaults = {
+        0: LevelOptions(steps=8, carrier_scale_m=0.011, radius=0.090, stiff=0.12, photo=1.25, range_gain=0.22, edge_gain=0.22, retention=0.012, rate=0.72, limit_m=0.025, foldover_threshold=0.26),
+        1: LevelOptions(steps=9, carrier_scale_m=0.0055, radius=0.075, stiff=0.065, photo=1.35, range_gain=0.14, edge_gain=0.12, retention=0.008, rate=0.72, limit_m=0.015, foldover_threshold=0.25),
+        2: LevelOptions(steps=8, carrier_scale_m=0.0032, radius=0.065, stiff=0.045, photo=1.40, range_gain=0.08, edge_gain=0.06, retention=0.006, rate=0.72, limit_m=0.009, foldover_threshold=0.24),
+    }
+    for lvl_i in range(0, levels + 1):
+        dflt = base_front_defaults.get(lvl_i, base_front_defaults[2])
+        if level_options and lvl_i in level_options:
+            o = level_options[lvl_i]
+            front_opts[lvl_i] = LevelOptions(
+                steps=max(o.steps, dflt.steps),
+                carrier_scale_m=o.carrier_scale_m,
+                radius=max(o.radius, dflt.radius),
+                stiff=min(o.stiff, dflt.stiff),
+                photo=max(o.photo, dflt.photo),
+                range_gain=max(o.range_gain, dflt.range_gain),
+                edge_gain=max(o.edge_gain * 2.0, dflt.edge_gain),
+                retention=min(o.retention, dflt.retention),
+                rate=max(o.rate, dflt.rate),
+                limit_m=max(o.limit_m, dflt.limit_m),
+                foldover_threshold=min(o.foldover_threshold, dflt.foldover_threshold),
+            )
+        else:
+            front_opts[lvl_i] = dflt
+
     front_res = run_progressive_multires_sculpt(
         v_l0,
         q_l0,
@@ -1422,6 +1454,7 @@ def run_sequential_perspective_lock_sculpt(
         levels=levels,
         level_options=front_opts,
         extra_constraints_fn=extra_constraints_fn,
+        strict_front_lock=True,
     )
 
     # Precompute Catmull-Clark operators, per-level masks, and exact `front_lock` at every level
@@ -1481,6 +1514,10 @@ def run_sequential_perspective_lock_sculpt(
             ex_lvls.append([None if a is None else (op @ a) for a in ex_lvls[-1]])
         return vm_lvls, ex_lvls
 
+    # Cumulative perspective locks: starts with Front + silhouette rim, then adds each profile
+    # perspective after it is sculpted so later angles (like Back) NEVER drift earlier locked profiles!
+    cumulative_locks: list[np.ndarray] = [fl.copy() for fl in front_locks]
+
     # -----------------------------------------------------------------------
     # Phase 2B: Refine Unseen Side Vertices ONLY (`freedom = 0` on locked front + rim!)
     # -----------------------------------------------------------------------
@@ -1521,7 +1558,7 @@ def run_sequential_perspective_lock_sculpt(
                     limit_m=min(opt_s.limit_m, 0.016 if lvl == 0 else (0.009 if lvl == 1 else 0.005)),
                     foldover_threshold=opt_s.foldover_threshold,
                 )
-                side_free = lvl_free[lvl] * np.power(np.clip(1.0 - front_locks[lvl], 0.0, 1.0), 1.5)
+                side_free = lvl_free[lvl] * np.power(np.clip(1.0 - cumulative_locks[lvl], 0.0, 1.0), 1.5)
                 ref_l = verts_by_lvl[lvl].copy()
                 integ_s = SparseSurfaceIntegrator(ref_l, quads_by_lvl[lvl], freedom=side_free, carrier_scale_m=opt_s.carrier_scale_m)
                 for _ in range(opt_s.steps):
@@ -1554,6 +1591,21 @@ def run_sequential_perspective_lock_sculpt(
                 d_lvl = integ_s.geometry() - ref_l
                 verts_by_lvl[lvl] = ref_l + d_lvl
                 d_prev_side = d_lvl
+                # Accumulate this locked profile perspective into cumulative_locks (masked by its valid vertices!)
+                tris_l = quads_to_triangles(quads_by_lvl[lvl])
+                vn_l = compute_vertex_normals(verts_by_lvl[lvl], quads_by_lvl[lvl])
+                for idx_s in idxs:
+                    s_p = profile_sensors[idx_s]
+                    s_p.clear_cache()
+                    pl = s_p.front_lock_weights(
+                        verts_by_lvl[lvl],
+                        vn_l,
+                        tris_l,
+                        exclude_raster_verts=None if p_ex_lvls[lvl][idx_s] is None else (p_ex_lvls[lvl][idx_s] > 0.5),
+                    )
+                    if p_vm_lvls[lvl][idx_s] is not None:
+                        pl = pl * np.clip(p_vm_lvls[lvl][idx_s], 0.0, 1.0)
+                    cumulative_locks[lvl] = np.clip(np.maximum(cumulative_locks[lvl], pl), 0.0, 1.0)
             if snapshots_out is not None:
                 primary_ref.clear_cache()
                 fm_g = primary_ref.evaluate_quick_metrics(verts_by_lvl[-1], quads_by_lvl[-1])
@@ -1562,7 +1614,7 @@ def run_sequential_perspective_lock_sculpt(
                         "key": f"step_{2 + g_idx}_{g_name}",
                         "label": f"{2 + g_idx}. + {g_name.replace('_', ' ').title()}",
                         "view_name": g_name,
-                        "description": f"Added {g_name} profile strictly on unlocked side vertices (front + silhouette rim locked).",
+                        "description": f"Added {g_name} profile strictly on unlocked side vertices (earlier views frozen).",
                         "verts_by_lvl": [v.copy() for v in verts_by_lvl],
                         "front_metrics": dict(fm_g),
                     }
@@ -1586,9 +1638,9 @@ def run_sequential_perspective_lock_sculpt(
                 lvl,
                 LevelOptions(steps=5 if lvl < 2 else 4, carrier_scale_m=0.011 / (2**lvl), radius=0.055, stiff=0.14 / (lvl + 1)),
             )
-            # Zero freedom on every front-locked vertex (posterior vertices are 100% free!)
-            # Also suppress silhouette contour pull on front-locked boundary edges so back never alters front outline.
-            rear_free = lvl_free[lvl] * np.power(np.clip(1.0 - front_locks[lvl], 0.0, 1.0), 2.0)
+            # Zero freedom on every cumulatively locked vertex (Front + West + East frozen!)
+            # Posterior unseen vertices remain 100% free!
+            rear_free = lvl_free[lvl] * np.power(np.clip(1.0 - cumulative_locks[lvl], 0.0, 1.0), 2.0)
             ref_l = verts_by_lvl[lvl].copy()
             integ_r = SparseSurfaceIntegrator(ref_l, quads_by_lvl[lvl], freedom=rear_free, carrier_scale_m=opt_r.carrier_scale_m)
             for _ in range(opt_r.steps):

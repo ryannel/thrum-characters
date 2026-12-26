@@ -441,12 +441,12 @@ def compute_people_freedom_mask(
         # Smooth ramp across lower neck so torso/shoulders remain pure smooth parametric GNM
         free *= smooth_ramp(cut_z - 0.045, cut_z + 0.015, skin_verts_bl[:, 2])
     else:
-        # Full body: gentle damping on distal finger/toe crevices so thin digits don't bridge
+        # Full body: mild damping on distal finger/toe crevices so thin digits don't bridge while still carving cleanly
         distal = np.zeros(n, dtype=np.float64)
         for k in ("left_hand", "right_hand", "feet_bases"):
             if k in skin_groups:
                 distal = np.maximum(distal, skin_groups[k])
-        free *= 1.0 - 0.55 * smooth_ramp(0.25, 0.85, distal)
+        free *= 1.0 - 0.20 * smooth_ramp(0.25, 0.85, distal)
 
     return np.clip(free, 0.0, 1.0)
 

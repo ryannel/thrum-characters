@@ -376,3 +376,109 @@ def view_normal_and_depth_loss(
                 med_d_mm = float(torch.median(torch.abs(err)).item() * 1000.0)
 
     return loss_n, loss_d, med_deg, med_d_mm
+
+
+def integrate_normal_guided_depth(
+    n_cam: np.ndarray,
+    mask: np.ndarray,
+    *,
+    macro_depth: np.ndarray | None = None,
+    solve_max_side: int = 768,
+    macro_weight: float = 1.8e-4,
+    min_nz: float = 0.28,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Integrate a camera-space unit normal map into a razor-sharp relative depth map inside `mask`.
+
+    Solves the screened masked Poisson equation `min_Z ||grad Z - (p, q)||^2 + w ||Z - Z_macro||^2`
+    where `(p, q) = (-nx / nz, +ny / nz)` in image coordinates `(x right, y down, z toward camera)`.
+    Returns `(depth_float_norm [0, 1], depth_u8 [24..248 inside mask, 0 outside])` at the input resolution.
+    """
+    from scipy import sparse
+    from scipy.sparse.linalg import spsolve
+
+    h0, w0 = mask.shape[:2]
+    scale = min(1.0, float(solve_max_side) / float(max(h0, w0)))
+    h = max(32, int(round(h0 * scale)))
+    w = max(32, int(round(w0 * scale)))
+
+    m_s = cv2.resize(mask.astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST) > 0
+    n_s = cv2.resize(n_cam.astype(np.float32), (w, h), interpolation=cv2.INTER_AREA).astype(np.float64)
+    n_s /= np.maximum(1e-6, np.linalg.norm(n_s, axis=-1, keepdims=True))
+
+    nz = np.maximum(float(min_nz), n_s[..., 2])
+    # Exact camera-space surface height slopes (z increases toward camera, x right, y down):
+    # dz/dx = -nx / nz,  dz/dy = +ny / nz
+    p = np.clip(-n_s[..., 0] / nz, -3.5, 3.5)
+    q = np.clip(n_s[..., 1] / nz, -3.5, 3.5)
+
+    idx_map = np.full((h, w), -1, dtype=np.int32)
+    ys, xs = np.nonzero(m_s)
+    n_pix = len(xs)
+    if n_pix < 16:
+        zeros_f = np.zeros((h0, w0), dtype=np.float32)
+        return zeros_f, np.zeros((h0, w0), dtype=np.uint8)
+    idx_map[ys, xs] = np.arange(n_pix, dtype=np.int32)
+
+    # Vectorized interior horizontal and vertical pixel pairs inside mask
+    hx = m_s[:, :-1] & m_s[:, 1:]
+    hy_i, hx_j = np.nonzero(hx)
+    u_h = idx_map[hy_i, hx_j]
+    v_h = idx_map[hy_i, hx_j + 1]
+    rhs_h = 0.5 * (p[hy_i, hx_j] + p[hy_i, hx_j + 1])
+
+    vy = m_s[:-1, :] & m_s[1:, :]
+    vy_i, vx_j = np.nonzero(vy)
+    u_v = idx_map[vy_i, vx_j]
+    v_v = idx_map[vy_i + 1, vx_j]
+    rhs_v = 0.5 * (q[vy_i, vx_j] + q[vy_i + 1, vx_j])
+
+    n_e = len(u_h) + len(u_v)
+    u_all = np.concatenate([u_h, u_v])
+    v_all = np.concatenate([v_h, v_v])
+    g_all = np.concatenate([rhs_h, rhs_v])
+
+    rows = np.concatenate([np.arange(n_e, dtype=np.int32), np.arange(n_e, dtype=np.int32)])
+    cols = np.concatenate([u_all, v_all])
+    vals = np.concatenate([np.full(n_e, -1.0), np.full(n_e, 1.0)])
+    G = sparse.csr_matrix((vals, (rows, cols)), shape=(n_e, n_pix))
+
+    # Smooth boundary distance prior (gentle roll-off at silhouette rim) + optional low-freq macro depth
+    dist_rim = cv2.distanceTransform(m_s.astype(np.uint8), cv2.DIST_L2, 5).astype(np.float64)
+    z_prior = np.zeros(n_pix, dtype=np.float64)
+    if macro_depth is not None:
+        md = cv2.resize(macro_depth.astype(np.float32), (w, h), interpolation=cv2.INTER_AREA).astype(np.float64)
+        md_fg = md[m_s]
+        # Scale macro prior into pixel-height units (~15% of body width) and smooth heavily
+        md_norm = (md - float(np.median(md_fg))) / max(1e-6, float(np.percentile(md_fg, 98) - np.percentile(md_fg, 2)))
+        md_smooth = cv2.GaussianBlur(md_norm, (0, 0), sigmaX=max(8.0, w * 0.04))
+        span_px = max(12.0, float(np.sqrt(n_pix)) * 0.14)
+        z_prior = md_smooth[ys, xs] * span_px
+    else:
+        # Very mild silhouette-distance envelope when no macro depth is supplied
+        z_prior = np.minimum(dist_rim[ys, xs], max(8.0, w * 0.04)) * 0.15
+
+    w_screen = float(macro_weight)
+    A = (G.T @ G) + sparse.diags(np.full(n_pix, w_screen, dtype=np.float64), format="csr")
+    b = (G.T @ g_all) + w_screen * z_prior
+    z_sol = spsolve(A.tocsc(), b)
+
+    z_img = np.zeros((h, w), dtype=np.float32)
+    z_img[ys, xs] = z_sol.astype(np.float32)
+
+    # Upsample cleanly back to native resolution (inpaint 2px outside mask first to prevent dark border bleed)
+    z_pad = z_img.copy()
+    fg_med = float(np.median(z_sol))
+    z_pad[~m_s] = fg_med
+    # Dilate boundary values smoothly into background before bicubic resize
+    dil = cv2.dilate(z_img, np.ones((5, 5), np.uint8), iterations=2)
+    border = (~m_s) & (cv2.dilate(m_s.astype(np.uint8), np.ones((7, 7), np.uint8), iterations=2) > 0)
+    z_pad[border] = dil[border]
+    z_hi = cv2.resize(z_pad, (w0, h0), interpolation=cv2.INTER_CUBIC)
+
+    fg_hi = z_hi[mask]
+    lo = float(np.percentile(fg_hi, 0.8))
+    hi = float(np.percentile(fg_hi, 98.6))
+    z_norm = np.where(mask, np.clip((z_hi - lo) / max(1e-6, hi - lo), 0.0, 1.0), 0.0).astype(np.float32)
+    z_u8 = np.where(mask, np.rint(24.0 + 224.0 * z_norm), 0).astype(np.uint8)
+    return z_norm, z_u8
+
