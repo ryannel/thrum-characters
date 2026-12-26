@@ -4,7 +4,19 @@ This document is the technical contract implementing [vision.md](../vision.md) f
 
 ---
 
-## 1. Strategic Principle: Lean Core First, Prove Every Extension
+## 1. Strategic Principle: Generic Surface Backbone + People Specialist Fork
+
+Following [vision.md](../vision.md) §3 (*"One shared backbone, specialist craft per asset class — proven on people first"*), `thrum_pipeline/` separates **asset-agnostic surface craft** from **human-specific anatomy**:
+
+- **Generic Surface Backbone (works on a house, car, prop, creature, or human):**
+  - Calibrated multi-view cameras (telephoto/orthographic and pinhole) and exact foreground SDF / normal / relative-depth decoding (`thrum_pipeline/sculpt/normal_depth.py`).
+  - Direct sparse Gauss-Newton (`spsolve`) surface refinement lifted from our proven Dec 18 POC (`archive/dec18-head-poc`, `pipeline/multifit.py`): 1-DOF surface-normal vertex motion, linear Poisson edge-normal tangency `(v_a - v_h) · n_obs = 0`, sub-pixel contour SDF, and IRLS-calibrated depth — requiring **zero human landmarks** inside the core solver (only any rough starting topology).
+  - **Sculpt Fidelity Test Suite** (`thrum_pipeline/verify/sculpt_fidelity/`): asset-agnostic sub-pixel contour error (`mm`), camera-space normal error (`°` + per-pixel error heatmap), calibrated depth error (`mm`), mesh health (`0` inverted triangles, `max_stretch`, reload parity), and held-out camera / 3D ground-truth checks.
+  - Interactive multi-stage **Sculpt Inspector** (`web/sculpt.html`) and portable multi-LOD glTF + **Thrum** runtime packager (`thrum_pipeline/export/`).
+- **People Specialist Fork (our current production focus):**
+  - **Primary Rig — Google `GNM Body v4` (Apache 2.0):** `37,105` verts, `89` 1-segment deform joints (`88` GNM + rigid `jaw`), unified watertight head + 5-finger hands + body + separate eyes/teeth/tongue, `352` identity PCA modes, `165` FACS expressions, `638` exact `GLR vit_large` vertex correspondences (plus a planned one-time 5-toe foot graft for barefoot heroes).
+  - Human-specific locks layered cleanly *around* the generic solver: `GLR vit_large` facial & ear landmarks, exact eyelid-aperture & lip-seam fitting over the eyeball, oral arch/tongue clearance, multi-camera delit skin + 4-channel dynamic wrinkles, scalp-pinned hair grooms, and layered cloth rest drapes over the continuous bare body.
+- **Read-Only Historical Archive:** `pipeline/`, `proof/`, and git tags (`archive/dec18-head-poc` at `a77f71c`, `archive/dec20-ten-view-heads`, `archive/dec20-portable-plan`) remain preserved untouched for learning and benchmarking, never imported by `thrum_pipeline/`.
 
 Prior studies proved we can build precise measurement harnesses, geometry solvers, and accurate runtime exports (`proof/84–98`, `106`), while exposing two traps:
 

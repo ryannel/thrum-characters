@@ -891,5 +891,87 @@ class TestRayLockedSculptPrimitives(unittest.TestCase):
         self.assertEqual(q_inv, 0.0)
 
 
+class TestSculptFidelitySuite(unittest.TestCase):
+    def test_contour_normal_depth_metrics_and_regression_diff(self):
+        from thrum_pipeline.verify.sculpt_fidelity import (
+            compare_scorecards,
+            measure_contour_fidelity,
+            measure_depth_fidelity,
+            measure_normal_fidelity,
+        )
+
+        # 1. Sub-pixel contour fidelity (px_per_mm = 2.0 => 10 px shift = 5.0 mm)
+        yy, xx = np.ogrid[:200, :200]
+        m_ref = ((xx - 100) ** 2 + (yy - 100) ** 2) <= 60**2
+        m_shift = ((xx - 110) ** 2 + (yy - 100) ** 2) <= 60**2
+        c_ok = measure_contour_fidelity(m_ref, m_ref, px_per_mm=2.0)
+        self.assertAlmostEqual(c_ok["sil_iou"], 1.0, places=4)
+        self.assertEqual(c_ok["contour_med_mm"], 0.0)
+
+        c_bad = measure_contour_fidelity(m_ref, m_shift, px_per_mm=2.0)
+        self.assertLess(c_bad["sil_iou"], 0.85)
+        self.assertGreater(c_bad["contour_med_mm"], 2.5)
+
+        # 2. Surface normal fidelity + auto-sign detection on a synthetic hemisphere
+        nx = np.where(m_ref, (xx - 100) / 60.0, 0.0).astype(np.float32)
+        ny = np.where(m_ref, -(yy - 100) / 60.0, 0.0).astype(np.float32)
+        nz = np.where(m_ref, np.sqrt(np.clip(1.0 - nx * nx - ny * ny, 0.0, 1.0)), 0.0).astype(np.float32)
+        ren_norm = np.stack([nx, ny, nz], axis=-1)
+        # Encode ref normal in Nano Banana (1-nx, 1+ny, 1+nz) convention
+        ref_n_rgb = np.clip(
+            np.stack([(1.0 - nx) * 127.5, (1.0 + ny) * 127.5, (1.0 + nz) * 127.5], axis=-1),
+            0,
+            255,
+        ).astype(np.uint8)
+        n_res, n_heat = measure_normal_fidelity(ref_n_rgb, ren_norm, m_ref, m_ref)
+        self.assertLess(n_res["calibrated_normal_deg"], 1.5)
+        self.assertEqual(n_heat.shape, (200, 200, 3))
+
+        # 3. Calibrated relative depth fidelity on synthetic hemisphere
+        ren_depth_m = np.where(m_ref, 1.0 - 0.08 * nz, np.nan).astype(np.float32)
+        ref_d_gray = np.clip((nz * 220.0 + 20.0), 0, 255).astype(np.uint8)
+        ref_d_rgb = np.stack([ref_d_gray, ref_d_gray, ref_d_gray], axis=-1)
+        d_res, d_heat = measure_depth_fidelity(ref_d_rgb, ren_depth_m, ren_norm, m_ref, m_ref)
+        self.assertGreater(d_res["depth_confidence"], 0.90)
+        self.assertLess(d_res["depth_med_mm"], 0.8)
+        self.assertEqual(d_heat.shape, (200, 200, 3))
+
+        # 4. Scorecard regression diff catches contour/normal/GLR regressions cleanly
+        base_sc = {
+            "views": {
+                "front": {
+                    "contour": {"contour_med_mm": 0.30},
+                    "normal": {"calibrated_normal_deg": 12.0},
+                    "depth": {"depth_med_mm": 3.0},
+                    "people": {"glr729_med_mm": 0.90},
+                }
+            }
+        }
+        good_sc = {
+            "views": {
+                "front": {
+                    "contour": {"contour_med_mm": 0.40},
+                    "normal": {"calibrated_normal_deg": 12.5},
+                    "depth": {"depth_med_mm": 3.2},
+                    "people": {"glr729_med_mm": 1.05},
+                }
+            }
+        }
+        bad_sc = {
+            "views": {
+                "front": {
+                    "contour": {"contour_med_mm": 1.80},
+                    "normal": {"calibrated_normal_deg": 18.0},
+                    "depth": {"depth_med_mm": 6.5},
+                    "people": {"glr729_med_mm": 2.40},
+                }
+            }
+        }
+        self.assertTrue(compare_scorecards(good_sc, base_sc)["passed_vs_baseline"])
+        diff_bad = compare_scorecards(bad_sc, base_sc)
+        self.assertFalse(diff_bad["passed_vs_baseline"])
+        self.assertEqual(len(diff_bad["regressions"]), 4)
+
+
 if __name__ == "__main__":
     unittest.main()
