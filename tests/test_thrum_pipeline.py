@@ -512,5 +512,160 @@ class TestControlsAndAudits(unittest.TestCase):
             self.assertEqual(rep["mesh_count"], 1)
 
 
+class TestGNMPipelineAndAppearance(unittest.TestCase):
+    def test_gnm_schema_contract_and_holdout_guard(self):
+        from thrum_pipeline.gnm import fit_multiview_gnm_head_to_body, load_gnm_schema
+
+        schema = load_gnm_schema()
+        self.assertEqual(schema["skeleton"]["joint_count"], 89)
+        self.assertEqual(len(schema["skeleton"]["joint_names"]), 89)
+        self.assertEqual(len(schema["skeleton"]["parents"]), 89)
+        self.assertEqual(schema["skeleton"]["joint_names"][-1], "jaw")
+        self.assertEqual(schema["foundation"]["license"], "Apache-2.0")
+
+        # Holdout guard must fire immediately before loading any models or images.
+        with self.assertRaises(PermissionError):
+            fit_multiview_gnm_head_to_body("sanaa", [Path("nonexistent.jpg")])
+        with self.assertRaises(PermissionError):
+            fit_multiview_gnm_head_to_body("lev", [Path("nonexistent.jpg")])
+
+    def test_gnm_body_adapter_rig89_jaw_factorization_and_parts(self):
+        from thrum_pipeline.gnm.body_adapter import DEFAULT_GNM_BODY_NPZ, DEFAULT_GNM_HEAD_NPZ, GNMBodyAdapter
+
+        if not DEFAULT_GNM_BODY_NPZ.is_file():
+            self.skipTest("Cached gnm_body_v4.npz not available")
+        ad = GNMBodyAdapter()
+        rig = ad.build_89_joint_rig()
+        self.assertEqual(len(rig.joint_names), 89)
+        self.assertEqual(rig.joint_names[rig.jaw_index], "jaw")
+        self.assertLessEqual(rig.max_influences, 4)
+        self.assertTrue(np.allclose(rig.weights.sum(axis=1), 1.0, atol=1e-6))
+
+        # Rigid lower and upper dental arches
+        lower_m = ad.vertex_groups["lower_teeth_and_gums"] > 0.5
+        upper_m = ad.vertex_groups["upper_teeth_and_gums"] > 0.5
+        head_idx = ad.control_joint_names.index("head")
+        self.assertTrue(np.allclose(rig.weights[lower_m, rig.jaw_index], 1.0))
+        self.assertTrue(np.allclose(rig.weights[upper_m, head_idx], 1.0))
+
+        # Jaw factorization leaves 0.000 mm residual on rigid lower teeth
+        drops = ad.expression_basis[:, lower_m, 1].mean(axis=1)
+        jaw_mode = int(np.argmin(drops))
+        psi = np.zeros(ad.expression_dim, dtype=np.float64)
+        psi[jaw_mode] = 2.5
+        jf = ad.factorize_jaw_from_expression(psi, rig=rig)
+        self.assertGreater(float(np.linalg.norm(np.degrees(jf.jaw_rotvec_rad))), 5.0)
+        self.assertEqual(float(np.max(np.abs(jf.residual_deltas[lower_m]))), 0.0)
+        self.assertEqual(float(np.max(np.abs(jf.residual_deltas[upper_m]))), 0.0)
+
+        # Contract part split covers all 37,000 quads with strict [0,1]^2 UVs
+        parts = ad.split_parts(rig=rig)
+        self.assertEqual(set(parts.keys()), {
+            "Body", "EyeLeft", "EyeRight", "CorneaLeft", "CorneaRight",
+            "UpperTeethGums", "LowerTeethGums", "Tongue",
+        })
+        self.assertEqual(sum(len(p.quads) for p in parts.values()), 37000)
+        for p in parts.values():
+            self.assertGreaterEqual(float(p.quad_uvs.min()), 0.0)
+            self.assertLessEqual(float(p.quad_uvs.max()), 1.0)
+
+        # Exact micron-level Head -> Body correspondence when gnm_head_v4.npz is cached
+        if DEFAULT_GNM_HEAD_NPZ.is_file():
+            hm, bm = ad.compute_head_correspondence(DEFAULT_GNM_HEAD_NPZ)
+            self.assertGreater(len(hm), 14500)
+            self.assertEqual(len(hm), len(np.unique(bm)))
+
+    def test_openxr_driver_and_gnm_appearance_generators(self):
+        from thrum_pipeline.appearance.gnm_appearance import (
+            generate_gnm_eye_texture,
+            generate_gnm_oral_textures,
+            generate_gnm_regional_skin_maps,
+        )
+        from thrum_pipeline.gnm.body_adapter import DEFAULT_GNM_BODY_NPZ, GNMBodyAdapter
+        from thrum_pipeline.gnm.openxr_drive import DEFAULT_OPENXR_MAPPER_DIR, OpenXRBodyDriver
+
+        # Eye texture centered strictly at (0.5, 0.5)
+        eye_rgb, eye_r = generate_gnm_eye_texture(size=256, seed=1)
+        self.assertEqual(eye_rgb.shape, (256, 256, 3))
+        self.assertEqual(eye_r.shape, (256, 256))
+        # Center pupil (128, 128) is dark; peripheral sclera (128, 30) is bright off-white
+        self.assertLess(float(eye_rgb[128, 128].mean()), 20.0)
+        self.assertGreater(float(eye_rgb[128, 30].mean()), 175.0)
+
+        if DEFAULT_GNM_BODY_NPZ.is_file():
+            ad = GNMBodyAdapter()
+            parts = ad.split_parts()
+            skin_maps = generate_gnm_regional_skin_maps(ad, parts["Body"], size=256, seed=1)
+            self.assertEqual(skin_maps["normal"].shape, (256, 256, 3))
+            self.assertEqual(skin_maps["roughness"].shape, (256, 256))
+            oral = generate_gnm_oral_textures(
+                ad, parts["UpperTeethGums"], parts["LowerTeethGums"], parts["Tongue"], size=256, seed=1
+            )
+            self.assertEqual(oral["teeth_gums_albedo"].shape, (256, 256, 3))
+            self.assertEqual(oral["tongue_albedo"].shape, (256, 256, 3))
+
+            if (DEFAULT_OPENXR_MAPPER_DIR / "model.tflite").is_file():
+                drv = OpenXRBodyDriver()
+                self.assertEqual(len(drv.openxr_names), 68)
+                vec = drv.make_openxr_vector({"jaw_drop": 0.8, "tongue_out": 0.6})
+                frame = drv.openxr_to_body_frame(vec, ad)
+                rt = drv.pca_to_openxr(frame["pca_expression"])
+                self.assertEqual(rt.shape, (68,))
+                self.assertGreater(float(rt[drv.openxr_names.index("jaw_drop")]), 0.5)
+                self.assertGreater(float(rt[drv.openxr_names.index("tongue_out")]), 0.4)
+
+    def test_package_audit_companions_and_budget(self):
+        from thrum_pipeline.verify.package_audit import (
+            validate_garment_physics_companion,
+            validate_hair_roots_npz,
+            validate_soft_tissue_companion,
+        )
+
+        good_gp = {
+            "garments": [
+                {
+                    "name": "KnitTop",
+                    "layer_index": 2,
+                    "coupling_mode": "loose_draped",
+                    "density_kg_m2": 0.24,
+                    "stretch_stiffness": 180.0,
+                    "poisson_ratio": 0.28,
+                    "bend_stiffness": 0.04,
+                    "thickness_mm": 1.2,
+                    "friction": 0.35,
+                }
+            ]
+        }
+        self.assertTrue(validate_garment_physics_companion(good_gp)["passed"])
+
+        bad_gp = {"garments": [{"name": "Broken", "layer_index": 0, "coupling_mode": "invalid", "poisson_ratio": 0.7}]}
+        self.assertFalse(validate_garment_physics_companion(bad_gp)["passed"])
+
+        good_st = {
+            "watertight_body": True,
+            "regions": {
+                "cheek": {"thickness": 0.012, "stiffness": 1200.0, "damping": 0.15, "sliding": 0.25},
+                "thigh": {"thickness": 0.032, "stiffness": 900.0, "damping": 0.20, "sliding": 0.15},
+            },
+        }
+        self.assertTrue(validate_soft_tissue_companion(good_st)["passed"])
+        self.assertFalse(validate_soft_tissue_companion({"watertight_body": False})["passed"])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            hr = Path(tmp) / "hair_roots.npz"
+            np.savez(
+                hr,
+                tri_indices=np.array([10, 70000, 120000], dtype=np.uint32),
+                barycentric=np.array([[0.3, 0.3, 0.4], [0.5, 0.25, 0.25], [1.0, 0.0, 0.0]], dtype=np.float32),
+            )
+            rep = validate_hair_roots_npz(hr)
+            self.assertTrue(rep["passed"], rep)
+            self.assertEqual(rep["root_count"], 3)
+
+            hr_bad = Path(tmp) / "hair_roots_u16.npz"
+            np.savez(hr_bad, tri_indices=np.array([1, 2], dtype=np.uint16))
+            self.assertFalse(validate_hair_roots_npz(hr_bad)["passed"])
+
+
 if __name__ == "__main__":
     unittest.main()
