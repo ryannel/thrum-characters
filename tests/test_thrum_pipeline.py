@@ -1126,6 +1126,68 @@ class TestSparseMultiresAndEyeLocks(unittest.TestCase):
         fg = extract_foreground_mask(dummy_rgb, explicit_mask=sem_mask)
         self.assertGreater(float(fg.mean()), 0.25)
 
+    def test_sequential_perspective_lock_never_breaks_front_view(self):
+        from thrum_pipeline.sculpt.sparse_multires import (
+            CameraModel,
+            ViewSensor,
+            catmull_clark_operator,
+            compute_vertex_normals,
+            quads_to_triangles,
+            rasterize_triangle_id_and_depth,
+            run_sequential_perspective_lock_sculpt,
+            unit_vectors,
+        )
+
+        # Build closed quad sphere (386 verts)
+        v = np.array(
+            [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]],
+            dtype=np.float64,
+        )
+        q = np.array(
+            [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [2, 3, 7, 6], [1, 2, 6, 5], [3, 0, 4, 7]],
+            dtype=np.int32,
+        )
+        for _ in range(3):
+            S, q = catmull_clark_operator(len(v), q, smooth=True)
+            v = S @ v
+        v = unit_vectors(v) * 0.12
+        tris = quads_to_triangles(q)
+
+        # Ground truth for FRONT view (front bump) vs deliberately conflicting BACK/SIDE bumps
+        n_sp = unit_vectors(v)
+        v_front_gt = v + n_sp * (0.014 * np.exp(-((v[:, 0] / 0.04) ** 2 + (v[:, 2] / 0.04) ** 2)) * (v[:, 1] < -0.02))[:, None]
+        v_side_gt = v_front_gt + np.array([[0.0, -0.008, 0.0]]) * (v[:, 1] < 0.0)[:, None]  # deeper profile
+        v_back_gt = v + n_sp * (0.015 * np.exp(-((v[:, 0] / 0.05) ** 2 + (v[:, 2] / 0.05) ** 2)) * (v[:, 1] > 0.02))[:, None]
+
+        def _make_sensor(name: str, az: float, v_tgt: np.ndarray) -> ViewSensor:
+            cam = CameraModel.from_orbit_dict(
+                {"camera_mode": "ortho", "target_blender_m": [0, 0, 0], "azimuth_deg": az, "elevation_deg": 0.0, "distance_m": 1.2, "ortho_scale_m": 0.34},
+                width=160,
+                height=160,
+            )
+            vn = compute_vertex_normals(v_tgt, q)
+            tbuf, zbuf = rasterize_triangle_id_and_depth(v_tgt, tris, cam)
+            mask = tbuf >= 0
+            n_img = np.zeros((160, 160, 3), dtype=np.float64)
+            n_img[..., 2] = 1.0
+            ys, xs = np.nonzero(mask)
+            tv = tris[tbuf[ys, xs]]
+            nw = unit_vectors(vn[tv[:, 0]] + vn[tv[:, 1]] + vn[tv[:, 2]])
+            n_img[ys, xs] = unit_vectors(cam.world_normals_to_cam(nw))
+            return ViewSensor(name, cam, mask, normal_cam=n_img, depth_near=np.where(mask, -zbuf, -2.0))
+
+        s_front = _make_sensor("front", 0.0, v_front_gt)
+        s_west = _make_sensor("west", 90.0, v_side_gt)
+        s_back = _make_sensor("back", 180.0, v_back_gt)
+
+        res, audit = run_sequential_perspective_lock_sculpt(v, q, [s_front], [s_west], [s_back], levels=0)
+        self.assertEqual(res[0].inverted_tris, 0)
+        self.assertEqual(audit["mode"], "sequential_perspective_lock")
+        # Adding west & back MUST NOT break the locked front silhouette or front normals!
+        self.assertLessEqual(audit["front_normal_drift_deg"], 1.5)
+        self.assertGreaterEqual(audit["front_iou_drift"], -0.015)
+        self.assertTrue(audit["lock_preserved"])
+
     def test_eye_globe_sphere_fit_and_wet_edge_strip_on_gnm(self):
         from thrum_pipeline.gnm.body_adapter import DEFAULT_GNM_BODY_NPZ, GNMBodyAdapter
         from thrum_pipeline.sculpt.eye_locks import (

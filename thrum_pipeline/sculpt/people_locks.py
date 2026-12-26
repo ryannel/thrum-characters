@@ -65,6 +65,7 @@ from .sparse_multires import (
     quads_to_triangles,
     rasterize_triangle_id_and_depth,
     run_progressive_multires_sculpt,
+    run_sequential_perspective_lock_sculpt,
     smooth_ramp,
     unit_vectors,
 )
@@ -670,6 +671,7 @@ class MultiresSculptResult:
     eyeball_clearance_pushed: dict[str, int]
     deformation_gate: dict[str, Any]
     pose_rotvecs: dict[str, list[float]] = field(default_factory=dict)
+    lock_audit: dict[str, Any] = field(default_factory=dict)
 
 
 def _solve_ortho_head_cameras(
@@ -899,6 +901,7 @@ def solve_gnm_multires_sculpt(
     glr_gain: float = 0.014,
     level_options: dict[int, LevelOptions] | None = None,
     normal_blur_sigma: float = 0.75,
+    solve_mode: str = "sequential_lock",  # "sequential_lock" (front locks first!) | "joint"
     stage_a_steps: int = 130,
     allow_frozen_holdout: bool = False,
 ) -> MultiresSculptResult:
@@ -1082,6 +1085,9 @@ def solve_gnm_multires_sculpt(
     # Build calibrated ViewSensors (with auto normal-map axis sign verification!)
     # -----------------------------------------------------------------------
     sensors: list[ViewSensor] = []
+    primary_sensors: list[ViewSensor] = []
+    profile_list_sensors: list[ViewSensor] = []
+    rear_list_sensors: list[ViewSensor] = []
     profile_sensors: dict[str, ViewSensor] = {}
     glr_obs: list[dict[str, Any]] = []
     glr_slots = glr_map["glr_slots"]
@@ -1160,6 +1166,12 @@ def solve_gnm_multires_sculpt(
             exclude_raster_verts=sensor_ex_raster,
         )
         sensors.append(sensor)
+        if vkind == "front":
+            primary_sensors.append(sensor)
+        elif vkind == "back":
+            rear_list_sensors.append(sensor)
+        else:
+            profile_list_sensors.append(sensor)
 
         if vkind == "profile" and (scope == "head" or rmode == "head"):
             az = float(cam_spec.get("azimuth_deg", 0.0))
@@ -1168,18 +1180,54 @@ def solve_gnm_multires_sculpt(
             elif az < -45.0:
                 profile_sensors["right"] = sensor
 
-        if glr_gain > 0.0 and (scope == "head" or rmode == "head") and vkind in ("front", "oblique"):
-            coords, sigmas, _ = detect_glr_landmarks(rgb, preset=glr_preset)
-            if coords is not None:
-                glr_obs.append(
-                    {
-                        "view_name": vname,
-                        "cam": cam,
-                        "skin_lidx": skin_lidx,
-                        "lm_uv": coords[glr_slots].astype(np.float64),
-                        "lm_w": np.clip(1.0 / np.maximum(sigmas[glr_slots].astype(np.float64), 1.5), 0.05, 0.70),
-                    }
-                )
+        if glr_gain > 0.0 and vkind in ("front", "oblique"):
+            if scope == "head" or rmode == "head":
+                coords, sigmas, _ = detect_glr_landmarks(rgb, preset=glr_preset)
+                if coords is not None:
+                    glr_obs.append(
+                        {
+                            "view_name": vname,
+                            "cam": cam,
+                            "skin_lidx": skin_lidx,
+                            "lm_uv": coords[glr_slots].astype(np.float64),
+                            "lm_w": np.clip(1.0 / np.maximum(sigmas[glr_slots].astype(np.float64), 1.5), 0.05, 0.70),
+                        }
+                    )
+            elif vkind == "front" and not has_dedicated_head_views:
+                # Cropped-head GLR landmark lock directly from full-res full-body front photo!
+                ys_f, xs_f = np.nonzero(mask_full)
+                if len(xs_f) > 200:
+                    fy0, fy1 = int(ys_f.min()), int(ys_f.max())
+                    fx0, fx1 = int(xs_f.min()), int(xs_f.max())
+                    fbh = max(1, fy1 - fy0)
+                    fcx = 0.5 * (fx0 + fx1)
+                    cy0 = max(0, int(round(fy0 - 0.03 * fbh)))
+                    cy1 = min(rgb_full.shape[0], int(round(fy0 + 0.22 * fbh)))
+                    hw_c = int(round(0.14 * fbh))
+                    cx0 = max(0, int(round(fcx - hw_c)))
+                    cx1 = min(rgb_full.shape[1], int(round(fcx + hw_c)))
+                    if (cy1 - cy0) >= 64 and (cx1 - cx0) >= 64:
+                        head_crop = rgb_full[cy0:cy1, cx0:cx1]
+                        coords, sigmas, _ = detect_glr_landmarks(head_crop, preset=glr_preset)
+                        if coords is not None:
+                            sx_to_w = float(w) / float(rgb_full.shape[1])
+                            sy_to_h = float(h) / float(rgb_full.shape[0])
+                            c_mapped = coords[glr_slots].astype(np.float64)
+                            c_mapped[:, 0] = (c_mapped[:, 0] + cx0) * sx_to_w
+                            c_mapped[:, 1] = (c_mapped[:, 1] + cy0) * sy_to_h
+                            glr_obs.append(
+                                {
+                                    "view_name": vname,
+                                    "cam": cam,
+                                    "skin_lidx": skin_lidx,
+                                    "lm_uv": c_mapped,
+                                    "lm_w": np.clip(
+                                        1.0 / np.maximum(sigmas[glr_slots].astype(np.float64) * sx_to_w, 1.0),
+                                        0.05,
+                                        0.70,
+                                    ),
+                                }
+                            )
 
     # -----------------------------------------------------------------------
     # Stage B0: People Pre-Locks — Elastic Profile Ear Alignment & Eyelid Aperture Fit
@@ -1230,16 +1278,31 @@ def solve_gnm_multires_sculpt(
         g_lvl = glr_gain / (1.0 + 1.5 * lvl)
         return build_glr_1dof_terms(glr_obs, cur_v, n0, gain=g_lvl)
 
-    lvl_results = run_progressive_multires_sculpt(
-        v_skin_start,
-        sub.quads,
-        sensors,
-        freedom=freedom,
-        observe_mask=observe_mask,
-        levels=levels,
-        level_options=level_options,
-        extra_constraints_fn=_people_extra_constraints if glr_obs else None,
-    )
+    if solve_mode == "sequential_lock" and primary_sensors:
+        lvl_results, lock_audit = run_sequential_perspective_lock_sculpt(
+            v_skin_start,
+            sub.quads,
+            primary_sensors,
+            profile_list_sensors,
+            rear_list_sensors,
+            freedom=freedom,
+            observe_mask=observe_mask,
+            levels=levels,
+            level_options=level_options,
+            extra_constraints_fn=_people_extra_constraints if glr_obs else None,
+        )
+    else:
+        lvl_results = run_progressive_multires_sculpt(
+            v_skin_start,
+            sub.quads,
+            sensors,
+            freedom=freedom,
+            observe_mask=observe_mask,
+            levels=levels,
+            level_options=level_options,
+            extra_constraints_fn=_people_extra_constraints if glr_obs else None,
+        )
+        lock_audit = {"mode": "joint"}
 
     # Reconstruct full 37,105-vert Level-0 posed mesh + enforce eyeball clearance + rigid interior parts
     from .sparse_multires import catmull_clark_operator
@@ -1298,4 +1361,5 @@ def solve_gnm_multires_sculpt(
         eyeball_clearance_pushed=pushed_map,
         deformation_gate=gate,
         pose_rotvecs=pose_rotvecs,
+        lock_audit=lock_audit,
     )

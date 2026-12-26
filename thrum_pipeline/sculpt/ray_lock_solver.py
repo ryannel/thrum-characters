@@ -299,6 +299,7 @@ def _prepare_view_observations(
             }
 
         # Detect 638 exact GLR vit_large facial/ear landmarks on front/oblique views
+        # For full-body front views, crop the upper head box from full-res RGB so GLR detects crisply!
         lm_uv = None
         lm_weights = None
         if vkind in ("front", "oblique") and region == "head":
@@ -307,8 +308,32 @@ def _prepare_view_observations(
                 lm_uv = coords[glr_slots].astype(np.float32)
                 sig = sigmas[glr_slots].astype(np.float32)
                 lm_weights = np.clip(1.0 / np.maximum(sig, 1.5), 0.05, 0.70).astype(np.float32)
+        elif vkind == "front" and region == "full":
+            ys_f, xs_f = np.nonzero(mask_full)
+            if len(xs_f) > 200:
+                fy0, fy1 = int(ys_f.min()), int(ys_f.max())
+                fx0, fx1 = int(xs_f.min()), int(xs_f.max())
+                fbh = max(1, fy1 - fy0)
+                fcx = 0.5 * (fx0 + fx1)
+                cy0 = max(0, int(round(fy0 - 0.03 * fbh)))
+                cy1 = min(rgb_full.shape[0], int(round(fy0 + 0.22 * fbh)))
+                hw = int(round(0.14 * fbh))
+                cx0 = max(0, int(round(fcx - hw)))
+                cx1 = min(rgb_full.shape[1], int(round(fcx + hw)))
+                if (cy1 - cy0) >= 64 and (cx1 - cx0) >= 64:
+                    head_crop = rgb_full[cy0:cy1, cx0:cx1]
+                    coords, sigmas, _ = detect_glr_landmarks(head_crop, preset=config.glr_preset)
+                    if coords is not None:
+                        sx_to_w = float(w) / float(rgb_full.shape[1])
+                        sy_to_h = float(h) / float(rgb_full.shape[0])
+                        c_full = coords[glr_slots].astype(np.float64)
+                        c_full[:, 0] = (c_full[:, 0] + cx0) * sx_to_w
+                        c_full[:, 1] = (c_full[:, 1] + cy0) * sy_to_h
+                        lm_uv = c_full.astype(np.float32)
+                        sig = sigmas[glr_slots].astype(np.float32) * float(sx_to_w)
+                        lm_weights = np.clip(1.0 / np.maximum(sig, 0.75), 0.05, 0.70).astype(np.float32)
 
-                # When camera is auto-solved (pluggable generator photos without known_camera),
+        if lm_uv is not None and vkind in ("front", "oblique") and region == "head":
                 # refine orbit distance & target via exact closed-form pinhole alignment on
                 # interior facial landmarks so shoulder/neck framing never offsets head scale!
                 if not spec.get("known_camera"):
@@ -435,8 +460,8 @@ def _symmetric_pose_rotvecs(
     # Clamp limits (radians) per joint group
     limits = {
         "arm": 0.65,       # ~37 deg shoulder adduction/abduction
-        "elbow": 0.12,     # <= 7 deg gentle neutral relaxation
-        "hand": 0.25,      # <= 14 deg wrist/palm angle
+        "elbow": 0.35,     # <= 20 deg neutral elbow + forearm pronation toward thighs
+        "hand": 0.95,      # <= 54 deg wrist/palm inward pronation so palms can face thighs cleanly
         "leg": 0.30,       # <= 17 deg hip stance width
         "knee": 0.08,      # <= 4.5 deg knee straightness
         "foot": 0.18,      # <= 10 deg ankle/toe-out
