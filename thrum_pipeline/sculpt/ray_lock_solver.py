@@ -67,6 +67,7 @@ class SculptResult:
     cameras: dict[str, dict[str, Any]]
     stage_metrics: dict[str, Any]
     deformation_gate: dict[str, Any]
+    stage_vertices: dict[str, np.ndarray] = field(default_factory=dict)
 
 
 def _build_glr_to_body_index_map(adapter: GNMBodyAdapter, glr_preset: str = "vit_large") -> tuple[np.ndarray, np.ndarray]:
@@ -852,6 +853,10 @@ def fit_whole_body_and_head_sculpt(
 
     locked_rays: list[dict[str, Any]] = []
     stage_b_log: dict[str, Any] = {}
+    stage_verts_yup: dict[str, np.ndarray] = {
+        "template": diff_body.adapter.template_vertices.copy(),
+        "stage_a": v_param_yup.detach().cpu().numpy().astype(np.float64),
+    }
 
     def _run_ray_lock_phase(
         phase_name: str,
@@ -978,6 +983,10 @@ def fit_whole_body_and_head_sculpt(
                         cy=obs["cy"],
                     )
                     locked_rays.append({"obs": obs, "vidx": idx_t, "uv_lock": uv_l.detach()})
+            v_stage_raw = v_curr_yup.detach().cpu().numpy().astype(np.float64)
+            stage_verts_yup[phase_name] = diff_body.couple_rigid_internal_parts(
+                stage_verts_yup["stage_a"], v_stage_raw
+            )
         stage_b_log[phase_name] = phase_metrics
 
     _run_ray_lock_phase("B1_front_lock", front_obs, cfg.stage_b1_front_steps, lr=0.0022)
@@ -1022,20 +1031,23 @@ def fit_whole_body_and_head_sculpt(
         cameras=cams_out,
         stage_metrics={"stage_a": stage_a_log, "stage_b": stage_b_log},
         deformation_gate=dg_dict,
+        stage_vertices=stage_verts_yup,
     )
 
     if out_dir is not None:
         out = Path(out_dir)
         out.mkdir(parents=True, exist_ok=True)
-        np.savez_compressed(
-            out / f"{subject_id}_sculpt.npz",
-            body_identity=res.body_identity,
-            neutral_parametric_vertices=res.neutral_parametric_vertices,
-            neutral_sculpted_vertices=res.neutral_sculpted_vertices,
-            neutral_joints_64=res.neutral_joints_64,
-            pose_rotvecs_64=rv_pose_fixed.cpu().numpy().astype(np.float64),
-            root_translation=root_trans_fixed.cpu().numpy().astype(np.float64),
-        )
+        npz_payload = {
+            "body_identity": res.body_identity,
+            "neutral_parametric_vertices": res.neutral_parametric_vertices,
+            "neutral_sculpted_vertices": res.neutral_sculpted_vertices,
+            "neutral_joints_64": res.neutral_joints_64,
+            "pose_rotvecs_64": rv_pose_fixed.cpu().numpy().astype(np.float64),
+            "root_translation": root_trans_fixed.cpu().numpy().astype(np.float64),
+        }
+        for sk, sv in stage_verts_yup.items():
+            npz_payload[f"stage_verts_{sk}"] = sv
+        np.savez_compressed(out / f"{subject_id}_sculpt.npz", **npz_payload)
         atomic_write_json(
             out / f"{subject_id}_sculpt.json",
             {

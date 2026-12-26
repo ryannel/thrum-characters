@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Thrum — Sculpt Inspector</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/sculpt.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="/mark.svg" alt="" width="28" height="28">
+      <div>
+        <strong>THRUM</strong>
+        <span>Sculpt Inspector</span>
+      </div>
+    </div>
+    <nav id="subjectNav" class="pill-row" aria-label="Subjects"></nav>
+    <div class="top-actions">
+      <a href="/" class="ghost-link" title="Back to main character viewer">Main Viewer</a>
+    </div>
+  </header>
+
+  <section class="control-strip">
+    <div class="strip-group">
+      <span class="strip-label">Reference Angle</span>
+      <div id="viewNav" class="pill-row"></div>
+    </div>
+    <div class="strip-group stage-group">
+      <span class="strip-label">Sculpt Stage (What Each Angle Added)</span>
+      <div id="stageNav" class="pill-row"></div>
+      <label class="scrub-wrap" title="Blend smoothly between previous stage and selected stage">
+        <span>Blend</span>
+        <input id="stageBlend" type="range" min="0" max="1" step="0.01" value="1">
+        <output id="stageBlendOut">100%</output>
+      </label>
+      <span id="stageDeltaBadge" class="badge muted">—</span>
+    </div>
+  </section>
+
+  <main class="workspace">
+    <!-- Left: 2D Reference Pane -->
+    <section class="pane ref-pane">
+      <div class="pane-head">
+        <div class="pane-title">
+          <h2>2D Reference</h2>
+          <span id="refSourceTag" class="badge muted">—</span>
+        </div>
+        <div id="refChannelTabs" class="seg-tabs" role="tablist">
+          <button data-channel="photo" class="active">Photo</button>
+          <button data-channel="normal">Normals</button>
+          <button data-channel="depth">Depth</button>
+          <button data-channel="mask">Mask</button>
+          <button data-channel="plate">5-Panel Plate</button>
+        </div>
+      </div>
+      <div class="ref-viewport">
+        <img id="refImage" alt="Reference image">
+        <div id="refEmpty" class="empty-msg" hidden>No map cached for this angle</div>
+      </div>
+      <div class="pane-foot">
+        <span id="refCaption">—</span>
+      </div>
+    </section>
+
+    <!-- Center: Interactive 3D Sculpt Pane -->
+    <section class="pane gl-pane">
+      <div class="pane-head">
+        <div class="pane-title">
+          <h2>Interactive 3D Sculpt</h2>
+          <span id="glModeBadge" class="badge">Clay</span>
+        </div>
+        <div id="sculptModeTabs" class="seg-tabs" role="tablist">
+          <button data-mode="clay" class="active">Clay</button>
+          <button data-mode="normal">Normals</button>
+          <button data-mode="depth">Depth</button>
+          <button data-mode="delta">Stage Δ (mm)</button>
+        </div>
+      </div>
+      <div id="glContainer" class="gl-viewport">
+        <canvas id="glCanvas" aria-label="Interactive 3D sculpt. Drag to orbit, scroll to zoom, right-drag to pan."></canvas>
+        <div id="deltaLegend" class="delta-legend" hidden>
+          <span>0 mm</span>
+          <div class="delta-bar"></div>
+          <span>12+ mm</span>
+        </div>
+        <div id="glStatus" class="gl-status">Loading…</div>
+      </div>
+      <div class="pane-foot gl-controls">
+        <button id="snapCamBtn" class="tool-btn" title="Snap 3D camera to exact reference angle (C)">Snap to Angle (C)</button>
+        <label class="toggle-chip"><input id="wireToggle" type="checkbox"><span>Wireframe</span></label>
+        <label id="gtToggleWrap" class="toggle-chip" hidden><input id="gtToggle" type="checkbox"><span>Ground Truth Ghost</span></label>
+        <label class="light-slider" title="Rotate key raking light around the clay sculpt">
+          <span>Light</span>
+          <input id="lightAngle" type="range" min="-180" max="180" step="1" value="35">
+        </label>
+      </div>
+    </section>
+
+    <!-- Right: Diagnostics & Fit Scorecard -->
+    <aside class="pane diag-pane">
+      <div class="pane-head">
+        <h2>Fit &amp; Match Diagnostics</h2>
+        <span id="overallStatus" class="badge muted">—</span>
+      </div>
+      <div id="diagBody" class="diag-body">
+        <div class="empty-msg">Loading diagnostics…</div>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module" src="/sculpt.js"></script>
+</body>
+</html>

@@ -11,6 +11,7 @@ Two-layer architecture on Google GNM Body v4 (Apache 2.0):
 """
 
 from .clay_export import export_sculpt_clay_glb, render_clay_inspection_sheet
+from .inspector_export import export_sculpt_inspector_bundle
 from .ray_lock_solver import (
     SculptConfig,
     SculptResult,
@@ -23,6 +24,7 @@ __all__ = [
     "SculptResult",
     "evaluate_sculpt_3d_against_ground_truth",
     "export_sculpt_clay_glb",
+    "export_sculpt_inspector_bundle",
     "fit_whole_body_and_head_sculpt",
     "render_clay_inspection_sheet",
 ]
