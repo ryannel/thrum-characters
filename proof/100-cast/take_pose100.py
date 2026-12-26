@@ -3,7 +3,7 @@
 import argparse
 from cache100 import valid
 from target import HOME, read, write, digest
-from response100 import load_recipe, POSES
+from response100 import load_recipe
 import atelier
 import perform
 
@@ -24,7 +24,7 @@ def run(
 ):
     recipes, args, raw, cam = load_recipe(label)
     src = valid(master or recipes["master"])
-    recipe = recipes["actions"][state]["controls"]
+    recipe = recipes["actions"][valid(state)]["controls"]
     saved = perform.actions
     try:
         perform.actions = lambda: {state: recipe}
@@ -53,7 +53,7 @@ def run(
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--label", required=True)
-    cli.add_argument("--state", required=True, choices=POSES)
+    cli.add_argument("--state", required=True)
     cli.add_argument("--tag", required=True)
     cli.add_argument("--master")
     cli.add_argument("--part", default="head")

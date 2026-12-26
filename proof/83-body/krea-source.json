@@ -1,0 +1,75 @@
+{
+  "a8": {
+    "cell": "A8_H_front_soft",
+    "cfg": 1,
+    "graph": "0eef7c1255d724ba4e29de3c9cd0c79bdc2d6a596290194758e8e151affb1d41",
+    "photo": "a3929a307c2ab4290ad673ba58ccfd2bb7bddc9a95e209ed81c0c7fe58c747f4",
+    "promptDigest": "6bc4be511a2950d49b98024c7a68ba0b7d821525b49b2433bc68959aa4e019c9",
+    "seed": 707,
+    "size": "1024x1280",
+    "source": "A8_H_front_soft_s707.png",
+    "steps": 12
+  },
+  "a8Scores": [
+    {
+      "file": "characters/ciara/dataset/v6/ciara_A8_H_front_soft.png",
+      "geom": 0.0226,
+      "geom_z": -0.79,
+      "iod": 337.0,
+      "yaw": 0.15
+    },
+    {
+      "file": "outputs/ciara/images/dataset-v6/A8_H_front_soft_s707.png",
+      "geom": 0.0225,
+      "geom_z": -0.79,
+      "iod": 337.0,
+      "yaw": 0.15
+    }
+  ],
+  "commit": "d82a5db825b8a37c7b0fec1d92a510b990502dbb",
+  "geometry": {
+    "inputs/target": {
+      "geom": 0.0226,
+      "geom_z": -0.79,
+      "iod": 337,
+      "yaw": 0.15
+    },
+    "labround": {
+      "geom": 0.0439,
+      "geom_z": 0.45,
+      "iod": 323,
+      "yaw": 0.06
+    },
+    "labshort": {
+      "geom": 0.0414,
+      "geom_z": 0.3,
+      "iod": 303,
+      "yaw": 0.01
+    },
+    "labsoft": {
+      "geom": 0.044,
+      "geom_z": 0.45,
+      "iod": 304,
+      "yaw": 0.02
+    }
+  },
+  "hits": [
+    "characters/ciara/dataset/v6/ciara_A8_H_front_soft.png"
+  ],
+  "inputs": {
+    "v6-archive.csv": "cdcfdd8f12594fc2ace6bbc98b99aa3fa30383b359bc17ca913fb7d429b4d7f0",
+    "v6-bank.json": "4e26507e95ee4f9189820dca8459de722c53cb0b9ade62a1ccc2a3ce47adf8ca",
+    "v6-cells-original.py": "41033df961c9f8c8375c28c9076231684fba1de19d98768d5fe6e39b0e973626",
+    "v6-likeness.py": "bd416096c1e48e0057c020073a952eae1e86166a753c378efcb149ea0384e6ff",
+    "v6-manifest.json": "38e176749febb1fa8868c97068ae00d49f2f1df839e7d4276afe624c9222c154",
+    "v6-original-assemble.py": "243ea767c7cbb1e687eb912810dd7e5c7a9af96f41acaaf03812515e1d398350",
+    "v6-raw.csv": "2c9d3900efc9059ff79903ec8d485e52625050878e230eb91f08f7fabfc8717f",
+    "v6-template.json": "2852cadddeabf6109de133054696402ce80302794894ff7099b6c0125b7abe21"
+  },
+  "mediapipe": "0.10.21",
+  "rowsCompared": [
+    35,
+    35
+  ],
+  "target": "13d97a39f9ed338e49fe3ea8f555ba88ddda2f435ab9401d95debd2afd1317ce"
+}
