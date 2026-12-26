@@ -407,3 +407,104 @@ body {
   line-height: 1.4;
   margin-top: 4px;
 }
+
+.step-arrows {
+  display: inline-flex;
+  gap: 4px;
+}
+.region-btns {
+  display: inline-flex;
+  gap: 3px;
+}
+.region-btns .tool-btn {
+  padding: 3px 7px;
+  font-size: 10px;
+}
+
+.ref-viewport.zoomed {
+  cursor: zoom-out;
+}
+.ref-viewport:not(.zoomed) {
+  cursor: zoom-in;
+}
+#refImage {
+  transition: transform 0.08s ease-out;
+  transform-origin: 50% 50%;
+}
+.zoom-hint {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(14, 18, 21, 0.72);
+  color: var(--muted);
+  font-size: 10px;
+  font-family: var(--mono);
+  pointer-events: none;
+}
+
+.timeline-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+.timeline-table th {
+  text-align: right;
+  color: var(--muted);
+  font-weight: 600;
+  padding: 3px 4px;
+  border-bottom: 1px solid var(--border);
+}
+.timeline-table th:first-child { text-align: left; }
+.timeline-table td {
+  text-align: right;
+  padding: 4px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+}
+.timeline-table td:first-child {
+  text-align: left;
+  font-family: var(--sans, system-ui, sans-serif);
+  font-size: 11px;
+  color: var(--text);
+}
+.timeline-table tr:hover td {
+  background: rgba(255, 255, 255, 0.04);
+}
+.timeline-table tr.active td {
+  background: var(--accent-dim);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.lock-banner {
+  margin-top: 6px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-family: var(--mono);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.lock-banner.ok {
+  background: rgba(63, 185, 80, 0.14);
+  border: 1px solid rgba(63, 185, 80, 0.35);
+  color: var(--ok);
+}
+.lock-banner.bad {
+  background: rgba(248, 81, 73, 0.14);
+  border: 1px solid rgba(248, 81, 73, 0.35);
+  color: var(--bad);
+}
+
+.clickable-row {
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 1px 3px;
+}
+.clickable-row:hover {
+  background: rgba(255, 255, 255, 0.06);
+}

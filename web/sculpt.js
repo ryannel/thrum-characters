@@ -8,11 +8,16 @@ const els = {
   subjectNav: document.getElementById('subjectNav'),
   viewNav: document.getElementById('viewNav'),
   stageNav: document.getElementById('stageNav'),
+  prevStepBtn: document.getElementById('prevStepBtn'),
+  nextStepBtn: document.getElementById('nextStepBtn'),
   stageBlend: document.getElementById('stageBlend'),
   stageBlendOut: document.getElementById('stageBlendOut'),
+  autoAngleToggle: document.getElementById('autoAngleToggle'),
   stageDeltaBadge: document.getElementById('stageDeltaBadge'),
   refChannelTabs: document.getElementById('refChannelTabs'),
+  refViewport: document.getElementById('refViewport'),
   refImage: document.getElementById('refImage'),
+  refZoomHint: document.getElementById('refZoomHint'),
   refEmpty: document.getElementById('refEmpty'),
   refSourceTag: document.getElementById('refSourceTag'),
   refCaption: document.getElementById('refCaption'),
@@ -22,8 +27,12 @@ const els = {
   glCanvas: document.getElementById('glCanvas'),
   glStatus: document.getElementById('glStatus'),
   deltaLegend: document.getElementById('deltaLegend'),
+  lockLegend: document.getElementById('lockLegend'),
   snapCamBtn: document.getElementById('snapCamBtn'),
+  regionFocusBtns: document.getElementById('regionFocusBtns'),
   wireToggle: document.getElementById('wireToggle'),
+  l2ToggleWrap: document.getElementById('l2ToggleWrap'),
+  l2Toggle: document.getElementById('l2Toggle'),
   gtToggleWrap: document.getElementById('gtToggleWrap'),
   gtToggle: document.getElementById('gtToggle'),
   lightAngle: document.getElementById('lightAngle'),
@@ -37,63 +46,76 @@ const state = {
   subjectId: null,
   viewIdx: 0,
   refChannel: 'photo',
-  sculptMode: 'clay', // clay | normal | depth | delta
+  refZoomed: false,
+  sculptMode: 'clay', // clay | gloss | normal | depth | delta | lock
   stageIdx: 0,
   stageBlend: 1.0,
+  autoFollowAngle: false,
   wireframe: false,
+  useL2: false,
   showGt: false,
   sculptRoot: null,
   sculptMeshes: [],
+  origLockColors: new Map(), // mesh.uuid -> Float32Array (saved COLOR_0 from GLB)
   gtRoot: null,
   morphKeys: [],
+  bbox: { minY: 0, maxY: 1.71, cx: 0, cz: 0 },
 };
 
 // ---------------------------------------------------------------------------
-// Three.js Scene & Shaders (Clay, Camera-Space Normals, Linear Depth, Delta mm)
+// Three.js Scene & Studio Shaders (Clay, Gloss Clay, Normals, Depth, Delta, Lock Mask)
 // ---------------------------------------------------------------------------
 const renderer = new THREE.WebGLRenderer({ canvas: els.glCanvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.04;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x1b2128);
+scene.background = new THREE.Color(0x181d23);
 
-const camera = new THREE.PerspectiveCamera(26, 1, 0.05, 50);
-camera.position.set(0, 1.55, 0.85);
+const camera = new THREE.PerspectiveCamera(26, 1, 0.04, 60);
+camera.position.set(0, 0.9, 3.2);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 controls.minDistance = 0.22;
-controls.maxDistance = 8.0;
+controls.maxDistance = 9.0;
 
-// Three-point studio clay lighting (key light rotates with slider!)
-const hemiLight = new THREE.HemisphereLight(0xd8e2ec, 0x262c34, 0.65);
+// Three-point studio clay lighting (key raking light rotates interactively with slider)
+const hemiLight = new THREE.HemisphereLight(0xd4e0ec, 0x222730, 0.58);
 scene.add(hemiLight);
-const keyLight = new THREE.DirectionalLight(0xfff8f0, 2.2);
+const keyLight = new THREE.DirectionalLight(0xfff6eb, 2.35);
 scene.add(keyLight);
-const fillLight = new THREE.DirectionalLight(0xb8d0ee, 0.75);
-fillLight.position.set(-2.5, 1.5, 1.8);
+const fillLight = new THREE.DirectionalLight(0xb2cce8, 0.65);
+fillLight.position.set(-2.6, 1.4, 1.8);
 scene.add(fillLight);
-const rimLight = new THREE.DirectionalLight(0xeef6ff, 0.9);
-rimLight.position.set(0.0, 2.2, -3.0);
+const rimLight = new THREE.DirectionalLight(0xeef6ff, 0.95);
+rimLight.position.set(-0.4, 2.2, -3.0);
 scene.add(rimLight);
 
 function updateKeyLight() {
   const deg = Number(els.lightAngle.value);
   const rad = (deg * Math.PI) / 180;
-  const r = 3.0;
-  keyLight.position.set(Math.sin(rad) * r, 2.1, Math.cos(rad) * r);
+  const r = 3.1;
+  keyLight.position.set(Math.sin(rad) * r, 2.05, Math.cos(rad) * r);
 }
 updateKeyLight();
 
-// Custom ShaderMaterials that support morphTargets cleanly!
 const clayMaterial = new THREE.MeshStandardMaterial({
-  color: 0xb6aea6,
-  roughness: 0.56,
+  color: 0xb6aea5,
+  roughness: 0.54,
   metalness: 0.02,
+});
+
+// High-contrast glossy Chavant sculptor clay — makes subtle micro-relief & sawtooth pop immediately
+const glossClayMaterial = new THREE.MeshPhysicalMaterial({
+  color: 0x8e7c6d,
+  roughness: 0.28,
+  metalness: 0.04,
+  clearcoat: 0.55,
+  clearcoatRoughness: 0.22,
 });
 
 const normalMaterial = new THREE.MeshNormalMaterial({
@@ -130,9 +152,9 @@ const depthMaterial = new THREE.ShaderMaterial({
   `,
 });
 
-const deltaMaterial = new THREE.MeshStandardMaterial({
+const vertexColorMaterial = new THREE.MeshStandardMaterial({
   vertexColors: true,
-  roughness: 0.52,
+  roughness: 0.50,
   metalness: 0.02,
 });
 
@@ -146,13 +168,12 @@ const gtMaterial = new THREE.MeshBasicMaterial({
 const loader = new GLTFLoader();
 
 function heatmapColor(mm) {
-  // 0 mm -> slate (#27323f), 2.5 -> cyan, 6 -> green, 9 -> gold, 12+ -> crimson
   const t = Math.min(1.0, Math.max(0.0, mm / 12.0));
   const stops = [
     [0.00, [0.15, 0.20, 0.25]],
-    [0.22, [0.14, 0.62, 0.78]],
-    [0.50, [0.35, 0.84, 0.55]],
-    [0.75, [0.96, 0.77, 0.19]],
+    [0.20, [0.14, 0.62, 0.78]],
+    [0.48, [0.35, 0.84, 0.55]],
+    [0.74, [0.96, 0.77, 0.19]],
     [1.00, [0.91, 0.30, 0.24]],
   ];
   for (let i = 0; i < stops.length - 1; i++) {
@@ -214,12 +235,52 @@ function recomputeStageDeltaColors() {
   }
 }
 
+function applyLockMaskColors() {
+  for (const mesh of state.sculptMeshes) {
+    const geom = mesh.geometry;
+    const n = geom.attributes.position.count;
+    const saved = state.origLockColors.get(mesh.uuid);
+    const colors = new Float32Array(n * 3);
+    if (saved) {
+      const stride = saved.length / n;
+      for (let i = 0; i < n; i++) {
+        // R channel encodes front_lock (1=locked, 0=unlocked)
+        const lock = Math.max(0, Math.min(1, saved[i * stride]));
+        // Locked -> cool emerald/teal (#22c593), Unlocked -> warm amber (#f0a028)
+        colors[i * 3 + 0] = 0.94 * (1 - lock) + 0.14 * lock;
+        colors[i * 3 + 1] = 0.62 * (1 - lock) + 0.78 * lock;
+        colors[i * 3 + 2] = 0.16 * (1 - lock) + 0.58 * lock;
+      }
+    } else {
+      // Fallback: compute approximate front-facing lock from vertex normals (+Z = front in glTF)
+      const nAttr = geom.attributes.normal;
+      for (let i = 0; i < n; i++) {
+        const nz = nAttr ? nAttr.array[i * 3 + 2] : 0;
+        const lock = THREE.MathUtils.clamp((nz + 0.2) / 0.55, 0, 1);
+        colors[i * 3 + 0] = 0.94 * (1 - lock) + 0.14 * lock;
+        colors[i * 3 + 1] = 0.62 * (1 - lock) + 0.78 * lock;
+        colors[i * 3 + 2] = 0.16 * (1 - lock) + 0.58 * lock;
+      }
+    }
+    geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  }
+}
+
 function applyStageMorphs() {
   if (!state.manifest || state.sculptMeshes.length === 0) return;
   const stages = state.manifest.stages || [];
   const curStage = stages[state.stageIdx];
   const prevStage = stages[Math.max(0, state.stageIdx - 1)];
-  if (!curStage) return;
+
+  els.prevStepBtn.disabled = state.useL2 || state.stageIdx <= 0 || stages.length === 0;
+  els.nextStepBtn.disabled = state.useL2 || state.stageIdx >= stages.length - 1 || stages.length === 0;
+  els.stageBlend.disabled = state.useL2 || stages.length <= 1;
+
+  if (!curStage) {
+    els.stageDeltaBadge.textContent = 'Single-Stage Mesh';
+    els.stageDeltaBadge.className = 'badge muted';
+    return;
+  }
 
   const wCur = state.stageBlend;
   const wPrev = 1.0 - state.stageBlend;
@@ -241,15 +302,19 @@ function applyStageMorphs() {
 
   if (state.sculptMode === 'delta') {
     recomputeStageDeltaColors();
+  } else if (state.sculptMode === 'lock') {
+    applyLockMaskColors();
   }
 
-  // Update stage delta summary badge
   const d = curStage.delta_vs_prev_mm;
-  if (d) {
+  if (state.useL2) {
+    els.stageDeltaBadge.textContent = 'Final L2 Master (508k quads)';
+    els.stageDeltaBadge.className = 'badge ok';
+  } else if (d) {
     els.stageDeltaBadge.textContent = `Δ vs prev: med ${d.median} mm · p95 ${d.p95} mm · max ${d.max} mm`;
     els.stageDeltaBadge.className = 'badge';
   } else {
-    els.stageDeltaBadge.textContent = 'Canonical Template (0 mm)';
+    els.stageDeltaBadge.textContent = 'Stage A Base (0 mm sculpt)';
     els.stageDeltaBadge.className = 'badge muted';
   }
 }
@@ -257,15 +322,19 @@ function applyStageMorphs() {
 function applySculptMaterial() {
   const matMap = {
     clay: clayMaterial,
+    gloss: glossClayMaterial,
     normal: normalMaterial,
     depth: depthMaterial,
-    delta: deltaMaterial,
+    delta: vertexColorMaterial,
+    lock: vertexColorMaterial,
   };
   const labelMap = {
-    clay: 'Clay',
+    clay: 'Studio Clay',
+    gloss: 'Gloss Chavant Clay',
     normal: 'Camera Normals',
     depth: 'Linear Z-Depth',
-    delta: 'Stage Δ Heatmap (mm)',
+    delta: 'Step Δ Heatmap (mm)',
+    lock: 'Front-Lock Protection Mask',
   };
   const mat = matMap[state.sculptMode] || clayMaterial;
   mat.wireframe = state.wireframe;
@@ -274,8 +343,11 @@ function applySculptMaterial() {
   }
   if (state.sculptMode === 'delta') {
     recomputeStageDeltaColors();
+  } else if (state.sculptMode === 'lock') {
+    applyLockMaskColors();
   }
   els.deltaLegend.hidden = state.sculptMode !== 'delta';
+  els.lockLegend.hidden = state.sculptMode !== 'lock';
   els.glModeBadge.textContent = labelMap[state.sculptMode] || 'Clay';
   for (const btn of els.sculptModeTabs.querySelectorAll('button')) {
     btn.classList.toggle('active', btn.dataset.mode === state.sculptMode);
@@ -287,25 +359,32 @@ function snapCameraToCurrentView() {
   const view = state.manifest.views[state.viewIdx];
   if (!view || !view.camera) return;
   const c = view.camera;
-  const [tx, ty, tz] = c.target_gltf_m;
-  const az = (c.azimuth_deg * Math.PI) / 180;
-  const el = (c.elevation_deg * Math.PI) / 180;
-  const dist = c.distance_m;
+  const [tx, ty, tz] = c.target_gltf_m || [0, 0.85, 0];
+  const az = ((c.azimuth_deg || 0) * Math.PI) / 180;
+  const el = ((c.elevation_deg || 0) * Math.PI) / 180;
+  const dist = Number(c.distance_m) > 0 ? Number(c.distance_m) : 3.6;
 
-  // Match Blender -> glTF Y-up orbit convention:
-  // az=0 -> +Z (front), az=+90 -> +X (subject's left), el>0 -> +Y
   const dx = Math.sin(az) * Math.cos(el) * dist;
   const dy = Math.sin(el) * dist;
   const dz = Math.cos(az) * Math.cos(el) * dist;
 
-  // Match Blender HORIZONTAL sensor_width = 36 mm focal length -> vertical FOV using the
-  // reference image's own aspect ratio so head-to-toe framing NEVER clips vertically on wide monitors!
   const rect = els.glContainer.getBoundingClientRect();
   const glAspect = Math.max(0.2, rect.width / Math.max(1, rect.height));
-  const refAspect = Math.max(0.2, (c.width || 384) / Math.max(1, c.height || 576));
-  const hfov = 2 * Math.atan(18.0 / Math.max(10.0, c.focal_mm));
-  const vfov = 2 * Math.atan(Math.tan(hfov * 0.5) / refAspect);
-  camera.fov = THREE.MathUtils.clamp((vfov * 180) / Math.PI, 14, 65);
+  const refAspect = Math.max(0.2, (c.width || 512) / Math.max(1, c.height || 768));
+
+  let vfovDeg = 28;
+  if (c.camera_mode === 'ortho' && Number(c.ortho_scale_m) > 0) {
+    // Match orthographic vertical height cleanly using perspective camera at `dist`
+    const orthoH = Number(c.ortho_scale_m) / refAspect;
+    vfovDeg = THREE.MathUtils.radToDeg(2 * Math.atan((orthoH * 0.52) / Math.max(0.3, dist)));
+  } else {
+    const focal = Number(c.focal_mm) > 0 ? Number(c.focal_mm) : 85.0;
+    const hfov = 2 * Math.atan(18.0 / Math.max(10.0, focal));
+    const vfov = 2 * Math.atan(Math.tan(hfov * 0.5) / refAspect);
+    vfovDeg = (vfov * 180) / Math.PI;
+  }
+
+  camera.fov = THREE.MathUtils.clamp(vfovDeg, 12, 62);
   camera.aspect = glAspect;
   camera.updateProjectionMatrix();
 
@@ -313,22 +392,66 @@ function snapCameraToCurrentView() {
   camera.position.set(tx + dx, ty + dy, tz + dz);
   controls.update();
 
-  // Calibrate depth shader range around camera distance
-  const span = dist < 1.3 ? 0.22 : 0.55;
+  const span = dist < 1.5 ? 0.22 : 0.60;
   depthUniforms.uNear.value = Math.max(0.08, dist - span);
   depthUniforms.uFar.value = dist + span;
 }
 
+function focusBodyRegion(regionKey) {
+  const { minY, maxY, cx, cz } = state.bbox;
+  const h = Math.max(0.3, maxY - minY);
+  const presets = {
+    full: { zf: 0.50, dist: h * 2.1, az: 0, el: 2 },
+    head: { zf: 0.915, dist: 0.58, az: 10, el: 2 },
+    clavicles: { zf: 0.80, dist: 0.82, az: 6, el: 4 },
+    bust: { zf: 0.70, dist: 0.88, az: 16, el: 3 },
+    abdomen_navel: { zf: 0.58, dist: 0.92, az: 12, el: 2 },
+    pelvis_hips: { zf: 0.48, dist: 1.05, az: 15, el: 2 },
+    knees: { zf: 0.29, dist: 0.95, az: 14, el: 2 },
+    calves_ankles: { zf: 0.14, dist: 0.95, az: 10, el: 2 },
+    back: { zf: 0.65, dist: 1.30, az: 170, el: 3 },
+  };
+  const p = presets[regionKey] || presets.full;
+  const ty = minY + p.zf * h;
+  const az = (p.az * Math.PI) / 180;
+  const el = (p.el * Math.PI) / 180;
+  camera.fov = 26;
+  camera.updateProjectionMatrix();
+  controls.target.set(cx, ty, cz);
+  camera.position.set(
+    cx + Math.sin(az) * Math.cos(el) * p.dist,
+    ty + Math.sin(el) * p.dist,
+    cz + Math.cos(az) * Math.cos(el) * p.dist
+  );
+  controls.update();
+  depthUniforms.uNear.value = Math.max(0.08, p.dist - 0.35);
+  depthUniforms.uFar.value = p.dist + 0.35;
+}
+
 // ---------------------------------------------------------------------------
-// Reference Pane & Diagnostics Rendering
+// Reference Pane & Step-Aware Channel Routing
 // ---------------------------------------------------------------------------
+function getActiveStage() {
+  const stages = state.manifest?.stages || [];
+  return stages[state.stageIdx] || null;
+}
+
 function updateReferencePane() {
   if (!state.manifest) return;
   const view = state.manifest.views[state.viewIdx];
   if (!view) return;
-  const ch = view.channels || {};
+  const ch = { ...(view.channels || {}) };
+  const curStage = getActiveStage();
+  const vn = view.view_name;
 
-  // Update available tab buttons
+  // Prefer the ACTIVE STEP's 6-panel plate & detail audit plate so stepping 0->1->2->3->4 updates left pane too!
+  if (curStage && curStage.plates && vn && curStage.plates[vn]) {
+    ch.plate = curStage.plates[vn];
+  }
+  if (curStage && curStage.detail_audit_plate) {
+    ch.detail_audit = curStage.detail_audit_plate;
+  }
+
   for (const btn of els.refChannelTabs.querySelectorAll('button')) {
     const k = btn.dataset.channel;
     const avail = Boolean(ch[k]);
@@ -352,10 +475,14 @@ function updateReferencePane() {
     els.refEmpty.hidden = false;
   }
 
+  const viewLabel = view.label || view.view_name || `View ${state.viewIdx + 1}`;
   const srcKey = `${state.refChannel}_source`;
-  const srcLabel = ch[srcKey] ? ch[srcKey].replace(/_/g, ' ') : state.refChannel;
+  const srcLabel =
+    state.refChannel === 'plate' || state.refChannel === 'detail_audit'
+      ? (curStage ? curStage.label : state.refChannel)
+      : (ch[srcKey] ? ch[srcKey].replace(/_/g, ' ') : state.refChannel);
   els.refSourceTag.textContent = srcLabel;
-  els.refCaption.textContent = `${view.label}${view.holdout ? ' [Unseen Holdout]' : ''} · ${view.camera.width}×${view.camera.height} · cam ${view.camera.mode} (az ${view.camera.azimuth_deg.toFixed(1)}°, el ${view.camera.elevation_deg.toFixed(1)}°)`;
+  els.refCaption.textContent = `${viewLabel}${view.holdout ? ' [Holdout]' : ''} · ${view.camera.width}×${view.camera.height} · ${view.camera.mode || view.camera.camera_mode} (az ${(view.camera.azimuth_deg || 0).toFixed(0)}°)`;
 }
 
 function fmtClass(val, goodMax, warnMax, invert = false) {
@@ -364,102 +491,233 @@ function fmtClass(val, goodMax, warnMax, invert = false) {
   return val <= goodMax ? 'ok' : val <= warnMax ? 'warn' : 'bad';
 }
 
+function selectStage(idx) {
+  const stages = state.manifest?.stages || [];
+  if (stages.length === 0) return;
+  state.stageIdx = Math.max(0, Math.min(stages.length - 1, idx));
+  if (state.useL2) {
+    state.useL2 = false;
+    els.l2Toggle.checked = false;
+    loadActiveGlb();
+  }
+  state.stageBlend = 1.0;
+  els.stageBlend.value = '1';
+  els.stageBlendOut.textContent = '100%';
+  for (let i = 0; i < els.stageNav.children.length; i++) {
+    els.stageNav.children[i].classList.toggle('active', i === state.stageIdx);
+  }
+
+  const curStage = stages[state.stageIdx];
+  if (state.autoFollowAngle && curStage && curStage.focus_view) {
+    const vIdx = state.manifest.views.findIndex((v) => v.view_name === curStage.focus_view);
+    if (vIdx >= 0 && vIdx !== state.viewIdx) {
+      selectView(vIdx);
+    }
+  }
+  applyStageMorphs();
+  updateReferencePane();
+  renderDiagnostics();
+}
+
+function selectView(idx) {
+  state.viewIdx = idx;
+  for (let i = 0; i < els.viewNav.children.length; i++) {
+    els.viewNav.children[i].classList.toggle('active', i === state.viewIdx);
+  }
+  updateReferencePane();
+  snapCameraToCurrentView();
+  renderDiagnostics();
+}
+
+// ---------------------------------------------------------------------------
+// Step-by-Step Timeline & Diagnostics Sidebar
+// ---------------------------------------------------------------------------
 function renderDiagnostics() {
   const m = state.manifest;
   if (!m) return;
   const view = m.views[state.viewIdx];
+  const vn = view?.view_name;
+  const viewLabel = view?.label || vn || 'Angle';
   const d = view?.diagnostics;
   const dg = m.deformation_gate;
   const gt3d = m.ground_truth_3d_mm;
-  const curStage = (m.stages || [])[state.stageIdx];
+  const stages = m.stages || [];
+  const curStage = stages[state.stageIdx];
+  const prevStage = state.stageIdx > 0 ? stages[state.stageIdx - 1] : null;
+  const lockStage = stages.length > 1 ? stages[1] : null;
 
-  // Overall badge
-  if (dg && dg.inverted_triangles === 0) {
+  // Overall status badge
+  const la = m.lock_audit;
+  if (la && la.mode === 'sequential_perspective_lock') {
+    els.overallStatus.textContent = la.lock_preserved
+      ? `LOCK HELD (${la.front_normal_drift_deg >= 0 ? '+' : ''}${la.front_normal_drift_deg}°)`
+      : `DRIFT ${la.front_normal_drift_deg}°`;
+    els.overallStatus.className = `badge ${la.lock_preserved ? 'ok' : 'bad'}`;
+  } else if (dg && dg.inverted_triangles === 0) {
     els.overallStatus.textContent = `0 INV · ${m.scope === 'whole_body' ? 'WHOLE BODY' : 'HEAD'}`;
     els.overallStatus.className = 'badge ok';
-  } else if (dg) {
-    els.overallStatus.textContent = `${dg.inverted_triangles} INV`;
-    els.overallStatus.className = 'badge bad';
   }
 
   const parts = [];
 
-  // 1. Current Stage Summary
+  // 1. Step-by-Step Progression Timeline (instant visibility of WHEN anything went wrong!)
+  if (stages.length > 1 && stages[0].per_view_metrics) {
+    const fBase = lockStage?.per_view_metrics?.front;
+    const rows = stages.map((st, idx) => {
+      const fm = st.per_view_metrics?.front;
+      const wm = st.per_view_metrics?.west;
+      const bm = st.per_view_metrics?.back;
+      const saw = st.detail_audit?.global_sawtooth_px_pct;
+      const fTxt = fm ? `${fm.contour_med_mm.toFixed(1)}mm/${fm.normal_med_deg?.toFixed(1)}°` : '—';
+      const wTxt = wm ? `${wm.normal_med_deg?.toFixed(1)}°` : '—';
+      const bTxt = bm ? `${bm.normal_med_deg?.toFixed(1)}°` : '—';
+      const sTxt = saw != null ? `${saw.toFixed(1)}%` : '—';
+      return `
+        <tr class="${idx === state.stageIdx ? 'active' : ''}" data-step-idx="${idx}">
+          <td>${st.label}</td>
+          <td>${fTxt}</td>
+          <td>${wTxt}</td>
+          <td>${bTxt}</td>
+          <td>${sTxt}</td>
+        </tr>
+      `;
+    }).join('');
+
+    let lockBanner = '';
+    if (curStage && state.stageIdx >= 1 && fBase && curStage.per_view_metrics?.front) {
+      const fc = curStage.per_view_metrics.front;
+      const dNorm = (fc.normal_med_deg || 0) - (fBase.normal_med_deg || 0);
+      const dIou = (fc.sil_iou || 0) - (fBase.sil_iou || 0);
+      const ok = dNorm <= 1.2 && dIou >= -0.012;
+      lockBanner = `
+        <div class="lock-banner ${ok ? 'ok' : 'bad'}">
+          <span>vs Step 1 Front Lock: ${dNorm >= 0 ? '+' : ''}${dNorm.toFixed(2)}° · IoU ${dIou >= 0 ? '+' : ''}${dIou.toFixed(3)}</span>
+          <strong>${ok ? 'HELD' : 'DRIFT'}</strong>
+        </div>
+      `;
+    }
+
+    parts.push(`
+      <div class="card">
+        <h3>Step Progression (Click to Inspect)</h3>
+        <table class="timeline-table">
+          <thead>
+            <tr><th>Step</th><th>Front</th><th>West</th><th>Back</th><th>Saw%</th></tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+        ${lockBanner}
+      </div>
+    `);
+  }
+
+  // 2. Active Step Summary
   if (curStage) {
     const dv = curStage.delta_vs_prev_mm;
     parts.push(`
       <div class="card">
-        <h3>Active Stage <span class="badge">${curStage.label}</span></h3>
-        <div class="stage-note">${curStage.description}</div>
+        <h3>Active Step <span class="badge">${curStage.label}</span></h3>
+        <div class="stage-note">${curStage.description || ''}</div>
         ${dv ? `
         <div class="kv-grid" style="margin-top:6px">
-          <span class="k">Median move vs prev</span><span class="v">${dv.median} mm</span>
+          <span class="k">Move vs prev (med)</span><span class="v">${dv.median} mm</span>
           <span class="k">p95 / Max move</span><span class="v">${dv.p95} / ${dv.max} mm</span>
-          <span class="k">Vertices refined</span><span class="v">${dv.moved_vertices.toLocaleString()}</span>
+          <span class="k">Vertices updated</span><span class="v">${dv.moved_vertices.toLocaleString()}</span>
         </div>` : ''}
       </div>
     `);
   }
 
-  // 2. Active Angle 2D Likeness & Silhouette Metrics
-  if (d) {
-    const sil = d.silhouette || {};
-    const lm = d.landmarks || {};
-    const ear = d.ear || {};
+  // 3. Active Angle Fit Metrics (Step-Aware!)
+  const stepVm = curStage?.per_view_metrics?.[vn];
+  const prevVm = prevStage?.per_view_metrics?.[vn];
+  if (stepVm) {
+    const dNorm = prevVm && prevVm.normal_med_deg != null && stepVm.normal_med_deg != null
+      ? stepVm.normal_med_deg - prevVm.normal_med_deg
+      : null;
+    const dNormStr = dNorm != null ? ` (${dNorm >= 0 ? '+' : ''}${dNorm.toFixed(1)}°)` : '';
     parts.push(`
       <div class="card">
-        <h3>Angle: ${view.label} <span class="badge ${d.passed ? 'ok' : 'warn'}">${d.passed ? 'PASS' : 'CHECK'}</span></h3>
+        <h3>Angle: ${viewLabel} <span class="badge ${stepVm.passed ? 'ok' : 'warn'}">${stepVm.passed ? 'PASS' : 'CHECK'}</span></h3>
         <div class="kv-grid">
-          <span class="k">Silhouette IoU</span><span class="v ${fmtClass(sil.iou, 0.90, 0.82, true)}">${sil.iou?.toFixed(3) ?? '—'}</span>
-          <span class="k">Contour median</span><span class="v">${sil.contour_median_pct_h?.toFixed(2) ?? '—'}%H (${sil.contour_median_mm?.toFixed(1) ?? '—'} mm)</span>
-          <span class="k">Contour p90</span><span class="v ${fmtClass(sil.contour_p90_pct_h, 3.5, 5.0)}">${sil.contour_p90_pct_h?.toFixed(2) ?? '—'}%H (${sil.contour_p90_mm?.toFixed(1) ?? '—'} mm)</span>
-          ${lm.detected ? `
-            <span class="k">GLR729 median</span><span class="v ${fmtClass(lm.overall_shape_median_mm, 2.4, 3.5)}">${lm.overall_shape_median_mm?.toFixed(2)} mm</span>
-            <span class="k">GLR729 p90</span><span class="v ${fmtClass(lm.overall_shape_p90_mm, 5.2, 7.5)}">${lm.overall_shape_p90_mm?.toFixed(2)} mm</span>
+          <span class="k">Silhouette IoU</span><span class="v ${fmtClass(stepVm.sil_iou, 0.92, 0.85, true)}">${stepVm.sil_iou?.toFixed(3) ?? '—'}</span>
+          <span class="k">Contour med / p90</span><span class="v ${fmtClass(stepVm.contour_med_mm, 2.5, 4.5)}">${stepVm.contour_med_mm?.toFixed(2)} / ${stepVm.contour_p90_mm?.toFixed(1)} mm</span>
+          <span class="k">Calibrated Normal</span><span class="v ${fmtClass(stepVm.normal_med_deg, 8.0, 14.0)}">${stepVm.normal_med_deg?.toFixed(2) ?? '—'}°${dNormStr}</span>
+          ${stepVm.glr_shape_mm != null ? `
+            <span class="k">Face GLR Shape</span><span class="v ${fmtClass(stepVm.glr_shape_mm, 2.2, 4.0)}">${stepVm.glr_shape_mm.toFixed(2)} mm</span>
           ` : ''}
-          ${ear.glr_ear_shape_median_mm != null ? `
-            <span class="k">Ear 30-pt median</span><span class="v ${fmtClass(ear.glr_ear_shape_median_mm, 3.8, 6.0)}">${ear.glr_ear_shape_median_mm.toFixed(2)} mm</span>
-          ` : ''}
-          ${ear.profile_ear_relief_ratio != null ? `
-            <span class="k">Profile ear relief</span><span class="v ${fmtClass(ear.profile_ear_relief_ratio, 0.50, 0.35, true)}">${ear.profile_ear_relief_ratio.toFixed(3)}</span>
-          ` : ''}
-          <span class="k">Camera solved</span><span class="v">${view.camera.azimuth_deg.toFixed(1)}° / ${view.camera.elevation_deg.toFixed(1)}°</span>
         </div>
       </div>
     `);
-
-    // Signed Anatomical Biases (mm)
-    if (lm.detected && lm.proportion_biases_mm) {
-      const biasRows = Object.entries(lm.proportion_biases_mm).map(([k, v]) => {
-        const label = k.replace(/_delta_mm$/, '').replace(/_/g, ' ');
-        const clamped = Math.max(-15, Math.min(15, Number(v)));
-        const pct = (Math.abs(clamped) / 15) * 50;
-        const left = clamped >= 0 ? 50 : 50 - pct;
-        const col = Math.abs(v) <= 2.5 ? 'var(--ok)' : Math.abs(v) <= 6.0 ? 'var(--warn)' : 'var(--bad)';
-        return `
-          <div class="bias-row">
-            <span class="name">${label}</span>
-            <div class="bias-track"><div class="bias-fill" style="left:${left}%;width:${pct}%;background:${col}"></div></div>
-            <span class="bias-val">${v >= 0 ? '+' : ''}${Number(v).toFixed(1)}</span>
-          </div>
-        `;
-      }).join('');
-      parts.push(`<div class="card"><h3>Facial Proportion Biases (mm)</h3>${biasRows}</div>`);
-    }
-  } else {
+  } else if (d) {
+    const sil = d.silhouette || {};
+    const norm = d.normal || {};
+    const iou = sil.iou ?? sil.sil_iou;
+    const cMed = sil.contour_median_mm ?? sil.contour_med_mm;
+    const cP90 = sil.contour_p90_mm;
     parts.push(`
       <div class="card">
-        <h3>Angle: ${view.label}</h3>
+        <h3>Angle: ${viewLabel} <span class="badge ${d.passed ? 'ok' : 'warn'}">${d.passed ? 'PASS' : 'CHECK'}</span></h3>
         <div class="kv-grid">
-          <span class="k">Camera mode</span><span class="v">${view.camera.mode}</span>
-          <span class="k">Azimuth / Elev</span><span class="v">${view.camera.azimuth_deg.toFixed(1)}° / ${view.camera.elevation_deg.toFixed(1)}°</span>
-          <span class="k">Distance / Lens</span><span class="v">${view.camera.distance_m.toFixed(3)} m / ${view.camera.focal_mm.toFixed(0)} mm</span>
+          <span class="k">Silhouette IoU</span><span class="v ${fmtClass(iou, 0.90, 0.82, true)}">${iou?.toFixed(3) ?? '—'}</span>
+          <span class="k">Contour med / p90</span><span class="v">${cMed?.toFixed(2) ?? '—'} / ${cP90?.toFixed(1) ?? '—'} mm</span>
+          ${norm.calibrated_normal_deg != null ? `
+            <span class="k">Calibrated Normal</span><span class="v ${fmtClass(norm.calibrated_normal_deg, 8.0, 14.0)}">${norm.calibrated_normal_deg.toFixed(2)}°</span>
+          ` : ''}
         </div>
       </div>
     `);
   }
 
-  // 3. Exact 3D Ground-Truth Error (for known-geometry controls)
+  // 4. Regional Body Relief & Sawtooth Audit (Step-Aware & Click-to-Focus!)
+  const da = curStage?.detail_audit || m.detail_audit;
+  if (da && da.regions) {
+    const regRows = Object.entries(da.regions).map(([k, r]) => {
+      const bad = (r.flags || []).length > 0;
+      const retCls = r.relief_retention_ratio >= 0.65 && r.relief_corr >= 0.55 ? 'ok' : (r.relief_retention_ratio >= 0.5 ? 'warn' : 'bad');
+      const sawCls = r.sawtooth_px_pct <= 1.2 ? 'ok' : (r.sawtooth_px_pct <= 2.5 ? 'warn' : 'bad');
+      return `
+        <span class="k clickable-row" data-focus-region="${k}" title="Click to focus 3D camera on ${r.label || k}">${r.label || k} ⌖</span>
+        <span class="v ${bad ? 'bad' : retCls}">ret ${r.relief_retention_ratio.toFixed(2)}× · r=${r.relief_corr.toFixed(2)} · <span class="${sawCls}">saw ${r.sawtooth_px_pct.toFixed(1)}%</span></span>
+      `;
+    }).join('');
+    parts.push(`
+      <div class="card">
+        <h3>Regional Relief &amp; Sawtooth <small style="font-weight:400">(click to zoom)</small></h3>
+        <div class="kv-grid">${regRows}</div>
+      </div>
+    `);
+    const hsList = da.top_hotspots || [];
+    if (hsList.length > 0) {
+      const hsRows = hsList.slice(0, 5).map((h) => `
+        <span class="k">${h.zone}</span>
+        <span class="v warn">${h.kind.replace(/_/g, ' ')} (${h.peak_val}${h.unit})</span>
+      `).join('');
+      parts.push(`
+        <div class="card">
+          <h3>Top Defect Hotspots</h3>
+          <div class="kv-grid">${hsRows}</div>
+        </div>
+      `);
+    }
+  }
+
+  // 5. Mesh Nyquist Resolution
+  const nyq = m.mesh_nyquist;
+  if (nyq && nyq.regions) {
+    const nyqRows = Object.entries(nyq.regions).map(([k, r]) => `
+      <span class="k">${r.label || k}</span>
+      <span class="v ${r.coarse_warning ? 'bad' : 'ok'}">${r.est_quad_edge_mm} mm <small style="color:var(--muted)">(min ${r.min_resolvable_feature_mm}mm)</small></span>
+    `).join('');
+    parts.push(`
+      <div class="card">
+        <h3>Mesh Nyquist (${(nyq.skin_vertex_count / 1000).toFixed(0)}k verts)</h3>
+        <div class="kv-grid">${nyqRows}</div>
+      </div>
+    `);
+  }
+
+  // 6. Ground Truth 3D & Deformation Gate
   if (gt3d) {
     const order = [
       ['whole_body_skin', 'Whole Body'],
@@ -474,81 +732,91 @@ function renderDiagnostics() {
       .filter(([k]) => gt3d[k])
       .map(([k, lbl]) => {
         const r = gt3d[k];
-        return `<span class="k">${lbl}</span><span class="v ${fmtClass(r.median_mm, 3.5, 7.0)}">${r.median_mm} mm <small style="color:var(--muted)">(p90 ${r.p90_mm})</small></span>`;
+        return `<span class="k">${lbl}</span><span class="v ${fmtClass(r.median_mm, 3.5, 7.0)}">${r.median_mm} mm</span>`;
       })
       .join('');
     parts.push(`<div class="card"><h3>Exact 3D Ground-Truth Error</h3><div class="kv-grid">${rows}</div></div>`);
   }
 
-  // 4. Regional Body Detail, Sawtooth & Hotspot Audit (whole_body & head)
-  const da = state.manifest.detail_audit;
-  if (da && da.regions) {
-    const regRows = Object.entries(da.regions).map(([k, r]) => {
-      const bad = (r.flags || []).length > 0;
-      const retCls = r.relief_retention_ratio >= 0.65 && r.relief_corr >= 0.55 ? 'ok' : (r.relief_retention_ratio >= 0.5 ? 'warn' : 'bad');
-      const sawCls = r.sawtooth_px_pct <= 1.2 ? 'ok' : (r.sawtooth_px_pct <= 3.0 ? 'warn' : 'bad');
-      return `
-        <span class="k">${r.label || k}</span>
-        <span class="v ${bad ? 'bad' : retCls}">ret ${r.relief_retention_ratio.toFixed(2)}× · r=${r.relief_corr.toFixed(2)} · <span class="${sawCls}">saw ${r.sawtooth_px_pct.toFixed(1)}%</span></span>
-      `;
-    }).join('');
-    parts.push(`
-      <div class="card">
-        <h3>Regional Relief &amp; Sawtooth Audit</h3>
-        <div class="kv-grid">${regRows}</div>
-      </div>
-    `);
-    if (da.top_hotspots && da.top_hotspots.length > 0) {
-      const hsRows = da.top_hotspots.slice(0, 5).map((h) => `
-        <span class="k">${h.zone}</span>
-        <span class="v warn">${h.kind.replace(/_/g, ' ')} (${h.peak_val}${h.unit}, ${h.area_mm2}mm²)</span>
-      `).join('');
-      parts.push(`
-        <div class="card">
-          <h3>Top Defect Hotspots</h3>
-          <div class="kv-grid">${hsRows}</div>
-        </div>
-      `);
-    }
-  }
-
-  // 4b. Mesh Nyquist Resolution by Region
-  const nyq = state.manifest.mesh_nyquist;
-  if (nyq && nyq.regions) {
-    const nyqRows = Object.entries(nyq.regions).map(([k, r]) => `
-      <span class="k">${r.label || k}</span>
-      <span class="v ${r.coarse_warning ? 'bad' : 'ok'}">${r.est_quad_edge_mm} mm <small style="color:var(--muted)">(min feat ${r.min_resolvable_feature_mm}mm)</small></span>
-    `).join('');
-    parts.push(`
-      <div class="card">
-        <h3>Mesh Nyquist Resolution (${(nyq.skin_vertex_count / 1000).toFixed(0)}k verts)</h3>
-        <div class="kv-grid">${nyqRows}</div>
-      </div>
-    `);
-  }
-
-  // 5. Mesh Deformation Gate
   if (dg) {
     parts.push(`
       <div class="card">
-        <h3>Mesh Health (Deformation Gate)</h3>
+        <h3>Mesh Health</h3>
         <div class="kv-grid">
           <span class="k">Inverted triangles</span><span class="v ${dg.inverted_triangles === 0 ? 'ok' : 'bad'}">${dg.inverted_triangles}</span>
-          <span class="k">Min normal dot</span><span class="v ${fmtClass(dg.min_normal_dot, 0.3, 0.0, true)}">${dg.min_normal_dot}</span>
-          <span class="k">Max / Min stretch</span><span class="v">${dg.max_stretch} / ${dg.min_stretch}</span>
+          <span class="k">Min normal dot</span><span class="v ${fmtClass(dg.min_normal_dot, 0.3, 0.0, true)}">${Number(dg.min_normal_dot).toFixed(3)}</span>
+          <span class="k">Max / Min stretch</span><span class="v">${Number(dg.max_stretch).toFixed(2)}× / ${Number(dg.min_stretch).toFixed(2)}×</span>
         </div>
       </div>
     `);
   }
 
   els.diagBody.innerHTML = parts.join('');
+
+  // Wire clickable timeline rows & region zoom links
+  for (const tr of els.diagBody.querySelectorAll('tr[data-step-idx]')) {
+    tr.addEventListener('click', () => selectStage(Number(tr.dataset.stepIdx)));
+  }
+  for (const el of els.diagBody.querySelectorAll('[data-focus-region]')) {
+    el.addEventListener('click', () => focusBodyRegion(el.dataset.focusRegion));
+  }
 }
 
 // ---------------------------------------------------------------------------
-// Subject Loading
+// GLB & Subject Loading
 // ---------------------------------------------------------------------------
+async function loadActiveGlb() {
+  const m = state.manifest;
+  if (!m) return;
+  const glbFile = state.useL2 && m.sculpt_l2_glb ? m.sculpt_l2_glb : m.sculpt_glb;
+  els.glStatus.textContent = `Loading ${glbFile}…`;
+
+  if (state.sculptRoot) {
+    scene.remove(state.sculptRoot);
+    state.sculptRoot = null;
+    state.sculptMeshes = [];
+    state.origLockColors.clear();
+  }
+
+  const gltf = await loader.loadAsync(`${BASE_URL}/${state.subjectId}/${glbFile}`);
+  state.sculptRoot = gltf.scene;
+  state.sculptMeshes = [];
+  state.morphKeys = [];
+
+  const box = new THREE.Box3();
+  gltf.scene.traverse((obj) => {
+    if (obj.isMesh) {
+      obj.geometry.computeVertexNormals();
+      if (obj.geometry.attributes.color) {
+        state.origLockColors.set(obj.uuid, new Float32Array(obj.geometry.attributes.color.array));
+      }
+      state.sculptMeshes.push(obj);
+      if (obj.morphTargetDictionary && state.morphKeys.length === 0) {
+        const entries = Object.entries(obj.morphTargetDictionary).sort((a, b) => a[1] - b[1]);
+        state.morphKeys = entries.map(([k]) => k);
+      }
+      box.expandByObject(obj);
+    }
+  });
+  if (!box.isEmpty()) {
+    state.bbox = {
+      minY: box.min.y,
+      maxY: box.max.y,
+      cx: 0.5 * (box.min.x + box.max.x),
+      cz: 0.5 * (box.min.z + box.max.z),
+    };
+  }
+  scene.add(gltf.scene);
+
+  applyStageMorphs();
+  applySculptMaterial();
+  els.glStatus.textContent = `${m.title} · ${state.useL2 ? 'L2 508k' : 'Interactive Steps'} · [ / ] to step · C to snap`;
+}
+
 async function loadSubject(subjectId) {
   state.subjectId = subjectId;
+  state.useL2 = false;
+  els.l2Toggle.checked = false;
   els.glStatus.textContent = `Loading ${subjectId}…`;
 
   for (const btn of els.subjectNav.querySelectorAll('button')) {
@@ -563,22 +831,16 @@ async function loadSubject(subjectId) {
   state.stageBlend = 1.0;
   els.stageBlend.value = '1';
   els.stageBlendOut.textContent = '100%';
+  els.l2ToggleWrap.hidden = !manifest.sculpt_l2_glb;
 
   // Build View Pills
   els.viewNav.innerHTML = '';
   manifest.views.forEach((v, i) => {
     const b = document.createElement('button');
-    b.textContent = v.label;
+    b.textContent = v.label || v.view_name;
     if (v.holdout) b.classList.add('holdout');
     if (i === state.viewIdx) b.classList.add('active');
-    b.addEventListener('click', () => {
-      state.viewIdx = i;
-      for (const el of els.viewNav.querySelectorAll('button')) el.classList.remove('active');
-      b.classList.add('active');
-      updateReferencePane();
-      snapCameraToCurrentView();
-      renderDiagnostics();
-    });
+    b.addEventListener('click', () => selectView(i));
     els.viewNav.appendChild(b);
   });
 
@@ -587,50 +849,19 @@ async function loadSubject(subjectId) {
   (manifest.stages || []).forEach((s, i) => {
     const b = document.createElement('button');
     b.textContent = s.label;
-    b.title = s.description;
+    b.title = s.description || '';
     if (i === state.stageIdx) b.classList.add('active');
-    b.addEventListener('click', () => {
-      state.stageIdx = i;
-      state.stageBlend = 1.0;
-      els.stageBlend.value = '1';
-      els.stageBlendOut.textContent = '100%';
-      for (const el of els.stageNav.querySelectorAll('button')) el.classList.remove('active');
-      b.classList.add('active');
-      applyStageMorphs();
-      renderDiagnostics();
-    });
+    b.addEventListener('click', () => selectStage(i));
     els.stageNav.appendChild(b);
   });
 
-  // Clear previous meshes
-  if (state.sculptRoot) {
-    scene.remove(state.sculptRoot);
-    state.sculptRoot = null;
-    state.sculptMeshes = [];
-  }
   if (state.gtRoot) {
     scene.remove(state.gtRoot);
     state.gtRoot = null;
   }
 
-  // Load multi-stage sculpt GLB
-  const gltf = await loader.loadAsync(`${BASE_URL}/${subjectId}/${manifest.sculpt_glb}`);
-  state.sculptRoot = gltf.scene;
-  state.sculptMeshes = [];
-  state.morphKeys = [];
-  gltf.scene.traverse((obj) => {
-    if (obj.isMesh) {
-      obj.geometry.computeVertexNormals();
-      state.sculptMeshes.push(obj);
-      if (obj.morphTargetDictionary && state.morphKeys.length === 0) {
-        const entries = Object.entries(obj.morphTargetDictionary).sort((a, b) => a[1] - b[1]);
-        state.morphKeys = entries.map(([k]) => k);
-      }
-    }
-  });
-  scene.add(gltf.scene);
+  await loadActiveGlb();
 
-  // Optional ground truth ghost GLB
   if (manifest.ground_truth_glb) {
     els.gtToggleWrap.hidden = false;
     els.gtToggle.checked = state.showGt;
@@ -649,12 +880,9 @@ async function loadSubject(subjectId) {
     els.gtToggle.checked = false;
   }
 
-  applyStageMorphs();
-  applySculptMaterial();
   updateReferencePane();
   snapCameraToCurrentView();
   renderDiagnostics();
-  els.glStatus.textContent = `${manifest.title} · Drag to orbit · Scroll to zoom · C to snap`;
 }
 
 // ---------------------------------------------------------------------------
@@ -667,6 +895,30 @@ els.refChannelTabs.addEventListener('click', (e) => {
   updateReferencePane();
 });
 
+// Interactive 2.2x click-to-zoom + cursor pan on the 2D Reference Pane
+els.refViewport.addEventListener('click', (e) => {
+  if (els.refImage.hidden) return;
+  state.refZoomed = !state.refZoomed;
+  els.refViewport.classList.toggle('zoomed', state.refZoomed);
+  els.refZoomHint.textContent = state.refZoomed ? 'Zoomed 2.2× (click to reset)' : 'Click to zoom 2.2×';
+  if (state.refZoomed) {
+    const r = els.refViewport.getBoundingClientRect();
+    const px = ((e.clientX - r.left) / Math.max(1, r.width)) * 100;
+    const py = ((e.clientY - r.top) / Math.max(1, r.height)) * 100;
+    els.refImage.style.transformOrigin = `${px.toFixed(1)}% ${py.toFixed(1)}%`;
+    els.refImage.style.transform = 'scale(2.2)';
+  } else {
+    els.refImage.style.transform = 'scale(1)';
+  }
+});
+els.refViewport.addEventListener('mousemove', (e) => {
+  if (!state.refZoomed) return;
+  const r = els.refViewport.getBoundingClientRect();
+  const px = ((e.clientX - r.left) / Math.max(1, r.width)) * 100;
+  const py = ((e.clientY - r.top) / Math.max(1, r.height)) * 100;
+  els.refImage.style.transformOrigin = `${px.toFixed(1)}% ${py.toFixed(1)}%`;
+});
+
 els.sculptModeTabs.addEventListener('click', (e) => {
   const btn = e.target.closest('button');
   if (!btn) return;
@@ -674,28 +926,55 @@ els.sculptModeTabs.addEventListener('click', (e) => {
   applySculptMaterial();
 });
 
+els.prevStepBtn.addEventListener('click', () => selectStage(state.stageIdx - 1));
+els.nextStepBtn.addEventListener('click', () => selectStage(state.stageIdx + 1));
+
 els.stageBlend.addEventListener('input', () => {
   state.stageBlend = Number(els.stageBlend.value);
   els.stageBlendOut.textContent = `${Math.round(state.stageBlend * 100)}%`;
   applyStageMorphs();
 });
 
+els.autoAngleToggle.addEventListener('change', () => {
+  state.autoFollowAngle = els.autoAngleToggle.checked;
+});
+
 els.snapCamBtn.addEventListener('click', snapCameraToCurrentView);
+
+els.regionFocusBtns.addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-region]');
+  if (!btn) return;
+  focusBodyRegion(btn.dataset.region);
+});
+
 els.wireToggle.addEventListener('change', () => {
   state.wireframe = els.wireToggle.checked;
   applySculptMaterial();
 });
+
+els.l2Toggle.addEventListener('change', () => {
+  state.useL2 = els.l2Toggle.checked;
+  loadActiveGlb();
+});
+
 els.gtToggle.addEventListener('change', () => {
   state.showGt = els.gtToggle.checked;
   if (state.gtRoot) state.gtRoot.visible = state.showGt;
 });
+
 els.lightAngle.addEventListener('input', updateKeyLight);
 
 window.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT') return;
   if (e.key === 'c' || e.key === 'C') snapCameraToCurrentView();
+  if (e.key === '[') selectStage(state.stageIdx - 1);
+  if (e.key === ']') selectStage(state.stageIdx + 1);
 });
 
-function onResize() {
+// ---------------------------------------------------------------------------
+// Resize & Render Loop
+// ---------------------------------------------------------------------------
+function resize() {
   const rect = els.glContainer.getBoundingClientRect();
   const w = Math.max(1, Math.floor(rect.width));
   const h = Math.max(1, Math.floor(rect.height));
@@ -703,46 +982,39 @@ function onResize() {
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
 }
-new ResizeObserver(onResize).observe(els.glContainer);
+const ro = new ResizeObserver(resize);
+ro.observe(els.glContainer);
 
 function animate() {
   requestAnimationFrame(animate);
   controls.update();
-  // Keep depth shader centered on current camera-to-target distance even during free orbit!
-  if (state.sculptMode === 'depth') {
-    const d = camera.position.distanceTo(controls.target);
-    const span = d < 1.3 ? 0.22 : 0.55;
-    depthUniforms.uNear.value = Math.max(0.05, d - span);
-    depthUniforms.uFar.value = d + span;
-  }
   renderer.render(scene, camera);
 }
 animate();
 
-async function init() {
+// ---------------------------------------------------------------------------
+// Boot
+// ---------------------------------------------------------------------------
+async function boot() {
   try {
     const res = await fetch(`${BASE_URL}/index.json`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    state.index = await res.json();
-    const subjects = state.index.subjects || [];
+    const idx = await res.json();
+    state.index = idx;
     els.subjectNav.innerHTML = '';
-    subjects.forEach((s) => {
+    for (const item of idx.subjects || []) {
       const b = document.createElement('button');
-      b.dataset.id = s.subject_id;
-      b.textContent = s.title;
-      b.addEventListener('click', () => loadSubject(s.subject_id));
+      b.textContent = item.title;
+      b.dataset.id = item.subject_id;
+      b.addEventListener('click', () => loadSubject(item.subject_id));
       els.subjectNav.appendChild(b);
-    });
-    if (subjects.length > 0) {
-      const paramId = new URLSearchParams(location.search).get('subject');
-      const start = subjects.find((s) => s.subject_id === paramId) || subjects[0];
-      await loadSubject(start.subject_id);
-    } else {
-      els.glStatus.textContent = 'No sculpt bundles exported yet.';
+    }
+    const params = new URLSearchParams(window.location.search);
+    const wanted = params.get('subject') || (idx.subjects?.[0]?.subject_id);
+    if (wanted) {
+      await loadSubject(wanted);
     }
   } catch (err) {
-    els.glStatus.textContent = `Could not load inspector index: ${err.message}`;
+    els.glStatus.textContent = `Failed to load inspector index: ${err.message}`;
   }
 }
-
-init();
+boot();

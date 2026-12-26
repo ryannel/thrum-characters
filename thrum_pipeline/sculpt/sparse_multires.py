@@ -1253,6 +1253,7 @@ def run_sequential_perspective_lock_sculpt(
     level_options: dict[int, LevelOptions] | None = None,
     extra_constraints_fn: Any = None,
     ray_depth_limit_m: float = 0.032,
+    snapshots_out: list[dict[str, Any]] | None = None,
 ) -> tuple[list[MultiresLevelResult], dict[str, Any]]:
     """True Sequential Perspective-Locking Multires Sculpt (100% asset-agnostic).
 
@@ -1289,6 +1290,17 @@ def run_sequential_perspective_lock_sculpt(
         return res, {"mode": "fallback_no_primary"}
 
     t_total = time.monotonic()
+
+    if snapshots_out is not None:
+        snapshots_out.append(
+            {
+                "key": "template",
+                "label": "0. Parametric Base",
+                "view_name": None,
+                "description": "Stage A parametric GNM Body v4 identity + A-pose before any perspective stamping.",
+                "verts_l0": np.asarray(base_verts, dtype=np.float64).copy(),
+            }
+        )
 
     # -----------------------------------------------------------------------
     # Phase 1A: Coarse L0 Primary Front Lock (FRONT ONLY)
@@ -1444,6 +1456,19 @@ def run_sequential_perspective_lock_sculpt(
     verts_by_lvl = [r.vertices.copy() for r in front_res]
     quads_by_lvl = [r.quads.copy() for r in front_res]
 
+    if snapshots_out is not None:
+        snapshots_out.append(
+            {
+                "key": "step_1_front",
+                "label": "1. + Front Locked",
+                "view_name": primary_ref.name,
+                "description": "Primary front view stamped & locked (L0 -> L1/L2) with silhouette rim protection.",
+                "verts_by_lvl": [v.copy() for v in verts_by_lvl],
+                "front_locks": [fl.copy() for fl in front_locks],
+                "front_metrics": dict(m_after_front),
+            }
+        )
+
     def _prop_sensor_masks(s_list: list[ViewSensor]) -> tuple[list[list[np.ndarray | None]], list[list[np.ndarray | None]]]:
         vm_lvls: list[list[np.ndarray | None]] = [
             [None if s.vertex_mask is None else s.vertex_mask.copy() for s in s_list]
@@ -1469,57 +1494,79 @@ def run_sequential_perspective_lock_sculpt(
             2: LevelOptions(steps=2, carrier_scale_m=0.0035, radius=0.042, stiff=0.08, photo=1.05, range_gain=0.02, edge_gain=0.015, retention=0.05, rate=0.65, limit_m=0.005),
         }
         d_prev_side: np.ndarray | None = None
-        for lvl in range(0, levels + 1):
-            if d_prev_side is not None:
-                d_prev_side = cc_ops[lvl - 1] @ d_prev_side
-                verts_by_lvl[lvl] = verts_by_lvl[lvl] + d_prev_side
-            opt_s = (level_options or {}).get(lvl, default_side_opts.get(lvl, default_side_opts[2]))
-            opt_s = LevelOptions(
-                steps=min(opt_s.steps, 4 if lvl == 0 else (3 if lvl == 1 else 2)),
-                carrier_scale_m=opt_s.carrier_scale_m,
-                radius=opt_s.radius,
-                stiff=max(opt_s.stiff, 0.08 if lvl == 2 else opt_s.stiff),
-                photo=opt_s.photo,
-                range_gain=opt_s.range_gain,
-                edge_gain=opt_s.edge_gain,
-                retention=opt_s.retention,
-                rate=opt_s.rate,
-                limit_m=min(opt_s.limit_m, 0.016 if lvl == 0 else (0.009 if lvl == 1 else 0.005)),
-                foldover_threshold=opt_s.foldover_threshold,
-            )
-            side_free = lvl_free[lvl] * np.power(np.clip(1.0 - front_locks[lvl], 0.0, 1.0), 1.5)
-            ref_l = verts_by_lvl[lvl].copy()
-            integ_s = SparseSurfaceIntegrator(ref_l, quads_by_lvl[lvl], freedom=side_free, carrier_scale_m=opt_s.carrier_scale_m)
-            for _ in range(opt_s.steps):
-                cur = integ_s.geometry()
-                n_cur = compute_vertex_normals(cur, quads_by_lvl[lvl])
-                for s in profile_sensors:
-                    s.clear_cache()
-                sigs = [
-                    s.scatter(
-                        cur,
-                        n_cur,
-                        integ_s.tris,
-                        observe_mask=lvl_obs[lvl],
-                        vertex_mask=p_vm_lvls[lvl][idx_s],
-                        exclude_raster_verts=None if p_ex_lvls[lvl][idx_s] is None else (p_ex_lvls[lvl][idx_s] > 0.5),
-                    )
-                    for idx_s, s in enumerate(profile_sensors)
-                ]
-                conts = [
-                    s.contours(
-                        cur,
-                        integ_s.n0,
-                        integ_s.tris,
-                        vertex_mask=p_vm_lvls[lvl][idx_s],
-                        exclude_raster_verts=None if p_ex_lvls[lvl][idx_s] is None else (p_ex_lvls[lvl][idx_s] > 0.5),
-                    )
-                    for idx_s, s in enumerate(profile_sensors)
-                ]
-                integ_s.step(sigs, conts, options=opt_s)
-            d_lvl = integ_s.geometry() - ref_l
-            verts_by_lvl[lvl] = ref_l + d_lvl
-            d_prev_side = d_lvl
+        # Step through profile views one by one when snapshots_out is requested so the inspector shows
+        # exact per-reference contributions (e.g., +West Profile, then +East Profile)!
+        prof_groups: list[tuple[str, list[int]]] = (
+            [(profile_sensors[i].name, [i]) for i in range(len(profile_sensors))]
+            if snapshots_out is not None
+            else [("profiles", list(range(len(profile_sensors))))]
+        )
+        for g_idx, (g_name, idxs) in enumerate(prof_groups):
+            d_prev_side = None
+            for lvl in range(0, levels + 1):
+                if d_prev_side is not None:
+                    d_prev_side = cc_ops[lvl - 1] @ d_prev_side
+                    verts_by_lvl[lvl] = verts_by_lvl[lvl] + d_prev_side
+                opt_s = (level_options or {}).get(lvl, default_side_opts.get(lvl, default_side_opts[2]))
+                opt_s = LevelOptions(
+                    steps=min(opt_s.steps, 4 if lvl == 0 else (3 if lvl == 1 else 2)),
+                    carrier_scale_m=opt_s.carrier_scale_m,
+                    radius=opt_s.radius,
+                    stiff=max(opt_s.stiff, 0.08 if lvl == 2 else opt_s.stiff),
+                    photo=opt_s.photo,
+                    range_gain=opt_s.range_gain,
+                    edge_gain=opt_s.edge_gain,
+                    retention=opt_s.retention,
+                    rate=opt_s.rate,
+                    limit_m=min(opt_s.limit_m, 0.016 if lvl == 0 else (0.009 if lvl == 1 else 0.005)),
+                    foldover_threshold=opt_s.foldover_threshold,
+                )
+                side_free = lvl_free[lvl] * np.power(np.clip(1.0 - front_locks[lvl], 0.0, 1.0), 1.5)
+                ref_l = verts_by_lvl[lvl].copy()
+                integ_s = SparseSurfaceIntegrator(ref_l, quads_by_lvl[lvl], freedom=side_free, carrier_scale_m=opt_s.carrier_scale_m)
+                for _ in range(opt_s.steps):
+                    cur = integ_s.geometry()
+                    n_cur = compute_vertex_normals(cur, quads_by_lvl[lvl])
+                    for idx_s in idxs:
+                        profile_sensors[idx_s].clear_cache()
+                    sigs = [
+                        profile_sensors[idx_s].scatter(
+                            cur,
+                            n_cur,
+                            integ_s.tris,
+                            observe_mask=lvl_obs[lvl],
+                            vertex_mask=p_vm_lvls[lvl][idx_s],
+                            exclude_raster_verts=None if p_ex_lvls[lvl][idx_s] is None else (p_ex_lvls[lvl][idx_s] > 0.5),
+                        )
+                        for idx_s in idxs
+                    ]
+                    conts = [
+                        profile_sensors[idx_s].contours(
+                            cur,
+                            integ_s.n0,
+                            integ_s.tris,
+                            vertex_mask=p_vm_lvls[lvl][idx_s],
+                            exclude_raster_verts=None if p_ex_lvls[lvl][idx_s] is None else (p_ex_lvls[lvl][idx_s] > 0.5),
+                        )
+                        for idx_s in idxs
+                    ]
+                    integ_s.step(sigs, conts, options=opt_s)
+                d_lvl = integ_s.geometry() - ref_l
+                verts_by_lvl[lvl] = ref_l + d_lvl
+                d_prev_side = d_lvl
+            if snapshots_out is not None:
+                primary_ref.clear_cache()
+                fm_g = primary_ref.evaluate_quick_metrics(verts_by_lvl[-1], quads_by_lvl[-1])
+                snapshots_out.append(
+                    {
+                        "key": f"step_{2 + g_idx}_{g_name}",
+                        "label": f"{2 + g_idx}. + {g_name.replace('_', ' ').title()}",
+                        "view_name": g_name,
+                        "description": f"Added {g_name} profile strictly on unlocked side vertices (front + silhouette rim locked).",
+                        "verts_by_lvl": [v.copy() for v in verts_by_lvl],
+                        "front_metrics": dict(fm_g),
+                    }
+                )
 
         primary_ref.clear_cache()
         m_after_profiles = primary_ref.evaluate_quick_metrics(verts_by_lvl[-1], quads_by_lvl[-1])
@@ -1578,6 +1625,17 @@ def run_sequential_perspective_lock_sculpt(
 
         primary_ref.clear_cache()
         m_after_back = primary_ref.evaluate_quick_metrics(verts_by_lvl[-1], quads_by_lvl[-1])
+        if snapshots_out is not None:
+            snapshots_out.append(
+                {
+                    "key": f"step_{len(snapshots_out)}_back",
+                    "label": f"{len(snapshots_out)}. + Back (Rear)",
+                    "view_name": rear_sensors[0].name,
+                    "description": "Added rear back view strictly on unseen posterior vertices (front + rim frozen at 0.00 deg drift).",
+                    "verts_by_lvl": [v.copy() for v in verts_by_lvl],
+                    "front_metrics": dict(m_after_back),
+                }
+            )
 
     # Assemble final MultiresLevelResult chain + explicit lock audit!
     all_sensors = primary_sensors + profile_sensors + rear_sensors

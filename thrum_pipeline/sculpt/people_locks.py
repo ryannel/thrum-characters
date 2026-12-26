@@ -902,6 +902,7 @@ def solve_gnm_multires_sculpt(
     level_options: dict[int, LevelOptions] | None = None,
     normal_blur_sigma: float = 0.75,
     solve_mode: str = "sequential_lock",  # "sequential_lock" (front locks first!) | "joint"
+    snapshots_out: list[dict[str, Any]] | None = None,
     stage_a_steps: int = 130,
     allow_frozen_holdout: bool = False,
 ) -> MultiresSculptResult:
@@ -1290,6 +1291,7 @@ def solve_gnm_multires_sculpt(
             levels=levels,
             level_options=level_options,
             extra_constraints_fn=_people_extra_constraints if glr_obs else None,
+            snapshots_out=snapshots_out,
         )
     else:
         lvl_results = run_progressive_multires_sculpt(
@@ -1301,6 +1303,7 @@ def solve_gnm_multires_sculpt(
             levels=levels,
             level_options=level_options,
             extra_constraints_fn=_people_extra_constraints if glr_obs else None,
+            snapshots_out=snapshots_out,
         )
         lock_audit = {"mode": "joint"}
 

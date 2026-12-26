@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Thrum — Sculpt Inspector</title>
+  <title>Thrum — Sequential Sculpt Inspector</title>
   <link rel="icon" href="/mark.svg">
   <link rel="stylesheet" href="/sculpt.css">
 </head>
@@ -13,7 +13,7 @@
       <img src="/mark.svg" alt="" width="28" height="28">
       <div>
         <strong>THRUM</strong>
-        <span>Sculpt Inspector</span>
+        <span>Sequential Sculpt Inspector</span>
       </div>
     </div>
     <nav id="subjectNav" class="pill-row" aria-label="Subjects"></nav>
@@ -28,19 +28,27 @@
       <div id="viewNav" class="pill-row"></div>
     </div>
     <div class="strip-group stage-group">
-      <span class="strip-label">Sculpt Stage (What Each Angle Added)</span>
+      <span class="strip-label">Step Through Process</span>
+      <div class="step-arrows">
+        <button id="prevStepBtn" class="tool-btn" title="Previous sculpt step ([)">← Prev</button>
+        <button id="nextStepBtn" class="tool-btn" title="Next sculpt step (])">Next →</button>
+      </div>
       <div id="stageNav" class="pill-row"></div>
-      <label class="scrub-wrap" title="Blend smoothly between previous stage and selected stage">
+      <label class="scrub-wrap" title="Blend smoothly between previous step and selected step">
         <span>Blend</span>
         <input id="stageBlend" type="range" min="0" max="1" step="0.01" value="1">
         <output id="stageBlendOut">100%</output>
+      </label>
+      <label class="toggle-chip" title="Automatically switch reference angle to match each step">
+        <input id="autoAngleToggle" type="checkbox">
+        <span>Follow Angle</span>
       </label>
       <span id="stageDeltaBadge" class="badge muted">—</span>
     </div>
   </section>
 
   <main class="workspace">
-    <!-- Left: 2D Reference Pane -->
+    <!-- Left: 2D Reference & Diagnostic Plates -->
     <section class="pane ref-pane">
       <div class="pane-head">
         <div class="pane-title">
@@ -52,11 +60,13 @@
           <button data-channel="normal">Normals</button>
           <button data-channel="depth">Depth</button>
           <button data-channel="mask">Mask</button>
-          <button data-channel="plate">5-Panel Plate</button>
+          <button data-channel="plate">6-Panel Plate</button>
+          <button data-channel="detail_audit">Detail Audit</button>
         </div>
       </div>
-      <div class="ref-viewport">
+      <div id="refViewport" class="ref-viewport" title="Click image to toggle 2.2x zoom and move cursor to pan">
         <img id="refImage" alt="Reference image">
+        <div id="refZoomHint" class="zoom-hint">Click to zoom 2.2×</div>
         <div id="refEmpty" class="empty-msg" hidden>No map cached for this angle</div>
       </div>
       <div class="pane-foot">
@@ -73,9 +83,11 @@
         </div>
         <div id="sculptModeTabs" class="seg-tabs" role="tablist">
           <button data-mode="clay" class="active">Clay</button>
+          <button data-mode="gloss">Gloss Clay</button>
           <button data-mode="normal">Normals</button>
           <button data-mode="depth">Depth</button>
-          <button data-mode="delta">Stage Δ (mm)</button>
+          <button data-mode="delta">Step Δ (mm)</button>
+          <button data-mode="lock">Lock Mask</button>
         </div>
       </div>
       <div id="glContainer" class="gl-viewport">
@@ -85,23 +97,37 @@
           <div class="delta-bar"></div>
           <span>12+ mm</span>
         </div>
+        <div id="lockLegend" class="delta-legend" hidden>
+          <span style="color:#45d9a8">● Front-Locked (Frozen)</span>
+          <span style="color:#f0a830">● Unlocked (Free)</span>
+        </div>
         <div id="glStatus" class="gl-status">Loading…</div>
       </div>
       <div class="pane-foot gl-controls">
-        <button id="snapCamBtn" class="tool-btn" title="Snap 3D camera to exact reference angle (C)">Snap to Angle (C)</button>
-        <label class="toggle-chip"><input id="wireToggle" type="checkbox"><span>Wireframe</span></label>
-        <label id="gtToggleWrap" class="toggle-chip" hidden><input id="gtToggle" type="checkbox"><span>Ground Truth Ghost</span></label>
+        <button id="snapCamBtn" class="tool-btn" title="Snap 3D camera to exact reference angle (C)">Snap (C)</button>
+        <div id="regionFocusBtns" class="region-btns" aria-label="Focus Body Region">
+          <button class="tool-btn" data-region="full">Full</button>
+          <button class="tool-btn" data-region="head">Head</button>
+          <button class="tool-btn" data-region="bust">Bust</button>
+          <button class="tool-btn" data-region="knees">Knees</button>
+          <button class="tool-btn" data-region="back">Back</button>
+        </div>
+        <label class="toggle-chip"><input id="wireToggle" type="checkbox"><span>Wire</span></label>
+        <label id="l2ToggleWrap" class="toggle-chip" hidden title="Switch to final 508k-quad L2 master mesh (disables step morphing)">
+          <input id="l2Toggle" type="checkbox"><span>L2 508k</span>
+        </label>
+        <label id="gtToggleWrap" class="toggle-chip" hidden><input id="gtToggle" type="checkbox"><span>GT Ghost</span></label>
         <label class="light-slider" title="Rotate key raking light around the clay sculpt">
           <span>Light</span>
-          <input id="lightAngle" type="range" min="-180" max="180" step="1" value="35">
+          <input id="lightAngle" type="range" min="-180" max="180" step="1" value="38">
         </label>
       </div>
     </section>
 
-    <!-- Right: Diagnostics & Fit Scorecard -->
+    <!-- Right: Step-by-Step Timeline & Fit Diagnostics -->
     <aside class="pane diag-pane">
       <div class="pane-head">
-        <h2>Fit &amp; Match Diagnostics</h2>
+        <h2>Process &amp; Fit Diagnostics</h2>
         <span id="overallStatus" class="badge muted">—</span>
       </div>
       <div id="diagBody" class="diag-body">
