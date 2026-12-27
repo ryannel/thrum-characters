@@ -122,13 +122,18 @@
             </div>
           </div>
 
-          <!-- Always-Visible Locked DNA Snapshot -->
+          <!-- Always-Visible Locked DNA + Active Look Snapshot -->
           <div class="dna-summary-card">
             <div class="row-between">
               <span class="section-kicker">CHARACTER DNA (LOCKED)</span>
-              <button id="jumpToDnaBtn" class="link-btn">Edit →</button>
+              <button id="jumpToDnaBtn" class="link-btn">Edit DNA →</button>
             </div>
             <div id="dnaSummaryText" class="dna-summary-body"></div>
+            <div class="look-inline-row">
+              <span class="muted-xs">Look</span>
+              <select id="composeLookSelect" class="select-clean compact-select flex-1" aria-label="Active hair and wardrobe look"></select>
+              <button id="jumpToLooksBtn" class="link-btn">Edit →</button>
+            </div>
           </div>
 
           <!-- Prompt Box with clear Auto vs Custom communication -->
@@ -147,7 +152,7 @@
 
           <!-- Framing, Resolution & Seed -->
           <div class="composer-card">
-            <div class="two-col">
+            <div id="framingQualityRow" class="two-col">
               <div>
                 <span class="field-caption">Framing</span>
                 <div id="framingSeg" class="seg-group full-w">
@@ -155,7 +160,7 @@
                   <button data-framing="full_body" class="active">Full Body</button>
                 </div>
               </div>
-              <div>
+              <div id="composerQualityWrap">
                 <span class="field-caption">Resolution</span>
                 <select id="qualitySelect" class="select-clean full-w"></select>
               </div>
@@ -197,7 +202,7 @@
 
           <details id="poseDetails" class="accordion-card">
             <summary>
-              <span>Pose &amp; Camera Guide</span>
+              <span>Full-Body Pose &amp; Guide</span>
               <span id="poseSummaryChip" class="mini-badge">Forward-W</span>
             </summary>
             <div class="accordion-body">
@@ -206,8 +211,8 @@
                 <select id="poseSelect" class="select-clean full-w"></select>
               </label>
               <div class="row-between mt-6">
-                <label class="toggle-mini">
-                  <input id="usePoseGuideToggle" type="checkbox" checked>
+                <label class="toggle-mini" title="Attach the 3D MakeHuman silhouette guide to lock pose geometry">
+                  <input id="usePoseGuideToggle" type="checkbox">
                   <span>Attach 3D Guide</span>
                 </label>
                 <select id="guideStyleSelect" class="select-clean compact-select">
@@ -274,6 +279,13 @@
             <label class="field-stack"><span>Art Style</span><textarea data-dna="art_style" rows="2" class="textarea-clean"></textarea></label>
             <label class="field-stack"><span>Lighting</span><textarea data-dna="lighting" rows="2" class="textarea-clean"></textarea></label>
             <label class="field-stack"><span>Background</span><textarea data-dna="background" rows="2" class="textarea-clean"></textarea></label>
+          </div>
+
+          <div class="danger-zone-card">
+            <div class="row-between">
+              <span class="muted-xs">Remove this project and its rolls</span>
+              <button id="deleteProjectBtn" type="button" class="btn btn-sm btn-danger">Delete Character</button>
+            </div>
           </div>
         </div>
 
@@ -364,6 +376,13 @@
 
         <div class="rail-footer">
           <div id="wardrobeReadinessBox" class="readiness-inline" hidden></div>
+          <div class="row-between">
+            <span class="muted-xs">Shot Framing</span>
+            <div id="wardrobeFramingSeg" class="seg-group compact">
+              <button data-wframe="portrait">Portrait (Hair)</button>
+              <button data-wframe="full_body" class="active">Full Body (Outfit)</button>
+            </div>
+          </div>
           <div class="rail-footer-meta">
             <span id="wardrobeEngineSummary" class="muted-xs mono">Model · Seed</span>
             <span class="kbd-hint">⌘↵</span>
@@ -416,6 +435,7 @@
                 <span>Turnaround wearing your selected hair &amp; outfit</span>
               </button>
             </div>
+            <div id="coverageCompatHint" class="compat-hint" hidden></div>
           </div>
 
           <div class="composer-card">
@@ -592,7 +612,17 @@
             </div>
 
             <div class="turntable-foot">
-              <div class="orbit-pills" id="orbitPills"></div>
+              <div class="orbit-bar">
+                <div class="orbit-nav-group">
+                  <button id="orbitPrevBtn" class="btn btn-sm" title="Previous angle (←)">◀</button>
+                  <span id="orbitPosLabel" class="mono muted-xs">Front 0° · 1/8</span>
+                  <button id="orbitNextBtn" class="btn btn-sm" title="Next angle (→)">▶</button>
+                </div>
+                <div class="orbit-pitch-group">
+                  <button id="orbitAboveBtn" class="btn btn-sm">Above +28°</button>
+                  <button id="orbitBelowBtn" class="btn btn-sm">Below −22°</button>
+                </div>
+              </div>
               <div class="row-between gap-10">
                 <label class="slider-wrap">
                   <span>Guide Overlay</span>

@@ -20,7 +20,8 @@ const state = {
   projects: [],
   project: null,
   stage: 'explore', // explore | confirm | wardrobe | turnaround | handoff
-  framing: 'full_body', // portrait | full_body
+  framing: 'full_body', // portrait | full_body (Explore & Confirm)
+  wardrobeFraming: 'full_body', // portrait | full_body (Looks)
   quality: 'draft', // draft | confirm | master
   exploreFilter: 'all',
   compareMode: false,
@@ -324,6 +325,39 @@ function renderModelPopover() {
   appendGroup('Dry-Run / Testing', simulator, true);
 }
 
+function formatPresetLabel(tierKey, qInfo, framing) {
+  const tierName = tierKey === 'draft' ? 'Draft' : (tierKey === 'confirm' ? 'Confirm' : 'Master');
+  const dims = qInfo?.[framing];
+  if (Array.isArray(dims) && dims.length === 2) {
+    return `${tierName} (${dims[0]}×${dims[1]})`;
+  }
+  if (typeof dims === 'string' && qInfo?.image_size) {
+    return `${tierName} (${qInfo.image_size} · ${dims})`;
+  }
+  if (typeof dims === 'string') {
+    return `${tierName} (${dims})`;
+  }
+  return qInfo?.label || tierName;
+}
+
+function setGenerationButtonsReady(prov) {
+  const ready = Boolean(prov?.status?.ready);
+  const reason = ready ? '' : (prov?.status?.detail || `${prov?.name || 'Model'} is not ready yet`);
+  const genBtnIds = [
+    '#roll4Btn', '#roll2Btn', '#roll1Btn', '#emptyRoll4Btn', '#emptyRoll1Btn',
+    '#confirm2kBtn', '#confirm4kBtn',
+    '#rollLookBtn', '#rollLook2Btn',
+    '#runWave1Btn', '#runWave2Btn', '#runAll10Btn', '#rerollAngleBtn',
+  ];
+  for (const id of genBtnIds) {
+    const el = $(id);
+    if (!el) continue;
+    el.disabled = !ready;
+    if (!ready) el.title = reason;
+    else el.removeAttribute('title');
+  }
+}
+
 function renderContextualReadiness(prov) {
   const boxes = [$('#composerReadinessBox'), $('#wardrobeReadinessBox'), $('#turnReadinessBox')];
   if (!prov) {
@@ -463,6 +497,9 @@ function updateStageLayout() {
 
   $('#footerExploreBtns').hidden = stage !== 'explore';
   $('#footerConfirmBtns').hidden = stage !== 'confirm';
+  // Hide redundant Resolution dropdown on Stage 2 because the footer Confirm / Master buttons ARE the resolution choice
+  $('#composerQualityWrap').hidden = stage === 'confirm';
+  $('#framingQualityRow').classList.toggle('single-col', stage === 'confirm');
 
   // Main stage canvases
   $('#viewExplore').hidden = stage !== 'explore';
@@ -499,43 +536,80 @@ function renderHeaderAndRail() {
     dot.className = `status-dot ${prov.status?.ready ? 'ready' : 'warn'}`;
 
     renderContextualReadiness(prov);
+    setGenerationButtonsReady(prov);
 
     // Negative prompt badge
     $('#negModeBadge').textContent = prov.supports_negative_prompt ? 'Native' : 'Woven';
     $('#negModeBadge').className = `mini-badge ${prov.supports_negative_prompt ? 'ok' : ''}`;
 
-    // Quality dropdowns (both composer & turnaround)
-    for (const qSelId of ['#qualitySelect', '#turnQualitySelect']) {
-      const qSel = $(qSelId);
+    // Dynamic framing-aware Quality dropdowns (Explore uses state.framing, Turnaround is always full_body)
+    const populateQualitySel = (sel, framingForLabels) => {
       const prevQ = state.quality;
-      qSel.innerHTML = '';
+      sel.innerHTML = '';
       for (const [key, qInfo] of Object.entries(prov.quality_presets || {})) {
         const opt = document.createElement('option');
         opt.value = key;
-        opt.textContent = qInfo.label;
-        qSel.appendChild(opt);
+        opt.textContent = formatPresetLabel(key, qInfo, framingForLabels);
+        sel.appendChild(opt);
       }
-      qSel.value = prevQ in (prov.quality_presets || {}) ? prevQ : 'draft';
-    }
+      sel.value = prevQ in (prov.quality_presets || {}) ? prevQ : 'draft';
+    };
+    populateQualitySel($('#qualitySelect'), state.framing);
+    populateQualitySel($('#turnQualitySelect'), 'full_body');
 
-    const qLabel = prov.quality_presets?.[state.quality]?.label || state.quality;
+    // Dynamic Stage 2 Confirm & Master button labels matching actual provider dimensions
+    const confPreset = prov.quality_presets?.confirm;
+    const mastPreset = prov.quality_presets?.master;
+    $('#confirm2kBtn').textContent = `Render ${formatPresetLabel('confirm', confPreset, state.framing)}`;
+    $('#confirm4kBtn').textContent = formatPresetLabel('master', mastPreset, state.framing);
+
+    // Hide full-body Pose options when Portrait framing is selected
+    $('#poseDetails').hidden = state.framing === 'portrait';
+
+    // Stage 4 model compatibility notes for Bare Anatomy & Perception Maps
+    const compatEl = $('#coverageCompatHint');
+    if (compatEl) {
+      const showBareWarn = proj.active_coverage === 'unobstructed_anatomy' && (prov.id === 'nano_banana' || prov.id === 'openai_imagegen');
+      compatEl.hidden = !showBareWarn;
+      if (showBareWarn) {
+        compatEl.textContent = `${shortProv} typically refuses unobstructed anatomy. Choose Cobalt Pigment / Minimal Cover on cloud APIs, or use MiniMax H3.`;
+      }
+    }
+    $('#runMapsBtn').textContent = prov.id === 'mock_studio'
+      ? '3 · Normal & Depth Maps (Dry-Run)'
+      : '3 · Normal & Depth Maps (via Nano Banana)';
+
+    const qLabel = formatPresetLabel(state.quality, prov.quality_presets?.[state.quality], state.framing);
     const seedLabel = proj.seed_locked ? `🔒 ${proj.seed}` : '🎲 Random';
-    $('#footerEngineSummary').textContent = `${shortProv} · ${qLabel.split('(')[0].trim()} · ${seedLabel}`;
+    $('#footerEngineSummary').textContent = state.stage === 'confirm'
+      ? `${shortProv} · ${state.framing === 'portrait' ? 'Portrait' : 'Full Body'} · ${seedLabel}`
+      : `${shortProv} · ${qLabel} · ${seedLabel}`;
     $('#wardrobeEngineSummary').textContent = `${shortProv} · ${seedLabel}`;
     $('#turnEngineSummary').textContent = `${shortProv} · ${seedLabel}`;
   }
 
+  // Populate inline Active Look selector in Stage 1 DNA summary card
+  const composeLookSel = $('#composeLookSelect');
+  if (composeLookSel) {
+    composeLookSel.innerHTML = '';
+    for (const lk of proj.looks || []) {
+      const opt = document.createElement('option');
+      opt.value = lk.id;
+      opt.textContent = lk.name;
+      if (lk.id === proj.active_look_id) opt.selected = true;
+      composeLookSel.appendChild(opt);
+    }
+  }
+
   // Prompt label clarifies Auto DNA vs Custom Template
   $('#promptBoxLabel').textContent = proj.auto_compose
-    ? 'EXTRA DIRECTION (ADDED TO DNA)'
-    : 'FULL CUSTOM PROMPT (USES {{VARIABLES}})';
+    ? 'DIRECTION NOTES (+ DNA)'
+    : 'CUSTOM PROMPT ({{VARS}})';
 
-  // Locked DNA Snapshot Card (avoid stray commas if optional fields are blank)
+  // Locked DNA Snapshot Card (identity only; Look has its own clear inline picker below)
   const dna = proj.dna || {};
-  const activeLook = proj.looks.find((l) => l.id === proj.active_look_id) || proj.looks[0];
   const headerBits = [dna.name || proj.title, dna.age ? `${dna.age}y` : '', dna.height_cm ? `${dna.height_cm} cm` : ''].filter(Boolean).join(' · ');
-  const lookBit = activeLook ? `${activeLook.hair_color || dna.hair_color} · ${activeLook.name}` : (dna.outfit || '');
-  $('#dnaSummaryText').innerHTML = `<strong>${headerBits}</strong><div class="muted-xs">${dna.ancestry_complexion || ''}</div><div class="muted-xs">${lookBit}</div>`;
+  $('#dnaSummaryText').innerHTML = `<strong>${headerBits}</strong><div class="muted-xs">${dna.ancestry_complexion || ''}</div>`;
 
   // Stage-specific Identity/Source Anchor Cards
   const heroGen = getGen(proj.hero_front_id);
@@ -712,13 +786,13 @@ function renderExplore() {
     const isPicked = state.compareIds.includes(g.id);
     const card = document.createElement('div');
     card.className = `roll-card ${g.framing === 'portrait' ? 'is-portrait' : ''} ${isHero ? 'is-hero' : ''} ${isPicked ? 'compare-picked' : ''}`;
-    const provShort = g.provider === 'mock_studio' ? 'SIM' : (g.provider === 'minimax_h3' ? 'H3' : g.provider.replace('_', ' '));
+    const provShort = g.provider === 'mock_studio' ? 'DRY-RUN' : (g.provider === 'minimax_h3' ? 'H3' : g.provider.replace('_', ' '));
     card.innerHTML = `
       <div class="roll-thumb-wrap" data-inspect="${g.id}">
         <img src="${fileUrl(proj.id, g.image_relpath)}" alt="${g.stage} roll" loading="lazy">
         <div class="roll-hover-bar">
           ${isHero ? '<span class="hero-tag">★ HERO</span>' : '<span></span>'}
-          <button class="btn btn-sm btn-primary" data-to-confirm="${g.id}" title="Inspect & upscale to 2K/4K">Confirm 2K↗</button>
+          <button class="btn btn-sm btn-primary" data-to-confirm="${g.id}" title="Inspect & upscale at high resolution">High-Res ↗</button>
         </div>
       </div>
       <div class="roll-foot">
@@ -977,24 +1051,16 @@ function renderTurnaround() {
   const completedCount = Object.keys(slots).length;
   $('#turnProgressText').textContent = `${completedCount} / ${views.length} views ready`;
 
-  const orbitPills = $('#orbitPills');
-  orbitPills.innerHTML = '';
-  const orderedIds = [...state.bootstrap.orbit_ring, 'above', 'below'];
-  for (const vid of orderedIds) {
-    const v = views.find((x) => x.id === vid);
-    if (!v) continue;
-    const b = document.createElement('button');
-    b.className = `orbit-pill ${vid === state.activeTurnView ? 'active' : ''} ${slots[vid] ? 'done' : ''}`;
-    b.textContent = v.short_label;
-    b.addEventListener('click', () => {
-      state.activeTurnView = vid;
-      renderTurnaround();
-      if ($('#turnCompiledDetails').open) refreshTurnCompiledPrompt();
-    });
-    orbitPills.appendChild(b);
-  }
-
+  // Compact Turntable Orbit Bar (no redundant 10-pill cloud duplicating the 2x5 contact sheet)
+  const ring = state.bootstrap.orbit_ring || [];
   const curSpec = views.find((v) => v.id === state.activeTurnView) || views[0];
+  const ringIdx = ring.indexOf(curSpec.id);
+  $('#orbitPosLabel').textContent = ringIdx >= 0
+    ? `${curSpec.short_label} · ${ringIdx + 1}/${ring.length}`
+    : `${curSpec.short_label} · Pitch`;
+  $('#orbitAboveBtn').classList.toggle('btn-accent', curSpec.id === 'above');
+  $('#orbitBelowBtn').classList.toggle('btn-accent', curSpec.id === 'below');
+
   $('#turnActiveTitle').textContent = `${curSpec.label} · Wave ${curSpec.wave}`;
   const gid = slots[curSpec.id];
   const rec = gid ? getGen(gid) : null;
@@ -1042,8 +1108,9 @@ function renderTurnaround() {
     tile.className = `turn-tile ${v.id === state.activeTurnView ? 'active' : ''}`;
     let qcBadge = `<span class="qc-dot wait">W${v.wave}</span>`;
     if (vrec?.qc) {
-      const iouStr = Number(vrec.qc.aligned_iou).toFixed(2);
-      qcBadge = `<span class="qc-dot ${vrec.qc.passed ? 'pass' : 'warn'}" title="Silhouette IoU ${iouStr}">${vrec.qc.passed ? '✓' : '⚠'} ${iouStr}</span>`;
+      const iouNum = Number(vrec.qc.aligned_iou);
+      const iouShort = iouNum >= 0.995 ? '1.0' : iouNum.toFixed(2).replace(/^0/, '');
+      qcBadge = `<span class="qc-dot ${vrec.qc.passed ? 'pass' : 'warn'}" title="Silhouette IoU ${iouNum.toFixed(2)}">${vrec.qc.passed ? '✓' : '⚠'}${iouShort}</span>`;
     } else if (vrec) {
       qcBadge = '<span class="qc-dot pass">✓</span>';
     }
@@ -1321,7 +1388,7 @@ async function renderProvidersTab() {
       <div class="muted-xs" style="color:${p.status?.ready ? '#7ee787' : 'var(--warn)'}">${p.status?.detail || ''}</div>
       ${schemaFields ? `<div class="provider-settings-grid">${schemaFields}</div>` : ''}
       ${schemaFields ? `<div style="display:flex;gap:6px;justify-content:flex-end;">
-        ${p.id === 'minimax_h3' ? '<button class="btn btn-sm" data-test-h3>Test H3 Endpoint</button>' : ''}
+        ${p.id === 'minimax_h3' ? '<button class="btn btn-sm" data-goto-runpod-tab>Manage RunPod Pods →</button><button class="btn btn-sm" data-test-h3>Test Manual URL</button>' : ''}
         <button class="btn btn-sm btn-accent" data-save-prov="${p.id}">Save Settings</button>
       </div>` : ''}
     `;
@@ -1353,6 +1420,9 @@ async function renderProvidersTab() {
       await renderProvidersTab();
     });
   }
+
+  const gotoRp = $('[data-goto-runpod-tab]');
+  if (gotoRp) gotoRp.addEventListener('click', () => switchDrawerTab('runpod'));
 
   const testH3 = $('[data-test-h3]');
   if (testH3) {
@@ -1491,6 +1561,7 @@ function renderRunpodUI(ov) {
     row.className = `runpod-row ${isRunning ? 'is-running' : ''}`;
     const canStart = pod.actions.includes('start');
     const canStop = pod.actions.includes('stop');
+    const leaseSelMin = Number($('#rpLeaseSelect')?.value) || 60;
     const leaseNote = pod.remaining_min != null ? ` · Auto-stop in ${pod.remaining_min}m` : '';
     const sessionNote = isRunning ? ` · Up ${pod.elapsed_min}m (~$${pod.est_session_usd.toFixed(2)})` : '';
     row.innerHTML = `
@@ -1504,7 +1575,7 @@ function renderRunpodUI(ov) {
       </div>
       <div class="muted-xs">${pod.gpu} (${pod.gpu_memory_gb || '?'} GB) · ${pod.datacenter} · ${pod.disk_gb} GB disk${sessionNote}${leaseNote}</div>
       <div class="runpod-row-actions">
-        ${canStart ? `<button class="btn btn-sm btn-ok" data-rp-act="start" data-rp-id="${pod.id}">▶ Start (60m lease)</button>` : ''}
+        ${canStart ? `<button class="btn btn-sm btn-ok" data-rp-act="start" data-rp-id="${pod.id}">▶ Start (${leaseSelMin}m lease)</button>` : ''}
         ${isRunning ? `<button class="btn btn-sm btn-primary" data-rp-boot="${pod.id}">⚡ Bootstrap H3 + Connect</button>` : ''}
         ${isRunning && pod.ssh_ready ? `<button class="btn btn-sm btn-accent" data-rp-tunnel="${pod.id}">🔗 Connect Tunnel</button>` : ''}
         ${isRunning && pod.ssh_ready ? `<button class="btn btn-sm" data-rp-logs="${pod.id}">Logs</button>` : ''}
@@ -1593,7 +1664,31 @@ function bindEvents() {
     tab.addEventListener('click', () => switchRailTab(tab.dataset.rail));
   }
   $('#jumpToDnaBtn').addEventListener('click', () => switchRailTab('dna'));
+  $('#jumpToLooksBtn').addEventListener('click', () => switchStage('wardrobe'));
   $('#jumpToRefsBtn').addEventListener('click', () => switchRailTab('refs'));
+  $('#composeLookSelect').addEventListener('change', (e) => patchProject({ active_look_id: e.target.value }));
+  $('#deleteProjectBtn').addEventListener('click', async () => {
+    if (!state.project) return;
+    if (!window.confirm(`Delete "${state.project.title}" and all its rolls permanently?`)) return;
+    try {
+      const deadId = state.project.id;
+      await api(`/api/projects/${encodeURIComponent(deadId)}`, { method: 'DELETE' });
+      toast(`Deleted ${state.project.title}`);
+      await refreshProjectsList();
+      if (state.projects.length) {
+        await loadProject(state.projects[0].id);
+      } else {
+        const created = await api('/api/projects', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: 'New Character', preset_id: 'blank_slate' }),
+        });
+        await loadProject(created.id);
+      }
+    } catch (err) {
+      toast(err.message, 'err');
+    }
+  });
 
   // Unified Model Switcher Popover
   $('#modelSwitcherBtn').addEventListener('click', (e) => {
@@ -1618,7 +1713,10 @@ function bindEvents() {
   }
   $('#refreshRunpodBtn').addEventListener('click', () => refreshRunpodOverview());
   $('#rpGpuSelect').addEventListener('change', updateCostEstimate);
-  $('#rpLeaseSelect').addEventListener('change', updateCostEstimate);
+  $('#rpLeaseSelect').addEventListener('change', () => {
+    updateCostEstimate();
+    if (state.runpodOverview) renderRunpodUI(state.runpodOverview);
+  });
   $('#rpDiskInput').addEventListener('input', updateCostEstimate);
   $('#rpCloseLogsBtn').addEventListener('click', () => { $('#rpLogsWrap').hidden = true; });
   $('#rpUseH3NowBtn').addEventListener('click', async () => {
@@ -1694,7 +1792,14 @@ function bindEvents() {
     b.addEventListener('click', () => {
       state.framing = b.dataset.framing;
       for (const x of $$('#framingSeg button')) x.classList.toggle('active', x === b);
+      renderHeaderAndRail();
       if ($('#compiledDetails').open) refreshCompiledPrompt();
+    });
+  }
+  for (const b of $$('#wardrobeFramingSeg button')) {
+    b.addEventListener('click', () => {
+      state.wardrobeFraming = b.dataset.wframe;
+      for (const x of $$('#wardrobeFramingSeg button')) x.classList.toggle('active', x === b);
     });
   }
   const onQualityChange = (val) => {
@@ -1907,7 +2012,7 @@ function bindEvents() {
   });
   const rollWardrobe = (count) => runGeneration({
     stage: 'wardrobe',
-    framing: state.framing,
+    framing: state.wardrobeFraming,
     views: ['front'],
     count,
     quality_tier: state.quality === 'draft' ? 'confirm' : state.quality,
@@ -1936,6 +2041,12 @@ function bindEvents() {
     $('#guideOpacityOut').textContent = `${state.guideOpacity}%`;
     renderTurnaround();
   });
+
+  // Compact Turntable Orbit Bar buttons
+  $('#orbitPrevBtn').addEventListener('click', () => stepOrbit(-1));
+  $('#orbitNextBtn').addEventListener('click', () => stepOrbit(1));
+  $('#orbitAboveBtn').addEventListener('click', () => { state.activeTurnView = 'above'; renderTurnaround(); });
+  $('#orbitBelowBtn').addEventListener('click', () => { state.activeTurnView = 'below'; renderTurnaround(); });
 
   const tv = $('#turntableViewport');
   let orbitDrag = false;
@@ -2050,6 +2161,11 @@ function bindEvents() {
     }
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
       e.preventDefault();
+      const prov = getProviderMeta(state.project?.active_provider);
+      if (!prov?.status?.ready) {
+        toast(`${prov?.name || 'Selected model'} isn't ready yet — start its GPU or configure credentials first.`, 'err');
+        return;
+      }
       if (state.stage === 'explore') rollExplore(4);
       else if (state.stage === 'confirm') runConfirm('confirm');
       else if (state.stage === 'wardrobe') rollWardrobe(1);

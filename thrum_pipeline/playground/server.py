@@ -309,7 +309,7 @@ def resolve_reference_bindings(
         # Stages: explore | confirm | wardrobe
         if use_pose_guide and pose_preset == "makehuman_forward_w" and stage in ("explore", "confirm") and view_id in VIEW_BY_ID:
             gp = resolve_guide_path(view_id, guide_style=guide_style, provider_id=provider_id)
-            if gp and stage == "confirm":
+            if gp:
                 guide_used_name = gp.name
                 _add("pose_guide", "Front Pose Guide", gp)
 
