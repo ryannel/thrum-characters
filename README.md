@@ -1,3 +1,8 @@
+> [!IMPORTANT]
+> **This repository has moved and is now archived.**
+>
+> Active development continues in **`craft/`** at **[thrum-engine/thrum-world-builder](https://github.com/thrum-engine/thrum-world-builder)** (`https://github.com/thrum-engine/thrum-world-builder`). This archived repository preserves the full Git history, including the Dec-18 head POC (`a77f71c`) and full `proof/80-surface/` archives.
+
 # Thrum Characters
 
 I’m building [Thrum](https://github.com/ryannel/Thrum), a 3D game engine in Rust. [The vision](vision.md) is a shared pipeline for creating exceptionally detailed, editable game assets, from buildings and trees to dragons and people. Thrum is the primary target. The assets should be useful in any engine.
