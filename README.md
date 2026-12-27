@@ -36,6 +36,7 @@ See [vision.md](vision.md) for the full-body pipeline direction, asset-side phys
 
 The public checkout includes the tools, templates and viewer source. **The example captures and built characters are separate.** The localhost links below work after you build the corresponding characters and start the local server.
 
+- **Want to design a character interactively?** [Launch the Character Creation Playground](#character-creation-playground) to roll concepts, lock seeds, explore hair & wardrobe looks, generate the calibrated 10-point turnaround, and export a 3D sculpt package.
 - **Have a portrait?** Install the tools below and [plan a character](#create-a-character) for free. Running the capture plan uses paid services.
 - **Have saved captures?** [Rebuild offline](#rebuild-from-local-captures) without contacting the providers.
 - **Have a published character in your local viewer folder?** [Start the viewer](#inspect-the-characters) to inspect the rig.
@@ -51,6 +52,33 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 python thrum.py status
 ```
+
+## Character Creation Playground
+
+The **Character Creation Playground** is a local studio UI for designing characters rapidly—without wrestling ComfyUI node graphs—and preparing them cleanly for 3D reconstruction.
+
+```sh
+.venv/bin/python -m thrum_pipeline.playground
+```
+
+Open [http://127.0.0.1:5210](http://127.0.0.1:5210). The studio walks through five stages while keeping your **Character DNA** variables (`{{identity}}`, `{{face}}`, `{{marks}}`, `{{hair}}`, `{{outfit}}`, `{{pose}}`) and reference images wired automatically:
+
+1. **Explore**: Fast Midjourney-style `1×` / `2×` / `4×` draft rolls (Portrait or Full Body), one-click seed shuffle or lock, drag-and-drop reference images (`Face`, `Body`, `Outfit`, `Hair`, `Pose`, `Style`), and side-by-side 2-roll comparison.
+2. **Confirm**: High-res `2K` / `4K` (or `7.5 MP` H3) take with `1:1` pan/zoom inspection, crop presets (`Face`, `Eyes`, `Hands`, `Feet`), and **Lock as Hero Front**.
+3. **Wardrobe & Hair**: Save and render multiple named hair styles, hair colours, and outfits while keeping core facial and body identity locked.
+4. **10-Point Rotation**: Switch into hairless sculpt preparation (**Cobalt Privacy Pigment**, **Minimal Studio Cover**, or **Unobstructed Anatomy** for private R&D) or clothed turnarounds. Automatically wires Thrum's 10-view MakeHuman pose guides (`front`, `front_west`, `front_east`, `west`, `east`, `back_west`, `back_east`, `back`, `above`, `below`), runs **Wave 1 (4 cardinals) → Wave 2 (6 bracketed obliques & pitches)**, checks silhouette alignment IoU, lets you scrub 360° with a live Guide Overlay slider, and triggers Normal & Depth perception maps.
+5. **3D Handoff**: Exports an offline-replayable package (`views/`, `guides/`, `maps/`, `cameras.json`, `recipe.json`, `sculpt_package.json`) under `workspace/sculpt-ready/<id>/` ready for the Thrum sculpt solver and **Sculpt Inspector**.
+
+### Pluggable Providers & RunPod MiniMax H3
+
+Switch models anytime from the top-right **MODEL** switcher:
+
+- **Nano Banana 3** (`GEMINI_API_KEY` in `.env`) — 1K/2K/4K generation, multi-reference conditioning, and Normal/Depth perception maps.
+- **MiniMax H3 Image on RunPod** (`RUNPOD_API_KEY` in `.env`) — Click the top-right **RunPod** balance pill to monitor live prepaid balance, hourly burn vs. spend-rate limit, today's/30-day spend, pick an H3-capable GPU (`NVIDIA A40`, `L40S`, `A100 80GB`, `H100`, `H200`) with a live cost calculator and automatic `stopAt` safety lease, one-click bootstrap pinned ComfyUI + SHA-256-verified H3 weights over an encrypted SSH tunnel (`127.0.0.1:18188`), view live GPU logs, and stop or terminate cleanly when done.
+- **OpenAI ImageGen** (`OPENAI_API_KEY`) and **Custom HTTP / Serverless** (Flux, Qwen-Image, fal, RunPod Serverless, etc.).
+- **Studio Simulator (Offline / Free)** — Works with `THRUM_OFFLINE=1` at zero API cost using the real 10-view MakeHuman silhouettes.
+
+Projects and local receipts are stored under `workspace/playground/<id>/` (gitignored); reserved holdouts (`sanaa`, `lev`) are protected automatically.
 
 ## Create a character
 
@@ -153,6 +181,7 @@ With the character and study already available, run `python thrum.py hair mara -
 | `sources/<id>/` | Concept, capture receipts, original generated views, Tripo sculpts, landmark data and recipe. Private build inputs stay out of the web distribution |
 | `exports/<id>/review/` | Reference comparisons, coverage and checks linked to specific input and asset hashes |
 | `.agents/skills/thrum-face-review/` | A repeatable visual review for uncertain or contradictory evidence |
+| `thrum_pipeline/playground/` and `web/playground.*` | Character Creation Playground server, pluggable image providers, RunPod + MiniMax H3 GPU lifecycle/spend controller, 10-point turnaround prompt compiler, and 5-stage studio UI |
 | `pipeline/`, `web/`, `scripts/` and `tests/` | MIT implementation, real-time shaders, verification tools and regression tests |
 | `proof/` and `exports/checks/` | Development comparisons, acceptance images and machine-readable checks |
 

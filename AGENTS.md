@@ -45,5 +45,10 @@ repository root.
 | Scope | Command |
 | --- | --- |
 | Viewer and JavaScript | `npm test` |
+| Character Playground suite | `THRUM_OFFLINE=1 .venv/bin/python -m unittest tests/test_playground.py -v` |
 | Focused Python example | `THRUM_OFFLINE=1 .venv/bin/python -m unittest tests/test_fitting.py` |
 | Full Python unit suite | `THRUM_OFFLINE=1 .venv/bin/python -m unittest discover -s tests -p 'test_*.py'` |
+
+## Key references
+
+- `thrum_pipeline/playground/` & `web/playground.{html,css,js}` — Character Creation Playground (`python -m thrum_pipeline.playground`, `http://127.0.0.1:5210`). Pluggable providers (Nano Banana 3, MiniMax H3 via RunPod v2 + SSH tunnel, OpenAI ImageGen, Custom HTTP, offline Studio Simulator), persistent Character DNA & Looks, 10-point Wave 1→2 rotation prompt compiler, and 3D handoff export to `workspace/sculpt-ready/<id>/`. Stores projects and local RunPod SSH keys under gitignored `workspace/playground/`, enforces `sanaa`/`lev` holdout blocks, and sets a server-side `stopAt` safety lease on every rented RunPod GPU.
