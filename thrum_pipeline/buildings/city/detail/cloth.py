@@ -4,6 +4,13 @@ from math import sin, cos, pi, exp
 from .finish import patch
 
 
+def panel(u, v, q):
+    """Two cut faces share a continuous seam. Compress the cloth more near the edge."""
+    r = max(abs(u), abs(q))
+    k = (1.0 + (0.74 * v * r) ** 2) ** -0.5
+    return u * k, q * k
+
+
 def cushion(
     s, mat, pos, size, seed, power=5, roll=0, tilt=0, twist=0, pillow=False, piped=False
 ):
@@ -15,19 +22,32 @@ def cushion(
         t = (abs(u) ** power + abs(v) ** power + abs(q) ** power) ** (-1 / power)
         a, b, c = u * t, v * t, q * t
         if pillow:
-            # Fine radial creases fade into the centre. Pinched corners and a
-            # loose edge break the perfect rotational symmetry of a rigid box.
+            a, c = panel(u, v, q)
+            # Face area runs down smoothly to a pinched sewn perimeter. Local
+            # compression at the corners makes wrinkles run diagonally inward.
+            b = max(0, (1 - a * a) * (1 - c * c)) ** 0.45 * (1 if v > 0 else -1)
             ripple = sin(21 * c + 3 * a + seed) * sin(9 * c - 3 * a + seed)
             b *= (
                 1
-                + 0.132 * ripple * abs(a) ** 4
-                + 0.119 * sin(22 * a + 5 * b + seed) * abs(c) ** 5
+                + 0.105 * ripple * abs(a) ** 4
+                + 0.097 * sin(22 * a + 5 * b + seed) * abs(c) ** 5
             )
-            b += 0.07 * sin(2 * a + seed) + 0.098 * a * c
-            a *= 1 + 0.15 * abs(c) ** 5
-            c *= 1 + 0.19 * abs(a) ** 5
-            c += 0.057 * sin(2.16 * a + seed)
-            b -= 0.085 * exp(-6 * (a * a + c * c))
+            for dx, dz in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+                i, j = 1 - a * dx, 1 - c * dz
+                curl = i - (0.86 + 0.25 * sin(seed + dx + dz)) * j
+                b *= (
+                    1
+                    - 0.331 * exp(-107 * curl * curl - 2.7 * (i + j))
+                    + 0.08 * sin(41 * curl + seed) * exp(-1.82 * (i + j))
+                )
+            b += (
+                0.096 * sin(2 * a + seed)
+                + 0.118 * a * c
+                + 0.024 * sin(7 * a - 4 * c + seed)
+            )
+            a *= 0.913 + 0.124 * abs(c) ** 4
+            c *= 0.93 + 0.126 * abs(a) ** 4
+            c += 0.041 * sin(2.16 * a + seed) + 0.04 * max(0, -c) ** 3
         else:
             c *= 1 - 0.125 * exp(-3.85 * (a * a + b * b))
             b *= 1 - 0.082 * exp(-3.42 * (a * a + c * c))
@@ -43,15 +63,20 @@ def cushion(
             z + k,
         )
 
-    verts, faces, lookup = [], [], {}
+    verts, faces, lookup, tex = [], [], {}, []
+    printed = pillow and s.detail.textile and mat == "Plaid"
 
     def vert(v):
         if v not in lookup:
             lookup[v] = len(verts)
-            verts.append(point(*[u / n for u in v]))
+            local = [u / n for u in v]
+            verts.append(point(*local))
+            if printed:
+                a, c = panel(*local)
+                tex.append((0.5 + 0.493 * a, 0.5 + 0.493 * c))
         return lookup[v]
 
-    n = 16 if pillow else 10
+    n = 32 if pillow else 10
     for axis in range(3):
         for direction in (1, -1):
 
@@ -68,7 +93,9 @@ def cushion(
                         corner(i, j + 2),
                     )
                     faces.append(f if direction > 0 else f[::-1])
-    patch(s, mat, verts, None, faces, True)
+    patch(
+        s, "Textile" if printed else mat, verts, tex if printed else None, faces, True
+    )
     if piped or pillow:
         count = 84
         edges = []
@@ -146,7 +173,7 @@ def throw(s, x, y, z):
             h = (
                 z
                 + dz
-                + (1 - k) * rise
+                + (1 - k) * (rise + 0.018)
                 + 0.029 * t * t * sin(5 * f)
                 + 0.008 * t * t * sin(14 * f)
             )

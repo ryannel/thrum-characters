@@ -103,10 +103,12 @@ def collision_model(path):
     return hit
 
 
-def probes(box, timber, harbour=False):
+def probes(box, timber, harbour=False, joinery=None):
     """Test the clear panes plus bars and masonry on both sides of the opening."""
     x, z, w, h = box
     n = 2 if harbour else max(1, round(w / 0.546)) if timber else 3
+    if joinery:
+        n = joinery[0]
     lo = x - w / 2
     for i in range(n):
         u = lo + (i + 0.5) * w / n
@@ -117,6 +119,8 @@ def probes(box, timber, harbour=False):
             if timber
             else (0.125, 0.375, 0.625, 0.875)
         )
+        if joinery:
+            samples = [(j + 0.5) / joinery[1] for j in range(joinery[1])]
         for frac in samples:
             v = z + frac * h
             yield "glass", u, v
@@ -167,7 +171,9 @@ def audit(path, out=None):
                 raise ValueError(f"Opening differs from design in {lot['id']}")
             key = f"{lot['id']}.{level}.{i + 1}"
             before = len(defects)
-            for role, u, v in probes(box, timber, harbour):
+            for role, u, v in probes(
+                box, timber, harbour, lot.get("front", {}).get("joinery")
+            ):
                 node, mat, depth = hit(offset + u, v, role == "void")
                 counts[role] = counts.get(role, 0) + 1
                 if role == "glass":

@@ -13,10 +13,10 @@ def spine_section(width, angle=120):
     return radius, a, radius * (1 - cos(a))
 
 
-def model(s, frame, w, d, h, n, quality=1, angle=120):
+def model(s, frame, w, d, h, n, quality=1, angle=120, binding=None):
     """Local X crosses signatures, Y runs to fore edge, Z from tail to head.
 
-    quality 0 is shelf stock, 1 is exposed at arm's length and 2 is the study mesh.
+    quality -1 is tight shelf stock, 0 is window stock, 1 is exposed at arm's length and 2 is the study mesh.
     Each shares the circular section, physical boards, raised bands and curved paper.
     """
     if not (0.013 < w < 0.122 and 0.06 < d < 0.45 and 0.082 < h < 0.59):
@@ -27,6 +27,10 @@ def model(s, frame, w, d, h, n, quality=1, angle=120):
     corner = min(0.0019, board * 0.67)
     page = half - board - 0.00028
     radius, a, sag = spine_section(w, angle)
+    if quality == -1:
+        return shelved(s, frame, w, d, h, n, angle, binding)
+    material = "Bindings" if binding else "Spine"
+    stations = binding["ribs"] if binding else bands(n)
     nx = (6, 12, 26)[quality]
     rib = min(0.00286, w * 0.053)
     # Material near the caps is pared down and then rolled over.
@@ -55,7 +59,7 @@ def model(s, frame, w, d, h, n, quality=1, angle=120):
         detail = [(-1.23, 0), (-0.61, 0.897), (0.61, 0.897), (1.23, 0)]
     if quality == 0:
         detail = [(-1.37, 0), (0, 1), (1.37, 0)]
-    for station in bands(n):
+    for station in stations:
         half_band = min(0.00385, h * 0.0138)
         heights.extend(
             (h * station + offset * half_band, rib * t) for offset, t in detail
@@ -86,7 +90,7 @@ def model(s, frame, w, d, h, n, quality=1, angle=120):
             (
                 radius * sin(theta),
                 radius * (cos(a) - cos(theta)),
-                0.036 + 0.928 * unit,
+                0.5 + radius * sin(theta) / w if binding else 0.036 + 0.928 * unit,
                 theta,
                 bend,
             )
@@ -100,6 +104,9 @@ def model(s, frame, w, d, h, n, quality=1, angle=120):
     cols = len(contour)
 
     def stamp(u, t):
+        if binding:
+            left, right = binding["u"]
+            return (left + u * (right - left), 0.004 + 0.992 * t)
         return (
             (n % NX + MARGIN + (1 - 2 * MARGIN) * u) / NX,
             1 - (n // NX + 1 - MARGIN - t * (1 - 2 * MARGIN)) / NY,
@@ -114,7 +121,7 @@ def model(s, frame, w, d, h, n, quality=1, angle=120):
             if i + 1 < rows and j + 1 < cols:
                 k = i * cols + j
                 faces.append((k, k + 1, k + cols + 1, k + cols))
-    patch(s, "Spine", points, tex, faces, True)
+    patch(s, material, points, tex, faces, True)
 
     def mesh(material, coords, faces, uv=None, smooth=False):
         patch(s, material, [frame(*v) for v in coords], uv, faces, smooth)
@@ -144,7 +151,7 @@ def model(s, frame, w, d, h, n, quality=1, angle=120):
                 t = side * (half + 0.00008)
                 u = yy / d if side > 0 else 1 - yy / d
                 mesh(
-                    "Spine",
+                    material,
                     [
                         (t, yy - skin, 0),
                         (t, yy + skin, 0),
@@ -298,13 +305,67 @@ def model(s, frame, w, d, h, n, quality=1, angle=120):
         height=h,
         radius=radius,
         sag=sag,
-        stations=list(bands(n)),
+        stations=list(stations),
         rib=rib,
         angle=angle,
     )
 
 
-def standing(s, x, y, z, w, d, h, n, lean=0, quality=0, angle=120):
+def shelved(s, frame, w, d, h, n, angle, binding):
+    """Keep a convex silhouette and separate page block at a fraction of the close cost."""
+    radius, a, sag = spine_section(w, angle)
+    nseg = 6
+    curve = [
+        (radius * sin(t), radius * (cos(a) - cos(t)))
+        for t in (a * (2 * i / nseg - 1) for i in range(nseg + 1))
+    ]
+    points = []
+    tex = []
+    for i, (x, y) in enumerate(curve):
+        for end in (0, 1):
+            points.append(frame(x, y, end * h))
+            if binding:
+                lo, hi = binding["u"]
+                tex.append((lo + (hi - lo) * (x / w + 0.5), 0.004 + 0.992 * end))
+            else:
+                tex.append(
+                    (
+                        (n % NX + MARGIN + (1 - 2 * MARGIN) * i / nseg) / NX,
+                        1 - (n // NX + 1 - MARGIN - end * (1 - 2 * MARGIN)) / NY,
+                    )
+                )
+    patch(
+        s,
+        "Bindings" if binding else "Spine",
+        points,
+        tex,
+        [(i, i + 2, i + 3, i + 1) for i in range(0, nseg * 2, 2)],
+        True,
+    )
+    # The visible curved top and bottom are closed. The sides meet the spine shoulders.
+    for end in (0, 1):
+        z = h * end
+        loop = [frame(x, y, z) for x, y in curve] + [
+            frame(w / 2, d, z),
+            frame(-w / 2, d, z),
+        ]
+        patch(
+            s, "PageBlock", loop, None, [tuple(range(len(loop)))[:: 1 if end else -1]]
+        )
+    for sign in (-1, 1):
+        x = sign * w / 2
+        quad = [frame(x, y, z) for y, z in ((0, 0), (d, 0), (d, h), (0, h))]
+        patch(s, "Calfskin", quad, None, [(0, 1, 2, 3) if sign > 0 else (3, 2, 1, 0)])
+    patch(
+        s,
+        "PageBlock",
+        [frame(x, d, z) for x, z in ((w / 2, 0), (-w / 2, 0), (-w / 2, h), (w / 2, h))],
+        None,
+    )
+    return dict(angle=angle, sag=sag, radius=radius)
+
+
+def standing(s, x, y, z, w, d, h, n, lean=0, quality=0, angle=120, binding=None):
     """Seat the lower corner on the shelf and rotate rigidly about the depth axis."""
     phi = asin(lean / h)
     c, t = cos(phi), sin(phi)
@@ -316,7 +377,7 @@ def standing(s, x, y, z, w, d, h, n, lean=0, quality=0, angle=120):
             z + w * 0.5 * abs(t) + k * c - i * t,
         )
 
-    return model(s, frame, w, d, h, n, quality, angle)
+    return model(s, frame, w, d, h, n, quality, angle, binding)
 
 
 def lying(s, x, y, z, length, depth, height, yaw, n, quality=1):

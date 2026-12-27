@@ -7,6 +7,9 @@ from .plan import FLOOR
 
 def sash(s, x, z, width, height, index, exterior=True, blind=False):
     a = width / 2
+    columns, rows = (
+        s.plan.lot.get("front", {}).get("joinery", [3, 4]) if exterior else (3, 4)
+    )
     s.select("Sashes", 0.002)
     for sign in (-1, 1):
         s.box(
@@ -14,9 +17,9 @@ def sash(s, x, z, width, height, index, exterior=True, blind=False):
         )
     for h in (0.03, height * 0.5, height - 0.03):
         s.box("Ivory", x, 0.105, z + h, width, 0.098, 0.067)
-    for h in (0.25, 0.75):
+    for h in (0.25, 0.75) if rows == 4 else ():
         s.box("Ivory", x, 0.125, z + height * h, width - 0.08, 0.037, 0.021)
-    for i in (-1, 1):
+    for i in (-1, 1) if columns == 3 else (0,) if columns == 2 else ():
         s.box(
             "Ivory",
             x + i * width / 6,
@@ -262,7 +265,8 @@ def shop(s):
     s.select("Fillets")
     for h in (z - 0.517, z - 0.048):
         s.box("Brass", w / 2, -0.246, h, w - 0.966, 0.017, 0.016)
-    for u in (0.644, w - 0.644):
+    # A hanging lantern takes 0.91 m. Lower shop heads leave it in the entry path.
+    for u in (0.644, w - 0.644) if top >= 3.08 else ():
         s.rod("Gold", (u, -0.061, top - 0.36), (u, -0.425, top - 0.36), 0.022, 8)
         s.turned(
             "Iron",

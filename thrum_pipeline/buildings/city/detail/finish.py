@@ -1,6 +1,7 @@
 """Shared centimetre-scale surface treatments and explicit UVs in the Blender master."""
 
 from dataclasses import dataclass, field
+import json
 from pathlib import Path
 from mathutils import Vector
 from ...surfaces import MATERIALS
@@ -40,6 +41,8 @@ SPEC = {
     "Shade": ("d5bc8d", 0.91, 0, "Fabric041", (0.28, 0.28)),
     "CastIron": ("242320", 0.42, 0.51, None, (1, 1)),
     "Spine": ("ffffff", 0.49, 0.03, "Spine", None),
+    "Bindings": ("ffffff", 0.55, 0.03, "Bindings", None),
+    "Textile": ("ffffff", 0.84, 0, "Textile", None),
     "Deckle": ("ffffff", 0.78, 0, "Deckle", None),
     "Headband": ("bc9265", 0.65, 0.009, None, (1, 1)),
     "Backs": ("ffffff", 0.58, 0.025, "Backs", None),
@@ -53,11 +56,18 @@ for k in ("445364", "447568", "206987", "435922", "341075", "680640", "680827"):
 @dataclass
 class Finish:
     folder: Path
-    close_stock:bool=True
+    close_stock: bool = True
     polygons: dict = field(default_factory=dict)
     smooth: set = field(default_factory=set)
 
     def __post_init__(self):
+        manifest = json.loads((self.folder / "ready.json").read_text())
+        self.bindings = []
+        self.textile = "textile.json" in manifest["maps"]
+        if "bindings.json" in manifest["maps"]:
+            self.bindings = json.loads((self.folder / "bindings.json").read_text())[
+                "pieces"
+            ]
         for name, (color, rough, metal, *_) in SPEC.items():
             MATERIALS[name] = (color, rough, metal, None)
 
@@ -100,7 +110,7 @@ def surface(mat, folder):
         return
     tree = mat.node_tree
     bs = tree.nodes.get("Principled BSDF")
-    multi = bool(span) or stock == "Spine"
+    multi = bool(span) or stock in ("Spine", "Bindings", "Textile")
     tex = image_node(tree, folder, stock + ("_C" if multi else ""), (-1070, 190))
     if color != "ffffff":
         mix = tree.nodes.new("ShaderNodeMix")
@@ -134,6 +144,10 @@ def dress(s):
     import bpy
 
     for name in SPEC:
+        if (name == "Textile" and not s.detail.textile) or (
+            name == "Bindings" and not s.detail.bindings
+        ):
+            continue
         surface(bpy.data.materials[name], s.detail.folder)
     lining = {
         "Stucco": "Limewash",

@@ -55,6 +55,7 @@ repository root. For scripts inside `scripts/`, run `.venv/bin/python -P` so
 ## Key references
 
 - `thrum_pipeline/playground/` & `web/playground.{html,css,js}` — Character Creation Playground (`python -m thrum_pipeline.playground`, `http://127.0.0.1:5210`). Pluggable providers (Nano Banana 3, MiniMax H3 via RunPod v2 + SSH tunnel, OpenAI ImageGen, Custom HTTP, offline Studio Simulator), persistent Character DNA & Looks, 10-point Wave 1→2 rotation prompt compiler, and 3D handoff export to `workspace/sculpt-ready/<id>/`. Stores projects and local RunPod SSH keys under gitignored `workspace/playground/`, enforces `sanaa`/`lev` holdout blocks, and sets a server-side `stopAt` safety lease on every rented RunPod GPU.
+- [docs/handoff-mara-stage0.md](docs/handoff-mara-stage0.md) — **Active sculpt resume handoff:** Mara 10-view MakeHuman Stage 0 (`GNM v12` pure-quad Catmull-Clark on `MAIN`), current metrics, open items, exact resume commands, and ruled-out pitfalls.
 - [docs/sculpt-architecture.md](docs/sculpt-architecture.md) — shared sculpting backbone, people fork, and exit gates.
 - `proof/80-surface/` — Dec 18–20 connected surface solver (`pipeline/depth/shell/`), `recipe.json`, `HANDOFF.md`, and merge/patch forensics.
 - `proof/83-body/` — full-body local defect studies (`CHIN.md`, `ARM-OVERLAP.md`, `HAND-OUTLINE.md`).

@@ -1,0 +1,81 @@
+//! A level owns stationary solids. Each marked leaf can turn independently.
+
+use thrum::prelude::*;
+use crate::art;
+
+pub const SOLID: Layer = Layer::new("structure");
+
+#[derive(Actions)]
+pub struct Walk {
+    #[bind(Keys::WASD, Keys::ARROWS, Pad::LEFT_STICK, Touch::stick())]
+    go: Stick,
+    #[bind(Mouse::look(), Pad::RIGHT_STICK, Touch::look())]
+    #[aim(pitch = -80.0..=80.0)]
+    pub look: Aim,
+    #[bind(Key::E, Pad::WEST, Touch::button("Open"))]
+    open: Button,
+}
+
+#[derive(Component, Default)]
+pub struct Visitor {
+    vertical: Num,
+}
+
+pub fn building(scene: &mut Scene) {
+    scene.level(art::@ASSET@, SOLID);
+    scene.on_enter(hang);
+    scene.players().spawn(visitor).control(walk);
+    scene.rules((use_door, doors3d::step));
+}
+
+fn hang(level: Level3d, mut entities: Entities) {
+    let leaves: [(Mark, ModelAsset, f32, f32, f32); @N@] = [
+@LEAVES@
+    ];
+    for (mark, leaf, w, h, d) in leaves {
+        for pose in level.mark_poses(mark) {
+            entities.spawn((
+                pose,
+                Model::new(leaf),
+                Collider3d::cuboid(w, h, d).standing().on(SOLID),
+                Door3d::swings(),
+            ));
+        }
+    }
+}
+
+fn visitor(_joined: Joined, level: Level3d) -> impl Spawn + use<> {
+    (
+        Transform3d::from(level.mark(art::r#@MODULE@::START)),
+        Collider3d::capsule(0.255, 1.80).standing(),
+        Visitor::default(),
+    )
+}
+
+fn walk(
+    me: Entity,
+    person: &mut Visitor,
+    pose: &mut Transform3d,
+    shape: &Collider3d,
+    input: &Walk,
+    space: Space3d,
+    tick: Tick,
+) {
+    person.vertical -= tick.dt() * 14;
+    let velocity = input.look.walk(input.go) * num(1.8) + Vec3::UP * person.vertical;
+    let travel = space.move_shape(pose.position, shape, velocity * tick.dt()).except(me).on(SOLID);
+    pose.follow(&travel);
+    person.vertical = travel.slide(velocity).y;
+}
+
+fn use_door(people: Query<(&Player, &Transform3d)>, keys: Inputs<Walk>, mut doors: Doors3d) {
+    for (owner, pose) in &people {
+        let control = keys.of(*owner);
+        let eye = pose.position + Vec3::UP * num(1.59);
+        if control.open.pressed
+            && let Some((_, door)) = doors.ahead(eye, control.look.direction(), 1.85)
+        {
+            door.toggle(pose.position);
+        }
+    }
+}

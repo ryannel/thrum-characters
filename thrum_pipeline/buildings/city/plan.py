@@ -31,12 +31,20 @@ class Plan:
     def levels(self):
         # Shared vertical datums maintain a clear band between adjacent window heads.
         return [FLOOR] + [
-            round(min(z for _, z, _, _ in row) - 0.85, 3) for row in self.lot["floors"]
+            round(
+                min(z for _, z, _, _ in row)
+                - self.lot.get("front", {}).get("sill_m", 0.85),
+                3,
+            )
+            for row in self.lot["floors"]
         ]
 
     @property
     def height(self):
-        return round(max(z + h for _, z, _, h in self.lot["floors"][-1]) + 0.93, 3)
+        roof = round(max(z + h for _, z, _, h in self.lot["floors"][-1]) + 0.93, 3)
+        if "front" in self.lot:
+            return max(roof, round(self.levels[-1] + 2.68, 3))
+        return roof
 
     @property
     def extra(self):
@@ -118,6 +126,19 @@ class Plan:
         return result
 
     def validate(self):
+        profile = self.lot.get("front", {})
+        if (
+            not isinstance(profile, dict)
+            or set(profile) - {"joinery", "stacks", "sill_m"}
+            or type(profile.get("sill_m", 0.85)) not in (int, float)
+            or not 0.44 <= profile.get("sill_m", 0.85) <= 1.05
+            or type(profile.get("stacks", 1)) is not int
+            or profile.get("stacks", 1) not in (1, 2)
+            or profile.get("joinery", [3, 4])
+            not in [[x, y] for x in (1, 2, 3) for y in (2, 4)]
+            or any(type(i) is not int for i in profile.get("joinery", []))
+        ):
+            raise ValueError("Check front sash divisions or chimney count")
         if (
             not re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_-]{0,18}", self.id)
             or self.id == "Road"
@@ -177,7 +198,10 @@ class Plan:
             for row in self.lot["floors"]
         ):
             raise ValueError("Empty storey or invalid window")
-        if len(self.levels) not in (3, 4) or not 3.8 <= self.levels[1] <= 4.63:
+        if (
+            len(self.levels) not in (3, 4)
+            or not (3.50 if "sill_m" in profile else 3.8) <= self.levels[1] <= 4.63
+        ):
             raise ValueError("Expected three or four storeys and a tall shop")
         for i, row in enumerate(self.lot["floors"]):
             left = 0
@@ -229,6 +253,7 @@ def plans(survey, style, full=()):
             "corner",
             "left_corner",
             "extras",
+            "front",
         }:
             raise ValueError("Unknown style override")
         if any(type(art.get(k, False)) is not bool for k in ("corner", "left_corner")):

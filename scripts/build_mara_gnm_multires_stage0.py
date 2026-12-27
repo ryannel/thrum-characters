@@ -88,17 +88,34 @@ def _seat_eyeballs_flush(
     full_ref_yup: np.ndarray,
     skin_vidx: np.ndarray,
     skin_l0_bl: np.ndarray,
-    forward_offset_m: float = 0.0014,
+    sculpted_skin_bl: np.ndarray | None = None,
+    recess_behind_lid_m: float = 0.0012,
 ) -> np.ndarray:
-    """Rigidly reattach eyeballs to sculpted L0 orbital anchors and seat them snug behind eyelids."""
+    """Rigidly reattach eyeballs to sculpted orbital anchors and seat each apex flush behind the sculpted lid rim."""
     v_full_cur = full_ref_yup.copy()
     v_full_cur[skin_vidx] = blender_zup_to_gnm_yup_np(skin_l0_bl)
     v_full_cur = rigid_reattach_interior_parts(adapter, full_ref_yup, v_full_cur)
-    # Seat eyeballs slightly forward (+Z in Y-up) so zero dark hollow socket moat shows around the rim!
+    ref_skin_bl = sculpted_skin_bl if sculpted_skin_bl is not None else skin_l0_bl
     for eye_key in ("left_eye", "right_eye"):
-        if eye_key in adapter.vertex_groups:
-            em = adapter.vertex_groups[eye_key] > 0.5
-            v_full_cur[em, 2] += float(forward_offset_m)
+        if eye_key not in adapter.vertex_groups:
+            continue
+        em = adapter.vertex_groups[eye_key] > 0.5
+        e_bl = gnm_yup_to_blender_zup_np(v_full_cur[em])
+        cx, cy, cz = float(e_bl[:, 0].mean()), float(e_bl[:, 1].mean()), float(e_bl[:, 2].mean())
+        y_eye_front = float(e_bl[:, 1].min())  # frontmost apex in Blender Z-up (-Y is front)
+        # Measure nearby sculpted anterior eyelid margin around this eye
+        near = ref_skin_bl[
+            (np.abs(ref_skin_bl[:, 0] - cx) < 0.014)
+            & (np.abs(ref_skin_bl[:, 2] - cz) < 0.010)
+            & (ref_skin_bl[:, 1] < cy + 0.003)
+        ]
+        if len(near) >= 20:
+            y_lid_p50 = float(np.median(near[:, 1]))
+            # Desired frontmost eyeball apex sits `recess_behind_lid_m` behind median lid plane (+Y_bl = recessed)
+            target_front_y = y_lid_p50 + float(recess_behind_lid_m)
+            shift_y_bl = float(np.clip(target_front_y - y_eye_front, -0.0045, 0.0020))
+            # Blender -Y corresponds to glTF/Y-up +Z
+            v_full_cur[em, 2] -= shift_y_bl
     return v_full_cur
 
 
@@ -159,8 +176,8 @@ def relax_lbs_joint_creases(
     A_e = (D_e.T @ D_e).tocsr()
     deg = np.maximum(1.0, A_e.diagonal().astype(np.float64))
 
-    # 1. Elbow-crook crease (`_arm` x `_elbow/_forearm`) — strong bend needs 36 Taubin iterations
-    u_ids = [i for i, jn in enumerate(adapter.deform_joint_names) if jn.endswith("_arm")]
+    # 1. Elbow-crook crease (`*_arm*` incl. `*_arm_twist_*` x `*_elbow*`) — fixes 0-vert miss!
+    u_ids = [i for i, jn in enumerate(adapter.deform_joint_names) if ("_arm" in jn and "elbow" not in jn)]
     e_ids = [i for i, jn in enumerate(adapter.deform_joint_names) if "_elbow" in jn or "_forearm" in jn]
     w_elb = np.zeros(len(v), dtype=np.float64)
     if u_ids and e_ids:
@@ -176,22 +193,67 @@ def relax_lbs_joint_creases(
         wu = adapter.deform_weights_88[skin_vidx][:, u_ids].sum(axis=1).astype(np.float64)
         w_ax = smooth_ramp(0.04, 0.22, 4.0 * ws * wu)
 
-    # 3. Sharp inframammary crease fold on front chest (torso z_frac 0.63..0.73, |x|<0.16, sharp edge_cos < 0.72)
+    # 3. Sharp acute folds on elbows, armpits, and inframammary chest crease
     vn = compute_vertex_normals(v, q0)
     ecos = np.einsum("ij,ij->i", vn[a], vn[b])
     v_sharp = np.zeros(len(v), dtype=np.float64)
-    np.maximum.at(v_sharp, a, smooth_ramp(0.82, 0.45, ecos))
-    np.maximum.at(v_sharp, b, smooth_ramp(0.82, 0.45, ecos))
+    np.maximum.at(v_sharp, a, smooth_ramp(0.84, 0.45, ecos))
+    np.maximum.at(v_sharp, b, smooth_ramp(0.84, 0.45, ecos))
     z_min, z_max = float(v[:, 2].min()), float(v[:, 2].max())
     zf = (v[:, 2] - z_min) / max(0.3, z_max - z_min)
     y_mid = float(np.median(v[:, 1]))
-    bust_band = (zf >= 0.62) & (zf <= 0.75) & (np.abs(v[:, 0]) < 0.17) & (v[:, 1] < y_mid)
-    w_bust = feather_protection_mask(v_sharp * bust_band.astype(np.float64), q0, rings=2, decay=0.70)
+    bust_band = (zf >= 0.62) & (zf <= 0.76) & (np.abs(v[:, 0]) < 0.18) & (v[:, 1] < y_mid + 0.02)
+    w_bust = feather_protection_mask(v_sharp * bust_band.astype(np.float64), q0, rings=3, decay=0.75)
 
-    w_tot = np.clip(np.maximum.reduce([w_elb, 0.95 * w_ax, 0.65 * w_bust]), 0.0, 1.0)
-    for _ in range(36):
+    # First run 24 Laplacian passes on the steepest inner-elbow & armpit LBS pinch vertices
+    # (opens baked 80-deg LBS folds cleanly before Taubin fairing!)
+    w_pinch = np.clip(np.maximum(w_elb, w_ax) * feather_protection_mask(v_sharp, q0, rings=3, decay=0.78), 0.0, 1.0)
+    for _ in range(24):
+        v = v - (0.40 * w_pinch)[:, None] * ((A_e @ v) / deg[:, None])
+
+    w_tot = np.clip(np.maximum.reduce([w_elb, 0.95 * w_ax, 0.85 * w_bust]), 0.0, 1.0)
+    for _ in range(42):
         v = v - (0.45 * w_tot)[:, None] * ((A_e @ v) / deg[:, None])
         v = v + (0.47 * w_tot)[:, None] * ((A_e @ v) / deg[:, None])
+    return v
+
+
+def polish_localized_creases(
+    v_bl: np.ndarray,
+    quads: np.ndarray,
+    *,
+    cavity_mask: np.ndarray,
+    elbow_axilla_mask: np.ndarray,
+    bust_crease_mask: np.ndarray,
+    hand_mask: np.ndarray,
+    iters: int = 5,
+) -> np.ndarray:
+    """Unfold acute concave V-creases (elbows, armpits, inframammary, finger webs) & polish cavity collars."""
+    v = v_bl.copy()
+    a, b, D = edge_incidence(quads, len(v))
+    A = (D.T @ D).tocsr()
+    deg = np.maximum(1.0, A.diagonal().astype(np.float64))
+    vn = compute_vertex_normals(v, quads)
+    ecos = np.einsum("ij,ij->i", vn[a], vn[b])
+    v_acute = np.zeros(len(v), dtype=np.float64)
+    np.maximum.at(v_acute, a, smooth_ramp(0.86, 0.45, ecos))
+    np.maximum.at(v_acute, b, smooth_ramp(0.86, 0.45, ecos))
+
+    # 1. Targeted Laplacian unfolding strictly on acute 140-deg concave folds in elbows, armpits, & under-bust
+    #    (Taubin alone preserves sharp creases; localized Laplacian opens V-folds without touching smooth skin!)
+    crease_env = np.clip(np.maximum(elbow_axilla_mask, 0.85 * bust_crease_mask), 0.0, 1.0)
+    w_unfold = feather_protection_mask(crease_env * v_acute, quads, rings=3, decay=0.78)
+    for _ in range(max(6, iters * 3)):
+        v = v - (0.38 * w_unfold)[:, None] * ((A @ v) / deg[:, None])
+
+    # 2. Gentle volume-preserving Taubin polish on narrow cavity collars & inter-finger webs
+    cav_collar = feather_protection_mask((cavity_mask > 0.5).astype(np.float64), quads, rings=2, decay=0.70)
+    cav_collar = cav_collar * (1.0 - (cavity_mask > 0.5).astype(np.float64))
+    web_zone = feather_protection_mask(hand_mask * v_acute, quads, rings=2, decay=0.68)
+    w_t = np.clip(np.maximum.reduce([0.45 * cav_collar, 0.70 * web_zone, 0.65 * w_unfold]), 0.0, 1.0)
+    for _ in range(iters):
+        v = v - (0.42 * w_t)[:, None] * ((A @ v) / deg[:, None])
+        v = v + (0.44 * w_t)[:, None] * ((A @ v) / deg[:, None])
     return v
 
 
@@ -376,10 +438,10 @@ def build_wide_appendage_ray_mask(
     q0: np.ndarray,
     groups: dict[str, np.ndarray],
 ) -> np.ndarray:
-    """Build a wide, ultra-smooth `[0, 1]` camera-ray blend mask for hands, ears, and feet.
+    """Build a C2-smooth `[0, 1]` camera-ray blend mask strictly for hands, feet, and ears.
 
-    Ramps smoothly across 15-20 cm of forearm, 10 cm of shin, and 6 rings around the ear root
-    so there is ZERO wrist cuff, ZERO ankle step, and ZERO ear-root seam!
+    Starts at mid-forearm (`t=0.35..0.95`, strictly zero across the entire upper arm & elbow!)
+    so there is ZERO step discontinuity at the elbow and ZERO wrist cuff!
     """
     n = len(v_bl)
     w_arm_hand = np.zeros(n, dtype=np.float64)
@@ -396,8 +458,8 @@ def build_wide_appendage_ray_mask(
         u = axis_fa / L
         sel = fa | hd
         t = ((v_bl[sel] - p_elbow[None, :]) @ u) / L
-        # Wide smooth ramp from mid-forearm (t=0.25) all the way to wrist (t=0.95) -> ZERO wrist cuff!
-        w_arm_hand[sel] = np.maximum(w_arm_hand[sel], smooth_ramp(0.25, 0.95, t))
+        # Strictly 0.0 across upper arm & elbow (`t <= 0.35`), smooth ramp mid-forearm -> wrist (`0.35..0.95`)!
+        w_arm_hand[sel] = np.maximum(w_arm_hand[sel], smooth_ramp(0.35, 0.95, t))
 
     z_min, z_max = float(v_bl[:, 2].min()), float(v_bl[:, 2].max())
     zf = (v_bl[:, 2] - z_min) / max(0.3, z_max - z_min)
@@ -473,7 +535,7 @@ def main() -> None:
         normal_weight=1.0,
         contour_weight=1.0,
         depth_weight=0.0,
-        z_tol_m=0.0055,
+        z_tol_m=0.016,
     )
     m0 = front_sensor.evaluate_quick_metrics(v0_bl, q0)
     print(f"[00_base_l0]     metrics={m0}", flush=True)
@@ -517,57 +579,71 @@ def main() -> None:
     export_clay_glb(v_aligned, q0, args.trace_dir / "01_inplane_l0.glb", adapter=adapter, v_full_eyes_yup=v_eyes_1)
 
     # 5. Substeps 02..04: Progressive Catmull-Clark L0 -> L1 -> L2 Front Normal Stamping
-    # Keep ALL exterior vertices (`cavity_mask <= 0.5`) at FULL freedom = 1.0 (zero pin wall on lip/nostril rim!)
-    # and feather ONLY the observation data weight (`sculpt_obs`) smoothly into the interior cavities!
-    guard_obs = feather_protection_mask(cavity_mask, q0, rings=3, decay=0.72)
-    sculpt_free = np.where(cavity_mask > 0.5, 0.0, 1.0).astype(np.float64)
-    sculpt_obs = np.clip(observe_mask * (1.0 - 0.90 * guard_obs), 0.0, 1.0)
+    # Smoothly feather cavity protection over 3 rings (`guard_l0`) so lip slits, nostrils, and
+    # eyelids NEVER develop a hard 0->1 zipper edge, while keeping ALL exterior skin at 1.0!
+    guard_l0 = feather_protection_mask(cavity_mask, q0, rings=3, decay=0.72)
+    sculpt_free = np.clip(1.0 - guard_l0, 0.0, 1.0)
+    sculpt_obs = np.clip(observe_mask * (1.0 - 0.90 * guard_l0), 0.0, 1.0)
 
-    # Wide, ultra-smooth camera-ray blend mask across forearm->hand, shin->foot, and ear root -> ZERO wrist cuffs!
+    # Also build elbow/armpit blend mask (including `*_arm_twist_*`!) for localized crease polish on L0..L2
+    u_ids = [i for i, jn in enumerate(adapter.deform_joint_names) if ("_arm" in jn and "elbow" not in jn)]
+    e_ids = [i for i, jn in enumerate(adapter.deform_joint_names) if "_elbow" in jn or "_forearm" in jn]
+    s_ids = [i for i, jn in enumerate(adapter.deform_joint_names) if ("spine" in jn or "shoulder" in jn)]
+    wu = adapter.deform_weights_88[skin_vidx][:, u_ids].sum(axis=1).astype(np.float64) if u_ids else np.zeros(len(v0_bl))
+    we = adapter.deform_weights_88[skin_vidx][:, e_ids].sum(axis=1).astype(np.float64) if e_ids else np.zeros(len(v0_bl))
+    ws_j = adapter.deform_weights_88[skin_vidx][:, s_ids].sum(axis=1).astype(np.float64) if s_ids else np.zeros(len(v0_bl))
+    elbow_axilla_l0 = np.clip(
+        np.maximum(smooth_ramp(0.03, 0.20, 4.0 * wu * we), smooth_ramp(0.04, 0.22, 4.0 * ws_j * wu)),
+        0.0,
+        1.0,
+    )
+
+    # C2-smooth camera-ray blend mask strictly across mid-forearm->hand, shin->foot, and ear root (zero elbow seam!)
     ray_blend_l0 = build_wide_appendage_ray_mask(v_aligned, q0, groups)
 
     level_opts = {
         0: LevelOptions(
-            steps=10,
-            carrier_scale_m=0.016,
-            radius=0.12,
-            stiff=0.22,
-            photo=1.45,
+            steps=14,
+            carrier_scale_m=0.017,
+            radius=0.18,
+            stiff=0.20,
+            photo=1.50,
             range_gain=0.0,
-            edge_gain=0.02,
-            retention=0.075,
-            rate=0.65,
-            limit_m=0.015,
+            edge_gain=0.018,
+            retention=0.030,
+            rate=0.66,
+            limit_m=0.065,
             foldover_threshold=0.38,
         ),
         1: LevelOptions(
             steps=9,
             carrier_scale_m=0.009,
-            radius=0.09,
-            stiff=0.18,
-            photo=1.48,
+            radius=0.11,
+            stiff=0.17,
+            photo=1.50,
             range_gain=0.0,
             edge_gain=0.0,
-            retention=0.055,
-            rate=0.63,
-            limit_m=0.005,
+            retention=0.035,
+            rate=0.64,
+            limit_m=0.008,
             foldover_threshold=0.40,
         ),
         2: LevelOptions(
             steps=6,
             carrier_scale_m=0.006,
-            radius=0.07,
-            stiff=0.18,
-            photo=1.48,
+            radius=0.08,
+            stiff=0.17,
+            photo=1.50,
             range_gain=0.0,
             edge_gain=0.0,
-            retention=0.05,
+            retention=0.035,
             rate=0.60,
-            limit_m=0.0020,
+            limit_m=0.0025,
             foldover_threshold=0.42,
         ),
     }
 
+    # 5. Substeps 02..04: Progressive Catmull-Clark L0 -> L1 -> L2 with ZERO elbow-tube shrinking!
     lvl_results = run_progressive_multires_sculpt(
         v_aligned,
         q0,
@@ -583,11 +659,28 @@ def main() -> None:
         ray_blend_mask=ray_blend_l0,
     )
 
-    # Seat eyeballs flush behind sculpted L0 eyelids + enforce clean eyeball globe clearance across L0..L2
-    v_full_eyes = _seat_eyeballs_flush(adapter, full_ref_yup, skin_vidx, lvl_results[0].vertices, forward_offset_m=0.0014)
+    # Seat eyeballs flush behind the FINAL sculpted eyelid rim (eliminates dark 4mm eye moat!)
+    v_full_eyes = _seat_eyeballs_flush(
+        adapter, full_ref_yup, skin_vidx, lvl_results[0].vertices,
+        sculpted_skin_bl=lvl_results[-1].vertices, recess_behind_lid_m=0.0012,
+    )
+
+    # Bust/inframammary crease band mask (for localized acute-fold unfolding only)
+    z0_a, z1_a = float(v_aligned[:, 2].min()), float(v_aligned[:, 2].max())
+    zf_a = (v_aligned[:, 2] - z0_a) / max(0.3, z1_a - z0_a)
+    y_mid_a = float(np.median(v_aligned[:, 1]))
+    bust_crease_l0 = (
+        smooth_ramp(0.61, 0.65, zf_a)
+        * smooth_ramp(0.75, 0.71, zf_a)
+        * smooth_ramp(0.19, 0.14, np.abs(v_aligned[:, 0]))
+        * smooth_ramp(y_mid_a + 0.02, y_mid_a - 0.02, v_aligned[:, 1])
+    )
 
     cav_cur = cavity_mask.copy()
     ext_cur = skin_ext.copy()
+    elax_cur = elbow_axilla_l0.copy()
+    bust_cur = bust_crease_l0.copy()
+    hd_cur = hand_m.copy()
     v_ref_cur = v_aligned.copy()
     q_cur = q0
     final_glb = args.trace_dir / "00_base_l0.glb"
@@ -596,11 +689,23 @@ def main() -> None:
             op_m, q_cur = catmull_clark_operator(len(cav_cur), q_cur, smooth=False)
             cav_cur = op_m @ cav_cur
             ext_cur = op_m @ ext_cur
+            elax_cur = op_m @ elax_cur
+            bust_cur = op_m @ bust_cur
+            hd_cur = op_m @ hd_cur
             op_v, _ = catmull_clark_operator(len(v_ref_cur), lvl_results[r.level - 1].quads, smooth=True)
             v_ref_cur = op_v @ lvl_results[r.level - 1].vertices
         v_clean = follow_frozen_cavities(v_ref_cur, r.vertices, r.quads, cav_cur > 0.5)
+        v_clean = polish_localized_creases(
+            v_clean,
+            r.quads,
+            cavity_mask=cav_cur,
+            elbow_axilla_mask=elax_cur,
+            bust_crease_mask=bust_cur,
+            hand_mask=hd_cur,
+            iters=6 if r.level == args.levels else 4,
+        )
         v_clean, n_push = enforce_eyeball_clearance(
-            v_clean, groups, v_full_eyes, adapter, skin_exterior_mask=ext_cur, clearance_m=0.0004
+            v_clean, groups, v_full_eyes, adapter, skin_exterior_mask=ext_cur, clearance_m=0.0005
         )
         r.vertices = v_clean
         step_name = f"0{2 + r.level}_sculpt_l{r.level}.glb"

@@ -18,6 +18,10 @@ def row(s, a, b, y, z, rng, detail=False):
         previous = kind % 32
         h = rng.uniform(0.194, 0.301)
         w = rng.triangular(0.022, 0.061, 0.041)
+        catalog = s.detail.bindings
+        binding = catalog[kind % len(catalog)] if catalog and kind % 5 != 1 else None
+        if binding:
+            w = max(0.021, min(0.071, h * binding["ratio"]))
         depth = rng.uniform(0.154, 0.204) if not detail else rng.uniform(0.14, 0.164)
         count = rng.choice([1, 1, 1, 1, 1, 1, 2, 2, 3])
         for j in range(count):
@@ -38,8 +42,9 @@ def row(s, a, b, y, z, rng, detail=False):
                 h + rng.uniform(-0.002, 0.002),
                 edition,
                 lean,
-                1 if detail else 0,
+                int(detail) - (0 if s.detail.close_stock else 1),
                 angle=rng.uniform(102, 122),
+                binding=binding,
             )
             x += w + rng.uniform(0.00086, 0.0031) + lean
 

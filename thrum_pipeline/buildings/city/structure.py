@@ -119,7 +119,10 @@ def roof(s):
         (w - 0.01, d / 2, h + rise + 0.11),
         0.134,
     )
-    for j in range(1 + int(p.lot["finish"] in ("Brick", "Bath"))):
+    stacks = p.lot.get("front", {}).get(
+        "stacks", 1 + int(p.lot["finish"] in ("Brick", "Bath"))
+    )
+    for j in range(stacks):
         cx = 0.39 if j == 0 else w - 0.39
         y = d * 0.46
         top = h + rise + 0.94 + j * 0.17
