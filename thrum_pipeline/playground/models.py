@@ -326,29 +326,29 @@ REFERENCE_ROLES: tuple[str, ...] = (
 
 @dataclass
 class CharacterDNA:
-    name: str = "New Character"
-    age: str = "29"
-    gender_presentation: str = "adult woman"
+    name: str = ""
+    age: str = ""
+    gender_presentation: str = ""
     frame: str = "female"  # female | male (for Thrum recipe.json)
-    height_cm: int = 171
-    ancestry_complexion: str = "warm rich brown skin with subtle natural tonal variation"
-    build: str = "athletic, sturdy natural proportions with defined shoulders and realistic soft tissue"
-    face_structure: str = "heart-shaped face, wide defined cheekbones, subtle natural left-right asymmetry"
-    eyes: str = "intense amber-brown eyes, strong natural arched dark brows, lifelike wet corneas"
-    nose_lips: str = "broad rounded nose with slight upturn, full sculpted lips gently closed in calm neutral expression"
-    distinctive_marks: str = "scattered small freckles across nose and cheeks, natural skin pores, unretouched imperfections"
-    hair_style: str = "layered dark curly bob with a left side part, loose tousled curls sweeping to the jaw"
-    hair_color: str = "deep mahogany with a few fine copper-lit curls at the hairline"
-    facial_hair: str = "none"
-    outfit: str = "worn petrol teal technical flight suit with a vermilion red inner collar over a black base layer"
-    footwear: str = "scuffed dark charcoal utility boots"
-    accessories: str = "none, no jewelry or glasses"
-    art_style: str = "unretouched photorealistic live-action casting photograph, tack sharp, true skin pores and fabric weave"
-    lighting: str = "broad flat shadowless cross-polarized neutral diffuse studio lighting from every direction, no rim light or cast shadows"
+    height_cm: int = 170
+    ancestry_complexion: str = ""
+    build: str = ""
+    face_structure: str = ""
+    eyes: str = ""
+    nose_lips: str = ""
+    distinctive_marks: str = ""
+    hair_style: str = ""
+    hair_color: str = ""
+    facial_hair: str = ""
+    outfit: str = ""
+    footwear: str = ""
+    accessories: str = ""
+    art_style: str = "unretouched photorealistic studio casting photograph, tack sharp, true skin pores and natural texture"
+    lighting: str = "broad flat shadowless cross-polarized neutral diffuse studio lighting, no rim light or cast shadows"
     background: str = "pure solid white (#FFFFFF) seamless studio sweep, no floor line, no text or labels"
     default_negative: str = (
-        "airbrushed skin, beauty filter, glam retouching, waxy plastic render, 3D CGI gloss, dramatic rim light, "
-        "hard cast shadows, cropped limbs, extra fingers, fused webbed fingers, multiple people, text, watermark, logo, frame"
+        "airbrushed skin, beauty filter, waxy CGI render, dramatic rim light, hard cast shadows, "
+        "cropped limbs, extra fingers, fused webbed fingers, multiple people, text, watermark, logo, frame"
     )
 
     def to_dict(self) -> dict[str, Any]:
@@ -530,9 +530,39 @@ class CharacterProject:
 
 
 STARTER_PRESETS: dict[str, dict[str, Any]] = {
-    "mara_inspired": {
-        "label": "Mara-Style Hero (Athletic / Curly Bob / Flight Suit)",
+    "blank_slate": {
+        "label": "Blank Slate (Start from scratch)",
+        "prompt": "",
         "dna": CharacterDNA().to_dict(),
+        "looks": [],
+    },
+    "mara_inspired": {
+        "label": "Template · Athletic Flight-Suit Hero (Mara-style)",
+        "prompt": (
+            "29-year-old Afro-Brazilian woman, athletic natural proportions, warm rich brown skin with small freckles "
+            "across nose and cheeks, strong arched natural brows, amber-brown eyes, full sculpted lips, layered deep mahogany "
+            "curly bob with a left side part. Wearing a worn petrol teal technical flight suit with a vermilion inner collar "
+            "over a black wetsuit and scuffed charcoal utility boots."
+        ),
+        "dna": CharacterDNA(
+            name="Mara",
+            age="29",
+            gender_presentation="adult woman",
+            frame="female",
+            height_cm=171,
+            ancestry_complexion="warm rich brown skin with subtle natural tonal variation",
+            build="athletic, sturdy natural proportions with defined shoulders and realistic soft tissue",
+            face_structure="heart-shaped face, wide defined cheekbones, subtle natural left-right asymmetry",
+            eyes="intense amber-brown eyes, strong natural arched dark brows, lifelike wet corneas",
+            nose_lips="broad rounded nose with slight upturn, full sculpted lips gently closed in calm neutral expression",
+            distinctive_marks="scattered small freckles across nose and cheeks, natural skin pores",
+            hair_style="layered dark curly bob with a left side part, loose tousled curls sweeping to the jaw",
+            hair_color="deep mahogany with fine copper-lit curls at the hairline",
+            facial_hair="none",
+            outfit="worn petrol teal technical flight suit with a vermilion red inner collar over a black base layer",
+            footwear="scuffed dark charcoal utility boots",
+            accessories="none",
+        ).to_dict(),
         "looks": [
             {
                 "name": "Signature Flight Suit",
@@ -552,19 +582,15 @@ STARTER_PRESETS: dict[str, dict[str, Any]] = {
                 "footwear": "worn tan leather lace-up boots",
                 "accessories": "thin brass wrist watch",
             },
-            {
-                "name": "Winter Harbor Gear (Platinum Buzz)",
-                "hair_style": "close-cropped 4mm buzz cut showing clean scalp silhouette and both ears",
-                "hair_color": "warm bleached platinum blonde with dark roots",
-                "facial_hair": "none",
-                "outfit": "weathered ochre waterproof parka unzipped over a charcoal heavy fisherman rib-knit turtleneck and dark navy work trousers",
-                "footwear": "heavy-lugged black weather boots",
-                "accessories": "none",
-            },
         ],
     },
     "ren_inspired": {
-        "label": "Ren-Style Diver (Compact / Low Knot / Immersion Suit)",
+        "label": "Template · Compact Immersion-Suit Diver (Ren-style)",
+        "prompt": (
+            "36-year-old Japanese woman, compact wiry swimmer's build, broad square face with high cheekbones and hooded almond "
+            "amber eyes, light golden-olive skin with a small dark mole beneath her left eye, glossy blue-black hair pulled back "
+            "in a low knot behind exposed ears. Wearing a worn signal vermilion immersion suit open over a dark navy ribbed collar."
+        ),
         "dna": CharacterDNA(
             name="Kira",
             age="36",
@@ -574,39 +600,25 @@ STARTER_PRESETS: dict[str, dict[str, Any]] = {
             ancestry_complexion="light golden-olive sun-touched skin with wind-pink cheeks",
             build="compact, wiry athletic swimmer's build with lean shoulders and strong forearms",
             face_structure="broad compact square face, wide high cheekbones, flared jaw tapering to a gently recessed dimpled chin",
-            eyes="long softly hooded almond eyes with epicanthic folds, one lid slightly more unfolded, warm dark amber irises, straight black brows",
-            nose_lips="short nose with low bridge and softly modelled tip, crisp cupid's bow with subtle restrained closed-mouth expression",
-            distinctive_marks="small distinctive dark mole beneath left eye, natural pores and fine outdoor skin texture",
-            hair_style="glossy hair brushed back in a practical low knot behind both exposed ears, a few loose damp strands",
+            eyes="long softly hooded almond eyes with epicanthic folds, warm dark amber irises, straight black brows",
+            nose_lips="short nose with low bridge and softly modelled tip, crisp cupid's bow, restrained closed-mouth expression",
+            distinctive_marks="small distinctive dark mole beneath left eye, natural pores",
+            hair_style="glossy hair brushed back in a practical low knot behind both exposed ears",
             hair_color="blue-black",
             facial_hair="none",
             outfit="worn vivid signal vermilion immersion suit open over a dark navy ribbed collar with pale reflective piping",
             footwear="matte black neoprene deck boots",
             accessories="none",
         ).to_dict(),
-        "looks": [
-            {
-                "name": "Signal Immersion Suit",
-                "hair_style": "brushed back in a practical low knot behind both exposed ears, a few loose damp strands",
-                "hair_color": "glossy blue-black",
-                "facial_hair": "none",
-                "outfit": "worn vivid signal vermilion immersion suit open over a dark navy ribbed collar with pale reflective piping",
-                "footwear": "matte black neoprene deck boots",
-                "accessories": "none",
-            },
-            {
-                "name": "Dockside Wool Coat & Bob",
-                "hair_style": "sleek chin-length blunt bob tucked behind left ear",
-                "hair_color": "natural ink black with subtle steel sheen",
-                "facial_hair": "none",
-                "outfit": "structured dark slate boiled-wool peacoat over a heather grey merino crewneck and straight indigo denim",
-                "footwear": "scuffed dark leather Chelsea boots",
-                "accessories": "none",
-            },
-        ],
+        "looks": [],
     },
     "ivar_inspired": {
-        "label": "Ivar-Style Mariner (67 / Weathered / Deck Jacket)",
+        "label": "Template · Weathered Older Mariner (Ivar-style)",
+        "prompt": (
+            "67-year-old weathered mariner, tall broad-shouldered sinewy build, long gaunt face with a strong broken Roman nose, "
+            "pale grey-blue deep-set eyes, windburnt fair skin, deep forehead wrinkles, short healed scar on left cheek, "
+            "coarse silver-grey 2mm stubble and receding swept-back silver hair. Wearing a worn ochre yellow deck jacket over a charcoal rib-knit sweater."
+        ),
         "dna": CharacterDNA(
             name="Torsten",
             age="67",
@@ -622,50 +634,8 @@ STARTER_PRESETS: dict[str, dict[str, Any]] = {
             hair_style="receding and cropped windswept hair brushed back with tight short sides",
             hair_color="silver-grey with dark roots",
             facial_hair="coarse silver-grey 2mm stubble over jaw and chin",
-            outfit="worn ochre yellow waterproof deck jacket unzipped at the raised collar over a charcoal rib-knit high-neck sweater and heavy canvas trousers",
+            outfit="worn ochre yellow waterproof deck jacket unzipped at the raised collar over a charcoal rib-knit high-neck sweater",
             footwear="salt-stained dark brown leather work boots",
-            accessories="none",
-        ).to_dict(),
-        "looks": [
-            {
-                "name": "Ochre Deck Jacket",
-                "hair_style": "receding and cropped windswept hair brushed back with tight short sides",
-                "hair_color": "silver-grey with dark roots",
-                "facial_hair": "coarse silver-grey 2mm stubble over jaw and chin",
-                "outfit": "worn ochre yellow waterproof deck jacket unzipped at the raised collar over a charcoal rib-knit high-neck sweater",
-                "footwear": "salt-stained dark brown leather work boots",
-                "accessories": "none",
-            },
-            {
-                "name": "Harbor Workshop (Full Beard)",
-                "hair_style": "short swept-back silver hair",
-                "hair_color": "weathered white-silver",
-                "facial_hair": "trimmed full salt-and-pepper mariner beard (12mm)",
-                "outfit": "oil-stained dark olive waxed canvas apron over a faded chambray work shirt with rolled sleeves",
-                "footwear": "heavy steel-toe brown boots",
-                "accessories": "none",
-            },
-        ],
-    },
-    "blank_slate": {
-        "label": "Blank Custom Character",
-        "dna": CharacterDNA(
-            name="Avery",
-            age="32",
-            gender_presentation="adult person",
-            frame="female",
-            height_cm=173,
-            ancestry_complexion="natural olive skin with subtle freckles",
-            build="balanced athletic build, natural proportions",
-            face_structure="oval face with defined jawline and subtle natural asymmetry",
-            eyes="clear hazel eyes, natural expressive brows",
-            nose_lips="straight nose, relaxed neutral closed lips",
-            distinctive_marks="subtle beauty mark near right cheekbone, natural skin pores",
-            hair_style="medium layered wavy hair swept cleanly off the forehead",
-            hair_color="warm chestnut brown",
-            facial_hair="none",
-            outfit="structured slate utility jacket over a dark charcoal knit tee and fitted dark trousers",
-            footwear="matte black leather boots",
             accessories="none",
         ).to_dict(),
         "looks": [],

@@ -97,7 +97,7 @@ async function init() {
     const created = await api('/api/projects', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title: 'Mara Studio Test', preset_id: 'mara_inspired' }),
+      body: JSON.stringify({ title: 'Untitled Character', preset_id: 'blank_slate' }),
     });
     state.project = created;
     const nb = getProviderMeta('nano_banana');
@@ -135,16 +135,13 @@ function populateStaticControls() {
     }
   }
 
-  const chips = $('#tokenChips');
-  chips.innerHTML = '';
+  const varSel = $('#insertVarSelect');
+  varSel.innerHTML = '<option value="">+ Insert variable…</option>';
   for (const tk of state.bootstrap.prompt_tokens) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'token-chip';
-    btn.textContent = tk.token;
-    btn.title = tk.desc;
-    btn.addEventListener('click', () => insertToken(tk.token));
-    chips.appendChild(btn);
+    const opt = document.createElement('option');
+    opt.value = tk.token;
+    opt.textContent = `${tk.token} — ${tk.label}`;
+    varSel.appendChild(opt);
   }
 
   const swWrap = $('#hairColorSwatches');
@@ -580,7 +577,7 @@ function renderHeaderAndRail() {
       : '3 · Normal & Depth Maps (via Nano Banana)';
 
     const qLabel = formatPresetLabel(state.quality, prov.quality_presets?.[state.quality], state.framing);
-    const seedLabel = proj.seed_locked ? `🔒 ${proj.seed}` : '🎲 Random';
+    const seedLabel = proj.seed_locked ? `🔒 ${proj.seed}` : '🎲 Rand';
     $('#footerEngineSummary').textContent = state.stage === 'confirm'
       ? `${shortProv} · ${state.framing === 'portrait' ? 'Portrait' : 'Full Body'} · ${seedLabel}`
       : `${shortProv} · ${qLabel} · ${seedLabel}`;
@@ -588,28 +585,18 @@ function renderHeaderAndRail() {
     $('#turnEngineSummary').textContent = `${shortProv} · ${seedLabel}`;
   }
 
-  // Populate inline Active Look selector in Stage 1 DNA summary card
-  const composeLookSel = $('#composeLookSelect');
-  if (composeLookSel) {
-    composeLookSel.innerHTML = '';
-    for (const lk of proj.looks || []) {
-      const opt = document.createElement('option');
-      opt.value = lk.id;
-      opt.textContent = lk.name;
-      if (lk.id === proj.active_look_id) opt.selected = true;
-      composeLookSel.appendChild(opt);
-    }
-  }
-
-  // Prompt label clarifies Auto DNA vs Custom Template
-  $('#promptBoxLabel').textContent = proj.auto_compose
-    ? 'DIRECTION NOTES (+ DNA)'
-    : 'CUSTOM PROMPT ({{VARS}})';
-
-  // Locked DNA Snapshot Card (identity only; Look has its own clear inline picker below)
+  // Count non-empty optional persistent Character Variables (invisible on a clean blank slate!)
   const dna = proj.dna || {};
-  const headerBits = [dna.name || proj.title, dna.age ? `${dna.age}y` : '', dna.height_cm ? `${dna.height_cm} cm` : ''].filter(Boolean).join(' · ');
-  $('#dnaSummaryText').innerHTML = `<strong>${headerBits}</strong><div class="muted-xs">${dna.ancestry_complexion || ''}</div>`;
+  const varKeys = ['age', 'gender_presentation', 'ancestry_complexion', 'build', 'face_structure', 'eyes', 'nose_lips', 'distinctive_marks'];
+  const filledVars = varKeys.filter((k) => String(dna[k] || '').trim().length > 0);
+  $('#varsCountBadge').textContent = String(filledVars.length);
+  const varsStrip = $('#activeVarsStrip');
+  if (filledVars.length > 0) {
+    varsStrip.hidden = false;
+    $('#activeVarsLabel').textContent = `+ ${filledVars.length} persistent character variable${filledVars.length === 1 ? '' : 's'} attached`;
+  } else {
+    varsStrip.hidden = true;
+  }
 
   // Stage-specific Identity/Source Anchor Cards
   const heroGen = getGen(proj.hero_front_id);
@@ -640,7 +627,7 @@ function renderHeaderAndRail() {
     } else {
       cardEl.classList.remove('is-locked');
       imgEl.hidden = true;
-      titleEl.textContent = 'Using Character DNA text';
+      titleEl.textContent = proj.positive_template?.trim() ? 'Using Concept prompt' : 'No Hero locked yet';
       subEl.textContent = 'Lock a Hero in Step 2 for tighter face consistency';
     }
   };
@@ -663,7 +650,6 @@ function renderHeaderAndRail() {
   $('#turnGuideStyleSelect').value = proj.guide_style || 'auto';
 
   // Prompts
-  $('#autoComposeToggle').checked = proj.auto_compose;
   if (document.activeElement !== $('#positiveInput')) {
     $('#positiveInput').value = proj.positive_template || '';
   }
@@ -963,6 +949,9 @@ function renderWardrobe() {
 
   const list = $('#looksList');
   list.innerHTML = '';
+  if (!proj.looks.length) {
+    list.innerHTML = '<div class="muted-xs" style="padding:4px 2px;">No saved looks yet. Describe a hairstyle &amp; outfit below to create your first Look.</div>';
+  }
   for (const lk of proj.looks) {
     const active = lk.id === proj.active_look_id;
     const item = document.createElement('div');
@@ -993,6 +982,7 @@ function renderWardrobe() {
 
   const activeLook = proj.looks.find((l) => l.id === proj.active_look_id) || proj.looks[0] || null;
   $('#wardrobeActiveLookTitle').textContent = activeLook ? `Lookbook · ${activeLook.name}` : 'Lookbook Renders';
+  $('#lookEditorHeading').textContent = activeLook ? 'EDIT ACTIVE LOOK' : 'CREATE FIRST LOOK';
   if (activeLook) {
     $('#lookNameInput').value = activeLook.name || '';
     $('#lookHairStyle').value = activeLook.hair_style || '';
@@ -1001,6 +991,14 @@ function renderWardrobe() {
     $('#lookOutfit').value = activeLook.outfit || '';
     $('#lookFootwear').value = activeLook.footwear || '';
     $('#lookAccessories').value = activeLook.accessories || 'none';
+  } else {
+    $('#lookNameInput').value = '';
+    $('#lookHairStyle').value = '';
+    $('#lookHairColor').value = '';
+    $('#lookFacialHair').value = '';
+    $('#lookOutfit').value = '';
+    $('#lookFootwear').value = '';
+    $('#lookAccessories').value = '';
   }
 
   const grid = $('#wardrobeGrid');
@@ -1664,9 +1662,13 @@ function bindEvents() {
     tab.addEventListener('click', () => switchRailTab(tab.dataset.rail));
   }
   $('#jumpToDnaBtn').addEventListener('click', () => switchRailTab('dna'));
-  $('#jumpToLooksBtn').addEventListener('click', () => switchStage('wardrobe'));
   $('#jumpToRefsBtn').addEventListener('click', () => switchRailTab('refs'));
-  $('#composeLookSelect').addEventListener('change', (e) => patchProject({ active_look_id: e.target.value }));
+  $('#insertVarSelect').addEventListener('change', (e) => {
+    if (e.target.value) {
+      insertToken(e.target.value);
+      e.target.value = '';
+    }
+  });
   $('#deleteProjectBtn').addEventListener('click', async () => {
     if (!state.project) return;
     if (!window.confirm(`Delete "${state.project.title}" and all its rolls permanently?`)) return;
@@ -1827,7 +1829,6 @@ function bindEvents() {
   $('#guideStyleSelect').addEventListener('change', (e) => onGuideChange(e.target.value));
   $('#turnGuideStyleSelect').addEventListener('change', (e) => onGuideChange(e.target.value));
 
-  $('#autoComposeToggle').addEventListener('change', (e) => patchProject({ auto_compose: e.target.checked }));
   $('#positiveInput').addEventListener('input', () => scheduleProjectSave(() => ({ positive_template: $('#positiveInput').value })));
   $('#negativeInput').addEventListener('input', () => scheduleProjectSave(() => ({ negative_prompt: $('#negativeInput').value })));
 
@@ -1974,53 +1975,69 @@ function bindEvents() {
   window.addEventListener('pointerup', () => { draggingConfirm = false; });
 
   // Stage 3: Wardrobe & Hair
+  const collectLookPayload = () => ({
+    name: $('#lookNameInput').value.trim() || `Look ${state.project.looks.length + 1}`,
+    hair_style: $('#lookHairStyle').value.trim(),
+    hair_color: $('#lookHairColor').value.trim(),
+    facial_hair: $('#lookFacialHair').value.trim() || 'none',
+    outfit: $('#lookOutfit').value.trim(),
+    footwear: $('#lookFootwear').value.trim(),
+    accessories: $('#lookAccessories').value.trim() || 'none',
+  });
+  const ensureActiveLookSaved = async () => {
+    const lkId = state.project.active_look_id;
+    if (!lkId) {
+      const created = await api(`/api/projects/${encodeURIComponent(state.project.id)}/looks`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(collectLookPayload()),
+      });
+      await loadProject(state.project.id);
+      return created.id;
+    }
+    await api(`/api/projects/${encodeURIComponent(state.project.id)}/looks/${lkId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(collectLookPayload()),
+    });
+    await loadProject(state.project.id);
+    return lkId;
+  };
   $('#newLookBtn').addEventListener('click', async () => {
     const created = await api(`/api/projects/${encodeURIComponent(state.project.id)}/looks`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         name: `Look ${state.project.looks.length + 1}`,
-        hair_style: $('#lookHairStyle').value || state.project.dna.hair_style,
-        hair_color: $('#lookHairColor').value || state.project.dna.hair_color,
-        facial_hair: $('#lookFacialHair').value || 'none',
-        outfit: $('#lookOutfit').value || state.project.dna.outfit,
-        footwear: $('#lookFootwear').value || state.project.dna.footwear,
-        accessories: $('#lookAccessories').value || 'none',
+        hair_style: '',
+        hair_color: '',
+        facial_hair: 'none',
+        outfit: '',
+        footwear: '',
+        accessories: 'none',
       }),
     });
     await loadProject(state.project.id);
     toast(`Created "${created.name}"`, 'ok');
   });
   $('#saveLookBtn').addEventListener('click', async () => {
-    const lkId = state.project.active_look_id;
-    if (!lkId) return;
-    await api(`/api/projects/${encodeURIComponent(state.project.id)}/looks/${lkId}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: $('#lookNameInput').value || 'Look',
-        hair_style: $('#lookHairStyle').value,
-        hair_color: $('#lookHairColor').value,
-        facial_hair: $('#lookFacialHair').value,
-        outfit: $('#lookOutfit').value,
-        footwear: $('#lookFootwear').value,
-        accessories: $('#lookAccessories').value,
-      }),
-    });
-    await loadProject(state.project.id);
+    await ensureActiveLookSaved();
     toast('Look saved', 'ok');
   });
-  const rollWardrobe = (count) => runGeneration({
-    stage: 'wardrobe',
-    framing: state.wardrobeFraming,
-    views: ['front'],
-    count,
-    quality_tier: state.quality === 'draft' ? 'confirm' : state.quality,
-    look_id: state.project.active_look_id,
-    seed: state.project.seed,
-    seed_locked: state.project.seed_locked,
-    use_pose_guide: false,
-  });
+  const rollWardrobe = async (count) => {
+    const lookId = await ensureActiveLookSaved();
+    return runGeneration({
+      stage: 'wardrobe',
+      framing: state.wardrobeFraming,
+      views: ['front'],
+      count,
+      quality_tier: state.quality === 'draft' ? 'confirm' : state.quality,
+      look_id: lookId,
+      seed: state.project.seed,
+      seed_locked: state.project.seed_locked,
+      use_pose_guide: false,
+    });
+  };
   $('#rollLookBtn').addEventListener('click', () => rollWardrobe(1));
   $('#rollLook2Btn').addEventListener('click', () => rollWardrobe(2));
   $('#goToTurnaroundBtn').addEventListener('click', () => switchStage('turnaround'));

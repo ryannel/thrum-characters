@@ -70,7 +70,7 @@ WEB_DIR = ROOT / "web"
 class CreateProjectRequest(BaseModel):
     title: str = Field(..., min_length=1, max_length=80)
     char_id: str | None = None
-    preset_id: str = "mara_inspired"
+    preset_id: str = "blank_slate"
     dna_override: dict[str, Any] | None = None
 
 
@@ -121,7 +121,7 @@ class CompilePromptRequest(BaseModel):
     custom_positive: str | None = None
     custom_negative: str | None = None
     retry_note: str = ""
-    use_pose_guide: bool = True
+    use_pose_guide: bool = False
 
 
 class GenerateRequest(BaseModel):
@@ -138,7 +138,7 @@ class GenerateRequest(BaseModel):
     pose_preset: str | None = None
     coverage_mode: str | None = None
     guide_style: str | None = None
-    use_pose_guide: bool = True
+    use_pose_guide: bool = False
     custom_positive: str | None = None
     custom_negative: str | None = None
     retry_note: str = ""
@@ -587,9 +587,9 @@ def create_app(store: PlaygroundStore | None = None) -> FastAPI:
             stage=body.stage,
             view_id=body.view_id,
             provider_id=pid,
-            pose_preset=body.pose_preset or proj.active_pose,
+            pose_preset=body.pose_preset or ("portrait_bust" if body.framing == "portrait" else proj.active_pose),
             guide_style=proj.guide_style,
-            use_pose_guide=body.use_pose_guide,
+            use_pose_guide=(body.stage == "turnaround" or body.use_pose_guide) and body.framing != "portrait",
         )
         compiled = compile_prompt(
             proj,
@@ -701,7 +701,7 @@ def create_app(store: PlaygroundStore | None = None) -> FastAPI:
                         provider_id=pid,
                         pose_preset=pose_preset,
                         guide_style=guide_style,
-                        use_pose_guide=body.use_pose_guide,
+                        use_pose_guide=(body.stage == "turnaround" or body.use_pose_guide) and body.framing != "portrait",
                         parent_id=body.parent_id,
                     )
 

@@ -106,11 +106,11 @@
       <div id="railModeComposer" class="rail-mode">
         <div class="rail-tabs" role="tablist">
           <button data-rail="compose" class="rail-tab active">Prompt</button>
-          <button data-rail="dna" class="rail-tab">Character DNA</button>
+          <button data-rail="dna" class="rail-tab">Variables <span id="varsCountBadge" class="mini-badge">0</span></button>
           <button data-rail="refs" class="rail-tab">Refs <span id="refCountBadge" class="mini-badge">0</span></button>
         </div>
 
-        <!-- Tab 1: Structured Prompt & Controls -->
+        <!-- Tab 1: Prompt-First Midjourney-Style Composer -->
         <div id="railCompose" class="rail-scroll">
           <!-- Stage 2 Context: Source Roll being upscaled/confirmed -->
           <div id="confirmAnchorCard" class="anchor-card" hidden>
@@ -122,32 +122,20 @@
             </div>
           </div>
 
-          <!-- Always-Visible Locked DNA + Active Look Snapshot -->
-          <div class="dna-summary-card">
-            <div class="row-between">
-              <span class="section-kicker">CHARACTER DNA (LOCKED)</span>
-              <button id="jumpToDnaBtn" class="link-btn">Edit DNA →</button>
-            </div>
-            <div id="dnaSummaryText" class="dna-summary-body"></div>
-            <div class="look-inline-row">
-              <span class="muted-xs">Look</span>
-              <select id="composeLookSelect" class="select-clean compact-select flex-1" aria-label="Active hair and wardrobe look"></select>
-              <button id="jumpToLooksBtn" class="link-btn">Edit →</button>
-            </div>
-          </div>
-
-          <!-- Prompt Box with clear Auto vs Custom communication -->
+          <!-- Box 1: The Prompt Itself (Front & Center!) -->
           <div class="composer-card">
             <div class="row-between">
-              <label class="section-kicker" id="promptBoxLabel" for="positiveInput">EXTRA DIRECTION (ADDED TO DNA)</label>
-              <label class="toggle-mini" title="When on, Character DNA + framing are composed automatically around your notes">
-                <input id="autoComposeToggle" type="checkbox" checked>
-                <span>Auto DNA</span>
-              </label>
+              <label class="section-kicker" for="positiveInput">PROMPT</label>
+              <select id="insertVarSelect" class="select-clean compact-select" aria-label="Insert character variable">
+                <option value="">+ Insert variable…</option>
+              </select>
             </div>
-            <textarea id="positiveInput" class="textarea-clean" rows="3"
-              placeholder="Optional tweaks on top of DNA (e.g. subtle confident gaze, 85mm casting lens)…"></textarea>
-            <div id="tokenChips" class="token-chips" title="Click to insert a Character DNA variable"></div>
+            <textarea id="positiveInput" class="textarea-clean" rows="5"
+              placeholder="Describe your character from scratch — age, face, hair, clothing, vibe… (e.g. 32-year-old Scottish sailor, weathered copper freckles, sharp green eyes, dark knit wool sweater)"></textarea>
+            <div id="activeVarsStrip" class="vars-attached-strip" hidden>
+              <span id="activeVarsLabel" class="muted-xs"></span>
+              <button id="jumpToDnaBtn" type="button" class="link-btn">Edit</button>
+            </div>
           </div>
 
           <!-- Framing, Resolution & Seed -->
@@ -239,10 +227,10 @@
           </details>
         </div>
 
-        <!-- Tab 2: Character DNA Editor -->
+        <!-- Tab 2: Optional Persistent Character Variables -->
         <div id="railDna" class="rail-scroll" hidden>
           <div class="row-between">
-            <span class="muted-xs">Traits that stay consistent across every roll, look, and 10-point rotation.</span>
+            <span class="muted-xs">Optional traits kept constant across rolls, Looks, and all 10 turnaround angles. Leave blank to drive everything from your prompt.</span>
             <span id="dnaSaveState" class="save-pill">Saved</span>
           </div>
 
@@ -358,18 +346,18 @@
 
           <div class="composer-card">
             <div class="row-between">
-              <span class="section-kicker">EDIT ACTIVE LOOK</span>
-              <button id="saveLookBtn" class="btn btn-sm btn-accent">Save</button>
+              <span class="section-kicker" id="lookEditorHeading">EDIT ACTIVE LOOK</span>
+              <button id="saveLookBtn" class="btn btn-sm btn-accent">Save Look</button>
             </div>
-            <label class="field-stack"><span>Look Name</span><input id="lookNameInput" class="text-clean"></label>
-            <label class="field-stack"><span>Hair Style</span><textarea id="lookHairStyle" rows="2" class="textarea-clean"></textarea></label>
-            <label class="field-stack"><span>Hair Color</span><input id="lookHairColor" class="text-clean"></label>
+            <label class="field-stack"><span>Look Name</span><input id="lookNameInput" class="text-clean" placeholder="e.g. Winter Coat & Braids"></label>
+            <label class="field-stack"><span>Hair Style</span><textarea id="lookHairStyle" rows="2" class="textarea-clean" placeholder="e.g. shoulder-length loose braids tucked behind ears"></textarea></label>
+            <label class="field-stack"><span>Hair Color</span><input id="lookHairColor" class="text-clean" placeholder="e.g. copper auburn, platinum blonde…"></label>
             <div id="hairColorSwatches" class="swatch-row" title="Quick hair color presets"></div>
-            <label class="field-stack"><span>Facial Hair</span><input id="lookFacialHair" class="text-clean"></label>
-            <label class="field-stack"><span>Outfit / Wardrobe</span><textarea id="lookOutfit" rows="3" class="textarea-clean"></textarea></label>
+            <label class="field-stack"><span>Facial Hair</span><input id="lookFacialHair" class="text-clean" placeholder="none"></label>
+            <label class="field-stack"><span>Outfit / Wardrobe</span><textarea id="lookOutfit" rows="3" class="textarea-clean" placeholder="e.g. weathered olive waxed canvas jacket over dark knit sweater"></textarea></label>
             <div class="two-col">
-              <label class="field-stack"><span>Footwear</span><input id="lookFootwear" class="text-clean"></label>
-              <label class="field-stack"><span>Accessories</span><input id="lookAccessories" class="text-clean"></label>
+              <label class="field-stack"><span>Footwear</span><input id="lookFootwear" class="text-clean" placeholder="e.g. scuffed leather boots"></label>
+              <label class="field-stack"><span>Accessories</span><input id="lookAccessories" class="text-clean" placeholder="none"></label>
             </div>
           </div>
         </div>
@@ -519,8 +507,8 @@
         <div id="exploreEmpty" class="empty-hero" hidden>
           <div class="empty-card">
             <div class="section-kicker">STEP 1 · CONCEPT EXPLORATION</div>
-            <h2>Roll fast until the character clicks</h2>
-            <p>Choose your model in the top-right switcher, refine Character DNA or attach a face reference, and roll a <strong>4× Grid</strong>. Click any roll to lock its seed and inspect it at high resolution.</p>
+            <h2>Start from a blank slate and roll fast</h2>
+            <p>Type a prompt on the left (or drop a reference portrait), pick <strong>Portrait</strong> or <strong>Full Body</strong>, and roll a <strong>4× Grid</strong> until a face and vibe click. Then lock the seed, confirm at high resolution, and take it straight into a 10-point turnaround.</p>
             <div class="empty-actions">
               <button id="emptyRoll4Btn" class="btn btn-primary">Roll 4× Drafts</button>
               <button id="emptyRoll1Btn" class="btn">Roll 1×</button>

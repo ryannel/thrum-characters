@@ -279,6 +279,42 @@ class PlaygroundTests(unittest.TestCase):
         self.assertTrue(summary["ssh_ready"])
         self.assertGreater(summary["est_session_usd"], 0.29)
 
+    def test_blank_slate_prompt_first_flows_into_10pt_turnaround(self) -> None:
+        cr = self.client.post("/api/projects", json={"title": "Nadia Blank"})
+        self.assertEqual(cr.status_code, 200)
+        proj_dict = cr.json()
+        cid = proj_dict["id"]
+        # Blank slate has zero pre-baked looks and empty prompt/traits
+        self.assertEqual(proj_dict["looks"], [])
+        self.assertEqual(proj_dict["positive_template"], "")
+        self.assertEqual(proj_dict["dna"]["ancestry_complexion"], "")
+
+        # User writes a freeform concept prompt without touching any Variables form
+        my_prompt = "34-year-old Scottish sailor, weathered copper freckles, sharp green eyes, dark knit wool sweater"
+        self.client.put(f"/api/projects/{cid}", json={"positive_template": my_prompt})
+
+        # Explore compile leads with user's exact prompt
+        c1 = self.client.post(
+            f"/api/projects/{cid}/compile-prompt",
+            json={"stage": "explore", "framing": "portrait", "provider_id": "nano_banana"},
+        ).json()
+        self.assertTrue(c1["positive"].startswith(my_prompt))
+
+        # 10-Point Hairless Turnaround automatically wires the landed prompt + sculpt coverage
+        c4 = self.client.post(
+            f"/api/projects/{cid}/compile-prompt",
+            json={
+                "stage": "turnaround",
+                "framing": "full_body",
+                "view_id": "front_west",
+                "provider_id": "minimax_h3",
+                "coverage_mode": "unobstructed_anatomy",
+            },
+        ).json()
+        self.assertIn(my_prompt, c4["positive"])
+        self.assertIn("bald hairless scalp", c4["positive"])
+        self.assertIn("front three-quarter (+45 degree)", c4["positive"])
+
 
 if __name__ == "__main__":
     unittest.main()

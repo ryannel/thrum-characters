@@ -163,13 +163,12 @@ class PlaygroundStore:
         title: str,
         *,
         char_id: str | None = None,
-        preset_id: str = "mara_inspired",
+        preset_id: str = "blank_slate",
         dna_override: dict[str, Any] | None = None,
     ) -> CharacterProject:
         cid = validate_character_id(char_id or slugify_id(title))
         d = self._dir(cid)
         if (d / "project.json").exists():
-            # Append a short unique suffix if slug collides
             cid = validate_character_id(f"{cid[:40]}-{secrets.token_hex(2)}")
             d = self._dir(cid)
 
@@ -191,28 +190,16 @@ class PlaygroundStore:
                     hair_color=lk["hair_color"],
                     facial_hair=lk.get("facial_hair", "none"),
                     outfit=lk["outfit"],
-                    footwear=lk.get("footwear", "boots"),
+                    footwear=lk.get("footwear", ""),
                     accessories=lk.get("accessories", "none"),
-                )
-            )
-        if not looks:
-            looks.append(
-                LookPreset(
-                    id=f"look-1-{secrets.token_hex(2)}",
-                    name="Primary Look",
-                    hair_style=dna.hair_style,
-                    hair_color=dna.hair_color,
-                    facial_hair=dna.facial_hair,
-                    outfit=dna.outfit,
-                    footwear=dna.footwear,
-                    accessories=dna.accessories,
                 )
             )
 
         proj = CharacterProject(
             id=cid,
-            title=title.strip() or dna.name,
+            title=title.strip() or dna.name or cid,
             dna=dna,
+            positive_template=preset.get("prompt", ""),
             negative_prompt=dna.default_negative,
             looks=looks,
             active_look_id=looks[0].id if looks else None,
