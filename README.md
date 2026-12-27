@@ -4,6 +4,8 @@ I’m building [Thrum](https://github.com/ryannel/Thrum), a 3D game engine in Ru
 
 People are our [first production focus](vision.md#our-proving-ground-people). I started by asking how far I could get with a single portrait and no manual sculpting.
 
+The experimental building branch makes [halls](docs/buildings.md) and [shop houses and streets](docs/streets.md) from measured elevations or offline JSON designs, with editable Blender masters, portable GLBs and interactive inspection pages.
+
 <img src="docs/images/orla-turn.jpg" width="49%" alt="Orla in three-quarter view, with light catching the loose curls beside her cheek"> <img src="docs/images/orla-smile.jpg" width="49%" alt="Orla smiling at the camera, with raised cheeks and creases under her eyes">
 
 *Orla, two frames from the real-time viewer. The first is from a turntable. The second catches her mid-smile.*

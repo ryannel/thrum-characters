@@ -67,7 +67,7 @@ const state = {
   errorLoadSeq: 0,
   stageIdx: 0,
   stageBlend: 1.0,
-  autoFollowAngle: false,
+  autoFollowAngle: true,
   wireframe: false,
   useL2: false,
   showGt: false,
@@ -121,10 +121,10 @@ controls.minDistance = 0.08;
 controls.maxDistance = 12.0;
 
 // Sculptural studio lighting calibrated to match Blender Cycles clay renders (with real soft self-shadows)
-const hemiLight = new THREE.HemisphereLight(0xdce6f0, 0x1e242c, 0.36);
+const hemiLight = new THREE.HemisphereLight(0xdce6f0, 0x1e242c, 0.40);
 scene.add(hemiLight);
 
-const keyLight = new THREE.DirectionalLight(0xfff7ee, 2.55);
+const keyLight = new THREE.DirectionalLight(0xfff7ee, 1.85);
 keyLight.castShadow = true;
 keyLight.shadow.mapSize.set(2048, 2048);
 keyLight.shadow.bias = -0.00018;
@@ -133,7 +133,7 @@ keyLight.shadow.radius = 2.5;
 scene.add(keyLight);
 scene.add(keyLight.target);
 
-const fillLight = new THREE.DirectionalLight(0xa8c4e0, 0.42);
+const fillLight = new THREE.DirectionalLight(0xa8c4e0, 0.52);
 fillLight.position.set(-2.6, 1.1, 1.8);
 scene.add(fillLight);
 
@@ -588,6 +588,16 @@ async function recomputeStageDeltaColors() {
       loadStepGlbArrays(curStage.glb),
       loadStepGlbArrays(prevStage.glb),
     ]);
+    // If vertex count differs between stages (e.g. growing Sequence meshes), reload active GLB cleanly!
+    const mismatch = state.sculptMeshes.some((mesh, mi) => {
+      const c = curArrs[mi];
+      return !c || c.pos.length !== mesh.geometry.attributes.position.array.length;
+    }) || curArrs.length !== state.sculptMeshes.length;
+    if (mismatch) {
+      await loadActiveGlb();
+      return;
+    }
+
     for (let mi = 0; mi < state.sculptMeshes.length; mi++) {
       const mesh = state.sculptMeshes[mi];
       const geom = mesh.geometry;
@@ -688,6 +698,16 @@ async function applyStageMorphs() {
       needPrev ? loadStepGlbArrays(prevStage.glb) : Promise.resolve(null),
     ]);
     if (seq !== state.stepLoadSeq) return; // superseded by newer click/scrub
+
+    // If vertex count differs between stages (e.g. growing Sequence meshes), reload active GLB cleanly!
+    const mismatch = state.sculptMeshes.some((mesh, mi) => {
+      const c = curArrs[mi];
+      return !c || c.pos.length !== mesh.geometry.attributes.position.array.length;
+    }) || curArrs.length !== state.sculptMeshes.length;
+    if (mismatch) {
+      await loadActiveGlb();
+      return;
+    }
 
     for (let mi = 0; mi < state.sculptMeshes.length; mi++) {
       const mesh = state.sculptMeshes[mi];
@@ -1128,7 +1148,7 @@ function updateReferencePane() {
 
   // Update Sheet Modal button availability
   const sheets = getActiveSheets();
-  els.openSheetsBtn.hidden = !sheets.plate && !sheets.detail_audit;
+  els.openSheetsBtn.hidden = !sheets.plate && !sheets.detail_audit && !sheets.hotspots_360;
   if (!els.sheetModal.hidden) {
     renderSheetModal();
   }
@@ -1136,13 +1156,14 @@ function updateReferencePane() {
 
 function getActiveSheets() {
   const m = state.manifest;
-  if (!m) return { plate: null, detail_audit: null };
+  if (!m) return { plate: null, detail_audit: null, hotspots_360: null };
   const view = m.views[state.viewIdx];
   const vn = view?.view_name;
   const curStage = getActiveStage();
   const plate = (curStage?.plates && vn && curStage.plates[vn]) || view?.channels?.plate || null;
   const detail_audit = curStage?.detail_audit_plate || view?.channels?.detail_audit || null;
-  return { plate, detail_audit };
+  const hotspots_360 = curStage?.hotspot_sheet || m.hotspot_sheet || null;
+  return { plate, detail_audit, hotspots_360 };
 }
 
 function renderSheetModal() {
@@ -1154,7 +1175,7 @@ function renderSheetModal() {
     btn.classList.toggle('active', k === state.activeSheetTab && avail);
   }
   if (!sheets[state.activeSheetTab]) {
-    state.activeSheetTab = sheets.plate ? 'plate' : 'detail_audit';
+    state.activeSheetTab = sheets.hotspots_360 ? 'hotspots_360' : (sheets.plate ? 'plate' : 'detail_audit');
   }
   const rel = sheets[state.activeSheetTab];
   if (rel) {
@@ -1167,6 +1188,8 @@ function shortViewLabel(v) {
     front: 'Front',
     face: 'Front',
     front_west: 'F-W',
+    above: 'Above',
+    below: 'Below',
     west: 'West',
     back_west: 'B-W',
     back: 'Back',
@@ -1185,6 +1208,20 @@ function fmtClass(val, goodMax, warnMax, invert = false) {
   if (val == null || Number.isNaN(val)) return '';
   if (invert) return val >= goodMax ? 'ok' : val >= warnMax ? 'warn' : 'bad';
   return val <= goodMax ? 'ok' : val <= warnMax ? 'warn' : 'bad';
+}
+
+function syncUrlState() {
+  if (!state.character || !state.manifest) return;
+  const params = new URLSearchParams();
+  params.set('character', state.character.id);
+  params.set('subject', state.subjectId);
+  const view = state.manifest.views?.[state.viewIdx];
+  if (view?.view_name) params.set('view', view.view_name);
+  if ((state.manifest.stages || []).length > 1) params.set('stage', String(state.stageIdx));
+  if (state.sculptMode && state.sculptMode !== 'clay') params.set('mode', state.sculptMode);
+  if (state.refChannel && state.refChannel !== 'photo') params.set('channel', state.refChannel);
+  const nextUrl = `${window.location.pathname}?${params.toString()}`;
+  window.history.replaceState(null, '', nextUrl);
 }
 
 function selectStage(idx) {
@@ -1213,6 +1250,7 @@ function selectStage(idx) {
   applyStageMorphs();
   updateReferencePane();
   renderDiagnostics();
+  syncUrlState();
 }
 
 function selectView(idx) {
@@ -1222,10 +1260,11 @@ function selectView(idx) {
   }
   updateReferencePane();
   snapCameraToCurrentView({ resetZoom: true });
-  if (state.sculptMode === 'error') {
+  if (state.sculptMode === 'error' || state.sculptMode === 'normal') {
     refreshErrorMapUniforms();
   }
   renderDiagnostics();
+  syncUrlState();
 }
 
 // ---------------------------------------------------------------------------
@@ -1274,12 +1313,14 @@ function renderDiagnostics() {
   const parts = [];
 
   // 1. Active Angle Fit Summary (3 clean KPIs + 1-click Highlight Errors on Sculpt button!)
+  const dmg360 = curStage?.surface_damage_360 || m.surface_damage_360;
+  const dmgView = dmg360?.per_view_damage?.[vn];
   const stepVm = curStage?.per_view_metrics?.[vn];
   const sil = d?.silhouette || {};
   const norm = d?.normal || {};
-  const iouVal = stepVm ? stepVm.sil_iou : (sil.iou ?? sil.sil_iou);
+  const iouVal = stepVm ? stepVm.sil_iou : (sil.iou ?? sil.sil_iou ?? d?.iou);
   const cMedVal = stepVm ? stepVm.contour_med_mm : (sil.contour_median_mm ?? sil.contour_med_mm);
-  const normVal = stepVm ? stepVm.normal_med_deg : norm.calibrated_normal_deg;
+  const normVal = stepVm ? stepVm.normal_med_deg : (norm.calibrated_normal_deg ?? dmgView?.interior_med_deg);
   const isErrorOn = state.sculptMode === 'error';
 
   parts.push(`
@@ -1347,6 +1388,52 @@ function renderDiagnostics() {
           <tbody>${rows}</tbody>
         </table>
         ${lockBanner}
+      </div>
+    `);
+  }
+
+  // 2.5. 360° Surface Damage Audit (never hide rear/side defects behind Front-only stats!)
+  if (dmg360 && dmg360.per_view_damage) {
+    const vRows = Object.entries(dmg360.per_view_damage).map(([vn, d]) => {
+      const wp = d.worst_patch_deg;
+      const rim = d.rim_max_cluster_mm;
+      const web = d.webbed_pocket_count || 0;
+      const warnPatch = wp != null && wp > (vn === 'front' ? 5.0 : 9.0);
+      const warnRim = rim != null && rim >= 10.0;
+      const cls = d.flagged ? 'bad' : ((d.gouge_px_pct > 0.25 || warnPatch || warnRim || web > 0) ? 'warn' : 'ok');
+      const vObj = m.views.find((vv) => vv.view_name === vn);
+      const lbl = vObj ? shortViewLabel(vObj) : vn;
+      const detailBits = [];
+      if (wp != null) detailBits.push(`patch ${wp.toFixed(1)}°`);
+      if (d.gouge_px_pct > 0.25 || d.flagged) detailBits.push(`gouge ${d.gouge_px_pct}%`);
+      if (rim != null && rim >= 8.0) detailBits.push(`rim ${rim.toFixed(0)}mm`);
+      if (web > 0) detailBits.push(`${web} webbed`);
+      const badgeText = d.flagged
+        ? (detailBits.length ? detailBits.slice(0, 2).join(' · ') : `${d.gouge_px_pct}% · ${Math.round(d.largest_cluster_mm2)}mm²`)
+        : (wp != null ? `Clean · ${wp.toFixed(1)}°` : 'Clean');
+      const tip = [
+        `Interior med ${d.interior_med_deg}°`,
+        wp != null ? `worst 25mm patch ${wp.toFixed(1)}°` : null,
+        `gouge ${d.gouge_px_pct}% (cluster ${d.largest_cluster_mm2} mm²)`,
+        rim != null ? `rim run ${rim.toFixed(1)} mm` : null,
+        `webbed pockets ${web}`,
+        'click to inspect',
+      ].filter(Boolean).join(' · ');
+      return `
+        <div class="region-item" data-jump-view="${vn}" title="${tip}">
+          <span class="region-name"><span class="status-dot ${cls}"></span>${lbl}</span>
+          <span class="badge ${cls}">${badgeText}</span>
+        </div>
+      `;
+    }).join('');
+    const hsBtn = (curStage?.hotspot_sheet || m.hotspot_sheet)
+      ? `<button id="openHotspots360Btn" class="tool-btn" style="width:100%;margin-top:6px;">Inspect Top-6 360° Worst Hotspots</button>`
+      : '';
+    parts.push(`
+      <div class="card">
+        <h3>360° Surface Audit <span class="badge ${dmg360.passed ? 'ok' : 'bad'}" style="float:right">${dmg360.passed ? 'CLEAN' : `${(dmg360.failed_checks || []).length} FLAGGED`}</span></h3>
+        <div class="region-list">${vRows}</div>
+        ${hsBtn}
       </div>
     `);
   }
@@ -1454,6 +1541,20 @@ function renderDiagnostics() {
   }
   for (const el of els.diagBody.querySelectorAll('[data-focus-region]')) {
     el.addEventListener('click', () => focusBodyRegion(el.dataset.focusRegion));
+  }
+  for (const el of els.diagBody.querySelectorAll('[data-jump-view]')) {
+    el.addEventListener('click', () => {
+      const idx = (state.manifest?.views || []).findIndex((vv) => vv.view_name === el.dataset.jumpView);
+      if (idx >= 0) selectView(idx);
+    });
+  }
+  const hsBtn = document.getElementById('openHotspots360Btn');
+  if (hsBtn) {
+    hsBtn.addEventListener('click', () => {
+      state.activeSheetTab = 'hotspots_360';
+      els.sheetModal.hidden = false;
+      renderSheetModal();
+    });
   }
 }
 
@@ -1600,10 +1701,18 @@ async function loadSubject(subjectId) {
   els.glStatus.textContent = `Loading ${state.character?.name || subjectId}…`;
 
   const res = await fetch(`${BASE_URL}/${subjectId}/manifest.json`);
+  if (!res.ok) {
+    throw new Error(`Missing manifest for ${subjectId} (HTTP ${res.status})`);
+  }
   const manifest = await res.json();
   state.manifest = manifest;
   state.viewIdx = 0;
-  state.stageIdx = Math.max(0, (manifest.stages || []).length - 1);
+  const stageCount = (manifest.stages || []).length;
+  const defStage =
+    typeof manifest.default_stage_idx === 'number'
+      ? Math.max(0, Math.min(stageCount - 1, manifest.default_stage_idx))
+      : Math.max(0, stageCount - 1);
+  state.stageIdx = defStage;
   state.stageBlend = 1.0;
   els.stageBlend.value = '1';
   els.stageBlendOut.textContent = '100%';
@@ -1665,10 +1774,11 @@ async function loadSubject(subjectId) {
 
   updateReferencePane();
   snapCameraToCurrentView({ resetZoom: true });
-  if (state.sculptMode === 'error') {
+  if (state.sculptMode === 'error' || state.sculptMode === 'normal') {
     refreshErrorMapUniforms();
   }
   renderDiagnostics();
+  syncUrlState();
 }
 
 // ---------------------------------------------------------------------------
@@ -1687,6 +1797,7 @@ els.refChannelTabs.addEventListener('click', (e) => {
     state.ref2d = { zoom: 1.0, panU: 0.0, panV: 0.0 };
   }
   updateReferencePane();
+  syncUrlState();
 });
 
 // Helper: cursor-anchored zoom & pan on the 2D Reference Pane
@@ -1905,6 +2016,7 @@ els.sculptModeTabs.addEventListener('click', (e) => {
   if (!btn) return;
   state.sculptMode = btn.dataset.mode;
   applySculptMaterial();
+  syncUrlState();
 });
 
 els.prevStepBtn.addEventListener('click', () => selectStage(state.stageIdx - 1));
@@ -2075,6 +2187,11 @@ async function boot() {
     const params = new URLSearchParams(window.location.search);
     const wantedChar = params.get('character');
     const wantedSubject = params.get('subject');
+    const wantedStage = params.get('stage');
+    const wantedView = params.get('view');
+    const wantedMode = params.get('mode');
+    const wantedChannel = params.get('channel');
+
     if (wantedSubject) {
       const owner = state.characters.find(
         (c) =>
@@ -2083,12 +2200,38 @@ async function boot() {
       );
       if (owner) {
         await selectCharacter(owner.id, wantedSubject);
-        return;
+      } else {
+        const firstId = wantedChar || state.characters[0]?.id;
+        if (firstId) await selectCharacter(firstId);
       }
+    } else {
+      const firstId = wantedChar || state.characters[0]?.id;
+      if (firstId) await selectCharacter(firstId);
     }
-    const firstId = wantedChar || state.characters[0]?.id;
-    if (firstId) {
-      await selectCharacter(firstId);
+
+    // Apply deep-link overrides (stage, view, mode, channel) cleanly after subject loads
+    if (state.manifest) {
+      if (wantedStage != null && wantedStage !== '') {
+        const stIdx = Number(wantedStage);
+        if (Number.isInteger(stIdx) && stIdx >= 0 && stIdx < (state.manifest.stages || []).length) {
+          selectStage(stIdx);
+        }
+      }
+      if (wantedView) {
+        const vIdx = (state.manifest.views || []).findIndex((v) => v.view_name === wantedView);
+        if (vIdx >= 0) {
+          selectView(vIdx);
+        }
+      }
+      if (wantedChannel && ['photo', 'normal', 'depth', 'mask'].includes(wantedChannel)) {
+        state.refChannel = wantedChannel;
+        updateReferencePane();
+      }
+      if (wantedMode && ['clay', 'gloss', 'error', 'normal', 'depth', 'delta', 'lock'].includes(wantedMode)) {
+        state.sculptMode = wantedMode;
+        applySculptMaterial();
+      }
+      syncUrlState();
     }
   } catch (err) {
     els.glStatus.textContent = `Failed to load inspector index: ${err.message}`;

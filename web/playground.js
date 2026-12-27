@@ -238,39 +238,198 @@ function toggleModelPopover(forceOpen = null) {
   }
 }
 
+const MODEL_SHORT_DESC = {
+  nano_banana: 'Google Cloud API · 1K–4K · Normal/Depth maps',
+  minimax_h3: 'RunPod GPU · 7.5–22 MP · Exact seed lock',
+  openai_imagegen: 'OpenAI API (gpt-image-1)',
+  custom_http: 'Flux, Qwen-Image, fal, or RunPod Serverless',
+  mock_studio: 'Local MakeHuman preview · zero API cost',
+};
+
 function renderModelPopover() {
   const list = $('#modelPopoverList');
   list.innerHTML = '';
   const activeId = state.project?.active_provider;
+  const all = state.bootstrap?.providers || [];
 
-  for (const p of state.bootstrap?.providers || []) {
-    const isSel = p.id === activeId;
-    const isH3 = p.id === 'minimax_h3';
-    const isReady = Boolean(p.status?.ready);
-    const badgeLabel = isReady
-      ? 'Ready'
-      : (isH3 ? 'Start Pod →' : (p.status?.configured ? 'Offline' : 'Needs Key'));
+  const mainModels = all.filter((p) => p.id !== 'mock_studio' && (p.status?.configured || p.id === 'minimax_h3'));
+  const unconfigured = all.filter((p) => p.id !== 'mock_studio' && !p.status?.configured && p.id !== 'minimax_h3');
+  const simulator = all.filter((p) => p.id === 'mock_studio');
 
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `model-option ${isSel ? 'active' : ''}`;
-    btn.innerHTML = `
-      <div class="model-option-top">
-        <span class="model-option-name">
-          <span class="status-dot ${isReady ? 'ready' : (isH3 ? 'warn' : '')}"></span>
-          <span>${p.name}</span>
-        </span>
-        <span class="mini-badge ${isReady ? 'ok' : (isH3 ? 'warn' : '')}">${isSel ? '✓ ' : ''}${badgeLabel}</span>
+  const appendGroup = (label, items, muted = false) => {
+    if (!items.length) return;
+    const hdr = document.createElement('div');
+    hdr.className = 'popover-group-label';
+    hdr.textContent = label;
+    list.appendChild(hdr);
+
+    for (const p of items) {
+      const isSel = p.id === activeId;
+      const isH3 = p.id === 'minimax_h3';
+      const isReady = Boolean(p.status?.ready);
+
+      let badgeText = 'Ready';
+      let badgeCls = 'ok';
+      let dotCls = 'ready';
+      if (p.id === 'mock_studio') {
+        badgeText = 'Offline';
+        badgeCls = '';
+        dotCls = 'ready';
+      } else if (isH3) {
+        if (isReady) {
+          badgeText = 'GPU Live';
+          badgeCls = 'ok';
+          dotCls = 'ready';
+        } else if (state.runpodOverview?.running_count > 0) {
+          badgeText = 'Pod Running';
+          badgeCls = 'warn';
+          dotCls = 'warn';
+        } else {
+          badgeText = 'GPU Off';
+          badgeCls = 'warn';
+          dotCls = 'warn';
+        }
+      } else if (!isReady) {
+        badgeText = p.id === 'custom_http' ? 'Set URL' : 'Add Key';
+        badgeCls = '';
+        dotCls = '';
+      }
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `model-option ${isSel ? 'active' : ''} ${muted ? 'is-muted' : ''}`;
+      btn.innerHTML = `
+        <div class="model-option-top">
+          <span class="model-option-name">
+            <span class="status-dot ${dotCls}"></span>
+            <span>${p.name}</span>
+            ${isSel ? '<span class="model-option-check">✓</span>' : ''}
+          </span>
+          <span class="mini-badge ${badgeCls}">${badgeText}</span>
+        </div>
+        <div class="model-option-sub">${MODEL_SHORT_DESC[p.id] || p.tagline}</div>
+      `;
+      btn.addEventListener('click', async () => {
+        await patchProject({ active_provider: p.id });
+        toggleModelPopover(false);
+        toast(`Selected ${p.name}`, 'ok');
+        renderAll();
+      });
+      list.appendChild(btn);
+    }
+  };
+
+  appendGroup('Image Models', mainModels, false);
+  appendGroup('Needs Configuration', unconfigured, true);
+  appendGroup('Dry-Run / Testing', simulator, true);
+}
+
+function renderContextualReadiness(prov) {
+  const boxes = [$('#composerReadinessBox'), $('#wardrobeReadinessBox'), $('#turnReadinessBox')];
+  if (!prov) {
+    boxes.forEach((b) => { if (b) b.hidden = true; });
+    return;
+  }
+
+  let html = '';
+  let isLive = false;
+
+  if (prov.id === 'minimax_h3') {
+    const ov = state.runpodOverview;
+    const runningPod = (ov?.pods || []).find((p) => p.status === 'RUNNING');
+    const stoppedPod = (ov?.pods || []).find((p) => p.actions?.includes('start'));
+    const boot = ov?.bootstrap;
+
+    if (prov.status?.ready && runningPod) {
+      isLive = true;
+      html = `
+        <div class="row-between">
+          <strong>● ${runningPod.gpu} Live · $${runningPod.total_per_hr.toFixed(2)}/hr</strong>
+          <button type="button" class="link-btn" data-open-runpod>Shut Down / Logs</button>
+        </div>
+      `;
+    } else if (boot?.active) {
+      html = `
+        <div><strong>Setting up MiniMax H3…</strong> ${boot.message || ''}</div>
+        <div class="readiness-inline-actions">
+          <button type="button" class="btn btn-sm" data-open-runpod>Watch Progress &amp; Logs</button>
+        </div>
+      `;
+    } else if (runningPod) {
+      html = `
+        <div><strong>${runningPod.gpu} is running</strong> — connect MiniMax H3 to start generating.</div>
+        <div class="readiness-inline-actions">
+          <button type="button" class="btn btn-sm btn-primary" data-quick-boot="${runningPod.id}">⚡ Bootstrap &amp; Connect H3</button>
+          <button type="button" class="btn btn-sm" data-open-runpod>Manage Pod</button>
+        </div>
+      `;
+    } else if (stoppedPod) {
+      html = `
+        <div><strong>MiniMax H3 needs a running GPU.</strong> Stopped pod ready: ${stoppedPod.gpu} ($${stoppedPod.cost_per_hr.toFixed(2)}/hr).</div>
+        <div class="readiness-inline-actions">
+          <button type="button" class="btn btn-sm btn-primary" data-quick-start="${stoppedPod.id}">▶ Start ${stoppedPod.gpu} (60m)</button>
+          <button type="button" class="btn btn-sm" data-open-runpod>Other GPUs…</button>
+        </div>
+      `;
+    } else {
+      html = `
+        <div><strong>MiniMax H3 needs a RunPod GPU</strong> (e.g. NVIDIA A40 at $0.59/hr with auto-stop protection).</div>
+        <div class="readiness-inline-actions">
+          <button type="button" class="btn btn-sm btn-primary" data-open-runpod>Launch GPU Pod…</button>
+        </div>
+      `;
+    }
+  } else if (!prov.status?.ready && prov.id !== 'mock_studio') {
+    html = `
+      <div><strong>${prov.name} isn't ready yet:</strong> ${prov.status?.detail || 'Configuration required.'}</div>
+      <div class="readiness-inline-actions">
+        <button type="button" class="btn btn-sm btn-accent" data-open-providers>Configure Provider…</button>
       </div>
-      <div class="model-option-sub">${p.tagline}</div>
     `;
-    btn.addEventListener('click', async () => {
-      await patchProject({ active_provider: p.id });
-      toggleModelPopover(false);
-      toast(`Model switched to ${p.name}`, 'ok');
-      renderHeaderAndRail();
-    });
-    list.appendChild(btn);
+  }
+
+  for (const box of boxes) {
+    if (!box) continue;
+    if (!html) {
+      box.hidden = true;
+      continue;
+    }
+    box.hidden = false;
+    box.classList.toggle('is-live', isLive);
+    box.innerHTML = html;
+
+    box.querySelector('[data-open-runpod]')?.addEventListener('click', () => openProvidersDrawer('runpod'));
+    box.querySelector('[data-open-providers]')?.addEventListener('click', () => openProvidersDrawer('providers'));
+    const qStart = box.querySelector('[data-quick-start]');
+    if (qStart) {
+      qStart.addEventListener('click', async () => {
+        const pid = qStart.dataset.quickStart;
+        if (!window.confirm('Start this RunPod GPU pod with a 60-minute safety auto-stop lease?')) return;
+        try {
+          await api(`/api/runpod/pods/${encodeURIComponent(pid)}/action`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'start', lease_minutes: 60 }),
+          });
+          toast('Starting RunPod GPU… opening RunPod drawer to bootstrap H3', 'ok');
+          openProvidersDrawer('runpod');
+        } catch (err) {
+          toast(err.message, 'err');
+        }
+      });
+    }
+    const qBoot = box.querySelector('[data-quick-boot]');
+    if (qBoot) {
+      qBoot.addEventListener('click', async () => {
+        try {
+          await api(`/api/runpod/pods/${encodeURIComponent(qBoot.dataset.quickBoot)}/bootstrap`, { method: 'POST' });
+          toast('Bootstrapping MiniMax H3 on pod…', 'ok');
+          openProvidersDrawer('runpod');
+        } catch (err) {
+          toast(err.message, 'err');
+        }
+      });
+    }
   }
 }
 
@@ -327,21 +486,21 @@ function renderHeaderAndRail() {
   // Unified Top-Right Engine Pill
   const prov = getProviderMeta(proj.active_provider) || state.bootstrap.providers[0];
   if (prov) {
-    $('#providerPillLabel').textContent = prov.name;
+    const shortProv = {
+      nano_banana: 'Nano Banana 3',
+      minimax_h3: 'MiniMax H3',
+      openai_imagegen: 'OpenAI ImageGen',
+      custom_http: 'Custom HTTP',
+      mock_studio: 'Studio Simulator',
+    }[prov.id] || prov.name;
+
+    $('#providerPillLabel').textContent = shortProv;
     const dot = $('#providerStatusDot');
     dot.className = `status-dot ${prov.status?.ready ? 'ready' : 'warn'}`;
 
-    // Contextual MiniMax H3 Readiness Bar (only when H3 selected & not yet ready)
-    const showH3Strip = prov.id === 'minimax_h3' && !prov.status?.ready;
-    $('#h3ReadyStrip').hidden = !showH3Strip;
-    if (showH3Strip) {
-      const running = state.runpodOverview?.running_count || 0;
-      $('#h3StripMsg').textContent = running > 0
-        ? 'You have a running RunPod GPU — click to bootstrap MiniMax H3 & open the encrypted tunnel.'
-        : 'MiniMax H3 needs a RunPod GPU (e.g. NVIDIA A40 · $0.59/hr). Launch or start a pod in one click.';
-    }
+    renderContextualReadiness(prov);
 
-    // Negative prompt badge + auto-open on native negative providers
+    // Negative prompt badge
     $('#negModeBadge').textContent = prov.supports_negative_prompt ? 'Native' : 'Woven';
     $('#negModeBadge').className = `mini-badge ${prov.supports_negative_prompt ? 'ok' : ''}`;
 
@@ -359,13 +518,6 @@ function renderHeaderAndRail() {
       qSel.value = prevQ in (prov.quality_presets || {}) ? prevQ : 'draft';
     }
 
-    const shortProv = {
-      nano_banana: 'Nano Banana 3',
-      minimax_h3: 'MiniMax H3',
-      openai_imagegen: 'OpenAI',
-      custom_http: 'Custom HTTP',
-      mock_studio: 'Studio Sim',
-    }[prov.id] || prov.name;
     const qLabel = prov.quality_presets?.[state.quality]?.label || state.quality;
     const seedLabel = proj.seed_locked ? `🔒 ${proj.seed}` : '🎲 Random';
     $('#footerEngineSummary').textContent = `${shortProv} · ${qLabel.split('(')[0].trim()} · ${seedLabel}`;
@@ -373,11 +525,53 @@ function renderHeaderAndRail() {
     $('#turnEngineSummary').textContent = `${shortProv} · ${seedLabel}`;
   }
 
-  // Locked DNA Snapshot Card in Compose tab
+  // Prompt label clarifies Auto DNA vs Custom Template
+  $('#promptBoxLabel').textContent = proj.auto_compose
+    ? 'EXTRA DIRECTION (ADDED TO DNA)'
+    : 'FULL CUSTOM PROMPT (USES {{VARIABLES}})';
+
+  // Locked DNA Snapshot Card (avoid stray commas if optional fields are blank)
   const dna = proj.dna || {};
   const activeLook = proj.looks.find((l) => l.id === proj.active_look_id) || proj.looks[0];
+  const headerBits = [dna.name || proj.title, dna.age ? `${dna.age}y` : '', dna.height_cm ? `${dna.height_cm} cm` : ''].filter(Boolean).join(' · ');
   const lookBit = activeLook ? `${activeLook.hair_color || dna.hair_color} · ${activeLook.name}` : (dna.outfit || '');
-  $('#dnaSummaryText').innerHTML = `<strong>${dna.name || proj.title}</strong>, ${dna.age || '?'} (${dna.height_cm || 170} cm) · ${dna.ancestry_complexion || ''}<br><span class="muted-xs">${lookBit}</span>`;
+  $('#dnaSummaryText').innerHTML = `<strong>${headerBits}</strong><div class="muted-xs">${dna.ancestry_complexion || ''}</div><div class="muted-xs">${lookBit}</div>`;
+
+  // Stage-specific Identity/Source Anchor Cards
+  const heroGen = getGen(proj.hero_front_id);
+  const selGen = getGen(state.selectedGenId);
+  const confirmCard = $('#confirmAnchorCard');
+  if (confirmCard) {
+    confirmCard.hidden = state.stage !== 'confirm';
+    if (selGen) {
+      $('#confirmAnchorImg').src = fileUrl(proj.id, selGen.image_relpath);
+      $('#confirmAnchorImg').hidden = false;
+      $('#confirmAnchorTitle').textContent = `Seed ${selGen.seed} · ${selGen.width}×${selGen.height}`;
+      $('#confirmAnchorSub').textContent = `${selGen.stage} take · locked seed for High-Res`;
+    } else {
+      $('#confirmAnchorImg').hidden = true;
+      $('#confirmAnchorTitle').textContent = 'Fresh High-Res Take';
+      $('#confirmAnchorSub').textContent = 'Or select a roll from Concept first';
+    }
+  }
+
+  const updateIdentityAnchor = (cardEl, imgEl, titleEl, subEl) => {
+    if (!cardEl) return;
+    if (heroGen) {
+      cardEl.classList.add('is-locked');
+      imgEl.src = fileUrl(proj.id, heroGen.image_relpath);
+      imgEl.hidden = false;
+      titleEl.textContent = `Locked Hero · Seed ${heroGen.seed}`;
+      subEl.textContent = 'Face & build anchored automatically';
+    } else {
+      cardEl.classList.remove('is-locked');
+      imgEl.hidden = true;
+      titleEl.textContent = 'Using Character DNA text';
+      subEl.textContent = 'Lock a Hero in Step 2 for tighter face consistency';
+    }
+  };
+  updateIdentityAnchor($('#wardrobeAnchorCard'), $('#wardrobeAnchorImg'), $('#wardrobeAnchorTitle'), $('#heroAnchorStatus'));
+  updateIdentityAnchor($('#turnAnchorCard'), $('#turnAnchorImg'), $('#turnAnchorTitle'), $('#turnAnchorSub'));
 
   // Seed controls
   $('#seedInput').value = proj.seed;
@@ -693,10 +887,6 @@ function renderWardrobe() {
   const proj = state.project;
   if (!proj) return;
 
-  $('#heroAnchorStatus').textContent = proj.hero_front_id
-    ? '✓ Hero Front identity anchored'
-    : 'Tip: Lock a Hero Front in Step 2 for tightest likeness';
-
   const list = $('#looksList');
   list.innerHTML = '';
   for (const lk of proj.looks) {
@@ -889,18 +1079,24 @@ function renderHandoff() {
   $('#handoffViewCount').textContent = `${viewsDone}/10 views`;
 
   const checks = [
-    { label: 'Locked Hero Front Concept', ok: Boolean(proj.hero_front_id), detail: proj.hero_front_id ? 'Locked' : 'Optional — lock in Step 2' },
-    { label: 'Wardrobe & Hair Lookbook', ok: proj.looks.length > 0, detail: `${proj.looks.length} look(s)` },
-    { label: '10-Point Hairless Rotation', ok: viewsDone === 10, detail: `${viewsDone} / 10 views` },
-    { label: 'Normal & Depth Perception Maps', ok: mapsDone >= 4, detail: `${mapsDone} / 10 mapped` },
+    { label: 'Locked Hero Front', ok: Boolean(proj.hero_front_id), detail: proj.hero_front_id ? 'Locked' : 'Lock in High-Res →', jump: 'confirm' },
+    { label: 'Wardrobe & Hair Looks', ok: proj.looks.length > 0, detail: `${proj.looks.length} look(s)`, jump: 'wardrobe' },
+    { label: '10-Point Turnaround Sheet', ok: viewsDone === 10, detail: viewsDone === 10 ? '10/10 ready' : `${viewsDone}/10 · Finish →`, jump: 'turnaround' },
+    { label: 'Normal & Depth Maps', ok: mapsDone >= 4, detail: mapsDone >= 4 ? `${mapsDone}/10 mapped` : `${mapsDone}/10 · Predict →`, jump: 'turnaround' },
   ];
 
   $('#handoffChecklist').innerHTML = checks.map((c) => `
     <div class="check-item ${c.ok ? 'done' : ''}">
       <span>${c.ok ? '✓' : '○'} ${c.label}</span>
-      <span class="mini-badge ${c.ok ? 'ok' : ''}">${c.detail}</span>
+      ${c.ok
+        ? `<span class="mini-badge ok">${c.detail}</span>`
+        : `<button type="button" class="btn btn-sm" data-handoff-jump="${c.jump}">${c.detail}</button>`
+      }
     </div>
   `).join('');
+  for (const b of $$('[data-handoff-jump]')) {
+    b.addEventListener('click', () => switchStage(b.dataset.handoffJump));
+  }
 
   const strip = $('#handoffStrip');
   strip.innerHTML = '';
@@ -1410,11 +1606,7 @@ function bindEvents() {
   $('#openAllProvidersBtn').addEventListener('click', () => openProvidersDrawer('providers'));
   $('#popoverRunpodBtn').addEventListener('click', () => openProvidersDrawer('runpod'));
   $('#runpodTopPill').addEventListener('click', () => openProvidersDrawer('runpod'));
-  $('#h3StripLaunchBtn').addEventListener('click', () => openProvidersDrawer('runpod'));
-  $('#h3StripSwitchNbBtn').addEventListener('click', async () => {
-    await patchProject({ active_provider: 'nano_banana' });
-    toast('Switched to Nano Banana 3', 'ok');
-  });
+  $('#skipToTurnaroundBtn').addEventListener('click', () => switchStage('turnaround'));
 
   // Providers & RunPod Drawer
   $('#closeProvidersBtn').addEventListener('click', () => {

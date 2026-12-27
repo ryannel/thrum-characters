@@ -100,7 +100,20 @@ def extract_foreground_mask(
 
     # Flood-fill background from all border background pixels so gradient backdrops clear completely
     # while interior highlights (sclera, forehead sheen) stay foreground.
-    bg_cand = (dist < bg_tol).astype(np.uint8)
+    # On bright neutral studio backdrops, also allow anti-aliased neutral shadow pinches between
+    # fingers (high luma, low chroma) so narrow finger gaps never get blocked and webbed together.
+    bg_med_luma = float(0.299 * med0[0] + 0.587 * med0[1] + 0.114 * med0[2])
+    bg_med_chroma = float(med0.max() - med0.min())
+    is_bright_neutral_bg = bg_med_luma > 200.0 and bg_med_chroma < 22.0
+    luma = 0.299 * rgb[:, :, 0] + 0.587 * rgb[:, :, 1] + 0.114 * rgb[:, :, 2]
+    chroma = rgb.max(axis=2) - rgb.min(axis=2)
+    bg_cand_bool = dist < bg_tol
+    if is_bright_neutral_bg:
+        # Note: a neutral grey shadow drop of 35 luma levels has 3-channel Euclidean dist 35*sqrt(3)=60.6
+        soft_tol = max(float(bg_tol) * 2.8, 64.0)
+        bg_cand_bool = bg_cand_bool | ((dist < soft_tol) & (luma > 215.0) & (chroma < 26.0))
+
+    bg_cand = bg_cand_bool.astype(np.uint8)
     ff = bg_cand.copy()
     mask_pad = np.zeros((h + 2, w + 2), dtype=np.uint8)
     seeds: list[tuple[int, int]] = []
@@ -116,16 +129,42 @@ def extract_foreground_mask(
     bg = ff == 2
     fg = ~bg
 
-    # Morphological cleanup + keep largest connected component + fill interior holes.
+    # Also punch out any pinched-off interior studio-backdrop pockets (e.g. bright white triangles
+    # enclosed when two fingertips or limbs nearly touch) while keeping tiny catchlights/sclera filled.
+    max_speckle_px = max(24, int(round(h * w * 2.0e-5)))
+    if is_bright_neutral_bg:
+        enclosed_bg = fg & (dist < max(float(bg_tol) * 1.45, 34.0)) & (luma > 224.0) & (chroma < 22.0)
+        if np.any(enclosed_bg):
+            n_eb, eb_lbl, eb_st, _ = cv2.connectedComponentsWithStats(enclosed_bg.astype(np.uint8), connectivity=4)
+            for cid in range(1, n_eb):
+                if int(eb_st[cid, cv2.CC_STAT_AREA]) > max_speckle_px:
+                    fg[eb_lbl == cid] = False
+
+    # Keep largest connected foreground component WITHOUT MORPH_CLOSE (which welds narrow gaps
+    # between fingers/toes together!). Only fill tiny interior speckle holes (e.g. eye catchlights)
+    # rather than blanket binary_fill_holes (which seals pinched finger gaps or arm-torso loops).
     fg_u8 = fg.astype(np.uint8)
-    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
-    fg_u8 = cv2.morphologyEx(fg_u8, cv2.MORPH_CLOSE, kernel)
-    fg_u8 = cv2.morphologyEx(fg_u8, cv2.MORPH_OPEN, kernel)
     num_labels, labels, stats, _ = cv2.connectedComponentsWithStats(fg_u8, connectivity=8)
     if num_labels > 1:
         largest = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
         fg = labels == largest
-    fg = binary_fill_holes(fg)
+
+    # Selectively fill tiny interior holes (<= 0.002% of frame or non-backdrop catchlights),
+    # while keeping genuine studio-backdrop pockets (pinched finger/arm/leg gaps) open!
+    inv_u8 = (~fg).astype(np.uint8)
+    n_h, h_lbl, h_st, _ = cv2.connectedComponentsWithStats(inv_u8, connectivity=4)
+    if n_h > 2:
+        border_ids = set(np.unique(np.concatenate([
+            h_lbl[0, :], h_lbl[-1, :], h_lbl[:, 0], h_lbl[:, -1]
+        ])).tolist())
+        for cid in range(1, n_h):
+            if cid in border_ids:
+                continue
+            area_px = int(h_st[cid, cv2.CC_STAT_AREA])
+            cmask = h_lbl == cid
+            med_d = float(np.median(dist[cmask]))
+            if area_px <= max_speckle_px or med_d > float(bg_tol) * 1.45:
+                fg[cmask] = True
     return fg.astype(bool)
 
 

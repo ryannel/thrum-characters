@@ -329,6 +329,19 @@ def main():
     subs=parser.add_subparsers(dest='cmd',required=True)
     from turnaround import workflow as depth_workflow
     depth_workflow.command(subs,identifier)
+    from thrum_pipeline.buildings.city import cli as street
+    from thrum_pipeline.asset import cli as asset
+    asset.arguments(subs.add_parser('asset',help='Plan references and turn a concept into an editable, checked Thrum asset'))
+    street.frontage_arguments(subs.add_parser('frontage',help='Measure a marked photograph and prepare an editable street offline'))
+    street.quarter_arguments(subs.add_parser('quarter',help='Lay out a grid of four-sided blocks using checked district rows'))
+    street.district_arguments(subs.add_parser('district',help='Compile or edit an offline street with independently loadable shops'))
+    street.arguments(subs.add_parser('street',help='Compile editable terraces, shop interiors and street detail levels offline'))
+    p=subs.add_parser('building',help='Compile a hall design into an editable master and portable GLB offline')
+    p.add_argument('design',type=Path)
+    p.add_argument('output',type=Path)
+    p.add_argument('--lod',action='store_true',help='Also build the compact runtime')
+    p.add_argument('--check',action='store_true',help='Probe exported openings, door motion and any LOD locks')
+    p.add_argument('--viewer',action='store_true',help='Bundle a standalone inspect.html using local npm dependencies')
     p=subs.add_parser('init',help='Stage a single concept locally without network work')
     p.add_argument('name',type=identifier)
     p.add_argument('image',type=Path)
@@ -422,6 +435,37 @@ def main():
             p.add_argument('--jobs',type=int,choices=(1,2,3),default=1,
                            help='Run checks for separate detail levels concurrently')
     o=parser.parse_args()
+    if o.cmd=='asset':
+        return asset.execute(o)
+    if o.cmd=='frontage':
+        os.environ['THRUM_OFFLINE']='1'
+        street.frontage_execute(o)
+        return
+    if o.cmd=='quarter':
+        os.environ['THRUM_OFFLINE']='1'
+        from thrum_pipeline.buildings.city.quarter import build as build_quarter
+        build_quarter(**{k:v for k,v in vars(o).items() if k!='cmd'})
+        return
+    if o.cmd=='district':
+        os.environ['THRUM_OFFLINE']='1'
+        street.district_execute(o)
+        return
+    if o.cmd=='street':
+        os.environ['THRUM_OFFLINE']='1'
+        street.execute(o)
+        return
+    if o.cmd=='building':
+        out=o.output.resolve()
+        module='thrum_pipeline.buildings'
+        run(PYTHON,'-m',module,o.design.resolve(),out,*(['--lod'] if o.lod else []))
+        if o.check:
+            run(PYTHON,'-m',module+'.audit',out)
+            if o.lod:
+                run(PYTHON,'-m',module+'.audit',out/'lod1')
+                run(PYTHON,'-m',module+'.locks',out)
+        if o.viewer:
+            run('node','thrum_pipeline/buildings/viewer-build.mjs',out)
+        return
     if o.cmd=='depth':
         return depth_workflow.execute(o,new_recipe(o.name,o.recipe))
     if o.cmd=='hair-review':

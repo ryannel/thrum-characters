@@ -1218,6 +1218,211 @@ class TestSparseMultiresAndEyeLocks(unittest.TestCase):
         self.assertGreaterEqual(float(strip["uvs"].min()), 0.0)
         self.assertLessEqual(float(strip["uvs"].max()), 1.0)
 
+    def test_dec18_multiview_shell_sculpt_recovers_3d_shape_without_foldovers(self):
+        from thrum_pipeline.sculpt.multiview_shell import run_dec18_multiview_shell_sculpt
+        from thrum_pipeline.sculpt.sparse_multires import (
+            CameraModel,
+            ViewSensor,
+            catmull_clark_operator,
+            compute_vertex_normals,
+            quads_to_triangles,
+            rasterize_triangle_id_and_depth,
+            unit_vectors,
+        )
+
+        # Closed quad sphere (386 verts)
+        v = np.array(
+            [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]],
+            dtype=np.float64,
+        )
+        q = np.array(
+            [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [2, 3, 7, 6], [1, 2, 6, 5], [3, 0, 4, 7]],
+            dtype=np.int32,
+        )
+        for _ in range(3):
+            S, q = catmull_clark_operator(len(v), q, smooth=True)
+            v = S @ v
+        v = unit_vectors(v) * 0.12
+        tris = quads_to_triangles(q)
+
+        # Ground truth: sphere shifted +8mm along Y (depth) + front bump + back bump
+        n_sp = unit_vectors(v)
+        v_gt = v + np.array([[0.0, 0.008, 0.0]])
+        v_gt = v_gt + n_sp * (0.007 * np.exp(-((v[:, 0] / 0.04) ** 2 + (v[:, 2] / 0.04) ** 2)) * (v[:, 1] < -0.02))[:, None]
+        vn_gt = compute_vertex_normals(v_gt, q)
+
+        sensors = []
+        for name, az in (("front", 0.0), ("west", 90.0), ("east", -90.0), ("back", 180.0)):
+            cam = CameraModel.from_orbit_dict(
+                {"camera_mode": "ortho", "target_blender_m": [0, 0, 0], "azimuth_deg": az, "elevation_deg": 0.0, "distance_m": 1.2, "ortho_scale_m": 0.34},
+                width=160,
+                height=160,
+            )
+            tbuf, zbuf = rasterize_triangle_id_and_depth(v_gt, tris, cam)
+            mask = tbuf >= 0
+            n_img = np.zeros((160, 160, 3), dtype=np.float64)
+            n_img[..., 2] = 1.0
+            ys, xs = np.nonzero(mask)
+            tv = tris[tbuf[ys, xs]]
+            nw = unit_vectors(vn_gt[tv[:, 0]] + vn_gt[tv[:, 1]] + vn_gt[tv[:, 2]])
+            n_img[ys, xs] = unit_vectors(cam.world_normals_to_cam(nw))
+            sensors.append(ViewSensor(name, cam, mask, normal_cam=n_img, depth_near=np.where(mask, -zbuf, -2.0)))
+
+        err_before = float(np.median(np.linalg.norm(v - v_gt, axis=1) * 1000.0))
+        res, audit = run_dec18_multiview_shell_sculpt(
+            v, q, sensors, front_sensor=sensors[0], levels=1
+        )
+        err_after = float(np.median(np.linalg.norm(res[0].vertices - v_gt, axis=1) * 1000.0))
+        self.assertEqual(audit["mode"], "dec18_multiview")
+        self.assertEqual(res[0].inverted_tris, 0)
+        self.assertEqual(res[1].inverted_tris, 0)
+        self.assertLess(err_after, err_before * 0.55)
+
+    def test_audit_360_surface_damage_catches_back_crater_and_passes_clean_mesh(self):
+        import tempfile
+        import trimesh
+        from PIL import Image
+        from thrum_pipeline.sculpt.people_locks import blender_zup_to_gnm_yup_np
+        from thrum_pipeline.sculpt.sparse_multires import (
+            CameraModel,
+            catmull_clark_operator,
+            compute_vertex_normals,
+            quads_to_triangles,
+            rasterize_triangle_id_and_depth,
+            unit_vectors,
+        )
+        from thrum_pipeline.verify.sculpt_fidelity.body_diagnostics import audit_360_surface_damage
+
+        # High-res closed sphere (~1.5k verts) scaled to torso size
+        v = np.array(
+            [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]],
+            dtype=np.float64,
+        )
+        q = np.array(
+            [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [2, 3, 7, 6], [1, 2, 6, 5], [3, 0, 4, 7]],
+            dtype=np.int32,
+        )
+        for _ in range(4):
+            S, q = catmull_clark_operator(len(v), q, smooth=True)
+            v = S @ v
+        v = unit_vectors(v) * 0.35 + np.array([[0.0, 0.0, 1.0]])
+        tris = quads_to_triangles(q)
+
+        # Damaged sphere: severe high-frequency melting-wax craters ONLY on the BACK (+Y > 0.15)
+        n_sp = unit_vectors(v - np.array([[0.0, 0.0, 1.0]]))
+        back_patch = (v[:, 1] > 0.12) & (np.abs(v[:, 0]) < 0.22) & (np.abs(v[:, 2] - 1.0) < 0.22)
+        crater = np.where(
+            back_patch,
+            0.038 * np.sin(v[:, 0] * 32.0) * np.cos((v[:, 2] - 1.0) * 32.0),
+            0.0,
+        )
+        v_dmg = v + n_sp * crater[:, None]
+
+        # Also build a smooth regional tilt sphere on FRONT (low high-frequency roughness, ~15deg smooth normal tilt)
+        front_tilt_w = np.exp(-(((v[:, 0] - 0.08) / 0.10) ** 2 + ((v[:, 2] - 1.05) / 0.10) ** 2)) * (v[:, 1] < -0.10)
+        v_tilt = v + n_sp * (0.032 * front_tilt_w)[:, None]
+
+        with tempfile.TemporaryDirectory() as td:
+            td_p = Path(td)
+            base_glb = td_p / "base.glb"
+            dmg_glb = td_p / "dmg.glb"
+            tilt_glb = td_p / "tilt.glb"
+            trimesh.Trimesh(vertices=blender_zup_to_gnm_yup_np(v), faces=tris, process=False).export(str(base_glb))
+            trimesh.Trimesh(vertices=blender_zup_to_gnm_yup_np(v_dmg), faces=tris, process=False).export(str(dmg_glb))
+            trimesh.Trimesh(vertices=blender_zup_to_gnm_yup_np(v_tilt), faces=tris, process=False).export(str(tilt_glb))
+
+            views = []
+            vn_clean = compute_vertex_normals(v, q)
+            for name, az in (("front", 0.0), ("back", 180.0)):
+                cam_d = {
+                    "camera_mode": "ortho",
+                    "target_blender_m": [0.0, 0.0, 1.0],
+                    "azimuth_deg": az,
+                    "elevation_deg": 0.0,
+                    "distance_m": 2.5,
+                    "ortho_scale_m": 0.95,
+                }
+                cam = CameraModel.from_orbit_dict(cam_d, width=256, height=256)
+                tbuf, _ = rasterize_triangle_id_and_depth(v, tris, cam)
+                mask = tbuf >= 0
+                n_img = np.zeros((256, 256, 3), dtype=np.float64)
+                n_img[..., 2] = 1.0
+                ys, xs = np.nonzero(mask)
+                tv = tris[tbuf[ys, xs]]
+                nw = unit_vectors(vn_clean[tv[:, 0]] + vn_clean[tv[:, 1]] + vn_clean[tv[:, 2]])
+                n_img[ys, xs] = unit_vectors(cam.world_normals_to_cam(nw))
+                n_rgb = np.clip((n_img + 1.0) * 127.5, 0, 255).astype(np.uint8)
+                n_rgb[~mask] = 0
+                p_img = np.where(mask[..., None], np.array([180, 180, 180], dtype=np.uint8), np.array([255, 255, 255], dtype=np.uint8))
+                ip, npth, mpth = td_p / f"{name}.png", td_p / f"{name}_n.png", td_p / f"{name}_m.png"
+                Image.fromarray(p_img).save(ip)
+                Image.fromarray(n_rgb).save(npth)
+                Image.fromarray((mask.astype(np.uint8) * 255)).save(mpth)
+                views.append({
+                    "view_name": name,
+                    "camera": cam_d,
+                    "image_path": str(ip),
+                    "normal_path": str(npth),
+                    "mask_path": str(mpth),
+                })
+
+            clean_rep = audit_360_surface_damage(base_glb, base_glb, views, work_res=256)
+            self.assertTrue(clean_rep["passed"], clean_rep)
+
+            # 1. Back craters caught cleanly
+            dmg_rep = audit_360_surface_damage(
+                base_glb, dmg_glb, views, work_res=256, out_hotspot_sheet_path=td_p / "hs.png"
+            )
+            self.assertFalse(dmg_rep["passed"])
+            self.assertTrue(dmg_rep["per_view_damage"]["back"]["flagged"])
+            self.assertFalse(dmg_rep["per_view_damage"]["front"]["flagged"])
+            self.assertTrue((td_p / "hs.png").is_file())
+
+            # 2. Smooth low-frequency Front tilt caught by spatially blind worst-patch scan (even with base_glb=None!)
+            tilt_rep = audit_360_surface_damage(None, tilt_glb, [views[0]], work_res=256)
+            self.assertFalse(tilt_rep["passed"], tilt_rep)
+            self.assertTrue(tilt_rep["per_view_damage"]["front"]["flagged"])
+            self.assertGreater(tilt_rep["per_view_damage"]["front"]["worst_patch_deg"], 6.5)
+
+    def test_extract_foreground_mask_preserves_finger_gaps_and_webbing_gate_catches_webbed_mask(self):
+        from thrum_pipeline.verify.likeness.camera_solve import extract_foreground_mask
+        from thrum_pipeline.verify.sculpt_fidelity.body_diagnostics import audit_mask_webbing
+
+        # Synthetic studio white photo with a palm + 4 fingers separated by narrow 4px gaps
+        # (including a 1px soft grey anti-aliased pinch near the fingertip of gap #1!)
+        img = np.full((240, 240, 3), 252, dtype=np.uint8)
+        skin = np.array([175, 128, 102], dtype=np.uint8)
+        # Palm
+        img[130:210, 70:170] = skin
+        # 4 fingers separated by 4px white gaps
+        for x0 in (74, 98, 122, 146):
+            img[45:135, x0 : x0 + 20] = skin
+        # Anti-aliased light neutral shadow pinch (luma=228, chroma=0) across gap 1 near fingertip
+        img[52:54, 94:98] = np.array([228, 228, 228], dtype=np.uint8)
+        # Tiny 2x2 white catchlight inside palm (should stay filled as foreground)
+        img[165:167, 118:120] = np.array([250, 250, 250], dtype=np.uint8)
+
+        clean_mask = extract_foreground_mask(img)
+        # All 3 inter-finger white gaps must remain open background (False)!
+        self.assertFalse(bool(clean_mask[90, 96]), "Gap between finger 1 & 2 was webbed!")
+        self.assertFalse(bool(clean_mask[90, 120]), "Gap between finger 2 & 3 was webbed!")
+        self.assertFalse(bool(clean_mask[90, 144]), "Gap between finger 3 & 4 was webbed!")
+        # Tiny 2x2 specular inside palm must remain filled foreground (True)
+        self.assertTrue(bool(clean_mask[166, 119]))
+
+        # Clean mask passes the webbed-gap diagnostic gate
+        rep_clean = audit_mask_webbing(img, clean_mask, min_pocket_px=12)
+        self.assertTrue(rep_clean["passed"], rep_clean)
+
+        # Artificially webbed mask (closing the gaps between fingers) must FAIL loudly!
+        webbed_mask = clean_mask.copy()
+        webbed_mask[70:132, 94:98] = True
+        webbed_mask[70:132, 118:122] = True
+        rep_web = audit_mask_webbing(img, webbed_mask, min_pocket_px=12)
+        self.assertFalse(rep_web["passed"], rep_web)
+        self.assertGreaterEqual(rep_web["pocket_count"], 2)
+        self.assertGreater(rep_web["largest_pocket_px"], 100)
+
 
 if __name__ == "__main__":
     unittest.main()

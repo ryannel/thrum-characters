@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thrum · Frontage review</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--ink:#172e2a;--sub:#52645f;--line:#c8d0c6;--forest:#163f35;--sky:#c3e3da;--ground:#f5f4ed;--accent:#a14127}
+body{margin:0;color:var(--ink);background:var(--ground);font:15px/1.49 system-ui,sans-serif}
+header{background:var(--forest);color:#fff;font-size:13px}
+header>div,main{max-width:1640px;width:94%;margin:auto}
+header>div,.bar,.line,.group,.stats,.credits{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header>div{justify-content:space-between;padding:15px 0}
+header b,small,.minor{font:bold 11px/1.4 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:1.55px}
+header b{font-size:13px;letter-spacing:3.3px}header b+span{color:var(--sky)}
+main{padding:27px 0 49px}
+h1,h2,h3{font:400 44px/1.16 Georgia,serif;letter-spacing:-.043em;margin:0 0 10px}
+h2{font-size:32px} h3{font-size:23px}
+.bar{justify-content:space-between}.stats{gap:20px;margin:6px 0 19px}
+.stats strong{font:400 25px/1 Georgia,serif;color:#193e35;margin-right:5px}
+.stats span{font-size:13px;color:var(--sub)}
+.stage{background:#122b27;position:relative;color:white}
+canvas{display:block;width:100%;height:auto;cursor:crosshair;outline-offset:3px}
+#overview{max-height:49vh;object-fit:contain;touch-action:pan-y}
+.stage nav{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;padding:9px}
+.stage nav button{border:1px solid #77938c;background:transparent;color:#fff;padding:6px 13px;border-radius:4px;font-size:13px}
+.stage nav button.on{color:#172e2a;background:#c3efdb;border-color:#c3efdb}
+.action,button,input,select{font:inherit;color:var(--ink);border:1px solid #90a59c;border-radius:5px;background:#fffef9;padding:9px 13px;max-width:100%;min-width:0}
+button,.action,select{cursor:pointer;font-size:14px;font-weight:550}
+button[aria-pressed=true],button.important{background:var(--forest);color:#fff;border-color:var(--forest)}
+button:hover,.action:hover,.stage nav button:hover{background:#d3e6dc;color:var(--ink)}
+button:disabled, input:disabled,select:disabled{opacity:.42;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #cd8248;outline-offset:2px}
+.credits,.hint,.explain{color:var(--sub);font-size:13px}
+.credits{padding:9px 0 13px;border-bottom:1px solid var(--line);display:block}.credits a,.hint a{color:inherit;text-underline-offset:2px}
+.legend{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:12px}
+.legend i{display:inline-block;width:10px;height:10px;border:1px solid #0003;border-radius:2px;margin-right:5px}
+.legend>span{display:flex;align-items:center}
+.controls{margin:7px 0 12px}
+.work{display:grid;grid-template-columns:minmax(210px,1fr) minmax(330px,1.3fr) minmax(265px,1fr);gap:clamp(15px,2.4vw,36px);align-items:start;padding-top:23px}
+.local{background:#1b352f;color:white;overflow:hidden}
+.local #crop{max-height:630px;object-fit:contain}
+.local .line{justify-content:space-between;padding:12px 16px}
+.line{gap:8px} .line>*{flex:1}
+small{display:block;color:#557066;margin:0 0 7px}
+p{margin:6px 0 12px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}
+th,td{text-align:right;padding:8px 4px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:550;color:var(--sub)}
+button.move{display:inline-block;text-align:left;background:none;border:none;padding:0;text-decoration:underline;text-underline-offset:3px}
+#flagList{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:7px;margin:11px 0 17px}
+#flagList button{padding:9px 10px;text-align:left;font-size:13px}
+#flagList button span{display:block;font:480 12px/1.45 system-ui}.current{background:var(--sky);font-weight:560}
+#thumbs{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+#thumbs figure{margin:0;background:#e4e6da}
+#thumbs figcaption{font-size:12px;padding:7px 10px}
+#thumbs canvas{height:170px;object-fit:contain;background:#263f39;cursor:default}
+#thumbs .absent{opacity:.6}
+fieldset{border:0;border-bottom:1px solid var(--line);margin:0 0 12px;padding:5px 0 13px}
+legend,label{font-size:13px;font-weight:550}
+fieldset .line{margin:4px 0 9px}
+fieldset input,fieldset select{width:100%;padding:7px 8px;display:block;margin-top:3px;font-size:15px;font-weight:440}
+input[type=color]{height:38px;padding:3px}
+input[type=range]{accent-color:#25765e}
+.note{border-left:3px solid var(--accent);padding:4px 0 4px 13px;margin:14px 0;color:#8f4129}
+#messages:not(:empty){border-left:3px solid #cc693d;padding:2px 0 2px 12px;color:#8c4026;margin:11px 0}
+#messages{font-size:14px}
+#allCredits{border-top:1px solid var(--line);margin-top:24px;padding-top:8px}
+#allCredits p{max-width:990px}
+.help{max-width:69ch}
+@media(max-width:980px){.work{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.work>div:last-child{grid-column:1/-1}#thumbs{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:640px){
+header>div,main{width:92%} main{padding-top:21px} .work{grid-template-columns:minmax(0,1fr);gap:22px}
+header span:first-of-type{display:none}header>div{padding:10px 0}.stats{gap:8px 14px;margin-bottom:10px}.stats strong{font-size:20px}
+h1{font-size:34px}.stage nav{justify-content:flex-start}.stage nav button{padding:5px 10px}
+.group{gap:6px}.group select,.group button{font-size:13px;padding:8px 10px}.local #crop{max-height:410px}
+#thumbs{grid-template-columns:1fr 1fr}.legend{gap:5px 10px}.hint,.credits{font-size:12px}}
+#hold{padding:10px 15px;border-left:3px solid #e8ad61;background:#835c311f;margin-bottom:8px;font-size:14px}
+#hold button{font-size:12px;padding:4px 8px;margin:2px 6px}
+#decision p{color:#edbe80;font-size:13px}
+</style>
+</head>
+<body>
+<header><div><div class="group"><b>THRUM</b><span>/ &nbsp; Building studies</span></div><div id="basis"></div></div></header>
+<main>
+<div class="bar"><h1 id="heading">Frontage review</h1>
+<div class="group" id="actions"><button id="undo">Undo</button><button id="reset">Reset</button><button class="important" id="save">Save guide</button></div></div>
+<div class="stats" id="metrics"></div>
+<div id="hold" role="status" hidden></div>
+<div class="bar controls"><div class="group"><select id="frame" aria-label="Photograph"></select><button id="boxes" aria-pressed="true">Openings</button><button id="boundaries" aria-pressed="true">Divisions</button></div>
+<div class="legend" id="legend"></div></div>
+<div class="stage">
+<canvas id="overview" aria-label="Row overview. Pick a house by its button below."></canvas>
+<nav id="houses" aria-label="House selection"></nav>
+</div>
+<div class="credits" id="attribution"></div>
+<section class="work">
+<div class="local">
+ <canvas id="crop" aria-label="Selected elevation"></canvas>
+ <div class="line"><strong id="active"></strong><span id="size"></span></div>
+</div>
+<div id="editor">
+<small>Front elevation</small><h2 id="editorTitle">Edit the grid</h2>
+<p class="hint">All dimensions are in metres. Base heights are measured from the ground line. Bay centres start at the left wall of this house.</p>
+<fieldset>
+<div class="line"><label>Row<select id="row"></select></label><label>Openings<input id="count" type="number" min="1" max="12"></label></div>
+<div class="line"><label>Base<input id="sill" type="number" step=".05"></label><label>Width<input id="width" type="number" step=".05"></label><label>Height<input id="height" type="number" step=".05"></label></div>
+<label>Bay centres<input id="positions" type="text" spellcheck="false"></label>
+<div class="line"><button id="add">Add row</button><button id="drop">Remove row</button></div>
+</fieldset>
+<fieldset>
+<div class="line"><label>Roof<select id="crown"><option value="cornice">Cornice</option><option value="peak">Peak</option><option value="bell">Bell</option><option value="neck">Neck</option><option value="steps">Stepped</option><option value="pediment">Pediment</option></select></label><label>Eaves<input id="eave" type="number" step=".1"></label><label>Peak<input id="apex" type="number" step=".1"></label></div>
+<div class="line"><button id="attic">Add attic sash</button></div>
+</fieldset>
+</div>
+<div id="finish">
+<small>Details</small><h2>Street level</h2>
+<fieldset>
+<div class="line"><label>Door bay<select id="door"></select></label><label>Stair risers<input type="number" id="stoop" min="1" max="7"></label></div>
+<div class="line"><label>Wall<input type="color" id="wall"></label><label>Finish<select id="coat"><option value="brick">Brick</option><option value="plaster">Plaster</option></select></label><label>Trim<select id="frameColour"><option>Ivory</option><option>Ink</option></select></label></div>
+<div class="line"><label>Flower boxes<select id="flowers"><option value="none">None</option><option value="single">Single</option><option value="row">Two rows</option></select></label><label>Depth<input id="depth" type="number" min="8" max="18" step=".1"></label></div>
+</fieldset>
+<small>Party walls</small>
+<div class="line"><label>Right edge in metres<input type="number" id="cut" step=".05"></label><button id="merge">Join next</button></div>
+<div class="line"><label>Split at metre<input type="number" id="location" step=".05"></label><button id="divide">Divide</button></div>
+<p class="hint">Dividing or joining a frontage refits the affected houses from the scan when you run the guide. Unaffected houses keep their settings.</p>
+<div id="decision" hidden><p id="reason"></p>
+<label>Review note<input type="text" id="note" maxlength="480" placeholder="How did you check these openings?"></label>
+<p class="hint">A note accepts this draft for modelling. Evidence and flags stay unchanged. Leave blank for another photograph.</p></div>
+<div id="messages" role="status"></div><p id="dirty" class="hint"></p>
+</div>
+<div id="decisions" hidden>
+<small>Image support</small>
+<h2>Which windows need a look?</h2>
+<div id="flagList"></div>
+<div class="bar"><h3 id="focus"></h3><button id="next">Next flag →</button></div>
+<p id="flagInfo" class="hint"></p>
+<div id="thumbs"></div>
+</div>
+<div id="extra" hidden>
+<small>Photo order</small><h2>What each view adds</h2>
+<table><thead><tr><th>Extra view</th><th>Hits</th><th>New</th><th>New flags covered</th></tr></thead><tbody id="gains"></tbody></table>
+<p class="hint">“New” counts openings with their first match in an extra view. Missing registration gives no evidence either way. A match can support a proposal without proving its size.</p>
+<h3>Suggested follow-ups</h3><div id="tasks"></div>
+</div>
+</section>
+<div class="credits" id="allCredits"></div>
+</main>
+<script type="application/json" id="record">@@DATA@@</script>
+<script type="module">@@SCRIPT@@</script>
+</body></html>

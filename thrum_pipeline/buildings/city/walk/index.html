@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Market Street · Thrum</title>
+<style>
+:root{color-scheme:dark;--paper:#fbf4df;--line:#fff4d133;--ink:#121e20ed;--gold:#ffdf9a;--gap:clamp(12px,2.1vw,30px)}
+*{box-sizing:border-box}
+body{margin:0;background:#111b20;color:var(--paper);font:500 14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+#view,main,#loading{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#view{cursor:grab;outline:none}
+#view:active{cursor:grabbing}
+main{pointer-events:none;background:linear-gradient(180deg,#0b111c45,transparent 24%,transparent 72%,#0b111c48)}
+main>*{pointer-events:auto}
+[hidden]{display:none!important}
+button,select{font:inherit;cursor:pointer;background:transparent;color:inherit;border:0;border-radius:8px;outline-offset:3px;white-space:nowrap;touch-action:manipulation}
+button,.choice{display:inline-flex;align-items:center;justify-content:center;min-height:39px;padding:0 14px;gap:8px;position:relative}
+button:hover,.choice:hover{background:#ffffff1a}
+button:active{transform:translateY(1px)}
+option,optgroup{background:#172425;color:var(--paper)}
+.choice select{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.choice:focus-within{outline:2px solid var(--gold)}
+h1,p{margin:0}
+button svg, .choice svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.panel{display:flex;align-items:center;gap:3px;background:var(--ink);border:1px solid var(--line);border-radius:13px;padding:5px;box-shadow:0 4px 28px #06101130}
+#address{position:absolute;top:var(--gap);left:var(--gap);padding:11px 15px;display:block;max-width:65vw}
+#address .choice{display:flex;justify-content:space-between;padding:0;gap:20px;min-height:29px}
+#address .choice:hover{background:transparent;color:var(--gold)}
+#address .choice svg{width:14px}
+#name,#loading h1{font:normal 26px/1.14 'Iowan Old Style',Georgia,serif;letter-spacing:-.3px}
+#name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eyebrow{display:flex;align-items:center;gap:8px;text-transform:uppercase;letter-spacing:1.8px;font-size:10px;color:var(--gold);font-weight:640}
+.eyebrow:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold)}
+#here{font-size:12px;opacity:.82;margin-top:3px}
+#tools{position:absolute;top:var(--gap);right:var(--gap)}
+#tools button{padding:0 11px}
+#tools button+button{border-left:1px solid var(--line);border-radius:0 7px 7px 0}
+#bar{position:absolute;bottom:max(var(--gap),env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap}
+#bar>*:first-child{color:#162424;background:var(--gold);font-weight:630}
+#bar>*:first-child:hover{background:#fff1c8}
+#bar.moving .idle,#bar:not(.moving) .moving{display:none}
+#routeLabel{padding:0 13px 0 9px;max-width:min(400px,54vw);overflow:hidden;text-overflow:ellipsis}
+#bar.moving button{color:var(--gold)}
+#mapBox{width:153px;height:153px;position:absolute;right:var(--gap);bottom:var(--gap);border:3px solid #f6f7e966;border-radius:50%;background:#102329d9;box-shadow:0 4px 24px #0816164a;overflow:hidden}
+#map{width:100%;height:100%;cursor:crosshair;touch-action:none}
+#help{position:absolute;left:var(--gap);bottom:calc(var(--gap) + 2px);display:flex;flex-direction:column;gap:8px;font-size:12px;text-shadow:0 1px 5px #000b}
+#help span{display:flex;align-items:center;gap:4px}
+kbd{font:500 11px/20px inherit;font-family:inherit;display:inline-grid;place-items:center;min-width:21px;height:21px;border-radius:5px;background:#0b1c22cc;border:1px solid #fff4}
+kbd:last-child{margin-right:5px}
+#joy{display:none;position:absolute;width:106px;height:106px;left:var(--gap);border-radius:100px;border:1px solid #fff6;background:#0a1a2152;touch-action:none}
+#joy i{display:block;width:44px;height:44px;border:1px solid #fff8;background:#fffc;border-radius:40px;position:absolute;left:30px;top:30px;pointer-events:none}
+#toast,#credit{position:absolute;left:50%;transform:translateX(-50%);text-align:center;max-width:80vw}
+#toast{width:max-content;top:23%;background:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 14px}
+#credit{top:0;max-width:45%;font-size:10px;background:#13272bdf;padding:3px 8px}
+#credit a{color:inherit}
+#loading{display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 35%,#304241,#142125 70%)}
+#loading .eyebrow{justify-content:center}
+#loading h1{font-size:44px;margin:12px 0}
+#loading p{opacity:.83;max-width:83vw}
+#loading i{display:block;margin:24px auto;height:2px;background:#f9de96;width:70px;animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:.2;transform:scaleX(.45)}50%{opacity:1;transform:scaleX(1.3)}}
+@media (max-width:1030px){#mapBox{width:120px;height:120px}#help{bottom:calc(var(--gap) + 70px)}}
+@media (max-width:862px),(pointer:coarse){
+ #joy{display:block;bottom:calc(var(--gap) + 74px)}
+ #help{display:none}
+ #mapBox{bottom:calc(var(--gap) + 74px);width:112px;height:112px}
+ #name{font-size:21px}
+ #address{padding:9px 12px}
+ #tools button{min-height:34px;padding:0 8px}
+ #tools span{display:none}
+ #bar{font-size:13px;gap:0;max-width:calc(100vw - var(--gap)*2)}
+ #bar>*{padding:0 10px}
+ #credit{top:113px;max-width:95vw;width:max-content}
+}
+@media (max-width:530px){#bar svg{display:none}#bar>*{padding:0 8px}#bar{font-size:12px}#bar .long{display:none}}
+@media (max-width:358px){#bar>*{padding:0 6px}#bar{font-size:11px}#address{max-width:60vw}}
+@media (max-height:454px){#mapBox,#joy{bottom:var(--gap)}#mapBox{width:95px;height:95px}#help{display:none}#bar .long,#bar svg{display:none}#bar>*{padding:0 7px}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Walkable street. Use WASD to move, drag to look around or choose a destination." tabindex="0"></canvas>
+<main id="hud" hidden>
+ <section class="panel" id="address">
+  <div class="eyebrow" id="street">Market Street</div>
+  <label class="choice"><span id="name">Shop</span><svg viewBox="0 0 18 18"><path d="m3 6 6 6 6-6"/></svg><select id="shops" aria-label="Start outside another shop"></select></label>
+  <p id="here"></p>
+ </section>
+ <div id="tools" class="panel">
+  <button id="light" title="Change light (L)" aria-label="Change lighting"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="4"/><path d="M10 1v2m0 14v2M1 10h2m14 0h2M4 4l1.5 1.5m9 9L16 16M4 16l1.5-1.5m9-9L16 4"/></svg><span>Day</span></button>
+  <button id="reset" title="Return to the pavement (R)" aria-label="Return to the pavement"><svg viewBox="0 0 20 20"><path d="M3 9a7 7 0 1 1 1 5M3 3v6h6"/></svg></button>
+ </div>
+ <div id="mapBox"><canvas id="map" width="344" height="344" aria-label="Nearby floor plan. Tap a clear point to walk to it." title="Tap to walk to a clear spot"></canvas></div>
+ <div id="help"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span><span>Drag to look · <kbd>H</kbd> Hide</span></div>
+ <div id="joy" aria-label="Move"><i></i></div>
+ <nav id="bar" class="panel" aria-label="Walk to a destination">
+  <button id="enter" class="idle">Enter shop</button>
+  <button id="window" class="idle">Window</button>
+  <button id="up" class="idle">Upstairs</button>
+  <label class="choice idle">Walk to<svg viewBox="0 0 18 18"><path d="m4 7 5 5 5-5"/></svg><select id="rooms" aria-label="Walk to any room or the rear lane"></select></label>
+  <span id="routeLabel" class="moving"></span><button id="stop" class="moving">Stop</button>
+ </nav>
+ <div id="toast" role="status" hidden></div>
+ <div id="credit" hidden></div>
+</main>
+<section id="loading"><div><div class="eyebrow">Thrum · First person</div><h1>Market Street</h1><p id="progress">Opening the local street model…</p><i></i></div></section>
+<script type="application/json" id="data"><!--DATA--></script>
+<script type="application/octet-stream" id="fields"><!--FIELDS--></script>
+<!--MODELS-->
+<!--LICENSE-->
+<script><!--VIEWER--></script>
+</body></html>

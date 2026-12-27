@@ -1,0 +1,26 @@
+{
+  "style": "timber",
+  "width": 9,
+  "depth": 8,
+  "eaves": 3.8,
+  "rise": 1.65,
+  "furnished": false,
+  "walls": {
+    "front": [
+      {"kind":"door", "center":-1.6, "width":3.55, "sill":0.12, "height":3.18},
+      {"kind":"window", "center":2.04, "width":2.42, "sill":1.1, "height":2.12}
+    ],
+    "right": [
+      {"kind":"window", "center":-1.85, "width":1.85, "sill":1.22, "height":1.96},
+      {"kind":"window", "center":1.85, "width":1.85, "sill":1.22, "height":1.96}
+    ],
+    "rear": [
+      {"kind":"window", "center":0, "width":2.5, "sill":0.87, "height":2.34}
+    ],
+    "left": [
+      {"kind":"window", "center":-2.45, "width":0.7, "sill":1.83, "height":1.31},
+      {"kind":"window", "center":0, "width":0.7, "sill":1.83, "height":1.31},
+      {"kind":"window", "center":2.45, "width":0.7, "sill":1.83, "height":1.31}
+    ]
+  }
+}

@@ -816,7 +816,7 @@ class ViewSensor:
             * smooth_ramp(self.z_tol_m, self.z_tol_m * 0.16, dz_vis)
             * smooth_ramp(face_lo, face_hi, facing)
             * _bilinear_sample(self.valid, uv)
-            * (1.0 - 0.55 * _bilinear_sample(self.exclude, uv))
+            * (1.0 - 0.98 * _bilinear_sample(self.exclude, uv))
             * self.view_weight
         )
         if observe_mask is not None:
@@ -938,7 +938,7 @@ class ViewSensor:
             * self.view_weight
             * self.contour_weight
             * (1.0 / (1.0 + (d_m / 0.009) ** 2))
-            * (1.0 - 0.55 * self.exclude[ys[valid_c], xs[valid_c]])
+            * (1.0 - 0.98 * self.exclude[ys[valid_c], xs[valid_c]])
         )
         rows = np.arange(len(tri_v), dtype=np.int32).repeat(3)
         cols = tri_v.ravel()
@@ -1484,6 +1484,7 @@ def run_progressive_multires_sculpt(
     extra_constraints_fn: Any = None,
     strict_front_lock: bool = False,
     front_ray_dir: np.ndarray | None = None,
+    ray_blend_mask: np.ndarray | None = None,
 ) -> list[MultiresLevelResult]:
     """Run progressive `Level 0 -> Level 1 -> ... -> Level L` sparse normal-offset sculpting.
 
@@ -1550,6 +1551,11 @@ def run_progressive_multires_sculpt(
         if cavity_mask is None
         else np.asarray(cavity_mask, dtype=np.float64)
     )
+    ray_m = (
+        None
+        if ray_blend_mask is None
+        else np.clip(np.asarray(ray_blend_mask, dtype=np.float64), 0.0, 1.0)
+    )
 
     sensor_vmasks: list[np.ndarray | None] = [
         None if s.vertex_mask is None else s.vertex_mask.copy() for s in sensors
@@ -1576,6 +1582,8 @@ def run_progressive_multires_sculpt(
                 obs_m = op @ obs_m
             if cav_m is not None:
                 cav_m = op @ cav_m
+            if ray_m is not None:
+                ray_m = np.clip(op @ ray_m, 0.0, 1.0)
             for idx_s in range(len(sensors)):
                 if sensor_vmasks[idx_s] is not None:
                     sensor_vmasks[idx_s] = np.clip(op @ sensor_vmasks[idx_s], 0.0, 1.0)
@@ -1585,15 +1593,17 @@ def run_progressive_multires_sculpt(
         opt = default_opts.get(lvl, default_opts[min(lvl, max(default_opts))])
         c_dirs = None
         if front_ray_dir is not None:
-            # Blend front-facing interior carrier normals cleanly onto the exact Front camera ray (-Y)
-            # so orthographic Front (u, v) silhouette stays locked at 0.000 px drift and opposing
-            # front-facing creases can mathematically NEVER cross over each other in (x, z)!
             _, _, D_tmp = edge_incidence(q, len(ref))
             area_tmp = _surface_spacing(D_tmp, ref)
-            n_smooth = smooth_carrier_normals(ref, q, area_tmp, D_tmp, opt.carrier_scale_m)
+            n_smooth = smooth_carrier_normals(ref, q, area_tmp, D_tmp, opt.carrier_scale_m, observe_mask=obs_m)
             ray_u = unit_vectors(np.asarray(front_ray_dir, dtype=np.float64).reshape(1, 3))[0]
-            facing_ray = n_smooth @ ray_u
-            w_ray = smooth_ramp(0.18, 0.52, facing_ray)
+            if ray_m is not None:
+                # Blend ONLY explicitly marked thin appendages (hands/ears/feet) onto the camera ray
+                # so cylindrical fingers/toes/ears never inflate laterally while torso/arms stay 100% cliff-free!
+                w_ray = ray_m
+            else:
+                facing_ray = n_smooth @ ray_u
+                w_ray = smooth_ramp(0.18, 0.52, facing_ray)
             c_dirs = unit_vectors(n_smooth * (1.0 - w_ray[:, None]) + ray_u[None, :] * w_ray[:, None])
         integrator = SparseSurfaceIntegrator(
             ref,

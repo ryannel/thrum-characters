@@ -5,8 +5,9 @@ building, our quality and motion bars, the asset-versus-engine physics boundary,
 our licensing and provenance rules, and how we prove capabilities.
 
 Apply the `prompting-agents` skill before you hand a prompt to another agent.
-Apply the `thrum-visual-inspection` skill before reporting any sculpt, reference
-map, or viewer build as ready.
+Use `thrum-sculpt-build` when building or debugging static sculpts, and
+`thrum-visual-inspection` before reporting any sculpt, reference map, or viewer
+build as ready.
 
 ## How we build
 
@@ -37,10 +38,11 @@ map, or viewer build as ready.
   batch active GPU experiments while a pod is warm, and shut rented pods down
   cleanly as soon as a GPU block ends.
 
-## Running tests
+## Running tests and gates
 
 Start with the smallest check that exercises your change. Run from the
-repository root.
+repository root. For scripts inside `scripts/`, run `.venv/bin/python -P` so
+`scripts/profile.py` does not shadow Python's stdlib `profile`.
 
 | Scope | Command |
 | --- | --- |
@@ -48,7 +50,12 @@ repository root.
 | Character Playground suite | `THRUM_OFFLINE=1 .venv/bin/python -m unittest tests/test_playground.py -v` |
 | Focused Python example | `THRUM_OFFLINE=1 .venv/bin/python -m unittest tests/test_fitting.py` |
 | Full Python unit suite | `THRUM_OFFLINE=1 .venv/bin/python -m unittest discover -s tests -p 'test_*.py'` |
+| Sculpt empirical gate | `THRUM_OFFLINE=1 .venv/bin/python -m thrum_pipeline.verify.sculpt_fidelity.audit_cli --help` |
 
 ## Key references
 
 - `thrum_pipeline/playground/` & `web/playground.{html,css,js}` — Character Creation Playground (`python -m thrum_pipeline.playground`, `http://127.0.0.1:5210`). Pluggable providers (Nano Banana 3, MiniMax H3 via RunPod v2 + SSH tunnel, OpenAI ImageGen, Custom HTTP, offline Studio Simulator), persistent Character DNA & Looks, 10-point Wave 1→2 rotation prompt compiler, and 3D handoff export to `workspace/sculpt-ready/<id>/`. Stores projects and local RunPod SSH keys under gitignored `workspace/playground/`, enforces `sanaa`/`lev` holdout blocks, and sets a server-side `stopAt` safety lease on every rented RunPod GPU.
+- [docs/sculpt-architecture.md](docs/sculpt-architecture.md) — shared sculpting backbone, people fork, and exit gates.
+- `proof/80-surface/` — Dec 18–20 connected surface solver (`pipeline/depth/shell/`), `recipe.json`, `HANDOFF.md`, and merge/patch forensics.
+- `proof/83-body/` — full-body local defect studies (`CHIN.md`, `ARM-OVERLAP.md`, `HAND-OUTLINE.md`).
+- `proof/98-sculpt/` — progressive Catmull-Clark multires, Blender `Multires` transfer, and fairing.

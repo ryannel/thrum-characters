@@ -1,31 +1,28 @@
 ---
 name: thrum-visual-inspection
-description: Inspect Thrum sculpts, reference maps, and viewer renders by pairing full-frame overviews with zoomed-in checks of hotspots and defect-prone regions. Use when reviewing a new or rebuilt sculpt, checking normal or depth maps, auditing Sculpt Inspector output, or verifying a solver or viewer fix before showing it to the user. Not for motion/rigging sweeps (thrum-motion-inspection) or hair grooms (thrum-hair-review).
+description: Visually inspect Thrum sculpts, reference maps, and Sculpt Inspector renders using zoomed regions and empirical hotspot sheets. Use before reporting a sculpt, reference map, or viewer build as ready, or when diagnosing a visual defect. Not for motion or rigging sweeps (thrum-motion-inspection) or hair grooms (thrum-hair-review).
 ---
 
 # Thrum visual inspection
 
-Full-frame overviews and global averages hide local failures. A body with a `3.0°` median normal error and `0.97` silhouette IoU can still have a knife-slash mesh tear on the breast, a horizontal tile seam across the pelvis, a blurry depth map, or twisted hands. Pair every overview check with zoomed-in inspections of the areas most likely to fail, and fix or call out what the close-ups reveal before handing the build to the user.
-
-## Pick areas of interest from the actual build
-
-Do not rely on a generic glance alone. Derive your zoom targets from four concrete signals on the current build:
-
-1. **Error hotspots on the sculpt.** Open the live On-Sculpt Error Map (`Errors` mode in `/sculpt.html`, or panel 4 of the diagnostic plate) and inspect every red, orange, or magenta cluster zoomed in:
-   - Sharp vertical or diagonal red slash lines usually mean a mesh foldover or hard backtracking snap (`damp_foldovers`), not missing detail.
-   - Bright magenta ribbons along an outer limb or finger mean silhouette spill from Stage A pose offset or under-converged contour pull.
-   - Broad red patches across a locked primary view mean conflicting input views, a pose mismatch (such as twisted wrists or ankle pitch), or a solver weight shutting off on steep creases.
-2. **Input maps at native zoom before blaming the solver.** Zoom into `Normals` and `Depth` in the Reference pane or native files:
-   - Check tile boundaries across the torso and pelvis for straight horizontal or vertical lines (a zero-overlap tile seam in normal prediction).
-   - Check privacy-cover edges (cobalt-blue pigment borders) for baked garment creases or flat triangles in the normal map.
-   - Check fine landmarks (face, clavicles, bust, navel, knees) in `Depth`. A smooth silhouette balloon with flat interior features means depth failed even when overall contrast looks high; confirm `audit_reference_depth` slope consistency and `audit_reference_normals` tile-seam checks pass.
-3. **Viewer parity against offline clay renders.** Compare the live browser view in `/sculpt.html` side by side with the Blender clay render at matched framing. Confirm the viewer is serving the native high-resolution (`L2`) mesh with true per-step vertex normals rather than a coarse `L1` proxy or stale base-stage normals, and that the Reference and 3D panes frame the subject at the same scale.
-4. **High-risk junctions and later angles.** At full-body scale, always zoom into the regions that break first — **face (eyes, nose, lips, ears)**, **armpits and lateral torso**, **under-bust crease**, **pelvis and hips**, **wrists and hands**, and **knees** — and step through every locked build stage (`0 → N`) across **Front**, **West/East**, and **Back** so cross-angle drift or over-locking jumps out immediately.
+Full-frame overviews and global medians hide local failures: a body with a `3°` median normal error can still have a throat scar, an armpit fold, blobby fingers, or a crater on the back deltoid. Pair every overview with zoomed pixel checks driven by empirical diagnostics, and verify the live viewer matches offline renders.
 
 ## What done looks like
 
-A visual inspection is complete only when:
+An inspection is complete when you have:
 
-- You have inspected both the full-frame overview and zoomed-in views of every hotspot and high-risk region you identified, using the actual rendered pixels (via `read_file` on zoomed crops/plates or synced close-ups in `/sculpt.html`).
-- Passing global metrics are never used to wave away a visible local defect (inverted-triangle tear, tile seam, cover-edge imprint, blurry depth map, viewer/Blender mismatch, or unresolved red error cluster).
-- Your report leads with the main finding, separates **verified observations** (seen directly in zoomed pixels or measured output, with region, angle, channel, and file path) from **suspected causes**, and states clearly whether each defect is fixed or still open.
+1. Run [audit_cli.py](../../../thrum_pipeline/verify/sculpt_fidelity/audit_cli.py) on the exported GLB and read its JSON output alongside both generated sheets (`audit_regions_zoom.png` and `audit_hotspots.png`) at high resolution.
+2. Checked the same build in `/sculpt.html` using a deep link pinned to the exact character, subject, stage, view, and mode, confirming the live mesh and normals match the offline export.
+3. Reported the main finding first, separating **verified observations** (seen directly in zoomed pixels or measured output, naming the region, angle, channel, and file path) from **suspected causes**, and stating clearly whether each defect is fixed or still open.
+
+Passing global medians or Front-only checks never waive a visible local defect.
+
+## What to look for (traps that fool a quick glance)
+
+- **Map normals vs. triangle geometry:** Interpolated map normals can look smooth across an impossible fold. Check plain clay and flat-triangle abrupt turns, and rotate slightly off the registered camera so physical ridges separate from shading.
+- **Input maps before the solver:** Inspect native reference `Normals`, `Depth`, and `Mask` at 1:1 before blaming geometry. Watch for tile seams across the torso or pelvis, privacy-cover borders imprinted as creases in normals, studio backdrop pockets webbed between fingers, and flat balloon depth maps.
+- **Behind the first hit and off-axis views:** Two coinciding silhouettes can hide a duplicated limb or a flat back wall; side-profile arm overlap can carve craters into back deltoids and flanks. Always inspect unfamiliar obliques, profiles, and rear views—not just the fitting cameras.
+- **Viewer parity:** Confirm `/sculpt.html` is serving the native-resolution stage mesh with per-stage vertex normals rather than a coarse proxy or stale base-stage normals, and that Reference and Sculpt panes stay 1:1 framed.
+- **Contact sheets:** Label every column on every row so crops cannot be misread out of context.
+
+For deeper multi-view merge diagnostics (field support, resampling controls, and depth-layer conflicts), see [proof/80-surface/thrum-merge-review/SKILL.md](../../../proof/80-surface/thrum-merge-review/SKILL.md).

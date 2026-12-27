@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thrum · The high street</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#e9e9d8;background:#d9e5e5;font:14px/1.35 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+canvas{display:block;width:100vw;height:100dvh;touch-action:none}
+header,#panel{position:fixed;backdrop-filter:blur(12px);background:#14342eef;border-radius:6px;box-shadow:0 12px 32px #12302727}
+header{top:3%;left:2%;padding:14px 19px;max-width:96%;pointer-events:none}
+#strap,#north,#south,output{font:500 11px/1.4 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:1.55px;color:#d9bb7a}
+h1{font:normal clamp(22px,2.1vw,36px)/1.14 Georgia,serif;margin:4px 0 7px;letter-spacing:-.7px}
+#status{font-size:12px;color:#cfddd0;font-variant-numeric:tabular-nums}
+fieldset{bottom:3%;left:50%;transform:translateX(-50%);padding:12px 18px;width:min(820px,96%);border:0;margin:0}
+form{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:15px;margin-top:8px}
+label{display:flex;align-items:center;gap:7px;white-space:nowrap}select,button{padding:9px 13px;border:0;border-radius:4px;color:#18382f;background:#f4f3e7;font:inherit;font-weight:550;cursor:pointer}
+button{color:#f3f0da;background:#35554c}input{min-width:0;width:90px;accent-color:#e4b979}
+#plan{display:grid;grid-template-columns:1.25rem 1fr 4rem;grid-template-rows:11px 22px 11px;align-items:center;gap:1px 5px}
+#north,#south{font-size:10px;justify-self:start}
+#track{width:100%;margin:0;cursor:ew-resize}
+#station{grid-row:1/4;grid-column:3;justify-self:end;letter-spacing:.3px;font-size:12px}
+#mapN,#mapS{display:flex;justify-content:space-between;height:100%;width:100%}
+.row{display:flex;gap:1px;height:100%}
+.row button{padding:0;height:100%;min-width:2px;box-shadow:none;background:#759286;border-radius:1px}
+.row[data-mode="detail"] button{background:#e2c47e}
+.row button[data-focus="1"],.row button:hover{background:#fffcef}
+#mapN{grid-column:2;grid-row:1}#mapS{grid-column:2;grid-row:3}#track{grid-column:2;grid-row:2}
+#south{grid-column:1;grid-row:3}
+@media(max-width:730px){form{flex-wrap:wrap;gap:5px;margin-top:6px}label,select,button{font-size:12px}select,button{padding:6px}header{top:2%;padding:12px}#status{font-size:11px}fieldset{min-width:0;padding:11px;bottom:2%}input{width:64px}}
+[hidden]{display:none!important}.visiting #plan,.visiting .outside,body:not(.visiting) .inside{display:none!important}
+.visiting form{margin-top:0}.visiting #panel{width:max-content;max-width:96%}#stride{width:clamp(140px,26vw,350px)}
+#destination{background:#e2c47e;max-width:215px}.row button[data-visit]{border-top:3px solid #fff}
+@media(max-width:890px){form{flex-wrap:wrap;gap:6px}#panel{min-width:0}#destination{max-width:172px}#stride{width:130px}}
+#credits{pointer-events:auto;font-size:12px;line-height:1.5;max-width:320px}#credits a{color:#fbe2a9}#credits summary{cursor:pointer}#credits p{margin:4px 0}
+</style>
+</head>
+<body>
+<canvas id="canvas" aria-label="Interactive terrace street. Drag to orbit and scroll to zoom."></canvas>
+<header><div id="strap">Thrum &nbsp; / &nbsp; district study</div><h1 id="title">The high street</h1><div id="status" role="status">Preparing the street…</div><details hidden id="credits"><summary>Source &amp; licence</summary></details></header>
+<fieldset id="panel" disabled aria-label="Navigation">
+<div id="plan"><span id="north">N</span><div id="mapN"></div><input id="track" type="range" min="0" max="1" step=".1" aria-label="Metres along street"><div id="mapS"></div><span id="south">S</span><output id="station"></output></div>
+<form onsubmit="return false">
+<select class="outside" id="view" aria-label="View"><option>Avenue</option><option>Pavement</option><option>Shopfront</option><option>Rooftops</option><option>Map</option></select>
+<button type="button" class="outside" id="flip">Turn around</button>
+<select class="outside" id="detail" aria-label="Level of detail"><option value="auto">Auto detail</option><option value="far">Distant only</option></select>
+<select class="outside" id="destination" aria-label="Enter a shop" hidden><option value="">Enter a shop…</option></select>
+<select id="inside" class="inside" aria-label="Interior view"><option>At the door</option><option value="Bookshop">Bookshop</option><option value="Workshop">Workshop</option><option>Walk upstairs</option><option>Living room</option><option>Kitchen</option><option>Bedroom</option><option>Cutaway</option><option>Floor</option></select>
+<select class="inside" id="level" aria-label="Storey" hidden></select>
+<label class="inside" id="strideLabel" hidden>Stairs<input type="range" min="0" max="1000" value="0" id="stride"></label>
+<label class="inside" id="doorsLabel">Doors<input type="range" min="0" max="90" value="0" id="doors"></label>
+<button type="button" class="inside" id="leave">Back to street</button>
+<label>Sun<input id="sun" type="range" min="-155" max="155" value="-53"></label>
+<button type="button" class="outside" id="reset">Reset</button>
+</form>
+</fieldset>
+<script id="data" type="application/json"><!--SPEC--></script>
+<!--PAYLOAD-->
+<!--LICENSE-->
+<script><!--VIEWER--></script>
+</body></html>

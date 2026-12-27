@@ -1,0 +1,23 @@
+{
+  "style": "brick",
+  "width": 6,
+  "depth": 12,
+  "eaves": 4.5,
+  "rise": 1.9,
+  "walls": {
+    "front": [
+      {"kind":"door", "center":0, "width":1.65, "sill":0.21, "height":2.63},
+      {"kind":"round", "center":0, "width":1.26, "sill":4.05, "height":1.26}
+    ],
+    "right": [
+      {"kind":"window", "center":-3.85, "width":1.5, "sill":1.19, "height":2.56},
+      {"kind":"window", "center":0, "width":1.5, "sill":1.19, "height":2.56},
+      {"kind":"window", "center":3.85, "width":1.5, "sill":1.19, "height":2.56}
+    ],
+    "rear": [],
+    "left": [
+      {"kind":"window", "center":-3, "width":1.03, "sill":1.35, "height":2.4},
+      {"kind":"window", "center":3, "width":1.03, "sill":1.35, "height":2.4}
+    ]
+  }
+}

@@ -383,13 +383,16 @@ def integrate_normal_guided_depth(
     mask: np.ndarray,
     *,
     macro_depth: np.ndarray | None = None,
-    solve_max_side: int = 768,
+    solve_max_side: int = 1536,
     macro_weight: float = 1.8e-4,
-    min_nz: float = 0.28,
+    min_nz: float = 0.16,
+    max_slope: float = 6.0,
+    occlusion_aware: bool = True,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Integrate a camera-space unit normal map into a razor-sharp relative depth map inside `mask`.
 
-    Solves the screened masked Poisson equation `min_Z ||grad Z - (p, q)||^2 + w ||Z - Z_macro||^2`
+    Solves the occlusion-aware screened masked Poisson equation
+    `min_Z sum_e w_e (Z_v - Z_u - g_e)^2 + w ||Z - Z_macro||^2`
     where `(p, q) = (-nx / nz, +ny / nz)` in image coordinates `(x right, y down, z toward camera)`.
     Returns `(depth_float_norm [0, 1], depth_u8 [24..248 inside mask, 0 outside])` at the input resolution.
     """
@@ -408,8 +411,8 @@ def integrate_normal_guided_depth(
     nz = np.maximum(float(min_nz), n_s[..., 2])
     # Exact camera-space surface height slopes (z increases toward camera, x right, y down):
     # dz/dx = -nx / nz,  dz/dy = +ny / nz
-    p = np.clip(-n_s[..., 0] / nz, -3.5, 3.5)
-    q = np.clip(n_s[..., 1] / nz, -3.5, 3.5)
+    p = np.clip(-n_s[..., 0] / nz, -float(max_slope), float(max_slope))
+    q = np.clip(n_s[..., 1] / nz, -float(max_slope), float(max_slope))
 
     idx_map = np.full((h, w), -1, dtype=np.int32)
     ys, xs = np.nonzero(m_s)
@@ -437,10 +440,32 @@ def integrate_normal_guided_depth(
     v_all = np.concatenate([v_h, v_v])
     g_all = np.concatenate([rhs_h, rhs_v])
 
+    if occlusion_aware:
+        gx_n = cv2.Sobel(n_s.astype(np.float32), cv2.CV_32F, 1, 0, ksize=3) * 0.25
+        gy_n = cv2.Sobel(n_s.astype(np.float32), cv2.CV_32F, 0, 1, ksize=3) * 0.25
+        grad_n = cv2.GaussianBlur(np.sqrt(np.sum(gx_n * gx_n + gy_n * gy_n, axis=-1)), (5, 5), 1.0)
+        gn_h = 0.5 * (grad_n[hy_i, hx_j] + grad_n[hy_i, hx_j + 1])
+        gn_v = 0.5 * (grad_n[vy_i, vx_j] + grad_n[vy_i + 1, vx_j])
+        gn_all = np.concatenate([gn_h, gn_v]).astype(np.float64)
+
+        nz_h = np.minimum(n_s[hy_i, hx_j, 2], n_s[hy_i, hx_j + 1, 2])
+        nz_v = np.minimum(n_s[vy_i, vx_j, 2], n_s[vy_i + 1, vx_j, 2])
+        nz_all = np.concatenate([nz_h, nz_v])
+
+        w_data = np.maximum(
+            0.18,
+            (1.0 / (1.0 + (gn_all / 0.22) ** 2)) * np.clip((nz_all - 0.06) / 0.28, 0.30, 1.0),
+        )
+        w_smooth = 0.14 * (np.clip((gn_all - 0.14) / 0.30, 0.0, 1.0) ** 2)
+    else:
+        w_data = np.ones(n_e, dtype=np.float64)
+        w_smooth = np.zeros(n_e, dtype=np.float64)
+
     rows = np.concatenate([np.arange(n_e, dtype=np.int32), np.arange(n_e, dtype=np.int32)])
     cols = np.concatenate([u_all, v_all])
     vals = np.concatenate([np.full(n_e, -1.0), np.full(n_e, 1.0)])
     G = sparse.csr_matrix((vals, (rows, cols)), shape=(n_e, n_pix))
+    W_tot = sparse.diags(w_data + w_smooth, format="csr")
 
     # Smooth boundary distance prior (gentle roll-off at silhouette rim) + optional low-freq macro depth
     dist_rim = cv2.distanceTransform(m_s.astype(np.uint8), cv2.DIST_L2, 5).astype(np.float64)
@@ -458,8 +483,8 @@ def integrate_normal_guided_depth(
         z_prior = np.minimum(dist_rim[ys, xs], max(8.0, w * 0.04)) * 0.15
 
     w_screen = float(macro_weight)
-    A = (G.T @ G) + sparse.diags(np.full(n_pix, w_screen, dtype=np.float64), format="csr")
-    b = (G.T @ g_all) + w_screen * z_prior
+    A = (G.T @ (W_tot @ G)) + sparse.diags(np.full(n_pix, w_screen, dtype=np.float64), format="csr")
+    b = (G.T @ (w_data * g_all)) + w_screen * z_prior
     z_sol = spsolve(A.tocsc(), b)
 
     z_img = np.zeros((h, w), dtype=np.float32)

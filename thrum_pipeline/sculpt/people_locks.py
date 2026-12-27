@@ -54,6 +54,7 @@ from .ray_lock_solver import (
     _symmetric_pose_rotvecs,
     fit_whole_body_and_head_sculpt,
 )
+from .multiview_shell import run_dec18_multiview_shell_sculpt
 from .sparse_multires import (
     CameraModel,
     LevelOptions,
@@ -1136,6 +1137,33 @@ def solve_gnm_multires_sculpt(
             r_skin_yup = None
 
     sub = extract_gnm_skin_submesh(adapter, v_solve_init_yup)
+
+    # Relax sharp linear-blend-skinning (LBS) elbow-crook pinch on strongly bent-elbow poses
+    # using volume-preserving Taubin smoothing strictly localized to the arm/elbow blend zone!
+    if has_pose and scope == "whole_body":
+        elb_rv = pose_rotvecs.get("elbow")
+        if elb_rv is not None and float(np.linalg.norm(elb_rv)) > 0.35:
+            u_ids = [i for i, jn in enumerate(adapter.deform_joint_names) if jn.endswith("_arm")]
+            e_ids = [i for i, jn in enumerate(adapter.deform_joint_names) if "_elbow" in jn or "_forearm" in jn]
+            if u_ids and e_ids:
+                wu = adapter.deform_weights_88[sub.skin_vidx][:, u_ids].sum(axis=1).astype(np.float64)
+                we = adapter.deform_weights_88[sub.skin_vidx][:, e_ids].sum(axis=1).astype(np.float64)
+                w_crease = smooth_ramp(0.04, 0.22, 4.0 * wu * we)
+                if float(w_crease.max()) > 0.1:
+                    from .sparse_multires import edge_incidence
+                    _, _, D_e = edge_incidence(sub.quads, len(sub.verts_bl))
+                    A_e = (D_e.T @ D_e).tocsr()
+                    deg = np.maximum(1.0, A_e.diagonal().astype(np.float64))
+                    # Uniform neighbor average operator: avg(v) = v - (L @ v) / deg
+                    v_s = sub.verts_bl.copy()
+                    for _ in range(18):
+                        lap1 = (A_e @ v_s) / deg[:, None]
+                        v_s = v_s - (0.48 * w_crease)[:, None] * lap1
+                        lap2 = (A_e @ v_s) / deg[:, None]
+                        v_s = v_s + (0.50 * w_crease)[:, None] * lap2
+                    sub.verts_bl = v_s
+                    v_solve_init_yup[sub.skin_vidx] = blender_zup_to_gnm_yup_np(v_s)
+
     if camera_mode == "ortho" and scope == "whole_body":
         cameras = _solve_ortho_body_cameras(sub.verts_bl, sub.quads, body_all_specs, work_res=work_res)
         if head_specs_extra:
@@ -1166,6 +1194,20 @@ def solve_gnm_multires_sculpt(
     arm_w_full = adapter.deform_weights_88[:, arm_joint_ids].sum(axis=1) if arm_joint_ids else np.zeros(len(v_solve_init_yup))
     arm_w_skin = np.clip(arm_w_full[sub.skin_vidx].astype(np.float64), 0.0, 1.0)
     arm_exclude_raster = arm_w_skin > 0.62
+    skin_tris_0 = quads_to_triangles(sub.quads)
+    arm_tris_only = skin_tris_0[np.any(arm_w_skin[skin_tris_0] > 0.25, axis=1)]
+    # Smooth featureless upper bald forehead mask (above brow arch): prevents monocular Lotus-Normal
+    # bas-relief bias on front.png from flattening the upper skull dome in West/East profile views!
+    forehead_g = np.clip(sub.groups.get("forehead_region", np.zeros(len(sub.verts_bl))), 0.0, 1.0)
+    brow_g = np.maximum(
+        sub.groups.get("left_brow_region", np.zeros(len(sub.verts_bl))),
+        sub.groups.get("right_brow_region", np.zeros(len(sub.verts_bl))),
+    )
+    if np.any(brow_g > 0.5):
+        z_brow_top = float(np.percentile(sub.verts_bl[brow_g > 0.5, 2], 90))
+        upper_bald_dome = smooth_ramp(z_brow_top + 0.014, z_brow_top + 0.042, sub.verts_bl[:, 2]) * smooth_ramp(0.2, 0.8, forehead_g + (sub.verts_bl[:, 2] > z_brow_top + 0.032).astype(np.float64))
+    else:
+        upper_bald_dome = np.zeros(len(sub.verts_bl), dtype=np.float64)
     # Lateral torso flank band covered by hanging arms in side-profile turnarounds
     skin_vn0 = compute_vertex_normals(sub.verts_bl, sub.quads)
     z_frac = (sub.verts_bl[:, 2] - z_skin_min) / body_h
@@ -1238,17 +1280,34 @@ def solve_gnm_multires_sculpt(
 
         v_w = float(spec.get("view_weight", 1.35 if vkind == "front" else 1.0))
 
-        # Per-sensor anatomical vertex routing (seamless head/body blend + arm-occluded side profiles)
+        # Per-sensor anatomical vertex routing (seamless head/body blend + automatic arm-shadow exclusion on side profiles!)
         sensor_vmask: np.ndarray | None = None
         sensor_ex_raster: np.ndarray | None = None
+        sensor_ex_img: np.ndarray | None = None
         if scope == "whole_body":
             vm = np.ones(len(sub.verts_bl), dtype=np.float64)
             if has_dedicated_head_views:
                 vm *= head_ramp if rmode == "head" else (1.0 - head_ramp)
-            if rmode != "head" and vkind == "profile" and bool(spec.get("profile_arm_occluded", False)):
-                vm *= 1.0 - smooth_ramp(0.28, 0.80, arm_w_skin)
-                vm *= 1.0 - 0.90 * flank_under_arm
-                sensor_ex_raster = arm_exclude_raster
+            if rmode != "head" and vkind == "front" and solve_mode != "dec18_multiview":
+                # Keep upper bald forehead dome faithful to true 3D roundness (avoid monocular bas-relief flattening)
+                vm *= 1.0 - 0.85 * upper_bald_dome
+            if rmode != "head" and vkind == "profile":
+                # Edge-on side profiles (`±90°`) ALWAYS overlap raised or hanging arms across the deltoids,
+                # upper arms, and upper torso. Exclude arm vertices from side-profile stamping (arms are cleanly
+                # observed by 6 unobstructed front/oblique/back views!) AND dilate the 3D arm projection by
+                # ~22 mm in screen space so misaligned arm/elbow/hand borders NEVER carve craters into the back!
+                vm *= 1.0 - smooth_ramp(0.08, 0.45, arm_w_skin)
+                if bool(spec.get("profile_arm_occluded", False)):
+                    vm *= 1.0 - 0.90 * flank_under_arm
+                    sensor_ex_raster = arm_exclude_raster
+                if len(arm_tris_only) > 0:
+                    arm_tb, _ = rasterize_triangle_id_and_depth(sub.verts_bl, arm_tris_only, cam)
+                    arm_px = (arm_tb >= 0).astype(np.uint8)
+                    rad_px = max(7, int(round(0.024 * (cam.px_per_m_ortho if cam.camera_mode == "ortho" else 600.0))))
+                    k_sz = 2 * rad_px + 1
+                    arm_dil = cv2.dilate(arm_px, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k_sz, k_sz)))
+                    sensor_ex_img = cv2.GaussianBlur(arm_dil.astype(np.float32), (0, 0), max(3.0, rad_px * 0.35))
+                    sensor_ex_img = np.clip(sensor_ex_img * 1.4, 0.0, 1.0).astype(np.float64)
             sensor_vmask = vm
 
         sensor = ViewSensor(
@@ -1257,6 +1316,7 @@ def solve_gnm_multires_sculpt(
             mask,
             normal_cam=n_cam,
             depth_near=d_near,
+            exclude_mask=sensor_ex_img,
             bottom_crop_y=bottom_crop_y,
             view_weight=v_w,
             z_tol_m=0.0032 if rmode == "head" else 0.0065,
@@ -1273,7 +1333,7 @@ def solve_gnm_multires_sculpt(
         else:
             profile_list_sensors.append(sensor)
 
-        if vkind == "profile" and (scope == "head" or rmode == "head"):
+        if vkind == "profile" and (scope == "head" or rmode == "head" or solve_mode == "dec18_multiview"):
             az = float(cam_spec.get("azimuth_deg", 0.0))
             if az > 45.0:
                 profile_sensors["left"] = sensor
@@ -1342,17 +1402,17 @@ def solve_gnm_multires_sculpt(
     # Stage B0: People Pre-Locks — Elastic Profile Ear Alignment & Eyelid Aperture Fit
     # -----------------------------------------------------------------------
     v_skin_start = sub.verts_bl.copy()
-    if enable_ear_align and profile_sensors and (scope == "head" or has_dedicated_head_views):
+    if enable_ear_align and profile_sensors and (scope == "head" or has_dedicated_head_views) and solve_mode != "dec18_multiview":
         v_skin_start, ear_info = align_profile_ears(v_skin_start, sub.quads, sub.groups, profile_sensors)
     else:
         ear_info = {"applied": False}
 
     # Fit neutral eyelid aperture along GNM's anatomical OpenXR eyelid-sliding manifold
-    # (Skip pre-alignment eyelid sliding in sequential_lock whole-body ortho mode where
+    # (Skip pre-alignment eyelid sliding in sequential_lock/dec18_multiview whole-body ortho mode where
     #  in-plane GLR orbital anchors align the entire eye/lid contour jointly before stamping.)
     eyelid_info: dict[str, Any] = {"applied": False}
     front_glr = [g for g in glr_obs if g["view_name"] in ("face", "front", "head_front", "head_face")]
-    use_inplane_glr = bool(front_glr and solve_mode == "sequential_lock" and primary_sensors)
+    use_inplane_glr = bool(front_glr and solve_mode in ("sequential_lock", "dec18_multiview") and primary_sensors)
     if front_glr and not use_inplane_glr:
         fg = front_glr[0]
         v_skin_start, eyelid_info = fit_gnm_eyelid_aperture(
@@ -1397,7 +1457,82 @@ def solve_gnm_multires_sculpt(
         g_lvl = glr_gain / (1.0 + 1.5 * lvl)
         return build_glr_1dof_terms(glr_obs, cur_v, n0, gain=g_lvl)
 
-    if solve_mode == "sequential_lock" and primary_sensors:
+    if solve_mode == "dec18_multiview" and primary_sensors:
+        # Build clean volume-stage sensors (outer silhouettes active across full body, relying on
+        # `not_occluded` z-buffer checks for internal arm-over-torso overlaps) and refresh the
+        # dilated 3D arm-shadow masks on `west`/`east` AFTER Stage 1+2 before FEM normal relief!
+        sensors_vol: list[ViewSensor] = []
+        for s in sensors:
+            sensors_vol.append(
+                ViewSensor(
+                    s.name,
+                    s.cam,
+                    s.mask,
+                    normal_cam=s.normal_cam,
+                    depth_near=s.depth_near,
+                    exclude_mask=None,
+                    bottom_crop_y=s.bottom_crop_y,
+                    view_weight=s.view_weight,
+                    z_tol_m=s.z_tol_m,
+                    vertex_mask=None,
+                    exclude_raster_verts=None,
+                )
+            )
+
+        def _ear_stage(v_cur_0: np.ndarray, q_0: np.ndarray):
+            if enable_ear_align and profile_sensors:
+                return align_profile_ears(v_cur_0, q_0, sub.groups, profile_sensors)
+            return v_cur_0.copy(), {"applied": False}
+
+        def _refresh_arm_shadows(v_cur_0: np.ndarray, q_0: np.ndarray, s_list: list[ViewSensor]) -> list[ViewSensor]:
+            if scope != "whole_body" or len(arm_tris_only) == 0:
+                return s_list
+            refreshed: list[ViewSensor] = []
+            for s in s_list:
+                if float(s.exclude.max()) > 1e-4:
+                    arm_tb, _ = rasterize_triangle_id_and_depth(v_cur_0, arm_tris_only, s.cam)
+                    arm_px = (arm_tb >= 0).astype(np.uint8)
+                    rad_px = max(7, int(round(0.024 * (s.cam.px_per_m_ortho if s.cam.camera_mode == "ortho" else 600.0))))
+                    k_sz = 2 * rad_px + 1
+                    arm_dil = cv2.dilate(arm_px, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k_sz, k_sz)))
+                    ex_new = cv2.GaussianBlur(arm_dil.astype(np.float32), (0, 0), max(3.0, rad_px * 0.35))
+                    ex_new = np.clip(ex_new * 1.4, 0.0, 1.0).astype(np.float64)
+                    refreshed.append(
+                        ViewSensor(
+                            s.name,
+                            s.cam,
+                            s.mask,
+                            normal_cam=s.normal_cam,
+                            depth_near=s.depth_near,
+                            exclude_mask=ex_new,
+                            bottom_crop_y=s.bottom_crop_y,
+                            view_weight=s.view_weight,
+                            z_tol_m=s.z_tol_m,
+                            vertex_mask=s.vertex_mask,
+                            exclude_raster_verts=s.exclude_raster_verts,
+                        )
+                    )
+                else:
+                    refreshed.append(s)
+            return refreshed
+
+        lvl_results, lock_audit = run_dec18_multiview_shell_sculpt(
+            v_skin_start,
+            sub.quads,
+            sensors,
+            front_sensor=primary_sensors[0],
+            sensors_volume=sensors_vol,
+            front_anchors=front_inplane_anchors,
+            freedom_0=freedom,
+            volume_freedom_0=inplane_freedom,
+            cavity_mask_0=cavity_mask,
+            ear_align_fn=_ear_stage,
+            refresh_sensors_fn=_refresh_arm_shadows,
+            levels=levels,
+            snapshots_out=snapshots_out,
+        )
+        ear_info = lock_audit.get("ear_alignment", ear_info)
+    elif solve_mode == "sequential_lock" and primary_sensors:
         lvl_results, lock_audit = run_sequential_perspective_lock_sculpt(
             v_skin_start,
             sub.quads,

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thrum · Street study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e6e5df;color:#19352f;font:14px/1.35 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+canvas{display:block;width:100vw;height:100dvh;touch-action:none}
+header{position:fixed;left:2.1%;top:3%;max-width:92%;background:#fbf9f2ee;box-shadow:0 6px 24px #172f2921;padding:16px 21px;border-radius:4px;pointer-events:none}
+#credit{max-width:385px;font:11px/1.35 -apple-system,Arial,sans-serif;margin:8px 0 0;pointer-events:auto}#credit a{color:inherit}#strap{font:600 10px/1.4 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:1.75px}
+h1{font:normal clamp(23px,2.4vw,36px)/1.14 Georgia,serif;margin:3px 0 6px;letter-spacing:-.7px}
+#status{font-size:12px;color:#55625c;font-variant-numeric:tabular-nums}
+fieldset{position:fixed;bottom:3.5%;left:50%;transform:translateX(-50%);background:#faf9f2f5;border:1px solid #fff9;border-radius:6px;box-shadow:0 8px 26px #14292321;margin:0;padding:13px 15px;display:flex;align-items:center;justify-content:center;gap:20px;max-width:97%}
+label{display:flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap}select,button{padding:10px 12px;border:0;border-radius:4px;color:#fff;background:#1f4940;font:inherit;font-weight:550;cursor:pointer}
+button{color:#264c43;background:#e7e8df}input{width:clamp(75px,9vw,162px);accent-color:#286052}
+[hidden]{display:none!important}.compact #title{font-size:21px}.compact #strap{display:none}.compact header{padding:9px 14px;opacity:.94}
+fieldset{min-width:0;flex-wrap:wrap;width:max-content}#lot{max-width:225px}@media(max-width:1100px){#lot,#view{max-width:48%}fieldset{gap:7px;flex-wrap:wrap;width:94%;bottom:2%}select,button{font-size:12px;padding:8px}label{font-size:11px;gap:3px}input{width:82px}header{top:2%;left:3%;padding:10px 14px}#status{font-size:11px}}
+</style>
+</head>
+<body>
+<canvas id="canvas" aria-label="Interactive architectural model. Drag to orbit and scroll to zoom."></canvas>
+<header><div id="strap">Thrum &nbsp; / &nbsp; Building studies</div><h1 id="title">Street study</h1><div id="status" role="status">Loading 3D model…</div><div id="credit" hidden></div></header>
+<fieldset disabled id="panel" aria-label="View controls">
+<select id="lot" hidden aria-label="Enterable address"></select>
+<select id="view" aria-label="Camera"></select>
+<select id="detail" aria-label="Detail" hidden><option value="near">Detailed</option><option value="far">Distant</option></select>
+<select id="floor" aria-label="Storey" hidden></select>
+<label hidden id="walkLabel">Walk<input type="range" min="0" max="1000" id="walk" value="0"></label>
+<label hidden id="doorLabel">Doors<input type="range" min="0" max="90" id="door" value="0"></label>
+<label>Sun<input type="range" min="-165" max="165" id="sun" value="43"></label>
+<button type="button" id="dusk" hidden aria-pressed="false">Dusk</button>
+<button type="button" id="ripples" hidden aria-pressed="false">Ripples</button>
+<button id="reset" type="button">Reset</button>
+</fieldset>
+<script id="data" type="application/json"><!--SPEC--></script>
+<script id="model" type="application/octet-stream"><!--MODEL--></script>
+<script id="far" type="application/octet-stream"><!--FAR--></script>
+<!--LICENSE-->
+<script><!--VIEWER--></script>
+</body></html>

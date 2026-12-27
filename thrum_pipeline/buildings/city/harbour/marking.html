@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thrum · Mark a street</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+:root{--ink:#19392f;--sub:#4c645b;--chalk:#f6f4ec;--line:#c8cec2;--rust:#9c381c}
+body{font:15px/1.45 system-ui,sans-serif;background:var(--chalk);color:var(--ink);margin:0}
+header,main,footer{margin:auto;max-width:1780px;padding-inline:clamp(16px,3vw,54px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:21px 16px}
+h1,h2{font:400 34px/1.1 Georgia,serif;letter-spacing:-.032em;margin:4px 0}
+h2{font-size:25px}p,figure{margin:0}
+small,th{font:600 11px/1.5 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.11em}
+small{color:var(--sub)}
+header div>small{color:var(--rust)}
+button,label,input,select{font:inherit;color:inherit;min-width:0}
+button,select,input{padding:9px 10px;background:#fffef9;border:1px solid #96a79e;border-radius:4px;max-width:100%}
+button,select{cursor:pointer}button{font-size:14px;font-weight:550;line-height:1.35}
+button:hover{background:#e2ece4}button[aria-pressed=true],button.save{background:var(--ink);color:#fff8df;border-color:var(--ink)}
+button.save{padding:12px 19px}button.save:hover{background:#275949}button:disabled, input:disabled{opacity:.42;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #cf7d30;outline-offset:1px}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(315px,24vw,395px);gap:clamp(18px,2.4vw,36px);align-items:start}
+section,aside{min-width:0;border-top:1px solid var(--line);padding-top:14px}
+section>div:first-child,.actions,.tools{display:flex;align-items:center;gap:9px;justify-content:space-between;flex-wrap:wrap}
+.tools{justify-content:flex-start;gap:8px;margin:12px 0}
+#prompt{font-size:16px;font-weight:600;line-height:1.4;margin:0;padding:0}
+#photo,#wall{display:block;width:100%;touch-action:none;cursor:crosshair;background:#182a27}
+#photo{border-radius:3px}#wall{margin-top:7px}
+#overview{max-height:70vh;overflow:auto;background:#182a27;position:relative}
+#pane{position:relative;margin:0 auto}
+#note,#hint,figcaption,.muted,footer{font-size:13px;color:var(--sub)}
+#note{margin:8px 0 11px}#preview{margin-top:18px}
+#hint{margin-top:8px}#result{font-size:14px;margin:10px 0 0;color:var(--rust);line-height:1.42;min-height:1.5em}
+#result[data-ok=true]{color:var(--ink)}
+select{width:100%}input[type=number]{font-variant-numeric:tabular-nums}
+input:not([type=checkbox]){width:100%}input[type=checkbox]{accent-color:var(--ink);width:16px;height:16px;margin:0}
+label{display:grid;gap:4px;align-content:end;font-size:13px;color:var(--sub)}
+label input,label select{color:var(--ink);font-size:15px}
+.check{display:flex;gap:8px;align-items:center;margin-top:12px;color:var(--ink);font-size:14px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;align-items:end;margin:11px 0}
+.fill{grid-column:1/-1}
+hr{height:1px;border:0;background:var(--line);margin:19px 0 16px}
+#split{align-self:end}
+#houseRows td:first-child{width:19%;font-size:13px;font-weight:600;padding-right:6px}
+#houseRows td:last-child{width:33px;text-align:right}
+#houseRows input{padding:7px}
+#houseRows button{padding:7px 8px;line-height:1.2}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;padding-block:7px;letter-spacing:.04em}
+td{font-size:14px;border-top:1px solid #d5dacd;padding:4px 3px 4px 0}
+td.width{width:22%;text-align:right;padding-right:11px}
+#pointGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;margin:10px 1px}
+#pointGrid>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px}
+#pointGrid input{padding:7px;font-size:14px}
+#pointGrid small{grid-column:1/-1;letter-spacing:.05em}
+summary{cursor:pointer;font-size:14px;font-weight:550}details{margin-top:14px}
+footer{padding-block:22px 40px;overflow-wrap:anywhere;line-height:1.65}
+a{color:inherit;text-underline-offset:2px}
+#photoName{font-weight:550}
+#legend{display:flex;gap:12px;align-items:center;font-size:13px;flex-wrap:wrap}
+#legend i{display:inline-block;width:10px;height:10px;margin-right:5px;border:1px solid #0006;border-radius:100%}
+@media(max-width:930px){main{grid-template-columns:1fr}#overview{max-height:58vh}header{padding-top:13px}h1{font-size:29px}aside{width:100%}.actions{gap:7px}#prompt{font-size:15px}}
+@media(max-width:520px){header{gap:10px}button{padding:8px 9px}#pointGrid{grid-template-columns:1fr}header>div:first-child{width:100%}header .actions{width:100%}}
+</style>
+</head>
+<body>
+<header><div><small>Thrum &nbsp; / &nbsp; Street study</small><h1>Mark a frontage</h1></div>
+<div class="actions"><button id="undo" disabled>Undo</button><button id="reset">Reset</button><button class="save" id="save" disabled>Save marks ↓</button></div></header>
+<main>
+<section>
+<div><p id="prompt" aria-live="polite"></p><div id="legend"><span><i style="background:#ffde84"></i>Ground</span><span><i style="background:#7cf7e1"></i>Height</span></div></div>
+<p id="note">Pick one flat wall. The two upper marks must sit directly above the ground marks at the same real height.</p>
+<figure>
+<div id="overview"><div id="pane"><canvas id="photo" aria-label="Photograph with ground and height landmarks. Use the coordinate fields for an alternative to pointing."></canvas></div></div>
+<div class="tools"><button id="fit" aria-pressed="true">Fit</button><button id="zoom">2×</button><button id="more">4×</button><button id="again">Mark again</button><span class="muted" id="position"></span></div>
+<figcaption id="photoName"></figcaption>
+</figure>
+<figure id="preview" hidden>
+<small>Wall preview &nbsp; / &nbsp; metres</small>
+<canvas id="wall" aria-label="Rectified wall. Tap to split a house or drag a boundary."></canvas>
+<figcaption id="hint">Click to add a division. Drag a white divider to align the boundary between two houses. Use the table to change bay counts.</figcaption>
+</figure>
+<details id="manual"><summary>Point coordinates</summary><div id="pointGrid"></div><p class="muted" id="units"></p></details>
+</section>
+<aside>
+<h2>Scale &amp; view</h2>
+<div class="controls">
+<label class="fill">Source<select id="mode"><option value="datum">Photo with a known height</option><option value="auto">Photo with ground marks only</option><option value="flat">Square-on elevation</option></select></label>
+<label>Frontage (m)<input id="span" type="number" step="any" min="4" max="160" placeholder="4–160"></label>
+<label id="high">Height (m)<input id="height" type="number" step="any" min="0.5" max="23" placeholder="0.5–23"></label>
+<label class="fill">Scale source<input id="basis" placeholder="Survey, plan or assumption" maxlength="360"></label>
+<label class="fill">Exterior kit<select id="kit"><option value="georgian">Raised terrace</option><option value="canal">Canal houses</option></select></label>
+</div>
+<hr>
+<h2>Houses &amp; windows</h2>
+<p class="muted">Count windows on each upper floor from the first up. For three floors of two, enter 2 2 2. A final 1 is an attic light.</p>
+<div class="controls">
+<label>Houses<input id="count" type="number" min="1" max="60" step="1" value="5"></label>
+<label>Typical upper floors<input id="bays" type="text" value="3 3" inputmode="text"></label>
+<button id="split">Equal widths</button><button id="copy">Repeat bays</button>
+</div>
+<table>
+<thead><tr><th>Lot</th><th>Bays</th><th>Width</th><th></th></tr></thead>
+<tbody id="houseRows"></tbody>
+</table>
+<label class="check"><input id="shared" type="checkbox">Shared floor heights</label>
+<p id="result" role="status"></p>
+<div class="tools"><button class="save" id="download" disabled>Save marks ↓</button></div>
+<p class="muted">The file contains coordinates, counts and a source digest. It stays on this device. Review all estimated dimensions before building.</p>
+</aside>
+</main>
+<footer><span id="credit"></span> <a id="link" hidden>Source</a> <a id="licence" hidden>Terms</a><div id="hash"></div></footer>
+<script type="application/json" id="data">@@STATE@@</script>
+<img id="source" src="data:image/jpeg;base64,@@IMAGE@@" alt="" hidden>
+<script type="module">@@APP@@</script>
+</body></html>

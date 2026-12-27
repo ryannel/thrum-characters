@@ -927,3 +927,615 @@ def audit_front_lock_strict(
         "body_normal": body_st,
         "regions": sub_regions,
     }
+
+
+def audit_mask_webbing(
+    rgb_u8: np.ndarray,
+    mask: np.ndarray,
+    *,
+    bg_dist_tol: float = 34.0,
+    luma_min: float = 222.0,
+    chroma_max: float = 24.0,
+    min_pocket_px: int | None = None,
+) -> dict[str, Any]:
+    """Detect studio-backdrop pockets trapped inside a foreground mask (e.g. webbed fingers or arm gaps).
+
+    Ignores 1-pixel anti-aliased silhouette halos (requires each pocket to have a >=2px-thick interior
+    core or >=24px area) and skips tiny eye-sclera highlights inside the upper head band.
+    """
+    rgb = np.asarray(rgb_u8, dtype=np.float32)[:, :, :3]
+    h, w = rgb.shape[:2]
+    m = np.asarray(mask, dtype=bool)
+    if m.shape[:2] != (h, w):
+        m = cv2.resize(m.astype(np.uint8) * 255, (w, h), interpolation=cv2.INTER_NEAREST) > 127
+
+    border_px = np.concatenate(
+        [
+            rgb[: max(2, h // 40), :, :].reshape(-1, 3),
+            rgb[:, : max(2, w // 40), :].reshape(-1, 3),
+            rgb[:, -max(2, w // 40) :, :].reshape(-1, 3),
+        ],
+        axis=0,
+    )
+    bg_med = np.median(border_px, axis=0)
+    bg_luma = float(0.299 * bg_med[0] + 0.587 * bg_med[1] + 0.114 * bg_med[2])
+    bg_chroma = float(bg_med.max() - bg_med.min())
+    if bg_luma < 200.0 or bg_chroma > 22.0:
+        return {
+            "checked": False,
+            "passed": True,
+            "pocket_count": 0,
+            "total_webbed_px": 0,
+            "largest_pocket_px": 0,
+            "pockets": [],
+        }
+
+    dist = np.linalg.norm(rgb - bg_med[None, None, :], axis=2)
+    luma = 0.299 * rgb[:, :, 0] + 0.587 * rgb[:, :, 1] + 0.114 * rgb[:, :, 2]
+    chroma = rgb.max(axis=2) - rgb.min(axis=2)
+
+    trapped = m & (dist < float(bg_dist_tol)) & (luma > float(luma_min)) & (chroma < float(chroma_max))
+    # Require an interior core (surviving 3x3 erosion) so 1px anti-aliased edge halos never false-fire
+    core = cv2.erode(trapped.astype(np.uint8), np.ones((3, 3), np.uint8), iterations=1) > 0
+
+    ys_m, _ = np.nonzero(m)
+    y0m = int(ys_m.min()) if len(ys_m) else 0
+    hm = max(1, (int(ys_m.max()) - y0m) if len(ys_m) else h)
+
+    if min_pocket_px is None:
+        # Scale minimum pocket size cleanly with image resolution (~16 px at 1200px tall, ~55 px at 2218x3328)
+        min_pocket_px = max(10, int(round(16.0 * (max(h, w) / 1200.0) ** 2)))
+
+    ncc, lbl, st, cnt = cv2.connectedComponentsWithStats(trapped.astype(np.uint8), connectivity=8)
+    pockets: list[dict[str, Any]] = []
+    for cid in range(1, ncc):
+        area_px = int(st[cid, cv2.CC_STAT_AREA])
+        if area_px < min_pocket_px:
+            continue
+        cmask = lbl == cid
+        core_px = int(core[cmask].sum())
+        if core_px < 2 and area_px < int(min_pocket_px * 1.6):
+            continue
+        cx, cy = float(cnt[cid][0]), float(cnt[cid][1])
+        z_pct = (cy - y0m) / hm
+        # Skip tiny sclera highlights in the eye band (only if small; real finger/hand webs are larger or lower)
+        if 0.03 <= z_pct <= 0.13 and area_px < max(36, int(min_pocket_px * 2.2)):
+            continue
+        zone = (
+            "head" if z_pct < 0.16 else
+            "upper_torso_arms" if z_pct < 0.38 else
+            "mid_torso_flanks" if z_pct < 0.54 else
+            "pelvis_hips" if z_pct < 0.65 else
+            "legs_knees"
+        )
+        pockets.append({
+            "cx": int(round(cx)),
+            "cy": int(round(cy)),
+            "area_px": area_px,
+            "core_px": core_px,
+            "width_px": int(st[cid, cv2.CC_STAT_WIDTH]),
+            "height_px": int(st[cid, cv2.CC_STAT_HEIGHT]),
+            "zone": zone,
+        })
+    pockets.sort(key=lambda d: d["area_px"], reverse=True)
+    total_px = int(sum(p["area_px"] for p in pockets))
+    largest_px = pockets[0]["area_px"] if pockets else 0
+    return {
+        "checked": True,
+        "passed": len(pockets) == 0,
+        "pocket_count": len(pockets),
+        "total_webbed_px": total_px,
+        "largest_pocket_px": largest_px,
+        "pockets": pockets,
+    }
+
+
+def audit_360_surface_damage(
+    base_glb_path: Path | None,
+    sculpt_glb_path: Path,
+    views: list[dict[str, Any]],
+    *,
+    work_res: int = 960,
+    out_hotspot_sheet_path: Path | None = None,
+    clay_renders_by_view: dict[str, Path] | None = None,
+    max_view_gouge_pct: float = 1.8,
+    max_region_roughness_pct: float = 2.0,
+    max_front_patch_deg: float = 6.5,
+    max_other_patch_deg: float = 11.5,
+    max_rim_sawtooth_pct: float = 4.0,
+) -> dict[str, Any]:
+    """360-degree surface damage, smooth-tilt worst-patch, rim-sawtooth, and crater detector.
+
+    Closes four historical blind spots:
+      1. **Angle-independent 3D mesh roughness excess** vs `base_glb_path` across 7 body zones
+         (when `base_glb_path` has matching topology; skipped cleanly if `base_glb_path is None`).
+      2. **Per-view interior high-frequency gouge/crater excess (`|grad N_sculpt| - |grad N_ref|`)**
+         across every provided view.
+      3. **Spatially blind `25 mm x 25 mm` sliding-window worst-patch normal error scan** across the
+         ENTIRE body silhouette (zero hardcoded region boxes — catches smooth regional tilts like
+         an armpit/breast or elbow bias even when high-frequency roughness is low).
+      4. **Outer `1–3 px` silhouette rim sawtooth check** using strictly in-mask neighbor differences
+         (catches flat-`z` rim teeth that `9x9` interior erosion used to erase).
+
+    Optionally saves a zoomed, column-labeled 5-panel contact sheet (`1. Ref Photo | 2. Ref Normal |
+    3. Sculpt Normal | 4. Sculpt Clay | 5. Error Map`) of the **top 6 worst hotspots** across all
+    three 2D defect types (`surface_gouge`, `smooth_tilt_patch`, `rim_sawtooth`).
+    """
+    import trimesh
+    from ...sculpt.normal_depth import decode_normal_map
+    from ...sculpt.people_locks import auto_orient_normal_map, gnm_yup_to_blender_zup_np
+    from ...sculpt.sparse_multires import (
+        CameraModel,
+        compute_vertex_normals,
+        rasterize_triangle_id_and_depth,
+        unit_vectors,
+    )
+
+    s1 = trimesh.load(str(sculpt_glb_path), force="scene")
+    g1 = s1.geometry["Body"] if "Body" in s1.geometry else next(iter(s1.geometry.values()))
+    v1_bl = gnm_yup_to_blender_zup_np(np.asarray(g1.vertices, dtype=np.float64))
+    faces = np.asarray(g1.faces, dtype=np.int32)
+    vn1 = compute_vertex_normals(v1_bl, faces)
+
+    # Composite visible clay parts (`Body` + rigid `EyeLeft`/`EyeRight`/`LidMargin*`) for 2D rendering
+    vis_names = {"Body", "EyeLeft", "EyeRight", "LidMarginLeft", "LidMarginRight"}
+    vis_geoms = [g for nm, g in s1.geometry.items() if nm in vis_names]
+    if len(vis_geoms) > 1:
+        vs_c, fs_c, off_c = [], [], 0
+        for g in vis_geoms:
+            vg = gnm_yup_to_blender_zup_np(np.asarray(g.vertices, dtype=np.float64))
+            fg = np.asarray(g.faces, dtype=np.int32) + off_c
+            vs_c.append(vg)
+            fs_c.append(fg)
+            off_c += len(vg)
+        v1_ren = np.vstack(vs_c)
+        f1_ren = np.vstack(fs_c)
+        vn1_ren = compute_vertex_normals(v1_ren, f1_ren)
+    else:
+        v1_ren, f1_ren, vn1_ren = v1_bl, faces, vn1
+
+    # ------------------------------------------------------------------
+    # 1. Angle-independent 3D mesh local roughness / crater excess
+    # ------------------------------------------------------------------
+    mesh_roughness_3d: dict[str, dict[str, Any]] = {}
+    failed_3d: list[str] = []
+    if base_glb_path is not None and Path(base_glb_path).is_file():
+        s0 = trimesh.load(str(base_glb_path), force="scene")
+        g0 = s0.geometry["Body"] if "Body" in s0.geometry else next(iter(s0.geometry.values()))
+        v0_bl = gnm_yup_to_blender_zup_np(np.asarray(g0.vertices, dtype=np.float64))
+        if len(v0_bl) == len(v1_bl) and len(g0.faces) == len(faces):
+            vn0 = compute_vertex_normals(v0_bl, faces)
+            e0 = faces[:, [0, 1]]
+            e1 = faces[:, [1, 2]]
+            e2 = faces[:, [2, 0]]
+            edges = np.vstack([e0, e1, e2])
+            ang0 = np.rad2deg(np.arccos(np.clip(np.sum(vn0[edges[:, 0]] * vn0[edges[:, 1]], axis=1), -1.0, 1.0)))
+            ang1 = np.rad2deg(np.arccos(np.clip(np.sum(vn1[edges[:, 0]] * vn1[edges[:, 1]], axis=1), -1.0, 1.0)))
+            excess_edge = np.maximum(0.0, ang1 - ang0 - 3.5)
+
+            num_v = len(v1_bl)
+            v_excess = np.zeros(num_v, dtype=np.float32)
+            np.maximum.at(v_excess, edges[:, 0], excess_edge.astype(np.float32))
+            np.maximum.at(v_excess, edges[:, 1], excess_edge.astype(np.float32))
+
+            z_min, z_max = float(v1_bl[:, 2].min()), float(v1_bl[:, 2].max())
+            bh = max(0.3, z_max - z_min)
+            zf = (v1_bl[:, 2] - z_min) / bh
+            x_abs = np.abs(v1_bl[:, 0])
+            y_mid = float(np.median(v1_bl[:, 1]))
+            zones_3d = {
+                "head_face": zf > 0.84,
+                "upper_arms_deltoids": (zf >= 0.56) & (zf <= 0.84) & (x_abs >= 0.165) & (x_abs < 0.34),
+                "elbows_forearms_hands": (zf >= 0.50) & (zf <= 0.84) & (x_abs >= 0.34),
+                "front_torso": (zf >= 0.50) & (zf <= 0.84) & (x_abs < 0.165) & (v1_bl[:, 1] <= y_mid),
+                "back_torso": (zf >= 0.50) & (zf <= 0.84) & (x_abs < 0.165) & (v1_bl[:, 1] > y_mid),
+                "pelvis_glutes": (zf >= 0.40) & (zf < 0.50) & (x_abs < 0.22),
+                "legs_feet": zf < 0.40,
+            }
+            for zname, zm in zones_3d.items():
+                if not np.any(zm):
+                    continue
+                vals = v_excess[zm]
+                p95 = float(np.percentile(vals, 95))
+                p99 = float(np.percentile(vals, 99))
+                spike_pct = float((vals > 12.0).mean() * 100.0)
+                flag = spike_pct > max_region_roughness_pct and zname != "head_face"
+                mesh_roughness_3d[zname] = {
+                    "excess_p95_deg": round(p95, 2),
+                    "excess_p99_deg": round(p99, 2),
+                    "spike_gt12_pct": round(spike_pct, 2),
+                    "flagged": flag,
+                }
+                if flag:
+                    failed_3d.append(f"3d_{zname}_spikes={spike_pct:.2f}% (p99={p99:.1f}deg)")
+
+    def _in_mask_edge_grad(arr: np.ndarray, m: np.ndarray) -> np.ndarray:
+        """Max 1-pixel normal difference across strictly in-mask 4-connected edges (zero background bleed)."""
+        out = np.zeros(m.shape, dtype=np.float32)
+        dx_v = m[:, 1:] & m[:, :-1]
+        dnx = np.where(dx_v, np.linalg.norm(arr[:, 1:] - arr[:, :-1], axis=-1), 0.0).astype(np.float32)
+        np.maximum(out[:, :-1], dnx, out=out[:, :-1])
+        np.maximum(out[:, 1:], dnx, out=out[:, 1:])
+        dy_v = m[1:, :] & m[:-1, :]
+        dny = np.where(dy_v, np.linalg.norm(arr[1:, :] - arr[:-1, :], axis=-1), 0.0).astype(np.float32)
+        np.maximum(out[:-1, :], dny, out=out[:-1, :])
+        np.maximum(out[1:, :], dny, out=out[1:, :])
+        return out
+
+    def _zone_label(cy: float, y0m: int, hm: int) -> str:
+        z_pct = (cy - y0m) / max(1, hm)
+        if z_pct < 0.16:
+            return "head"
+        if z_pct < 0.38:
+            return "upper_torso_arms"
+        if z_pct < 0.54:
+            return "mid_torso_flanks"
+        if z_pct < 0.65:
+            return "pelvis_hips"
+        return "legs_knees"
+
+    # ------------------------------------------------------------------
+    # 2. All-Views 2D Gouge + Spatially Blind Worst-Patch + Rim-Sawtooth Audit
+    # ------------------------------------------------------------------
+    per_view_damage: dict[str, dict[str, Any]] = {}
+    all_hotspots: list[dict[str, Any]] = []
+    failed_views: list[str] = []
+    view_cache: dict[str, dict[str, Any]] = {}
+
+    for vspec in views:
+        vname = str(vspec["view_name"])
+        cam_d = dict(vspec["camera"])
+        if "target_blender_m" not in cam_d and "target_gltf_m" in cam_d:
+            tg = cam_d["target_gltf_m"]
+            cam_d["target_blender_m"] = [float(tg[0]), float(-tg[2]), float(tg[1])]
+        img_p = Path(vspec["image_path"])
+        nrm_p = Path(vspec["normal_path"]) if vspec.get("normal_path") else None
+        msk_p = Path(vspec["mask_path"]) if vspec.get("mask_path") else None
+        if not img_p.is_file() or nrm_p is None or not nrm_p.is_file():
+            continue
+
+        rgb_full = np.asarray(Image.open(img_p).convert("RGB"), dtype=np.uint8)
+        rh, rw = rgb_full.shape[:2]
+        sc = float(work_res) / float(max(rh, rw))
+        w, h = max(256, int(round(rw * sc))), max(256, int(round(rh * sc)))
+        rgb = cv2.resize(rgb_full, (w, h), interpolation=cv2.INTER_AREA)
+        if msk_p is not None and msk_p.is_file():
+            m_raw = np.asarray(Image.open(msk_p).convert("L"), dtype=np.uint8) > 127
+            mask = cv2.resize(m_raw.astype(np.uint8) * 255, (w, h), interpolation=cv2.INTER_NEAREST) > 127
+        else:
+            mask = np.any(rgb < 245, axis=-1)
+
+        cam = CameraModel.from_orbit_dict(cam_d, width=w, height=h)
+        n_rgb = cv2.resize(np.asarray(Image.open(nrm_p).convert("RGB"), dtype=np.uint8), (w, h), interpolation=cv2.INTER_AREA)
+        n_ref, signs, _ = auto_orient_normal_map(decode_normal_map(n_rgb, blur_sigma=0.25), v1_ren, f1_ren, cam, mask)
+
+        tb, _ = rasterize_triangle_id_and_depth(v1_ren, f1_ren, cam)
+        hit = tb >= 0
+        sn = np.zeros((h, w, 3), dtype=np.float32)
+        ys, xs = np.nonzero(hit)
+        if len(xs) < 100:
+            continue
+        tv = f1_ren[tb[ys, xs]]
+        nw = unit_vectors(vn1_ren[tv[:, 0]] + vn1_ren[tv[:, 1]] + vn1_ren[tv[:, 2]])
+        sn[ys, xs] = unit_vectors(cam.world_normals_to_cam(nw)).astype(np.float32)
+
+        both = hit & mask
+        interior = cv2.erode(both.astype(np.uint8), np.ones((9, 9), np.uint8), iterations=1) > 0
+        # Outer 2px silhouette band previously erased by 9x9 erosion!
+        inner_2 = cv2.erode(both.astype(np.uint8), np.ones((5, 5), np.uint8), iterations=1) > 0
+        rim_band = both & ~inner_2
+        if int(interior.sum()) < 200:
+            continue
+
+        def _grad_mag(arr: np.ndarray) -> np.ndarray:
+            gx = cv2.Sobel(arr, cv2.CV_32F, 1, 0, ksize=3) * 0.25
+            gy = cv2.Sobel(arr, cv2.CV_32F, 0, 1, ksize=3) * 0.25
+            return np.sqrt(np.sum(gx * gx + gy * gy, axis=-1))
+
+        n_ref_f = n_ref.astype(np.float32)
+        g_sc = _grad_mag(sn)
+        g_rf = _grad_mag(n_ref_f)
+        g_excess = np.where(interior, np.maximum(0.0, g_sc - 1.35 * g_rf - 0.08), 0.0)
+        ang_err_all = np.where(
+            both,
+            np.rad2deg(np.arccos(np.clip(np.sum(sn * n_ref_f, axis=-1), -1.0, 1.0))),
+            0.0,
+        ).astype(np.float32)
+        ang_err = np.where(interior, ang_err_all, 0.0)
+
+        # (A) High-frequency interior gouge / crater mask
+        dmg_mask = interior & ((g_excess > 0.12) | ((g_excess > 0.065) & (ang_err > 22.0)))
+        gouge_pct = float(dmg_mask[interior].mean() * 100.0)
+        p95_err = float(np.percentile(ang_err[interior], 95))
+        med_err = float(np.median(ang_err[interior]))
+
+        ppm = float(cam.px_per_m_ortho) if cam.camera_mode == "ortho" else float(w) / 1.4
+        px_area_mm2 = (1000.0 / max(10.0, ppm)) ** 2
+        ym, xm = np.nonzero(mask)
+        y0m, y1m = int(ym.min()), int(ym.max())
+        hm = max(1, y1m - y0m)
+
+        # (B) Spatially blind sliding-window 25mm x 25mm worst-patch normal error scan (ZERO hardcoded boxes!)
+        patch_px = max(7, int(round(0.025 * ppm)))
+        if patch_px % 2 == 0:
+            patch_px += 1
+        k_area = float(patch_px * patch_px)
+        int_f = interior.astype(np.float32)
+        cov = cv2.boxFilter(int_f, cv2.CV_32F, (patch_px, patch_px), normalize=True, borderType=cv2.BORDER_CONSTANT)
+        err_sum = cv2.boxFilter(ang_err * int_f, cv2.CV_32F, (patch_px, patch_px), normalize=True, borderType=cv2.BORDER_CONSTANT)
+        patch_valid = interior & (cov >= 0.55)
+        patch_mean = np.where(patch_valid, err_sum / np.maximum(cov, 1e-4), 0.0).astype(np.float32)
+        worst_patch_deg = float(patch_mean.max()) if np.any(patch_valid) else 0.0
+        is_primary_front = vname.lower() in {"front", "front_0", "step_0_front"}
+        patch_limit_deg = max_front_patch_deg if is_primary_front else max_other_patch_deg
+        patch_flag = worst_patch_deg > patch_limit_deg
+
+        # (C) Outer 1-3px silhouette rim sawtooth detector (strictly in-mask edge differences, zero bg bleed)
+        rim_sawtooth_mask = np.zeros_like(both)
+        rim_sawtooth_pct = 0.0
+        rim_med_deg = 0.0
+        rim_p90_deg = 0.0
+        if int(rim_band.sum()) >= 30:
+            eg_sc = _in_mask_edge_grad(sn, both)
+            eg_rf = _in_mask_edge_grad(n_ref_f, both)
+            rim_excess = np.maximum(0.0, eg_sc - 1.45 * eg_rf - 0.14)
+            rim_sawtooth_mask = rim_band & (rim_excess > 0.18) & (ang_err_all > 16.0)
+            rim_sawtooth_pct = float(rim_sawtooth_mask[rim_band].mean() * 100.0)
+            rim_med_deg = float(np.median(ang_err_all[rim_band]))
+            rim_p90_deg = float(np.percentile(ang_err_all[rim_band], 90))
+        rim_flag = rim_sawtooth_pct > max_rim_sawtooth_pct
+
+        # Extract connected-component gouge hotspots
+        num_cc, labels, stats, cents = cv2.connectedComponentsWithStats(dmg_mask.astype(np.uint8), connectivity=8)
+        view_clusters: list[dict[str, Any]] = []
+        for cid in range(1, num_cc):
+            area_px = int(stats[cid, cv2.CC_STAT_AREA])
+            if area_px < 18:
+                continue
+            cmask = labels == cid
+            peak_g = float(g_excess[cmask].max())
+            peak_e = float(ang_err[cmask].max())
+            cy, cx = float(cents[cid][1]), float(cents[cid][0])
+            area_mm2 = area_px * px_area_mm2
+            severity = area_mm2 * (peak_g * 100.0 + 0.5 * peak_e)
+            cl = {
+                "view_name": vname,
+                "kind": "surface_gouge",
+                "zone": _zone_label(cy, y0m, hm),
+                "cx": int(round(cx)),
+                "cy": int(round(cy)),
+                "area_px": area_px,
+                "area_mm2": round(area_mm2, 1),
+                "peak_excess_grad": round(peak_g, 3),
+                "peak_err_deg": round(peak_e, 1),
+                "patch_mean_deg": round(float(patch_mean[int(round(cy)), int(round(cx))]), 2),
+                "severity": round(severity, 1),
+            }
+            view_clusters.append(cl)
+            all_hotspots.append(cl)
+
+        # Extract top non-overlapping spatially blind smooth-tilt worst patches!
+        patch_work = patch_mean.copy()
+        patch_hotspots: list[dict[str, Any]] = []
+        patch_min_report = max(4.5, patch_limit_deg * 0.72)
+        for _ in range(4):
+            if not np.any(patch_work > patch_min_report):
+                break
+            flat_idx = int(np.argmax(patch_work))
+            py, px = divmod(flat_idx, w)
+            p_val = float(patch_work[py, px])
+            # Zero out suppression radius around picked patch
+            sup_r = max(patch_px, int(round(h * 0.06)))
+            patch_work[max(0, py - sup_r) : min(h, py + sup_r + 1), max(0, px - sup_r) : min(w, px + sup_r + 1)] = 0.0
+            r_half = patch_px // 2
+            sub_m = interior[max(0, py - r_half) : min(h, py + r_half + 1), max(0, px - r_half) : min(w, px + r_half + 1)]
+            sub_e = ang_err[max(0, py - r_half) : min(h, py + r_half + 1), max(0, px - r_half) : min(w, px + r_half + 1)]
+            sub_g = g_excess[max(0, py - r_half) : min(h, py + r_half + 1), max(0, px - r_half) : min(w, px + r_half + 1)]
+            area_mm2 = float(sub_m.sum()) * px_area_mm2
+            peak_e = float(sub_e[sub_m].max()) if np.any(sub_m) else p_val
+            peak_g = float(sub_g[sub_m].max()) if np.any(sub_m) else 0.0
+            # Scale severity so a 10deg 25mm smooth tilt ranks right beside sharp gouges
+            severity = area_mm2 * max(1.0, p_val - 2.5) * 1.4
+            cl = {
+                "view_name": vname,
+                "kind": "smooth_tilt_patch",
+                "zone": _zone_label(float(py), y0m, hm),
+                "cx": int(px),
+                "cy": int(py),
+                "area_px": int(sub_m.sum()),
+                "area_mm2": round(area_mm2, 1),
+                "peak_excess_grad": round(peak_g, 3),
+                "peak_err_deg": round(peak_e, 1),
+                "patch_mean_deg": round(p_val, 2),
+                "severity": round(severity, 1),
+            }
+            patch_hotspots.append(cl)
+            all_hotspots.append(cl)
+
+        # Extract worst outer rim-sawtooth cluster (localized run length in mm — never diluted by whole-body perimeter!)
+        rim_max_cluster_mm = 0.0
+        best_rim: dict[str, Any] | None = None
+        if int(rim_sawtooth_mask.sum()) >= 4:
+            rim_dil = cv2.dilate(rim_sawtooth_mask.astype(np.uint8), np.ones((7, 7), np.uint8), iterations=1)
+            r_cc, r_lbl, r_st, r_cnt = cv2.connectedComponentsWithStats(rim_dil, connectivity=8)
+            px_mm = 1000.0 / max(10.0, ppm)
+            for cid in range(1, r_cc):
+                cmask = (r_lbl == cid) & rim_sawtooth_mask
+                cnt_px = int(cmask.sum())
+                if cnt_px < 4:
+                    continue
+                ry, rx = np.nonzero(cmask)
+                span_mm = float(np.hypot(int(rx.max()) - int(rx.min()), int(ry.max()) - int(ry.min())) * px_mm)
+                run_mm = max(span_mm, cnt_px * px_mm * 0.5)
+                if run_mm > rim_max_cluster_mm:
+                    rim_max_cluster_mm = run_mm
+                cy, cx = float(r_cnt[cid][1]), float(r_cnt[cid][0])
+                peak_e = float(ang_err_all[cmask].max())
+                cand = {
+                    "view_name": vname,
+                    "kind": "rim_sawtooth",
+                    "zone": _zone_label(cy, y0m, hm),
+                    "cx": int(round(cx)),
+                    "cy": int(round(cy)),
+                    "area_px": cnt_px,
+                    "area_mm2": round(cnt_px * px_area_mm2, 1),
+                    "run_mm": round(run_mm, 1),
+                    "peak_excess_grad": round(rim_sawtooth_pct / 100.0, 3),
+                    "peak_err_deg": round(peak_e, 1),
+                    "patch_mean_deg": round(float(ang_err_all[cmask].mean()), 2),
+                    "severity": round(run_mm * peak_e * 2.5, 1),
+                }
+                if best_rim is None or cand["severity"] > best_rim["severity"]:
+                    best_rim = cand
+            if best_rim is not None and (rim_max_cluster_mm >= 12.0 or rim_sawtooth_pct > max_rim_sawtooth_pct * 0.5):
+                all_hotspots.append(best_rim)
+
+        # (D) Studio-backdrop webbed-gap check (catches webbed fingers / pinched gaps trapped in mask)
+        web_rep = audit_mask_webbing(rgb, mask)
+        web_flag = not web_rep["passed"]
+        if web_flag and web_rep["pockets"]:
+            wp0 = web_rep["pockets"][0]
+            all_hotspots.append({
+                "view_name": vname,
+                "kind": "webbed_mask_gap",
+                "zone": wp0["zone"],
+                "cx": wp0["cx"],
+                "cy": wp0["cy"],
+                "area_px": wp0["area_px"],
+                "area_mm2": round(wp0["area_px"] * px_area_mm2, 1),
+                "peak_excess_grad": 0.0,
+                "peak_err_deg": 90.0,
+                "patch_mean_deg": 45.0,
+                "severity": round(wp0["area_px"] * px_area_mm2 * 60.0, 1),
+            })
+
+        rim_flag = (rim_sawtooth_pct > max_rim_sawtooth_pct) or (rim_max_cluster_mm >= 15.0)
+        view_clusters.sort(key=lambda d: d["severity"], reverse=True)
+        largest_mm2 = view_clusters[0]["area_mm2"] if view_clusters else 0.0
+        gouge_flag = (gouge_pct > max_view_gouge_pct) or (largest_mm2 > 220.0)
+        v_flag = gouge_flag or patch_flag or rim_flag or web_flag
+        worst_patch_info = patch_hotspots[0] if patch_hotspots else None
+        per_view_damage[vname] = {
+            "interior_med_deg": round(med_err, 2),
+            "interior_p95_deg": round(p95_err, 2),
+            "worst_patch_deg": round(worst_patch_deg, 2),
+            "worst_patch_limit_deg": round(patch_limit_deg, 2),
+            "worst_patch_zone": worst_patch_info["zone"] if worst_patch_info else None,
+            "worst_patch_xy": [worst_patch_info["cx"], worst_patch_info["cy"]] if worst_patch_info else None,
+            "rim_med_deg": round(rim_med_deg, 2),
+            "rim_p90_deg": round(rim_p90_deg, 2),
+            "rim_sawtooth_pct": round(rim_sawtooth_pct, 2),
+            "rim_max_cluster_mm": round(rim_max_cluster_mm, 1),
+            "webbed_pocket_count": web_rep["pocket_count"],
+            "webbed_total_px": web_rep["total_webbed_px"],
+            "webbed_largest_px": web_rep["largest_pocket_px"],
+            "gouge_px_pct": round(gouge_pct, 2),
+            "cluster_count": len(view_clusters),
+            "largest_cluster_mm2": round(largest_mm2, 1),
+            "flagged": v_flag,
+            "flag_reasons": [
+                r for r, cond in (
+                    (f"gouge={gouge_pct:.2f}% largest={largest_mm2:.0f}mm2", gouge_flag),
+                    (f"worst_patch={worst_patch_deg:.2f}deg>{patch_limit_deg:.1f}deg", patch_flag),
+                    (f"rim_sawtooth={rim_sawtooth_pct:.2f}% max_run={rim_max_cluster_mm:.1f}mm", rim_flag),
+                    (f"webbed_mask={web_rep['pocket_count']}pockets(max={web_rep['largest_pocket_px']}px)", web_flag),
+                ) if cond
+            ],
+            "top_cluster": view_clusters[0] if view_clusters else worst_patch_info,
+        }
+        if v_flag:
+            failed_views.append(f"{vname}: " + ", ".join(per_view_damage[vname]["flag_reasons"]))
+
+        # Keep arrays for auto-cropped worst-hotspot visual sheet
+        if out_hotspot_sheet_path is not None:
+            sn_vis = np.stack([sn[..., 0] * signs[0], sn[..., 1] * signs[1], sn[..., 2]], axis=-1)
+            sn_rgb = np.clip((sn_vis + 1.0) * 127.5, 0, 255).astype(np.uint8)
+            sn_rgb[~hit] = 0
+            if clay_renders_by_view and vname in clay_renders_by_view and Path(clay_renders_by_view[vname]).is_file():
+                clay_img = cv2.resize(
+                    np.asarray(Image.open(clay_renders_by_view[vname]).convert("RGB"), dtype=np.uint8),
+                    (w, h),
+                    interpolation=cv2.INTER_AREA,
+                )
+            else:
+                l_dir = unit_vectors(np.array([[0.45, 0.35, 0.82]]))[0]
+                lit = np.clip(np.sum(sn * l_dir[None, None, :], axis=-1) * 0.78 + 0.20, 0.05, 1.0)
+                clay_img = np.where(hit[..., None], (lit[..., None] * np.array([205, 202, 198])).astype(np.uint8), 24)
+            # Continuous angular error heatmap (0deg green -> 8deg yellow -> 18deg+ red)
+            # + bright magenta gouge pixels + cyan rim-sawtooth teeth
+            t_err = np.clip(ang_err_all / 18.0, 0.0, 1.0)
+            err_vis = np.full((h, w, 3), 24, dtype=np.uint8)
+            err_vis[both, 0] = np.clip(np.minimum(1.0, t_err[both] * 2.0) * 235 + 20, 0, 255).astype(np.uint8)
+            err_vis[both, 1] = np.clip(np.minimum(1.0, (1.0 - t_err[both]) * 2.0) * 215 + 20, 0, 255).astype(np.uint8)
+            err_vis[both, 2] = 35
+            err_vis[dmg_mask] = [255, 0, 220]
+            err_vis[rim_sawtooth_mask] = [0, 245, 255]
+            view_cache[vname] = {
+                "rgb": rgb,
+                "n_rgb": n_rgb,
+                "sn_rgb": sn_rgb,
+                "clay": clay_img,
+                "dmg": err_vis,
+                "w": w,
+                "h": h,
+            }
+
+    all_hotspots.sort(key=lambda d: d["severity"], reverse=True)
+
+    # Deduplicate hotspots that are within 70px on the same view so the sheet shows 6 distinct spots
+    picked: list[dict[str, Any]] = []
+    for hs in all_hotspots:
+        if any(
+            p["view_name"] == hs["view_name"] and np.hypot(p["cx"] - hs["cx"], p["cy"] - hs["cy"]) < 70
+            for p in picked
+        ):
+            continue
+        picked.append(hs)
+        if len(picked) >= 6:
+            break
+
+    sheet_saved = None
+    if out_hotspot_sheet_path is not None and picked and view_cache:
+        col_titles = ("1. Ref Photo", "2. Ref Normal", "3. Sculpt Normal", "4. Sculpt Clay", "5. Error Map (G->R / Mag=Gouge / Cyn=Rim)")
+        rows_img = []
+        for idx_h, hs in enumerate(picked):
+            vc = view_cache.get(hs["view_name"])
+            if vc is None:
+                continue
+            cw, ch = vc["w"], vc["h"]
+            rad = int(round(ch * 0.115))
+            x0, x1 = max(0, hs["cx"] - rad), min(cw, hs["cx"] + rad)
+            y0, y1 = max(0, hs["cy"] - rad), min(ch, hs["cy"] + rad)
+            if (x1 - x0) < 32 or (y1 - y0) < 32:
+                continue
+            panels = []
+            for k_idx, k in enumerate(("rgb", "n_rgb", "sn_rgb", "clay", "dmg")):
+                tile = cv2.resize(vc[k][y0:y1, x0:x1], (280, 280), interpolation=cv2.INTER_AREA)
+                # Column label strip at the bottom of EVERY tile on EVERY row
+                cv2.rectangle(tile, (0, 258), (280, 280), (16, 18, 22), -1)
+                cv2.putText(tile, col_titles[k_idx][:32], (6, 274), cv2.FONT_HERSHEY_SIMPLEX, 0.44, (220, 232, 240), 1, cv2.LINE_AA)
+                panels.append(tile)
+            row = np.hstack(panels)
+            hdr = np.full((30, row.shape[1], 3), (18, 22, 26), dtype=np.uint8)
+            lbl = (
+                f"#{idx_h+1} {hs['view_name']} / {hs['zone']} [{hs.get('kind', 'hotspot')}] | "
+                f"patch={hs.get('patch_mean_deg', 0.0):.1f}deg peak={hs['peak_err_deg']:.1f}deg | "
+                f"area={hs['area_mm2']}mm2 g={hs['peak_excess_grad']} xy=({hs['cx']},{hs['cy']})"
+            )
+            cv2.putText(hdr, lbl, (8, 21), cv2.FONT_HERSHEY_SIMPLEX, 0.56, (255, 130, 95), 1, cv2.LINE_AA)
+            rows_img.append(np.vstack([hdr, row]))
+        if rows_img:
+            out_p = Path(out_hotspot_sheet_path)
+            out_p.parent.mkdir(parents=True, exist_ok=True)
+            Image.fromarray(np.vstack(rows_img)).save(out_p)
+            sheet_saved = str(out_p)
+
+    all_failed = failed_3d + failed_views
+    return {
+        "passed": len(all_failed) == 0,
+        "failed_checks": all_failed,
+        "mesh_roughness_3d": mesh_roughness_3d,
+        "per_view_damage": per_view_damage,
+        "top_hotspots": picked,
+        "hotspot_sheet_path": sheet_saved,
+    }
